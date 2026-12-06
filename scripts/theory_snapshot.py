@@ -2435,6 +2435,21 @@ def snap_band_probs():
         out["band.Display.vote"].append([f"random {i}", plain([beat, options]),
                                          call(beat_display(live, beat, **options).vote, *BEAT)])
 
+    # How sure BTC is of a new chord with its 7ths and 6ths (--sure-change); its own seed, the cases above unmoved
+    sure = {"C with its 7ths": ("C:maj", {"C:maj": 0.5, "C:7": 0.2, "C:maj7": 0.15, "C:min": 0.1}),
+            "Cm apart from C": ("C:min", {"C:maj": 0.5, "C:min": 0.3, "C:min7": 0.1}),
+            "a label not heard": ("D:maj", {"C:maj": 0.9}),
+            "no chord": ("N", {"N": 0.9}),
+            "no frames": ("C:maj", {})}
+    for name, (label, beat) in sure.items():
+        out["band.Display.sure_new"].append([name, plain([label, beat]), call(beat_display(live, beat).sure_new, label, *BEAT)])
+    sure_rng = random.Random(31)
+    for i in range(100):
+        beat = random_beat(sure_rng)
+        label = sure_rng.choice([*beat, *BAND_LABELS])
+        out["band.Display.sure_new"].append([f"random {i}", plain([label, beat]),
+                                             call(beat_display(live, beat, probs=sure_rng.random() < 0.9).sure_new, label, *BEAT)])
+
     # Minor or major from the probabilities
     c_major, a_minor = (0, "major"), (9, "minor")
     minors = {
