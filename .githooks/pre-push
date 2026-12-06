@@ -1,0 +1,4 @@
+#!/bin/sh
+# The quick checks (scripts/quick_check.py, about 30 s, no GPU) before anything reaches GitHub.
+# Skip: git push --no-verify.
+exec uv run --quiet --no-sync scripts/quick_check.py

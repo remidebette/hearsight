@@ -1,0 +1,96 @@
+/* The design tokens: the colours and fonts the pages and the elements share, as CSS custom properties, each defined
+   here once (light, then dark: by the system unless the page chose light, or chosen; the two dark blocks of a
+   palette are the same, scripts/guide_page_test.py checks it). Linked first by every page: the live page
+   (index.html), the home and study pages (home.html, study.html), the guides (docs/start.html, change.html,
+   chains.html, loops.html, layouts.html, moves.html) and the theory guide's page of proofs (docs/proofs.html), as ../hearsight/webui/tokens.css. The pages'
+   and the elements' own styles only read them.
+
+   Two palettes, as there are two looks:
+   - the app's: its pages, and wherever the app shows inside a guide: the app's bar at the top (.appbar,
+     docs/guide.css) and the instrument panel (<instrument-panel>, and <exquis-view> where a page shows one alone),
+     which carry it on their own element so that a guide's own colours stop there. The canvas drawings of the live
+     page read them on its root element (getComputedStyle);
+   - the guides': a page whose <html> has the class "guide" (the guides), on its root element instead of the
+     app's, with the browser's own controls and scroll bars in the same theme (color-scheme). The app's names that
+     the guides do not use (--chord, --accent, ...) are not defined there: a guide's own fallback stays its own.
+   The light / dark choice is data-theme="light" / "dark" on the root element (each page's script in <head>, from
+   what is stored); none: the system's.
+
+   Fonts: --font-app (the app's pages, the bar and the block at the top of the guides, the on-screen Exquis's panel in
+   a guide, the guides' figures' labels), --font-guide (the guides' text). The live page's canvas labels and two of
+   its small labels name system-ui alone, a canvas cannot read a custom property. Sizes stay with the rules that use
+   them: none is shared as a value.
+
+   Limits: custom properties, not light-dark(): the live page's canvases read the values with getPropertyValue, which
+   would hand them the unresolved function; and a page without data-theme follows the system. */
+
+:root {
+  --font-app: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-guide: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The app's palette. The --key-... tokens are the on-screen piano's (piano_view.js): its keys stay light and dark as a
+   piano's are, in both themes. --fill-max is the opacity of a sounding note's fill on the pads; --sec is set per section by the
+   live page and is not a token */
+:root:not(.guide), :is(.appbar, instrument-panel, exquis-view) {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+  --accent: #c2410c; --accent-soft: #fde4d4; --chord: #1d4ed8; --chord-soft: #dbe6ff;
+  --scale: #eceae4; --held: #059669; --pad: #f1efe9; --pad-ink: #3f3f46; --beat: #d6d3cc;
+  --roll-bg: #fbfaf7; --grid: #eeece6; --pad-scale: #e2ddd2; --pad-altered: #b45309; --tonic: #27272a; --tonic-ink: #ffffff;
+  --left: #d97706; --right: #0891b2; --fill-max: .7; --lit-ink: #1d1d1f; --hover: #a21caf; --hover-soft: #f5d0fe;
+  --ok: #15803d; --warn: #b45309;
+  --key-white: #fbfaf7; --key-black: #2a2a2e; --key-scale: #e2ddd2; --key-scale-black: #6b6458; --key-ink: #3f3f46;
+  --key-root: #dbe6ff; --key-tonic: #27272a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.guide):not([data-theme="light"]), :root:not([data-theme="light"]) :is(.appbar, instrument-panel, exquis-view) {
+    --bg: #121214; --panel: #1b1b1f; --ink: #ececf1; --muted: #9a9aa3; --line: #2c2c33;
+    --accent: #fb923c; --accent-soft: #3a2416; --chord: #7aa2ff; --chord-soft: #1d2a4d;
+    --scale: #26262c; --held: #34d399; --pad: #1e1e22; --pad-ink: #c9c9d1; --beat: #34343c;
+    --roll-bg: #16161a; --grid: #222228; --pad-scale: #34343d; --pad-altered: #fbbf24; --tonic: #f4f4f5; --tonic-ink: #141416;
+    --left: #fbbf24; --right: #22d3ee; --fill-max: .95; --lit-ink: #141416; --hover: #e879f9; --hover-soft: #4a1d52;
+    --ok: #4ade80; --warn: #fbbf24;
+    --key-white: #e4e4e8; --key-black: #0e0e10; --key-scale: #c9c2b3; --key-scale-black: #5a554c; --key-ink: #1d1d1f;
+    --key-root: #a9c1fa; --key-tonic: #141416;
+  }
+}
+:root:not(.guide)[data-theme="dark"], :root[data-theme="dark"] :is(.appbar, instrument-panel, exquis-view) {
+  --bg: #121214; --panel: #1b1b1f; --ink: #ececf1; --muted: #9a9aa3; --line: #2c2c33;
+  --accent: #fb923c; --accent-soft: #3a2416; --chord: #7aa2ff; --chord-soft: #1d2a4d;
+  --scale: #26262c; --held: #34d399; --pad: #1e1e22; --pad-ink: #c9c9d1; --beat: #34343c;
+  --roll-bg: #16161a; --grid: #222228; --pad-scale: #34343d; --pad-altered: #fbbf24; --tonic: #f4f4f5; --tonic-ink: #141416;
+  --left: #fbbf24; --right: #22d3ee; --fill-max: .95; --lit-ink: #141416; --hover: #e879f9; --hover-soft: #4a1d52;
+  --ok: #4ade80; --warn: #fbbf24;
+  --key-white: #e4e4e8; --key-black: #0e0e10; --key-scale: #c9c2b3; --key-scale-black: #5a554c; --key-ink: #1d1d1f;
+  --key-root: #a9c1fa; --key-tonic: #141416;
+}
+
+/* The guides' palette: the text's ink and paper, the colours of the guides' figures (the keys mode, the band mode,
+   the page, what they share, a warning, the arrows, a note missing, a note in), the drawn keyboards' keys
+   (moves.html) */
+:root.guide {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #dcd8cf; --code-bg: #f2efe8;
+  --keys: #c2410c; --keys-soft: #fff0e6; --band: #6d28d9; --band-soft: #f2ecff;
+  --page: #0f766e; --page-soft: #e3f4f1; --shared: #1d4ed8; --shared-soft: #e8efff;
+  --warn: #b45309; --warn-soft: #fff6e0; --arrow: #6b6f76; --miss: #c0262d;
+  --miss-soft: #fde4e4; --in: #15803d; --in-soft: #dcf3e2; --wkey: #ffffff; --bkey: #2b2c30;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root.guide:not([data-theme="light"]) {
+    --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+    --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+    --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+    --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
+    --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #cfccc6; --bkey: #101114;
+    color-scheme: dark;
+  }
+}
+:root.guide[data-theme="dark"] {
+  --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+  --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+  --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+  --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
+  --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #cfccc6; --bkey: #101114;
+  color-scheme: dark;
+}

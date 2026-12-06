@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcriptor architecture</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #dcd8cf; --code-bg: #f2efe8;
+  --keys: #c2410c; --keys-soft: #fff0e6; --band: #6d28d9; --band-soft: #f2ecff;
+  --page: #0f766e; --page-soft: #e3f4f1; --shared: #1d4ed8; --shared-soft: #e8efff;
+  --warn: #b45309; --warn-soft: #fff6e0; --arrow: #6b6f76; --hatch: #c9c4b8;
+  --pad: #eceae4; --pad-scale: #dbe7fb; --pad-tone: #fbd3b5; --pad-root: #f08a4b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+    --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+    --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+    --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --hatch: #4a4d55;
+    --pad: #2a2d33; --pad-scale: #233558; --pad-tone: #6b3a1c; --pad-root: #c2581b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+  --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+  --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+  --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --hatch: #4a4d55;
+  --pad: #2a2d33; --pad-scale: #233558; --pad-tone: #6b3a1c; --pad-root: #c2581b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--shared); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+dl.io dd { min-width: 0; }
+pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h1 { font-size: 2rem; margin: 0 0 6px; }
+h2 { font-size: 1.5rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; margin: 32px 0 8px; }
+h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 4px; }
+p, ul, ol, dl { margin: 8px 0; }
+li { margin: 3px 0; }
+.layout { display: grid; grid-template-columns: 1fr; max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .layout { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; } }
+nav.toc { font-size: 0.9rem; }
+@media (min-width: 1100px) { nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 0; } }
+@media (max-width: 1099px) {
+  nav.toc { padding: 20px 0 0; border-bottom: 1px solid var(--line); }
+  nav.toc ol ol { display: none; }   /* narrow screens: chapters only, the page itself comes sooner */
+  nav.toc > ol { columns: 2; column-gap: 16px; }
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc ol ol { padding-left: 14px; margin: 2px 0 6px; font-size: 0.86rem; }
+nav.toc a { display: block; padding: 2px 8px; border-left: 2px solid transparent; color: var(--muted); }
+nav.toc a.on { color: var(--ink); border-left-color: var(--keys); }
+nav.toc .title { font-weight: 600; color: var(--ink); margin: 0 0 8px 8px; }
+main { min-width: 0; padding: 28px 0 80px; max-width: 900px; }
+header .sub { color: var(--muted); margin: 0; }
+.theme-btn { float: right; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.lead { font-size: 1.07rem; }
+.note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+.rule { background: var(--shared-soft); border-left: 3px solid var(--shared); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+figure { margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.tablewrap { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--panel); }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; vertical-align: middle;
+  margin-left: 6px; letter-spacing: 0.02em; }
+.tag.keys { background: var(--keys-soft); color: var(--keys); }
+.tag.band { background: var(--band-soft); color: var(--band); }
+.tag.page { background: var(--page-soft); color: var(--page); }
+.tag.shared { background: var(--shared-soft); color: var(--shared); }
+.tag.tuning { background: var(--warn-soft); color: var(--warn); }
+article.mod { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 14px; margin: 18px 0; }
+article.mod > h3 { margin-top: 14px; }
+article.mod > h3 a { color: var(--ink); }
+dl.io { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 0.93rem; margin: 10px 0; }
+dl.io dt { color: var(--muted); font-weight: 600; }
+dl.io dd { margin: 0; }
+dl.gloss { display: grid; grid-template-columns: 1fr; gap: 2px; }
+@media (min-width: 700px) { dl.gloss { grid-template-columns: 170px 1fr; gap: 6px 16px; } }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0 0 6px; }
+ol.path > li { margin: 10px 0; }
+ol.path .why { color: var(--muted); font-size: 0.93rem; }
+.cols { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 10px; }
+.tree { font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; line-height: 1.55; white-space: pre; overflow-x: auto;
+  background: var(--code-bg); padding: 12px 14px; border-radius: 8px; }
+.tree .c { color: var(--muted); }
+/* SVG diagram styles: every colour comes from the tokens above, so both themes work */
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; }
+svg .t-b { font-weight: 600; }
+svg .t-s { font-size: 11px; fill: var(--muted); }
+svg .t-xs { font-size: 10px; fill: var(--muted); }
+svg .t-mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+svg .t-keys { fill: var(--keys); font-weight: 600; }
+svg .t-band { fill: var(--band); font-weight: 600; }
+svg .t-page { fill: var(--page); font-weight: 600; }
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+svg .b-keys { fill: var(--keys-soft); stroke: var(--keys); stroke-width: 1.3; }
+svg .b-band { fill: var(--band-soft); stroke: var(--band); stroke-width: 1.3; }
+svg .b-page { fill: var(--page-soft); stroke: var(--page); stroke-width: 1.3; }
+svg .b-shared { fill: var(--shared-soft); stroke: var(--shared); stroke-width: 1.3; }
+svg .b-dash { stroke-dasharray: 5 4; }
+svg .group { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+svg .ar { fill: none; stroke: var(--arrow); stroke-width: 1.5; marker-end: url(#ah); }
+svg .ar2 { fill: none; stroke: var(--arrow); stroke-width: 1.5; marker-end: url(#ah); marker-start: url(#ah-s); }
+svg .ah { fill: var(--arrow); }
+svg .axis { stroke: var(--muted); stroke-width: 1.2; }
+svg .tick { stroke: var(--muted); stroke-width: 1; }
+svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .win { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+svg .commit { fill: var(--keys); opacity: 0.85; }
+svg .look { fill: url(#hatch); stroke: var(--muted); stroke-width: 1; }
+svg .hatch-line { stroke: var(--hatch); stroke-width: 2; }
+svg .dot-keys { fill: var(--keys); }
+svg .dot-band { fill: var(--band); }
+svg .dot-page { fill: var(--page); }
+svg .lane { fill: var(--code-bg); }
+svg .hx { fill: var(--pad); stroke: var(--bg); stroke-width: 1.5; }
+svg .hx-scale { fill: var(--pad-scale); }
+svg .hx-tone { fill: var(--pad-scale); stroke: var(--pad-root); stroke-width: 2; }
+svg .hx-root { fill: var(--pad-scale); stroke: var(--pad-root); stroke-width: 4.5; }
+svg .hx-n { font-size: 10px; text-anchor: middle; font-weight: 600; }
+svg .hx-d { font-size: 8.5px; text-anchor: middle; fill: var(--muted); }
+svg .hx-ar { fill: none; stroke: var(--ink); stroke-width: 1.6; marker-end: url(#ah-ink); }
+svg .ah-ink { fill: var(--ink); }
+svg .hx-lbl { font-size: 10px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ah-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern>
+  </defs>
+</svg>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <p class="title">Contents</p>
+  <ol>
+    <li><a href="#big-picture">1. The big picture</a></li>
+    <li><a href="#primer">2. Music words used here</a></li>
+    <li><a href="#environments">3. Environments and processes</a></li>
+    <li><a href="#timing">4. Timing: no future audio</a>
+      <ol>
+        <li><a href="#windows">Sliding windows</a></li>
+        <li><a href="#behind">Never falling behind</a></li>
+        <li><a href="#provisional">Provisional chords</a></li>
+        <li><a href="#delays">Delay budget</a></li>
+        <li><a href="#page-clock">The page's clock</a></li>
+      </ol></li>
+    <li><a href="#keys">5. Keys mode, module by module</a>
+      <ol>
+        <li><a href="#m-capture">capture.py</a></li>
+        <li><a href="#m-piano-engine">piano_engine.py</a></li>
+        <li><a href="#m-live-piano">live_piano.py</a></li>
+        <li><a href="#m-note-stream">note_stream.py</a></li>
+        <li><a href="#m-analysis">analysis.py</a></li>
+        <li><a href="#m-rhythm">rhythm.py</a></li>
+        <li><a href="#m-harmony">harmony.py</a></li>
+        <li><a href="#m-scales">scales.py</a></li>
+        <li><a href="#m-theory">theory.py</a></li>
+        <li><a href="#m-offchord">offchord.py</a></li>
+        <li><a href="#m-script-live">scripts/live_piano.py</a></li>
+      </ol></li>
+    <li><a href="#band">6. Band mode</a>
+      <ol>
+        <li><a href="#m-band-run">run.py</a></li>
+        <li><a href="#m-band-live">live.py</a></li>
+        <li><a href="#m-band-notes">notes.py + notes_worker.py</a></li>
+        <li><a href="#m-ymt3-graph">ymt3_graph.py</a></li>
+        <li><a href="#m-piano-notes">piano_notes.py</a></li>
+      </ol></li>
+    <li><a href="#webui">7. The live page</a>
+      <ol>
+        <li><a href="#m-server">server.py</a></li>
+        <li><a href="#events">Event types</a></li>
+        <li><a href="#m-index">index.html</a></li>
+        <li><a href="#exquis">The Exquis layout</a></li>
+      </ol></li>
+    <li><a href="#study">8. Study mode and references</a></li>
+    <li><a href="#runners">9. The other model runners</a></li>
+    <li><a href="#measuring">10. How results are measured</a></li>
+    <li><a href="#data">11. Data layout</a></li>
+    <li><a href="#start">12. Where to start reading</a></li>
+    <li><a href="scoring.html">How the scoring works ↗</a></li>
+    <li><a href="start.html">The theory behind the chords and loops ↗</a></li>
+  </ol>
+</nav>
+
+<main>
+<header>
+  <button class="theme-btn" id="theme-btn" type="button">Light / dark</button>
+  <h1>Transcriptor: how the code fits together</h1>
+  <p class="sub">An architecture guide to the Hearsight repository, for reading the code and the music side by side.</p>
+</header>
+
+<p class="lead">Transcriptor listens to whatever the PC is playing and shows, live on a web page, what is being played:
+the notes, the chord, the beat and bar, the repeating chord loop, the key and its scale, laid out on the pads of an
+Exquis keyboard so a song heard in a video can be replayed quickly. This page walks through how the audio becomes that
+display: which module does what, how they talk to each other, why things arrive when they do, and how each part is
+measured.</p>
+
+<p>It describes the code as it is on disk. The module docstrings are the reference for details; the
+<a href="../PLAN.md">PLAN.md</a> file holds every measurement and the roadmap, and <a href="../README.md">README.md</a> the
+setup and the command lines. File links below are relative to this file (<code>docs/</code>), so they open the source next to it.
+How each test scores a result, and what the scores mean musically, is in the companion page
+<a href="scoring.html">How the scoring works</a>.</p>
+
+<!-- ============================================================ 1 -->
+<h2 id="big-picture">1. The big picture</h2>
+
+<p>There are two live chains that share the capture, the key and scale logic, the music theory and the web page. They
+differ in how they get from audio to harmony:</p>
+<ul>
+  <li><strong>Keys mode</strong> <span class="tag keys">keys</span> (solo piano, Rhodes, keyboard-led parts): a piano transcription
+    model turns the audio into notes about 0.18 s after they sound, and everything else (beats, bars, loop, chords, key) is
+    worked out <em>from those notes</em>, with no other model.</li>
+  <li><strong>Band mode</strong> <span class="tag band">band</span> (full mixes with drums, bass and voice): models trained on whole songs work
+    on the audio directly: <strong>BTC</strong> names the chord, <strong>Beat This!</strong> finds beats and bar starts.
+    Notes are optional (<code>--notes</code>): YourMT3+, which also names each note's instrument, or the piano model
+    (<code>--notes piano</code>).</li>
+</ul>
+<p>The split exists because a model built for solo piano reads drums, bass and voice as fake piano notes: on the rendered
+band songs, keys mode got 84.1% of chord roots right against 97.7% for band mode (<a href="#measuring">section 10</a>).</p>
+
+<figure>
+<svg viewBox="0 0 960 470" role="img" aria-labelledby="fig1-t">
+  <title id="fig1-t">Data flow from the PC's audio to the live page, in keys mode and band mode</title>
+  <text x="345" y="24" class="t-keys">KEYS MODE · main uv env · page on :8765</text>
+  <text x="345" y="282" class="t-band">BAND MODE · models/band env · page on :8766</text>
+
+  <rect class="box" x="10" y="185" width="125" height="110" rx="8"/>
+  <text x="72" y="215" text-anchor="middle" class="t-b">PC audio out</text>
+  <text x="72" y="236" text-anchor="middle" class="t-s">WASAPI loopback</text>
+  <text x="72" y="252" text-anchor="middle" class="t-s">of the output device</text>
+  <text x="72" y="276" text-anchor="middle" class="t-s">or --file FILE</text>
+
+  <rect class="b-shared" x="160" y="185" width="155" height="110" rx="8"/>
+  <text x="237" y="210" text-anchor="middle" class="t-b">capture.py</text>
+  <text x="237" y="230" text-anchor="middle" class="t-s">LoopbackCapture thread</text>
+  <text x="237" y="246" text-anchor="middle" class="t-s">48 kHz · 20 ms blocks</text>
+  <text x="237" y="262" text-anchor="middle" class="t-s">mono → 16 kHz (keys)</text>
+  <text x="237" y="278" text-anchor="middle" class="t-s">or 22.05 kHz (band)</text>
+
+  <rect class="b-keys" x="345" y="38" width="185" height="120" rx="8"/>
+  <text x="437" y="62" text-anchor="middle" class="t-b">Piano model</text>
+  <text x="437" y="81" text-anchor="middle" class="t-s">LivePianoTranscriber</text>
+  <text x="437" y="99" text-anchor="middle" class="t-s">2 s window, every 0.1 s</text>
+  <text x="437" y="115" text-anchor="middle" class="t-s">0.1 s lookahead</text>
+  <text x="437" y="131" text-anchor="middle" class="t-s">CUDA graph · NoteStream</text>
+  <text x="437" y="148" text-anchor="middle" class="t-s">→ note on / off events</text>
+
+  <rect class="b-keys" x="560" y="38" width="190" height="120" rx="8"/>
+  <text x="655" y="62" text-anchor="middle" class="t-b">Analyzer (analysis.py)</text>
+  <text x="655" y="81" text-anchor="middle" class="t-s">beats · bars · loop (rhythm.py)</text>
+  <text x="655" y="99" text-anchor="middle" class="t-s">chord per beat · key (harmony.py)</text>
+  <text x="655" y="115" text-anchor="middle" class="t-s">scale (scales.py)</text>
+  <text x="655" y="131" text-anchor="middle" class="t-s">▷ guess, then ▶ decision</text>
+  <text x="655" y="148" text-anchor="middle" class="t-s">+ OffChordNotes, theory.py</text>
+
+  <rect class="b-band" x="345" y="295" width="185" height="48" rx="8"/>
+  <text x="437" y="315" text-anchor="middle" class="t-b">BTC chords</text>
+  <text x="437" y="333" text-anchor="middle" class="t-s">CQT of the last ~10 s</text>
+  <rect class="b-band" x="345" y="352" width="185" height="48" rx="8"/>
+  <text x="437" y="372" text-anchor="middle" class="t-b">Beat This!</text>
+  <text x="437" y="390" text-anchor="middle" class="t-s">beats + downbeats, 10 s</text>
+  <rect class="b-band b-dash" x="345" y="409" width="185" height="52" rx="8"/>
+  <text x="437" y="429" text-anchor="middle" class="t-b">--notes (optional)</text>
+  <text x="437" y="447" text-anchor="middle" class="t-s">YourMT3+ worker / piano model</text>
+
+  <rect class="b-band" x="560" y="295" width="190" height="166" rx="8"/>
+  <text x="655" y="319" text-anchor="middle" class="t-b">Display (band/live.py)</text>
+  <text x="655" y="340" text-anchor="middle" class="t-s">BeatGrid: one steady tempo</text>
+  <text x="655" y="358" text-anchor="middle" class="t-s">Meter: bars of 3 or 4</text>
+  <text x="655" y="376" text-anchor="middle" class="t-s">chord vote per beat, ▷ / ▶</text>
+  <text x="655" y="394" text-anchor="middle" class="t-s">find_loop · KeyTracker</text>
+  <text x="655" y="412" text-anchor="middle" class="t-s">extensions from the notes</text>
+  <text x="655" y="430" text-anchor="middle" class="t-s">+ OffChordNotes, theory.py</text>
+
+  <rect class="b-page" x="785" y="170" width="165" height="80" rx="8"/>
+  <text x="867" y="194" text-anchor="middle" class="t-b">events.py</text>
+  <text x="867" y="213" text-anchor="middle" class="t-s">→ LiveServer</text>
+  <text x="867" y="231" text-anchor="middle" class="t-s">Server-Sent Events</text>
+  <rect class="b-page" x="785" y="290" width="165" height="120" rx="8"/>
+  <text x="867" y="314" text-anchor="middle" class="t-b">index.html</text>
+  <text x="867" y="334" text-anchor="middle" class="t-s">chord + numeral</text>
+  <text x="867" y="351" text-anchor="middle" class="t-s">Exquis pads</text>
+  <text x="867" y="368" text-anchor="middle" class="t-s">piano roll · 88 keys</text>
+  <text x="867" y="385" text-anchor="middle" class="t-s">off the chord · key</text>
+  <text x="867" y="402" text-anchor="middle" class="t-s">pause / look back</text>
+
+  <path class="ar" d="M135,240 H158"/>
+  <path class="ar" d="M315,215 H330 V98 H343"/>
+  <path class="ar" d="M315,265 H330 V319 H343"/>
+  <path class="ar" d="M330,319 V376 H343"/>
+  <path class="ar" d="M330,376 V435 H343"/>
+  <path class="ar" d="M530,98 H558"/>
+  <path class="ar" d="M530,319 H558"/>
+  <path class="ar" d="M530,376 H558"/>
+  <path class="ar" d="M530,435 H558"/>
+  <path class="ar" d="M750,98 H768 V195 H783"/>
+  <path class="ar" d="M750,340 H768 V228 H783"/>
+  <path class="ar" d="M867,250 V288"/>
+</svg>
+<figcaption>Both modes feed the same page. Orange: keys mode (one model, then logic on notes). Purple: band mode
+(audio models for chords and beats, notes optional). Blue: shared capture. Teal: the page and its server. Each live tool
+also prints one terminal line per chord change.</figcaption>
+</figure>
+
+<p>Reading the diagram left to right, the rules that shape every module are:</p>
+<ol>
+  <li><strong>Audio arrives in 20 ms blocks and nothing may look ahead.</strong> Models that want future context
+    (the piano model's bidirectional GRUs, BTC's transformer, Beat This!, YourMT3+) are run on a sliding window of the audio
+    already received, and only the part of their output that lies a little before the newest audio (the <em>lookahead</em>)
+    is trusted. <a href="#timing">Section 4</a> shows this in detail.</li>
+  <li><strong>Harmony is decided once per beat.</strong> Chords change on beats, so both modes vote over a beat's worth of
+    evidence and then hold the result. A <em>provisional</em> guess (▷) is shown during the beat and confirmed or corrected
+    (▶) when it ends.</li>
+  <li><strong>The key and scale are a slow frame of reference.</strong> They are committed after about 8 s and change only
+    after a clear, sustained lead, so the chord's Roman numeral and the pad degrees stay readable through borrowed chords.</li>
+  <li><strong>The page only draws.</strong> All musical decisions are made in Python; the page receives small JSON events
+    and renders them (with one exception: the left/right hand guess for piano notes is made in the page).</li>
+</ol>
+
+<!-- ============================================================ 2 -->
+<h2 id="primer">2. Music words used here</h2>
+<p>The code and this page use these terms constantly. Each is shown with how the code represents it.</p>
+<dl class="gloss">
+  <dt>Pitch class</dt><dd>A note name without its octave: every C is pitch class 0, C♯/D♭ is 1, … B is 11. Chords, keys and
+    scales are sets of pitch classes; a <em>MIDI note</em> (60 = middle C, C4) keeps the octave. <code>pitch % 12</code> everywhere.</dd>
+  <dt>Profile (chroma)</dt><dd>12 numbers, how much of each pitch class was heard over a span. The chord and key matchers score
+    templates against it (<code>NoteStore.span</code>).</dd>
+  <dt>Chord, root, quality</dt><dd>A chord is a root (C) plus a quality (major "", minor "m", "7", "maj7", "m7", "dim", "sus4"…), which
+    lists intervals above the root: C major = 0, 4, 7 semitones = C E G. <code>harmony.CHORDS</code> holds 15 qualities.</dd>
+  <dt>Triad, 7th, extensions</dt><dd>A triad has 3 notes (root, 3rd, 5th). A 7th chord adds the 7th (G7 = G B D F). Extensions are
+    colour notes above it: the 9th (= 2nd), 11th (= 4th) and 13th (= 6th), as in G13 or Dm9.</dd>
+  <dt>Bass, slash chord, inversion</dt><dd>The lowest note. When it is not the root the chord is written C/E ("C over E", first
+    inversion). <code>Chord.bass</code>.</dd>
+  <dt>Key, tonic</dt><dd>The home note and its major or minor flavour (A minor: home on A). <code>harmony.Key(tonic, minor)</code>.
+    C major and A minor use the same seven notes; they are <em>relative</em> keys, and only the chords tell them apart.</dd>
+  <dt>Scale, mode</dt><dd>The set of notes a song uses around its tonic: major, natural minor, a minor key with its raised
+    7th (the <em>leading tone</em>, G♯ in A minor), harmonic minor, the church modes (Dorian, Mixolydian…), pentatonic,
+    blues… <code>scales.SCALES</code> has 27.</dd>
+  <dt>Degree, Roman numeral</dt><dd>A note or chord named by its distance from the tonic, so it reads the same in any key: in C,
+    D is degree 2 and Dm7 is <code>ii7</code>; G7 is <code>V7</code> (the <em>dominant</em>); B♭ is <code>♭VII</code>.
+    Upper case = major, lower case = minor (<code>theory.py</code>).</dd>
+  <dt>Borrowed chord, secondary dominant</dt><dd>Common reasons a chord leaves the scale: borrowed from the parallel key
+    (F minor in C major is <code>iv</code> borrowed from C minor), or the dominant of another chord (A7 in C, "V of ii",
+    leading to Dm).</dd>
+  <dt>Beat, bar, downbeat</dt><dd>The pulse you tap; bars group beats (4 in 4/4, 3 in a waltz); the downbeat is beat 1 of a bar.</dd>
+  <dt>Loop</dt><dd>The repeating chord sequence, e.g. <code>8 beats: Dm7 ×2 | G7 ×2 | Cmaj7 ×4</code>. Pop songs are mostly loops,
+    which is why the display counts "loop 3 · beat 5 of 8".</dd>
+</dl>
+
+<!-- ============================================================ 3 -->
+<h2 id="environments">3. Environments and processes</h2>
+<p>Each model family has its own <a href="https://docs.astral.sh/uv/">uv</a> project, because their Python dependencies conflict
+(NumPy 1 vs 2, transformers versions, JAX). Code that every environment needs (<code>hearsight/webui</code>,
+<code>songs.py</code>, <code>theory.py</code>, <code>offchord.py</code>) uses the standard library only, so it can be imported anywhere.</p>
+<div class="tablewrap"><table>
+  <tr><th>Project</th><th>Path</th><th>What runs there</th><th>Run from the repo root</th></tr>
+  <tr><td>Main</td><td><a href="../pyproject.toml"><code>.</code></a></td><td>Keys mode (piano model), all of <code>hearsight/</code>, most tests and the test-data renderers</td><td><code>uv run scripts/...</code></td></tr>
+  <tr><td>Band</td><td><a href="../models/band/pyproject.toml"><code>models/band</code></a></td><td>BTC, Beat This!, the YourMT3+ worker, the piano model (for <code>--notes piano</code>)</td><td><code>uv run --project models/band models/band/live.py</code></td></tr>
+  <tr><td>Basic Pitch</td><td><code>models/basicpitch</code></td><td>Spotify's model through ONNX (TensorFlow excluded)</td><td><code>cd models/basicpitch; uv run run.py ...</code></td></tr>
+  <tr><td>YourMT3+</td><td><code>models/yourmt3</code></td><td>Whole-song and window runs (NumPy 1.26, transformers 4.45)</td><td><code>cd models/yourmt3; uv run run.py ...</code></td></tr>
+  <tr><td>MT3</td><td>WSL <code>~/mt3work/venv</code></td><td>Google's MT3 on JAX/T5X, inside Ubuntu on WSL</td><td><code>wsl -d Ubuntu-24.04 -- bash -c "... run.py ..."</code></td></tr>
+  <tr><td>Transkun, MuScriptor, separation</td><td><code>models/transkun</code>, <code>models/muscriptor</code>, <code>models/sep</code></td><td>Models measured for study mode</td><td><code>uv run --project models/... ...</code></td></tr>
+</table></div>
+<p>Third-party code fetched by the README setup lives next to our runners but is ignored by git and never edited:
+<code>models/band/btc</code> (the 2019 BTC repository) and <code>models/yourmt3/space</code> (YourMT3+'s demo code and checkpoint).
+Our runners work around their age instead: <a href="../models/band/run.py"><code>models/band/run.py</code></a> restores the
+<code>np.float</code>/<code>np.int</code> aliases NumPy 2 removed and loads BTC's YAML config itself.</p>
+
+<p>In band mode with <code>--notes</code>, YourMT3+ runs in a <strong>second process</strong>: it and BTC both ship a top-level
+package called <code>utils</code>, which cannot coexist in one interpreter. The two talk over a pipe:</p>
+
+<figure>
+<svg viewBox="0 0 960 340" role="img" aria-labelledby="fig2-t">
+  <title id="fig2-t">Threads and processes of band mode with --notes and --web</title>
+  <rect class="group" x="10" y="12" width="640" height="316" rx="12"/>
+  <text x="26" y="34" class="t-band">python models/band/live.py · band environment</text>
+
+  <rect class="b-shared" x="28" y="52" width="170" height="58" rx="8"/>
+  <text x="113" y="76" text-anchor="middle" class="t-b">capture thread</text>
+  <text x="113" y="95" text-anchor="middle" class="t-s">LoopbackCapture → queue</text>
+
+  <rect class="box" x="226" y="52" width="160" height="58" rx="8"/>
+  <text x="306" y="76" text-anchor="middle" class="t-b">main loop: feed()</text>
+  <text x="306" y="95" text-anchor="middle" class="t-s">all blocks waiting</text>
+
+  <rect class="b-band" x="414" y="44" width="220" height="74" rx="8"/>
+  <text x="524" y="68" text-anchor="middle" class="t-b">StreamingBand</text>
+  <text x="524" y="87" text-anchor="middle" class="t-s">every ~0.09 s: BTC + Beat This!</text>
+  <text x="524" y="104" text-anchor="middle" class="t-s">on the last ~10 s (≈13 ms of GPU)</text>
+
+  <rect class="b-band" x="414" y="134" width="220" height="50" rx="8"/>
+  <text x="524" y="155" text-anchor="middle" class="t-b">BeatGrid → Display</text>
+  <text x="524" y="173" text-anchor="middle" class="t-s">on_beat · on_step · extensions</text>
+
+  <rect class="b-page" x="414" y="202" width="220" height="44" rx="8"/>
+  <text x="524" y="221" text-anchor="middle" class="t-b">LiveServer thread</text>
+  <text x="524" y="238" text-anchor="middle" class="t-s">HTTP · /events · /reset · /tempo</text>
+
+  <rect class="b-band" x="226" y="262" width="170" height="52" rx="8"/>
+  <text x="311" y="284" text-anchor="middle" class="t-b">StreamingNotes</text>
+  <text x="311" y="302" text-anchor="middle" class="t-s">pipe + reader thread</text>
+
+  <rect class="b-band b-dash" x="690" y="246" width="255" height="82" rx="8"/>
+  <text x="817" y="268" text-anchor="middle" class="t-b">notes_worker.py (subprocess)</text>
+  <text x="817" y="286" text-anchor="middle" class="t-s">YourMT3+ · GraphDecoder</text>
+  <text x="817" y="302" text-anchor="middle" class="t-s">2.048 s window every ≥0.25 s</text>
+  <text x="817" y="318" text-anchor="middle" class="t-s">≤ 70% of the time on the GPU</text>
+
+  <rect class="b-page" x="690" y="44" width="255" height="74" rx="8"/>
+  <text x="817" y="68" text-anchor="middle" class="t-b">browser · index.html</text>
+  <text x="817" y="87" text-anchor="middle" class="t-s">EventSource("/events")</text>
+  <text x="817" y="104" text-anchor="middle" class="t-s">POST /reset (New song), /tempo</text>
+
+  <path class="ar" d="M198,81 H224"/>
+  <path class="ar" d="M386,81 H412"/>
+  <path class="ar" d="M524,118 V132"/>
+  <path class="ar" d="M524,184 V200"/>
+  <path class="ar" d="M306,110 V260"/>
+  <path class="ar" d="M370,262 V159 H412"/>
+  <path class="ar" d="M370,224 H412"/>
+  <path class="ar2" d="M636,224 H664 V81 H688"/>
+  <text x="672" y="160" class="t-xs">SSE events</text>
+  <text x="672" y="174" class="t-xs">and POSTs</text>
+  <path class="ar" d="M396,276 H688"/>
+  <text x="540" y="270" text-anchor="middle" class="t-xs">stdin: 16 kHz float32 frames</text>
+  <path class="ar" d="M688,302 H398"/>
+  <text x="540" y="318" text-anchor="middle" class="t-xs">stdout: JSON lines (notes, decode times)</text>
+  <text x="364" y="196" class="t-xs" text-anchor="end">notes</text>
+</svg>
+<figcaption>Band mode's moving parts. The note worker paces itself (it waits until its decodes take at most 70% of the time)
+so it never falls behind and leaves the GPU to the chord and beat models and to the browser. The main loop takes every
+block that piled up while it was busy and catches up in one model step (<a href="#behind">never falling behind</a>).
+Keys mode is simpler: one process with a capture thread, the main loop and the server thread.</figcaption>
+</figure>
+
+<!-- ============================================================ 4 -->
+<h2 id="timing">4. Timing: no future audio</h2>
+<div class="rule"><strong>The live rule.</strong> A live simulation feeds audio in 20 ms blocks and may only use what has been
+received. Any model that looks ahead (CQT kernels, bidirectional layers, transformers) is run on the received window only.
+Tests that score "live" behaviour (<code>window_test.py</code>, <code>chord_test.py</code>, <code>latency_bench.py</code>,
+<code>chart_eval.py</code>…) feed files exactly this way, so the numbers they report are the ones you see live.</div>
+
+<h3 id="windows">Sliding windows and the lookahead</h3>
+<p>The piano model (and every other model here) was trained on whole recordings and uses context on both sides of a note
+to place it. Live, there is no "after". So every <em>hop</em> the model runs on the last <em>window</em> of audio, and only a
+hop-long slice of its frame outputs is kept ("committed"): the slice that ends <em>lookahead</em> before the newest audio.
+Those frames have a little audio after them, enough for the model to see a note's attack fully.</p>
+
+<figure>
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="fig3-t">
+  <title id="fig3-t">Keys-mode sliding window: 2 s window, committed slice and lookahead</title>
+  <rect x="60" y="12" width="14" height="12" class="commit"/><text x="80" y="23" class="t-s">committed frames: one hop (0.1 s)</text>
+  <rect x="300" y="12" width="14" height="12" class="look"/><text x="320" y="23" class="t-s">lookahead: heard, not decided yet (0.1 s)</text>
+  <rect x="570" y="12" width="14" height="12" class="win"/><text x="590" y="23" class="t-s">context only (the rest of the 2 s window)</text>
+
+  <text x="10" y="76" class="t-s">step at t</text>
+  <rect class="win" x="60" y="54" width="660" height="38" rx="4"/>
+  <rect class="commit" x="600" y="54" width="60" height="38"/>
+  <rect class="look" x="660" y="54" width="60" height="38"/>
+  <rect x="196" y="50" width="34" height="46" style="fill:var(--panel)"/>
+  <path d="M196,50 L206,96 M220,50 L230,96" style="stroke:var(--muted);stroke-width:1.2"/>
+  <text x="400" y="78" text-anchor="middle" class="t-s">the model sees [t − 2 s, t)</text>
+
+  <text x="10" y="146" class="t-s">step at t + 0.1</text>
+  <rect class="win" x="120" y="124" width="660" height="38" rx="4"/>
+  <rect class="commit" x="660" y="124" width="60" height="38"/>
+  <rect class="look" x="720" y="124" width="60" height="38"/>
+  <rect x="256" y="120" width="34" height="46" style="fill:var(--panel)"/>
+  <path d="M256,120 L266,166 M280,120 L290,166" style="stroke:var(--muted);stroke-width:1.2"/>
+  <text x="460" y="148" text-anchor="middle" class="t-s">same model, window moved by one hop</text>
+  <path class="ar2" d="M724,176 H776"/><text x="750" y="190" text-anchor="middle" class="t-xs">hop</text>
+
+  <line class="axis" x1="40" y1="206" x2="880" y2="206"/>
+  <line class="tick" x1="60" y1="201" x2="60" y2="211"/><text x="60" y="226" text-anchor="middle" class="t-xs">t − 2 s</text>
+  <line class="tick" x1="600" y1="201" x2="600" y2="211"/><text x="600" y="226" text-anchor="middle" class="t-xs">t − 0.2</text>
+  <line class="tick" x1="660" y1="201" x2="660" y2="211"/><text x="660" y="242" text-anchor="middle" class="t-xs">t − 0.1</text>
+  <line class="tick" x1="720" y1="201" x2="720" y2="211"/><text x="720" y="226" text-anchor="middle" class="t-xs">t (newest audio)</text>
+  <line class="tick" x1="780" y1="201" x2="780" y2="211"/><text x="780" y="242" text-anchor="middle" class="t-xs">t + 0.1</text>
+  <text x="870" y="200" text-anchor="end" class="t-xs">stream time →</text>
+</svg>
+<figcaption>Keys mode's default (<code>LivePianoTranscriber</code>: window 2 s, hop 0.1 s, lookahead 0.1 s; not to scale on the
+left). Consecutive committed slices tile the time line exactly, and are stitched into one frame-level output. A note is
+known at the earliest lookahead + up to one hop + compute after it sounds: about 0.2 s.</figcaption>
+</figure>
+
+<p>Why these numbers: on MAESTRO's test pieces, whole-file transcription scores 96.4% note F1; the 2 s window with 0.1 s
+lookahead scores 96.1% at 0.23 s lag, and with <em>no</em> lookahead it falls to 81.7% because notes are cut before their
+attack is fully heard (<code>window_test.py</code>). Window length (2, 4 or 6 s) barely matters, so the cheapest one is used.
+The same scheme, with longer hops, is used for every other model:</p>
+<div class="tablewrap"><table>
+  <tr><th>Model</th><th>Window</th><th>Hop</th><th>Lookahead</th><th>Where</th></tr>
+  <tr><td>Piano (ByteDance), keys mode</td><td class="num">2 s</td><td class="num">0.1 s</td><td class="num">0.1 s</td><td><code>hearsight/live_piano.py</code> (<code>--fast</code>: 0.05 / 0.05)</td></tr>
+  <tr><td>BTC chords, band mode</td><td class="num">108 frames ≈ 10 s</td><td class="num">1 frame ≈ 0.09 s</td><td class="num">1 frame ≈ 0.09 s</td><td><code>models/band/live.py</code> <code>StreamingBand</code> (<code>--hop-frames</code>, <code>--look-frames</code>; at first 3 and 3)</td></tr>
+  <tr><td>Beat This!, band mode</td><td class="num">10 s</td><td class="num">≈ 0.09 s</td><td class="num">0.3 s</td><td>same</td></tr>
+  <tr><td>YourMT3+ notes, band mode</td><td class="num">2.048 s</td><td class="num">≥ 0.25 s (paced)</td><td class="num">0.1 s</td><td><code>models/band/notes_worker.py</code> (<code>--notes-hop</code>, <code>--notes-lookahead</code>, <code>--notes-duty</code>)</td></tr>
+</table></div>
+<p>Band mode's step got cheap enough to run every BTC frame: 38 → 13 ms (librosa's CQT filter bank kept instead of rebuilt
+on every call, and both models replayed as CUDA graphs, with identical outputs). Measured on the charts, the shorter hop and
+lookahead did not change accuracy; what made chords appear sooner was the guess rule below.</p>
+
+<h3 id="behind">Never falling behind, idle on silence</h3>
+<p>The live loop used to run one model step per hop of audio. Once a step took longer than the hop (another program on the
+GPU, the page), the backlog only grew: in a test next to a busy GPU, keys mode's notes were 10.5 s late after 40 s. Now both
+modes read <em>every</em> block that piled up (<code>LoopbackCapture.read_all</code>) and run the model <em>once</em> at the last
+hop, committing all the pending frames at once; the 2 s (or 10 s) window covers them. The same test then gave notes
+0.22 s late. A window whose loudest sample is under −80 dB (<code>SILENCE</code> in <code>live_piano.py</code>) skips the model, so
+the GPU idles while the music is paused. Files are fed in 20 ms blocks, so test results are unchanged.</p>
+
+<h3 id="provisional">Provisional chords: ▷ then ▶</h3>
+<p>A chord is decided per beat, so waiting for the beat to end costs up to a beat of delay. Both modes therefore show a
+<strong>guess</strong> (▷) as soon as the evidence so far clearly points to a new chord, and the
+beat's own decision then rewrites the same line: confirmed (▶) or reverted. Events carry <code>provisional</code> and
+<code>refines</code> flags so the terminal and the page can update a line in place instead of adding one. The page shows a
+guess only as a quiet "next: Am?" beside the big chord; the big chord, the pads and the history change when the guess is
+confirmed, so a wrong guess no longer makes the chord flip and flip back.</p>
+
+<figure>
+<svg viewBox="0 0 960 250" role="img" aria-labelledby="fig4-t">
+  <title id="fig4-t">When a new chord appears in keys mode and band mode, at 120 bpm</title>
+  <line class="grid" x1="100" y1="36" x2="100" y2="238"/><line class="grid" x1="300" y1="36" x2="300" y2="238"/>
+  <line class="grid" x1="500" y1="36" x2="500" y2="238"/><line class="grid" x1="700" y1="36" x2="700" y2="238"/>
+  <line class="grid" x1="900" y1="36" x2="900" y2="238"/>
+  <text x="200" y="30" text-anchor="middle" class="t-s">beat 1: C</text>
+  <text x="400" y="30" text-anchor="middle" class="t-s">beat 2: F begins</text>
+  <text x="600" y="30" text-anchor="middle" class="t-s">beat 3: F</text>
+  <text x="800" y="30" text-anchor="middle" class="t-s">beat 4: F</text>
+  <rect class="lane" x="100" y="60" width="800" height="70" rx="6"/>
+  <text x="14" y="99" class="t-keys">keys</text>
+  <circle class="dot-keys" cx="379" cy="95" r="6"/>
+  <text x="389" y="84" class="t-b">▷ F (guess)</text>
+  <text x="389" y="100" class="t-s">notes so far point to F</text>
+  <circle class="dot-keys" cx="572" cy="95" r="6"/>
+  <text x="582" y="84" class="t-b">▶ F (same line)</text>
+  <text x="582" y="100" class="t-s">beat 2's decision</text>
+  <text x="308" y="123" class="t-xs">notes reach the analysis ~0.18 s after they sound; beats likewise</text>
+
+  <rect class="lane" x="100" y="150" width="800" height="72" rx="6"/>
+  <text x="14" y="190" class="t-band">band</text>
+  <circle class="dot-band" cx="432" cy="186" r="6"/>
+  <text x="442" y="175" class="t-b">▷ F (guess)</text>
+  <text x="442" y="191" class="t-s">BTC's newest frame</text>
+  <circle class="dot-band" cx="660" cy="186" r="6"/>
+  <text x="670" y="175" class="t-b">beat 2 vote: F</text>
+  <text x="670" y="191" class="t-s">won 1 beat: still ▷</text>
+  <circle class="dot-band" cx="845" cy="186" r="6"/>
+  <text x="855" y="175" class="t-b">▶ F</text>
+  <text x="855" y="191" class="t-s">won 2 beats</text>
+  <text x="308" y="214" class="t-xs">BTC frames are committed ~0.09 s late, beats ~0.3 s late; at a bar start one beat is enough</text>
+  <line x1="300" y1="36" x2="300" y2="238" style="stroke:var(--ink);stroke-width:2"/>
+  <text x="296" y="50" text-anchor="end" class="t-xs">the chord changes</text>
+</svg>
+<figcaption>Illustration at 120 bpm (one beat = 0.5 s), with the measured medians placing the marks: keys mode shows the
+right root about 0.2 s after the change (<code>latency_bench.py</code>), band mode about 0.3 s
+(<code>e2e_test.py</code>, from the speakers). Keys mode guesses once 0.06 s of the beat is heard and the new chord leads
+the shown one by 0.15; band mode guesses as soon as BTC's newest committed frame names a new chord
+(<code>--early-frames 1</code>, without waiting for the beat). <code>--beat-guess --hop-frames 3 --look-frames 3 --early-frames 2</code>
+gives the older guess (from 2 frames since the beat began, about 0.6 s, fewer wrong guesses).</figcaption>
+</figure>
+
+<h3 id="delays">Delay budget</h3>
+<p>Most of the delay is designed in (lookahead + hop), not compute: the piano model costs ~27 ms per 0.1 s step as a CUDA
+graph, and its note post-processing 0.46 ms. Measured medians: the first bar in stream time (audio received when the note
+was decided), the others end to end, from handing a rendered progression to the speakers until the event reaches the page:</p>
+<figure>
+<svg viewBox="0 0 960 262" role="img" aria-labelledby="fig5-t">
+  <title id="fig5-t">Median delays from the music to the display</title>
+  <line class="grid" x1="330" y1="22" x2="330" y2="216"/><line class="grid" x1="414" y1="22" x2="414" y2="216"/>
+  <line class="grid" x1="498" y1="22" x2="498" y2="216"/><line class="grid" x1="583" y1="22" x2="583" y2="216"/>
+  <line class="grid" x1="667" y1="22" x2="667" y2="216"/><line class="grid" x1="751" y1="22" x2="751" y2="216"/>
+  <line class="grid" x1="835" y1="22" x2="835" y2="216"/><line class="grid" x1="920" y1="22" x2="920" y2="216"/>
+  <text x="320" y="38" text-anchor="end">keys · note, stream time (0.1 / 0.1)</text>
+  <rect x="330" y="27" width="76" height="15" rx="2" class="dot-keys"/><text x="412" y="39" class="t-s">0.18 s</text>
+  <text x="320" y="64" text-anchor="end">keys · note or chord, speakers → page</text>
+  <rect x="330" y="53" width="105" height="15" rx="2" class="dot-keys"/><text x="441" y="65" class="t-s">0.25 s</text>
+  <text x="320" y="90" text-anchor="end">keys --fast · note, speakers → page</text>
+  <rect x="330" y="79" width="65" height="15" rx="2" class="dot-keys"/><text x="401" y="91" class="t-s">0.155 s</text>
+  <text x="320" y="116" text-anchor="end">keys --fast · chord root, speakers → page</text>
+  <rect x="330" y="105" width="65" height="15" rx="2" class="dot-keys"/><text x="401" y="117" class="t-s">0.155 s</text>
+  <text x="320" y="142" text-anchor="end">band · new chord root (▷), speakers → page</text>
+  <rect x="330" y="131" width="136" height="15" rx="2" class="dot-band"/><text x="472" y="143" class="t-s">0.32 s</text>
+  <text x="320" y="168" text-anchor="end">band · YourMT3+ note, speakers → page</text>
+  <rect x="330" y="157" width="176" height="15" rx="2" class="dot-band"/><text x="512" y="169" class="t-s">0.42 s</text>
+  <text x="320" y="194" text-anchor="end">band · extension shown (G7 → G13)</text>
+  <rect x="330" y="183" width="531" height="15" rx="2" class="dot-band"/><text x="867" y="195" class="t-s">1.26 s</text>
+  <line class="axis" x1="330" y1="216" x2="925" y2="216"/>
+  <text x="330" y="234" text-anchor="middle" class="t-xs">0</text><text x="414" y="234" text-anchor="middle" class="t-xs">0.2</text>
+  <text x="498" y="234" text-anchor="middle" class="t-xs">0.4</text><text x="583" y="234" text-anchor="middle" class="t-xs">0.6</text>
+  <text x="667" y="234" text-anchor="middle" class="t-xs">0.8</text><text x="751" y="234" text-anchor="middle" class="t-xs">1.0</text>
+  <text x="835" y="234" text-anchor="middle" class="t-xs">1.2</text><text x="920" y="234" text-anchor="middle" class="t-xs">1.4</text>
+  <text x="625" y="254" text-anchor="middle" class="t-s">seconds after the music</text>
+</svg>
+<figcaption>Sources (PLAN.md): <code>latency_bench.py</code> (stream time, MAESTRO); <code>e2e_test.py</code> (a rendered
+piano progression, C G/B Am F at 120 bpm, played through the output device while the mode listens live and the page's event
+stream is read on the same clock); <code>ext_test.py</code> on the rendered band songs, measured before the notes were sped
+up. Of the end-to-end time, about 40 ms is the device → loopback capture path and about 30 ms capture blocks and
+transport; the rest is the models' lookahead and hop.</figcaption>
+</figure>
+<p>The trade-off is real: a shorter hop or lookahead costs exact chords (with less future audio the piano model adds
+phantom octaves and bass errors), which is why <code>0.1 / 0.1</code> is the default and <code>--fast</code> an option. The
+roadmap's next steps for latency (a streaming split of the piano model, causal student models) are in PLAN.md, section E.</p>
+
+<h3 id="page-clock">The page's clock</h3>
+<p>Every event carries <code>now</code>, the stream time it describes. The page does not jump to it: events arrive in bursts
+(one per model step), and following them directly made the roll jerk. Instead (<code>now()</code> / <code>setClock()</code> in
+<a href="../hearsight/webui/index.html"><code>index.html</code></a>) the shown time runs on the browser's clock and only glides towards
+the least-delayed event, at most 5% faster or slower than real time, never backwards, snapping only over a 1.5 s gap.
+Measured on replayed events: 0 backward frames, speed within 0.98–1.05× of real time.</p>
+<p>The piano roll's right edge is not "now" either: it is <em>now minus the median delay of the last 60 note starts and
+ends</em>, because a note's end reaches the page late; drawn up to "now", sounding notes looked up to twice their length and
+then snapped back. The Exquis pads and the 88-key strip stay on real time.</p>
+
+<!-- ============================================================ 5 -->
+<h2 id="keys">5. Keys mode, module by module</h2>
+<p>Keys mode is a pipeline of small, testable objects in <code>hearsight/</code>, wired together by
+<a href="../scripts/live_piano.py"><code>scripts/live_piano.py</code></a>. Inside the analysis, everything happens once per beat:</p>
+
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="fig6-t">
+  <title id="fig6-t">What Analyzer.update does with each batch of note events</title>
+  <rect class="b-keys" x="10" y="115" width="150" height="66" rx="8"/>
+  <text x="85" y="140" text-anchor="middle" class="t-b">NoteEvents</text>
+  <text x="85" y="159" text-anchor="middle" class="t-s">on / off, pitch,</text>
+  <text x="85" y="173" text-anchor="middle" class="t-s">velocity, time</text>
+
+  <rect class="box" x="200" y="30" width="190" height="60" rx="8"/>
+  <text x="295" y="54" text-anchor="middle" class="t-b">NoteStore</text>
+  <text x="295" y="73" text-anchor="middle" class="t-s">last 12 s of notes, weights</text>
+  <rect class="box" x="200" y="200" width="190" height="66" rx="8"/>
+  <text x="295" y="224" text-anchor="middle" class="t-b">BeatTracker</text>
+  <text x="295" y="243" text-anchor="middle" class="t-s">onsets → tempo, phase</text>
+  <text x="295" y="258" text-anchor="middle" class="t-s">update(now) → beat times</text>
+
+  <rect class="box" x="425" y="30" width="200" height="60" rx="8"/>
+  <text x="525" y="54" text-anchor="middle" class="t-b">span(prev, b)</text>
+  <text x="525" y="73" text-anchor="middle" class="t-s">profile · bass · what was struck</text>
+  <rect class="box" x="425" y="200" width="200" height="66" rx="8"/>
+  <text x="525" y="224" text-anchor="middle" class="t-b">beat boundary b</text>
+  <text x="525" y="243" text-anchor="middle" class="t-s">or every 0.5 s with</text>
+  <text x="525" y="258" text-anchor="middle" class="t-s">no steady beat</text>
+
+  <rect class="b-keys" x="665" y="10" width="285" height="48" rx="8"/>
+  <text x="680" y="30" class="t-b">LoopTracker.add_beat</text><text x="680" y="48" class="t-s">beat-pattern loop (fallback)</text>
+  <rect class="b-keys" x="665" y="66" width="285" height="48" rx="8"/>
+  <text x="680" y="86" class="t-b">BeatChordTracker.on_beat</text><text x="680" y="104" class="t-s">the chord for this beat</text>
+  <rect class="b-keys" x="665" y="122" width="285" height="48" rx="8"/>
+  <text x="680" y="142" class="t-b">BarTracker.add_beat</text><text x="680" y="160" class="t-s">root changed? bass struck? → beat 1</text>
+  <rect class="b-keys" x="665" y="178" width="285" height="48" rx="8"/>
+  <text x="680" y="198" class="t-b">KeyTracker.add_beat</text><text x="680" y="216" class="t-s">key, scale, spelling (slow)</text>
+  <rect class="b-page" x="665" y="240" width="285" height="50" rx="8"/>
+  <text x="680" y="260" class="t-b">Change list → display</text><text x="680" y="278" class="t-s">▶ new / refines · ▷ from _guess(now)</text>
+
+  <path class="ar" d="M160,135 H180 V60 H198"/>
+  <path class="ar" d="M160,160 H180 V233 H198"/>
+  <path class="ar" d="M390,60 H423"/>
+  <path class="ar" d="M390,233 H423"/>
+  <path class="ar" d="M525,198 V92"/>
+  <path class="ar" d="M625,60 H645 V34 H663"/>
+  <path class="ar" d="M645,60 V90 H663"/>
+  <path class="ar" d="M645,90 V146 H663"/>
+  <path class="ar" d="M645,146 V202 H663"/>
+  <path class="ar" d="M645,202 V265 H663"/>
+</svg>
+<figcaption><code>Analyzer.update(events, now)</code> in <a href="../hearsight/analysis.py"><code>analysis.py</code></a>: each beat
+boundary closes a span of notes, which is summarised once (<code>NoteStore.span</code>) and handed to the four trackers.
+The chord loop (the repeating chord sequence) is then read from the per-beat timeline of chords.</figcaption>
+</figure>
+
+<article class="mod" id="m-capture">
+<h3><a href="../hearsight/capture.py">hearsight/capture.py</a><span class="tag shared">shared</span></h3>
+<p>Records what the PC is playing, as mono audio at the model's sample rate.</p>
+<dl class="io">
+  <dt>Reads</dt><dd>the WASAPI loopback "microphone" of the default output device (here a Focusrite), or the first one whose name contains <code>--device</code></dd>
+  <dt>Emits</dt><dd>float32 mono blocks on a queue: <code>read()</code> takes the next one, <code>read_all()</code> the next one
+    joined with every block already waiting (what piled up while the caller was busy, caught up at once; both live tools use
+    it); optionally the device's own 48 kHz stream to a WAV file</dd>
+  <dt>Used by</dt><dd>both live tools, <code>capture_test.py</code></dd>
+</dl>
+<h4>Main pieces</h4>
+<ul>
+  <li><code>find_loopback(name)</code>: finds the speaker and opens its loopback with <code>soundcard</code>.</li>
+  <li><code>LoopbackCapture</code>: a background thread records 20 ms blocks at 48 kHz, downmixes to mono, resamples with a
+    streaming <code>soxr</code> resampler, and queues the result. <code>started_at</code> is the
+    <code>perf_counter()</code> at the first block, used to measure wall-clock delay.</li>
+  <li><code>raw_path</code>: the untouched 48 kHz multichannel stream is also written as 16-bit WAV (<code>capture_full.wav</code>),
+    for source separation and later models.</li>
+</ul>
+<h4>Limits</h4>
+<ul>
+  <li>Loopback records <em>everything</em> the PC plays (notifications included), and WASAPI sends nothing during silence:
+    <code>soundcard</code> fills the gap and its "data discontinuity" warning is silenced.</li>
+  <li><code>--play</code> self-tests are audible, since they go through the same device.</li>
+</ul>
+</article>
+
+<article class="mod" id="m-piano-engine">
+<h3><a href="../hearsight/piano_engine.py">hearsight/piano_engine.py</a><span class="tag keys">keys</span></h3>
+<p>Loads the ByteDance piano transcription model (Kong et al., trained on MAESTRO) and simulates the live engine over a
+whole file, for the tests.</p>
+<dl class="io">
+  <dt>Reads</dt><dd>the checkpoint <code>data/note_F1=0.9677_pedal_F1=0.9186.pth</code>, 16 kHz audio</dd>
+  <dt>Emits</dt><dd>frame-level outputs at 100 frames/s (onset, offset, frame, velocity regressions for 88 keys) and notes</dd>
+</dl>
+<h4>Main pieces</h4>
+<ul>
+  <li><code>load_model(checkpoint)</code>, <code>SAMPLE_RATE</code> (16 kHz), <code>FPS</code> (100), <code>FRAME_SAMPLES</code> (160).</li>
+  <li><code>to_notes(output_dict)</code>: the package's own post-processor, same thresholds (onset 0.3, offset 0.3, frame 0.1).</li>
+  <li><code>sliding_window_outputs(model, audio, window_s, hop_s, lookaheads_s)</code>: the live scheme, with windows batched
+    for speed. Several lookaheads come out of one pass, since they only change which slice of each window is kept.</li>
+</ul>
+<h4>Method and limits</h4>
+<p>At stream time t the engine sees [t − window, t) and commits [t − lookahead − hop, t − lookahead), so lag ≈ lookahead +
+hop + inference. The model is bidirectional (GRUs), which is why it needs the lookahead at all. It is a piano model: other
+instruments become piano notes, and drums, bass and voice in a full mix become noise.</p>
+</article>
+
+<article class="mod" id="m-live-piano">
+<h3><a href="../hearsight/live_piano.py">hearsight/live_piano.py</a><span class="tag keys">keys</span></h3>
+<p>The real-time piano engine: push audio in, get note-on / note-off events out.</p>
+<dl class="io">
+  <dt>Reads</dt><dd>16 kHz mono blocks of any size (<code>push(block)</code>)</dd>
+  <dt>Emits</dt><dd><code>NoteEvent(kind, pitch, velocity, time, emitted_at)</code>: <code>time</code> is the onset or offset in stream
+    seconds, <code>emitted_at</code> the audio received when it was decided. <code>committed_time</code> is the stream time up to
+    which frames are final (newest audio minus the lookahead): the Analyzer's "now".</dd>
+</dl>
+<h4>Main pieces</h4>
+<ul>
+  <li><code>LivePianoTranscriber(checkpoint, window_s=2.0, hop_s=0.1, lookahead_s=0.1, post="stream")</code>.</li>
+  <li><code>_build_graph()</code>: warms the model on a side CUDA stream, then records one forward pass as a <strong>CUDA graph</strong>.
+    Each step copies the 2 s window into the graph's fixed input tensor and replays it: ~56 ms per 4 s window instead of
+    160–200 ms eagerly, identical output. The GRUs launch two tiny kernels per frame, so the eager model was bound by
+    Python's launch overhead, not by the GPU.</li>
+  <li><code>push(block)</code>: a block holding several hops (the live loop hands over everything that piled up) is caught up
+    in <em>one</em> model run at its last hop, committing all their frames, so falling behind real time cannot add up.</li>
+  <li><code>_step(hops)</code>: replay, take the committed slice (one hop, or several when catching up), hand it to
+    <code>NoteStream</code> (default) or, with <code>post="batch"</code>, re-run the package's post-processor on the last 4 s
+    (<code>_emit</code>, kept for comparison). A silent window (loudest sample under <code>SILENCE</code>, −80 dB) skips the model and
+    commits empty frames, so the GPU idles when nothing plays.</li>
+  <li><code>reset()</code>: new song, keeping the model and graph (the page's ↺ New song).</li>
+</ul>
+</article>
+
+<article class="mod" id="m-note-stream">
+<h3><a href="../hearsight/note_stream.py">hearsight/note_stream.py</a><span class="tag keys">keys</span></h3>
+<p>The piano package's note rules, applied frame by frame as frames are committed and vectorised over the 88 keys,
+instead of re-decoding a multi-second buffer every step (5.6 ms → 0.46 ms a step, identical notes on MAESTRO).</p>
+<h4>Method</h4>
+<ul>
+  <li><strong>Onset</strong> at frame n: the onset regression above 0.3, rising over the 2 frames before and falling over the 2 after
+    (a peak), refined by the regression's sub-frame shift. It is known 2 frames (20 ms) after the peak, and the note-on is
+    emitted then.</li>
+  <li><strong>Offset</strong>: the first frame where the frame output drops to 0.1 or below, or an earlier offset-curve peak if it is
+    closer to the end; at most 600 frames (6 s); a re-strike of the same key ends the previous note one frame before.</li>
+</ul>
+<p>The state is a handful of arrays of 88 (<code>bgn</code>, <code>disappear</code>, <code>offset_at</code>…), so one step is a few
+NumPy operations.</p>
+</article>
+
+<article class="mod" id="m-analysis">
+<h3><a href="../hearsight/analysis.py">hearsight/analysis.py</a><span class="tag keys">keys</span></h3>
+<p>Ties beats, bars, loop, chords and key together for the live display (the <code>Analyzer</code> of figure above).</p>
+<dl class="io">
+  <dt>Reads</dt><dd>NoteEvents and the engine's <code>committed_time</code></dd>
+  <dt>Emits</dt><dd><code>Change(time, beat, position, chord, bpm, loop_length, refines, provisional)</code> for each chord line
+    to show or rewrite; also <code>loop_summary()</code>, <code>display_position()</code>, <code>bar_length()</code>, <code>tempo()</code></dd>
+</dl>
+<h4>Main pieces</h4>
+<ul>
+  <li><code>Analyzer.update(events, now)</code>: feeds onsets to the beat tracker; for each beat boundary (or every 0.5 s,
+    <code>FALLBACK_STEP</code>, without a steady beat) takes the span's profile and bass, and updates loop, chord, bar and key.
+    A change that only completes the previous chord (A5 → Am) or only moves its bass (C → C/E) is marked
+    <code>refines</code>: same line.</li>
+  <li><code>_guess(now)</code>: the provisional chord from the beat so far. It needs struck upper notes, a lead of
+    <code>PROVISIONAL_MARGIN</code> (0.15) over the shown chord, and not mostly the shown chord's notes
+    (<code>GUESS_INSIDE</code> 0.7: an arpeggio of the shown chord must not trigger a guess).</li>
+  <li><code>_chord_loop()</code>: the <em>chord-level loop</em>: the smallest sequence of 2–8 chords heard twice in a row (same roots,
+    lengths within a beat or 25%). Once found it is kept until no loop has matched for a whole cycle, so one varied pass
+    doesn't make the counter jump. Beat 1 of the loop goes on a bar start (<code>_bar_start</code>), preferring the tonic chord.</li>
+  <li><code>loop_info()</code>: the chord loop, else the beat-pattern loop (<code>LoopTracker</code>), else a "loop" of one bar,
+    so the beat in the bar is still counted.</li>
+</ul>
+<h4>Limits</h4>
+<ul>
+  <li>A chord appears about one beat after the engine lag unless the guess fires; arpeggios still give more lines than real
+    changes (1.3× on rendered progressions).</li>
+  <li>Loops longer than 8 chords or 16 beats are not found; modal vamps (a loop resting on the ii chord) are shown in the
+    relative major (PLAN.md, section A).</li>
+</ul>
+</article>
+
+<article class="mod" id="m-rhythm">
+<h3><a href="../hearsight/rhythm.py">hearsight/rhythm.py</a><span class="tag keys">keys</span><span class="tag tuning">being tuned</span></h3>
+<p>Beats, bars and the beat-pattern loop, from note onsets (which are accurate to a few ms, a cleaner rhythm signal than raw audio).</p>
+<h4>Main pieces</h4>
+<ul>
+  <li><strong><code>BeatTracker</code></strong>: an onset impulse train over the last 8 s (weighted by velocity, ×1.6 below G3 because the
+    bass marks the beat), smoothed by a 20 ms Gaussian. Its autocorrelation, times a log-normal tempo prior around 120 bpm,
+    gives the period. The score also asks the half lag and the double lag to repeat: a syncopated riff repeats at 3/4 of a
+    beat, but its half is off the grid. A comb filter over the train (recent onsets weighing more, continuity with the last
+    beat ±40 ms) gives the phase. Small drift is followed; a jump (double or half tempo) must persist 5 estimates.
+    <code>update(now)</code> emits each beat once, in order, with a stable index.</li>
+  <li><strong>The pitch-cycle rule</strong> (<code>_single_stream</code>, <code>_pitch_cycle</code>): in a slow piece with a running
+    accompaniment, one note at a time and three to a beat (a triplet arpeggio), every note repeats evenly, so the onsets alone
+    take <em>each note</em> for the beat and chords get decided on every arpeggio note. When the window is such a stream (70% of
+    notes struck alone, about one per period found), the tracker also keeps one onset train per pitch class and asks where the
+    same pitches come back: if they recur 3 notes on more than 1 or 2 notes on (by <code>CYCLE_MIN</code>, 0.03), the beat is
+    3 notes long. A 4-note figure (root, fifth, octave, fifth) comes back after 2 as well, so it is not regrouped.</li>
+  <li><strong>A tempo set by the user</strong> (<code>BeatTracker.fixed</code>, seconds per beat): typed or tapped on the page, or
+    <code>--tempo</code>. The period is then not estimated; only the phase (where the beats fall) still is.</li>
+  <li><strong><code>BarTracker</code></strong>: bar length (4 or 3) and beat 1, from where chord roots change and bass notes are struck,
+    both of which happen most on beat 1. Evidence per position decays over 48 beats; a new answer must lead by 10% for 8 beats;
+    3/4 must be clearly better than 4/4.</li>
+  <li><strong><code>LoopTracker</code></strong>: one 12-bin feature per beat plus its bass; the loop length is the smallest lag (2–16 beats)
+    at which the sequence matches itself; its start is the position where the harmony changes most.</li>
+</ul>
+<h4>Limits</h4>
+<p>Without drums, parts with many anticipations put more notes on the "and" than on the beat, and the comb filter can lock
+half a beat off. On a stream of single running notes nothing marks the beat, so the pitch-cycle rule finds the pulse only
+part of the time; setting the tempo on the page is the fallback. The bar tracker's usual miss is half a bar off, when the
+harmony moves every 2 beats.</p>
+<div class="note">This file has uncommitted work in progress on disk (the pitch-cycle rule extended to the case where the onsets
+took <em>two</em> notes for the beat). This section describes the committed version.</div>
+</article>
+
+<article class="mod" id="m-harmony">
+<h3><a href="../hearsight/harmony.py">hearsight/harmony.py</a><span class="tag shared">shared</span></h3>
+<p>Chords per beat and the key, from notes. Band mode imports its <code>KeyTracker</code>, <code>Chord</code> and the extension
+tables too.</p>
+<dl class="io">
+  <dt>Reads</dt><dd>NoteEvents (keys mode), or per-beat chord-tone profiles (band mode)</dd>
+  <dt>Emits</dt><dd>the shown <code>Chord(root, quality, bass)</code>; the committed <code>Key</code>, its scale, spelling and
+    tonality name ("A minor", "E Phrygian dominant")</dd>
+</dl>
+<h4>Main pieces</h4>
+<ul>
+  <li><strong><code>Chord</code></strong> (frozen dataclass): <code>pitch_classes</code>, <code>name(names=…)</code>; a slash bass is spelled as the
+    chord tone it is (Emaj7/D♯, its 7th), via <code>scales.degree_name</code>.</li>
+  <li><strong><code>chord_score(profile, root, quality, bass)</code></strong>: share of the profile inside the chord, minus 0.6× the share
+    outside, minus 0.15 per chord tone with under 10% weight, minus 0.05 per tone beyond a triad, minus a <code>RARITY</code>
+    cost (aug, dim, sus2… need clearer evidence), plus a bonus when the bass is the root (0.08) or a chord tone (0.03).
+    <code>best_chord</code> takes the best of 15 qualities × 12 roots, then <code>on_bass</code> renames a diminished or suspended
+    triad over another bass from that bass when a chord there has the same notes, or all but its 5th: Adim/C → Cm6,
+    Dsus4/G → Gsus2. Other chords keep their inversions (Gm/B♭, Am7/C), as real charts mostly write them.</li>
+  <li><strong><code>NoteStore.span(t0, t1)</code></strong>: the profile of one beat. Notes struck in the beat count fully plus a bonus,
+    except a note struck after the first third of the beat, which counts half (<code>OFF_BEAT</code>: a melody's passing note
+    between beats should not outvote the chord);
+    notes still sounding from before count half, by overlap; a released note rings at least 0.3 s (piano and Rhodes notes are
+    often closed early). The bass is the lowest struck note, or a note held under an arpeggio; a quieter phantom an octave
+    below another note (a known model artefact) is skipped.</li>
+  <li><strong><code>BeatChordTracker.on_beat</code></strong>: the shown chord changes only when a new one is clearly better: its lead adds up
+    over consecutive beats while the same root leads (margin 0.5, only 0.15 at a bar or loop start, where chords usually
+    change). A subset of the shown chord (C5 under C) never replaces it. A beat with only bass notes keeps the chord if the
+    bass belongs to it, else shows "X (bass)". The slash bass is set when a chord starts and moves only at a bar start, so
+    broken-chord left hands don't flicker C ↔ C/E.</li>
+  <li><strong><code>KeyTracker</code></strong>: Krumhansl–Kessler major/minor profiles (C. L. Krumhansl and E. J. Kessler,
+    <em>Psychological Review</em> 89/4, 1982, show them only as a graph, Fig. 2, p. 343; the numbers in
+    <code>harmony.py</code> are the commonly tabulated ones, whose source is not among those read here: R. Cohn,
+    <em>Music Theory Spectrum</em> 29/1, 2007, p. 111, quotes two of them from Krumhansl's book of 1990, p. 30, not read) correlated with a decaying (60 s) histogram of how
+    long notes <em>sound</em> (not how often they are struck: a repeated bass note must not outweigh a held chord), plus
+    <code>_chord_fit</code>: which keys the recent chords belong to, the tonic and dominant (V, with its major 3rd) counting extra,
+    and a bonus for the first chord. Two levels: the <em>estimate</em> re-scored every beat, and the shown <em>key</em>, committed
+    after 8 s of music once the estimate has held 3 s, changed only when another key leads by 0.1 for 15 s. The scale and the
+    spelling are chosen (<code>scales.choose</code>, <code>scales.spell</code>) and frozen with it. <code>home()</code> finds a
+    "home chord" that is not the key's tonic (E in E Phrygian dominant), ignoring a Lydian one (a minor song opening on its
+    ♭VI).</li>
+  <li><strong>Extensions</strong> (<code>EXTENDED</code>, <code>EXTENSION_RULES</code>, <code>extend</code>, <code>extensions_of</code>): how a basic
+    chord plus colour notes is named: G7 + A → G9, + E → G13; Cmaj7 + F♯ → Cmaj7♯11; Dm7 + E → Dm9; a natural 11 on a major or
+    dominant chord is a sus chord and is never offered. Used by band mode.</li>
+</ul>
+<h4>Limits</h4>
+<p>Notes alone confuse relative keys; a right-hand-only arpeggio (A C E without A in the bass) reads as C; a melody note can
+turn a chord into another (G♯aug read as Fm6/G♯); a sung line in keys mode counts as harmony.</p>
+</article>
+
+<article class="mod" id="m-scales">
+<h3><a href="../hearsight/scales.py">hearsight/scales.py</a><span class="tag shared">shared</span></h3>
+<p>The scale shown with the key, chosen from the notes heard, and how notes are spelled.</p>
+<h4>Method</h4>
+<p>Songs in a minor key rarely keep to one textbook scale: they use G in most chords of A minor and G♯ (the leading tone) in
+the dominant E. So 27 candidates (<code>SCALES</code>: the 7 modes, minor + leading tone, minor + raised 6th and 7th, harmonic
+and melodic minor, Phrygian dominant, Lydian dominant, harmonic major, double harmonic, pentatonics, blues, whole tone,
+diminished…) are rooted on the tonic and scored on the session's note shares:</p>
+<pre><code>score = share inside − share outside
+        − UNUSED × evidence × (scale notes not heard)    # evidence grows to 1 over 60 s
+        − cost(scale)                                     # how unusual it is; the key's own scale costs 0</code></pre>
+<p>Transcription noise is taken off first (<code>denoise</code>: the mean of the 3 least-heard notes is subtracted from every
+note). The "+ leading tone" sets need both 7ths heard.</p>
+<h4>Spelling</h4>
+<p><code>spell()</code> writes the key signature's notes with its flats or sharps, and every other note as its degree above the
+tonic: the raised 7th of G minor is F♯ (not G♭), borrowed notes are flat degrees (E♭ in G major, not D♯), the blues scale's
+extra note is a ♭5. <code>degree_name()</code> avoids C♭, F♭, E♯, B♯ and double accidentals.</p>
+<p>Measured by <code>scale_test.py</code>: 32/32 synthetic cases and 8/8 chord progressions (Mixolydian vamp, flamenco Phrygian
+dominant, D harmonic minor…), holding with up to 2.4% transcription noise per note.</p>
+</article>
+
+<article class="mod" id="m-theory">
+<h3><a href="../hearsight/theory.py">hearsight/theory.py</a><span class="tag shared">shared</span></h3>
+<p>What a chord or a note does in the key. Standard library only (imported by both modes).</p>
+<ul>
+  <li><code>degree(pc, tonic)</code>: 1 ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7, counted on the major scale (a minor key's own 3rd is ♭3).</li>
+  <li><code>numeral(root, quality, tonic)</code>: ii7 for Dm7 in C, V7 for E7 in A minor, ♭VII for B♭ in C; ° diminished, ø half-diminished.</li>
+  <li><code>outside(...)</code>: why a chord with notes outside the scale works: the minor key's dominant with its leading tone, a
+    secondary dominant (V7 of the next chord; live the next chord is unknown, so "probably V of x"), the Neapolitan ♭II, a
+    diminished passing chord, a chord borrowed from the parallel key, the Dorian IV, or plain chromatic.</li>
+  <li><code>note_role(...)</code>: what a note over a chord is: chord tone, colour (9th, 11th, ♯11th, 13th), passing, leading tone,
+    blue note (♭3 ♭5 ♭7 in major), raised 6th, borrowed ♭6, a half-step approach to a chord tone, or chromatic.</li>
+</ul>
+</article>
+
+<article class="mod" id="m-offchord">
+<h3><a href="../hearsight/offchord.py">hearsight/offchord.py</a><span class="tag shared">shared</span></h3>
+<p>The page's <em>Off the chord</em> widget: the notes heard over the shown chord that are not in it, and what each does. It only
+explains; the chord shown never changes because of these notes.</p>
+<dl class="io">
+  <dt>Reads</dt><dd><code>set_key(tonic, scale, names)</code>, <code>set_chord(name, root, quality, pcs, since, refines)</code>,
+    <code>note_on</code> / <code>note_off</code> (voice and drums ignored)</dd>
+  <dt>Emits</dt><dd>a <code>harmony</code> event when its content changes: the chord's numeral, why it leaves the scale, and the off notes
+    (outside the scale first) with degree, role and reason</dd>
+</dl>
+<h4>Method and limits</h4>
+<p>A note counts when its pitch class is struck twice within the chord, after the chord began, and at least 0.3 s ago
+(<code>settle_s</code>). The settle matters: most noise is the <em>next</em> chord's notes, heard before the display changes and
+counted against the chord still shown. On rendered progressions where only chord tones are played (so every listed note
+is noise), this lists 0.08 notes per chord, against 0.73 for "struck once" (<code>offchord_test.py</code>). A note is read
+against the chord shown, which can be a beat late or wrong, and over a pentatonic scale the key's 4th and 7th count as outside.</p>
+</article>
+
+<article class="mod" id="m-script-live">
+<h3><a href="../scripts/live_piano.py">scripts/live_piano.py</a><span class="tag keys">keys · entry point</span></h3>
+<p>The keys-mode live tool. Its <code>main()</code> is the best place to see the whole chain in 60 lines.</p>
+<ul>
+  <li>Loads <code>LivePianoTranscriber</code>, optionally starts <code>LiveServer</code> (<code>--web</code>, port 8765).</li>
+  <li>Live: reads everything the capture queued (<code>cap.read_all()</code>), <code>engine.push(block)</code>, then
+    <code>Display.update(events, engine.committed_time)</code>. With <code>--file</code>: the file is cut into 320-sample (20 ms)
+    blocks and fed the same way, at real speed when <code>--web</code> is on, so the page can be followed; <code>--file X --log
+    Y.json</code> keeps the notes keys mode found, on the file's own clock (what <code>midi_eval.py</code> and
+    <code>section_eval.py</code> score as "keys").</li>
+  <li><code>Display</code>: prints one line per chord change with its degree in the key (ii7, V7, ♭VII, from
+    <code>theory.numeral</code>; ▷ guess, ▶ decision; a refinement rewrites the line with <code>\r</code>), and publishes the page's
+    events: <code>note</code>, <code>chord</code>, <code>harmony</code>, and once per decided beat <code>beat</code>, <code>tempo</code>,
+    <code>key</code>, <code>loop</code>; <code>tick</code> every 0.1 s. <code>check_reset()</code> handles the page's ↺ New song
+    (zeroes the model window, new Analyzer) and a tempo set on the page (<code>take_tempo()</code> → <code>beats.fixed</code>).</li>
+  <li><code>--tempo BPM</code>: the song's tempo, if known; like the page's tempo field, it is kept across new songs.</li>
+  <li><code>--log &lt;private&gt;/songs/my_song/capture.json</code> saves <code>capture.wav</code> (16 kHz mono), <code>capture_full.wav</code>
+    (48 kHz) and every event with its wall-clock time, for later tests.</li>
+  <li>Ctrl+C prints the summary: median tempo while the beat was steady, the loop (<code>A♭/E♭ ×3 | C ×2 | …</code>), key, scale
+    and notes heard.</li>
+</ul>
+</article>
+
+<!-- ============================================================ 6 -->
+<h2 id="band">6. Band mode</h2>
+<p>Band mode lives in <a href="../models/band/"><code>models/band/</code></a> and runs in its own environment, but imports the shared
+<code>hearsight</code> pieces it needs (<code>KeyTracker</code>, <code>Chord</code> and the extension tables from <code>harmony.py</code>,
+<code>OffChordNotes</code>, the web server and events). Its chain: audio → BTC (chord per ~93 ms frame) and Beat This! (beat and
+downbeat logits) on moving windows → a steady beat grid and bar counter → one chord vote per beat → display; optionally notes
+from a worker process, which also add chord extensions.</p>
+
+<article class="mod" id="m-band-run">
+<h3><a href="../models/band/run.py">models/band/run.py</a><span class="tag band">band</span></h3>
+<p>The two band models as classes, plus a command line that runs them on files (whole file or the live window simulation)
+and writes <code>OUT_DIR/&lt;stem&gt;.json</code> with chord segments, beats and downbeats.</p>
+<ul>
+  <li><strong><code>Chords</code></strong>: BTC (Park et al., ISMIR 2019), large vocabulary (170 chords: maj, min, 7, maj7, min7, dim, aug,
+    sus2, sus4, maj6, min6, dim7, hdim7, minmaj7 on 12 roots, plus N and X). Features: log-CQT at 22,050 Hz, 144 bins at 24 per octave,
+    hop 2048 (~93 ms a frame); a bidirectional transformer over 108 frames (~10 s), one label per frame.</li>
+  <li><strong><code>Beats</code></strong>: Beat This! (Foscarin et al., ISMIR 2024, <code>final0</code> checkpoint), log-mel at 50 frames/s,
+    a transformer giving beat and downbeat logits.</li>
+  <li><code>whole</code> and <code>window</code> modes for each, used by <code>band_test.py</code> and <code>show_chart.py</code>.</li>
+  <li><strong>Speed</strong> (38 → 13 ms a live step, same outputs): <code>_cached_filter_fft</code> keeps librosa's CQT filter bank,
+    which it otherwise rebuilt on every call (80% of the CQT's time; each call gets a copy, since librosa rescales it in place);
+    <code>Graph</code> replays a model call as a CUDA graph, one per input shape (BTC 11.6 → 2.2 ms, Beat This! 10.5 → 6.4 ms:
+    both were bound by launching small kernels, so fp16 changed nothing); BTC's position signal and attention mask are moved to
+    the GPU once instead of copied on every call. <code>Beats.live()</code> is the live window's call.</li>
+</ul>
+<p>Labels are BTC's own (<code>"G:min7"</code>); <code>live.py</code> maps them to ours (<code>parse</code>, <code>TO_OURS</code>: min7 → m7, hdim7 → m7♭5).</p>
+</article>
+
+<article class="mod" id="m-band-live">
+<h3><a href="../models/band/live.py">models/band/live.py</a><span class="tag band">band · entry point</span></h3>
+<p>The band-mode live tool: <code>uv run --project models/band models/band/live.py [--web] [--notes [piano]] [--tempo BPM] [--file FILE]</code>.</p>
+<h4>Main pieces</h4>
+<ul>
+  <li><strong><code>StreamingBand</code></strong>: every BTC frame (~0.09 s, <code>--hop-frames 1</code>) of new audio, runs BTC on the CQT of the
+    last ~10 s and commits the frame that ends one frame before the newest audio (<code>--look-frames 1</code>); runs Beat This!
+    on the last 10 s and commits the logits ending 0.3 s before it, then peak-picks them (local maxima above 0 within ±3 frames,
+    at least 0.1 s apart; a downbeat when a downbeat logit nearby is positive). A block holding several hops is caught up in one
+    step that commits all their frames. <code>vote(t0, t1)</code> is the label most committed frames give over a beat.</li>
+  <li><strong><code>BeatGrid</code></strong>: Beat This! sometimes switches to double or half tempo for a while, which made bars of 8 or 2.
+    The song's beat period is the most common gap between the tracker's own beats (±10%); a beat under 0.7 of it after the
+    last is dropped (its downbeat flag moves to the next beat), a gap of 1.5 periods or more gets the missing beats added.
+    With a tempo set on the page or by <code>--tempo</code> (<code>fixed</code>), the beats are spaced by it instead: a tracker beat
+    within 35% of a beat of the one due pulls the grid a third of the way towards it (the phase), others are dropped, and
+    <code>tick(now)</code> adds on time the beats the tracker gives none for (after 35% of a beat plus the tracker's usual delay).</li>
+  <li><strong><code>Meter</code></strong>: 3 or 4 beats per bar and the bar's phase, from the recent downbeat flags (a flag on the phase +1,
+    elsewhere −0.5, older beats ×0.9; 4/4 gets a head start of 0.6). Another phase takes over after leading for 4 beats (a new
+    meter: 8), or at once when two flags a bar apart agree on it and the current bar start was not flagged.</li>
+  <li><strong><code>find_loop</code></strong>, <code>loop_agreement</code>: the same chord-level loop as keys mode (2–8 chords heard twice),
+    kept while 70% of a cycle's beats repeat.</li>
+  <li><strong><code>Display.decide</code></strong>: the chord shown after each beat. A new chord replaces the shown one at a bar start, or once it
+    has won 2 beats in a row; the same chord with or without its 7th or 6th keeps the shown name (BTC hears the 7th on some
+    beats and not others, which made C ↔ Cmaj7 lines).</li>
+  <li><strong><code>Display.on_beat</code></strong>: per beat: bar position (<code>Meter</code>), chord vote, the key (<code>KeyTracker</code> fed the
+    chord's tones as a profile, plus the chord), tempo once 8 gaps are steady (halved above 200 bpm; the set tempo when there is
+    one), ▷ on a new chord's first beat, ▶ or revert on the next, the loop, and the terminal line with the chord's degree in the
+    key (<code>degree</code>: ii7, V7, ♭VII, extensions included).</li>
+  <li><strong><code>Display.on_step</code></strong>: the guess between beats. By default (<code>recent_guess</code>,
+    <code>--early-frames 1</code>) it looks at BTC's newest committed frame(s), whatever the beat: a new chord there is shown as ▷.
+    BTC commits a new root 0.35–0.38 s after a change on the rendered tests; the older rule (<code>--beat-guess</code>) counted the
+    frames since the last beat, where the old chord's frames outvoted the new ones until the next beat, so the guess came with
+    the beat. The newest-frame guess shows a new root 0.2–0.45 s sooner, for more ▷ lines per change (about 1.5 → 2.0–2.4) and
+    more wrong guesses, which is why the page keeps a guess as a quiet hint.</li>
+  <li><strong>Extensions</strong> (<code>add_note</code>, <code>extensions_heard</code>, <code>update_extensions</code>): with <code>--notes</code>, the
+    9ths, 11ths and 13ths heard over the shown chord rewrite its line (G7 → G13). A note counts if held 0.3 s within the chord
+    or struck twice, weighted by family (keys, guitar, synth, strings 1; winds, other ½; voice and bass 0), needs 30% of the
+    weight of the chord's best-heard tone, and counts only on the frames where BTC still names this chord's root (the next
+    chord's notes arrive before the display changes). Extensions are only added within a chord, never removed.</li>
+  <li><code>main()</code> / <code>feed(block)</code>: the loop of figure 2 (live, <code>feed(cap.read_all())</code>); it also polls the page's
+    New song and tempo (<code>take_reset</code>, <code>take_tempo</code>). <code>--dump FILE</code> writes every decision with the stream
+    time it appeared, which <code>chart_eval.py</code>, <code>section_eval.py</code>, <code>ext_test.py</code> and
+    <code>outline_test.py</code> score. Note pacing: <code>--notes-hop</code> (0.25 s), <code>--notes-lookahead</code> (0.1 s),
+    <code>--notes-duty</code> (0.7).</li>
+</ul>
+<h4>Limits</h4>
+<p>BTC has no slash chords and stops at 7ths and 6ths (hence the extensions from notes). Beat This! knows ordinary meters
+only: a 10-beat loop got its downbeats wrong. The first ~10 s are shaky while the window fills, and free-tempo intros have no
+reliable tempo or key.</p>
+</article>
+
+<article class="mod" id="m-band-notes">
+<h3><a href="../models/band/notes.py">models/band/notes.py</a> + <a href="../models/band/notes_worker.py">notes_worker.py</a><span class="tag band">band</span></h3>
+<p>Notes by instrument from YourMT3+, which (unlike the piano model) names each note's instrument, so the page can hide drums
+and voice. On the rendered band songs, YourMT3+ filtered to keyboard and bass families scored 87.2% keys F1 against 64.7%
+for the piano model (<code>band_notes_test.py</code>).</p>
+<h4>The pipe protocol</h4>
+<ul>
+  <li><strong>stdin</strong> (to the worker): frames of 16 kHz mono float32, each a 4-byte little-endian length in samples then the
+    samples; length 0 ends the stream, <code>0xFFFFFFFF</code> resets (new song).</li>
+  <li><strong>stdout</strong> (from the worker), one JSON object per line: <code>{"ready": true}</code>, then new notes
+    <code>{"id", "onset", "offset" (null while open), "pitch", "program", "is_drum"}</code>, closes <code>{"id", "close"}</code>, and per
+    decode <code>{"decode", "wait", "at"}</code>.</li>
+</ul>
+<h4>Method</h4>
+<ul>
+  <li>Every ≥0.25 s of audio the worker decodes the last 2.048 s and sends the notes whose onset lies between the previous range
+    and 0.1 s before the newest audio. <strong>Pacing</strong> (<code>--duty 0.7</code>): the next decode waits until decoding is at most
+    70% of the time (decode time / 0.7, up to 1.6 s), so the worker never builds a backlog and the GPU stays free for the chord
+    and beat models and the browser. Against the older settings (a decode every 0.5 s, 0.25 s lookahead, at most 40%), this costs about twice the note model's GPU time,
+    and the page keeps its full frame rate; less audio after a note did not cost accuracy on the rendered band songs
+    (<code>note_strategies.py</code>: 89.9% F1 at 0.1 s, 89.3% at 0.25 s). End to end, a note now reaches the page 0.42 s after it
+    sounds (median, <code>e2e_test.py</code>), against 0.56 s before the shorter lookahead.</li>
+  <li><strong>Open notes</strong>: a note still sounding at the window's end is sent open, and each later window looks for it again (same
+    pitch, onset within 0.1 s, instrument preferred but not required, since YourMT3+ often renames it). Found with an end, it
+    closes there; not found by 2 windows in a row (<code>--close-misses 2</code>) or once its onset leaves the window, it closes where
+    it was last heard. This cut stale outlines on the pads by about a quarter on the rendered songs.</li>
+  <li><code>StreamingNotes</code> (in the main process) resamples, writes frames, reads lines on a thread, maps the GM program to a
+    display family (<code>family()</code>: keys, bass, guitar, strings, winds, synth, voice for programs 100/101, other), and stamps
+    each note with <code>ready</code>: when it would reach a live display. With <code>--file</code> (faster than real time),
+    <code>sync(now)</code> and <code>take(now)</code> release notes exactly when they would have arrived live.</li>
+</ul>
+</article>
+
+<article class="mod" id="m-ymt3-graph">
+<h3><a href="../models/band/ymt3_graph.py">models/band/ymt3_graph.py</a><span class="tag band">band</span></h3>
+<p>YourMT3+ writes its notes token by token: ~42 decoder steps per window, each running 8 T5 layers for its 13 instrument
+channels. A step took ~7.5 ms however many channels it decoded: the time went to launching hundreds of small GPU operations from
+Python. <code>GraphDecoder</code> rewrites one step with fixed shapes (a 256-token self-attention cache masked beyond the current
+position, cross-attention keys and values computed once per window) on the model's own modules, records it as a CUDA graph and
+replays it: ~0.13 s a window instead of ~0.4 s, with the same tokens up to fp16 summation order. <code>notes_worker.py --no-graph</code>
+falls back to the original loop (it also falls back by itself if the graph fails).</p>
+</article>
+
+<article class="mod" id="m-piano-notes">
+<h3><a href="../models/band/piano_notes.py">models/band/piano_notes.py</a><span class="tag band">band</span></h3>
+<p><code>--notes piano</code>: band mode's chords (BTC) with keys mode's piano model for the notes, in the same process
+(<code>LivePianoTranscriber</code> from <code>hearsight</code>). Same interface as <code>StreamingNotes</code>, but notes come as keys mode's
+on/off events by pitch, about 0.2 s late. The recommended setup for solo piano: exact notes, and BTC's harmony.</p>
+</article>
+
+<!-- ============================================================ 7 -->
+<h2 id="webui">7. The live page</h2>
+<p><a href="../hearsight/webui/"><code>hearsight/webui/</code></a> is standard library only, so both modes serve it from their own
+environment: keys mode on <a href="http://localhost:8765">localhost:8765</a>, band mode on
+<a href="http://localhost:8766">localhost:8766</a>.</p>
+
+<article class="mod" id="m-server">
+<h3><a href="../hearsight/webui/server.py">hearsight/webui/server.py</a> and <a href="../hearsight/webui/events.py">events.py</a><span class="tag page">page</span></h3>
+<ul>
+  <li><code>LiveServer(port)</code>: a <code>ThreadingHTTPServer</code> on its own thread. <code>GET /</code> serves
+    <code>index.html</code>; <code>GET /events</code> is a Server-Sent Events stream (one queue per open page, a <code>: ping</code>
+    comment every 15 s of quiet); <code>POST /reset</code> sets <code>reset_requested</code>; <code>POST /tempo</code> with
+    <code>{"bpm": 84}</code> (30–300) or <code>{"bpm": null}</code> (automatic again) sets <code>tempo_requested</code>.</li>
+  <li><code>publish(event)</code>: JSON-encodes and queues the event for every page, from any thread. The latest event of each
+    <code>STICKY</code> type (hello, chord, key, loop, tempo) is replayed to a page that connects later, so it shows the current
+    state at once.</li>
+  <li><code>take_reset()</code> / <code>publish_reset(now)</code>: the live loop polls the first, starts its analysis over, then clears
+    the pages and the replay state. <code>take_tempo()</code> returns <code>(bpm or None,)</code> once per tempo set on the page;
+    keys mode puts it in <code>BeatTracker.fixed</code>, band mode in <code>BeatGrid.fixed</code>.</li>
+  <li><code>events.py</code>: <code>key_event(kt, now)</code>, <code>chord_event(...)</code>, <code>beat_event(...)</code> build the dicts
+    shared by both modes, so the page sees one format.</li>
+</ul>
+</article>
+
+<h3 id="events">Event types</h3>
+<p>Every event is a JSON object with a <code>type</code> and <code>now</code> (the stream time it describes, which drives the
+<a href="#page-clock">page clock</a>).</p>
+<div class="tablewrap"><table>
+  <tr><th>type</th><th>Fields</th><th>Sent</th><th>The page</th></tr>
+  <tr><td><code>hello</code></td><td><code>mode</code> ("keys" | "band"), <code>source</code> (device or file), <code>notes</code> (band: null, "yourmt3", "piano")</td><td>at start</td><td>title, hints; band mode without notes keeps only the chord lane</td></tr>
+  <tr><td><code>note</code></td><td>keys and <code>--notes piano</code>: <code>kind</code> on/off, <code>pitch</code>, <code>velocity</code>, <code>time</code>.<br>YourMT3+: on with <code>id</code>, <code>pitch</code>, <code>time</code> (onset), <code>off</code> (null while open), <code>family</code>; off with <code>id</code>, <code>time</code></td><td>as decided</td><td>roll, 88-key strip, pad fills; hand guess for notes without a family</td></tr>
+  <tr><td><code>chord</code></td><td><code>name</code>, <code>root</code>, <code>pcs</code> (pitch classes lit), <code>time</code> (beat it began), <code>provisional</code>, <code>refines</code>, <code>where</code> ("loop 2 · 5/8", "bar 7 · beat 1")</td><td>each ▷ / ▶ / rewrite</td><td>a guess: the "next: Am?" hint only; confirmed: big chord, chord history, roll's chord lane, chord borders on the pads</td></tr>
+  <tr><td><code>harmony</code></td><td><code>chord</code>, <code>numeral</code>, <code>why</code>, <code>notes</code>: [{<code>pc</code>, <code>name</code>, <code>degree</code>, <code>role</code>, <code>why</code>, <code>outside</code>, <code>count</code>, <code>families</code>}]</td><td>when it changes (~1 per chord line)</td><td>numeral, reason, <em>Off the chord</em> chips and rows</td></tr>
+  <tr><td><code>beat</code></td><td><code>beat</code> (1-based), <code>length</code>, <code>bar</code>, <code>label</code></td><td>each beat</td><td>beat dots (bar starts marked), position text</td></tr>
+  <tr><td><code>tempo</code></td><td><code>bpm</code> (null while unsteady), <code>set</code> (true while the user's tempo is kept)</td><td>each beat</td><td>tempo, marked "(set)"; the Auto button</td></tr>
+  <tr><td><code>key</code></td><td><code>key</code> ("A minor", or "listening…"), <code>mode</code> (scale text), <code>tonic</code>, <code>scale</code>, <code>altered</code>, <code>names</code> (the 12 spellings), <code>heard</code> (12 shares)</td><td>each beat</td><td>key, scale tint on the pads, degrees, spelling everywhere, notes-heard bars; places the bottom-left pad</td></tr>
+  <tr><td><code>loop</code></td><td><code>text</code> ("8 beats: Dm7 ×2 | G7 ×2 | Cmaj7 ×4")</td><td>each beat</td><td>loop line</td></tr>
+  <tr><td><code>tick</code></td><td>(only <code>now</code>)</td><td>every 0.1 s of stream</td><td>keeps the clock fed in silence</td></tr>
+  <tr><td><code>stats</code></td><td><code>band</code> (chord+beat models' share of real time), <code>decode</code> (longest recent decode, s), <code>notes</code> (note model's busy share)</td><td>band mode, every 2 s</td><td><code>?perf</code> overlay</td></tr>
+  <tr><td><code>reset</code></td><td>(only <code>now</code>)</td><td>after ↺ New song</td><td>clears everything</td></tr>
+</table></div>
+<p><code>server.STICKY</code> also lists a <code>summary</code> type that nothing sends at the moment.</p>
+
+<article class="mod" id="m-index">
+<h3><a href="../hearsight/webui/index.html">hearsight/webui/index.html</a><span class="tag page">page</span></h3>
+<p>One file, no libraries: HTML panels, CSS with light and dark themes, and one script. Settings are kept in
+<code>localStorage</code> under <code>transcriptor.*</code>. Reading order inside the script:</p>
+<ul>
+  <li><strong>State</strong> at the top: <code>notes</code> (pitch, on, off, velocity, family, hand), <code>chords</code> (history),
+    <code>scale</code>, <code>names</code>, <code>layout</code> (the pad settings).</li>
+  <li><strong><code>handle(ev)</code></strong> near the bottom: the event switch, the entry to everything else; <code>connect()</code> opens the
+    <code>EventSource</code>.</li>
+  <li><strong>Chord panel</strong>: <code>showChord</code> (a ▷ guess goes to the "next: Am?" hint, kept hidden rather than removed so
+    nothing moves; the confirmed event promotes it or the hint just goes away; the history: a refinement rewrites the last
+    chip), <code>renderChord</code>, <code>showHarmony</code> / <code>renderHarmony</code> (the off-chord widget; notes of hidden
+    families are left out; the <code>harmony</code> event of a guess is kept aside until it is confirmed), <code>showBeat</code>,
+    <code>showKey</code>.</li>
+  <li><strong>Tempo set by hand</strong> (<code>sendTempo</code>): a number typed next to the tempo, or <strong>Tap</strong> in time with the
+    beat (the median gap of the last taps, sent from the third; a pause over 2 s starts over), is sent as <code>POST /tempo</code>;
+    <strong>Auto</strong> sends <code>null</code>. Useful when a slow piece with running notes is taken at two or three times its pulse.</li>
+  <li><strong>Hands</strong> (<code>assignHand</code>): the piano model gives pitches, not hands, so the page guesses. Two hand positions
+    follow the playing; notes struck within 40 ms are split as a group (each hand within a 10th, left below right, near its
+    position); a single note prefers the hand that played within a 5th in the last 0.35 s. Crossed hands come out wrong.</li>
+  <li><strong>Exquis</strong>: <code>padNotes</code>, <code>drawExquis</code>, <code>choosePads</code>, <code>updateFills</code>, <code>autoBase</code>
+    (<a href="#exquis">next section</a>).</li>
+  <li><strong>Pause, look back and replay</strong> (<code>setReview</code>, <code>goLive</code>, <code>viewChord</code>, <code>cursorT</code>,
+    <code>stepPlay</code>): 10 minutes are kept (<code>HISTORY = 600</code>). While paused, the roll moves by wheel, drag, slider or
+    ← → (Shift: 5 s), a click on a chord chip jumps there, and a cursor stands on the roll (<code>review.at</code>: at the right edge,
+    or where the roll was clicked); the chord panel, pads and keyboard strip show the moment under it. Play slides the notes under
+    the cursor at 1× to 0.25×, silently by default; with <em>sound</em> ticked a small Web Audio synth plays them and the page POSTs
+    <code>/replaying</code> every second, so the live tools drop the captured audio (<code>LiveServer.replaying</code>) instead of
+    transcribing the replay. Escape or ● Live go live.</li>
+  <li><strong>Roll and strip</strong> (<code>drawRoll</code>, every animation frame; <code>drawKeyboard</code> only when it changes): a 10 s window
+    (<code>WINDOW</code>) ending at the measured note delay; notes of the current chord drawn at full strength; the pitch range widens at once
+    and narrows slowly. A struck note fills its pad and key at once (0.9–1 by velocity), dims to half while held (time
+    constant 0.4 s), so the latest notes stand out from the ones still sounding, and fades 0.3 s after the note ends
+    (<code>noteLevel</code>).</li>
+  <li><strong><code>?perf</code></strong>: an overlay with the page's frame rate and pauses next to band mode's <code>stats</code>, to tell a
+    slow page from a busy GPU.</li>
+</ul>
+</article>
+
+<h3 id="exquis">The Exquis layout</h3>
+<p>The Exquis is a hexagonal keyboard: 61 pads in 11 rows that alternate 6 and 5 pads, pad 0 at the bottom left. Moving right
+is +1 semitone, up-left +3 (a minor third), up-right +4 (a major third), two rows straight up +7 (a fifth). So every chord
+type has one shape wherever it is played, and the same note sits on up to 3 pads. In the page's code
+(<code>padNotes</code>), with x in half-pad units and r the row: <code>note = base + (x − x0) / 2 + 3.5 · r</code>.</p>
+
+<figure>
+<svg viewBox="0 0 480 200" role="img" aria-labelledby="fig7-t" style="max-width:760px;margin:0 auto">
+  <title id="fig7-t">The bottom four rows of the Exquis from C3, with a C major chord bordered and the intervals between pads</title>
+  <path class="hx hx-scale hx-root" d="M57.2,165.2L35.1,178.0L13.0,165.2L13.0,139.8L35.1,127.0L57.2,139.8Z"/>
+  <text class="hx-n" x="35.1" y="149.5">C3</text>
+  <text class="hx-d" x="35.1" y="162.5">1</text>
+  <path class="hx" d="M103.9,165.2L81.8,178.0L59.8,165.2L59.8,139.8L81.8,127.0L103.9,139.8Z"/>
+  <text class="hx-n" x="81.8" y="149.5">C♯3</text>
+  <text class="hx-d" x="81.8" y="162.5">♭2</text>
+  <path class="hx hx-scale" d="M150.7,165.2L128.6,178.0L106.5,165.2L106.5,139.8L128.6,127.0L150.7,139.8Z"/>
+  <text class="hx-n" x="128.6" y="149.5">D3</text>
+  <text class="hx-d" x="128.6" y="162.5">2</text>
+  <path class="hx" d="M197.5,165.2L175.4,178.0L153.3,165.2L153.3,139.8L175.4,127.0L197.5,139.8Z"/>
+  <text class="hx-n" x="175.4" y="149.5">E♭3</text>
+  <text class="hx-d" x="175.4" y="162.5">♭3</text>
+  <path class="hx hx-scale hx-tone" d="M244.2,165.2L222.1,178.0L200.1,165.2L200.1,139.8L222.1,127.0L244.2,139.8Z"/>
+  <text class="hx-n" x="222.1" y="149.5">E3</text>
+  <text class="hx-d" x="222.1" y="162.5">3</text>
+  <path class="hx hx-scale" d="M291.0,165.2L268.9,178.0L246.8,165.2L246.8,139.8L268.9,127.0L291.0,139.8Z"/>
+  <text class="hx-n" x="268.9" y="149.5">F3</text>
+  <text class="hx-d" x="268.9" y="162.5">4</text>
+  <path class="hx hx-scale hx-tone" d="M80.5,124.8L58.5,137.5L36.4,124.8L36.4,99.2L58.5,86.5L80.5,99.2Z"/>
+  <text class="hx-n" x="58.5" y="109.0">E3</text>
+  <text class="hx-d" x="58.5" y="122.0">3</text>
+  <path class="hx hx-scale" d="M127.3,124.8L105.2,137.5L83.1,124.8L83.1,99.2L105.2,86.5L127.3,99.2Z"/>
+  <text class="hx-n" x="105.2" y="109.0">F3</text>
+  <text class="hx-d" x="105.2" y="122.0">4</text>
+  <path class="hx" d="M174.1,124.8L152.0,137.5L129.9,124.8L129.9,99.2L152.0,86.5L174.1,99.2Z"/>
+  <text class="hx-n" x="152.0" y="109.0">F♯3</text>
+  <text class="hx-d" x="152.0" y="122.0">♯4</text>
+  <path class="hx hx-scale hx-tone" d="M220.8,124.8L198.8,137.5L176.7,124.8L176.7,99.2L198.8,86.5L220.8,99.2Z"/>
+  <text class="hx-n" x="198.8" y="109.0">G3</text>
+  <text class="hx-d" x="198.8" y="122.0">5</text>
+  <path class="hx" d="M267.6,124.8L245.5,137.5L223.4,124.8L223.4,99.2L245.5,86.5L267.6,99.2Z"/>
+  <text class="hx-n" x="245.5" y="109.0">A♭3</text>
+  <text class="hx-d" x="245.5" y="122.0">♭6</text>
+  <path class="hx hx-scale hx-tone" d="M57.2,84.2L35.1,97.0L13.0,84.3L13.0,58.8L35.1,46.0L57.2,58.7Z"/>
+  <text class="hx-n" x="35.1" y="68.5">G3</text>
+  <text class="hx-d" x="35.1" y="81.5">5</text>
+  <path class="hx" d="M103.9,84.2L81.8,97.0L59.8,84.3L59.8,58.8L81.8,46.0L103.9,58.7Z"/>
+  <text class="hx-n" x="81.8" y="68.5">A♭3</text>
+  <text class="hx-d" x="81.8" y="81.5">♭6</text>
+  <path class="hx hx-scale" d="M150.7,84.2L128.6,97.0L106.5,84.3L106.5,58.8L128.6,46.0L150.7,58.7Z"/>
+  <text class="hx-n" x="128.6" y="68.5">A3</text>
+  <text class="hx-d" x="128.6" y="81.5">6</text>
+  <path class="hx" d="M197.5,84.2L175.4,97.0L153.3,84.3L153.3,58.8L175.4,46.0L197.5,58.7Z"/>
+  <text class="hx-n" x="175.4" y="68.5">B♭3</text>
+  <text class="hx-d" x="175.4" y="81.5">♭7</text>
+  <path class="hx hx-scale" d="M244.2,84.2L222.1,97.0L200.1,84.3L200.1,58.8L222.1,46.0L244.2,58.7Z"/>
+  <text class="hx-n" x="222.1" y="68.5">B3</text>
+  <text class="hx-d" x="222.1" y="81.5">7</text>
+  <path class="hx hx-scale" d="M291.0,84.2L268.9,97.0L246.8,84.3L246.8,58.8L268.9,46.0L291.0,58.7Z"/>
+  <text class="hx-n" x="268.9" y="68.5">C4</text>
+  <text class="hx-d" x="268.9" y="81.5">1</text>
+  <path class="hx hx-scale" d="M80.5,43.8L58.5,56.5L36.4,43.8L36.4,18.3L58.5,5.5L80.5,18.2Z"/>
+  <text class="hx-n" x="58.5" y="28.0">B3</text>
+  <text class="hx-d" x="58.5" y="41.0">7</text>
+  <path class="hx hx-scale" d="M127.3,43.8L105.2,56.5L83.1,43.8L83.1,18.3L105.2,5.5L127.3,18.2Z"/>
+  <text class="hx-n" x="105.2" y="28.0">C4</text>
+  <text class="hx-d" x="105.2" y="41.0">1</text>
+  <path class="hx" d="M174.1,43.8L152.0,56.5L129.9,43.8L129.9,18.3L152.0,5.5L174.1,18.2Z"/>
+  <text class="hx-n" x="152.0" y="28.0">C♯4</text>
+  <text class="hx-d" x="152.0" y="41.0">♭2</text>
+  <path class="hx hx-scale" d="M220.8,43.8L198.8,56.5L176.7,43.8L176.7,18.3L198.8,5.5L220.8,18.2Z"/>
+  <text class="hx-n" x="198.8" y="28.0">D4</text>
+  <text class="hx-d" x="198.8" y="41.0">2</text>
+  <path class="hx" d="M267.6,43.8L245.5,56.5L223.4,43.8L223.4,18.3L245.5,5.5L267.6,18.2Z"/>
+  <text class="hx-n" x="245.5" y="28.0">E♭4</text>
+  <text class="hx-d" x="245.5" y="41.0">♭3</text>
+  <text x="400" y="196" text-anchor="middle" class="t-xs">semitones from the middle pad</text>
+  <path class="hx hx-root" d="M422.1,124.8L400.0,137.5L377.9,124.8L377.9,99.2L400.0,86.5L422.1,99.2Z"/>
+  <text class="hx-n" x="400.0" y="116.0">note</text>
+  <path class="hx" d="M468.8,124.8L446.8,137.5L424.7,124.8L424.7,99.2L446.8,86.5L468.8,99.2Z"/>
+  <text class="hx-n" x="446.8" y="116.0">+1</text>
+  <path class="hx" d="M375.3,124.8L353.2,137.5L331.2,124.8L331.2,99.2L353.2,86.5L375.3,99.2Z"/>
+  <text class="hx-n" x="353.2" y="116.0">−1</text>
+  <path class="hx hx-scale" d="M445.5,84.2L423.4,97.0L401.3,84.3L401.3,58.8L423.4,46.0L445.5,58.7Z"/>
+  <text class="hx-n" x="423.4" y="75.5">+4</text>
+  <path class="hx hx-scale" d="M398.7,84.2L376.6,97.0L354.5,84.3L354.5,58.8L376.6,46.0L398.7,58.7Z"/>
+  <text class="hx-n" x="376.6" y="75.5">+3</text>
+  <path class="hx" d="M445.5,165.2L423.4,178.0L401.3,165.2L401.3,139.8L423.4,127.0L445.5,139.8Z"/>
+  <text class="hx-n" x="423.4" y="156.5">−3</text>
+  <path class="hx" d="M398.7,165.2L376.6,178.0L354.5,165.2L354.5,139.8L376.6,127.0L398.7,139.8Z"/>
+  <text class="hx-n" x="376.6" y="156.5">−4</text>
+  <path class="hx hx-tone" d="M422.1,43.8L400.0,56.5L377.9,43.8L377.9,18.3L400.0,5.5L422.1,18.2Z"/>
+  <text class="hx-n" x="400.0" y="35.0">+7</text>
+</svg>
+<figcaption>The four bottom rows with the bottom-left pad on C3 and a 6-pad bottom row (the page's defaults), coloured as the
+page does for C major: scale notes tinted, the chord drawn as a border on its pads, thick on the root. C E G forms a compact
+triangle (C, then E up-right, then G two rows above C); E and G also appear on other pads, and the page fills a sounding note
+on only one of them. Under each name, the degree in the key. Right: what each neighbouring pad adds, the same everywhere on the grid (two rows straight up is +7, a fifth).</figcaption>
+</figure>
+
+<p>What the page adds on top of the geometry:</p>
+<ul>
+  <li><strong>Colours</strong>, in layers: scale notes tinted (notes outside the plain major/minor, such as a leading tone, tinted
+    differently); sounding notes fill their pad (by hand colour, or orange stripes when outside the scale); the chord as a
+    border on its pads (thick on the root), so a filled chord pad keeps its border and its name; labels on top. A chord change
+    only redraws borders, so the pads stay calm.</li>
+  <li><strong>Labels</strong>: note name and the degree <em>in the key</em> (not in the chord), so a chord's shape reads in the key and
+    stays put through chord changes.</li>
+  <li><strong>Follow the song</strong> (<code>autoBase</code>, on by default): once the key is committed, the bottom-left pad goes on the
+    tonic, in the octave that puts the most notes played on the pads (they span 40 semitones), and stays there. A key with the
+    same notes (the relative minor, another mode) only renames the degrees; a key with other notes moves it, and so does a part
+    that leaves most notes off the pads for 20 s. The panel title shows it ("bottom-left A1") so the instrument can be set to match.</li>
+  <li><strong>Repeated notes</strong> (<code>choosePads</code>): each sounding note fills the pad nearest that hand's focus, kept while
+    it sounds; its other pads fill at 25%.</li>
+  <li><strong>Layout settings</strong>: the bottom-left note, 6 or 5 pads in the bottom row, rotation 0/90/180/270° (pads turn, names
+    stay upright). The bottom-left note and the row length are not yet checked against the device (PLAN.md, section D).</li>
+</ul>
+
+<!-- ============================================================ 8 -->
+<h2 id="study">8. Study mode and song references</h2>
+<p>For learning a song, a few seconds of delay don't matter, so accuracy can come first. Two modules work on a song as a
+whole; they are also how the live logic is tested on <em>perfect notes</em>, separating the transcriber's errors from the
+analysis's own.</p>
+
+<article class="mod" id="m-study">
+<h3><a href="../hearsight/study.py">hearsight/study.py</a><span class="tag shared">study</span></h3>
+<p>The whole song's notes at once → beats, bars, chords, key, loop. Unlike the live <code>Analyzer</code>, every decision can use
+the future:</p>
+<ul>
+  <li><strong>Tempo and beats</strong>: autocorrelation over the whole song (<code>global_period</code>), then beats by dynamic
+    programming (<code>track_beats</code>, after Ellis 2007): the beat sequence that best lands on onsets while keeping the period,
+    with the phase chosen once for the whole song.</li>
+  <li><strong>Chords</strong> (<code>label_chords</code>): segments of 1–8 beats by dynamic programming, each scored as the live tracker
+    scores a beat (<code>harmony.chord_score</code>, plus 9th, 11th and 13th chords) but on the summed notes of all its beats; a
+    change costs less on a bar's first beat. Judged over its whole length, a chord is held through a moving bass or a riff.</li>
+  <li><strong>Bars</strong> (<code>find_bars</code>), <strong>key</strong> (KeyTracker's evidence over the whole song), <strong>loops</strong>
+    (<code>local_loops</code>).</li>
+  <li>Summaries for the study page: <code>bar_chart</code> (chords per bar with colour tones from what the chord instruments play,
+    <code>colour</code>, <code>voicing</code>), <code>sections</code> (repeated chord blocks), <code>bass_line</code> / <code>bass_role</code>
+    (roots, root and fifth, walking, pedal, riff), <code>carriers</code> (who plays chords, arpeggios or melody).</li>
+</ul>
+<p>With <code>grid</code> (a reference MIDI's own beats and bars), only chords and key are estimated: chord labelling alone.</p>
+</article>
+
+<article class="mod" id="m-reference">
+<h3><a href="../hearsight/reference.py">hearsight/reference.py</a><span class="tag shared">study · tests</span></h3>
+<p>A song's reference: perfect notes, beats, bars and chord symbols from its <code>reference.mid</code> and its sheets.</p>
+<ul>
+  <li><code>read_midi</code>, <code>TempoMap</code>, <code>beat_grid</code>: notes (drums kept apart, exact duplicates across tracks once), beats
+    and bars from the tempo map and time signatures (a dotted quarter is the beat in 6/8).</li>
+  <li>Chord names, placed on the MIDI's time line: Guitar Pro 3–5 chord names (<code>read_gp</code>, <code>gp_play_order</code>),
+    MusicXML <code>&lt;harmony&gt;</code> exported by MuseScore Studio (<code>read_musicxml</code>, repeats and D.S./coda played out),
+    or a typed chart (<code>read_chart</code>, <code>place_chart</code>: at the bar offset where its chords fit the notes
+    best). A name holds at most a few bars, since tabs often name a riff's chord once.</li>
+  <li><code>parse_name</code> → <code>RefChord</code> (root, kind, seventh, bass); <code>key_from_chords</code>; section markers.</li>
+  <li><code>load(song)</code>: the <code>Reference</code> used by <code>midi_analysis.py</code> and <code>study_report.py</code>.</li>
+</ul>
+</article>
+
+<article class="mod" id="m-songs">
+<h3><a href="../hearsight/songs.py">hearsight/songs.py</a><span class="tag shared">shared</span></h3>
+<p>Where a song's files live: <code>folder("my_song")</code> → <code>&lt;private&gt;/songs/my_song/</code>, <code>file("my_song", "chords.json")</code>,
+<code>name(path)</code> for output names. Standard library only, so every environment's scripts take a song name or a path.</p>
+</article>
+
+<p>The entry points: <a href="../scripts/study_report.py"><code>scripts/study_report.py my_song</code></a> writes a private study page
+to <code>out/study/</code>; <a href="../scripts/gp_to_midi.py"><code>scripts/gp_to_midi.py</code></a> turns a Guitar Pro tab or MuseScore
+score you own into <code>reference.mid</code>; <a href="../scripts/sheet_to_midi.py"><code>sheet_to_midi.py</code></a> (PDF through Audiveris)
+is the optical-recognition route, which PLAN.md found not usable for notes.
+<a href="../scripts/align_score.py"><code>align_score.py my_song</code></a> warps a score onto the recording (chroma DTW, 0.1 s frames:
+a performance speeds up and slows down, so no single tempo fits it). With <code>--refine</code>, for solo piano, it then follows
+the notes the capture's log heard: each score note with a heard onset of its pitch nearby gives an offset, and the median
+offset over 2 s moves the map, twice (0.3 then 0.15 s search), taking it from chroma frames to note onsets. It writes
+<code>aligned.mid</code> and <code>aligned.align.json</code>, which keeps the time map (score seconds → recording seconds) and the
+score's bar lines on the recording, to score a mode's beats, tempo and chords against the score
+(<a href="scoring.html#align">how that scoring works</a>).
+<a href="../scripts/place_score.py"><code>place_score.py</code></a>, the score placer (working name), is one entry for the whole
+chain on a song folder or any folder holding a score and a recording: <code>convert</code>, <code>align</code>, <code>time</code>
+(<code>timed_score.py</code>: <code>timed.mid</code>, the cleaned MIDI placed on the recording), <code>pins</code>, <code>check</code>,
+<code>listen</code>, <code>scan</code>, <code>verdict</code>, <code>heard</code> and <code>status</code>, each calling the script that does it;
+the pins and checks on keys mode's log are <a href="../hearsight/placement.py"><code>hearsight/placement.py</code></a>.</p>
+
+<!-- ============================================================ 9 -->
+<h2 id="runners">9. The other model runners</h2>
+<p>Each <code>models/&lt;name&gt;/run.py</code> runs one model on audio files, in two modes: <code>whole</code> (the model's own method, the
+best it can do) and <code>window</code> (the live simulation: every hop, the last window received, keeping notes whose onset lies in
+[t − lookahead − hop, t − lookahead)). They all write the same JSON, <code>OUT_DIR/&lt;stem&gt;.json</code> with notes
+<code>[onset, offset, pitch, program, is_drum]</code>, which <code>compare_models.py</code> scores.</p>
+<div class="tablewrap"><table>
+  <tr><th>Runner</th><th>Model</th><th>Live window (hop / lookahead)</th><th>Notes</th></tr>
+  <tr><td><a href="../scripts/run_piano.py"><code>scripts/run_piano.py</code></a></td><td>ByteDance piano (main env)</td><td class="num">2 s (0.1 / 0.1)</td><td>the keys-mode model, for the comparison</td></tr>
+  <tr><td><a href="../models/basicpitch/run.py"><code>models/basicpitch/run.py</code></a></td><td>Basic Pitch (Spotify), ONNX on CPU</td><td class="num">2 s (0.1 / 0.1)</td><td>any instrument, no instrument names (program −1); best on synth leads</td></tr>
+  <tr><td><a href="../models/yourmt3/run.py"><code>models/yourmt3/run.py</code></a></td><td>YourMT3+ YPTF.MoE+Multi</td><td class="num">2.048 s (0.5 / 0.25)</td><td>multi-instrument with names; also the whole-song reference for <code>notes_compare.py</code> and <code>midi_eval.py</code></td></tr>
+  <tr><td><a href="../models/mt3/run.py"><code>models/mt3/run.py</code></a></td><td>MT3 (Magenta), JAX/T5X in WSL</td><td class="num">2.048 s (0.5 / 0.25)</td><td>Linux paths; set up by <code>setup_wsl.sh</code></td></tr>
+  <tr><td><a href="../models/transkun/run.py"><code>models/transkun/run.py</code></a></td><td>Transkun v2 (piano)</td><td class="num">8 s (0.5 / 0.25)</td><td>best piano model, but 0.8 s a window: study mode</td></tr>
+  <tr><td><a href="../models/muscriptor/run.py"><code>models/muscriptor/run.py</code></a></td><td>MuScriptor small (weights CC BY-NC)</td><td class="num">5 s (1.0 / 0.5)</td><td>gated download</td></tr>
+  <tr><td><a href="../models/sep/run.py"><code>models/sep/run.py</code></a></td><td>HT-Demucs, SCNet-large separation</td><td class="num">7.8 s (0.5 / 0.5)</td><td>writes stems (WAV), not notes; scored by <code>sep_test.py</code></td></tr>
+</table></div>
+<p>The comparison's conclusion (MAESTRO, rendered sounds, BabySlakh; PLAN.md): the live window costs nothing for any model;
+keep the piano model for piano and Rhodes (as accurate as the big models at a quarter of the lag); MT3 / YourMT3+ for band mixes
+and acoustic instruments (they also name the instrument, at ~0.9 s lag); Basic Pitch, or the MT3 family with octave correction,
+for synth leads.</p>
+
+<!-- ============================================================ 10 -->
+<h2 id="measuring">10. How results are measured</h2>
+<p>Every change to the engine, the chord or beat logic, or a model is checked against known answers, before and after, and the
+numbers go into PLAN.md as a table (setting, accuracy, delay). The pattern is always the same:</p>
+<ol>
+  <li><strong>Material with an exact answer key</strong>: public datasets (MAESTRO and SMD, real pianos recorded with their MIDI;
+    BabySlakh, band mixes with stems), or our own renders (performance MIDI or written progressions through General MIDI sounds
+    in FluidSynth and through VST3 plugins with <code>pedalboard</code>), where the answer is exactly what was sent.</li>
+  <li><strong>Fed as live</strong>: 20 ms blocks, no future audio, the same classes the live tools use.</li>
+  <li><strong>Scored</strong> with <code>mir_eval</code> where it applies (notes: same pitch, onset within 50 ms; chords: root, major/minor,
+    7ths by share of time; beats within 70 ms), plus the measures the display needs: lines shown per real chord change
+    (1.0 = no flicker), delay from a change to the right root on screen.</li>
+</ol>
+<p>What each score means in musical terms, what it is compared against and how timing differences between a recording and
+its reference are absorbed: <a href="scoring.html">How the scoring works</a>.</p>
+<div class="note"><strong>Real recordings are the final check.</strong> Rendered material is cleaner than real productions (keys
+mode scored 84% on rendered band songs and much worse on real ones). Each real test song has a private folder (<a href="#data">section
+11</a>); captures are analysed with <code>--file</code>, never re-played, and their results go in local notes, never in the repository.</div>
+
+<h3>The test scripts</h3>
+<div class="tablewrap"><table>
+  <tr><th>Script</th><th>What it scores</th><th>Known answers</th></tr>
+  <tr><th colspan="3">Notes</th></tr>
+  <tr><td><a href="../scripts/window_test.py"><code>window_test.py</code></a></td><td>Whole-file vs live-window transcription for several windows and lookaheads (P/R/F1, and agreement with the whole file)</td><td>MAESTRO, SMD (<code>get_maestro.py</code>)</td></tr>
+  <tr><td><a href="../scripts/offline_test.py"><code>offline_test.py</code></a></td><td>Piano model on one file, GPU time per window</td><td>synthetic clip (<code>make_test_clip.py</code>)</td></tr>
+  <tr><td><a href="../scripts/compare_models.py"><code>compare_models.py</code></a> <code>run | score</code></td><td>Six note models, whole and live, per instrument</td><td>MAESTRO, rendered (<code>render_testset.py</code>), BabySlakh</td></tr>
+  <tr><td><a href="../scripts/latency_bench.py"><code>latency_bench.py</code></a></td><td>Keys-mode note F1, note delay, chord delay, compute per stage</td><td>MAESTRO, rendered progressions</td></tr>
+  <tr><td><a href="../scripts/e2e_test.py"><code>e2e_test.py</code></a></td><td>End-to-end delay of notes and chord roots, from the speakers to the page (audible: it plays the file)</td><td>a rendered <code>chord_test.py</code> progression</td></tr>
+  <tr><td><a href="../scripts/live_eval.py"><code>live_eval.py</code></a>, <a href="../scripts/capture_test.py"><code>capture_test.py</code></a></td><td>A logged live run against the file played (finds the start by cross-correlation; stream and wall lag); capture level check</td><td>the played file</td></tr>
+  <tr><th colspan="3">Keys-mode analysis</th></tr>
+  <tr><td><a href="../scripts/chord_test.py"><code>chord_test.py</code></a></td><td>Chords (root, exact incl. 7ths and slash bass), lines per change, tempo, loop, key, end to end through the piano model</td><td>written progressions × 5 styles (block, arpeggio, sparse, broken, melody) × Stage-73 / Jup-8 / GM piano</td></tr>
+  <tr><td><a href="../scripts/scale_test.py"><code>scale_test.py</code></a></td><td>The scale shown with the key</td><td>synthetic note shares, progressions fed to KeyTracker</td></tr>
+  <tr><td><a href="../scripts/offchord_test.py"><code>offchord_test.py</code></a></td><td>The off-chord widget's noise for several thresholds</td><td>rendered progressions (only chord tones played)</td></tr>
+  <tr><td><a href="../scripts/midi_analysis.py"><code>midi_analysis.py</code></a></td><td>The analysis alone on perfect notes (live, study and grid systems): tempo, beats, bars, loop, chords, key</td><td>each song's reference MIDI and sheet chords</td></tr>
+  <tr><th colspan="3">Band mode</th></tr>
+  <tr><td><a href="../scripts/band_test.py"><code>band_test.py</code></a></td><td>Chords (root, major/minor, 7ths), beat and downbeat F, keys; keys mode vs band whole vs band live</td><td>rendered band songs (<code>render_band.py</code>)</td></tr>
+  <tr><td><a href="../scripts/band_notes_test.py"><code>band_notes_test.py</code></a></td><td>Keys and bass notes on band mixes: piano model vs YourMT3+ by family</td><td>rendered band songs</td></tr>
+  <tr><td><a href="../scripts/note_strategies.py"><code>note_strategies.py</code></a></td><td>Which live windows to keep notes from (lookahead, voting)</td><td>rendered band songs incl. 16th-note arpeggios</td></tr>
+  <tr><td><a href="../scripts/outline_test.py"><code>outline_test.py</code></a></td><td>Pads at chord changes: outlined notes vs the chord lit, stale outlines, chord delay on screen</td><td>rendered band songs</td></tr>
+  <tr><td><a href="../scripts/ext_test.py"><code>ext_test.py</code></a></td><td>Chord extensions from notes: right, false, delay</td><td>rendered songs with voiced 9ths, 11ths, 13ths</td></tr>
+  <tr><td><a href="../scripts/load_test.py"><code>load_test.py</code></a></td><td>GPU load and note delay at real speed (samples <code>nvidia-smi</code>, listens to the event stream)</td><td>(timing only)</td></tr>
+  <tr><td><a href="../scripts/notes_compare.py"><code>notes_compare.py</code></a>, <a href="../scripts/midi_eval.py"><code>midi_eval.py</code></a></td><td>Live notes vs YourMT3+ on the whole song; vs a MIDI of the song, aligned automatically (offset and tempo factor): YourMT3+ whole, band mode live, keys mode live</td><td>a capture and its reference</td></tr>
+  <tr><td><a href="../scripts/chart_eval.py"><code>chart_eval.py</code></a></td><td>A mode on a capture vs a chord chart: root and triad per beat, lines per change; band mode also bar counter, loop, time to show a new root, extensions</td><td>a chart typed by you, in <code>chords.json</code></td></tr>
+  <tr><td><a href="../scripts/section_eval.py"><code>section_eval.py</code></a></td><td>Keys and band mode on a capture vs reference sections (intro, verse, chorus…), each found where it plays at its own tempo: root and triad per beat</td><td>the community sections of <code>chords.json</code></td></tr>
+  <tr><td><a href="../scripts/align_score.py"><code>align_score.py</code></a></td><td>Warps a score onto the recording (<code>--refine</code>: onto the notes heard); checks bar lines, roots and notes</td><td>a score you own, a capture's log</td></tr>
+  <tr><td><a href="../scripts/place_score_test.py"><code>place_score_test.py</code></a></td><td>The score placer end to end, each step a command: every note of <code>timed.mid</code> once, against its known time</td><td>a made-up song (<code>demo_songs.py</code>) and its render, slowed after a silence</td></tr>
+  <tr><td><a href="../scripts/sep_test.py"><code>sep_test.py</code></a></td><td>Separation SDR per stem, whole vs live</td><td>BabySlakh stems</td></tr>
+</table></div>
+<p>A chart is a source of the song's <code>chords.json</code> (<code>hearsight/chordfile.py</code>): <code>bpm N</code>, <code>beats_per_bar N</code>, then lines of bars and chords
+(one chord per bar or two for half bars, <code>X</code> = not scored, <code>G7?</code> = extensions not scored). <code>chart_eval.py</code>
+finds bar 1 and the exact tempo itself, so the chart needs no timing.</p>
+
+<h3>Headline numbers (public data only)</h3>
+<div class="tablewrap"><table>
+  <tr><th>Measure</th><th>Result</th><th>Script</th></tr>
+  <tr><td>Piano notes, live window vs whole file (MAESTRO test pieces)</td><td>96.1% vs 96.4% F1, at 0.23 s lag</td><td><code>window_test.py</code></td></tr>
+  <tr><td>Same on SMD (another piano and room)</td><td>93.9% vs 94.6%</td><td><code>window_test.py</code></td></tr>
+  <tr><td>Keys-mode chord delay, with / without provisional chords</td><td>198 / 617 ms median</td><td><code>latency_bench.py</code></td></tr>
+  <tr><td>Keys-mode chord roots, block / arpeggio styles (rendered)</td><td>99.8–100% / 94.6–97.5%</td><td><code>chord_test.py</code></td></tr>
+  <tr><td>Chord roots on rendered band songs: keys mode / band live</td><td>84.1% / 97.7%</td><td><code>band_test.py</code></td></tr>
+  <tr><td>Keys notes on band mixes: piano model / YourMT3+ keys + bass families</td><td>64.7% / 87.2% F1</td><td><code>band_notes_test.py</code></td></tr>
+  <tr><td>From the speakers to the page, keys mode: notes / chord roots (default; <code>--fast</code>)</td><td>250 / 250 ms (155 / 155 ms) median</td><td><code>e2e_test.py</code></td></tr>
+  <tr><td>From the speakers to the page, band mode <code>--notes</code>: notes / new chord root</td><td>417 / 323 ms median (560 / 592 ms with the older pacing and guess)</td><td><code>e2e_test.py</code></td></tr>
+  <tr><td>Scale shown with the key</td><td>32/32 synthetic, 8/8 progressions</td><td><code>scale_test.py</code></td></tr>
+</table></div>
+
+<p>Practical notes: GPU timings are only meaningful with nothing else on the GPU, so benchmarks run one after another, never in
+parallel. On PowerShell, redirect a running live tool's output to a file instead of piping it to <code>Select-Object</code>, which
+stops the process early.</p>
+
+<!-- ============================================================ 11 -->
+<h2 id="data">11. Data layout</h2>
+<p>Nothing in <code>data/</code>, <code>out/</code> or the private folder is part of the repository. Downloaded inputs and checkpoints go in
+<code>data/</code>, outputs that can be made again in <code>out/</code>, and the real test songs with everything that names or scores them in
+the private folder (<code>HEARSIGHT_PRIVATE</code>, default <code>data/</code>), written <code>&lt;private&gt;</code>:
+<a href="../hearsight/paths.py"><code>hearsight/paths.py</code></a> says where it is (the environment variable, else a one-line
+<code>.hearsight-private</code> at the root, else <code>data/</code>). It is optional: without it, the tools that need the real songs say so
+in one line, and the rest works.</p>
+<div class="cols">
+<div class="card">
+<h3>data/ (inputs)</h3>
+<div class="tree">data/
+├─ note_F1=0.9677_pedal_F1=0.9186.pth  <span class="c"># piano model, 172 MB</span>
+├─ test_synth.wav, test_synth_notes.json <span class="c"># make_test_clip.py</span>
+├─ maestro/      <span class="c"># MAESTRO test pieces (CC BY-NC-SA)</span>
+├─ smd/          <span class="c"># Saarland Music Data (CC BY-NC-SA)</span>
+├─ babyslakh/    <span class="c"># band mixes with stems</span>
+├─ rendered/     <span class="c"># render_testset.py: solo instruments</span>
+└─ band/         <span class="c"># render_band.py: band songs + answers</span></div>
+<h3>&lt;private&gt;/ (the private folder)</h3>
+<div class="tree">&lt;private&gt;/
+├─ notes/        <span class="c"># private notes on real songs</span>
+├─ results/      <span class="c"># the results store, experiments, verdicts</span>
+├─ private_terms.txt <span class="c"># what the commit guard keeps out</span>
+└─ songs/
+   └─ my_song/   <span class="c"># one private test song</span>
+      ├─ capture.wav, capture.json  <span class="c"># --log</span>
+      ├─ capture_full.wav           <span class="c"># 48 kHz stereo</span>
+      ├─ sheets/                    <span class="c"># tabs, scores you own</span>
+      ├─ reference.mid              <span class="c"># gp_to_midi.py</span>
+      ├─ score.musicxml             <span class="c"># when there is one</span>
+      ├─ chords.json                <span class="c"># chords by source, with the form</span>
+      └─ aligned.mid, .align.json   <span class="c"># align_score.py</span></div>
+</div>
+<div class="card">
+<h3>out/ (outputs)</h3>
+<div class="tree">out/
+├─ preds/&lt;model&gt;/&lt;mode&gt;/&lt;set&gt;/ <span class="c"># compare_models.py run</span>
+├─ chord_test/          <span class="c"># renders, keys.json histograms</span>
+├─ ymt3_whole/&lt;song&gt;/   <span class="c"># whole-song YourMT3+ notes</span>
+├─ keys_notes/&lt;song&gt;.json <span class="c"># keys mode's notes, --file --log</span>
+├─ charts/              <span class="c"># band run.py JSON for show_chart.py</span>
+├─ study/               <span class="c"># study_report.py pages, index.html</span>
+└─ capture_test.wav, &lt;name&gt;.mid, …</div>
+<h3>Ignored third-party code</h3>
+<div class="tree">models/band/btc/        <span class="c"># BTC repo + checkpoints</span>
+models/yourmt3/space/   <span class="c"># YourMT3+ Space code + ckpt</span>
+models/sep/msst/        <span class="c"># SCNet training repo</span>
+models/sep/weights/     <span class="c"># SCNet checkpoint, config</span></div>
+</div>
+</div>
+<p>Songs are private, local test cases: the repository may become public, so committed code, docs and commit messages never
+name the real songs or give results on them, and never include sheets, lyrics or chord charts. Examples always say
+<code>my_song</code>. <a href="../scripts/trim_capture.py"><code>trim_capture.py my_song</code></a> cuts the start of the next track off a
+capture (in the silence between them), keeping the originals.</p>
+
+<!-- ============================================================ 12 -->
+<h2 id="start">12. Where to start reading</h2>
+<p>A path through the code in the order the audio travels, with what to look for at each stop. Keep a terminal open:
+<code>uv run scripts/live_piano.py --file some_piano.wav --web</code> runs keys mode on a file at real speed, with the page on
+<a href="http://localhost:8765">localhost:8765</a>, so you can watch what each piece does.</p>
+<ol class="path">
+  <li><a href="../README.md"><code>README.md</code></a>, sections <em>Use</em> and <em>Live page</em>.
+    <div class="why">What the tools show, in the user's terms: the vocabulary for everything below.</div></li>
+  <li><a href="../scripts/live_piano.py"><code>scripts/live_piano.py</code></a>: <code>main()</code>, then <code>Display.update</code> and <code>_publish</code>.
+    <div class="why">The whole keys-mode chain in one loop: capture → engine → analyzer → terminal and events.</div></li>
+  <li><a href="../hearsight/piano_engine.py"><code>hearsight/piano_engine.py</code></a> docstring, then <a href="../hearsight/live_piano.py"><code>hearsight/live_piano.py</code></a>
+    <code>push</code> and <code>_step</code>.
+    <div class="why">The sliding window and the lookahead in code (figure 3); how the CUDA graph is captured and replayed.</div></li>
+  <li><a href="../hearsight/note_stream.py"><code>hearsight/note_stream.py</code></a> <code>push</code>.
+    <div class="why">Optional on a first read: how frames become note-on/off events, 88 keys at a time.</div></li>
+  <li><a href="../hearsight/analysis.py"><code>hearsight/analysis.py</code></a>: <code>Analyzer.update</code>, then <code>_guess</code> and <code>_chord_loop</code>.
+    <div class="why">The per-beat heartbeat (figure 6): where provisional chords and the loop come from.</div></li>
+  <li><a href="../hearsight/harmony.py"><code>hearsight/harmony.py</code></a>: <code>NoteStore.span</code>, <code>chord_score</code>,
+    <code>BeatChordTracker.on_beat</code>, then <code>KeyTracker</code>.
+    <div class="why">How a beat of notes becomes a chord name, and why the key moves so rarely. Try a profile by hand: C E G with a
+    little A, and see which template wins.</div></li>
+  <li><a href="../hearsight/rhythm.py"><code>hearsight/rhythm.py</code></a>: <code>BeatTracker._estimate</code>, <code>BarTracker</code>.
+    <div class="why">Tempo by autocorrelation, phase by comb filter, beat 1 from chord changes and the bass.</div></li>
+  <li><a href="../hearsight/scales.py"><code>hearsight/scales.py</code></a>, <a href="../hearsight/theory.py"><code>theory.py</code></a>,
+    <a href="../hearsight/offchord.py"><code>offchord.py</code></a>.
+    <div class="why">The music theory layer: scale choice, spelling, numerals and why a note or chord works.</div></li>
+  <li><a href="../hearsight/webui/server.py"><code>webui/server.py</code></a>, <a href="../hearsight/webui/events.py"><code>events.py</code></a>, then
+    <a href="../hearsight/webui/index.html"><code>index.html</code></a> from <code>handle(ev)</code> outwards: <code>showChord</code>,
+    <code>drawExquis</code>, <code>drawRoll</code>, <code>now()</code>.
+    <div class="why">How events become the display; the page's clock; the Exquis geometry (figure 7).</div></li>
+  <li><a href="../models/band/live.py"><code>models/band/live.py</code></a>: <code>main.feed</code>, <code>StreamingBand._step</code>,
+    <code>Display.on_beat</code>, <code>decide</code>, <code>on_step</code>.
+    <div class="why">The same ideas with audio models: per-beat vote, steady beat grid and meter, mid-beat guesses.</div></li>
+  <li><a href="../models/band/notes.py"><code>models/band/notes.py</code></a> and <a href="../models/band/notes_worker.py"><code>notes_worker.py</code></a>.
+    <div class="why">A process boundary, a binary pipe protocol, self-pacing on the GPU, and open notes closed later.</div></li>
+  <li><a href="../scripts/chord_test.py"><code>scripts/chord_test.py</code></a>, then <a href="../PLAN.md"><code>PLAN.md</code></a> sections A and B.
+    <div class="why">How a change is judged, and the history of what was tried, kept and rejected, with the numbers.</div></li>
+</ol>
+
+<p>Good first experiments: run <code>scale_test.py</code> (fast, no GPU) and change a scale's cost in <code>scales.SCALES</code> to see
+which cases break; run <code>uv run scripts/chord_test.py --styles block arp --only "ii-V-I 4/4"</code> (the progressions are
+listed in its <code>PROGRESSIONS</code>: pop, ii–V–I, waltz, a 10-beat loop, the Andalusian cadence…) and compare how arpeggios
+cost exact chords and add lines compared with block chords.</p>
+
+</main>
+</div>
+<script>
+// Theme toggle (the page follows the system theme until a choice is made) and table-of-contents highlight
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("transcriptor.docTheme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("theme-btn").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("transcriptor.docTheme", root.dataset.theme); } catch (e) {}
+  };
+  const links = [...document.querySelectorAll("nav.toc a")];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }
+  }, { rootMargin: "0px 0px -75% 0px" });
+  targets.forEach((t) => io.observe(t));
+})();
+</script>
+</body>
+</html>

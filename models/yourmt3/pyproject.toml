@@ -1,0 +1,31 @@
+[project]
+name = "yourmt3-runner"
+version = "0.1.0"
+description = "Isolated environment for YourMT3+ (needs numpy 1.x and transformers 4.45)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "lightning>=2.2.1",
+    "transformers==4.45.1",
+    "numpy==1.26.4",
+    "einops",
+    "deprecated",
+    "librosa",
+    "soundfile",
+    "mido",
+    "mir_eval",
+    "wandb>=0.31.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+torchaudio = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

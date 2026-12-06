@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and modes · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#modes">The line of fifths and the seven modes</a></li>
+    <li><a href="#mode-names">Seven modes, and keys side by side</a></li>
+    <li><a href="#loop-line">A loop on the line of fifths</a></li>
+    <li><a href="#mode-loops">Loops in a mode</a></li>
+    <li><a href="proofs.html#sources">Sources ↗</a></li>
+    <li><a href="proofs.html#proved-keys">What is proved ↗</a></li>
+    <li><a href="chains.html#mirror">The mirror of a mode ↗</a></li>
+    <li><a href="layouts.html">Pad layouts ↗</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Bright and dark</h1>
+  <p class="sub">On the tab Notes, a key was seven notes with one of them as home. Keep the seven notes, rest on another
+  of them, and you have a mode: seven modes, from bright to dark.</p>
+</header>
+
+
+
+<!-- ============================================================ 1 -->
+<h2 id="modes">The line of fifths and the seven modes</h2>
+<figure id="ka-fig">
+<p class="keybar ky-slide"><button type="button" id="ka-darker">◀ Darker</button><strong id="ka-name" aria-live="polite"></strong><button type="button" id="ka-brighter">Brighter ▶</button><button type="button" id="ka-scale" data-seq data-label="Play the scale">Play the scale</button></p>
+<div class="ks-wrap"><svg id="ka-strip" viewBox="0 0 376 92" role="group" aria-labelledby="ka-strip-t"><title id="ka-strip-t">The line of fifths round the home note, the mode's window of seven and its centre of gravity</title></svg></div>
+<p class="say" id="ka-say" aria-live="polite"></p>
+<div class="sh-wrap ky-wrap"><svg id="ka-svg" viewBox="0 0 356 314" role="group" aria-labelledby="ka-t"><title id="ka-t">The Tonnetz of the home note, the mode's notes lit; tap a triangle to hear its chord</title></svg></div>
+<p class="ky-row"><span class="ky-label">Its triads</span><span class="ky-chips" id="ka-triads" role="group" aria-label="The mode's triads: tap one to hear it"></span></p>
+<p class="ky-row"><span class="ky-label">Same notes</span><span class="ky-chips" id="ka-relatives" role="group" aria-label="The same notes on another home note (the relative modes)"></span></p>
+<figcaption class="try"><span><strong>Figure 1.</strong> Try: start on major (the key in the bar at the top) and press
+Darker: the window slides one place left, B leaves at its sharp end and B♭ comes in at its flat end (Mixolydian, the
+♭7), and the centre mark moves one place left; on the grid the band of lit triangles moves a fifth. Again: E becomes E♭
+(Dorian); again: A becomes A♭ (minor). Each press changes one note. Tap a triad to hear it; the outlined ones hold the
+note that sets the mode apart from major or minor. On the keyboard: hold the home note in the bass and play the
+scale after each press.</span> <span class="heard-mark">heard: the modes sound darker step by step, Lydian to Locrian</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The line of fifths measured from the
+home note, a section's notes as a stretch of it, and its mean position, the "center of gravity": D. Temperley, "Scalar
+Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.2]-[3.3] and [3.5] (pp. 5-6 of 19; read). A
+collection further to the sharp side, the home note fixed, heard as happier, his "happiness axis": [3.4] (pp. 5-6;
+read): one study with non-musicians (Temperley and Tan), six modes on C, Ionian happiest to Aeolian saddest in the order
+of the line; Lydian not explained by it, Locrian not tested. Seven notes spread as evenly as twelve allow, and the modes
+on one home note as the seven such sets that hold it, stepped round the circle of fifths: J. Clough and J. Douthett,
+"Maximally Even Sets", <em>Journal of Music Theory</em> 35 (1991), Def. 1.7 p. 96, Def. 1.8 p. 100, Theorem 1.10 p. 116
+(read). Why seven: chains of fifths that keep their order in scale order have 1, 2, 3, 5, 7 or 12 notes: N. Carey and
+D. Clampitt, "Aspects of Well-Formed Scales", <em>Music Theory Spectrum</em> 11(2) (1989), Table 1 p. 190, p. 199 (read).
+The modes and the pentatonic scales as compact stretches of the line: D. Temperley, <em>The Musical Language of
+Rock</em>, Oxford University Press (2018), pp. 22-23, Example 2.7 (read). Ionian, Mixolydian, Dorian and Aeolian the
+modes common in rock, Lydian, Phrygian and Locrian rare, and the forms of I, IV and V in each: pp. 19-21 (read); the
+same in N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2)
+(2010), p. 98 and note 20 (Lydian mostly heard as a II chord; Phrygian and Locrian rare in rock, common in heavy metal;
+the modes used lie on the flat side of major; read). Ours: where the two notes outside major and minor are put (below, More), the centres -3 to +3, the arithmetic, proved in
+the spec (<a href="proofs.html#proved-keys">proofs</a>); one step changing one note is proved for every clock size.</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the strip's two ends, the sum of the notes, the note that sets a mode apart</summary>
+<p><strong>The two ends.</strong> On a keyboard there are twelve notes, so the line comes round: G♭ six places left of C
+is the same key as F♯ six places right, and D♭ five places left is C♯ seven places right. Temperley's line keeps
+spellings apart; this page holds the twelve notes, so it puts ♭V/♯IV and ♭II/♯I where they keep the stretch narrowest
+(the other notes of major and minor never move), our rule. One more: ♭VI's A♭ becomes ♯V's G♯ (+8), the third of III
+(E major on C), only when that makes the stretch strictly narrower, as with B or C♯ and nothing flatter than ♭III; else
+G♯ sits where A♭ is, and the line cannot tell them apart. The dashed cells at the strip's two ends are those second
+places.</p>
+<p><strong>The sum of the notes.</strong> Number the notes up from the home note (C = 0, C♯ = 1, ...) and add up a
+mode's seven: C Lydian 39, major 38, down to Locrian 33, one less at each step darker (our count, on 12 notes).
+D. Tymoczko and J. Yust tie that sum to a Fourier phase ("Fourier Phase and Pitch-Class Sum", MCM 2019, Proposition 1,
+author copy p. 4; read); the centre of gravity of the window moves the same way, one place a step. Both order the modes on one
+home note only, and neither measures how bright a mode sounds.</p>
+<p><strong>The note that sets a mode apart</strong> (the characteristic note, our rule for the common term): the one it
+changes from its neighbour towards the nearer of major and minor: Lydian ♯4, Mixolydian ♭7, Dorian 6, Phrygian ♭2,
+Locrian ♭5. It sits at one end of the window. The triads that hold it are outlined: use them to make the mode heard.</p>
+<p><strong>Which modes are used.</strong> In rock, mostly the four from major to minor: major, Mixolydian, Dorian and
+minor (Aeolian), centres +2 down to −1. Lydian, Phrygian and Locrian are rare, the last two less so in heavy
+metal (Temperley 2018, pp. 19-21; Biamonte 2010, p. 98). In major I, IV and V are all major, in minor all minor;
+Mixolydian has I and IV with a minor v, Dorian i and v with a major IV (Temperley 2018, p. 21): the chords to
+play to hear each one.</p>
+<p><strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then
+Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against
+major: brighter, or only stranger?</p>
+</details>
+<details class="more"><summary>More: the line of fifths, a mode and its centre of gravity</summary>
+<p>The <strong>line of fifths</strong> lays the notes a fifth apart, from the home note: one place right is a fifth up
+(C to G), one place left a fifth down (C to F). Further right is called the sharp side, further left the flat side. A
+<strong>mode</strong> is a window of seven places that holds the home note; a loop's notes cover a stretch of places,
+and the middle of that stretch, its <strong>centre of gravity</strong>, says how far to the sharp or flat side the
+loop sits. The grid under each strip shows the same notes, and never moves.</p>
+</details>
+
+<h2 id="mode-names">Seven modes, and keys side by side</h2>
+<p>A <strong>mode</strong> is a scale read from one of its notes as home. From the brightest, the seven are Lydian,
+major (also called <strong>Ionian</strong>), Mixolydian, Dorian, minor (also called <strong>Aeolian</strong>), Phrygian
+and Locrian. Darker and Brighter in figure 1 step through them on one home note.</p>
+<p>Two keys with the same seven notes and different homes are <strong>relative keys</strong>: C major and A minor, both
+the white notes. Two keys on the same home with different notes are <strong>parallel keys</strong>: C major and C minor.
+In figure 1 the row "Same notes" lists the relatives, and each press of Darker or Brighter keeps the home.</p>
+
+<!-- ============================================================ 2 -->
+<h2 id="loop-line">A loop on the line of fifths</h2>
+<p>Each chord of a loop is a few places on the line. Together they cover a stretch: seven places or fewer and the loop
+fits one mode; wider, and it mixes, with notes past the ends of the mode it is read in. A chord that reaches out alone
+for a moment is a momentary shift; a whole section moving is a sectional shift. Major and minor together cover ten
+places, ♭VI to VII, the usual outer limit in rock; ♭II and ♯IV lie outside it.</p>
+<figure id="kb-fig">
+<p class="keybar" id="kb-presets" role="group" aria-label="The loop"></p>
+<ol class="ky-loop" id="kb-loop" aria-label="The loop's chords: tap one to hear it, drag one to move it, or focus it and press the arrow keys"></ol>
+<p class="keybar ky-add" role="group" aria-label="Add a chord"><label for="kb-root">Add</label><select id="kb-root"></select><select id="kb-shape" aria-label="The chord's shape"></select><button type="button" id="kb-add">Add</button><button type="button" id="kb-clear">Clear</button></p>
+<p class="keybar ky-add"><label for="kb-compare">Compare with</label><select id="kb-compare"></select></p>
+<p class="keybar" id="kb-pairs" role="group" aria-label="A verse and a chorus"></p>
+<p class="keybar" id="kb-penta" role="group" aria-label="The five triads of a five-note scale, as loops"></p>
+<div class="ks-wrap"><svg id="kb-strip" viewBox="0 0 412 120" role="group" aria-labelledby="kb-strip-t"><title id="kb-strip-t">The loop's chords on the line of fifths, one row each, its stretch and centre of gravity</title></svg></div>
+<p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button></p>
+<p class="say" id="kb-say" aria-live="polite"></p>
+<div class="sh-wrap ky-wrap"><svg id="kb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="kb-t"><title id="kb-t">The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord</title></svg></div>
+<figcaption class="try"><span><strong>Figure 2.</strong> Try: I ♭VII IV fits one mode, Mixolydian. I V IV ♭VII is major,
+but its last chord reaches one place past the flat end: B♭, on the ♭VII alone, a momentary shift (its row sits further
+left). I ♭VI ♭VII is wider than any mode: Mixolydian plus A♭ and E♭ from the flat side. Then the verse and chorus
+pairs: the rows under the verse's show the chorus, and the arrow how far its centre moves (the first and last pairs
+go the usual way, the chorus sharper; the middle one the rarer way round). Build your own: add a
+chord, tap a triangle to add it, drag the chords to reorder them. On the keyboard, play C F G C, then C B♭ F C.
+Then the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads, 1 to 5: a major chord on each note of a five-note scale. Their roots are five places in
+a row (a window of five that slides as 4, 1, 3, 5, 2 go from flat to sharp), and each holds two notes in two forms,
+the cross-relations: 1 is C E♭ F G B♭ as chords, with E♭ and E, B♭ and B. Bass: the minor <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> on the home note
+(C E♭ F G B♭), one note a bar; hands: the major chord on each.</span>
+<span class="heard-mark">heard: loops that stay inside the window sound closer to home than those that span wider</span>
+<span class="unheard">the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads: not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>A section's notes as a stretch of
+the line, sections one under another, shifts momentary (a brief move out and back) or sectional (a whole section): D.
+Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.1]-[3.3] (p. 5 of 19; read).
+Momentary shifts are mostly to the flat side, ♭VII or ♭VI near the end of a chorus in a major song, and he would
+represent such a moment by its chord's own notes: [4.1]-[4.3] (pp. 7-8; read): this strip's rows. Major and minor
+together, his "supermode", ten adjacent places from ♭6 to 7: [2.2] (p. 3; read). A "mixed" collection holds two forms
+of one degree ([5.1], p. 8), a stretch holding the whole of major and minor is equivocal ([5.4], p. 9), and how much
+the single notes count against the collection is open ([5.6], p. 10; read). Compact sets favoured in rock: [6.4]
+(p. 11; read). In his book, the supermode is every degree but ♭2 and ♯4, which, when they come, tend to surprise
+and unsettle: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), pp. 24-25 (read);
+a listener avoids a home note that would need them: p. 36 (read). Songs keep to compact stretches of an axis as wide
+as the supermode; the flat-side ♭VII, ♭III and ♭VI often go with I and IV, while i with the sharp-side ii, vi and iii
+is rare: pp. 50-51 (read); leaving the song's stretch surprises, as a ♭VII ending a major chorus: pp. 53-54 (read). His
+mean position weights each degree by how often it sounds: p. 30 (read). Verse and chorus on one home note: a
+flat-side verse and a major chorus is the usual way, the chorus tending sharper, and a shift to the sharp side reads
+as brighter in mood, his own guess, untested: pp. 207-210 (read). The presets: I ♭VII IV, the double-plagal progression
+opened from the tonic, and I ♭VI ♭VII, the Aeolian progression on a major tonic, "modally mixed": N. Biamonte,
+"Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), pp. 98, 101
+(read); i IV, Dorian's tonic and IV: p. 97; I II IV, Lydian-inflected, and I ♭III IV, a reversed axe-fall: p. 106;
+♭II with a minor tonic, Phrygian, more at home in heavy metal: pp. 98, 108 (read). I iv and I v ii iv are ours, and so
+are the mode a loop is read in (the one holding most of its chords, then the home chord, then the
+nearer to the key chosen, then the darker), where its notes are put, the places past an end, and the sentence; proved
+in the spec for every loop and home note (<a href="proofs.html#proved-keys">proofs</a>). The pentatonic triads: a
+major triad on each note of the minor pentatonic scale (a scheme she takes from W. Everett, not read here), the home
+note on any of its five notes, five rotations numbered from the minor pentatonic, their triads and cross-relations:
+Biamonte 2010, p. 104 and Example 20, p. 105 (read); each the tonic and four chords next to it on the circle of fifths,
+Example 21, p. 105 (read); 4 the most common in rock, then 1, and no example found of 2 and 5, whose cross-relations
+unsettle 1, 4 and 5: p. 105 (read); power chords hide the cross-relations, full triads let them be heard: p. 104
+(read). That the line puts their roots five in a row and their two forms seven places apart, matching her two
+examples, is our reading, proved for the five on C in the spec. The presets are numerals, not songs.</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: how a loop is placed and read, and what the strip leaves out</summary>
+<p><strong>How it is read.</strong> The mode is the one holding most of the loop's chords (then the one holding the
+chord on the home note, then the nearer to the key in the bar, then the darker), the same reading as the chords'
+borrowing elsewhere in the guide. Its window is drawn behind the rows. The places past its ends count how many steps
+darker or brighter a mode would have to be to hold that note.</p>
+<p><strong>What the strip leaves out.</strong> Which notes are in the melody or the chords, how long or how often each
+sounds, which is the bass: Temperley calls the picture "a blunt instrument" ([3.3]). The centre of gravity counts each
+note once, where his mean position weights each by how often it sounds (2018, p. 30).</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): play I ♭VII IV for a while, then I IV V: does the second sound
+brighter, as its centre is one place further right? Play I V IV ♭VII on a loop: is the ♭VII a brief shadow before home?
+Play I ♭VI ♭VII: does the loop sound darker than I ♭VII IV, though both rest on a major home chord? Then <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a>
+triads 4 and 1, the two she found common, against 2 and 5, which she found in no song: do the sharp-side ones (II, III,
+VI as major chords) pull away from home, as she suggests, where the flat-side ones stay put? Play 1 as full chords,
+then as fifths only (root and fifth, no third): do E♭ against E and B♭ against B, the cross-relations, go when the
+thirds go?</p>
+<p><strong>The <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads on the line.</strong> Each is five roots in a row on the line, the home chord among
+them, so as one slides its window of five one place the structure changes by one chord: 4 (♭VI to I), 1 (♭III to V), 3
+(♭VII to II), 5 (IV to VI), 2 (I to III), flat to sharp. All their notes span nine places, wider than any mode, so the
+strip reads each in the mode holding most of its chords, with its other notes past an end; each of the two degrees it
+holds in two forms shows as two places seven apart. Biamonte's guess for why 2 and 5 are rare (their cross-relations
+touch 1, 4 or 5) is hers, not tested here.</p>
+</details>
+
+<h2 id="mode-loops">Loops in a mode</h2>
+<p>Choose a home note and a mode, D Dorian say. A loop pins the mode when it plays both notes of the mode's
+tritone.</p>
+<figure id="pin-fig">
+<p class="keybar"><label for="pin-home">Home note</label><select id="pin-home"></select></p>
+<div class="tablewrap"><table class="grid pin" id="pin-grid"></table></div>
+<div class="loopbar"><button type="button" id="pin-clear">Clear the notes</button><button type="button" id="pin-loop" hidden>Take the notes of the loop playing below</button></div>
+<p class="say" id="pin-say" aria-live="polite"></p>
+<figcaption class="try"><span>Try: click the notes the music uses. A mode that lacks one turns pale: the rows left are the
+modes that fit.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: seven modes from one formula, and what pins one</summary>
+<p>The columns are thirteen notes a fifth apart, the home note in the middle; the first and the last are the same note
+under two names. Each row is a mode, the brightest at the top, and holds seven notes in a row. An orange outline marks
+the two ends of a row: its tritone. A mode that lacks a note chosen (purple) has a cross under that note. To begin
+with the notes are those of the chords i, ♭III, v and ♭VII, which two modes hold: click the note at either end of the
+Dorian row to choose between them. Around a home note such as D♭ the outer columns need double flats: that is how
+those notes are written there, not a fault of the drawing.</p>
+<p><strong>Seven modes from one formula.</strong> Spread 7 notes as evenly as 12 allow, and you get the scale: the note
+<em>k</em> steps above the home note sits ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ half steps above it. The seven values of
+<em>b</em>, 0 to 6, give the seven modes from the darkest to the brightest: Locrian, Phrygian, minor, Dorian, Mixolydian,
+major, Lydian. One more for <em>b</em> raises one note by a half step and keeps the six others. Each mode is the major
+scale read from another of its notes: D Dorian has the notes of C major <span class="tag lean">proved</span>.</p>
+<p>Each mode has seven chords, built on each note from that note, the one two steps up and the one four steps up: three
+major, three minor and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> (B°, the notes B D F, in C major and in D Dorian). And each mode holds one
+<strong>tritone</strong>, two notes half an octave apart: F and B in those two. The <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord is the only chord
+with both <span class="tag lean">proved</span>.</p>
+
+<p><strong>Root moves, counted in scale steps.</strong> Inside a mode you need not count half steps. Two notes one scale
+step apart are a half or a whole step: a strong move. Two steps apart is a third: weak. Three steps apart is a fourth
+or a fifth: strong, with one exception, the fourth from F up to B, which is the tritone and weak
+<span class="tag lean">proved</span>. So each chord has two chords a weak move away, the ones a third above and a third
+below, and F and B° have each other as well. Since a loop arrives on a chord it reaches by a strong move and leaves by
+a weak one, this gives a rule to write with: <strong>to arrive on a chord, leave it by a third</strong>, and do not come
+back to it by one. In D Dorian, without the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord, a loop of the mode's chords arrives on Dm exactly when the
+next chord is F.</p>
+
+<p><strong>What pins the mode.</strong> D Dorian and D minor differ by one note, B or B♭. A loop that never plays a B
+fits both. The general rule is short: a set of notes of a mode fits no other mode on the same home note exactly when
+it holds both notes of the tritone (and a third note, which any chord brings) <span class="tag lean">proved</span>. In
+D Dorian a loop from Dm already has the F, so it is pinned as soon as one of its chords holds a B: Em, G or B°.
+The third note matters in Lydian and Locrian only, where the home note is itself one of the two: C and F♯ alone are in
+C Lydian and in C Locrian.</p>
+<p>The rule is easiest to see with the notes put a fifth apart, as on the circle of fifths. A mode is then seven notes
+in a row, and its tritone is the two ends of the row <span class="tag lean">proved</span>. The seven modes on one home
+note are the seven rows of seven that hold it: Lydian has the home note at its flat end, Locrian at its sharp end.
+One mode brighter is the row moved one place towards the sharps: its flat end is raised by a half step and nothing
+else changes. Now mark the notes a piece uses. A mode fits when its row covers them all, so each note further out on
+the line rules out one more mode, and only one row can cover a stretch that is seven notes long. That stretch has the
+two ends of the row in it: the tritone.</p>
+</details>
+
+<p>Every loop of the mode's chords from its home chord, with the roles that say how it sits in the mode.</p>
+<figure id="modes-fig">
+<p class="keybar"><label for="md-home">Home note</label><select id="md-home"></select><select id="md-mode" aria-label="Mode"></select></p>
+<p class="hint" id="md-notes"></p>
+<p class="hint">The mode's chords: click one to leave it out, or to bring it back.</p>
+<div class="fambar" id="md-own" role="group" aria-label="Chords of the mode"></div>
+<p class="hint">Chords from outside the mode: choose up to three, and every loop shown holds them all. The number after
+a chord is how many loops it would give with the choices below.</p>
+<div class="fambar guests" id="md-guests" role="group" aria-label="Chords from outside the mode"></div>
+<div class="filters" id="md-filters"></div>
+<p class="say" id="md-count" aria-live="polite"></p>
+<div class="fams modes" id="md-list" data-seq></div>
+<div class="loopbar"><button type="button" id="md-more" hidden>Show them all</button></div>
+<p class="note warn" id="md-check" hidden></p>
+<figcaption class="try"><span>Try: switch a chord off or bring one in from outside; click a loop to hear it, and again
+to stop it.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: the labels, how many loops, and three more rules of thumb</summary>
+<p>Every loop starts on the home chord and takes three other chords from those switched on. Solid orange after a
+chord: a strong move to the next; dashed blue: a weak one; the last one goes back to the first chord. Under the
+chords: Tagg's positions against the home chord, then the loop's kind and where it arrives. A heavy outline: a chord
+the loop arrives on. A dashed outline: a chord from outside the mode. Each row of choices keeps the loops that fit,
+and the number after a choice is how many loops it would leave.</p>
+<p>This part reads loops with a home note and a mode, and uses the loop model's roles; Tagg's positions appear only in
+its figure, on the line marked Tagg. The loop model does not know the key: a chord's role comes from its two
+neighbours (<a href="loops.html#rest">Where the loop arrives</a>, on the tab Loops). A composer does know it. Choose a home note and a mode, D
+Dorian say, and the same roles answer five more questions about a loop. None of them changes the model: they are
+labels to sort loops by, and all of them are relative, so they read the same on every home note
+<span class="tag lean">proved</span>.</p>
+<div class="tablewrap"><table>
+  <tr><th>Label</th><th>What it says</th><th>In D Dorian</th></tr>
+  <tr><td>Arrives on</td><td>The chords the loop arrives on, as numerals, and whether they are chords of the mode. A loop may use chords from outside the mode and still arrive inside it.</td><td>Dm B♭ F C borrows B♭ and arrives on Dm (i); Dm G C Am arrives on C (♭VII)</td></tr>
+  <tr><td>The home chord</td><td>Its role: the loop arrives on it, passes through it, sets off from it, or lets it float</td><td>Dm F C G arrives on Dm; Dm G C Am passes through it</td></tr>
+  <tr><td>The way home</td><td>The root move into the home chord: a fourth or fifth, a step, a third, or the tritone</td><td>G to Dm is a fifth; C to Dm is a step</td></tr>
+  <tr><td>The mode</td><td>Whether the loop's notes fit this mode only (pinned), fit another mode on the same home note too (open), or leave the mode</td><td>Dm F C G is pinned; Dm F Am C has no B and could be D minor</td></tr>
+  <tr><td>From outside</td><td>How many of its chords are not chords of the mode</td><td>one in Dm B♭ F C</td></tr>
+</table></div>
+<p><strong>How many loops.</strong> The seven chords of a scale make 210 loops of four different chords, a loop read from
+each of its chords counted once: 80 Cascades, 40 Discs, 44 that swing between signpost and destination, 22 of
+connectors only and 24 subdued <span class="tag all">every case</span>. The seven modes share these 210 loops: a mode
+only says which chord is home. Each loop holds four chords, so it starts on the home chord of four modes, and each
+mode has 120 loops from its home chord. In five modes the loop arrives on the home chord in 32 of them, passed through in 48,
+a start in 32 and left floating in 8. In Lydian and Locrian the home note is one of the tritone's notes and has a
+third weak move: 36, 24, 36 and 24. Most songs leave the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord out, and the figure does too to begin with
+(except in Locrian, where it is the home chord), which leaves 60 loops from the home chord.</p>
+<p class="note">The page reads each loop with its own copy of the rule in <code>hearsight/modes.py</code>. When it
+loads, it reads 42 loops written into it from that code and compares; a difference would show under the figure. The
+labels themselves are a choice of what to look at, like the shared notes of the list above: they say how a loop sits
+in a mode, not whether it is good.</p>
+
+<p><strong>Three more rules of thumb, for modes.</strong> They go on from the seven of the loop model
+(<a href="loops.html#thumb">Rules of thumb</a>, on the tab Loops), and count from the mode's home note.</p>
+<div class="tablewrap"><table>
+  <tr><th></th><th>Rule</th><th>Example</th></tr>
+  <tr><td class="num">8</td><td><strong>Play both ends of the row and the mode is pinned.</strong> A mode is seven notes in a row on the circle of fifths, and its tritone is the two ends. Leave one end out and a neighbouring mode fits as well. <span class="tag lean">proved</span></td><td>D Dorian is F C G D A E B. With no B, the notes also fit D minor.</td></tr>
+  <tr><td class="num">9</td><td><strong>One mode brighter: raise the flat end. One mode darker: lower the sharp end.</strong> Each by a half step, and nothing else changes. <span class="tag lean">proved</span></td><td>D Dorian to D Mixolydian: F becomes F♯. D Dorian to D minor: B becomes B♭.</td></tr>
+  <tr><td class="num">10</td><td><strong>Where the two ends are, counted from the home note.</strong> Lydian: 1 and ♯4. Major: 4 and 7. Mixolydian: 3 and ♭7. Dorian: ♭3 and 6. Minor: 2 and ♭6. Phrygian: ♭2 and 5. Locrian: 1 and ♭5. <span class="tag lean">proved</span></td><td>In A minor: B and F. In G Mixolydian: B and F again, the same scale.</td></tr>
+</table></div>
+<p>Rules 8 and 9 ask for the fifth, which every instrument has a quick way to find: on a bass, or on the lower four
+strings of a guitar, it is the same fret one string lower. Rule 10 is the tritone of each mode as the spec computes it,
+compared with the code.</p>
+</details>
+
+
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="loops.html"><small>Previous</small>Loops</a><a rel="next" href="moves.html"><small>Next</small>Moves that work</a></nav>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<!-- What the figures of "Loops in a mode" read from this page: the counts of loops of a scale's seven chords
+     (`mode_loops`) and 42 loops read from a home chord, which the page reads again with theory.js when it loads
+     (`samples`). Written from hearsight/modes.py (`scripts/theory_props_test.py --block` writes the guides' blocks to
+     out/loop_rule.json); fails when it differs from it. -->
+<script type="application/json" id="loop-rule">{"mode_loops":{"loops":210,"kinds":{"Cascade loop":80,"Disc loop":40,"extreme loop (all connectors)":22,"extreme loop (signpost and destination)":44,"subdued loop":24},"from_home":120,"home":{"Locrian":{"connector":24,"signpost":36,"destination":36,"island":24},"Phrygian":{"connector":48,"signpost":32,"destination":32,"island":8},"minor":{"connector":48,"signpost":32,"destination":32,"island":8},"Dorian":{"connector":48,"signpost":32,"destination":32,"island":8},"Mixolydian":{"connector":48,"signpost":32,"destination":32,"island":8},"major":{"connector":48,"signpost":32,"destination":32,"island":8},"Lydian":{"signpost":36,"connector":24,"island":24,"destination":36}}},"samples":[{"mode":"Locrian","home":2,"loop":[[2,"dim"],[3,"maj"],[5,"min"],[7,"min"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Locrian"],"pinned":true}},{"mode":"Locrian","home":2,"loop":[[2,"dim"],[7,"min"],[0,"min"],[8,"maj"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"signpost","way_home":"tritone","outside":0,"fits":["Locrian"],"pinned":true}},{"mode":"Locrian","home":2,"loop":[[2,"dim"],[5,"min"],[8,"maj"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":1,"fits":[],"pinned":false}},{"mode":"Locrian","home":2,"loop":[[2,"dim"],[0,"maj"],[10,"maj"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":true,"home":"signpost","way_home":"third","outside":1,"fits":[],"pinned":false}},{"mode":"Locrian","home":2,"loop":[[2,"dim"],[0,"min"],[3,"maj"],[7,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Locrian"],"pinned":true}},{"mode":"Locrian","home":2,"loop":[[2,"dim"],[10,"maj"],[7,"min"],[5,"min"]],"reading":{"rests":[3],"rests_in_mode":true,"home":"island","way_home":"third","outside":0,"fits":["Locrian"],"pinned":true}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[3,"maj"],[5,"maj"],[7,"min"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Phrygian"],"pinned":true}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[7,"min"],[0,"min"],[9,"dim"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Phrygian"],"pinned":true}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[5,"maj"],[9,"dim"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":1,"fits":[],"pinned":false}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[0,"maj"],[10,"maj"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":true,"home":"signpost","way_home":"third","outside":1,"fits":["minor"],"pinned":false}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[0,"min"],[3,"maj"],[7,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Phrygian"],"pinned":true}},{"mode":"Phrygian","home":2,"loop":[[2,"min"],[10,"maj"],[7,"min"],[5,"maj"]],"reading":{"rests":[3],"rests_in_mode":true,"home":"island","way_home":"third","outside":0,"fits":["Phrygian","minor"],"pinned":false}},{"mode":"minor","home":2,"loop":[[2,"min"],[4,"dim"],[5,"maj"],[7,"min"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["minor"],"pinned":true}},{"mode":"minor","home":2,"loop":[[2,"min"],[7,"min"],[0,"maj"],[9,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["minor"],"pinned":true}},{"mode":"minor","home":2,"loop":[[2,"min"],[5,"maj"],[9,"min"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":0,"fits":["minor","Dorian"],"pinned":false}},{"mode":"minor","home":2,"loop":[[2,"min"],[0,"maj"],[10,"maj"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":true,"home":"signpost","way_home":"third","outside":0,"fits":["minor"],"pinned":true}},{"mode":"minor","home":2,"loop":[[2,"min"],[0,"maj"],[4,"dim"],[7,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["minor"],"pinned":true}},{"mode":"minor","home":2,"loop":[[2,"min"],[10,"maj"],[7,"min"],[5,"maj"]],"reading":{"rests":[3],"rests_in_mode":true,"home":"island","way_home":"third","outside":0,"fits":["Phrygian","minor"],"pinned":false}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[4,"min"],[5,"maj"],[7,"maj"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Dorian"],"pinned":true}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[7,"maj"],[0,"maj"],[9,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Dorian"],"pinned":true}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[5,"maj"],[9,"min"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":0,"fits":["minor","Dorian"],"pinned":false}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[0,"maj"],[11,"dim"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":false,"home":"signpost","way_home":"third","outside":1,"fits":[],"pinned":false}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[0,"maj"],[4,"min"],[7,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":1,"fits":[],"pinned":false}},{"mode":"Dorian","home":2,"loop":[[2,"min"],[10,"maj"],[7,"min"],[5,"maj"]],"reading":{"rests":[3],"rests_in_mode":true,"home":"island","way_home":"third","outside":2,"fits":["Phrygian","minor"],"pinned":false}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[4,"min"],[6,"dim"],[7,"maj"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Mixolydian"],"pinned":true}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[7,"maj"],[0,"maj"],[9,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["Mixolydian"],"pinned":true}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[6,"dim"],[9,"min"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":0,"fits":["Mixolydian"],"pinned":true}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[0,"maj"],[11,"min"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":false,"home":"signpost","way_home":"third","outside":1,"fits":[],"pinned":false}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[0,"maj"],[4,"min"],[7,"min"]],"reading":{"rests":[10],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":1,"fits":[],"pinned":false}},{"mode":"Mixolydian","home":2,"loop":[[2,"maj"],[10,"maj"],[7,"min"],[6,"dim"]],"reading":{"rests":[4],"rests_in_mode":true,"home":"island","way_home":"third","outside":2,"fits":[],"pinned":false}},{"mode":"major","home":2,"loop":[[2,"maj"],[4,"min"],[6,"min"],[7,"maj"]],"reading":{"rests":[],"rests_in_mode":null,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["major"],"pinned":true}},{"mode":"major","home":2,"loop":[[2,"maj"],[7,"maj"],[1,"dim"],[9,"maj"]],"reading":{"rests":[5],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":0,"fits":["major"],"pinned":true}},{"mode":"major","home":2,"loop":[[2,"maj"],[6,"min"],[9,"maj"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":1,"fits":[],"pinned":false}},{"mode":"major","home":2,"loop":[[2,"maj"],[0,"maj"],[11,"min"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":false,"home":"signpost","way_home":"third","outside":2,"fits":[],"pinned":false}},{"mode":"major","home":2,"loop":[[2,"maj"],[1,"dim"],[4,"min"],[7,"min"]],"reading":{"rests":[11],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":1,"fits":[],"pinned":false}},{"mode":"major","home":2,"loop":[[2,"maj"],[10,"maj"],[7,"min"],[6,"min"]],"reading":{"rests":[4],"rests_in_mode":true,"home":"island","way_home":"third","outside":2,"fits":[],"pinned":false}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[4,"maj"],[6,"min"],[8,"dim"]],"reading":{"rests":[6],"rests_in_mode":true,"home":"signpost","way_home":"tritone","outside":0,"fits":["Lydian"],"pinned":true}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[8,"dim"],[1,"min"],[9,"maj"]],"reading":{"rests":[0,11],"rests_in_mode":true,"home":"destination","way_home":"fourth or fifth","outside":0,"fits":["Lydian"],"pinned":true}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[6,"min"],[9,"maj"],[0,"maj"]],"reading":{"rests":[0],"rests_in_mode":true,"home":"destination","way_home":"step","outside":1,"fits":[],"pinned":false}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[0,"maj"],[11,"min"],[10,"maj"]],"reading":{"rests":[8],"rests_in_mode":false,"home":"signpost","way_home":"third","outside":2,"fits":[],"pinned":false}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[1,"min"],[4,"maj"],[7,"min"]],"reading":{"rests":[11],"rests_in_mode":true,"home":"connector","way_home":"fourth or fifth","outside":1,"fits":[],"pinned":false}},{"mode":"Lydian","home":2,"loop":[[2,"maj"],[10,"maj"],[7,"min"],[6,"min"]],"reading":{"rests":[4],"rests_in_mode":true,"home":"island","way_home":"third","outside":2,"fits":[],"pinned":false}}]}</script>
+<script>
+// Loops in a mode (moved here from docs/loops.html): what pins a mode (the notes the music uses against the seven rows
+// of the line of fifths) and every loop of the mode's chords from its home chord with its labels. The music theory is
+// hearsight/webui/theory.js's (Theory: MODES, mode, modeChords, reading, strong); the two lines under a loop are
+// g.loopLines (docs/theory_pages.js); the counts and the sample readings it checks itself against are this page's
+// block `loop-rule` (mode_loops, samples), written from hearsight/modes.py.
+TheoryPages.run(function (g) {
+  const { N, up, between, kindOf, chord, nameIn, key, tones, modeKey, numeralIn, stopExtra, playSeq, loopLines } = g;
+  const ruleEl = document.getElementById("loop-rule");
+  if (!ruleEl || !document.getElementById("md-list")) return;
+  const rule = JSON.parse(ruleEl.textContent);
+  const strongMove = (a, b) => Theory.strong(a.root, b.root);
+  const EVERY = [];  // the 36 chords: major, minor and diminished on each note
+  for (let r = 0; r < N; r++) for (const k of ["maj", "min", "dim"]) EVERY.push(chord(r, k));
+
+  // Loops in a mode. `reading` is hearsight/modes.py `reading` (what a loop is to the home chord of a mode,
+  // Theory.reading), checked again when the page loads on the loops of rule.samples. A loop starts on the home chord
+  // and takes three chords from the mode's own that are switched on and the chords chosen from outside, all of
+  // which it must hold. Limits: four chords, one per slot; the home chord is always the first.
+  const md = { home: 2, mode: Theory.MODES.findIndex((m) => m.name === "Dorian"), off: [], guests: [], all: false, shown: [],
+    on: -1, last: null, pick: { kind: "any", rest: "mode", home: "any", way: "any", fit: "any" } };
+  const mdEl = (id) => document.getElementById("md-" + id);
+  const modeChords = (home, mode) => Theory.modeChords(home, mode.name).map(([root, kind]) => chord(root, kind));
+  const reading = (loop, home, mode) => Theory.reading(loop.map((c) => [c.root, kindOf(c)]), home, mode.name);
+  const ROLE_WORDS = { destination: "the loop arrives on it", connector: "the loop passes through it",
+    signpost: "the loop sets off from it", island: "it floats" };
+  const WAY_WORDS = { "fourth or fifth": "by a fourth or fifth", step: "by a step", third: "by a third",
+    tritone: "by the tritone", "same root": "from a chord on the same root" };
+  // The rows of choices: what is asked of a loop, the heading, the loop's answer, and the words for each answer
+  const MD_ROWS = [
+    ["kind", "Kind", (r) => r.shape.label, null],
+    ["rest", "Arrives on", (r) => (r.rests.length ? (r.rests_in_mode ? "mode" : "outside") : "nowhere"),
+      { mode: "chords of the mode only", outside: "a chord from outside", nowhere: "no chord" }],
+    ["home", "The home chord", (r) => r.home, ROLE_WORDS],
+    ["way", "The way home", (r) => r.way_home, WAY_WORDS],
+    ["fit", "The mode", (r, mode) => (r.pinned ? "pinned" : r.fits.includes(mode.name) ? "open" : "outside"),
+      { pinned: "pinned: no other mode fits", open: "open: another mode fits too", outside: "a note from outside" }],
+  ];
+  const mdPasses = (r, pick, mode) => MD_ROWS.every(([k, , answer]) => pick[k] === "any" || answer(r, mode) === pick[k]);
+
+  function mdLoops(guests) {
+    const mode = Theory.MODES[md.mode], own = modeChords(md.home, mode), out = [];
+    const pool = own.slice(1).filter((c) => !md.off.includes(key(c))).concat(guests);
+    for (const a of pool) for (const b of pool) for (const c of pool) {
+      const loop = [own[0], a, b, c];
+      if (a === b || a === c || b === c || !guests.every((g) => loop.includes(g))) continue;
+      const r = reading(loop, md.home, mode);
+      if (r) out.push(Object.assign(r, { loop }));
+    }
+    return out;
+  }
+  // A new home note or mode: every chord of the mode on but the diminished one (unless it is home), no guest
+  function mdReset() {
+    const own = modeChords(md.home, Theory.MODES[md.mode]);
+    md.off = own.filter((c, k) => k > 0 && c.dim).map(key);
+    md.guests = [];
+    md.all = false;
+  }
+
+  function renderModes() {
+    const mode = Theory.MODES[md.mode], spelling = Theory.NAMES[mode.name][md.home], own = modeChords(md.home, mode);
+    // A mode's notes are named by their steps (theory.degree_in); of the seven modes that changes one name only: in
+    // the mode with no perfect fifth (Locrian) the chord half an octave up is its fifth, ♭V, not ♯IV
+    const modeScale = Theory.key(md.home, mode.name).scale, num = (c) => numeralIn(md.home, c, modeScale);
+    const isOwn = (c) => own.some((o) => key(o) === key(c));
+    const pass = (r, pick) => mdPasses(r, pick, mode), note = (d) => spelling[up(md.home, d)];
+    [...mdEl("home").options].forEach((o, t) => { o.textContent = Theory.NAMES[mode.name][t][t]; });
+    mdEl("notes").textContent = spelling[md.home] + " " + mode.name + ": " + mode.steps.map(note).join(" ") +
+      ". Its tritone: " + mode.tritone.map(note).join(" and ") + ".";
+    mdEl("own").innerHTML = own.map((c, k) => {
+      const off = md.off.includes(key(c));
+      return '<button type="button" data-k="' + key(c) + '"' + (k ? "" : " disabled") + ' class="' + (off ? "off" : k ? "on" : "on home") +
+        '" aria-pressed="' + !off + '">' + nameIn(spelling, c) + " <small>" + num(c) + "</small></button>";
+    }).join("");
+    const all = mdLoops(md.guests);
+    const outside = EVERY.filter((c) => !c.dim && !isOwn(c));
+    outside.sort((a, b) => between(md.home, a.root) - between(md.home, b.root) || a.min - b.min);
+    mdEl("guests").innerHTML = outside.map((c) => {
+      const on = md.guests.includes(c), full = !on && md.guests.length >= 3;
+      const n = full ? 0 : (on ? all : mdLoops(md.guests.concat([c]))).filter((r) => pass(r, md.pick)).length;
+      return '<button type="button" data-k="' + key(c) + '"' + (on ? ' class="on"' : "") + (full ? " disabled" : "") +
+        ' aria-pressed="' + on + '">' + nameIn(spelling, c) + " <small>" + num(c) + (full ? "" : " · " + n) + "</small></button>";
+    }).join("");
+    mdEl("filters").innerHTML = MD_ROWS.map(([k, title, answer, words]) => {
+      const others = all.filter((r) => pass(r, { ...md.pick, [k]: "any" })), counts = {};
+      for (const r of others) counts[answer(r, mode)] = (counts[answer(r, mode)] || 0) + 1;
+      const options = Object.keys(words || rule.mode_loops.kinds).filter((o) => counts[o] || md.pick[k] === o);
+      const button = (o, text, n) => '<button type="button" data-row="' + k + '" data-o="' + o + '"' +
+        (md.pick[k] === o ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + text + " <small>" + n + "</small></button>";
+      return '<div class="fambar" role="group" aria-label="' + title + '"><span>' + title + "</span>" +
+        button("any", "any", others.length) + options.map((o) => button(o, words ? words[o] : o, counts[o] || 0)).join("") + "</div>";
+    }).join("");
+    const kinds = Object.keys(rule.mode_loops.kinds), roles = Object.keys(ROLE_WORDS);
+    md.shown = all.filter((r) => pass(r, md.pick)).sort((p, q) => kinds.indexOf(p.shape.label) - kinds.indexOf(q.shape.label) ||
+      roles.indexOf(p.home) - roles.indexOf(q.home));
+    const cut = md.all ? md.shown : md.shown.slice(0, 48);
+    mdEl("list").innerHTML = cut.map((r, n) => {
+      const lines = loopLines(r.loop, own[0], num);
+      const chips = r.loop.map((c, i) => '<b class="chip' + (isOwn(c) ? "" : " out") + (r.shape.roles[i] === "destination" ? " rest" : "") +
+        '" data-i="' + i + '">' + nameIn(spelling, c) + '</b><i class="arr' + (strongMove(c, r.loop[(i + 1) % 4]) ? "" : " weak") + '"></i>').join("");
+      const others = r.fits.filter((m) => m !== mode.name);
+      const fit = r.pinned ? "pins " + mode.name : r.fits.length > others.length ? "also fits " + others.join(", ")
+        : others.length ? "leaves the mode: fits " + others.join(", ") : "leaves the mode: fits no mode on " + spelling[md.home];
+      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + r.loop.map((c) => nameIn(spelling, c)).join(" ") +
+        '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +
+        lines.arrives + "</small><small>home chord: " +
+        ROLE_WORDS[r.home] + "</small><small>home " + WAY_WORDS[r.way_home] + "</small><small>" + fit + "</small></button>";
+    }).join("") || '<p class="hint">No loop fits these choices.</p>';
+    mdEl("more").hidden = cut.length === md.shown.length;
+    mdEl("more").textContent = "Show all " + md.shown.length;
+    mdEl("count").textContent = md.shown.length + " of the " + all.length + " loops from " + nameIn(spelling, own[0]) +
+      " with these chords fit the choices" + (cut.length < md.shown.length ? "; the first " + cut.length + " are shown." : ".");
+  }
+  function mdChanged(reset) {
+    stopExtra();
+    if (reset) mdReset();
+    renderModes();
+  }
+  for (let t = 0; t < N; t++) mdEl("home").appendChild(document.createElement("option")).value = t;
+  // the modes from the brightest to the darkest, as they are usually listed
+  mdEl("mode").innerHTML = Theory.MODES.map((m, i) => '<option value="' + i + '">' + m.name + "</option>").reverse().join("");
+  mdEl("home").value = md.home;
+  mdEl("mode").value = md.mode;
+  mdEl("home").onchange = mdEl("mode").onchange = () => {
+    md.home = +mdEl("home").value;
+    md.mode = +mdEl("mode").value;
+    mdChanged(true);
+  };
+  mdEl("own").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    md.off = md.off.includes(b.dataset.k) ? md.off.filter((k) => k !== b.dataset.k) : md.off.concat([b.dataset.k]);
+    md.all = false;
+    mdChanged(false);
+  });
+  mdEl("guests").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const c = EVERY.find((x) => key(x) === b.dataset.k);
+    md.guests = md.guests.includes(c) ? md.guests.filter((g) => g !== c) : md.guests.concat([c]);
+    md.all = false;
+    mdChanged(false);
+  });
+  mdEl("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    md.pick[b.dataset.row] = b.dataset.o;
+    md.all = false;
+    mdChanged(false);
+  });
+  mdEl("more").onclick = () => { md.all = true; mdChanged(false); };
+  mdEl("list").addEventListener("click", (e) => {
+    const b = e.target.closest(".fam");
+    if (!b) return;
+    const n = +b.dataset.n, again = g.extra && md.on === n;
+    stopExtra();
+    if (again) return;
+    md.on = n;
+    md.last = md.shown[n].loop;
+    pinLoopEl.hidden = false;
+    const figKey = modeKey(md.home, Theory.MODES[md.mode].name);
+    playSeq(md.last.map((c, i) => ({ chord: c, i, key: figKey })), true, (st) => {
+      b.classList.add("on");
+      b.querySelectorAll(".chip").forEach((el) => el.classList.toggle("now", +el.dataset.i === st.i));
+    }, () => {
+      md.on = -1;
+      mdEl("list").querySelectorAll(".on, .now").forEach((el) => el.classList.remove("on", "now"));
+    });
+  });
+  // What pins a mode. The 13 columns are the notes from six fifths below the home note to six above. The row of
+  // the mode of brightness b is Theory.MODES[b].fifths (its notes a fifth apart, the flat end first), and starts b
+  // columns in: checked against the columns when the page loads. A note clicked is a note the music uses; a
+  // mode fits when it holds them all.
+  const pinGrid = document.getElementById("pin-grid"), pinSay = document.getElementById("pin-say");
+  const pinHomeEl = document.getElementById("pin-home"), pinLoopEl = document.getElementById("pin-loop");
+  // Names on the line of fifths, C being place 0: F C G D A E B, then the same with sharps, or flats below F
+  const lineName = (i) => "FCGDAEB"[((i + 1) % 7 + 7) % 7] + (i + 1 < 0 ? "♭" : "♯").repeat(Math.abs(Math.floor((i + 1) / 7)));
+  const LINE_PLACE = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5];  // the place of each of the 12 home notes on that line
+  const fifthsUp = (note, places) => up(note, 7 * places);   // a fifth is 7 half steps (12 to the octave)
+  const pin = { home: 2, marks: [] };
+  const pinStart = () => { pin.marks = [-3, -2, -1, 0, 1, 2].map((p) => fifthsUp(pin.home, p)); };
+  function renderPin() {
+    const cols = [...Array(13).keys()].map((c) => ({ note: fifthsUp(pin.home, c - 6), text: lineName(LINE_PLACE[pin.home] + c - 6) }));
+    const homeName = cols[6].text, holds = (m, note) => m.steps.includes(between(pin.home, note));
+    const fitting = Theory.MODES.filter((m) => pin.marks.every((note) => holds(m, note)));
+    const head = "<tr><th></th>" + cols.map((col, c) => '<th><button type="button" data-note="' + col.note + '"' + (c === 6 ? " disabled" : "") +
+      (pin.marks.includes(col.note) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + col.text + "</button></th>").join("") + "</tr>";
+    const rows = Theory.MODES.map((m, b) => {  // the darkest first, as in Theory.MODES: shown the other way up
+      const cells = cols.map((col, c) => {
+        const marked = pin.marks.includes(col.note);
+        if (c < b || c > b + 6) return marked && !holds(m, col.note) ? '<td class="miss">×</td>' : "<td></td>";
+        return '<td class="in' + (c === b || c === b + 6 ? " end" : "") + (marked ? " held" : "") + '">' + col.text + "</td>";
+      }).join("");
+      return '<tr class="' + (fitting.includes(m) ? (fitting.length === 1 ? "only" : "") : "no") + '"><th>' + m.name + "</th>" + cells + "</tr>";
+    });
+    pinGrid.innerHTML = head + rows.reverse().join("");
+    const found = fitting.map((m) => homeName + " " + m.name), last = found.pop(), b = Theory.MODES.indexOf(fitting[0]);
+    pinSay.textContent = !fitting.length ? "No mode on " + homeName + " holds all these notes."
+      : fitting.length === 1 ? "Pinned: only " + last + " holds these notes. They reach both ends of its row, " + cols[b].text +
+        " and " + cols[b + 6].text + ": its tritone."
+        : fitting.length + " modes hold these notes: " + found.join(", ") + " and " + last + ". A note further out on the line would rule some out.";
+    pinLoopEl.hidden = !md.last;
+  }
+  for (let t = 0; t < N; t++) {
+    const o = pinHomeEl.appendChild(document.createElement("option"));
+    o.value = t;
+    o.textContent = lineName(LINE_PLACE[t]);
+  }
+  pinHomeEl.value = pin.home;
+  pinHomeEl.onchange = () => { pin.home = +pinHomeEl.value; pinStart(); renderPin(); };
+  pinGrid.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const note = +b.dataset.note;
+    pin.marks = pin.marks.includes(note) ? pin.marks.filter((x) => x !== note) : pin.marks.concat([note]);
+    renderPin();
+  });
+  document.getElementById("pin-clear").onclick = () => { pin.marks = [pin.home]; renderPin(); };
+  pinLoopEl.onclick = () => {
+    pin.home = md.home;
+    pinHomeEl.value = pin.home;
+    pin.marks = [...new Set([pin.home, ...md.last.flatMap(tones)])];
+    renderPin();
+  };
+  pinStart();
+  renderPin();
+  if (Theory.MODES.some((m, b) => m.fifths.some((d, j) => up(pin.home, d) !== fifthsUp(pin.home, b + j - 6)))) {
+    pinSay.textContent = "This page's rows are not the code's (hearsight/modes.py, fifths): do not trust the figure above.";
+  }
+
+  const wrong = rule.samples.filter((s) => {
+    const r = reading(s.loop.map(([root, kind]) => chord(root, kind)), s.home, Theory.mode(s.mode));
+    return !r || ["rests", "rests_in_mode", "home", "way_home", "outside", "fits", "pinned"]
+      .some((k) => JSON.stringify(r[k]) !== JSON.stringify(s.reading[k]));
+  });
+  if (wrong.length) {
+    mdEl("check").hidden = false;
+    mdEl("check").textContent = "This page's copy of the rule disagrees with hearsight/modes.py on " + wrong.length + " of " +
+      rule.samples.length + " sample loops (the first: " + wrong[0].loop.join(" ") + " in " + wrong[0].mode +
+      "). Do not trust the labels above.";
+  }
+
+  mdReset();
+  renderModes();
+});
+</script>
+<script>
+// The figures of the page of keys and modes: the line of fifths and the seven modes (figure 1), a loop on the line
+// (2); how near another key is (3) is on a page of its own, docs/otherkeys.html. The music theory is hearsight/webui/theory.js's (Theory: MODES, mode, modeChords,
+// chainStep, brighter, changed, characteristic, characteristicChords, relatives, modeWindow, lineDegree, lineCentre,
+// lineReading, SUPERMODE, MIXTURE_LOOPS, SECTION_PAIRS, PENTATONIC_TRIADS, keyChord, footprint, shapeNotes, shapeName);
+// the key, the sound and the grid's notes are
+// docs/theory_pages.js's (g); this page's own rules are its drawings: the patch of the grid round the home note
+// (KY_BOX), where a chord's drawing is put on it (place, as on the page of shapes), the strip of fifths (STRIP), the
+// loop's order (moveItem) and the words.
+TheoryPages.run(function (g) {
+  const { sound, stopExtra, playSeq, gridNote, modeKey, homeMarks } = g;
+  const SH = Theory.TABLES.shapeTables;
+  // The modes, darkest first (Theory.MODES), and the last place of a row: a mode is 7 notes, LAST + 1
+  const MODE_ORDER = Theory.MODES.map((m) => m.name), LAST = MODE_ORDER.length - 1;
+  const FIFTH = Theory.TABLES.fifth;   // the generator of the line: a fifth, on the 12-note clock of theory.js's tables
+  // The strip: the places from -6 to +8, the twelve of the strip's own window (♭II to ♯IV) and the three others a note
+  // may be put at (♭V, ♯I, ♯V: the ends of the windows Theory.LINE_LOWS), drawn dashed
+  const STRIP = { lo: Math.min(...Theory.LINE_LOWS), hi: Math.max(...Theory.LINE_LOWS) + Theory.N - 1 };
+  // The patch of the grid: [half edges across, rows up], the home note at [0, 0]; it holds every shape on every root
+  // (as on the page of shapes): the same grid whatever is chosen
+  const KY_BOX = { left: -6, right: 6, bottom: -3, top: 3 };
+  const W = 54, H = 47, M = 16;
+  const asGrid = (p) => [p[0] - p[1], p[0] + p[1]];   // a pad (up-right, up-left) as [half edges across, rows up]
+  const keyOf = (ps) => ps.map((a) => a.join(",")).sort().join(" ");
+  const inBox = (p) => p[0] >= KY_BOX.left && p[0] <= KY_BOX.right && p[1] >= KY_BOX.bottom && p[1] <= KY_BOX.top;
+  const CENTRE = [0, 0];
+  const KIND_SHAPE = { maj: "", min: "m", dim: "dim" };   // a triad's kind as its shape (Theory.SHAPES)
+  const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
+  const signed = (x, digits) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(digits);
+  // The name of the note at place k of the strip round `home`: spelled as in Locrian on the flat side, Lydian on the
+  // sharp side (the seven darkest and brightest spellings), with sharps past ♯IV
+  function stripName(home, k) {
+    const pc = Theory.up(home, FIFTH * k);
+    return (k < 0 ? Theory.NAMES[MODE_ORDER[0]][home] : k <= LAST ? Theory.NAMES[MODE_ORDER[LAST]][home] : Theory.TABLES.sharps)[pc];
+  }
+  // A mode's degree k (0 to 6) written against the major scale: ♯4, ♭7, 6
+  function degree(name, k) {
+    const s = Theory.mode(name).steps[k] - Theory.mode("major").steps[k];
+    return (s < 0 ? "♭".repeat(-s) : "♯".repeat(s)) + (k + 1);
+  }
+  // The grid of the home note: its triangles (major up, minor down) and its notes, by gridNote
+  function gridPatch(tonic) {
+    const tris = [], notes = [], b = KY_BOX;
+    for (let y = b.bottom; y < b.top; y++) for (let x = b.left; x + 2 <= b.right; x++) {
+      const up = (x - y) % 2 === 0;
+      tris.push({ root: gridNote(tonic, up ? [x, y] : [x, y + 1]), min: !up,
+        corners: up ? [[x, y], [x + 1, y + 1], [x + 2, y]] : [[x, y + 1], [x + 1, y], [x + 2, y + 1]] });
+    }
+    for (let y = b.bottom; y <= b.top; y++) for (let x = b.left; x <= b.right; x++) if ((x - y) % 2 === 0) notes.push({ pc: gridNote(tonic, [x, y]), at: [x, y] });
+    return { box: b, tris, notes };
+  }
+  // Where the chord c ([root, shape]) is drawn on the grid: the copy of its root, with its whole drawing
+  // (Theory.footprint) on the patch, nearest the place `prefer` (rows weigh 3), the first from the top left on a tie;
+  // its notes and the triangles inside it (Theory.shapeTriangles), as places on the grid
+  function place(c, tonic, prefer) {
+    const offs = Theory.footprint(c[1]).map(asGrid);
+    let at = null, best = Infinity;
+    for (let y = KY_BOX.top; y >= KY_BOX.bottom; y--) for (let x = KY_BOX.left; x <= KY_BOX.right; x++) {
+      if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== c[0] || !offs.every((o) => inBox([x + o[0], y + o[1]]))) continue;
+      const d = (x - prefer[0]) ** 2 + 3 * (y - prefer[1]) ** 2;
+      if (d < best) { best = d; at = [x, y]; }
+    }
+    const move = (p) => { const q = asGrid(p); return [at[0] + q[0], at[1] + q[1]]; };
+    return { at, notes: Theory.footprint(c[1]).map((p, i) => ({ pc: Theory.shapeNotes(c)[i], at: move(p), root: i === 0 })),
+      tris: Theory.shapeTriangles(c[1]).map((t) => keyOf(Theory.triangleCorners(t).map(move))),
+      lines: Theory.shapeLines(c[1]).map(([p, q]) => [move(p), move(q)]) };
+  }
+  // The loop's chords with the one at `from` moved to `to` (the drag, the arrow keys)
+  function moveItem(xs, from, to) {
+    const out = xs.slice(), [x] = out.splice(from, 1);
+    out.splice(Math.max(0, Math.min(to, out.length)), 0, x);
+    return out;
+  }
+  const px = (a) => M + (a[0] - KY_BOX.left) * W / 2, py = (a) => M + (KY_BOX.top - a[1]) * H;
+  // The grid drawn with the names `names`: each note with its classes (look.notes[pc]: in, home, came, left, char,
+  // rel), each triangle with its own (look.tris[k]: band), chords drawn over it [{foot, cls}] (on, own, borrow) and
+  // numbers [[at, text]]. The triangles are buttons (data-k)
+  function drawGrid(svgEl, patch, names, look, feet = [], marks = [], title = "") {
+    const width = 2 * M + (KY_BOX.right - KY_BOX.left) * W / 2, height = 2 * M + (KY_BOX.top - KY_BOX.bottom) * H;
+    svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const filled = new Map(), held = new Map();
+    for (const { foot, cls } of feet) {
+      for (const t of foot.tris) if (!filled.has(t) || cls === "on") filled.set(t, cls);
+      for (const n of foot.notes) if (!held.has(n.at.join(",")) || cls === "on") held.set(n.at.join(","), { cls, root: n.root });
+    }
+    let tris = "", lines = "", dots = "";
+    patch.tris.forEach((t, k) => {
+      const key = keyOf(t.corners), fp = filled.has(key) ? ` fp ${filled.get(key)}` : "";
+      const label = names[t.root] + (t.min ? "m" : "");
+      tris += `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="tr${t.min ? " min" : ""}${look.tris[k] ? " " + look.tris[k] : ""}${fp}" ` +
+        `data-k="${k}" data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="-1" aria-label="${Util.esc(label)}"/>`;
+    });
+    for (const { foot, cls } of feet) for (const [p, q] of foot.lines) lines += `<line x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}" class="sh-line ${cls}"/>`;
+    for (const n of patch.notes) {
+      const on = held.get(n.at.join(",")), cls = (look.notes[n.pc] ? " " + look.notes[n.pc] : " out") + (on ? ` fp ${on.cls}${on.root ? " root" : ""}` : "");
+      dots += `<g class="nd${cls}"><circle cx="${px(n.at)}" cy="${py(n.at)}" r="12"/>` +
+        `<text x="${px(n.at)}" y="${py(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
+    }
+    const nums = marks.map(([a, t]) => `<text x="${px(a) - 13}" y="${py(a) - 13}" text-anchor="middle" dominant-baseline="central" class="sh-num">${t}</text>`).join("");
+    svgEl.innerHTML = `<title>${Util.esc(title)}</title><g>${tris}</g><g>${lines}</g><g class="mv-dots">${dots}</g><g>${nums}</g>`;
+    homeMarks(svgEl);   // the key's home chord (the bar's), outlined whatever mode or chord is lit
+  }
+  // The triangle of the patch a tap lands on, as a chord [root, shape]
+  const triChord = (patch, k) => [patch.tris[k].root, patch.tris[k].min ? "m" : ""];
+  const triIndex = (e) => { const t = e.target.closest(".tr"); return t ? +t.dataset.k : -1; };
+  // The strip's cells round `home`: place k, its note, its name, its degree (Theory.lineDegree), and whether it is
+  // one of the second places of ♭V/♯IV, ♭II/♯I and ♭VI/♯V (edge, drawn dashed)
+  function stripCells(home) {
+    return [...Array(STRIP.hi - STRIP.lo + 1).keys()].map((j) => {
+      const k = STRIP.lo + j;
+      return { k, pc: Theory.up(home, FIFTH * k), name: stripName(home, k), degree: Theory.lineDegree(k),
+        edge: k < Theory.LINE_LOW || k >= Theory.LINE_LOW + Theory.N };
+    });
+  }
+  const SX = 40, CW = 26;   // the strip's left margin (the rows' numerals) and a cell's width
+  const sx = (k) => SX + (k - STRIP.lo) * CW + CW / 2;
+
+  // ---------------------------------------------------------------- figure 1: the line of fifths and the seven modes
+  // modeFigure: the mode `name` on the home note `home`, after the mode `prev` (null: none), from theory.js: its notes
+  // named in its own spelling; the strip's cells (stripCells), the mode's window on it (Theory.modeWindow: seven places
+  // in a row) and its centre of gravity (Theory.lineCentre); the note changed from its neighbour towards `prev`
+  // (Theory.changed, the step along the chain Theory.chainStep, the two places on the strip); its characteristic note
+  // and chords (Theory.characteristic, characteristicChords); its triads with their numerals (Theory.modeChords,
+  // keyChord); the same notes on its other home notes (Theory.relatives); the modes a step darker and brighter
+  // (Theory.brighter); what the grid lights (each note's classes, each triangle's: band, a triad of the mode) and the
+  // patch. `rel`: a relative's home note lit (null: none). Pure: scripts/guide_page_test.py runs it in Node for every
+  // mode, every mode before it and every home note against modes.py and shapes.py, and checks that the patch is the
+  // same for every pick on a home note.
+  function modeFigure(home, name, prev, rel) {
+    const at = MODE_ORDER.indexOf(name), nm = Theory.NAMES[name][home], steps = Theory.mode(name).steps;
+    const notes = steps.map((d) => Theory.up(home, d)), win = Theory.modeWindow(name);
+    const inWindow = [...Array(win[1] - win[0] + 1).keys()].map((j) => win[0] + j);
+    const [num, den] = Theory.lineCentre(inWindow);
+    const cells = stripCells(home).map((c) => ({ ...c, inMode: c.k >= win[0] && c.k <= win[1] }));
+    let change = null;
+    const pAt = prev === null ? -1 : MODE_ORDER.indexOf(prev);
+    if (pAt >= 0 && pAt !== at) {
+      const nb = MODE_ORDER[at + Math.sign(pAt - at)], nbAt = MODE_ORDER.indexOf(nb), [[a, b]] = Theory.changed(name, nb);
+      const lower = Math.min(at, nbAt), [leave, come] = Theory.chainStep(FIFTH, LAST + 1, lower - LAST);
+      const raised = at > nbAt, k = steps.indexOf(a), other = Theory.NAMES[nb][home];
+      change = { from: nb, left: Theory.up(home, b), came: Theory.up(home, a), raised,
+        step: raised ? { leave: Theory.up(home, leave), come: Theory.up(home, come) } : { leave: Theory.up(home, come), come: Theory.up(home, leave) },
+        cells: raised ? [lower - LAST, lower + 1] : [lower + 1, lower - LAST],
+        words: `From ${nb}: ${other[Theory.up(home, b)]} ${raised ? "raised" : "lowered"} to ${nm[Theory.up(home, a)]} (${degree(nb, k)} to ${degree(name, k)}), ` +
+          `${raised ? "the window one place to the sharp side" : "the window one place to the flat side"}.` };
+    }
+    const d = Theory.characteristic(name);
+    const charChords = Theory.characteristicChords(home, name).map(([r, kd]) => [r, KIND_SHAPE[kd]]);
+    const triads = Theory.modeChords(home, name).map(([r, kd]) => { const k = Theory.keyChord([r, KIND_SHAPE[kd]], home, name);
+      return { chord: k.chord, name: Theory.shapeName(k.chord, nm), numeral: k.numeral }; });
+    const relatives = Theory.relatives(home, name).map(([r, m]) => ({ root: r, mode: m, name: `${Theory.NAMES[m][r][r]} ${m}` }));
+    const patch = gridPatch(home), look = { notes: {}, tris: [] };
+    for (const pc of notes) look.notes[pc] = "in";
+    const tag = (pc, c) => { look.notes[pc] = ((look.notes[pc] || "") + " " + c).trim(); };
+    tag(home, "home");
+    if (d !== null) tag(Theory.up(home, d), "char");
+    if (change) { tag(change.came, "came"); tag(change.left, "left"); }
+    if (rel !== null && rel !== undefined) tag(rel, "rel");
+    patch.tris.forEach((t, k) => { look.tris[k] = Theory.chordNotes(t.root, t.min ? "min" : "maj").every((x) => notes.includes(x)) ? "band" : ""; });
+    const row = cells.filter((c) => c.inMode).map((c) => c.name).join(" ");
+    const centre = num / den;
+    return { home, name, notes, noteNames: notes.map((x) => nm[x]), names: nm, cells, window: win, centre, change,
+      characteristic: d === null ? null : Theory.up(home, d), charChords, triads, relatives,
+      darker: Theory.brighter(name, -1), brighter: Theory.brighter(name, 1), patch, look,
+      say: `${nm[home]} ${name}: ${row}, seven in a row; centre of gravity ${signed(centre, 0)}.${change ? " " + change.words : ""}` +
+        (d === null ? "" : ` It sets itself apart from ${Theory.REFERENCES.map((r) => MODE_ORDER.indexOf(r)).reduce((b, r) => (Math.abs(r - at) < Math.abs(b - at) ? r : b)) === MODE_ORDER.indexOf("minor") ? "minor" : "major"} by ${nm[Theory.up(home, d)]} (${degree(name, steps.indexOf(d))}).`) };
+  }
+  // The strip of figure 1 drawn: the cells, the mode's window, the note changed, the centre of gravity's mark
+  function drawModeStrip(svgEl, f) {
+    const w = sx(STRIP.hi) + CW / 2 + 6;
+    svgEl.setAttribute("viewBox", `0 0 ${w} 96`);
+    let out = `<title>${Util.esc(`The line of fifths: ${f.cells.map((c) => c.name).join(" ")}; ${f.name} is ${f.cells.filter((c) => c.inMode).map((c) => c.name).join(" ")}, centre of gravity ${signed(f.centre, 0)}`)}</title>`;
+    out += `<rect x="${sx(f.window[0]) - CW / 2 + 1}" y="6" width="${(f.window[1] - f.window[0] + 1) * CW - 2}" height="52" rx="9" class="ks-win"/>`;
+    out += `<text x="${SX - 6}" y="27" text-anchor="end" class="ks-side">flat</text>`;
+    f.cells.forEach((c) => {
+      const x = sx(c.k), cls = ["ks-cell", c.inMode ? "in" : "", c.edge ? "edge" : "", c.pc === f.home && c.k === 0 ? "home" : "",
+        f.characteristic === c.pc && c.inMode ? "char" : "",
+        f.change && c.k === f.change.cells[1] ? "came" : "", f.change && c.k === f.change.cells[0] ? "left" : ""].filter(Boolean).join(" ");
+      out += `<g class="${cls}"><circle cx="${x}" cy="24" r="12"/><text x="${x}" y="24" text-anchor="middle" dominant-baseline="central">${Util.esc(c.name)}</text>` +
+        `<text x="${x}" y="48" text-anchor="middle" class="ks-deg">${Util.esc(c.degree)}</text></g>`;
+    });
+    const cx = SX + (f.centre - STRIP.lo) * CW + CW / 2;
+    out += `<path d="M${cx} 62 l-6 9 h12 z" class="ks-centre"/><text x="${cx}" y="86" text-anchor="middle" class="ks-clabel">centre ${signed(f.centre, 0)}</text>`;
+    svgEl.innerHTML = out;
+  }
+  const ka = { mode: "major", prev: null, chord: null, rel: null, fig: null, timer: null };
+  const kaStop = () => { clearTimeout(ka.timer); ka.timer = null; const b = document.getElementById("ka-scale"); b.textContent = b.dataset.label; };
+  function renderModeFigure() {
+    const f = modeFigure(g.tonic, ka.mode, ka.prev, ka.rel);
+    ka.fig = f;
+    document.getElementById("ka-name").textContent = `${f.names[g.tonic]} ${f.name}`;
+    document.getElementById("ka-darker").disabled = f.darker === null;
+    document.getElementById("ka-brighter").disabled = f.brighter === null;
+    drawModeStrip(document.getElementById("ka-strip"), f);
+    const feet = ka.chord ? [{ foot: place(ka.chord, g.tonic, CENTRE), cls: "on" }] : [];
+    drawGrid(document.getElementById("ka-svg"), f.patch, f.names, f.look, feet, [], `${f.say} Tap a triangle to hear its chord.`);
+    const chosen = ka.chord && Theory.keyChord(ka.chord, g.tonic, ka.mode);
+    document.getElementById("ka-say").textContent = f.say + (chosen ? ` Sounding: ${Theory.shapeName(ka.chord, f.names)} (${chosen.numeral}).` : "");
+    document.getElementById("ka-triads").innerHTML = f.triads.map((c, i) => `<button type="button" data-triad="${i}" aria-pressed="${!!ka.chord && ka.chord.join() === c.chord.join()}"` +
+      `${f.charChords.some((x) => x.join() === c.chord.join()) ? ' class="ky-char"' : ""}>${Util.esc(c.numeral)} <small>${Util.esc(c.name)}</small></button>`).join("");
+    document.getElementById("ka-relatives").innerHTML = f.relatives.map((r, i) =>
+      `<button type="button" data-rel="${i}" aria-pressed="${ka.rel === r.root && i > 0}">${Util.esc(r.name)}</button>`).join("");
+  }
+  const kaKey = () => modeKey(g.tonic, ka.mode);
+  function kaPick(name) {
+    kaStop(); stopExtra();
+    if (name === ka.mode) return;
+    ka.prev = ka.mode; ka.mode = name; ka.chord = null; ka.rel = null;
+    renderModeFigure();
+    playScale();
+  }
+  // The scale up from the home note and back to it, a note at a time, as a hand plays it legato (GuideSound.step: each
+  // key let up just after the next sounds, under a damper): home alone at the run's beat (no low bass under it: not wanted), the last note held
+  // and left to ring; the mode's key on the pads. At the end the button comes back, the last note still ringing
+  function playScale() {
+    kaStop(); stopExtra();
+    const base = 55 + g.between(7, g.tonic), run = [...Theory.mode(ka.mode).steps, Theory.N].map((d) => base + d);
+    GuideExquis.show(null, kaKey());
+    const b = document.getElementById("ka-scale");
+    b.textContent = "Stop";
+    const next = (i) => {
+      if (i >= run.length) { kaStop(); return; }
+      const shape = i ? { last: i === run.length - 1 } : { first: true };
+      GuideSound.step([run[i]], shape);
+      ka.timer = setTimeout(() => next(i + 1), GuideSound.hold(shape) * 1000);
+    };
+    next(0);
+  }
+  g.beforePlay(kaStop);
+  const kaFig = document.getElementById("ka-fig");
+  kaFig.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), k = triIndex(e);
+    if (k >= 0) { kaStop(); stopExtra(); ka.chord = triChord(ka.fig.patch, k); renderModeFigure(); sound(chordObj(ka.chord), kaKey()); return; }
+    if (!b) return;
+    if (b.id === "ka-darker" && ka.fig.darker) { kaPick(ka.fig.darker); return; }
+    if (b.id === "ka-brighter" && ka.fig.brighter) { kaPick(ka.fig.brighter); return; }
+    if (b.id === "ka-scale") { if (ka.timer) kaStop(); else playScale(); return; }
+    if (b.dataset.triad !== undefined) {
+      kaStop(); stopExtra();
+      ka.chord = ka.fig.triads[+b.dataset.triad].chord; renderModeFigure(); sound(chordObj(ka.chord), kaKey()); return;
+    }
+    if (b.dataset.rel !== undefined) {
+      kaStop(); stopExtra();
+      const r = ka.fig.relatives[+b.dataset.rel];
+      ka.rel = r.root === g.tonic ? null : r.root;
+      ka.chord = [r.root, KIND_SHAPE[Theory.mode(r.mode).kinds[0]]];
+      renderModeFigure();
+      sound(chordObj(ka.chord), modeKey(r.root, r.mode));
+    }
+  });
+
+  // ---------------------------------------------------------------- figure 2: a loop on the line of fifths
+  // lineFigure: the loop `loop` ([distance above the home note, shape] each) on `home`, the key chosen `prefer`, from
+  // theory.js (Theory.lineReading, keyChord): the mode read and the window it is placed in; each chord, its name in
+  // that mode's spelling, its numeral against the major scale, its places on the strip, those past the mode's window,
+  // and its drawing on the grid (each near the one before: place); the loop's stretch, its width, its centre of
+  // gravity, the modes it fits, the notes past the window's ends (place, how far, name, degree), those beyond major
+  // and minor, the roots' run and the degrees in two forms (Theory.lineReading's roots and forms, named by their
+  // places: stripName); the words; what the grid lights (the mode's notes) and the patch. Pure: run in Node for every preset on
+  // the 12 home notes with each key, and for made-up loops, against modes.line_reading and shapes.key_chord.
+  function lineFigure(loop, home, prefer) {
+    const cs = loop.map(([d, s]) => [Theory.up(home, d), s]);
+    const patch = gridPatch(home), look = { notes: {}, tris: patch.tris.map(() => "") };
+    if (!cs.length) {
+      look.notes[home] = "in home";
+      return { chords: [], mode: null, empty: true, words: ["Add a chord."], say: "Add a chord.", names: Theory.NAMES[prefer][home], patch, look };
+    }
+    const r = Theory.lineReading(cs.map((c) => Theory.shapeNotes(c)), home, prefer);
+    const nm = Theory.NAMES[r.mode][home], win = Theory.modeWindow(r.mode), feet = [];
+    const nameAt = (k) => stripName(home, k);   // spelled by its place: G♯ at ♯V, A♭ at ♭VI
+    cs.forEach((c, i) => feet.push(place(c, home, i ? feet[i - 1].at : CENTRE)));
+    const chords = cs.map((c, i) => ({ chord: c, name: Theory.shapeName(c, nm), numeral: Theory.keyChord(c, home, "major").numeral,
+      places: r.chords[i], past: [...new Set(r.chords[i].filter((k) => k < win[0] || k > win[1]))].sort((a, b) => a - b), foot: feet[i] }));
+    const [lo, hi] = r.span, width = hi - lo + 1, centre = r.centre[0] / r.centre[1];
+    const outside = r.outside.map(([k, by]) => ({ k, by, name: nameAt(k), degree: Theory.lineDegree(k) }));
+    const all = [...new Set([0, ...r.chords.flat()])].sort((a, b) => a - b);
+    const beyond = all.filter((k) => k < Theory.SUPERMODE[0] || k > Theory.SUPERMODE[1]).map((k) => ({ k, name: nameAt(k), degree: Theory.lineDegree(k) }));
+    const stretch = `${width} place${width === 1 ? "" : "s"}, ${Theory.lineDegree(lo)} to ${Theory.lineDegree(hi)}`;
+    const side = (xs, which) => `${list(xs.map((o) => o.name))} from the ${which} side (${list(xs.map((o) => String(Math.abs(o.by))))} past its ${which} end)`;
+    const flat = outside.filter((o) => o.by < 0), sharp = outside.filter((o) => o.by > 0);
+    const words = [
+      r.fits.length === 1 ? `Fits ${nm[home]} ${r.fits[0]}: ${stretch}.`
+        : r.fits.length ? `Fits ${nm[home]} ${r.fits.join(" or ")}: ${stretch}; no note tells them apart.`
+        : `Wider than one mode: ${stretch}. Read in ${nm[home]} ${r.mode}, plus ${[flat.length ? side(flat, "flat") : "", sharp.length ? side(sharp, "sharp") : ""].filter(Boolean).join(" and ")}.`,
+      r.supermode ? "Inside major + minor (♭VI to VII)." : `Beyond major + minor: ${list(beyond.map((o) => `${o.name} (${o.degree})`))}.`,
+      `Centre of gravity ${signed(centre, 1)} (major's +2, minor's −1).`];
+    if (r.roots) words.push(`Its roots are ${r.roots[1] - r.roots[0] + 1} places in a row, ${Theory.lineDegree(r.roots[0])} to ${Theory.lineDegree(r.roots[1])}.`);
+    if (r.forms.length) words.push(`Cross-relations: ${list(r.forms.map(([a, b]) => `${Theory.lineDegree(a)}/${Theory.lineDegree(b)} (${nameAt(a)}, ${nameAt(b)})`))}, one degree in two forms.`);
+    for (const d of Theory.mode(r.mode).steps) look.notes[Theory.up(home, d)] = "in";
+    look.notes[home] = "in home";
+    return { chords, mode: r.mode, low: r.low, span: r.span, width, centre, fits: r.fits, window: win, outside, beyond,
+      supermode: r.supermode, roots: r.roots, forms: r.forms, words, names: nm, patch, look,
+      say: `${chords.map((c) => c.numeral).join(" ")} (${chords.map((c) => c.name).join(" ")}): ${words.join(" ")}` };
+  }
+  // The strip of figure 2 drawn: the cells, then for each loop (the loop, and the one compared with) its mode's window,
+  // a row per chord (its places, the root ringed, those past the window marked), its stretch and centre; the chord
+  // sounding (now: [loop, index]) lit; major and minor's ten places bracketed; an arrow from one centre to the other
+  function drawLineStrip(svgEl, figs, home, now) {
+    const RH = 22, top = 64, w = sx(STRIP.hi) + CW / 2 + 6;
+    let y = top, out = "", rows = "";
+    const sm = Theory.SUPERMODE;
+    out += `<path d="M${sx(sm[0]) - 10} 12 v-6 H${sx(sm[1]) + 10} v6" class="ks-super"/><text x="${(sx(sm[0]) + sx(sm[1])) / 2}" y="4" text-anchor="middle" dominant-baseline="hanging" class="ks-slabel">major + minor</text>`;
+    stripCells(home).forEach((c) => {
+      const x = sx(c.k), cls = ["ks-cell", c.edge ? "edge" : "", c.k === 0 ? "home" : ""].filter(Boolean).join(" ");
+      out += `<g class="${cls}"><circle cx="${x}" cy="30" r="11.5"/><text x="${x}" y="30" text-anchor="middle" dominant-baseline="central">${Util.esc(c.name)}</text>` +
+        `<text x="${x}" y="52" text-anchor="middle" class="ks-deg">${Util.esc(c.degree)}</text></g>`;
+    });
+    const centres = [];
+    figs.forEach((f, li) => {
+      if (!f || f.empty) return;
+      const y0 = y;
+      f.chords.forEach((c, i) => {
+        const ks = [...new Set(c.places)], a = Math.min(...ks), b = Math.max(...ks), on = now && now[0] === li && now[1] === i;
+        rows += `<g class="ks-row${on ? " now" : ""}${c.past.length ? " past" : ""}" data-loop="${li}" data-i="${i}" role="button" tabindex="0" aria-label="${Util.esc(`${c.numeral}, ${c.name}${c.past.length ? `, past the ${f.mode} window` : ""}: play it`)}">` +
+          `<rect x="2" y="${y + 1}" width="${w - 4}" height="${RH - 2}" rx="5" class="ks-hit"/>` +
+          `<text x="${SX - 6}" y="${y + RH / 2}" text-anchor="end" dominant-baseline="central" class="ks-num">${Util.esc(c.numeral)}</text>` +
+          `<line x1="${sx(a)}" y1="${y + RH / 2}" x2="${sx(b)}" y2="${y + RH / 2}" class="ks-link"/>` +
+          ks.map((k) => `<circle cx="${sx(k)}" cy="${y + RH / 2}" r="${k === c.places[0] ? 6.5 : 5}" class="ks-dot${k === c.places[0] ? " root" : ""}${c.past.includes(k) ? " past" : ""}"/>`).join("") + "</g>";
+        y += RH;
+      });
+      const cx = SX + (f.centre - STRIP.lo) * CW + CW / 2;
+      rows += `<g class="ks-span"><line x1="${sx(f.span[0])}" y1="${y + 8}" x2="${sx(f.span[1])}" y2="${y + 8}"/>` +
+        `<path d="M${cx} ${y + 12} l-6 9 h12 z" class="ks-centre"/><text x="${SX - 6}" y="${y + 9}" text-anchor="end" dominant-baseline="central" class="ks-num">span</text>` +
+        `<text x="${cx + 9}" y="${y + 18}" class="ks-clabel">${signed(f.centre, 1)}</text></g>`;
+      out += `<rect x="${sx(f.window[0]) - CW / 2 + 1}" y="${y0 - 2}" width="${(f.window[1] - f.window[0] + 1) * CW - 2}" height="${y - y0 + 4}" rx="6" class="ks-win"/>`;
+      centres.push([cx, y + 16]);
+      y += 30;
+    });
+    if (centres.length === 2 && Math.abs(centres[0][0] - centres[1][0]) > 1) {
+      const [[a], [b, yb]] = centres;
+      rows += `<path d="M${a} ${yb + 10} H${b}" class="ks-move" marker-end="url(#ks-arrow)"/>`;
+      y += 12;
+    }
+    svgEl.setAttribute("viewBox", `0 0 ${w} ${Math.max(y, top + 10)}`);
+    svgEl.innerHTML = `<title>${Util.esc(figs.filter((f) => f && !f.empty).map((f) => f.say).join(" Then: ") || "No chord yet")}</title>` +
+      `<defs><marker id="ks-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="ks-head"/></marker></defs>` +
+      out + rows;
+  }
+  const KB_MAX = 8, KB_SHAPES = ["", "m", "dim", "7", "maj7", "m7", "m7♭5"];
+  const presetChords = (i) => Theory.MIXTURE_LOOPS[i].chords.map((c) => c.slice());
+  const presetIndex = (numerals) => Theory.MIXTURE_LOOPS.findIndex((p) => p.name === numerals);
+  const PENTA = Theory.PENTATONIC_TRIADS.map((p) => p[1]);   // their own row of buttons
+  const kb = { preset: 0, loop: presetChords(0), compare: -1, now: null, fig: null, other: null, drag: null };
+  const kbPlay = document.getElementById("kb-play");
+  function renderLine() {
+    const prefer = g.minor ? "minor" : "major";
+    const f = lineFigure(kb.loop, g.tonic, prefer), o = kb.compare >= 0 ? lineFigure(presetChords(kb.compare), g.tonic, prefer) : null;
+    kb.fig = f; kb.other = o;
+    document.getElementById("kb-presets").innerHTML = Theory.MIXTURE_LOOPS.map((p, i) => (PENTA.includes(p.name) ? "" :
+      `<button type="button" data-preset="${i}" aria-pressed="${i === kb.preset}">${Util.esc(p.name)}</button>`)).join("");
+    document.getElementById("kb-penta").innerHTML = `<span class="ky-label">Pentatonic triads</span>` + Theory.PENTATONIC_TRIADS.map((p, i) =>
+      `<button type="button" data-preset="${presetIndex(p[1])}" aria-pressed="${presetIndex(p[1]) === kb.preset}" title="${Util.esc(`${p[0]}: ${p[1]}`)}">${i + 1}${i < 2 ? ` <small>${Util.esc(p[0].slice(p[0].indexOf("(") + 1, -1))}</small>` : ""}</button>`).join("");
+    document.getElementById("kb-pairs").innerHTML = `<span class="ky-label">Verse, chorus</span>` + Theory.SECTION_PAIRS.map((p, i) =>
+      `<button type="button" data-pair="${i}" aria-pressed="${presetIndex(p[1]) === kb.preset && presetIndex(p[2]) === kb.compare}">${Util.esc(p[0])}</button>`).join("");
+    document.getElementById("kb-compare").innerHTML = `<option value="-1">nothing</option>` + Theory.MIXTURE_LOOPS.map((p, i) =>
+      `<option value="${i}"${i === kb.compare ? " selected" : ""}>${Util.esc(p.name)}</option>`).join("");
+    const tagOf = (c) => (c.past.length ? `<span class="ky-tag">${Util.esc(list(c.past.map((k) => stripName(g.tonic, k))))} past ${Util.esc(f.mode)}</span>` : "");
+    document.getElementById("kb-loop").innerHTML = f.chords.map((c, i) =>
+      `<li class="ky-chip ${c.past.length ? "borrow" : "own"}${kb.now && kb.now[0] === 0 && kb.now[1] === i ? " now" : ""}" data-i="${i}" tabindex="0" aria-label="${Util.esc(`${i + 1}: ${c.numeral}, ${c.name}`)}">` +
+      `<span class="ky-grip" aria-hidden="true">⠿</span><strong>${Util.esc(c.numeral)}</strong> <small>${Util.esc(c.name)}</small> ${tagOf(c)}` +
+      `<button type="button" class="ky-x" data-x="${i}" aria-label="Remove ${Util.esc(c.numeral)}">×</button></li>`).join("");
+    drawLineStrip(document.getElementById("kb-strip"), [f, o], g.tonic, kb.now);
+    const shown = kb.now && kb.now[0] === 1 && o ? o : f, at = kb.now ? kb.now[1] : -1;
+    const lit = shown.chords.map((c, i) => ({ foot: c.foot, cls: i === at ? "on" : c.past.length ? "borrow" : "own" }));
+    drawGrid(document.getElementById("kb-svg"), f.patch, shown.names, shown.look, lit, shown.chords.map((c, i) => [c.foot.at, String(i + 1)]),
+      `${shown.say} Tap a triangle to add its chord.`);
+    let say = f.say;
+    if (o && !o.empty && !f.empty) {
+      const move = o.centre - f.centre;
+      say += ` Then ${o.chords.map((c) => c.numeral).join(" ")}: ${o.words.join(" ")} ` + (Math.abs(move) < 0.05 ? "The centre stays."
+        : `The centre moves ${Math.abs(move).toFixed(1)} to the ${move > 0 ? "sharp" : "flat"} side.`);
+    }
+    document.getElementById("kb-say").textContent = say;
+    document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
+  }
+  function fillAdd() {
+    const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];
+    document.getElementById("kb-root").innerHTML = [...Array(Theory.N).keys()].map((d) =>
+      `<option value="${d}">${Util.esc(Theory.keyChord([Theory.up(g.tonic, d), ""], g.tonic, "major").numeral)} (${Util.esc(nm[Theory.up(g.tonic, d)])})</option>`).join("");
+    document.getElementById("kb-shape").innerHTML = KB_SHAPES.map((s) => `<option value="${Util.esc(s)}">${Util.esc(SH.words[s])}</option>`).join("");
+  }
+  const kbSet = (loop) => { stopExtra(); kb.loop = loop; kb.now = null; kb.preset = Theory.MIXTURE_LOOPS.findIndex((p) => JSON.stringify(p.chords) === JSON.stringify(loop)); renderLine(); };
+  const kbKey = (f) => modeKey(g.tonic, f.mode || (g.minor ? "minor" : "major"));
+  const kbSound = (li, i) => { const f = li ? kb.other : kb.fig; sound(chordObj(f.chords[i].chord), kbKey(f)); };
+  const kbFig = document.getElementById("kb-fig"), kbList = document.getElementById("kb-loop");
+  kbFig.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), k = triIndex(e), chip = e.target.closest(".ky-chip"), row = e.target.closest(".ks-row");
+    if (k >= 0) {
+      const c = triChord(kb.fig.patch, k);
+      // a full loop: the chord tapped is still heard, the loop kept
+      if (kb.loop.length >= KB_MAX) { stopExtra(); sound(chordObj(c), kbKey(kb.fig)); return; }
+      kbSet([...kb.loop, [g.between(g.tonic, c[0]), c[1]]]);
+      kbSound(0, kb.loop.length - 1);
+      return;
+    }
+    if (row) { stopExtra(); kb.now = [+row.dataset.loop, +row.dataset.i]; renderLine(); kbSound(kb.now[0], kb.now[1]); return; }
+    if (b && b.dataset.x !== undefined) { kbSet(kb.loop.filter((_, i) => i !== +b.dataset.x)); return; }
+    if (chip && !b) { if (kb.drag && kb.drag.moved) return; stopExtra(); kb.now = [0, +chip.dataset.i]; renderLine(); kbSound(0, kb.now[1]); return; }
+    if (!b) return;
+    if (b.dataset.preset !== undefined) { kbSet(presetChords(+b.dataset.preset)); return; }
+    if (b.dataset.pair !== undefined) {
+      const p = Theory.SECTION_PAIRS[+b.dataset.pair];
+      kb.compare = presetIndex(p[2]);
+      kbSet(presetChords(presetIndex(p[1])));
+      return;
+    }
+    if (b.id === "kb-add" && kb.loop.length < KB_MAX) {
+      kbSet([...kb.loop, [+document.getElementById("kb-root").value, document.getElementById("kb-shape").value]]);
+      kbSound(0, kb.loop.length - 1);
+      return;
+    }
+    if (b.id === "kb-clear") { kbSet([]); return; }
+    if (b === kbPlay) {
+      if (g.extra && g.extra.line) { stopExtra(); return; }
+      if (!kb.loop.length) return;
+      // the loop, then the loop compared with (when there is one), round and round
+      const steps = [kb.fig, kb.other].flatMap((f, li) => (f && !f.empty ? f.chords.map((c, i) => ({ chord: chordObj(c.chord), key: kbKey(f), at: [li, i] })) : []));
+      playSeq(steps, true, (s) => { kb.now = s.at; renderLine(); }, () => { kbPlay.textContent = kbPlay.dataset.label; kb.now = null; renderLine(); });
+      g.extra.line = true;
+      kbPlay.textContent = "Stop";
+    }
+  });
+  document.getElementById("kb-compare").addEventListener("change", (e) => { stopExtra(); kb.compare = +e.target.value; kb.now = null; renderLine(); });
+  kbFig.addEventListener("keydown", (e) => {
+    const row = e.target.closest(".ks-row");
+    if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+  // The drag: a chip follows the pointer along the row, and drops where the pointer is
+  kbList.addEventListener("pointerdown", (e) => {
+    const chip = e.target.closest(".ky-chip");
+    if (!chip || e.target.closest("button")) return;
+    kb.drag = { from: +chip.dataset.i, x: e.clientX, y: e.clientY, moved: false, chip };
+    chip.setPointerCapture(e.pointerId);
+  });
+  kbList.addEventListener("pointermove", (e) => {
+    const d = kb.drag;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+    d.moved = true;
+    d.chip.classList.add("dragging");
+    d.chip.style.transform = `translate(${e.clientX - d.x}px, ${e.clientY - d.y}px)`;
+  });
+  // The slot the pointer is at, 0 to the number of chips: before the first other chip whose middle is right of it on
+  // its row, or whose row is below it (the chip dragged, moved with the pointer, is not counted)
+  const dropAt = (x, y) => {
+    const chips = [...kbList.querySelectorAll(".ky-chip")];
+    for (let i = 0; i < chips.length; i++) {
+      if (chips[i].classList.contains("dragging")) continue;
+      const r = chips[i].getBoundingClientRect();
+      if (y < r.top || (y < r.bottom && x < r.left + r.width / 2)) return i;
+    }
+    return chips.length;
+  };
+  kbList.addEventListener("pointerup", (e) => {
+    const d = kb.drag;
+    if (!d) return;
+    if (d.moved) {
+      const slot = dropAt(e.clientX, e.clientY);
+      kbSet(moveItem(kb.loop, d.from, slot > d.from ? slot - 1 : slot));
+      setTimeout(() => { kb.drag = null; }, 0);
+      return;
+    }
+    kb.drag = null;
+  });
+  kbList.addEventListener("pointercancel", () => { kb.drag = null; renderLine(); });
+  kbList.addEventListener("keydown", (e) => {
+    const chip = e.target.closest(".ky-chip");
+    if (!chip || e.target.closest("button")) return;
+    const i = +chip.dataset.i;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chip.click(); return; }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const to = i + (e.key === "ArrowLeft" ? -1 : 1);
+    if (to < 0 || to >= kb.loop.length) return;
+    kbSet(moveItem(kb.loop, i, to));
+    kbList.querySelector(`.ky-chip[data-i="${to}"]`).focus();
+  });
+
+  // A new key: figure 1 starts again on the key's own mode, figure 2 keeps its loops on the new home note
+  function keyChanged() {
+    kaStop();
+    ka.mode = g.minor ? "minor" : "major"; ka.prev = null; ka.chord = null; ka.rel = null;
+    kb.now = null;
+    fillAdd(); renderModeFigure(); renderLine();
+  }
+  g.onKey(keyChanged);
+  keyChanged();
+});
+</script>
+</body>
+</html>

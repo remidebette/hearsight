@@ -1,0 +1,75 @@
+{
+ "start.html": {
+  "first": {},
+  "folded": {}
+ },
+ "notes.html": {
+  "first": {},
+  "folded": {
+   "arpeggio": 1,
+   "chord": 8,
+   "Tonnetz": 1
+  }
+ },
+ "chords.html": {
+  "first": {},
+  "folded": {}
+ },
+ "loops.html": {
+  "first": {},
+  "folded": {
+   "augmented": 3,
+   "cadence": 5,
+   "diminished": 3,
+   "dominant": 1,
+   "Dorian": 1,
+   "flip": 16,
+   "loop model": 2,
+   "mediant": 1,
+   "seventh": 6,
+   "subdominant": 1,
+   "Tonnetz": 2
+  }
+ },
+ "keys.html": {
+  "first": {},
+  "folded": {}
+ },
+ "moves.html": {
+  "first": {},
+  "folded": {
+   "colour note": 8,
+   "diminished": 10,
+   "half-diminished": 3,
+   "seventh": 23,
+   "slash chord": 1,
+   "suspended": 6,
+   "tritone substitution": 1,
+   "voice leading": 1
+  }
+ },
+ "change.html": {
+  "first": {},
+  "folded": {}
+ },
+ "shapes.html": {
+  "first": {},
+  "folded": {}
+ },
+ "otherkeys.html": {
+  "first": {},
+  "folded": {}
+ },
+ "chains.html": {
+  "first": {},
+  "folded": {
+   "mirror": 1,
+   "octatonic": 1,
+   "theorem": 1
+  }
+ },
+ "proofs.html": {
+  "first": {},
+  "folded": {}
+ }
+}

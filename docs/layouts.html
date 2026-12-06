@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pad layouts</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font-guide); }
+a { color: var(--shared); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; background: var(--code-bg);
+  padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { font-size: 1.5rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; margin: 32px 0 8px; }
+h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 4px; }
+p, ul, ol, dl { margin: 8px 0; }
+li { margin: 3px 0; }
+.layout { display: grid; grid-template-columns: 1fr; max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .layout { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; } }
+nav.toc { font-size: 0.9rem; }
+/* The bar of the home note and the sound (.guide-bar, docs/guide.css) stays at the top: the contents and the
+   headings jumped to stay below it (--guide-bar-h, its height) */
+h2, h3 { scroll-margin-top: calc(var(--guide-bar-h) + 9px); }
+@media (min-width: 1100px) { nav.toc { position: sticky; top: var(--guide-bar-h); height: calc(100vh - var(--guide-bar-h)); overflow-y: auto; padding: 28px 0; } }
+@media (max-width: 1099px) {
+  nav.toc { padding: 20px 0 0; border-bottom: 1px solid var(--line); }
+  nav.toc > ol { columns: 2; column-gap: 16px; }
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc a { display: block; padding: 2px 8px; border-left: 2px solid transparent; color: var(--muted); }
+nav.toc a.on { color: var(--ink); border-left-color: var(--keys); }
+nav.toc .title { font-weight: 600; color: var(--ink); margin: 0 0 8px 8px; }
+main { min-width: 0; padding: 28px 0 80px; max-width: 900px; }
+.lead { font-size: 1.07rem; }
+.note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+.rule { background: var(--shared-soft); border-left: 3px solid var(--shared); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+figure { margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+figure svg { display: block; width: 100%; height: auto; }
+svg.fixed, figure svg.fixed { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.tablewrap { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--panel); }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-weight: 600; }
+td.num { text-align: right; white-space: nowrap; }
+td code { white-space: normal; }
+td small { display: block; color: var(--muted); font-size: 0.8em; }
+tr.swap td { background: var(--keys-soft); }
+tr.stay td { background: var(--page-soft); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; vertical-align: middle;
+  letter-spacing: 0.02em; }
+.tag.lean { background: var(--band-soft); color: var(--band); }
+.tag.all { background: var(--page-soft); color: var(--page); }
+.tag.none { background: var(--code-bg); color: var(--muted); }
+/* Controls: big enough to tap on a phone */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
+.bar label { font-weight: 600; }
+button.ctl, select.ctl { font: inherit; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 6px 12px; min-height: 38px; cursor: pointer; }
+button.ctl:hover, select.ctl:hover { border-color: var(--ink); }
+button.ctl.on { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+input[type="range"] { flex: 1 1 100%; order: -1; min-width: 0; height: 38px; accent-color: var(--band); }
+/* Two figures side by side, stacked on a phone */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pair figure { margin: 0; }
+/* The whole device in each layout: the turned one is wider */
+@media (min-width: 700px) { .pair.device { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); align-items: start; } }
+.held { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.held .figtitle { margin: 0; }
+.held small { display: block; color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+figure svg.sketch { width: 46px; height: 46px; flex: none; margin: 0; }
+svg .outline { fill: var(--code-bg); stroke: var(--muted); stroke-width: 1.4; }
+svg .outline-dot { fill: var(--keys); }
+svg .turn-arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+tr.rejected td { color: var(--muted); }
+.figtitle { font-weight: 600; margin: 0 0 6px; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 760px) { .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.side > figure { margin: 0; }
+.compasses { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.compasses figure { margin: 0; padding: 10px; }
+.compasses svg { max-width: 230px; margin: 0 auto; }
+/* SVG: every colour from the tokens above, so both themes work. Strong moves are solid and orange, weak moves
+   dashed and blue: the dash carries the meaning without the colour. */
+svg text { fill: var(--ink); font-family: var(--font-app); font-size: 13px; }
+svg .pad { fill: var(--panel); stroke: var(--line); stroke-width: 1.3; }
+svg .pad.diag { fill: var(--keys-soft); stroke: var(--keys); }
+svg .pad.pale { fill: var(--code-bg); stroke: var(--line); opacity: 0.55; }
+svg .pad.tone { fill: var(--band-soft); stroke: var(--band); stroke-width: 2; opacity: 1; }
+svg .pad.root { fill: var(--band); stroke: var(--band); stroke-width: 2; opacity: 1; }
+svg .pad.home { fill: var(--ink); stroke: var(--ink); }
+svg .pad.rootpad { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg .pad.far { stroke-dasharray: 4 3; }
+/* The complete range: green inside it, red and dashed outside it (the dash says it without the colour), the half
+   steps on no pad empty and hatched */
+svg .pad.in, svg .cell.in, .sw.in { fill: var(--in-soft); stroke: var(--in); stroke-width: 1.6; }
+svg .pad.out, svg .cell.out, .sw.out { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.6; stroke-dasharray: 4 3; }
+svg .cell.out, .sw.out { stroke-dasharray: 2 2; }
+svg .cell.gap, .sw.gap { fill: url(#hatch); stroke: var(--muted); stroke-width: 1; }
+svg .hatch-line { stroke: var(--muted); stroke-width: 1; }
+svg g.tap { cursor: pointer; }
+svg g.tap:hover .pad { stroke: var(--ink); }
+svg .bracket { stroke: var(--in); stroke-width: 2; fill: none; }
+svg .tick { stroke: var(--muted); stroke-width: 1.2; }
+svg .strip-t { font-size: 17px; }
+svg .strip-t.small { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; margin: 8px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 6px; margin: 0; }
+.legend svg { width: 22px; height: 16px; flex: none; }
+svg.strip { max-width: 640px; margin: 10px auto 0; }
+svg .pad.end { stroke: var(--ink); stroke-width: 2.6; }
+/* The seven modes in one sweep: its notes light orange, the modes' tonics orange and numbered, the pads it does not
+   play pale; outside the complete range the red dashed edge of the range's figure stays. A mode playing: its pads
+   blue, the note sounding filled and outlined dark */
+svg .pad.mode-note, .sw.mode-note { fill: var(--band-soft); stroke: var(--band); stroke-width: 2; }
+svg .pad.mode-tonic, .sw.mode-tonic { fill: var(--band); stroke: var(--band); stroke-width: 2; }
+svg .pad.playing, .sw.playing { fill: var(--keys-soft); stroke: var(--keys); stroke-width: 2.4; opacity: 1; }
+svg .pad.playing.now, .sw.now { fill: var(--keys); stroke: var(--ink); stroke-width: 3.2; }
+svg .pad.mode-note.out, svg .pad.mode-tonic.out { stroke: var(--miss); stroke-dasharray: 4 3; }
+.sw.pale { fill: var(--code-bg); stroke: var(--line); opacity: 0.55; }
+#modes-fig .chip { min-height: 44px; }
+svg .nm.board { font-size: 15px; }
+svg .nm { font-size: 14px; font-weight: 600; pointer-events: none; }
+svg .nm.small { font-size: 11px; font-weight: 400; fill: var(--muted); }
+svg .nm.on-dark { fill: var(--bg); }
+svg .lbl { font-size: 15px; font-weight: 700; pointer-events: none; }
+svg .lbl2 { font-size: 10.5px; fill: var(--muted); pointer-events: none; }
+svg .diag-line { stroke: var(--keys); stroke-width: 2.5; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; }
+svg .minor-line { stroke: var(--shared); stroke-width: 1.2; stroke-dasharray: 3 5; fill: none; opacity: 0.6; }
+svg .edge { stroke: var(--band); stroke-width: 2.4; }
+svg .tri { fill: var(--band); opacity: 0.18; }
+svg .mv-strong { stroke: var(--keys); stroke-width: 3; fill: none; }
+svg .mv-weak { stroke: var(--shared); stroke-width: 2.4; stroke-dasharray: 6 4; fill: none; }
+svg .badge { fill: var(--panel); stroke: var(--ink); stroke-width: 1.2; }
+svg .badge-t { font-size: 10px; font-weight: 700; pointer-events: none; }
+svg .lit { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.2; opacity: 1; }
+svg .lit.root { fill: var(--band); }
+/* The mirror: notes that slide; .follow is the note being followed */
+svg .note-dot { fill: var(--panel); stroke: var(--muted); stroke-width: 1.3; }
+svg g.mv-note { cursor: pointer; }
+svg g.mv-note:focus-visible .note-dot { stroke: var(--ink); stroke-width: 2.5; outline: none; }
+svg g.mv-note.home .note-dot { fill: var(--ink); stroke: var(--ink); }
+svg g.mv-note.home text { fill: var(--bg); }
+svg g.mv-note.ondiag .note-dot { fill: var(--keys-soft); stroke: var(--keys); }
+svg g.mv-note.follow .note-dot { fill: var(--band); stroke: var(--band); stroke-width: 2.5; }
+svg g.mv-note.follow text { fill: var(--bg); }
+svg .trail { stroke: var(--band); stroke-width: 2.4; stroke-dasharray: 5 4; fill: none; }
+svg .slot-pad { fill: none; stroke: var(--line); stroke-width: 1; }
+svg .ring { fill: none; stroke: var(--line); stroke-width: 1.2; }
+svg .clock-n circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+svg .clock-n.hl circle { fill: var(--keys-soft); stroke: var(--keys); stroke-width: 2; }
+svg .clock-n.home circle { fill: var(--ink); stroke: var(--ink); }
+svg .clock-n.home text { fill: var(--bg); }
+/* The map of chord shapes: one card a quality, the two layouts side by side in it, each drawing cut to its own
+   shape. A card plays its chord: .on marks the one heard last */
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
+.shape { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px 10px; min-width: 0;
+  cursor: pointer; }
+.shape:hover { border-color: var(--ink); }
+.shape.on { background: var(--band-soft); border-color: var(--band); box-shadow: 0 0 0 1px var(--band); }
+.shape:focus-visible, .minis .mini:focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
+.shape h4 { text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--ink); margin: 0; }
+.shape .notes { color: var(--muted); font-size: 0.85rem; margin: 0 0 6px; }
+.shape .aka { color: var(--muted); font-size: 0.8rem; font-style: italic; margin: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+.two .lay { font-size: 0.75rem; color: var(--muted); text-align: center; margin: 2px 0 0; }
+.two svg { display: block; margin: 0 auto; }
+/* Progressions: one card each */
+article.prog { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 14px; margin: 18px 0; }
+article.prog > h3 { margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 4px 12px; min-height: 40px; min-width: 3.4em; cursor: pointer; line-height: 1.2; }
+.chip small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78em; }
+.chip.on { background: var(--band-soft); border-color: var(--band); }
+.chip:hover { border-color: var(--ink); }
+.slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
+.slot { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; min-width: 4.6em; text-align: center;
+  background: var(--panel); font-weight: 600; }
+.slot small { display: block; color: var(--muted); font-size: 0.78em; font-weight: 400; }
+.slot.rest { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.mv { display: inline-block; width: 18px; border-bottom: 3px solid var(--keys); }
+.mv.weak { border-bottom: 2.4px dashed var(--shared); }
+.hint { color: var(--muted); font-size: 0.86rem; margin: 4px 0; }
+.pathrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.minis .mini { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 3px; text-align: center; font-size: 0.8rem; min-width: 0; min-height: 44px; cursor: pointer; }
+.minis .mini:hover { border-color: var(--ink); }
+.minis .mini.on { border-color: var(--band); box-shadow: 0 0 0 1px var(--band); background: var(--band-soft); }
+.say { min-height: 1.6em; }
+.credit { font-size: 0.75rem; color: var(--muted); margin: 24px 0 0; }
+</style>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html" aria-current="page">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><label>Home note<select id="home-sel"></select></label><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah-strong" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--keys)"/></marker>
+<marker id="ah-weak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--shared)"/></marker>
+<marker id="ah-sketch" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="hatch-line"/></pattern>
+</defs></svg>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#grid">1. Two layouts, one grid</a></li>
+    <li><a href="#tilted">2. Setting up the tilted Tonnetz</a></li>
+    <li><a href="#mirror">3. The mirror</a></li>
+    <li><a href="#seven">4. Times seven</a></li>
+    <li><a href="#shapes">5. The map of chord shapes</a></li>
+    <li><a href="#progressions">6. Progressions on each layout</a></li>
+    <li><a href="#proved">7. Proved, checked, or a choice</a></li>
+    <li><a href="start.html">The theory guide ↗</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Two pad layouts</h1>
+  <p class="sub">The Exquis layout, the device held straight, and the Tonnetz layout, the device held turned: one is
+  the other in a slanted mirror. Every chord's shape on each, and common progressions played on both.</p>
+</header>
+
+<p class="lead">The Exquis can be played in two ways, and the live page draws both. The <strong>Exquis layout</strong>
+is the instrument's own, with the device held straight. The <strong>Tonnetz layout</strong> puts the Tonnetz of the
+<a href="change.html#tonnetz">theory guide</a> under your fingers: it is set on the device as a slanted grid of notes,
+and the device is held turned 60° clockwise. Seen from where you sit, the two are close relatives: the major thirds run
+the same way in both, and everything else is a mirror image. This page shows the whole device in each layout, how to
+set up the turned one, that mirror, then every chord shape the app knows on both layouts, then common progressions
+played on both. The <strong>Home note</strong> at the top of the page, which stays in view as you scroll, names the
+pads of every drawing, is the root of the chord shapes and the key of the progressions.</p>
+<p>Every drawing shows the pads as the player sees them: the Exquis layout upright, the Tonnetz layout turned, its
+longest row of pads running left to right. The data the figures draw from (the two layouts, the device's pads as each
+is held, the settings, each chord's notes and shape, the progressions and what the loop model says about them) is
+written into the page from the code, <code>hearsight/pads.py</code>, <code>loop_shape.py</code> and
+<code>theory.py</code>, and a test checks that it still agrees.</p>
+
+<!-- ============================================================ 1 -->
+<h2 id="grid">1. Two layouts, one grid</h2>
+<p>The pads sit on a grid of hexagons. Each pad touches six others: left and right in its own row, and two above and
+two below, half a pad to each side. Take two of those directions as the axes: the pad <strong>up-right</strong> and the
+pad <strong>up-left</strong>. Every other pad is reached by some steps along each. The pad to the right is one step
+up-right and one step down-left; the pad two rows straight up is one step up-right and one up-left.</p>
+<p>A layout says how many half steps each axis goes up. Then every pad's note follows, and so does every distance
+between two pads:</p>
+<div class="tablewrap"><table id="steps-table">
+  <tr><th>Move to the pad</th><th>Exquis layout</th><th>Tonnetz layout</th></tr>
+</table></div>
+<p>Both layouts go up a major third to the pad up-right. They differ in one sign: up-left is a minor third
+<em>up</em> on the Exquis layout and a minor third <em>down</em> on the Tonnetz layout. That one sign swaps the half
+step and the fifth: on the Exquis layout the half step is the pad to the right and the fifth is two rows up; on the
+Tonnetz layout it is the other way round. That is what you notice first when you go from one to the other: half steps
+run two rows straight up where fifths did.</p>
+<p>Here is the whole device in each layout, all 61 pads, as you see it. For the Exquis layout the device is held
+straight: 11 rows of 6 and 5 pads, pad 0 at the bottom left, pad 60 at the top right. For the Tonnetz layout it is
+held turned 60° clockwise, so that the diagonal of 11 pads from pad 0 to pad 60 runs left to right. The pads then
+make rows of 1, 3, 5, 7, 9, 11, 9, 7, 5, 3 and 1, and the device's edges lean. <span class="tag lean">proved</span></p>
+
+<div class="pair device">
+  <figure><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></svg>
+    <p class="figtitle">Exquis layout<small>the device held straight</small></p></div>
+    <svg id="board-exquis" role="img" aria-label="The whole device in the Exquis layout, held straight"></svg></figure>
+  <figure><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><path d="M-3,-19 A19,19 0 0 1 16,-9" class="turn-arrow" marker-end="url(#ah-sketch)"/><g transform="rotate(60)"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></g></svg>
+    <p class="figtitle">Tonnetz layout<small>the device held turned 60° clockwise</small></p></div>
+    <svg id="board-tonnetz" role="img" aria-label="The whole device in the Tonnetz layout, held turned"></svg></figure>
+</div>
+<p class="hint">The orange dot in each small sketch is pad 0. The pads with a heavy outline are pad 0, the lowest note,
+and pad 60, the highest. The home note is on the dark pad, the middle one of the device (pad 30). The orange pads, on
+the dotted line, are the major-third diagonal through it: counted from the home pad, the same notes in the same places
+in both layouts. Held straight, that diagonal is the device's long one, from pad 0 to pad 60; held turned, it is the
+lean of the device, and pad 0 to pad 60 is the long row of fifths across the middle.</p>
+
+<h3>The six neighbours</h3>
+<p>From any pad, the six pads around it are always the same distances away: the layout is the same everywhere. These
+compasses give them, with the pads two rows up and down (dashed).</p>
+<div class="compasses">
+  <figure><p class="figtitle">Exquis layout</p><svg id="compass-exquis" role="img" aria-label="The six neighbours on the Exquis layout"></svg></figure>
+  <figure><p class="figtitle">Tonnetz layout</p><svg id="compass-tonnetz" role="img" aria-label="The six neighbours on the Tonnetz layout"></svg></figure>
+</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="tilted">2. Setting up the tilted Tonnetz</h2>
+<p><strong>On the device.</strong> In the Exquis app, choose the isomorphic layout and set the step up-left
+("3st") to 4 and the step up-right ("4st") to 7. Held straight, the device now goes up a minor third from each pad to
+the one on its right: not the Tonnetz yet. <strong>Turn it 60° clockwise</strong>, so that pad 0 (the bottom-left pad)
+is at your left and pad 60 (the top-right pad) at your right, level with it.</p>
+<p><strong>What you see.</strong> The Tonnetz layout: right is up a fifth (+7), up-right a major third (+4), down-right
+a minor third (+3). A major triad is a small triangle pointing up, a minor triad one pointing down. Turning the device
+turns its steps: its up-right becomes your right, its up-left your up-right, its right your down-right. So on every pad
+it plays the note the Tonnetz layout puts there. <span class="tag lean">proved</span></p>
+<p><strong>The range.</strong> Pad 0 is the lowest note and pad 60 the highest, 70 half steps up: almost six octaves.
+In between, every pad plays a note of its own: 61 different notes, none of them on two pads. The bass is under the
+left hand and the high octaves under the right. <span class="tag lean">proved</span></p>
+<p>The turned Tonnetz replaces the Tonnetz layout set on the device held straight (up-right +4, up-left −3): that one
+reaches only 40 half steps, and some notes are on two pads. The Exquis layout, held straight, also covers 40. Three
+other ways to get a Tonnetz or an Exquis layout by turning the device were tried and left aside (the counter-tilted
+Exquis is the table's last row):</p>
+<div class="tablewrap"><table id="settings-table">
+  <tr><th>Setting</th><th>3st, 4st</th><th>Held</th><th>You see</th><th>Range</th><th>Different notes</th><th>Complete range</th><th>Notes under the hand</th><th></th></tr>
+</table></div>
+<p class="hint">3st, 4st: the steps up-left and up-right set in the Exquis app, in half steps, the device held
+straight. Range: half steps from the lowest pad to the highest. Different notes: on the 61 pads; fewer than 61
+means some notes are on two pads. Complete range: the longest stretch of half steps in a row that are all on some
+pad. Notes under the hand: of the 12 notes, how many are on the pads at most two steps from a pad, on average over the
+61 pads. <span class="tag lean">proved</span> for every row.</p>
+<figure id="range-fig"><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><path d="M-3,-19 A19,19 0 0 1 16,-9" class="turn-arrow" marker-end="url(#ah-sketch)"/><g transform="rotate(60)"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></g></svg>
+  <p class="figtitle">The complete range of the tilted Tonnetz<small>the device held turned 60° clockwise; tap a pad to hear it</small></p></div>
+  <svg id="range-board" role="img" aria-label="The tilted Tonnetz's pads, green inside its complete range, red outside it"></svg>
+  <svg id="range-strip" class="strip" role="img" aria-label="Every half step from pad 0's note to pad 60's: on a pad inside the complete range, on a pad outside it, or on no pad"></svg>
+  <ul class="legend">
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw in"/></svg>on a pad, in the complete range</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>on a pad, outside it (dashed)</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw gap"/></svg>on no pad: a gap</li>
+  </ul>
+  <figcaption id="range-say"></figcaption>
+</figure>
+<p><strong>What the range is good for: the seven modes in one sweep.</strong> In C major: start on a low F and play
+F Lydian up to the next F. From the C just above that low F, play C major (Ionian); from the G above that C,
+G Mixolydian; then D Dorian, A Aeolian, E Phrygian and B Locrian, each mode starting on the fifth note of the one
+before, always upward. The same seven note names all along, the modes from the brightest, Lydian, to the darkest,
+Locrian. On the tilted Tonnetz the fifth is the next pad to your right, so the seven tonics sit side by side in a row.
+Is there a place where every note of the sweep is on a pad? One, and it is the complete range above, up to its last
+note. The figure follows the Home note as the major key.</p>
+<figure id="modes-fig"><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><path d="M-3,-19 A19,19 0 0 1 16,-9" class="turn-arrow" marker-end="url(#ah-sketch)"/><g transform="rotate(60)"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></g></svg>
+  <p class="figtitle">The seven modes in one sweep<small>the device held turned 60° clockwise; tap a mode to hear it, or a pad</small></p></div>
+  <div class="chips" id="modes-chips" role="group" aria-label="Play one mode"></div>
+  <div class="bar"><button class="ctl" type="button" id="modes-all">▶ Play the sweep</button></div>
+  <svg id="modes-board" role="img" aria-label="The tilted Tonnetz's pads: the sweep's notes lit, the modes' tonics numbered in order, the pads outside the complete range dashed red"></svg>
+  <ul class="legend">
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-tonic"/></svg>a mode's tonic, numbered from the brightest</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-note"/></svg>another note of the sweep</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw pale"/></svg>not played</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>outside the complete range (dashed red, as above)</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw playing"/></svg>the mode playing, <svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw now"/></svg>its note sounding</li>
+  </ul>
+  <figcaption id="modes-say"></figcaption>
+</figure>
+<p>Two more rows show the other ends of a trade. The 4th-across Tonnetz (right a fourth up) is a Tonnetz too, every
+direction reversed, with every half step of its range present. The most chromatic layout has every half step of 61
+notes, but fewer notes under the hand. Over every pair of steps, the tilted Tonnetz has the most notes under the hand
+and, among those, the longest complete range: the best balance, proved for all steps in the theory guide's
+<a href="change.html#best-layout">Which layout is best</a>.</p>
+<p>The wider range also helps when pad 0 stays on one note. Left on C, the turned Tonnetz has, in every one of the 12
+keys, a pad with the home note from which every progression of section 6 stays on the device. The Exquis layout held
+straight has one in 7 keys. <span class="tag all">every case</span></p>
+
+<h3 id="room">Room for chord moves</h3>
+<p>A walk of chords on a Tonnetz goes along three lines: right, up-right and up-left. How far it can go along one of
+them before the edge of the device depends on how the device is held. Held straight, a row of the device has 6 pads
+and each diagonal 11 (pad 0 to pad 60 up-right, the bottom-right pad to the top-left one up-left). Turning the device
+turns which of these you see as right, up-right and up-left. <span class="tag lean">proved</span></p>
+<div class="tablewrap"><table id="room-table">
+  <tr><th>Setting</th><th>Right</th><th>Up-right</th><th>Up-left</th></tr>
+</table></div>
+<p class="hint">Each cell: the step a pad makes that way, in half steps, the longest straight line of pads that way,
+and after how many pads of that step the same note name comes back. <span class="tag lean">proved</span> for every
+row.</p>
+<p>On a Tonnetz layout the three lines are the fifths, the major thirds and the minor thirds. Walk along one, and the
+same note name comes back after 12 pads for a fifth, 3 for a major third and 4 for a minor third (2 for the tritone,
+12 for a half step): 12 divided by the largest number that divides both 12 and the step. <span class="tag lean">proved</span>
+for a clock of any size, not only 12 notes.</p>
+<p>The tilted Tonnetz has its short lines, 6 pads, along the minor thirds. After 4 pads their names
+repeat, so a line of 6 already holds the whole cycle, C, E♭, F♯, A and C again. Its two lines of 11 are the fifths, 11 of the 12 names in one line, and the major thirds, whose names come
+round after 3.</p>
+<p>A walk of chords goes along a row of triangles more than along a line of pads: two lines side by side, each
+triangle between them a chord, each sharing a side with the next. On the Tonnetz layout such a row is a chain of
+flips that alternates two of them, so it walks one of the three cycles of the
+<a href="chains.html#cycles">theory guide</a>: along the fifths L and R (24 chords), along the major thirds P and L
+(6), along the minor thirds P and R (8). <span class="tag lean">proved</span></p>
+<div class="tablewrap"><table id="strips-table">
+  <tr><th>Setting</th><th>L and R: the fifths</th><th>P and L: the major thirds</th><th>P and R: the minor thirds</th></tr>
+</table></div>
+<p class="hint">Each cell: the most chords in a row along that line on the device, against the length of the cycle
+it walks. <span class="tag lean">proved</span> for every row.</p>
+<p>On the tilted Tonnetz the short lines, the minor thirds, still hold 9 chords in a row: the 8 of the P and R cycle
+and the first again. A walk that drifts along the minor thirds never runs out of room before it has met every chord
+of its cycle. The major thirds hold 17, the 6 of the P and L cycle almost three times. Only the fifths fall short:
+17 of the 24 chords of the L and R cycle, so a walk all the way round the circle of fifths comes off the device
+before it is home. Held straight, the fifths get 9 chords; counter-tilted, the major thirds get 9, still more than
+their cycle's 6.</p>
+<p>The counter-tilted Tonnetz swaps the room of the thirds: its minor thirds get lines of 11, its major thirds 6.
+The price is in the table above: 57 different notes, so some on two pads, and a complete range of 43 notes
+against 53. The Tonnetz held straight gives both thirds lines of 11 and the fifths only 6, over 40 half steps. To
+trace a picture of chord moves that drifts along the minor thirds as it is drawn, the counter-tilted Tonnetz has
+the room; to play, the tilted one stays the choice, for its range.</p>
+<p>The four augmented triads join the P and L cycles into a ring (<a href="chains.html#hubs">theory guide</a>). On the
+Tonnetz layout an augmented triad is a line of pads along the major thirds, C, E, G♯ and C again, and its region is
+the six triangles on the three sides of that line, three major chords on one side and three minor ones on the other.
+To see a whole region, both triangles of each side have to be on the device. <span class="tag lean">proved</span></p>
+<div class="tablewrap"><table id="bands-table">
+  <tr><th>Setting</th><th>Right</th><th>Up-right</th><th>Up-left</th></tr>
+</table></div>
+<p class="hint">Each cell: the most sides in a row along that line with both their triangles on the device, and,
+along the major thirds, how many times a whole region of three sides fits: one line of pads holds one augmented
+triad, so 2 is the same region twice, an octave apart. <span class="tag lean">proved</span> for
+every row.</p>
+<p>A picture of the endless Tonnetz writes G♯ and A♭ in different places: going far along a line, it never meets a
+note it has drawn. The pads do not: the same note name is three pads up-right an octave up, and four pads up-left
+an octave down. So a chord such a picture reaches by a long walk is also on a nearer triangle, in another octave. On
+the Tonnetz layout, from E: the G♯ major triangle one pad up-right, G♯ 4 half steps above E, is the same chord as the
+one with its root 2 pads down-left and 4 up-left, pad (−2, 4), 20 half steps below, two octaves lower.
+<span class="tag lean">proved</span></p>
+
+<!-- ============================================================ 3 -->
+<h2 id="mirror">3. The mirror</h2>
+<p>Take a note on the Exquis layout. To find it on the Tonnetz layout, keep its steps up-right and turn its steps
+up-left round: two steps up-left become two steps down-right, the way back along the same axis. So the note slides
+along its minor-third diagonal, crosses the major-third diagonal, and goes as far again on the other side. Notes on
+the major-third diagonal do not move at all. The same slide, back, turns the Tonnetz layout into the Exquis
+layout. <span class="tag lean">proved</span></p>
+<p>The steps are counted from the home pad as you see the pads. The two layouts are played with the device held in
+two ways, so a note's place here is a place for the hand, not one pad of the device: the boards of section 1 show
+where the device's pads are in each.</p>
+<div class="side">
+  <figure>
+    <svg id="mirror-fig" role="img" aria-label="The notes sliding from the Exquis layout to the Tonnetz layout"></svg>
+    <div class="bar">
+      <button class="ctl" id="to-exquis" type="button">Exquis layout</button>
+      <input type="range" id="mirror-t" min="0" max="100" value="0" aria-label="From the Exquis layout to the Tonnetz layout">
+      <button class="ctl" id="to-tonnetz" type="button">Tonnetz layout</button>
+    </div>
+    <p class="say" id="mirror-say" aria-live="polite"></p>
+    <figcaption>Drag the slider, or tap a layout. Tap a note to follow it. The orange dotted line is the major-third
+    diagonal; the faint blue lines are the minor-third diagonals the notes slide along.</figcaption>
+  </figure>
+  <div>
+    <h3 style="margin-top:0">Why the half step and the fifth trade places</h3>
+    <p>The pad to the right is one step up-right and one step <em>down-left</em>, so its distance is the up-right step
+    minus the up-left step. The pad two rows up is the two steps added:</p>
+    <div class="tablewrap"><table id="why-table">
+      <tr><th></th><th>Exquis layout</th><th>Tonnetz layout</th></tr>
+    </table></div>
+    <p>Turning the up-left step round turns the difference into the sum and the sum into the difference. The major
+    third (up-right) is untouched; the minor third goes the other way.</p>
+    <h3>A slanted mirror, not a rigid one</h3>
+    <p>An ordinary mirror laid along the major-third diagonal would flip the picture over: it would also keep the
+    diagonal, but it would send the up-left direction to the right, not to down-right. The layout it gives is a third
+    one, neither of the two:</p>
+    <div class="compasses"><figure><p class="figtitle">The rigid mirror of the Exquis layout</p><svg id="compass-rigid" role="img" aria-label="The six neighbours on the rigid mirror of the Exquis layout"></svg></figure></div>
+    <p>In it the three pads of a triangle hold a half step, as on the Exquis layout: it is not a Tonnetz. The mirror
+    that turns one layout into the other keeps every pad's row-to-row slant and only flips one axis: a shear, as
+    <code>Lattice.lean</code> calls it, or a slanted mirror. <span class="tag lean">proved</span></p>
+  </div>
+</div>
+
+<!-- ============================================================ 4 -->
+<h2 id="seven">4. Times seven</h2>
+<p>There is a second way to say the same thing, with the two clocks of the <a href="notes.html#clock">theory
+guide</a>. Count every note by its distance up from the home note. Then, place for place as you see the pads, the
+Tonnetz layout's distance is seven times the Exquis layout's, wrapped round the clock. Seven half steps is a fifth, so multiplying by seven is
+reading the chromatic clock as the circle of fifths: each note goes to the place the circle of fifths gives it.</p>
+<figure><svg id="clocks" role="img" aria-label="The chromatic clock and the circle of fifths"></svg>
+<figcaption>Left: the notes in half steps. Right: the same places read as the circle of fifths. The orange notes keep
+their place.</figcaption></figure>
+<div class="tablewrap"><table id="seven-table">
+  <tr><th>A distance on the Exquis layout</th><th>Seven times it: the same pads on the Tonnetz layout</th></tr>
+</table></div>
+<p>The half step and the fifth trade places. The major third, the whole step and the tritone stay. The minor third
+turns round (3 becomes 9: a minor third up becomes a minor third down). Doing it twice changes nothing: seven
+times seven is 49, four octaves and one half step, so on the clock it is 1, and the swap undoes itself. That is
+why the slide of section 3 goes both ways. <span class="tag lean">proved</span></p>
+<h3>What it means for the loop model</h3>
+<p>The <a href="loops.html#strong">loop model</a> calls a root move strong when it is a step (a half or whole step) or a
+fourth or fifth, and weak when it is a third, the tritone, or no move. Times seven swaps the half step with the fifth
+and the whole step with itself, and keeps thirds and the tritone weak. So strong stays strong and weak stays weak, and
+the kind of a loop is unchanged. On the pads: <strong>the same path of the hand for the roots gives a loop of the same
+kind on both layouts</strong>, with other chords. <span class="tag lean">proved</span></p>
+<div class="pair">
+  <figure><p class="figtitle">Exquis layout<small class="hint"> held straight</small></p><svg id="same-exquis" role="img" aria-label="Four root pads on the Exquis layout"></svg><p class="say" id="same-exquis-say"></p></figure>
+  <figure><p class="figtitle">Tonnetz layout<small class="hint"> held turned</small></p><svg id="same-tonnetz" role="img" aria-label="The same path on the Tonnetz layout"></svg><p class="say" id="same-tonnetz-say"></p></figure>
+</div>
+<p class="hint">Solid orange: a strong move. Dashed blue: a weak one. The numbers are the order of the roots. Each
+drawing is the part of the device round its middle pad, as it is held: upright for the Exquis layout, leaning for the
+Tonnetz one.</p>
+<p>So a hand that has learned the motion of a loop on one layout plays a loop of the same kind with the same motion on
+the other: the same moves from the home pad, up-right, right or two rows up, as you see them. These are not the same
+pads of the device, which is held another way. What changes is the chords, and whether they belong to one key: the
+four-chord loop above becomes four roots that are mostly half steps apart.</p>
+
+<!-- ============================================================ 5 -->
+<h2 id="shapes">5. The map of chord shapes</h2>
+<p>Each layout is the same from every pad, so a chord has one shape wherever its root is: learn it once, and it works
+from every pad, as long as the shape fits on the device. Below is that shape for every chord quality the app names, on
+both layouts, as you see the pads (the Tonnetz layout with the device turned). The root's pad is filled,
+the other chord tones are outlined, and the pads in between are pale. Lines join chord tones on touching pads. Each
+drawing shows the shape alone, with half a pad round it. The cards are built on the home note; changing it only
+changes the names: the shapes are the same from every root. Tap or click a card to hear its chord and see it on the
+on-screen Exquis. It sounds on the pads of its shape, in the layout the on-screen Exquis shows (the one chosen in its
+settings), so the pads lit there are the shape drawn here. The progressions of section 6 play these shapes too, by
+default; a switch there plays them as a smooth voicing instead.</p>
+<p>The shape is one choice among several: each chord tone at its exact pitch above the root (a close voicing, with a
+ninth played as a second), on the pad nearest the root that has it. Another copy of a note, further away or an octave
+off, also plays the chord; the live page lights all of them.</p>
+<div class="note">On the Tonnetz layout, a major triad is three pads that all touch, pointing up, and a minor triad
+three that touch, pointing down. A major or minor seventh chord is two such triangles sharing a side. On the Exquis
+layout no three touching pads make a triad: any three that touch hold a half step. There a major triad is the root,
+the third up-right and the fifth two rows up; a minor triad has its third up-left instead. <span class="tag lean">proved</span></div>
+<div id="shape-map"></div>
+
+<!-- ============================================================ 6 -->
+<h2 id="progressions">6. Progressions on each layout</h2>
+<p>Here are common progressions, each drawn on both layouts. The large drawing is the part of the device round the
+home note's pad, the middle pad, as the device is held: upright for the Exquis layout, leaning for the Tonnetz one,
+with the device's edge where it comes near. It shows where the roots go from the home pad (each on the nearest pad
+with that note), numbered in order, with the move from each to the next: solid orange for a strong move, dashed blue
+for a weak one. From the middle pad, every root and chord of every progression is on the device, in both layouts and
+in every key. <span class="tag all">every case</span> The small drawings are the chords' shapes, in order. Tap a
+chord or its shape to hear it and light it on both layouts at once, or play the whole loop. The home note is the
+key: a major key for the major progressions, a minor key for the minor ones, Dorian for the vamp.</p>
+<p><strong>What you see and what you hear.</strong> By default a loop plays each chord as its shape on the map of
+chord shapes: the root lowest, the other notes above it as the shape's pads play them, as a card of section 5 plays
+the same chord. The on-screen Exquis lights those shapes. The roots stay in one register, so no root moves by more
+than a fifth. The drawings still show each layout's own path for the hand, and that path can put a root an octave
+away from where it sounds (in the four-chord loop, the IV is a fourth above the I on the Exquis layout, a fifth below
+it on the Tonnetz one). The register is picked for each progression: of the twelve octaves of roots that hold the home
+note, those where every note is on a pad of both layouts; of these, the one whose largest root move round the loop is
+smallest; then the one nearest to running from a fourth below the home note to a tritone above it. The notes are the
+same in both layouts.</p>
+<p><strong>Another voicing.</strong> A voicing is the way a chord's notes are placed: the same notes, in another
+order or another octave. A chord with a note other than its root lowest is an inversion. The switch below plays the
+same chords as a smooth voicing. Every chord of the loop is inside one octave round the home note. A note two chords
+share stays where it is, and the other notes move by a step or two, so many chords sound as inversions. There is no
+separate bass note. The on-screen Exquis then lights the notes that sound, which are not always the shape drawn.
+Changing the switch while a loop plays changes the next chord: the loop goes on in the new voicing. The page keeps
+your choice in this browser.</p>
+<div class="bar" id="voicing" role="group" aria-label="How the progressions' chords are played"><span>Chords played
+as</span><button class="ctl" type="button" data-voicing="shapes">Shapes</button><button class="ctl" type="button"
+data-voicing="smooth">Smooth voicing</button></div>
+<p>Under the chords is what the loop model reads, one slot a chord (a chord held for two slots counts twice): each
+slot's role, the move to the next slot, and where the loop arrives (heavy outline). The line in grey is the one the app
+itself shows for the loop, with numerals for names.</p>
+<div id="progs"></div>
+
+<!-- ============================================================ 7 -->
+<h2 id="proved">7. Proved, checked, or a choice</h2>
+<p>The levels are those of the <a href="proofs.html#tested">page of proofs</a>: <span class="tag lean">proved</span> in
+the Lean spec (<code>spec/lean/MusicSpec/Pads.lean</code>) and the Python compared with it,
+<span class="tag all">every case</span> checked in Python on a large patch of pads or every chord quality.</p>
+<div class="tablewrap"><table>
+  <tr><th>Statement</th><th>Level</th></tr>
+  <tr><td>The table of steps: up-right a major third in both, up-left a minor third up or down, right a half step or a
+  fifth, two rows up a fifth or a half step, from every pad</td><td><span class="tag lean">proved</span> for every pad
+  (<code>up_right_major_third</code>, <code>up_left_minor_third</code>, <code>right_half_step_or_fifth</code>,
+  <code>two_rows_up_fifth_or_half_step</code>); <code>pads.pitch</code> compared with the spec on 169 pads, and the
+  live page's own table of the two layouts is a third copy, not compared</td></tr>
+  <tr><td>The slanted mirror: the note on (a, b) in one layout is on (a, −b) in the other; the major-third diagonal
+  stays; a rigid mirror gives a third layout</td><td><span class="tag lean">proved</span> for every pad
+  (<code>slanted_mirror</code>, <code>slanted_mirror_back</code>, <code>diagonal_stays</code>,
+  <code>rigid_mirror_layout</code>); <code>pads.mirror</code> <span class="tag all">every case</span> on 1,681 pads</td></tr>
+  <tr><td>The two layouts are <code>Lattice.lean</code>'s Exquis pads and Tonnetz</td><td><span class="tag lean">proved</span>
+  (<code>exquisPad_is_exquis</code>, <code>tonnetzPad_is_tonnetz</code>)</td></tr>
+  <tr><td>Times seven: pad for pad the Tonnetz layout's note is 7 times the Exquis layout's; what it does to each
+  distance; done twice it is no change</td><td><span class="tag lean">proved</span>
+  (<code>tonnetz_is_seven_times_exquis</code>, <code>seven_times_distances</code>, <code>seven_times_twice</code>);
+  <code>pads.circle_of_fifths</code> <span class="tag all">every case</span> on 1,681 pads in 12 keys</td></tr>
+  <tr><td>The same four places, counted from the home pad as the player sees the pads, read as roots make a loop of
+  the same kind on both layouts</td><td><span class="tag lean">proved</span>
+  for any four pads (<code>same_pads_same_loop_kind</code>, from <code>strong_fifths_circle</code>); in Python on
+  3,060 sets of four pads</td></tr>
+  <tr><td>Three pads that all touch are a triangle pointing up or down; on the Tonnetz layout a major and a minor
+  triad; on the Exquis layout never a major, minor or diminished chord</td><td><span class="tag lean">proved</span>
+  (<code>touching_pads_are_triangles</code>, by cases; <code>tonnetz_up_triangle_is_major</code>,
+  <code>tonnetz_down_triangle_is_minor</code>, <code>exquis_triangle_is_no_chord</code>, for every pad); in Python
+  also no augmented triad</td></tr>
+  <tr><td>A chord's shape: one pad per chord tone, each at that tone's exact pitch, the same from every pad</td><td><span class="tag all">every case</span>:
+  every quality, from 46 pads in two keys</td></tr>
+  <tr><td>The nearest pad holding a note (exact pitch for a chord tone, any octave for a root), and the shapes of the
+  triads it gives</td><td><span class="tag lean">proved</span> for the triads' shapes (<code>tonnetz_triad_shapes</code>,
+  <code>exquis_triad_shapes</code>); <code>pads.nearest</code> and <code>nearest_note</code> compared with the spec's
+  rule (<code>nearestPad</code>, <code>nearestCopy</code>) for every distance in both layouts</td></tr>
+  <tr><td>Turning the device 60° clockwise: its up-right becomes the player's right, its up-left the player's up-right,
+  its right the player's down-right; the counter-turn undoes it; six turns are none; distances between pads are
+  kept</td><td><span class="tag lean">proved</span> for every pad (<code>turn_directions</code>, <code>unturn_turn</code>,
+  <code>turn_unturn</code>, <code>turn_six_times</code>, <code>turn_keeps_distance</code>); <code>pads.turn</code>,
+  <code>unturn</code> and <code>held</code> <span class="tag all">every case</span> on 1,681 pads, and compared with the
+  spec on the device's 61 pads</td></tr>
+  <tr><td>The device: 61 pads, every pad of it once, pad 0 at (0, 0) and pad 60 at (10, 0); turned, rows of 1 to 11 to
+  1</td><td><span class="tag lean">proved</span> (<code>window_pads</code>, <code>onDevice_in_window</code>,
+  <code>turned_rows</code>); <code>pads.WINDOW</code> compared with the spec's <code>window</code> pad by pad. That the
+  device has these pads is a fact of the instrument, written in, not read from it</td></tr>
+  <tr><td>Each setting, the device held as it says, is the layout it is for: the turned Tonnetz (3st 4, 4st 7) and the
+  counter-turned one are the Tonnetz layout, the turned Exquis (3st 4, 4st 1) and the counter-turned one (3st −1, 4st 3)
+  the Exquis layout; held straight, the
+  turned Tonnetz goes up a minor third to the right</td><td><span class="tag lean">proved</span> for every pad
+  (<code>tilted_tonnetz_is_tonnetz</code>, <code>counter_tonnetz_is_tonnetz</code>, <code>tilted_exquis_is_exquis</code>, <code>counter_exquis_is_exquis</code>,
+  <code>straight_tonnetz_is_tonnetz</code>, <code>tilted_tonnetz_right_minor_third</code>);
+  <code>pads.device_pitch</code> <span class="tag all">every case</span> on 1,681 pads, and compared with the spec on the
+  61 pads in every setting</td></tr>
+  <tr><td>The range of each setting: the turned Tonnetz 70 half steps from pad 0 (lowest) to pad 60 (highest), 61
+  notes, each on one pad; the Exquis and the Tonnetz held straight 40 with repeats; the counter-turned Tonnetz 70 but 57
+  notes; the turned Exquis 40; the counter-turned Exquis 30, 29 notes</td><td><span class="tag lean">proved</span> on the
+  61 pads (<code>tilted_tonnetz_range</code>, <code>settings_ranges</code>, <code>counter_exquis_range</code>, by
+  <code>decide</code>); <code>pads.span</code> and <code>distinct</code> checked in
+  Python</td></tr>
+  <tr><td>The complete range and the notes under the hand of each setting; the tilted Tonnetz the best balance of the
+  two over every pair of steps, the 4th-across Tonnetz second; the 4th-across Tonnetz the tilted one with every
+  direction reversed</td><td><span class="tag lean">proved</span> (<code>named_measures</code>,
+  <code>complete_eq_53_iff</code>, <code>no_longer_run</code>, <code>hand_le_522_of_long</code>, <code>fourth_across_reversed</code>, <code>fourth_across_pads</code> in
+  <code>BestLayout.lean</code>: see <a href="proofs.html#proved-loops">the page of proofs</a>); <code>best_layout.complete</code> and <code>hand_variety</code>
+  compared with the spec on 841 layouts; the run the figure of section 2 colours, the page's own
+  <code>completeRange</code>, compared with <code>best_layout.complete</code> and the pads' notes by
+  <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>Room for chord moves: a row of the device holds 6 pads, each diagonal 11; each setting's step and longest
+  line along right, up-right and up-left (the tilted Tonnetz: fifths and major thirds on 11, minor thirds on 6; the
+  counter-tilted one: minor thirds on 11, major thirds on 6); on the Tonnetz layout the same note three pads up-right
+  an octave up and four up-left an octave down, so pad (1, 0) and pad (−2, 4) hold the same note two octaves
+  apart</td><td><span class="tag lean">proved</span> (<code>device_lines</code>, <code>settings_room</code>,
+  <code>tonnetz_octave_steps</code>, <code>tonnetz_near_and_far</code>, by <code>decide</code> on the 61 pads and
+  <code>omega</code> for every pad); <code>pads.line</code> and <code>room</code> compared with the spec on the eight
+  settings, and checked against the lines walked pad by pad and the room measured by hand, in Python. That a row has
+  6 pads and a diagonal 11 is a fact of the instrument, written in. The table is the page's own
+  <code>roomRows</code>, from the data, compared with <code>pads.room</code> and <code>best_layout.comes_back</code> by
+  <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>Chords in a row: on the Tonnetz layout a row of triangles between two lines of pads is a cycle of two flips
+  (along the fifths L and R, along the major thirds P and L, along the minor thirds P and R); a row of the device
+  gives 9 triangles, a diagonal 17; each setting's most triangles in a row along right, up-right and up-left (the
+  tilted Tonnetz: 17 along the fifths and the major thirds, 9 along the minor thirds, one more than the P and R
+  cycle's 8)</td><td><span class="tag lean">proved</span> (<code>tonnetz_row_is_cycle</code> for every pad, every
+  direction and every length of row, <code>tonnetz_rows_from_C</code>, <code>device_strips</code>,
+  <code>settings_strips</code>, by <code>decide</code> on the 61 pads); <code>pads.strip</code> and
+  <code>strips</code> compared with the spec on the eight settings, checked against a table typed by hand and the
+  rows of triangles worked out from <code>pads.pitch</code>, in Python. The table is the page's own
+  <code>stripRows</code>, from the data, compared with <code>pads.strips</code> and <code>triads.cycle</code> by
+  <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>An augmented triad's region on the pads: on the Tonnetz layout three pads in a row up-right are an
+  augmented triad, the six triangles on the three sides from a pad to the fourth along that line its region (up triangles major, down minor), the next line of
+  pads a minor third along the next augmented triad of the ring; on the device 5 sides in a row along a row with both
+  triangles on it, 8 along each diagonal; the tilted and the straight Tonnetz 8 along the major thirds, room for the
+  region twice (the same one, an octave apart), the counter-tilted one 5, once</td><td><span class="tag lean">proved</span>
+  (<code>tonnetz_line_is_augmented</code>, <code>tonnetz_region</code> and <code>tonnetz_next_line</code> for every
+  pad, <code>device_bands</code>, <code>settings_bands</code>, by <code>decide</code> on the 61 pads);
+  <code>pads.region_triangles</code> checked on 169 pads and <code>pads.bands</code> compared with the spec on the
+  eight settings and with a table typed by hand, in Python. The table is the page's own <code>bandRows</code>, from
+  the data, compared with <code>pads.bands</code> by <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>After how many steps of an interval the same note name comes back: 12 for a fifth or a half step, 3 for a
+  major third, 4 for a minor third, 2 for the tritone; on a clock of n notes, n divided by the greatest common
+  divisor of n and the step</td><td><span class="tag lean">proved</span> for every clock size
+  (<code>comesBack_returns</code>, <code>comesBack_least</code>, <code>comesBack_pos</code> in <code>Clock.lean</code>;
+  <code>comes_back_12</code> on 12 and 24 notes); <code>best_layout.comes_back</code> compared with the spec on
+  clocks of 12, 19, 24 and 31 notes, and in Python on 1 to 36</td></tr>
+  <tr><td>Which Tonnetz to hold: the tilted one to play, for its range; the counter-tilted one to trace a picture that
+  drifts along the minor thirds as drawn</td><td>a reading of the numbers above, not tried on the device</td></tr>
+  <tr><td>The seven modes in one sweep on the tilted Tonnetz: of the row places, exactly one has every note on a pad,
+  the Lydian tonic on the second pad of the long middle row; the top note the complete range's last, every note but
+  the lowest inside it; with the Lydian tonic on pad 0, two notes in the bass corner's gaps</td><td><span class="tag all">every case</span>:
+  every row place, on every setting, by the page's own <code>modeSweep</code> and the same worked out in Python by
+  <code>scripts/guide_page_test.py</code>. A rule of this page and its test only: not in the Lean spec, not in
+  <code>hearsight</code>. That the fourth degree is Lydian and that going up by fifths gives the modes in order of
+  brightness are facts of the 12-note octave, written in</td></tr>
+  <tr><td>From the middle pad, every root and chord of the progressions is on the device in both layouts; with pad 0
+  left on C, a home pad for every key in the turned Tonnetz, for 7 keys on the Exquis layout</td><td><span class="tag all">every case</span>,
+  in Python only (<code>scripts/theory_props_test.py</code>), for the progressions of this page</td></tr>
+  <tr><td>That the device's settings give these steps (3st up-left, 4st up-right), and how it is held</td><td>read from the
+  device by the player, not tested here. This page and the live page read them from one copy,
+  <code>hearsight/webui/theory.js</code> (<code>PAD_LAYOUTS</code>, with the turns), compared with <code>pads.py</code>
+  and the spec's pads by <code>scripts/theory_js_test.py</code> <span class="tag all">every case</span></td></tr>
+  <tr><td>The two layouts kept: the Exquis held straight and the Tonnetz held turned; the home note on the middle
+  pad</td><td>a choice, the player's, after trying them on the device. The range is the reason for the turned
+  Tonnetz</td></tr>
+  <tr><td>One shape per chord: close voicing, the nearest pad, a tie to the higher pad, then the one further right; a
+  root on the nearest pad with its note</td><td>a choice, not a result. Another voicing or another copy of a note is
+  as good a way to play the chord</td></tr>
+  <tr><td>How a card sounds when tapped: on the pads of its shape, in the layout the on-screen Exquis shows; two
+  octaves above pad 0 when every note of the chord is then on a pad of the device, else one</td><td>a choice. That
+  those notes are the shape's pads and each is on the device: <span class="tag all">every case</span>, every card on
+  the 12 home notes in both layouts, by <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>How a progression sounds, two ways, by the switch of section 6. By default the shapes: each chord its
+  quality's tones above its root, as a card plays it, the roots in one octave round the home note; of the twelve, those
+  with every note on a pad of both layouts, then the smallest largest root move round the loop, then the nearest to a
+  fourth below the home note, then the lower. The second, a smooth voicing: in one octave round the home note, each
+  chord its note names in it, so a shared note stays where it is; the octave with the smallest largest move round the
+  loop, then the nearest to a fourth below the home note, then the lower. Both the same in both
+  layouts</td><td>a choice of this page, the player's, for both. That each shape is its root and its quality's tones,
+  the roots in one octave, every note on a pad of both layouts, the octave the one the rule picks and no root move
+  larger than a fifth; that each smooth chord is its notes once each, all in one octave, shared notes held, the octave
+  the one the rule picks and every note on a pad of both; the same in both layouts; shapes at first, the choice kept:
+  <span class="tag all">every case</span>, every chord of the progressions on the 12 home notes, by
+  <code>scripts/guide_page_test.py</code></td></tr>
+  <tr><td>The data this page draws from: times seven, every quality's notes and shape, the progressions' numerals,
+  pads and the loop model's reading, the device's pads as each layout is held, the home pad, the settings, their
+  ranges and their room</td><td><span class="tag all">every case</span>: written from the code and compared with it by
+  <code>scripts/theory_props_test.py</code> (<code>--block</code> writes it)</td></tr>
+  <tr><td>The steps of the two layouts, the note names of each key, the strong root moves and the keys handed to the
+  on-screen Exquis</td><td><span class="tag all">every case</span>: the browser's one copy of the music theory,
+  <code>hearsight/webui/theory.js</code>, compared with the code and the spec by <code>scripts/theory_js_test.py</code></td></tr>
+  <tr><td>The drawings: placing the pads, naming them, the part of the device each progression shows, the device
+  sketches, the sliding notes, the arrows, the sound</td><td>JavaScript, from that data; checked by eye in both themes,
+  on a desktop and a phone width, when written; not tested since</td></tr>
+  <tr><td>The Exquis lights and key (the instrument panel's link to the keyboard, <code>hearsight/webui/exquis_link.js</code>,
+  shared with the live page; <code>docs/guide_exquis.js</code> hands it the chords and the key)</td><td>the
+  messages sent to the keyboard: tested on a made-up sequence of chords and keys, in Node, by
+  <code>scripts/guide_page_test.py</code> and <code>scripts/page_test.py</code>; on the device itself: not yet tried
+  from the guides</td></tr>
+  <tr><td>The Dorian vamp's reading: a loop of two chords</td><td>our extension of the loop model: its author says
+  nothing of loops of two chords</td></tr>
+</table></div>
+<p class="credit">Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.</p>
+</main>
+</div>
+
+<script>
+// Theme toggle (shared with the other guides) and table-of-contents highlight
+(function () {
+  // The ◐ button: one light / dark choice for the whole app (transcriptor.theme, kept as JSON as the app's pages keep
+  // it), set when the page loads by the script in <head>
+  const root = document.documentElement;
+  document.getElementById("theme-btn").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("transcriptor.theme", JSON.stringify(root.dataset.theme)); } catch (e) {}
+  };
+  // The sound menu in the bar at the top, its status under it (the lights' switch is on the on-screen Exquis); the
+  // notes the chords of the figures play, D♯2 to D5 (MIDI 39 to 74: a card on the pads of its shape, two octaves above
+  // pad 0; a progression in either voicing, its shapes on roots in a window of an octave round the home root or its
+  // smooth voicing in such a window, two octaves above pad 0; on any home note; scripts/guide_page_test.py checks that
+  // this is exactly the lowest to the highest), are decoded at once, so that the first chord is sampled
+  const played = [];
+  for (let m = 39; m <= 74; m++) played.push(m);
+  GuideSound.controls(document.getElementById("guide-sound"), { status: document.getElementById("guide-sound-status"), notes: played });
+  const links = [...document.querySelectorAll('nav.toc a[href^="#"]')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }
+  }, { rootMargin: "0px 0px -75% 0px" });
+  targets.forEach((t) => io.observe(t));
+})();
+</script>
+
+<!-- The data the figures draw from, written from hearsight/pads.py, loop_shape.py, theory.py and modes.py
+     (`scripts/theory_props_test.py --block` writes it to out/pad_layouts.json; scripts/theory_props_test.py fails
+     when it differs from them): the six neighbours as (up-right, up-left) steps, seven times each distance
+     (`times7`), the chord qualities by group with their distances above the root and their
+     shape in each layout (one pad per distance), the progressions (chords as distance above the home note,
+     quality, beats; numerals; in each layout the pad of each root from the home note's pad and each chord's shape;
+     the loop model's reading: label, kind, roles, arrival slots, the chords in each slot, the strong moves out of
+     each slot, the app's line in numerals), four root pads read on both layouts (`same_pads`), the device's 61
+     pads as (up-right, up-left) steps from pad 0 held straight (`window`), where the player sees each in each layout
+     (`boards`: the Tonnetz one turned 60° clockwise), the home pad's number (`home`), and the settings considered
+     with their steps up-right and up-left, turns, layout (null for neither), whether kept, range, number of different
+     notes, complete range and notes under the hand summed over the pads (hearsight/best_layout.py), and their room
+     (`room`: for the player's right, up-right and up-left, the step a pad makes, the longest line of pads and
+     after how many pads the same note name comes back: pads.room, best_layout.comes_back) and their strips (`strips`:
+     for the same three directions, the step, the most triangles in a row along it, and the cycle of two flips that row
+     walks on the Tonnetz layout, its flips and its length, null for a step that walks none: pads.strips,
+     triads.along, triads.cycle). -->
+<script type="application/json" id="pad-layouts">{"neighbours":[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]],"times7":[0,7,2,9,4,11,6,1,8,3,10,5],"groups":[{"name":"Triads","qualities":[{"q":"","tones":[0,4,7],"exquis":[[0,0],[1,0],[1,1]],"tonnetz":[[0,0],[1,0],[1,-1]]},{"q":"m","tones":[0,3,7],"exquis":[[0,0],[0,1],[1,1]],"tonnetz":[[0,0],[0,-1],[1,-1]]},{"q":"dim","tones":[0,3,6],"exquis":[[0,0],[0,1],[0,2]],"tonnetz":[[0,0],[0,-1],[0,-2]]},{"q":"aug","tones":[0,4,8],"exquis":[[0,0],[1,0],[2,0]],"tonnetz":[[0,0],[1,0],[2,0]]}]},{"name":"Sevenths and sixths","qualities":[{"q":"7","tones":[0,4,7,10],"exquis":[[0,0],[1,0],[1,1],[1,2]],"tonnetz":[[0,0],[1,0],[1,-1],[1,-2]]},{"q":"maj7","tones":[0,4,7,11],"exquis":[[0,0],[1,0],[1,1],[2,1]],"tonnetz":[[0,0],[1,0],[1,-1],[2,-1]]},{"q":"m7","tones":[0,3,7,10],"exquis":[[0,0],[0,1],[1,1],[1,2]],"tonnetz":[[0,0],[0,-1],[1,-1],[1,-2]]},{"q":"m7♭5","tones":[0,3,6,10],"exquis":[[0,0],[0,1],[0,2],[1,2]],"tonnetz":[[0,0],[0,-1],[0,-2],[1,-2]]},{"q":"dim7","tones":[0,3,6,9],"exquis":[[0,0],[0,1],[0,2],[3,-1]],"tonnetz":[[0,0],[0,-1],[0,-2],[0,-3]]},{"q":"6","tones":[0,4,7,9],"exquis":[[0,0],[1,0],[1,1],[3,-1]],"tonnetz":[[0,0],[1,0],[1,-1],[0,-3]]},{"q":"m6","tones":[0,3,7,9],"exquis":[[0,0],[0,1],[1,1],[3,-1]],"tonnetz":[[0,0],[0,-1],[1,-1],[0,-3]]}]},{"name":"Suspended and power chords","qualities":[{"q":"sus2","tones":[0,2,7],"exquis":[[0,0],[-1,2],[1,1]],"tonnetz":[[0,0],[-1,-2],[1,-1]]},{"q":"sus4","tones":[0,5,7],"exquis":[[0,0],[2,-1],[1,1]],"tonnetz":[[0,0],[2,1],[1,-1]]},{"q":"5","tones":[0,7],"exquis":[[0,0],[1,1]],"tonnetz":[[0,0],[1,-1]]}]},{"name":"Extended chords","qualities":[{"q":"add9","tones":[0,2,4,7],"exquis":[[0,0],[-1,2],[1,0],[1,1]],"tonnetz":[[0,0],[-1,-2],[1,0],[1,-1]]},{"q":"madd9","tones":[0,2,3,7],"exquis":[[0,0],[-1,2],[0,1],[1,1]],"tonnetz":[[0,0],[-1,-2],[0,-1],[1,-1]]},{"q":"6/9","tones":[0,2,4,7,9],"exquis":[[0,0],[-1,2],[1,0],[1,1],[3,-1]],"tonnetz":[[0,0],[-1,-2],[1,0],[1,-1],[0,-3]]},{"q":"9","tones":[0,2,4,7,10],"exquis":[[0,0],[-1,2],[1,0],[1,1],[1,2]],"tonnetz":[[0,0],[-1,-2],[1,0],[1,-1],[1,-2]]},{"q":"13","tones":[0,4,7,9,10],"exquis":[[0,0],[1,0],[1,1],[3,-1],[1,2]],"tonnetz":[[0,0],[1,0],[1,-1],[0,-3],[1,-2]]},{"q":"maj9","tones":[0,2,4,7,11],"exquis":[[0,0],[-1,2],[1,0],[1,1],[2,1]],"tonnetz":[[0,0],[-1,-2],[1,0],[1,-1],[2,-1]]},{"q":"maj13","tones":[0,4,7,9,11],"exquis":[[0,0],[1,0],[1,1],[3,-1],[2,1]],"tonnetz":[[0,0],[1,0],[1,-1],[0,-3],[2,-1]]},{"q":"maj7♯11","tones":[0,4,6,7,11],"exquis":[[0,0],[1,0],[0,2],[1,1],[2,1]],"tonnetz":[[0,0],[1,0],[0,-2],[1,-1],[2,-1]]},{"q":"maj9♯11","tones":[0,2,4,6,7,11],"exquis":[[0,0],[-1,2],[1,0],[0,2],[1,1],[2,1]],"tonnetz":[[0,0],[-1,-2],[1,0],[0,-2],[1,-1],[2,-1]]},{"q":"m9","tones":[0,2,3,7,10],"exquis":[[0,0],[-1,2],[0,1],[1,1],[1,2]],"tonnetz":[[0,0],[-1,-2],[0,-1],[1,-1],[1,-2]]},{"q":"m11","tones":[0,3,5,7,10],"exquis":[[0,0],[0,1],[2,-1],[1,1],[1,2]],"tonnetz":[[0,0],[0,-1],[2,1],[1,-1],[1,-2]]}]}],"progressions":[{"name":"The four-chord loop","mode":"major","chords":[[0,"",1],[7,"",1],[9,"m",1],[5,"",1]],"numerals":["I","V","vi","IV"],"pads":{"exquis":{"roots":[[0,0],[1,1],[0,-1],[2,-1]],"shapes":[[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[1,-1],[0,1],[-1,1]],"shapes":[[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["connector","connector","destination","signpost"],"anchors":[3],"slots":[[0],[1],[2],[3]],"moves":[true,true,false,true],"line":"Cascade loop (balanced): I connector · V connector · vi destination · IV signpost — arrives on vi"}},{"name":"The fifties loop","mode":"major","chords":[[0,"",1],[9,"m",1],[5,"",1],[7,"",1]],"numerals":["I","vi","IV","V"],"pads":{"exquis":{"roots":[[0,0],[0,-1],[2,-1],[1,1]],"shapes":[[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[0,1],[-1,1],[1,-1]],"shapes":[[[0,0],[1,0],[1,-1]],[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Disc loop","kind":"balanced","roles":["destination","island","signpost","connector"],"anchors":[1],"slots":[[0],[1],[2],[3]],"moves":[false,false,true,true],"line":"Disc loop (balanced): I destination · vi island · IV signpost · V connector — arrives on I"}},{"name":"ii V I, the I held","mode":"major","chords":[[2,"m7",1],[7,"7",1],[0,"maj7",2]],"numerals":["ii7","V7","Imaj7"],"pads":{"exquis":{"roots":[[-1,2],[1,1],[0,0]],"shapes":[[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,1]]]},"tonnetz":{"roots":[[-1,2],[1,-1],[0,0]],"shapes":[[[0,0],[0,-1],[1,-1],[1,-2]],[[0,0],[1,0],[1,-1],[1,-2]],[[0,0],[1,0],[1,-1],[2,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["connector","connector","destination","signpost"],"anchors":[3],"slots":[[0],[1],[2],[2]],"moves":[true,true,false,true],"line":"Cascade loop (balanced): ii7 connector · V7 connector · Imaj7 destination · Imaj7 signpost — arrives on Imaj7"}},{"name":"I IV V, the I held","mode":"major","chords":[[0,"",2],[5,"",1],[7,"",1]],"numerals":["I","IV","V"],"pads":{"exquis":{"roots":[[0,0],[2,-1],[1,1]],"shapes":[[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[-1,1],[1,-1]],"shapes":[[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["destination","signpost","connector","connector"],"anchors":[1],"slots":[[0],[0],[1],[2]],"moves":[false,true,true,true],"line":"Cascade loop (balanced): I destination · I signpost · IV connector · V connector — arrives on I"}},{"name":"The four-chord loop from vi","mode":"major","chords":[[9,"m",1],[5,"",1],[0,"",1],[7,"",1]],"numerals":["vi","IV","I","V"],"pads":{"exquis":{"roots":[[0,-1],[2,-1],[0,0],[1,1]],"shapes":[[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,1],[-1,1],[0,0],[1,-1]],"shapes":[[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["destination","signpost","connector","connector"],"anchors":[1],"slots":[[0],[1],[2],[3]],"moves":[false,true,true,true],"line":"Cascade loop (balanced): vi destination · IV signpost · I connector · V connector — arrives on vi"}},{"name":"The minor loop down to V","mode":"minor","chords":[[0,"m",1],[10,"",1],[8,"",1],[7,"",1]],"numerals":["i","♭VII","♭VI","V"],"pads":{"exquis":{"roots":[[0,0],[1,-2],[-1,0],[1,1]],"shapes":[[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[1,-2],[-1,0],[1,-1]],"shapes":[[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"extreme loop (all connectors)","kind":"extreme","roles":["connector","connector","connector","connector"],"anchors":[],"slots":[[0],[1],[2],[3]],"moves":[true,true,true,true],"line":"extreme loop (all connectors): i connector · ♭VII connector · ♭VI connector · V connector — keeps moving"}},{"name":"The minor loop by thirds","mode":"minor","chords":[[0,"m",1],[8,"",1],[3,"",1],[10,"",1]],"numerals":["i","♭VI","♭III","♭VII"],"pads":{"exquis":{"roots":[[0,0],[-1,0],[0,1],[1,-2]],"shapes":[[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[-1,0],[0,-1],[1,-2]],"shapes":[[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["destination","signpost","connector","connector"],"anchors":[1],"slots":[[0],[1],[2],[3]],"moves":[false,true,true,true],"line":"Cascade loop (balanced): i destination · ♭VI signpost · ♭III connector · ♭VII connector — arrives on i"}},{"name":"The Dorian vamp","mode":"Dorian","chords":[[0,"m",2],[5,"",2]],"numerals":["i","IV"],"pads":{"exquis":{"roots":[[0,0],[2,-1]],"shapes":[[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,0],[-1,1]],"shapes":[[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"extreme loop (signpost and destination)","kind":"extreme","roles":["destination","signpost","destination","signpost"],"anchors":[1,3],"slots":[[0],[0],[1],[1]],"moves":[false,true,false,true],"line":"extreme loop (signpost and destination): i destination · i signpost · IV destination · IV signpost — arrives on i and IV"}},{"name":"Round the circle of fifths","mode":"major","chords":[[9,"m",1],[2,"m",1],[7,"",1],[0,"",1]],"numerals":["vi","ii","V","I"],"pads":{"exquis":{"roots":[[0,-1],[-1,2],[1,1],[0,0]],"shapes":[[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[1,1]]]},"tonnetz":{"roots":[[0,1],[-1,2],[1,-1],[0,0]],"shapes":[[[0,0],[0,-1],[1,-1]],[[0,0],[0,-1],[1,-1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[1,-1]]]}},"loop":{"label":"Cascade loop","kind":"balanced","roles":["signpost","connector","connector","destination"],"anchors":[4],"slots":[[0],[1],[2],[3]],"moves":[true,true,true,false],"line":"Cascade loop (balanced): vi signpost · ii connector · V connector · I destination — arrives on I"}}],"same_pads":{"pads":[[0,0],[1,1],[0,-1],[2,-1]],"roots":{"exquis":[0,7,9,5],"tonnetz":[0,1,3,11]},"labels":{"exquis":"Cascade loop","tonnetz":"Cascade loop"}},"window":[[0,0],[1,-1],[2,-2],[3,-3],[4,-4],[5,-5],[1,0],[2,-1],[3,-2],[4,-3],[5,-4],[1,1],[2,0],[3,-1],[4,-2],[5,-3],[6,-4],[2,1],[3,0],[4,-1],[5,-2],[6,-3],[2,2],[3,1],[4,0],[5,-1],[6,-2],[7,-3],[3,2],[4,1],[5,0],[6,-1],[7,-2],[3,3],[4,2],[5,1],[6,0],[7,-1],[8,-2],[4,3],[5,2],[6,1],[7,0],[8,-1],[4,4],[5,3],[6,2],[7,1],[8,0],[9,-1],[5,4],[6,3],[7,2],[8,1],[9,0],[5,5],[6,4],[7,3],[8,2],[9,1],[10,0]],"boards":{"exquis":[[0,0],[1,-1],[2,-2],[3,-3],[4,-4],[5,-5],[1,0],[2,-1],[3,-2],[4,-3],[5,-4],[1,1],[2,0],[3,-1],[4,-2],[5,-3],[6,-4],[2,1],[3,0],[4,-1],[5,-2],[6,-3],[2,2],[3,1],[4,0],[5,-1],[6,-2],[7,-3],[3,2],[4,1],[5,0],[6,-1],[7,-2],[3,3],[4,2],[5,1],[6,0],[7,-1],[8,-2],[4,3],[5,2],[6,1],[7,0],[8,-1],[4,4],[5,3],[6,2],[7,1],[8,0],[9,-1],[5,4],[6,3],[7,2],[8,1],[9,0],[5,5],[6,4],[7,3],[8,2],[9,1],[10,0]],"tonnetz":[[0,0],[0,-1],[0,-2],[0,-3],[0,-4],[0,-5],[1,-1],[1,-2],[1,-3],[1,-4],[1,-5],[2,-1],[2,-2],[2,-3],[2,-4],[2,-5],[2,-6],[3,-2],[3,-3],[3,-4],[3,-5],[3,-6],[4,-2],[4,-3],[4,-4],[4,-5],[4,-6],[4,-7],[5,-3],[5,-4],[5,-5],[5,-6],[5,-7],[6,-3],[6,-4],[6,-5],[6,-6],[6,-7],[6,-8],[7,-4],[7,-5],[7,-6],[7,-7],[7,-8],[8,-4],[8,-5],[8,-6],[8,-7],[8,-8],[8,-9],[9,-5],[9,-6],[9,-7],[9,-8],[9,-9],[10,-5],[10,-6],[10,-7],[10,-8],[10,-9],[10,-10]]},"home":30,"settings":[{"name":"exquis","steps":[4,3],"turns":0,"layout":"exquis","kept":true,"span":40,"distinct":41,"complete":41,"hand":670,"room":[{"step":1,"pads":6,"back":12},{"step":4,"pads":11,"back":3},{"step":3,"pads":11,"back":4}],"strips":[{"step":1,"triangles":9,"flips":null,"length":null},{"step":4,"triangles":17,"flips":["P","L"],"length":6},{"step":3,"triangles":17,"flips":["P","R"],"length":8}],"bands":[{"step":1,"sides":5,"regions":null},{"step":4,"sides":8,"regions":2},{"step":3,"sides":8,"regions":null}]},{"name":"tonnetz","steps":[7,4],"turns":1,"layout":"tonnetz","kept":true,"span":70,"distinct":61,"complete":53,"hand":670,"room":[{"step":7,"pads":11,"back":12},{"step":4,"pads":11,"back":3},{"step":-3,"pads":6,"back":4}],"strips":[{"step":7,"triangles":17,"flips":["L","R"],"length":24},{"step":4,"triangles":17,"flips":["P","L"],"length":6},{"step":-3,"triangles":9,"flips":["P","R"],"length":8}],"bands":[{"step":7,"sides":8,"regions":null},{"step":4,"sides":8,"regions":2},{"step":-3,"sides":5,"regions":null}]},{"name":"tonnetz_straight","steps":[4,-3],"turns":0,"layout":"tonnetz","kept":false,"span":40,"distinct":41,"complete":41,"hand":670,"room":[{"step":7,"pads":6,"back":12},{"step":4,"pads":11,"back":3},{"step":-3,"pads":11,"back":4}],"strips":[{"step":7,"triangles":9,"flips":["L","R"],"length":24},{"step":4,"triangles":17,"flips":["P","L"],"length":6},{"step":-3,"triangles":17,"flips":["P","R"],"length":8}],"bands":[{"step":7,"sides":5,"regions":null},{"step":4,"sides":8,"regions":2},{"step":-3,"sides":8,"regions":null}]},{"name":"tonnetz_counter","steps":[-3,-7],"turns":-1,"layout":"tonnetz","kept":false,"span":70,"distinct":57,"complete":43,"hand":668,"room":[{"step":7,"pads":11,"back":12},{"step":4,"pads":6,"back":3},{"step":-3,"pads":11,"back":4}],"strips":[{"step":7,"triangles":17,"flips":["L","R"],"length":24},{"step":4,"triangles":9,"flips":["P","L"],"length":6},{"step":-3,"triangles":17,"flips":["P","R"],"length":8}],"bands":[{"step":7,"sides":8,"regions":null},{"step":4,"sides":5,"regions":1},{"step":-3,"sides":8,"regions":null}]},{"name":"exquis_tilted","steps":[1,4],"turns":1,"layout":"exquis","kept":false,"span":40,"distinct":37,"complete":35,"hand":670,"room":[{"step":1,"pads":11,"back":12},{"step":4,"pads":11,"back":3},{"step":3,"pads":6,"back":4}],"strips":[{"step":1,"triangles":17,"flips":null,"length":null},{"step":4,"triangles":17,"flips":["P","L"],"length":6},{"step":3,"triangles":9,"flips":["P","R"],"length":8}],"bands":[{"step":1,"sides":8,"regions":null},{"step":4,"sides":8,"regions":2},{"step":3,"sides":5,"regions":null}]},{"name":"tonnetz_fourths","steps":[5,-4],"turns":1,"layout":null,"kept":false,"span":50,"distinct":51,"complete":51,"hand":670,"room":[{"step":5,"pads":11,"back":12},{"step":-4,"pads":11,"back":3},{"step":-9,"pads":6,"back":4}],"strips":[{"step":5,"triangles":17,"flips":["L","R"],"length":24},{"step":-4,"triangles":17,"flips":["P","L"],"length":6},{"step":-9,"triangles":9,"flips":["P","R"],"length":8}],"bands":[{"step":5,"sides":8,"regions":null},{"step":-4,"sides":8,"regions":2},{"step":-9,"sides":5,"regions":null}]},{"name":"chromatic","steps":[6,5],"turns":0,"layout":null,"kept":false,"span":60,"distinct":61,"complete":61,"hand":522,"room":[{"step":1,"pads":6,"back":12},{"step":6,"pads":11,"back":2},{"step":5,"pads":11,"back":12}],"strips":[{"step":1,"triangles":9,"flips":null,"length":null},{"step":6,"triangles":17,"flips":null,"length":null},{"step":5,"triangles":17,"flips":["L","R"],"length":24}],"bands":[{"step":1,"sides":5,"regions":null},{"step":6,"sides":8,"regions":null},{"step":5,"sides":8,"regions":null}]},{"name":"exquis_counter","steps":[3,-1],"turns":-1,"layout":"exquis","kept":false,"span":30,"distinct":29,"complete":27,"hand":668,"room":[{"step":1,"pads":11,"back":12},{"step":4,"pads":6,"back":3},{"step":3,"pads":11,"back":4}],"strips":[{"step":1,"triangles":17,"flips":null,"length":null},{"step":4,"triangles":9,"flips":["P","L"],"length":6},{"step":3,"triangles":17,"flips":["P","R"],"length":8}],"bands":[{"step":1,"sides":8,"regions":null},{"step":4,"sides":5,"regions":1},{"step":3,"sides":8,"regions":null}]}]}</script>
+<script>
+// The figures. Limits: the drawings are made here from the data block; the note names of each key, the two layouts'
+// steps (a pad's note), the strong root moves and the keys handed to the on-screen Exquis are
+// hearsight/webui/theory.js's (Theory, loaded by docs/guide_theory.js before this runs); the sound is
+// docs/guide_sound.js's, the on-screen Exquis and its lights docs/guide_exquis.js's.
+GuideTheory.run(function () {
+  const D = JSON.parse(document.getElementById("pad-layouts").textContent);
+  if (!D.groups) return;
+  const N = Theory.N;  // notes to the octave: Theory's tables and times seven in the data are all for 12
+  const LAYOUTS = ["exquis", "tonnetz"];
+  const TITLE = { exquis: "Exquis layout", tonnetz: "Tonnetz layout" };
+  const WORDS = ["unison", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth",
+    "minor sixth", "major sixth", "minor seventh", "major seventh"];
+  const SHORT = ["0", "½ step", "step", "min 3rd", "maj 3rd", "4th", "tritone", "5th", "min 6th", "maj 6th", "min 7th", "maj 7th"];
+  const mod = (x) => Theory.up(0, x);
+  const pitchIn = (steps, p) => steps[0] * p[0] + steps[1] * p[1];
+  const pitch = (layout, p) => Theory.padNote(layout, p[0], p[1]);
+  const stepsOf = (layout) => [Theory.PAD_LAYOUTS[layout].ur, Theory.PAD_LAYOUTS[layout].ul];   // up-right, up-left
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const key = (p) => p[0] + "," + p[1];
+  const touching = (p, q) => D.neighbours.some((n) => n[0] === q[0] - p[0] && n[1] === q[1] - p[1]);
+  const signed = (d) => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d);
+  const NS = "http://www.w3.org/2000/svg";
+  function make(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  // A pad (a steps up-right, b up-left) on screen: pointy-topped hexagons of radius r, rows 1.5 r apart, half a
+  // pad r·√3/2 across. x = a − b half pads, y = a + b rows.
+  const HALF = Math.sqrt(3) / 2, ROW = 1.5;
+  const at = (p, r) => [(p[0] - p[1]) * HALF * r, -(p[0] + p[1]) * ROW * r];
+  function hexPoints(cx, cy, r) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 6 + Math.PI / 3 * i;
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(" ");
+  }
+  // The pads whose centres lie in a box of half pads [x0, x1] and rows [y0, y1]
+  function padsIn(box) {
+    const out = [];
+    for (let y = box.y0; y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) {
+      if (mod(x + y) % 2 === 0) out.push([(x + y) / 2, (y - x) / 2]);
+    }
+    return out;
+  }
+  // The box around some pads, `m` pads more on each side
+  function boxOf(ps, m) {
+    const xs = ps.map((p) => p[0] - p[1]), ys = ps.map((p) => p[0] + p[1]);
+    return { x0: Math.min(...xs) - 2 * m, x1: Math.max(...xs) + 2 * m, y0: Math.min(...ys) - m, y1: Math.max(...ys) + m };
+  }
+  function frame(svg, box, r, extra) {
+    const e = extra || 0;
+    const x = box.x0 * HALF * r - r - e, y = -box.y1 * ROW * r - r - e;
+    const w = (box.x1 - box.x0) * HALF * r + 2 * r + 2 * e, h = (box.y1 - box.y0) * ROW * r + 2 * r + 2 * e;
+    svg.setAttribute("viewBox", [x, y, w, h].map((v) => v.toFixed(1)).join(" "));
+    return [w, h];
+  }
+  // A drawing at a fixed size per pad (so that two shapes side by side have pads of one size), never wider
+  // than its frame
+  function fixedSize(svg, [w, h], scale) {
+    svg.setAttribute("width", (w * scale).toFixed(0));
+    svg.setAttribute("height", (h * scale).toFixed(0));
+    svg.classList.add("fixed");
+  }
+  // One pad: a hexagon and, if given, a name. The pad is placed on the grid of pads of radius r; `size`, the hexagon
+  // drawn as a part of r (0.96 when not given), only makes it smaller or larger in its place: a smaller r would also
+  // move every pad but the one at the origin, off its place on the grid
+  function pad(svg, p, r, cls, name, nameCls, size) {
+    const [x, y] = at(p, r);
+    const g = make("g", {}, svg);
+    make("polygon", { points: hexPoints(x, y, r * (size || 0.96)), class: "pad " + (cls || "") }, g);
+    if (name !== undefined) make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nm " + (nameCls || "") }, g, name);
+    return g;
+  }
+  // An arrow from pad p to pad q, shortened at both ends and moved a little to its right (so that a move back is
+  // drawn beside it)
+  function arrow(svg, p, q, r, strong) {
+    const [x1, y1] = at(p, r), [x2, y2] = at(q, r);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const off = 0.16 * r, cut = 0.62 * r;
+    make("line", { x1: x1 + ux * cut - uy * off, y1: y1 + uy * cut + ux * off, x2: x2 - ux * cut - uy * off,
+      y2: y2 - uy * cut + ux * off, class: strong ? "mv-strong" : "mv-weak",
+      "marker-end": strong ? "url(#ah-strong)" : "url(#ah-weak)" }, svg);
+  }
+
+  // ---------- the device as held ----------
+  // D.window: the device's pads, pad 0 to pad 60, as (up-right, up-left) steps from pad 0 with the device held
+  // straight; D.boards: where the player sees each in each layout (the Tonnetz one turned); D.home: the home pad.
+  // The drawings count pads from the home pad, as the player sees them.
+  const HOME = {}, padIndex = {};
+  for (const l of LAYOUTS) {
+    HOME[l] = D.boards[l][D.home];
+    padIndex[l] = new Map(D.boards[l].map((p, n) => [key(p), n]));
+  }
+  const rel = (l, p) => [p[0] - HOME[l][0], p[1] - HOME[l][1]];
+  // The part of the device a drawing needs: the device's pads within a box of its own rows and half pads (the device
+  // held straight) round the given pads, a row and a pad wider each way, cut at the device's edges. Pads in and out
+  // are counted from the home pad.
+  function cut(layout, ps) {
+    const dev = ps.map((p) => padIndex[layout].get(key(add(HOME[layout], p)))).filter((n) => n !== undefined)
+      .map((n) => D.window[n]);
+    const xs = dev.map((d) => d[0] - d[1]), rs = dev.map((d) => d[0] + d[1]);
+    const x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2, r0 = Math.min(...rs) - 1, r1 = Math.max(...rs) + 1;
+    return D.window.map((d, n) => [d[0] - d[1], d[0] + d[1], n])
+      .filter(([x, r]) => x >= x0 && x <= x1 && r >= r0 && r <= r1)
+      .map(([, , n]) => rel(layout, D.boards[layout][n]));
+  }
+
+  // ---------- names ----------
+  const majorNames = (home) => Theory.NAMES.major[home];
+  function fillSelect(sel, names, value) {
+    names.forEach((n, i) => { const o = document.createElement("option"); o.value = i; o.textContent = n; sel.appendChild(o); });
+    sel.value = value;
+  }
+
+  // ---------- 1. the two boards, the table of steps, the compasses ----------
+  // The home note: the page's one menu, in the bar at the top (drawHome redraws everything from it)
+  const homeSel = document.getElementById("home-sel");
+  fillSelect(homeSel, majorNames(0), 0);
+  let home = 0;
+  const stepRows = [["up-right", [1, 0]], ["up-left", [0, 1]], ["right: up-right − up-left", [1, -1]],
+    ["two rows up: up-right + up-left", [1, 1]]];
+  function stepCell(d) { return `${signed(d)}<small>${d === 0 ? "" : (d > 0 ? "up a " : "down a ") + WORDS[Math.abs(d) % N]}</small>`; }
+  for (const [label, p] of stepRows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${label}</td>` + LAYOUTS.map((l) => `<td>${stepCell(pitch(l, p))}</td>`).join("");
+    document.getElementById("steps-table").appendChild(tr);
+  }
+  const whyTable = document.getElementById("why-table");
+  for (const [label, p] of [["right", [1, -1]], ["two rows up", [1, 1]]]) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${label}</td>` + LAYOUTS.map((l) => {
+      const [ur, ul] = stepsOf(l), d = pitch(l, p);
+      const sum = p[1] < 0 ? `${ur} − ${ul < 0 ? "(" + signed(ul) + ")" : ul}` : `${ur} + ${ul < 0 ? "(" + signed(ul) + ")" : ul}`;
+      return `<td>${sum} = ${d}<small>${WORDS[mod(d)]}</small></td>`;
+    }).join("");
+    whyTable.appendChild(tr);
+  }
+  // The whole device as held: pads 0 and 60 (the lowest and highest notes) outlined, the home pad dark, the
+  // major-third diagonal through it orange
+  function drawBoard(layout) {
+    const svg = document.getElementById("board-" + layout), r = 22, names = majorNames(home), board = D.boards[layout];
+    clear(svg);
+    fixedSize(svg, frame(svg, boxOf(board, 0), r, 3), 1);
+    board.forEach((p, n) => {
+      const q = rel(layout, p), isHome = n === D.home, end = n === 0 || n === board.length - 1;
+      pad(svg, p, r, (isHome ? "home" : q[1] === 0 ? "diag" : "") + (end ? " end" : ""),
+        names[mod(home + pitch(layout, q))], "board" + (isHome ? " on-dark" : ""));
+    });
+    const diag = board.filter((p) => rel(layout, p)[1] === 0).map((p) => p[0]), b = HOME[layout][1];
+    const [x1, y1] = at([Math.min(...diag) - 0.45, b], r), [x2, y2] = at([Math.max(...diag) + 0.45, b], r);
+    make("line", { x1, y1, x2, y2, class: "diag-line" }, svg);
+  }
+  // The settings considered, from the data: what each is on the device, how it is held, its range
+  const HELD = { 0: "straight", 1: "turned 60° clockwise", "-1": "turned 60° counter-clockwise" };
+  const SETTING = { exquis: "Exquis", tonnetz: "Tilted Tonnetz", tonnetz_straight: "Tonnetz held straight",
+    tonnetz_counter: "Counter-tilted Tonnetz", exquis_tilted: "Tilted Exquis", tonnetz_fourths: "4th-across Tonnetz",
+    chromatic: "Most chromatic", exquis_counter: "Counter-tilted Exquis" };
+  const VERDICT = { tonnetz_straight: "replaced by the tilted one: less range, notes on two pads",
+    tonnetz_counter: "rejected: the same range, but notes on two pads", exquis_tilted: "rejected: no more range than held straight",
+    tonnetz_fourths: "second best: every half step of its range, a shorter one", chromatic: "the longest complete range, fewer notes under the hand",
+    exquis_counter: "rejected: less range than held straight" };
+  const SEEN = { tonnetz_fourths: "Tonnetz layout, every direction reversed", chromatic: "neither: right a half step" };
+  for (const s of D.settings) {
+    const tr = document.createElement("tr");
+    tr.className = s.kept ? "" : "rejected";
+    tr.innerHTML = `<td>${SETTING[s.name]}</td><td>${signed(s.steps[1])}, ${signed(s.steps[0])}</td><td>${HELD[s.turns]}</td>` +
+      `<td>${s.layout ? TITLE[s.layout] : SEEN[s.name]}</td><td class="num">${s.span}</td><td class="num">${s.distinct}</td>` +
+      `<td class="num">${s.complete}</td><td class="num">${(s.hand / D.window.length).toFixed(2)}</td>` +
+      `<td>${s.kept ? "<strong>kept</strong>" : VERDICT[s.name]}</td>`;
+    document.getElementById("settings-table").appendChild(tr);
+  }
+  // The room each setting gives along the player's right, up-right and up-left, from the data (each setting's `room`:
+  // the step a pad makes, the longest line of pads, after how many pads the same note name comes back: pads.room and
+  // best_layout.comes_back in Python, proved in Pads.lean and Clock.lean); scripts/guide_page_test.py compares it
+  function roomRows() {
+    return D.settings.map((s) => ({ name: s.name, kept: s.kept, cells: s.room.map((c) => ({ step: c.step, pads: c.pads,
+      back: c.back, say: `${c.pads} pads, the name back after ${c.back}` })) }));
+  }
+  for (const row of roomRows()) {
+    const tr = document.createElement("tr");
+    tr.className = row.kept ? "" : "rejected";
+    tr.innerHTML = `<td>${SETTING[row.name]}</td>` + row.cells.map((c) => `<td>${stepCell(c.step)}${c.say}</td>`).join("");
+    document.getElementById("room-table").appendChild(tr);
+  }
+  // The chords in a row each Tonnetz setting gives along each of the three cycles, from the data (each setting's
+  // `strips`: the step, the most triangles in a row along it, the cycle that row walks and its length: pads.strips,
+  // triads.along and cycle in Python, proved in Pads.lean); scripts/guide_page_test.py compares it
+  function stripRows() {
+    return D.settings.filter((s) => s.layout === "tonnetz").map((s) => ({ name: s.name, kept: s.kept,
+      cells: [["L", "R"], ["P", "L"], ["P", "R"]].map((f) => {
+        const c = s.strips.find((x) => x.flips && x.flips.join() === f.join());
+        return { flips: f.join(""), step: c.step, triangles: c.triangles, length: c.length,
+          say: c.triangles >= c.length ? `${c.triangles} chords: the whole cycle of ${c.length}` : `${c.triangles} chords of ${c.length}` };
+      }) }));
+  }
+  // The table of sides in a row (pads.bands): for each Tonnetz setting, along the player's right, up-right and up-left,
+  // the most sides with both triangles on the device, and along the major thirds the whole regions they hold
+  function bandRows() {
+    return D.settings.filter((s) => s.layout === "tonnetz").map((s) => ({ name: s.name, kept: s.kept,
+      cells: s.bands.map((c) => ({ step: c.step, sides: c.sides, regions: c.regions,
+        say: c.regions === null ? `${c.sides} sides` : `${c.sides} sides: ${c.regions} whole region${c.regions === 1 ? "" : "s"}` })) }));
+  }
+  for (const row of bandRows()) {
+    const tr = document.createElement("tr");
+    tr.className = row.kept ? "" : "rejected";
+    tr.innerHTML = `<td>${SETTING[row.name]}</td>` + row.cells.map((c) => `<td>${stepCell(c.step)}${c.say}</td>`).join("");
+    document.getElementById("bands-table").appendChild(tr);
+  }
+  for (const row of stripRows()) {
+    const tr = document.createElement("tr");
+    tr.className = row.kept ? "" : "rejected";
+    tr.innerHTML = `<td>${SETTING[row.name]}</td>` + row.cells.map((c) => `<td>${stepCell(c.step)}${c.say}</td>`).join("");
+    document.getElementById("strips-table").appendChild(tr);
+  }
+  // A setting's notes: the device's pads, pad 0 to pad 60 (D.window, the device held straight), in half steps above
+  // pad 0's, with the setting's steps up-right and up-left (a layout's own setting has the layout's name)
+  function boardNotes(name) {
+    const st = D.settings.find((s) => s.name === name).steps;
+    return D.window.map((p) => pitchIn(st, p));
+  }
+  // A setting's complete range. Its notes: the device's pads, pad 0 to pad 60 (D.window, the device held straight),
+  // in half steps above pad 0's, with the setting's steps up-right and up-left; their lowest and highest; the longest
+  // run of half steps in a row that are all on some pad, `low` to `high` (the lower one when two are as long); and
+  // each half step from the lowest note to the highest: "in" the run, "out" of it but on a pad, or "gap", on no pad.
+  // The run's length is best_layout.complete in Python, proved in BestLayout.lean; scripts/guide_page_test.py
+  // compares this function with it
+  function completeRange(name) {
+    const notes = boardNotes(name), on = new Set(notes);
+    const lo = Math.min(...notes), hi = Math.max(...notes);
+    let low = lo, high = lo - 1;
+    for (let a = lo; a <= hi; a++) {
+      if (!on.has(a) || on.has(a - 1)) continue;   // a run starts at a
+      let b = a;
+      while (on.has(b + 1)) b++;
+      if (b - a > high - low) { low = a; high = b; }
+    }
+    const cells = [];
+    for (let x = lo; x <= hi; x++) cells.push(!on.has(x) ? "gap" : x >= low && x <= high ? "in" : "out");
+    return { notes, lo, hi, low, high, cells };
+  }
+  const RANGE = completeRange("tonnetz");
+  // A pad of the tilted Tonnetz as the sound and the on-screen Exquis take it: the home pad at the home note from
+  // middle C (MIDI 60) up, every other pad as many half steps from it as on the device
+  function tapNote(n) {
+    const d = RANGE.notes[n] - RANGE.notes[D.home], pc = mod(home + d);
+    return { name: majorNames(home)[pc], root: pc, pcs: [pc], notes: [60 + home + d] };
+  }
+  // The figure: the board as drawBoard draws it, each pad green in the complete range and red (dashed) outside it,
+  // a tap playing its note; under it a strip of every half step from pad 0's note to pad 60's, the gaps empty; and
+  // its caption, with the numbers counted here
+  function drawRange() {
+    const R = RANGE, names = majorNames(home), board = D.boards.tonnetz, last = board.length - 1, r = 22;
+    const nameOf = (x) => names[mod(home + x - R.notes[D.home])];
+    const svg = document.getElementById("range-board");
+    clear(svg);
+    fixedSize(svg, frame(svg, boxOf(board, 0), r, 3), 1);
+    board.forEach((p, n) => {
+      const g = pad(svg, p, r, R.cells[R.notes[n] - R.lo] + (n === 0 || n === last ? " end" : ""), nameOf(R.notes[n]), "board");
+      g.classList.add("tap");
+      g.addEventListener("click", () => { stopAll(); sound(tapNote(n), 1, modeKey("major", home)); });
+    });
+    const strip = document.getElementById("range-strip"), W = 8, H = 22, top = 26, x = (v) => (v - R.lo) * W;
+    clear(strip);
+    strip.setAttribute("viewBox", `-4 0 ${R.cells.length * W + 8} 100`);
+    R.cells.forEach((k, i) => make("rect", { x: i * W + 0.5, y: top, width: W - 1, height: H, class: "cell " + k }, strip));
+    make("path", { d: `M${x(R.low) + 0.5},${top - 3}v-6H${x(R.high + 1) - 0.5}v6`, class: "bracket" }, strip);
+    make("text", { x: (x(R.low) + x(R.high + 1)) / 2, y: 12, "text-anchor": "middle", class: "strip-t" }, strip,
+      `${nameOf(R.low)} to ${nameOf(R.high)}: ${R.high - R.low + 1} half steps in a row`);
+    for (let v = R.lo; v <= R.hi; v++) if (mod(v - R.notes[D.home]) === 0) {   // the home note's octaves
+      make("line", { x1: x(v) + W / 2, y1: top + H, x2: x(v) + W / 2, y2: top + H + 6, class: "tick" }, strip);
+      make("text", { x: x(v) + W / 2, y: top + H + 22, "text-anchor": "middle", class: "strip-t" }, strip, names[home]);
+    }
+    make("text", { x: 0, y: top + H + 44, class: "strip-t small" }, strip, "pad 0");
+    make("text", { x: R.cells.length * W, y: top + H + 44, "text-anchor": "end", class: "strip-t small" }, strip, "pad " + last);
+    const pads = (inside) => R.notes.filter(inside).length;
+    const gaps = (from, to) => R.cells.slice(from - R.lo, to - R.lo).filter((k) => k === "gap").length;
+    const ends = (a, b, what) => a === b ? `${a} ${what} at each end` : `${a} ${what} at the low end and ${b} at the high end`;
+    document.getElementById("range-say").textContent =
+      `The ${R.notes.length} pads play ${new Set(R.notes).size} different notes, ${R.hi - R.lo} half steps from pad 0 to pad ${last}. ` +
+      `Green: the complete range, ${R.high - R.low + 1} half steps in a row, ${nameOf(R.low)} to ${nameOf(R.high)}, each on a pad. ` +
+      `Red: ${ends(pads((v) => v < R.low), pads((v) => v > R.high), "pads")}, outside it: the bass corner on your left, the high one on your right. ` +
+      `There the gaps begin: ${ends(gaps(R.lo, R.low), gaps(R.high + 1, R.hi + 1), "half steps")} are on no pad. ` +
+      `The strip shows them: one cell for each half step from pad 0's note to pad ${last}'s, low to high, the home note ticked in each octave.`;
+  }
+  // The modes of a major key in order of brightness, Lydian the brightest: the order in which the sweep plays them
+  const MODES = ["Lydian", "Ionian (major)", "Mixolydian", "Dorian", "Aeolian (minor)", "Phrygian", "Locrian"];
+  // The seven modes in one sweep on a setting: each mode of the major key (Theory.MAJOR) played from its tonic up
+  // to the same note an octave higher, the first from a low Lydian tonic, each next one from the fifth note of the
+  // one before, always upward. Facts of the 12-note octave, written here: the Lydian tonic is the major scale's
+  // fourth degree, and going up by the scale's fifth degree (a fifth in every mode but the last, Locrian) gives the
+  // modes in MODES's order of brightness. `needed`: the notes the sweep plays, in half steps above the Lydian tonic,
+  // low to high (each mode's top notes are the next one's first ones); `starts`: where each mode's tonic is in it.
+  // A row place: a pad of the device (D.window) with the next pads up-right of it (to the player's right on the
+  // turned device), one a mode, on the device too, the Lydian tonic on it; what it misses: the notes needed that no
+  // pad plays (`missing`), and those on a pad outside the complete range (`outside`). `full`: the places that miss
+  // nothing. scripts/guide_page_test.py compares it with the same worked out in Python
+  function modeSweep(name) {
+    const scale = Theory.MAJOR, size = scale.length, FOURTH = 3, FIFTH = 4;   // degrees counted from 0
+    const degree = (i) => scale[(FOURTH + i) % size] - scale[FOURTH] + N * Math.floor((FOURTH + i) / size);
+    const starts = MODES.map((_, k) => k * FIFTH), needed = [];
+    for (let i = 0; i <= starts[starts.length - 1] + size; i++) needed.push(degree(i));
+    const R = completeRange(name), on = new Set(R.notes), index = new Set(D.window.map(key)), places = [];
+    D.window.forEach((p, pad) => {
+      if (!MODES.every((_, k) => index.has(key([p[0] + k, p[1]])))) return;
+      const low = R.notes[pad];
+      places.push({ pad, low, missing: needed.filter((d) => !on.has(low + d)),
+        outside: needed.filter((d) => on.has(low + d) && (low + d < R.low || low + d > R.high)) });
+    });
+    return { lydian: scale[FOURTH], size, needed, starts, places,
+      full: places.filter((pl) => !pl.missing.length).map((pl) => pl.pad), range: R };
+  }
+  // The figure plays the tilted Tonnetz's sweep from its first place that misses nothing. `sweep` is its player,
+  // stopped and started as the progressions' cards are (stop, stopAll)
+  const SWEEP = modeSweep("tonnetz"), PLACE = SWEEP.places.find((pl) => !pl.missing.length);
+  const sweep = { timer: null, which: null, idle: () => lightSweep(-1, -1) };
+  const NOTE = 0.4;   // seconds a note of the sweep, when played
+  const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh"];
+  let sweepPads = [];
+  // A pad as the sweep names and plays it: the notes from the sweep's place, in the home note's major key (pad 0 is
+  // then not the home note), the Lydian tonic from MIDI 30 to 41 (F♯1 to F2) so that the sweep's middle is near
+  // middle C
+  function sweepNote(n) {
+    const d = SWEEP.range.notes[n] - PLACE.low, pc = mod(home + SWEEP.lydian + d);
+    return { name: majorNames(home)[pc], root: pc, pcs: [pc], notes: [30 + mod(home + SWEEP.lydian - 30) + d] };
+  }
+  // The pads of mode k (none for -1) as playing, the pad `now` sounding
+  function lightSweep(k, now) {
+    const S = SWEEP, mine = k < 0 ? [] : S.needed.slice(S.starts[k], S.starts[k] + S.size + 1).map((d) => PLACE.low + d);
+    sweepPads.forEach((sp, n) => {
+      const v = S.range.notes[n], on = mine.includes(v), cur = on && n === now;
+      sp.poly.setAttribute("class", "pad " + sp.base + (on ? " playing" : "") + (cur ? " now" : ""));
+      sp.txt.setAttribute("class", "nm " + (cur ? "board on-dark" : on ? "board" : sp.nameCls));
+    });
+    document.querySelectorAll("#modes-chips .chip").forEach((b, i) => {
+      b.classList.toggle("on", sweep.timer !== null && (sweep.which === i || sweep.which === -1 && i === k));
+      b.setAttribute("aria-pressed", String(sweep.timer !== null && sweep.which === i));
+    });
+    document.getElementById("modes-all").textContent = sweep.timer !== null && sweep.which === -1 ? "■ Stop" : "▶ Play the sweep";
+  }
+  // Play mode `which` (-1: the seven in order, a beat's pause between two), each note lit as it sounds; the same
+  // again stops it
+  function playSweep(which) {
+    const again = sweep.timer !== null && sweep.which === which;
+    stopAll();
+    if (again) return;
+    const S = SWEEP, pads = new Map();
+    S.range.notes.forEach((v, n) => { if (!pads.has(v)) pads.set(v, n); });
+    const seq = (which < 0 ? MODES.map((_, k) => k) : [which]).flatMap((k) =>
+      S.needed.slice(S.starts[k], S.starts[k] + S.size + 1).map((d) => ({ k, n: pads.get(PLACE.low + d) })));
+    sweep.which = which;
+    let s = 0;
+    const next = () => {
+      const { k, n } = seq[s++];
+      sweep.timer = setTimeout(s < seq.length ? next : () => stop(sweep),
+        (s < seq.length && seq[s].k !== k ? 2 : 1) * NOTE * 1000);
+      lightSweep(k, n);
+      // a step of a melody (GuideSound.step): a mode's first note a touch stronger, its last held through the beat's
+      // pause, the sweep's last left to ring
+      const end = s >= seq.length, turn = !end && seq[s].k !== k;
+      sound(sweepNote(n), NOTE + 0.3, modeKey("major", home), { first: s === 1 || seq[s - 2].k !== k, beats: turn ? 2 : 1, last: end });
+    };
+    next();
+  }
+  document.getElementById("modes-all").addEventListener("click", () => playSweep(-1));
+  // The figure: the board as drawRange draws it, the sweep's pads lit, the tonics numbered, the pads outside the
+  // complete range dashed red as there; a chip for each mode; its caption, with the numbers counted here
+  function drawModes() {
+    const S = SWEEP, R = S.range, P = PLACE, names = majorNames(home), board = D.boards.tonnetz, last = board.length - 1, r = 22;
+    const svg = document.getElementById("modes-board"), chips = document.getElementById("modes-chips");
+    clear(svg);
+    chips.innerHTML = "";
+    if (!P) return;
+    fixedSize(svg, frame(svg, boxOf(board, 0), r, 3), 1);
+    const played = new Set(S.needed.map((d) => P.low + d)), tonics = S.starts.map((i) => P.low + S.needed[i]);
+    sweepPads = board.map((p, n) => {
+      const v = R.notes[n], k = tonics.indexOf(v), out = v < R.low || v > R.high;
+      const base = (k >= 0 ? "mode-tonic" : played.has(v) ? "mode-note" : "pale") + (out ? " out" : "") +
+        (n === 0 || n === last ? " end" : "");
+      const nameCls = "board" + (k >= 0 ? " on-dark" : "");
+      const g = pad(svg, p, r, base, sweepNote(n).name, nameCls);
+      g.classList.add("tap");
+      g.addEventListener("click", () => { stopAll(); sound(sweepNote(n), 1, modeKey("major", home)); });
+      if (k >= 0) {   // the mode's number, so that the order does not rest on colour
+        const [x, y] = at(p, r);
+        make("circle", { cx: x + r * 0.62, cy: y - r * 0.62, r: 7, class: "badge" }, g);
+        make("text", { x: x + r * 0.62, y: y - r * 0.62, "text-anchor": "middle", "dominant-baseline": "central", class: "badge-t" }, g, String(k + 1));
+      }
+      return { poly: g.firstChild, txt: g.firstChild.nextSibling, base, nameCls };
+    });
+    const nm = (v) => names[mod(home + S.lydian + v - P.low)];   // a note above pad 0, named from the sweep's place
+    MODES.forEach((m, k) => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.type = "button";
+      b.textContent = nm(tonics[k]) + " " + m;
+      b.addEventListener("click", () => playSweep(k));
+      chips.appendChild(b);
+    });
+    lightSweep(-1, -1);
+    const and = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+    const top = P.low + S.needed[S.needed.length - 1], lyd = nm(P.low);
+    const row = D.window.filter((q) => q[1] === D.window[P.pad][1]).map((q) => q[0]).sort((a, b) => a - b);
+    const mainRow = D.window[0][1] === D.window[P.pad][1] && D.window[last][1] === D.window[P.pad][1];
+    const where = mainRow ? `the ${ORD[row.indexOf(D.window[P.pad][0])]} pad of the long middle row (the row of ${row.length} from pad 0 to pad ${last})` : `pad ${P.pad}`;
+    const below = mod(P.low - R.notes[0] - S.lydian);   // pad 0's note, this far below the home note
+    const pad0 = below === 0 ? "the home note itself" : below <= N / 2 ? `a ${WORDS[below]} below ${names[home]}` : `a ${WORDS[N - below]} above ${names[home]}`;
+    const mid = tonics.indexOf(R.notes[D.home]), midName = nm(R.notes[D.home]);
+    const middle = mid < 0 ? `the middle pad holds ${midName}` :
+      `the middle pad holds ${midName}, where ${midName} ${MODES[mid].split(" ")[0]} begins` +
+      (MODES[mid].includes("(minor)") ? ": the home note of the relative minor" : "");
+    const others = S.places.filter((pl) => pl.missing.length).map((pl) => pl.missing.length);
+    const inside = P.outside.length === 1 && P.outside[0] === S.needed[0];
+    const gapAbove = !R.notes.includes(P.low + 1) && S.needed[1] - S.needed[0] > 1;
+    const atZero = S.places.find((pl) => pl.pad === 0);
+    const bass = atZero && atZero.missing.every((d) => R.notes[0] + d < R.low);
+    document.getElementById("modes-say").textContent =
+      `The sweep plays ${S.needed.length} notes, ${lyd} up to ${nm(top)}, ${top - P.low} half steps. ` +
+      `Of the ${S.places.length} places where a pad has ${MODES.length - 1} more to its right on the device, ` +
+      (S.full.length === 1 ? "only one has" : `${S.full.length} have`) + ` every note on a pad: the Lydian tonic, ${lyd}, on ${where}, ` +
+      `the other tonics on the pads to its right. The others miss ${Math.min(...others)} to ${Math.max(...others)} notes. ` +
+      `In this figure the names follow that place: pad 0 holds ${nm(R.notes[0])}, ${pad0}, and is not played; ${middle}. ` +
+      (top === R.high ? `The top note, ${nm(top)}, is the last note of the complete range` : `The top note is ${nm(top)}`) +
+      (inside ? `, and every note but the lowest is inside it. The low ${lyd} is outside it, on a pad of the bass corner (dashed red)` +
+        (gapAbove ? `: that works because the half step above it, ${nm(P.low + 1)}, is a gap and not a note of the key. ` : ". ")
+        : `; ${P.outside.length} of its notes are outside the complete range. `) +
+      (atZero && atZero.missing.length ? `With the Lydian tonic on pad 0 itself, ` +
+        `its ${and(atZero.missing.map((d) => ORD[S.needed.indexOf(d)]))} note${atZero.missing.length > 1 ? "s" : ""}, ` +
+        and(atZero.missing.map((d) => names[mod(home + S.lydian + d)])) +
+        (bass ? ", would fall in the gaps of the bass corner." : ", would be on no pad.") : "");
+  }
+  function drawCompass(svg, steps) {
+    const r = 30;
+    clear(svg);
+    const ps = [[0, 0], ...D.neighbours, [1, 1], [-1, -1]];
+    frame(svg, boxOf(ps, 0), r, 2);
+    for (const p of ps) {
+      const far = Math.abs(p[0] + p[1]) === 2, centre = p[0] === 0 && p[1] === 0;
+      const [x, y] = at(p, r);
+      make("polygon", { points: hexPoints(x, y, r * 0.95), class: "pad " + (centre ? "home" : far ? "far" : p[1] === 0 ? "diag" : "") }, svg);
+      if (centre) { make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nm on-dark" }, svg, "pad"); continue; }
+      const d = pitchIn(steps, p);
+      make("text", { x, y: y - 6, "text-anchor": "middle", "dominant-baseline": "central", class: "lbl" }, svg, signed(d));
+      make("text", { x, y: y + 10, "text-anchor": "middle", "dominant-baseline": "central", class: "lbl2" }, svg, SHORT[Math.abs(d) % N]);
+    }
+  }
+
+  // ---------- 2. the mirror ----------
+  const mirrorSvg = document.getElementById("mirror-fig"), slider = document.getElementById("mirror-t");
+  const MR = 21, SPAN = 3;
+  let t = 0, follow = [0, 1], notes = [], trail = null;
+  const lerpAt = (p, s) => at([p[0], p[1] * (1 - 2 * s)], MR);
+  function steps(a, b) {   // "2 up-right and 1 down-left" for (a, b)
+    const part = (n, upWord, downWord) => n === 0 ? "" : `${Math.abs(n)} ${n > 0 ? upWord : downWord}`;
+    return [part(a, "up-right", "down-left"), part(b, "up-left", "down-right")].filter(Boolean).join(" and ") || "the home pad itself";
+  }
+  function drawMirror() {
+    clear(mirrorSvg);
+    const names = majorNames(home);
+    const all = [];
+    for (let a = -SPAN; a <= SPAN; a++) for (let b = -SPAN; b <= SPAN; b++) all.push([a, b]);
+    frame(mirrorSvg, boxOf(all, 0), MR, 4);
+    for (const p of all) { const [x, y] = at(p, MR); make("polygon", { points: hexPoints(x, y, MR * 0.96), class: "slot-pad" }, mirrorSvg); }
+    for (let a = -SPAN; a <= SPAN; a++) {   // the minor-third diagonals the notes slide along
+      const [x1, y1] = at([a, -SPAN - 0.3], MR), [x2, y2] = at([a, SPAN + 0.3], MR);
+      make("line", { x1, y1, x2, y2, class: "minor-line" }, mirrorSvg);
+    }
+    const [x1, y1] = at([-SPAN - 0.3, 0], MR), [x2, y2] = at([SPAN + 0.3, 0], MR);
+    make("line", { x1, y1, x2, y2, class: "diag-line" }, mirrorSvg);
+    trail = make("line", { class: "trail" }, mirrorSvg);
+    notes = all.map((p) => {
+      const g = make("g", { class: "mv-note" + (p[0] === 0 && p[1] === 0 ? " home" : p[1] === 0 ? " ondiag" : ""), tabindex: 0, role: "button",
+        "aria-label": "Follow " + names[mod(home + pitch("exquis", p))] }, mirrorSvg);
+      make("circle", { cx: 0, cy: 0, r: MR * 0.72, class: "note-dot" }, g);
+      make("text", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", class: "nm" }, g, names[mod(home + pitch("exquis", p))]);
+      const pick = () => { follow = p; placeNotes(); };
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      return { p, g };
+    });
+    placeNotes();
+  }
+  function placeNotes() {
+    const names = majorNames(home);
+    for (const { p, g } of notes) {
+      const [x, y] = lerpAt(p, t);
+      g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+      g.classList.toggle("follow", p[0] === follow[0] && p[1] === follow[1]);
+    }
+    for (const n of notes) if (n.g.classList.contains("follow")) mirrorSvg.appendChild(n.g);   // drawn on top
+    const [ax, ay] = at(follow, MR), [bx, by] = at([follow[0], -follow[1]], MR);
+    trail.setAttribute("x1", ax); trail.setAttribute("y1", ay); trail.setAttribute("x2", bx); trail.setAttribute("y2", by);
+    const name = names[mod(home + pitch("exquis", follow))], homeName = names[home];
+    document.getElementById("mirror-say").textContent = follow[1] === 0
+      ? `${name} is on the major-third diagonal (${steps(follow[0], 0)} of ${homeName}): it stays put.`
+      : `${name}: ${steps(follow[0], follow[1])} of ${homeName} on the Exquis layout, ${steps(follow[0], -follow[1])} on the Tonnetz layout.`;
+    document.getElementById("to-exquis").classList.toggle("on", t === 0);
+    document.getElementById("to-tonnetz").classList.toggle("on", t === 1);
+  }
+  let anim = null;
+  function slideTo(target) {
+    if (anim) cancelAnimationFrame(anim);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const from = t, start = performance.now(), ms = 900 * Math.abs(target - from);
+    const step = (now) => {
+      const k = still || ms === 0 ? 1 : Math.min(1, (now - start) / ms);
+      t = from + (target - from) * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
+      if (k >= 1) t = target;
+      slider.value = Math.round(t * 100);
+      placeNotes();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  slider.addEventListener("input", () => { if (anim) cancelAnimationFrame(anim); t = slider.value / 100; placeNotes(); });
+  document.getElementById("to-exquis").addEventListener("click", () => slideTo(0));
+  document.getElementById("to-tonnetz").addEventListener("click", () => slideTo(1));
+  // The rigid mirror across the up-right axis sends up-left to the right: its up-left step is up-right − up-left
+  const rigid = [stepsOf("exquis")[0], stepsOf("exquis")[0] - stepsOf("exquis")[1]];
+
+  // ---------- 3. times seven ----------
+  function drawClocks() {
+    const svg = document.getElementById("clocks"), names = majorNames(home);
+    clear(svg);
+    svg.setAttribute("viewBox", "0 0 640 300");
+    const stays = D.times7.map((m, d) => m === d);
+    [["Round by half steps", 160, (k) => k], ["Round by fifths", 480, (k) => D.times7[k]]].forEach(([title, cx, at]) => {
+      make("text", { x: cx, y: 22, "text-anchor": "middle", class: "nm" }, svg, title);
+      make("circle", { cx, cy: 160, r: 100, class: "ring" }, svg);
+      for (let k = 0; k < N; k++) {
+        const d = at(k), ang = -Math.PI / 2 + 2 * Math.PI * k / N;
+        const g = make("g", { class: "clock-n" + (d === 0 ? " home" : stays[d] ? " hl" : "") }, svg);
+        const x = cx + 100 * Math.cos(ang), y = 160 + 100 * Math.sin(ang);
+        make("circle", { cx: x, cy: y, r: 19 }, g);
+        make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nm" }, g, names[mod(home + d)]);
+      }
+    });
+  }
+  const sevenTable = document.getElementById("seven-table");
+  D.times7.forEach((m, d) => {
+    const tr = document.createElement("tr");
+    tr.className = m === d ? "stay" : D.times7[m] === d && (d === 1 || d === 7) ? "swap" : "";
+    tr.innerHTML = `<td>${d} · ${WORDS[d]}</td><td>${m} · ${WORDS[m]}</td>`;
+    sevenTable.appendChild(tr);
+  });
+
+  // ---------- drawings shared by sections 3 and 5: the roots' path, and one chord's shape ----------
+  // The roots' pads (numbered in order of the chords) and the moves between the slots of the loop; returns
+  // light(k), which lights chord k's shape (or nothing for -1)
+  function drawPath(svg, layout, roots, shapes, loop, names, keyHome) {
+    const r = 18;
+    clear(svg);
+    const all = [[0, 0]];
+    roots.forEach((p, i) => (shapes ? shapes[i] : [[0, 0]]).forEach((s) => all.push(add(p, s))));
+    const ps = cut(layout, all);
+    fixedSize(svg, frame(svg, boxOf(ps, 0), r, 2), 1.7);   // pads of one size in both layouts
+    const byKey = new Map();
+    for (const p of ps) {
+      const isHome = p[0] === 0 && p[1] === 0;
+      const g = pad(svg, p, r, "pale" + (isHome ? " home-pale" : ""), names[mod(keyHome + pitch(layout, p))], "small");
+      byKey.set(key(p), g);
+    }
+    const n = loop.slots.length;
+    for (let i = 0; i < n; i++) {
+      const a = loop.slots[i][loop.slots[i].length - 1], b = loop.slots[(i + 1) % n][0];
+      if (a === b) {   // the chord held: no move, a weak one
+        const [x, y] = at(roots[a], r);
+        make("circle", { cx: x, cy: y, r: r * 1.12, class: "mv-weak" }, svg);
+      } else arrow(svg, roots[a], roots[b], r, loop.moves[i]);
+    }
+    roots.forEach((p, i) => {
+      if (roots.findIndex((q) => key(q) === key(p)) !== i) return;
+      const [x, y] = at(p, r);
+      make("circle", { cx: x + r * 0.62, cy: y - r * 0.62, r: 7, class: "badge" }, svg);
+      make("text", { x: x + r * 0.62, y: y - r * 0.62, "text-anchor": "middle", "dominant-baseline": "central", class: "badge-t" }, svg, String(i + 1));
+    });
+    const rootKeys = new Set(roots.map(key));
+    const light = (k) => {
+      for (const [kk, g] of byKey) {
+        const poly = g.firstChild, txt = poly.nextSibling, isRoot = rootKeys.has(kk);
+        poly.setAttribute("class", isRoot ? "pad rootpad" : "pad pale");
+        if (txt) txt.setAttribute("class", isRoot ? "nm" : "nm small");
+      }
+      if (k < 0 || !shapes) return;
+      shapes[k].forEach((s, j) => {
+        const g = byKey.get(key(add(roots[k], s)));
+        if (!g) return;
+        g.firstChild.setAttribute("class", "pad lit" + (j === 0 ? " root" : ""));
+        if (g.firstChild.nextSibling) g.firstChild.nextSibling.setAttribute("class", "nm" + (j === 0 ? " on-dark" : ""));
+      });
+    };
+    light(-1);
+    return light;
+  }
+  // The patch of pads a chord's shape is drawn on (pads as steps from the root): the box round the shape, half a
+  // pad more on each side, on whole half pads and rows
+  function shapeFrame(shape) {
+    const box = boxOf(shape, 0.5);
+    return { x0: Math.floor(box.x0), x1: Math.ceil(box.x1), y0: Math.floor(box.y0), y1: Math.ceil(box.y1) };
+  }
+  // One chord's shape alone, on its own patch (shapeFrame): its pads, the root filled, lines between chord tones on
+  // touching pads and the triangles they close, the pads in between pale. Every pad, lit or pale, is centred on its
+  // place of one grid (at(p, r)), where the lines and triangles end; the lit hexagons are only drawn a little smaller
+  function drawShape(svg, layout, shape, root, names, scale) {
+    const r = 16, box = shapeFrame(shape);
+    clear(svg);
+    fixedSize(svg, frame(svg, box, r, 1), scale || 1.05);
+    const tones = new Set(shape.map(key));
+    for (const p of padsIn(box)) if (!tones.has(key(p))) pad(svg, p, r, "pale");
+    for (let i = 0; i < shape.length; i++) for (let j = i + 1; j < shape.length; j++) {
+      for (let k = j + 1; k < shape.length; k++) {
+        if (touching(shape[i], shape[j]) && touching(shape[j], shape[k]) && touching(shape[i], shape[k])) {
+          make("polygon", { points: [shape[i], shape[j], shape[k]].map((p) => at(p, r).join(",")).join(" "), class: "tri" }, svg);
+        }
+      }
+    }
+    for (let i = 0; i < shape.length; i++) for (let j = i + 1; j < shape.length; j++) {
+      if (!touching(shape[i], shape[j])) continue;
+      const [x1, y1] = at(shape[i], r), [x2, y2] = at(shape[j], r);
+      make("line", { x1, y1, x2, y2, class: "edge" }, svg);
+    }
+    shape.forEach((p, j) => pad(svg, p, r, j === 0 ? "root" : "tone", names[mod(root + pitch(layout, p))], j === 0 ? "on-dark" : "", 0.88));
+  }
+  function drawSamePads() {
+    const sp = D.same_pads, names = majorNames(home), loop = { slots: sp.pads.map((_, i) => [i]), moves: [] };
+    for (const layout of LAYOUTS) {
+      const roots = sp.roots[layout];
+      loop.moves = roots.map((r, i) => isStrong(r, roots[(i + 1) % roots.length]));
+      drawPath(document.getElementById("same-" + layout), layout, sp.pads, null, loop, names, home);
+      document.getElementById("same-" + layout + "-say").textContent =
+        `${roots.map((r) => names[mod(home + r)]).join(" ")}: ${sp.labels[layout]}.`;
+    }
+  }
+  const isStrong = (a, b) => Theory.strong(a, b);   // the loop model's strong root moves
+
+  // ---------- sound ----------
+  // A card's chord as it sounds and as the on-screen Exquis (docs/guide_exquis.js) takes it: its name, root and notes
+  // as pitch classes, and the MIDI notes sounding: the root on `rootNote` (a MIDI note), each tone that far above it.
+  // A card is played on the pads of its drawn shape: a shape's pads, in either layout, play its tones in close
+  // position above its root (scripts/guide_page_test.py checks it for every quality), so these are the notes of the
+  // pads the shape draws, and the on-screen Exquis lights that shape
+  function panelChord(rootNote, tones, name) {
+    return { name, root: mod(rootNote), pcs: tones.map((d) => mod(rootNote + d)), notes: tones.map((d) => rootNote + d) };
+  }
+  // The layout a card sounds in: the one the on-screen Exquis shows, as the reader chose it in its panel (the Exquis
+  // layout when it shows neither of this page's)
+  function layoutPlayed() {
+    const l = GuideExquis.padLayout();
+    return LAYOUTS.includes(l) ? l : "exquis";
+  }
+  // The home root's MIDI note for a card on home note `h` in `layout`: pad 0's note as the on-screen Exquis places
+  // it (GuideExquis.baseFor, under the page's lowest note, data-gx-low), two octaves above it when every note of the
+  // card (`offsets`, half steps above the home root) then has a pad of the device in that layout, else one octave
+  // (every card has its pads two octaves up in both layouts today). Limits: when the panel keeps its own pad 0 (the
+  // live page's "follow the song" off), the notes are still placed from baseFor's
+  function homeNote(layout, h, offsets) {
+    const on = new Set(boardNotes(layout)), pad0 = GuideExquis.baseFor(h, +document.body.dataset.gxLow);
+    return pad0 + (offsets.every((d) => on.has(2 * N + d)) ? 2 : 1) * N;
+  }
+  // A progression sounds in one of two voicings, the reader's choice by the switch beside the progressions, the same
+  // whichever layout the on-screen Exquis shows: "shapes" (the default), each chord the shape of the map of chord
+  // shapes, its root lowest, the roots in one window of an octave (shapeRoots); or "smooth", every note of the loop in
+  // one window of an octave, shared notes held (progWindow). Both windows are N half steps in a row from w = H - s,
+  // s from 0 to N - 1, H the home root's note (homeRoot); the choice is kept for the reader in the browser's storage
+  // (transcriptor.layoutsVoicing, as JSON), read on load, and the page works when storage is refused
+  const VOICINGS = ["shapes", "smooth"];
+  const voicing = { now: storedVoicing() };
+  function storedVoicing() {
+    try {
+      const v = JSON.parse(localStorage.getItem("transcriptor.layoutsVoicing"));
+      return VOICINGS.includes(v) ? v : VOICINGS[0];
+    } catch (e) {
+      return VOICINGS[0];
+    }
+  }
+  function keepVoicing(v) {
+    voicing.now = v;
+    try { localStorage.setItem("transcriptor.layoutsVoicing", JSON.stringify(v)); } catch (e) { /* no storage */ }
+  }
+  // H, the home root's MIDI note on home note `h`: pad 0's as the on-screen Exquis places it (GuideExquis.baseFor,
+  // under the page's lowest note, data-gx-low), two octaves up (C4 on C)
+  function homeRoot(h) {
+    return GuideExquis.baseFor(h, +document.body.dataset.gxLow) + 2 * N;
+  }
+  // The window kept among the N round H, by `cost(w)` (a window's worst move, Infinity when it does not fit): the
+  // smallest cost; among equals, the s nearest MIDDLE (5: the window from a fourth below the home root to a tritone
+  // above, G3 to F♯4 on C); among equals still, the lower window (the larger s). Its bottom note w and its cost
+  const MIDDLE = Math.floor((N - 1) / 2);
+  function bestWindow(h, cost) {
+    const H = homeRoot(h);
+    let best = null;
+    for (let s = 0; s < N; s++) {
+      const worst = cost(H - s), off = Math.abs(s - MIDDLE);
+      if (!best || worst < best.worst || (worst === best.worst && off <= best.off)) best = { w: H - s, worst, off };
+    }
+    return best;
+  }
+  // The smooth voicing: one window of N half steps in a row, [w, w + N - 1], holds the whole loop; in it every note
+  // name has one pitch, and a chord is each of its note names (its root and tones, a ninth folded to its name) at that
+  // pitch. So a note two chords share stays where it is, every chord is in close position (often an inversion, not
+  // the root-position shape drawn), there is no separate bass, and the loop comes back to the same voicing each round.
+  // Every note of these windows has a pad in both layouts, on every home note (scripts/guide_page_test.py checks it)
+  function inWindow(pcs, w) {
+    return pcs.map((pc) => w + mod(pc - w)).sort((a, b) => a - b);
+  }
+  // The worst single move round a loop of voiced chords, the last back to the first included: between two chords in
+  // a row, each note of the second that the first has not, from the first's nearest note, and each note of the first
+  // that the second has not, to the second's nearest note; the largest of those distances, in half steps
+  function worstMove(chords) {
+    const far = (x, to) => Math.min(...to.map((y) => Math.abs(x - y)));
+    let worst = 0;
+    chords.forEach((a, i) => {
+      const b = chords[(i + 1) % chords.length];
+      for (const x of b) if (!a.includes(x)) worst = Math.max(worst, far(x, a));
+      for (const x of a) if (!b.includes(x)) worst = Math.max(worst, far(x, b));
+    });
+    return worst;
+  }
+  // The smooth voicing's window of progression `pr` on home note `h`, its bottom note w: of the N round H (bestWindow),
+  // the one with the smallest worst move
+  function progWindow(pr, h) {
+    const chords = pr.chords.map(([d, q]) => tonesOf(q).map((t) => mod(h + d + t)));
+    return bestWindow(h, (w) => worstMove(chords.map((pcs) => inWindow(pcs, w)))).w;
+  }
+  // The shapes: each chord as the map of chord shapes plays its quality, its root lowest and its tones that far above
+  // it, unfolded (a seventh stays a seventh above the root). The roots of the whole progression lie in one window of N
+  // half steps round H, each root at its one pitch there. The window kept among the N round H (bestWindow): first,
+  // every note of every chord on a pad of the device in both layouts, two octaves above pad 0 (no fallback: every
+  // progression has such windows on every home note, scripts/guide_page_test.py checks it); then the smallest worst
+  // root move round the loop, the last chord back to the first included (the largest distance in half steps between
+  // two roots in a row); then the s nearest MIDDLE; then the lower window. The roots' MIDI notes, chord by chord
+  function shapeRoots(pr, h) {
+    const pad0 = GuideExquis.baseFor(h, +document.body.dataset.gxLow), boards = LAYOUTS.map((l) => new Set(boardNotes(l)));
+    const rootsIn = (w) => pr.chords.map(([d]) => w + mod(h + d - w));
+    const best = bestWindow(h, (w) => {
+      const roots = rootsIn(w);
+      const fits = roots.every((r, i) => tonesOf(pr.chords[i][1]).every((t) => boards.every((on) => on.has(r + t - pad0))));
+      return fits ? Math.max(...roots.map((r, i) => Math.abs(roots[(i + 1) % roots.length] - r))) : Infinity;
+    });
+    if (best.worst === Infinity) throw new Error(`${pr.name}: no window of roots has every note on a pad of both layouts`);
+    return rootsIn(best.w);
+  }
+  // Chord i of progression `pr` on home note `h`, as its chip and its loop play it, in the voicing the switch shows:
+  // the shape on its root in the window of roots (and the on-screen Exquis lights that shape), or its note names in
+  // the smooth voicing's window
+  function progChord(pr, i, h) {
+    const [d, q] = pr.chords[i], pcs = tonesOf(q).map((t) => mod(h + d + t));
+    const name = chordName(pr, i, Theory.NAMES[pr.mode][h], h);
+    if (voicing.now === "shapes") return panelChord(shapeRoots(pr, h)[i], tonesOf(q), name);
+    return { name, root: mod(h + d), pcs, notes: inWindow(pcs, progWindow(pr, h)) };
+  }
+  // Played by docs/guide_sound.js: it never waits for the samples, so the loop keeps its time. `seconds`: the chord's
+  // whole sound, held for 0.4 s less, then dying away. Shown on the on-screen Exquis in `key` (and lit on the keyboard
+  // when asked), its notes filled as they start (an arpeggio). `step`: a note of the sweep, a melody played legato
+  // (GuideSound.step: the note before let up just after it sounds, under a damper), its shape {first, beats, last}.
+  function sound(chord, seconds, key, step) {
+    const onsets = step ? GuideSound.step(chord.notes, step) : GuideSound.strike(chord.notes, Math.max(0.2, seconds - 0.4));
+    GuideExquis.show(chord, key, { onsets });
+  }
+  // A key for the on-screen Exquis: the home note `h` and the scale of `mode`. The chord shapes, which have no mode,
+  // take the major key; the progressions their own mode. The tonic is the home note in all, so pad 0 moves only
+  // when the home note does (a new tonic places it again)
+  function modeKey(mode, h) {
+    return Theory.key(h, mode);
+  }
+
+  // ---------- 4. the map of chord shapes ----------
+  // What a card hands the sound and the on-screen Exquis: its quality on the home note `h`, on the pads of its shape in
+  // the layout played
+  function shapeChord(q, h) {
+    return panelChord(homeNote(layoutPlayed(), h, q.tones), q.tones, Theory.NAMES.major[h][h] + q.q);
+  }
+  // A quality's other name, the line under a card's title: m7♭5 is the half-diminished seventh chord, written ø7 (Open
+  // Music Theory, "Seventh Chords", p. 163; "Chord Symbols", p. 532); "" for a quality with none
+  const ALSO = { "m7♭5": ["half-diminished seventh", "ø7"] };
+  function alsoCalled(q, root) {
+    return ALSO[q] ? `${ALSO[q][0]}, ${root}${ALSO[q][1]}` : "";
+  }
+  const map = document.getElementById("shape-map"), shapeCards = [];
+  for (const group of D.groups) {
+    const h = document.createElement("h3");
+    h.textContent = group.name;
+    map.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "shapes";
+    map.appendChild(grid);
+    for (const q of group.qualities) {
+      // A card is a control: a tap, a click, Enter or Space plays its chord in the home note's major key
+      const card = document.createElement("div");
+      card.className = "shape";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `<h4></h4><p class="aka" hidden></p><p class="notes"></p><div class="two">` +
+        LAYOUTS.map((l) => `<div><svg aria-hidden="true"></svg><p class="lay">${TITLE[l]}</p></div>`).join("") + "</div>";
+      const hear = () => {
+        stopAll();
+        for (const c of shapeCards) c.card.classList.toggle("on", c.card === card);
+        sound(shapeChord(q, home), 1.5, modeKey("major", home));
+      };
+      card.addEventListener("click", hear);
+      card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hear(); } });
+      grid.appendChild(card);
+      shapeCards.push({ card, q });
+    }
+  }
+  function drawShapes() {
+    const names = majorNames(home);
+    for (const { card, q } of shapeCards) {
+      const name = names[home] + q.q;
+      card.classList.remove("on");
+      card.setAttribute("aria-label", "Play " + name);
+      card.querySelector("h4").textContent = name;
+      const aka = card.querySelector(".aka"), also = alsoCalled(q.q, names[home]);
+      aka.textContent = also;
+      aka.hidden = !also;
+      card.querySelector(".notes").textContent = q.tones.map((d) => names[mod(home + d)]).join(" ");
+      card.querySelectorAll("svg").forEach((svg, i) => drawShape(svg, LAYOUTS[i], q[LAYOUTS[i]], home, names));
+    }
+  }
+
+  // ---------- 5. progressions ----------
+  const progs = document.getElementById("progs"), cards = [];
+  const BEAT = 0.8;   // seconds a slot when played
+  for (const pr of D.progressions) {
+    const art = document.createElement("article");
+    art.className = "prog";
+    art.innerHTML = `<h3></h3><div class="chips"></div><div class="slots"></div><p class="say"></p><p class="hint"></p>
+      <div class="bar"><button class="ctl play" type="button">▶ Play the loop</button></div>
+      <div class="pair">` + LAYOUTS.map((l) => `<figure data-layout="${l}"><p class="figtitle">${TITLE[l]}</p><div class="pathrow">
+      <svg class="path" role="img" aria-label="The roots on the ${TITLE[l]}"></svg><div class="minis"></div></div></figure>`).join("") + "</div>";
+    progs.appendChild(art);
+    art.querySelector("h3").textContent = pr.name;
+    const card = { pr, art, lights: {}, timer: null,
+      idle: () => { art.querySelector(".play").textContent = "▶ Play the loop"; } };
+    art.querySelector(".play").addEventListener("click", () => play(card));
+    cards.push(card);
+  }
+  // The switch beside the progressions: the voicing their chips and loops play (voicing.now), kept for the reader. A
+  // loop playing goes on, its next chord in the new voicing
+  const voicingButtons = [...document.querySelectorAll("#voicing button")];
+  function showVoicing() {
+    for (const b of voicingButtons) {
+      const on = b.dataset.voicing === voicing.now;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
+  }
+  voicingButtons.forEach((b) => b.addEventListener("click", () => { keepVoicing(b.dataset.voicing); showVoicing(); }));
+  showVoicing();
+  function chordName(pr, i, names, keyHome) { const [d, q] = pr.chords[i]; return names[mod(keyHome + d)] + q; }
+  function drawProgs() {
+    const keyHome = home;
+    for (const card of cards) {
+      const { pr, art } = card, names = Theory.NAMES[pr.mode][keyHome];
+      // chord i heard, and lit on both layouts: from its chip or its shape
+      const hear = (i) => {
+        stop(card); light(card, i);
+        sound(progChord(pr, i, keyHome), 1.5, modeKey(pr.mode, keyHome));
+      };
+      const chips = art.querySelector(".chips");
+      chips.innerHTML = "";
+      pr.chords.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "chip"; b.type = "button";
+        b.innerHTML = `${chordName(pr, i, names, keyHome)} <small>${pr.numerals[i]}</small>`;
+        b.addEventListener("click", () => hear(i));
+        chips.appendChild(b);
+      });
+      // the loop model's reading: four slots, the move after each, the slots it arrives on
+      const slots = art.querySelector(".slots"), loop = pr.loop;
+      slots.innerHTML = "";
+      loop.slots.forEach((slot, i) => {
+        const s = document.createElement("span");
+        s.className = "slot" + (loop.anchors.includes(i + 1) ? " rest" : "");
+        s.innerHTML = slot.map((k) => chordName(pr, k, names, keyHome)).join("→") + ` <small>${loop.roles[i]}</small>`;
+        slots.appendChild(s);
+        const m = document.createElement("span");
+        m.className = "mv" + (loop.moves[i] ? "" : " weak");
+        m.title = loop.moves[i] ? "strong move" : "weak move";
+        slots.appendChild(m);
+      });
+      const rests = loop.anchors.map((a) => loop.slots[a - 1].map((k) => `${chordName(pr, k, names, keyHome)} (${pr.numerals[k]})`).join("→"));
+      const two = new Set(pr.chords.map((c) => c[0])).size === 2;
+      art.querySelector(".say").textContent = `${loop.label[0].toUpperCase() + loop.label.slice(1)}, ` +
+        (rests.length ? `arrives on ${[...new Set(rests)].join(" and ")}.` : "keeps moving.") +
+        (two ? " A loop of two chords: reading it this way is our extension of the model." : "");
+      art.querySelector(".hint").textContent = "The app's line: " + loop.line;
+      for (const layout of LAYOUTS) {
+        const fig = art.querySelector(`figure[data-layout="${layout}"]`), P = pr.pads[layout];
+        card.lights[layout] = drawPath(fig.querySelector("svg.path"), layout, P.roots, P.shapes, loop, names, keyHome);
+        // the chords' shapes, each on its own patch of pads, each one playing its chord
+        const minis = fig.querySelector(".minis");
+        minis.innerHTML = "";
+        pr.chords.forEach((c, i) => {
+          const m = document.createElement("button");
+          m.className = "mini"; m.type = "button";
+          m.setAttribute("aria-label", "Play " + chordName(pr, i, names, keyHome));
+          m.innerHTML = `<svg aria-hidden="true"></svg>${chordName(pr, i, names, keyHome)}`;
+          m.addEventListener("click", () => hear(i));
+          minis.appendChild(m);
+          drawShape(m.querySelector("svg"), layout, P.shapes[i], mod(keyHome + c[0]), names, 0.75);
+        });
+      }
+      light(card, 0);
+    }
+  }
+  const qualityTones = Object.fromEntries(D.groups.flatMap((g) => g.qualities.map((q) => [q.q, q.tones])));
+  const tonesOf = (q) => qualityTones[q];
+  function light(card, k) {
+    card.art.querySelectorAll(".chip").forEach((b, i) => b.classList.toggle("on", i === k));
+    for (const layout of LAYOUTS) {
+      card.lights[layout](k);
+      card.art.querySelectorAll(`figure[data-layout="${layout}"] .mini`).forEach((m, i) => m.classList.toggle("on", i === k));
+    }
+  }
+  // A player (a progression's card, or the sweep of section 2) stopped: its timer cleared, its controls at rest
+  function stop(card) {
+    if (card.timer) { clearTimeout(card.timer); card.timer = null; }
+    card.idle();
+  }
+  function stopAll() { cards.forEach(stop); stop(sweep); }
+  function play(card) {
+    if (card.timer) { stop(card); return; }
+    stopAll();
+    const keyHome = home, chords = card.pr.chords;
+    card.art.querySelector(".play").textContent = "■ Stop";
+    let i = 0, rounds = 0;
+    const next = () => {
+      const beats = chords[i][2];
+      light(card, i);
+      sound(progChord(card.pr, i, keyHome), beats * BEAT + 0.3, modeKey(card.pr.mode, keyHome));
+      i = (i + 1) % chords.length;
+      if (i === 0) rounds++;
+      card.timer = rounds < 2 ? setTimeout(next, beats * BEAT * 1000) : null;
+      if (!card.timer) setTimeout(() => stop(card), beats * BEAT * 1000);
+    };
+    next();
+  }
+  // ---------- draw everything: the home note names the pads, is the chord shapes' root and the progressions' key ----------
+  function drawHome() {
+    LAYOUTS.forEach(drawBoard);
+    drawRange();
+    drawModes();
+    drawMirror();
+    drawClocks();
+    drawSamePads();
+    drawShapes();
+    drawProgs();
+    GuideExquis.show(null, modeKey("major", home));   // the key on the pads, nothing struck yet
+  }
+  homeSel.addEventListener("change", () => { home = +homeSel.value; stopAll(); drawHome(); });
+  // The keyboard's own key ("key from my Exquis" on the pads): its tonic is the home note, chosen in the menu
+  GuideExquis.onDeviceKey((k) => { homeSel.value = String(k.tonic); homeSel.dispatchEvent(new Event("change")); });
+  drawCompass(document.getElementById("compass-exquis"), stepsOf("exquis"));
+  drawCompass(document.getElementById("compass-tonnetz"), stepsOf("tonnetz"));
+  drawCompass(document.getElementById("compass-rigid"), rigid);
+  drawHome();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The live listener · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it), set here
+// before the page is drawn: the other theme never shows first. The ◐ button's handler is at the end of <body>
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<style>
+/* The live listener's page of the public guides (the Tools menu's Live listener there, scripts/build_guides.mjs):
+   what the tool does and that it runs on your own computer; text only, no sound, no bar of the key */
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-guide); }
+a { color: var(--shared); text-decoration: none; }
+a:hover { text-decoration: underline; }
+main { max-width: 42em; margin: 0 auto; padding: 8px 16px 40px; }
+main h1 { font-size: 1.6rem; margin: 18px 0 8px; }
+main p, main li { line-height: 1.55; }
+</style>
+<script src="guide_site.js"></script>
+</head>
+<body>
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<main>
+<h1>The live listener</h1>
+<p>The live listener names what your computer plays, as it plays: the notes, the chords, the key and the loop, on the
+same map of chords and pads as these guides. It is a program that runs on your own computer, with its models for
+listening, so it cannot run on this site.</p>
+<p>To use it, install it from its source: <a href="../README.md#setup">how to set it up</a> (a computer with
+Windows 11 and an NVIDIA graphics card, or a Mac with Apple silicon for part of it). The guides on this site need
+nothing installed.</p>
+<p><a href="start.html">Back to the guides →</a></p>
+</main>
+<script>
+// The ◐ button: one light / dark choice for the whole app (transcriptor.theme), set when the page loads by the
+// script in <head>
+document.getElementById("theme-btn").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("transcriptor.theme", JSON.stringify(root.dataset.theme)); } catch (e) {}
+};
+</script>
+</body>
+</html>

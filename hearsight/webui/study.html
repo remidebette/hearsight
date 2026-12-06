@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study mode</title>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/pages.css">
+<style>
+  /* Shared colours and panels in /pages.css; this page's own parts */
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 28px 16px; text-align: center; cursor: pointer;
+          color: var(--muted); transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--pad); color: var(--ink); }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .drop b { color: var(--ink); font-size: 17px; display: block; margin-bottom: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; }
+  .row label { color: var(--muted); font-size: 14px; }
+  .job { border-top: 1px solid var(--line); padding: 12px 0; }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .job-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .job-head .title { font-weight: 700; font-size: 16px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.failed { color: var(--accent); } .status.done { color: var(--ok); }
+  .job-head .actions { margin-left: auto; display: flex; gap: 8px; }
+  .stages { list-style: none; padding: 0; margin: 8px 0 6px; display: grid; gap: 2px; font-size: 14px; }
+  .stages li { color: var(--muted); } .stages li::before { content: "○ "; }
+  .stages li.now { color: var(--ink); font-weight: 600; } .stages li.now::before { content: "▶ "; color: var(--accent); }
+  .stages li.past { color: var(--ink); } .stages li.past::before { content: "✓ "; color: var(--ok); }
+  .meter { height: 8px; background: var(--pad); border-radius: 4px; overflow: hidden; margin: 6px 0 4px; }
+  .meter div { height: 100%; background: var(--accent); transition: width .8s linear; }
+  details pre { font-size: 12px; max-height: 220px; overflow: auto; background: var(--pad); border-radius: 8px;
+                padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">Transcriptor</a></h1>
+  <nav><a href="/study" aria-current="page">Study mode</a><a href="/docs/start.html">Guides</a></nav>
+  <span class="spacer"></span>
+  <button class="quiet" id="theme" title="Switch light / dark">◐</button>
+</header>
+<main>
+  <h1>Study mode</h1>
+  <p class="sub">Drop a song: its key, beats, sections and chords are heard from the audio (SheetSage2), its notes
+    transcribed (MuScriptor), and its study page opens when it's done. One song at a time; it all stays on this computer.
+    The songs already studied are on the <a href="/">home page</a>.</p>
+
+  <section class="panel">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio file">
+      <b>Drop an audio file here, or click to choose one</b>
+      MP3, WAV, FLAC, M4A, OGG… A song takes about its own length to read (most of it for the notes).
+    </div>
+    <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.opus" hidden>
+    <div class="row">
+      <label for="name">Name (optional)</label>
+      <input type="text" id="name" placeholder="from the file name" size="24">
+    </div>
+    <div class="row" id="rec-row" hidden>
+      <label for="rec">Or a recording you captured</label>
+      <select id="rec"></select>
+      <button class="quiet" id="rec-go">Make its page</button>
+    </div>
+  </section>
+
+  <div id="jobs-box" hidden>
+    <h2>Songs sent</h2>
+    <section class="panel" id="jobs"></section>
+  </div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = null, opened = new Set(), firstState = true;
+// The theme, shared with the other pages
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("transcriptor." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("transcriptor." + k, JSON.stringify(v)); } catch {} },
+};
+if (store.get("theme", null)) document.documentElement.dataset.theme = store.get("theme", null);
+$("theme").onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  store.set("theme", r.dataset.theme);
+};
+const songUrl = page => `/song?name=${encodeURIComponent(page)}`;
+
+const title = name => name.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const minutes = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(s / 60)} min`;
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// ---- adding songs
+const drop = $("drop"), file = $("file");
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); for (const f of e.dataTransfer.files) upload(f); };
+file.onchange = () => { for (const f of file.files) upload(f); file.value = ""; };
+
+async function upload(f) {
+  const q = new URLSearchParams({ filename: f.name, name: $("name").value.trim() });
+  drop.querySelector("b").textContent = `Sending ${f.name}…`;
+  try {
+    const r = await fetch(`/api/upload?${q}`, { method: "POST", body: f });
+    if (!r.ok) throw new Error((await r.json()).error || r.status);
+    $("name").value = "";
+  } catch (e) {
+    alertBox(`Couldn't send ${f.name}: ${e.message}`);
+  }
+  drop.querySelector("b").textContent = "Drop an audio file here, or click to choose one";
+  refresh();
+}
+
+$("rec-go").onclick = async () => {
+  const name = $("rec").value;
+  if (!name) return;
+  await fetch(`/api/recording?name=${encodeURIComponent(name)}`, { method: "POST" });
+  refresh();
+};
+
+function alertBox(text) {
+  const p = document.createElement("p");
+  p.className = "error";
+  p.textContent = text;
+  drop.after(p);
+  setTimeout(() => p.remove(), 8000);
+}
+
+// ---- progress: the steps' expected times from the song's length (an estimate for the notes)
+function expected(job, i) {
+  const r = state.rates, d = job.duration || 240;
+  return [5, r.chords_load + r.chords * d, r.notes_load + r.notes * d, 8][i];
+}
+
+function progress(job) {
+  if (job.status === "done") return [1, 0];
+  if (job.status !== "running") return [0, null];
+  const now = Date.now() / 1000;
+  let total = 0, done = 0;
+  for (let i = 0; i < state.stages.length; i++) {
+    const e = expected(job, i);
+    total += e;
+    if (i < job.stage) done += e;
+    if (i === job.stage) done += Math.min(now - job.stage_started, 0.95 * e);
+  }
+  return [done / total, Math.max(0, total - done)];
+}
+
+function jobHtml(job) {
+  const div = document.createElement("div");
+  div.className = "job";
+  const head = document.createElement("div");
+  head.className = "job-head";
+  const t = document.createElement("span");
+  t.className = "title";
+  t.textContent = title(job.name);
+  const st = document.createElement("span");
+  st.className = `status ${job.status}`;
+  const now = Date.now() / 1000;
+  const [frac, left] = progress(job);
+  st.textContent = {
+    queued: "waiting for the song before it",
+    running: `${clock(now - job.started)} so far${job.duration ? `, song ${clock(job.duration)}` : ""}, about ${minutes(left)} left`,
+    done: `done in ${clock(job.finished - job.started)}`,
+    failed: "stopped",
+    cancelled: "cancelled",
+  }[job.status];
+  const actions = document.createElement("span");
+  actions.className = "actions";
+  if (job.status === "done") {
+    const a = document.createElement("a");
+    a.className = "button";
+    a.textContent = "Open its page";
+    a.href = songUrl(job.page);
+    actions.append(a);
+  } else if (job.status === "queued" || job.status === "running") {
+    const b = document.createElement("button");
+    b.className = "quiet";
+    b.textContent = "Cancel";
+    b.onclick = async () => { await fetch(`/api/cancel?id=${job.id}`, { method: "POST" }); refresh(); };
+    actions.append(b);
+  }
+  head.append(t, st, actions);
+  div.append(head);
+  if (job.status === "running" || job.status === "queued") {
+    const ul = document.createElement("ul");
+    ul.className = "stages";
+    state.stages.forEach((s, i) => {
+      const li = document.createElement("li");
+      li.className = job.status !== "running" ? "" : i < job.stage ? "past" : i === job.stage ? "now" : "";
+      li.textContent = s + (i === 2 && job.status === "running" ? " (time estimated from the song's length)" : "");
+      ul.append(li);
+    });
+    const meter = document.createElement("div");
+    meter.className = "meter";
+    meter.innerHTML = `<div style="width:${(100 * frac).toFixed(1)}%"></div>`;
+    div.append(ul, meter);
+  }
+  if (job.error) {
+    const p = document.createElement("p");
+    p.className = "error";
+    p.textContent = job.error;
+    div.append(p);
+  }
+  if (job.log.length) {
+    const d = document.createElement("details");
+    d.open = openLogs.has(job.id);
+    d.ontoggle = () => d.open ? openLogs.add(job.id) : openLogs.delete(job.id);
+    const s = document.createElement("summary");
+    s.textContent = "What the steps printed";
+    const pre = document.createElement("pre");
+    pre.textContent = job.log.join("\n");
+    d.append(s, pre);
+    div.append(d);
+  }
+  return div;
+}
+const openLogs = new Set();
+
+function render() {
+  const jobs = state.jobs.filter(j => j.status !== "cancelled" || Date.now() / 1000 - j.finished < 30).reverse();
+  $("jobs-box").hidden = !jobs.length;
+  $("jobs").replaceChildren(...jobs.map(jobHtml));
+  for (const j of state.jobs) {
+    // open a song's page when it finishes while this page watches (not those done before it was opened),
+    // unless more songs are on their way
+    if (j.status === "done" && !opened.has(j.id)) {
+      opened.add(j.id);
+      if (!firstState && !state.jobs.some(o => o.status === "running" || o.status === "queued")) location.href = songUrl(j.page);
+    }
+  }
+  const sel = $("rec"), keep = sel.value;
+  $("rec-row").hidden = !state.recordings.length;
+  sel.replaceChildren(...state.recordings.map(r => new Option(title(r), r)));
+  if (state.recordings.includes(keep)) sel.value = keep;
+  firstState = false;
+}
+
+let timer = null;
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    state = await (await fetch("/api/state")).json();
+    render();
+  } catch (e) {}
+  const busy = state && state.jobs.some(j => j.status === "running" || j.status === "queued");
+  timer = setTimeout(refresh, busy ? 1000 : 5000);
+}
+refresh();
+</script>
+</body>
+</html>

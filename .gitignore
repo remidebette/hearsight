@@ -1,0 +1,26 @@
+# Python environments (one per project in this repo, rebuilt with `uv sync`)
+.venv/
+__pycache__/
+*.pyc
+
+# The browser code's development tools (package.json, installed by `npm ci`)
+node_modules/
+
+# Datasets, checkpoints, rendered test audio (see README: Setup)
+data/
+
+# Results, benchmarks, captured audio (private local test cases)
+out/
+
+# Third-party code fetched by the setup steps (own licences / own git history)
+models/band/btc/
+models/yourmt3/space/
+models/sep/msst/
+models/sep/weights/
+.claude/launch.json
+
+# The private folder's location on this machine (hearsight/paths.py): one line, a path
+.hearsight-private
+
+# Java build outputs (tools/ptb_convert is built into data/)
+*.class

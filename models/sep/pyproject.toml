@@ -1,0 +1,30 @@
+[project]
+name = "sep-models"
+version = "0.1.0"
+description = "Source separation models for comparison: HT-Demucs (4 and 6 stems), SCNet"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "demucs",
+    "soundfile",
+    "librosa",
+    "numpy<2",
+    "einops",
+    "omegaconf",
+    "ml-collections",
+    "pyyaml",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# CUDA wheels on Windows and Linux; macOS has none, so it takes PyPI's (CPU and Apple GPU)
+torch = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+torchaudio = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

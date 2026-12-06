@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<!-- The theory guide's first page, now split into the pages of the journey: docs/guide_site.js sends every address of
+     it on, theory.html#clock to notes.html#clock, theory.html#sources to proofs.html#sources, any other to
+     start.html. What is below shows only when no script runs. -->
+<script src="guide_site.js"></script>
+<style>
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-guide); }
+main { max-width: 40em; margin: 0 auto; padding: 32px 16px; }
+a { color: var(--shared); }
+</style>
+</head>
+<body>
+<main>
+<h1>The guides have moved</h1>
+<p>What this page held is now on the pages of the guides: <a href="start.html">Start</a>,
+<a href="notes.html#clock">Notes</a>, <a href="change.html#exquis">On the Exquis</a> and
+<a href="proofs.html#sources">Sources</a>.</p>
+</main>
+</body>
+</html>

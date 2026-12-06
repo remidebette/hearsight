@@ -1,0 +1,30 @@
+[project]
+name = "transkun-model"
+version = "0.1.0"
+description = "Transkun piano transcription (Yan & Duan), for comparison with the ByteDance piano model"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "transkun",
+    "soundfile",
+    "librosa",
+    "mir_eval",
+    "pretty_midi",
+]
+
+[tool.uv]
+package = false
+# ncls (interval trees, used by Transkun's training-time evaluation) has no Windows wheel and needs
+# a C compiler: left out; transcription runs without it
+override-dependencies = ["ncls; sys_platform == 'never'"]
+
+[tool.uv.sources]
+# CUDA wheels on Windows and Linux; macOS has none, so it takes PyPI's (CPU and Apple GPU)
+torch = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+torchaudio = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

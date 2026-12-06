@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richer chords · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" aria-current="page" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#sevenths">A fourth note: the seventh</a></li>
+    <li><a href="#shapes">The shapes</a></li>
+    <li><a href="#bass">Same notes, another bass</a></li>
+    <li><a href="#change-seventh">Change a seventh chord</a></li>
+    <li><a href="#progressions">Progressions with shapes</a></li>
+    <li><a href="proofs.html#sources">Sources ↗</a></li>
+    <li><a href="proofs.html#proved-shapes">What is proved ↗</a></li>
+    <li><a href="layouts.html">Pad layouts ↗</a></li>
+    <li><a href="architecture.html">Architecture guide ↗</a></li>
+    <li><a href="scoring.html">How the scoring works ↗</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Richer chords</h1>
+  <p class="sub">A triad has three notes; stack one more on top, a seventh above the root, and you have a seventh
+  chord. Play the triad, then the same chord with its seventh.</p>
+</header>
+
+<h2 id="sevenths">A fourth note: the seventh</h2>
+<figure id="sv-fig">
+<p class="loopbar" role="group" aria-label="Which seventh"><button type="button" data-seventh="maj7" aria-pressed="true">major seventh</button><button type="button" data-seventh="7" aria-pressed="false">dominant seventh</button><button type="button" data-seventh="m7" aria-pressed="false">minor seventh</button></p>
+<p class="fambar pair-row" id="sv-pair" role="group" aria-label="The two chords: each a button that plays it"></p>
+<p class="loopbar"><button type="button" id="sv-play" data-seq data-label="Play one, then the other">Play one, then the other</button></p>
+<p class="clock-name" id="sv-name" aria-live="polite"></p>
+<div class="clocks"><svg id="sv-svg" viewBox="0 0 280 280" role="group" aria-labelledby="sv-t"><title id="sv-t">The chord's notes on the clock of the twelve notes, joined as a shape; the note the seventh adds ringed</title></svg></div>
+<p class="say" id="sv-say" aria-live="polite"></p>
+<figcaption class="try"><span>Try: press Play one, then the other: the triad, then the seventh chord, its fourth note
+ringed on the clock. Then pick dominant seventh and minor seventh, and tap each chord alone. On the keyboard, in C:
+C E G, then C E G B. Listen for: does the fourth note make the chord sound more settled or less, and which of the
+three sevenths seems to want to move on?</span>
+<span class="unheard">not yet heard</span></figcaption>
+</figure>
+<p>A <strong>seventh chord</strong> is a triad with a fourth note a seventh above its root. Three are met most: the
+<strong>major seventh</strong> (Cmaj7: C E G B, the seventh 11 half steps above the root), the <strong>dominant
+seventh</strong> (C7: C E G B♭, 10 half steps; named after the dominant, G7 in C, where it is met most) and the
+<strong>minor seventh</strong> (Cm7: C E♭ G B♭, a minor triad with the same 10 half steps on top).</p>
+
+<!-- ============================================================ A -->
+<h2 id="shapes">The shapes</h2>
+<p>A chord is a root and a <strong>shape</strong>: the distances of its notes above the root. The major and minor
+triads are the triangles of the Tonnetz; the other shapes are drawn on the same grid, as triangles sharing a side,
+a triangle with a note beside it, or notes in a row.</p>
+<details class="more"><summary>More: the grid never moves</summary>
+<p>The grid never moves: the key in the bar at the top places it, and only the light moves when you choose a chord.</p>
+</details>
+
+<figure id="sa-fig">
+<p class="keybar sh-shapes" id="sa-shapes" role="group" aria-label="The shape"></p>
+<div class="sh-wrap"><svg id="sa-svg" viewBox="0 0 356 314" role="group" aria-labelledby="sa-t"><title id="sa-t">The Tonnetz of the key, the chord chosen lit; tap a note to put the root there</title></svg></div>
+<p class="keybar"><button type="button" id="sa-play">Play</button></p>
+<p class="say" id="sa-say" aria-live="polite"></p>
+<dl class="sh-facts" id="sa-facts"></dl>
+<figcaption class="try"><span><strong>Figure A.</strong> Try: press maj7, then 7, then ø7, then °7: the triangle
+C with B (two triangles sharing a side), with B♭ (a note a minor third past G), then the minor triangle E♭m with C
+below it, then four notes in a row of minor thirds. Tap another note: the root moves there, the grid stays. To hear the notes one by one, choose Arpeggios
+under Chords in the bar at the top.</span>
+<span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Seventh chords drawn as solids of a
+Tonnetz in three dimensions: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music
+Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and 10 half steps, the dominant sevenths the
+tetrahedra pointing up, the half-diminished sevenths those pointing down, the moves between them as flips across an
+edge or a corner (pp. 199-200). The dominant and the half-diminished seventh sharing an edge: D. Tymoczko, “Three
+Conceptions of Musical Distance”, <em>Bridges</em> 2009, p. 33. The flat drawing here and the rule that picks the
+most compact one (the least spread, then reaching right, then up) are our own drawing rule: no published standard
+for drawing a seventh chord on the flat grid was found; the nearest idea is HexaChord's, which draws a chord as the
+part of the grid its notes cover and places it to be compact and to move little from the chord before (L. Bigo,
+D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, read; their measure of
+compactness is not given there). The mirror twins and the triads inside are our own computations; all of it is
+proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>); the mirror is that of <a
+href="chains.html#mirror">figure 3c</a>.</div></details></figcaption>
+</figure>
+<p>The buttons hold the other shapes. With three notes: the <strong>diminished</strong> triad (C°: C E♭ G♭, two minor
+thirds stacked), the <strong>augmented</strong> triad (C+: C E G♯, two major thirds) and the <strong>suspended</strong>
+chords, whose third gives way to the second or the fourth note above the root (Csus2: C D G; Csus4: C F G). With four:
+the <strong>half-diminished</strong> seventh (Cø7: a diminished triad with a minor seventh on top, C E♭ G♭ B♭) and the
+<strong>diminished seventh</strong> (C°7: three minor thirds stacked, C E♭ G♭ A). Under “more”, the
+<strong>colour notes</strong>: a ninth, an eleventh or a thirteenth added above the seventh (C9 is C7 with D on
+top).</p>
+<details class="more"><summary>More: how each shape lies, and each shape upside down</summary>
+<p><strong>On the grid.</strong> Right is a fifth, up-right a major third, down-right a minor third. A filled triangle
+is a major or minor triad inside the chord; a thick side joins two of its notes that are on no triangle of it; a
+ringed note is on none. Cmaj7 is C and Em sharing the side E–G; Cm7 is Cm and E♭ sharing E♭–G; C6 is C and Am, the
+notes of Am7. C7 is the triangle C with B♭ a minor third past G, Cø7 the minor triangle E♭m with C a minor third below
+E♭: the same picture turned over. Cm(maj7) is Cm with B a major third past G, Cm6 Cm with A a minor third below C,
+Cadd9 C with D a fifth past G. C°7 is four notes in a row along the minor thirds, C+ three in a row along the major
+thirds, Csus2 and Csus4 three in a row along the fifths (sus2 from its root C G D, sus4 round it F C G). The
+extensions add notes further along the fifths: C9 is C7 with D, two triangles C and Gm and a third, E°, inside.</p>
+<p><strong>How the drawing is chosen.</strong> A note lies on many pads; of all the ways to put the chord's notes near
+its root, the figure takes the one whose notes are closest together (the steps across the grid between every two of
+them, added up), then the one reaching furthest right, then highest. It is a rule for drawing, ours, not a fact of
+the music: the same chord drawn elsewhere is the same chord. There is no published standard for it; the nearest idea
+is the compact drawing of a chord in L. Bigo and others' HexaChord (2015, p. 16).</p>
+<p><strong>Upside down.</strong> The <a class="term" href="chains.html#mirror" data-term="mirror">mirror</a> of Math fun turns a chord upside down: the distances above the root become the same distances below.
+Major and minor swap, so do the dominant and the half-diminished seventh (C7 is C E G B♭; upside down from C it is
+C A♭ F D, Dø7) and the major and minor ninth. A major seventh, a minor seventh, a sixth (it is a minor seventh), a
+diminished seventh, a ninth and the diminished, augmented and suspended triads come back as their own shape. A minor
+sixth comes back as a dominant seventh (it holds the notes of a half-diminished one). The minor-major seventh, the
+added ninth, the eleventh and the thirteenth become none of these shapes. In the line under the figure the chord is
+turned about the key's own home note and its fifth, the two swapped (<a href="chains.html#mirror">figure 3c</a>).</p>
+<p><strong>Triads inside.</strong> A seventh chord holds two triads: Cmaj7 C and Em, C7 C and E°, Am7 Am and C. So the
+two triads of a flip that shares a side, taken together, make a seventh chord: L (C and Em) a major seventh, R (C and
+Am) a minor seventh; P (C and Cm) makes C E♭ E G, none of these shapes.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): play C, then Cmaj7, then C7: the same triangle with one note
+added, B a half step under C, then B♭ a whole step under. Does B pull up to C? Then Cmaj7 against Em: Em is Cmaj7
+without its C. Then Am7 against C6: the same notes; does the lowest note decide which you hear?</p>
+</details>
+
+<h2 id="bass">Same notes, another bass</h2>
+<figure id="bs-fig">
+<p class="fambar pair-row" id="bs-pair" role="group" aria-label="The two chords: each a button that plays it"></p>
+<p class="loopbar"><button type="button" id="bs-play" data-seq data-label="Play one, then the other">Play one, then the other</button></p>
+<p class="clock-name" id="bs-name" aria-live="polite"></p>
+<div class="clocks"><svg id="bs-svg" viewBox="0 0 280 280" role="group" aria-labelledby="bs-t"><title id="bs-t">The chord's notes on the clock of the twelve notes, its bass underlined</title></svg></div>
+<p class="say" id="bs-say" aria-live="polite"></p>
+<figcaption class="try"><span>Try: tap the two chords in turn: the same four notes on the clock, only the underlined
+one, the lowest, changes. On the keyboard, in C: C low with E G A above, then A low with C E G above. Listen for: with
+the notes the same, does the lowest one change what you hear the chord to be?</span>
+<span class="unheard">not yet heard</span></figcaption>
+</figure>
+<p>The figures here play every chord with its root lowest, in the bass, and the other notes close above it. Put another
+of its notes in the bass and the chord is in <strong>inversion</strong>; written with its bass after a slash, as
+Am7/C (Am7 with C lowest) or F/G, it is a <strong>slash chord</strong>. Am7/C is C6 by its notes: which name fits
+depends on what the music around it does. Which octave each note is played in, and which notes are doubled or left
+out, is the chord's <strong>voicing</strong>: on the keyboard, C E G and E G C are two voicings of one chord.</p>
+<details class="more"><summary>More: chords with the same notes</summary>
+<p><strong>Same notes.</strong> C6 and Am7 are the same four notes (C E G A), Cm6 and Aø7 too (C E♭ G A), and Csus2 is
+Gsus4 (C D G): which one you hear depends on the bass. An augmented triad has three names and a diminished seventh
+four, one from each of its notes. These hold from every root, and on the twelve-note clock only.</p>
+</details>
+
+<!-- ============================================================ B -->
+<h2 id="change-seventh">Change a seventh chord</h2>
+<p>As <a href="change.html#change">figure 2i</a> does for the triads, from a chord of four notes to the 74 others: the
+notes kept, and the half steps the voices move, grouped by the voice that moves most.</p>
+<figure id="sb-fig">
+<p class="keybar sh-shapes" id="sb-shapes" role="group" aria-label="The chord's shape"></p>
+<p class="keybar" role="group" aria-label="How to measure"><span role="group" aria-label="Measure"><button type="button" data-measure="halfSteps" aria-pressed="true">Half steps</button><button type="button" data-measure="kept" aria-pressed="false">Notes kept</button></span></p>
+<p class="cc-legend" id="sb-legend"></p>
+<div class="sh-wrap"><svg id="sb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="sb-t"><title id="sb-t">The Tonnetz of the key, the chord you are on lit; tap a note to put its root there</title></svg></div>
+<p class="say" id="sb-say" aria-live="polite"></p>
+<div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="sb-trail"></span><button type="button" id="sb-trail-play" data-seq data-label="Play the trail">Play the trail</button><button type="button" id="sb-trail-clear">Clear</button></div>
+<ol class="cc-list" id="sb-list" aria-label="The other chords of four notes, nearest first"></ol>
+<p class="cc-more-row"><button type="button" id="sb-more" aria-expanded="false">More</button></p>
+<figcaption class="try"><span><strong>Figure B.</strong> Try: on °7, the nearest group is eight chords, each one voice
+a half step away: four dominant sevenths (one note of the °7 lowered) and four half-diminished (one raised). Go to a
+7, then back: each dominant seventh has exactly one °7 a half step away. On G7, Cmaj7 keeps two notes and moves two
+by 3 half steps; D♭7 keeps B and F, the tritone, and slides the other two a half step.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The seventh chords drawn round the
+diminished sevenths, each a half step from one: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 150-158; the half
+steps in all as the size of a move, his “voice-leading work”, p. 6, and the “taxicab distance” of D. Tymoczko,
+“Geometrical Methods in Recent Music Theory”, <em>Music Theory Online</em> 16/1 (2010), [5]; one voice moving by
+one or two half steps as parsimonious voice leading, [3]; the notes shared kept, m of the others moved a half step
+and n a whole step, as J. Douthett and P. Steinbach's P<sub>m,n</sub>: “Parsimonious Graphs”, <em>Journal of Music
+Theory</em> 42/2 (1998), p. 243 (read); in their Power Towers each diminished seventh is one half step from dominant
+and half-diminished sevenths only (p. 255). The groups, the counts and which chord is near which are our own
+computations, proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
+<br>Published names for moves the figure shows (the examples are ours unless the source gives them; the buttons and
+rows here keep the guide's own words):
+<div class="tablewrap"><table>
+  <tr><th>Name</th><th>Example</th><th>What moves</th><th>Source</th></tr>
+  <tr><td>S<sub>a(b)</sub>, six of them</td><td>F7 to Fø7, S<sub>2(3)</sub> (Childs's)</td><td>between a dominant and a half-diminished seventh: two notes kept, two a half step the same way</td><td>A. Childs, “Moving beyond Neo-Riemannian Triads”, <em>Journal of Music Theory</em> 42/2 (1998), p. 185, figure 5 p. 186</td></tr>
+  <tr><td>C<sub>a(b)</sub>, three of them</td><td>F7 to B7, C<sub>6(5)</sub>, the tritone substitute (so G7 to D♭7, ours); F7 to D7 and to A♭7, C<sub>3(2)</sub> and C<sub>3(4)</sub> (Childs's)</td><td>dominant to dominant, or half-diminished to half-diminished: two notes kept, two a half step opposite ways</td><td>Childs, p. 185, figure 5 p. 186</td></tr>
+  <tr><td>P<sub>1</sub>*</td><td>Cø7 to Cm7 (G♭ to G)</td><td>half-diminished to minor seventh, same root, one note a half step</td><td>J. Douthett and P. Steinbach (1998), p. 250, figure 8</td></tr>
+  <tr><td>P<sub>2</sub>*</td><td>Cm7 to C7 (E♭ to E)</td><td>minor to dominant seventh, same root, one note a half step</td><td>Douthett and Steinbach, p. 250</td></tr>
+  <tr><td>L<sub>1</sub>*</td><td>Cø7 to E♭m7 (C to D♭)</td><td>half-diminished to minor seventh, other root, one note a half step</td><td>Douthett and Steinbach, p. 250</td></tr>
+  <tr><td>L<sub>2</sub>*</td><td>C7 to Am7 (B♭ to A)</td><td>dominant to minor seventh, other root, one note a half step</td><td>Douthett and Steinbach, p. 250</td></tr>
+  <tr><td>R*</td><td>C7 to Eø7 (C to D)</td><td>dominant to half-diminished seventh, one note a whole step (P<sub>0,1</sub>)</td><td>Douthett and Steinbach, p. 250</td></tr>
+</table></div>
+The names clash: S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of
+Seventh Chords”, <em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, pp. 13-25 (read), call C7 to
+Eø7 L13 (Douthett and Steinbach's R*; Remark 3, p. 21, also E. Gollin's flip that keeps three notes) and C7 to Am7
+R12 (their L<sub>2</sub>*), pp. 20-21: the letters L and R are swapped between the two.</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the measures, and what the voices do</summary>
+<p>The lit shape is the chord you are on; it starts on the key's home seventh (Imaj7, or i7 in a minor key). Tap a
+note to move its root there, a shape button to change its shape, a row's “go” to make it the chord you are on: the
+new chord is drawn near the old one, so the arrows of ▶ show where each voice goes. ▶ plays that chord alone: play
+the one you are on first yourself to hear the change. The key's home chord keeps an orange outline inside its
+triangles. <strong>Half steps</strong> pairs
+each note with a note of the other chord, moved the shorter way, the pairing that moves least, and groups by the voice
+that moves most: first the chords where no voice moves more than a half step. Inside a group, by the half steps in
+all. <strong>Notes kept</strong> counts what the two share. A row's voices say each move (“B♭→A ↓½”); a note that
+both chords hold stays and is not listed.</p>
+<p>The 75 chords are every set of four notes of the shapes maj7, 7, m7, m7♭5, °7, m(maj7) and add9 (a sixth is a
+minor seventh, a minor sixth a half-diminished seventh, so they are not counted twice). From C, the chords one voice a
+half step away (the others kept): Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1;
+two voices a half step each: 3, 13, 6, 13, 12, 6 and 6. These numbers are the same from every root.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): from C°7, lower each note in turn and hear four dominant
+sevenths (B7, D7, F7, A♭7); raise each and hear four half-diminished. From G7 play Cmaj7, then D♭7 then Cmaj7: in the
+second, every voice that moves slides a half step down. Does the tritone substitute sound closer to Cmaj7 than G7?</p>
+</details>
+
+<!-- ============================================================ C -->
+<h2 id="progressions">Progressions with shapes</h2>
+<figure id="sc-fig">
+<p class="keybar" id="sc-presets" role="group" aria-label="The progression"></p>
+<div class="sh-wrap"><svg id="sc-svg" viewBox="0 0 356 314" role="group" aria-labelledby="sc-t"><title id="sc-t">The Tonnetz of the key, the progression drawn chord after chord</title></svg></div>
+<p class="keybar"><button type="button" id="sc-prev" aria-label="The chord before">◀</button><button type="button" id="sc-next" aria-label="The next chord">▶</button><button type="button" id="sc-play" data-seq data-label="Play">Play</button></p>
+<p class="say" id="sc-say" aria-live="polite"></p>
+<ol class="sc-steps" id="sc-steps" aria-label="The moves"></ol>
+<p class="sc-key"><span id="sc-key-title"></span> <span id="sc-key" class="sc-chips"></span></p>
+<figcaption class="try"><span><strong>Figure C.</strong> Try: ii7 V7 Imaj7, step by step: each move keeps two notes and
+moves two down, one a half step, one a whole step. Then ii7 ♭II7 Imaj7: one note kept at each move, every other voice a
+half step down. Then the seven sevenths of the key by falling fifths: the shape walks left along the grid, two notes
+kept each time.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The moves' notes kept and half steps,
+and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and
+transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of figure B. Which
+chord is borrowed is read as in <a href="chains.html#mirror">figure 3c</a>.</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the presets, and the sevenths of a key</summary>
+<p>The presets are written in a major key on the key's home note: ii7 V7 Imaj7 (the two-five-one); ii7 ♭II7 Imaj7 (the
+same with the tritone substitute, the dominant seventh a half step above I sharing V7's tritone); the seven sevenths of
+the key one after another by falling fifths, back to I; I ♯i°7 ii7 (a diminished seventh passing up between I and
+ii); Vsus4 V I (the suspended fourth falling to the third). Each move says the notes kept and how far each other voice
+goes; a chord outside the key's seven notes is marked by the nearest mode on the same home note that holds it, darker
+or brighter by steps (none: no mode of the home note holds it).</p>
+<p><strong>The sevenths of a key</strong> stack every other note of the scale four times: in major Imaj7 ii7 iii7 IVmaj7
+V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it and see it on the grid.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go
+down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I,
+the fourth falls a half step to the third: where does the tension go?</p>
+</details>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="change.html"><small>Previous</small>The map of chords</a><a rel="next" href="otherkeys.html"><small>Next</small>Other keys</a></nav>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script>
+// The figures of the page of shapes: a triad, then a seventh (the first), the shapes (figure A), the same notes over
+// another bass (the second small one), changing a seventh chord (B), progressions with shapes (C). The music theory is hearsight/webui/theory.js's (Theory: SHAPES, footprint, shapeTriangles, shapeLines, ringed,
+// sameNotes, triadsIn, twin, mirrorChord, shapeRanked, keyChord, keySevenths, PROGRESSIONS, progressionSteps); the key,
+// the sound and the grid's notes are docs/theory_pages.js's (g); this page's own rules are its drawings: the patch of
+// the grid round the key's home note (SH_BOX) and where a chord's drawing is put on it (place).
+TheoryPages.run(function (g) {
+  const { sound, playKey, stopExtra, playSeq, gridNote, homeMarks } = g;
+  let names = g.names;
+  const SH = Theory.TABLES.shapeTables;
+  // The patch of the grid: [half edges across, rows up], the key's home note at [0, 0]; it holds every shape on every
+  // root (checked): the same grid whatever chord is chosen
+  const SH_BOX = { left: -6, right: 6, bottom: -3, top: 3 };
+  const W = 54, H = 47, M = 16;
+  const asGrid = (p) => [p[0] - p[1], p[0] + p[1]];   // a pad (up-right, up-left) as [half edges across, rows up]
+  const keyOf = (ps) => ps.map((a) => a.join(",")).sort().join(" ");
+  const inBox = (p) => p[0] >= SH_BOX.left && p[0] <= SH_BOX.right && p[1] >= SH_BOX.bottom && p[1] <= SH_BOX.top;
+  const triadName = (t, nm) => nm[t[0]] + { maj: "", min: "m", dim: "°", aug: "+" }[t[1]];
+  const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  const size = (n) => (n === 1 ? "½" : n % 2 ? `${(n - 1) / 2}½` : `${n / 2}`);   // half steps as steps: ½, 1, 1½
+  // A chord for the shared sound: its root, shape and whether minor or diminished (theory.kind of the shape)
+  const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
+  // The grid of the key: its triangles (major up, minor down) and its notes, by gridNote
+  function gridPatch(tonic) {
+    const tris = [], notes = [], b = SH_BOX;
+    for (let y = b.bottom; y < b.top; y++) for (let x = b.left; x + 2 <= b.right; x++) {
+      const up = (x - y) % 2 === 0;
+      tris.push({ root: gridNote(tonic, up ? [x, y] : [x, y + 1]), min: !up,
+        corners: up ? [[x, y], [x + 1, y + 1], [x + 2, y]] : [[x, y + 1], [x + 1, y], [x + 2, y + 1]] });
+    }
+    for (let y = b.bottom; y <= b.top; y++) for (let x = b.left; x <= b.right; x++) if ((x - y) % 2 === 0) notes.push({ pc: gridNote(tonic, [x, y]), at: [x, y] });
+    return { box: b, tris, notes };
+  }
+  // Where the chord c ([root, shape]) is drawn on the key's grid: the copy of its root, with its whole drawing
+  // (Theory.footprint) on the patch, nearest the place `prefer` (rows weigh as the drawing's height), the first from
+  // the top left on a tie. Its notes [{pc, at, root, ringed}], the triangles inside it and its other sides
+  // (Theory.shapeTriangles, shapeLines, ringed), as places on the grid
+  function place(c, tonic, prefer) {
+    const offs = Theory.footprint(c[1]).map(asGrid);
+    let at = null, best = Infinity;
+    for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+      if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== c[0] || !offs.every((o) => inBox([x + o[0], y + o[1]]))) continue;
+      const d = (x - prefer[0]) ** 2 + 3 * (y - prefer[1]) ** 2;
+      if (d < best) { best = d; at = [x, y]; }
+    }
+    const move = (p) => { const q = asGrid(p); return [at[0] + q[0], at[1] + q[1]]; };
+    const ring = new Set(Theory.ringed(c[1]).map((p) => move(p).join(",")));
+    return { at, notes: Theory.footprint(c[1]).map((p, i) => ({ pc: Theory.shapeNotes(c)[i], at: move(p), root: i === 0, ringed: ring.has(move(p).join(",")) })),
+      tris: Theory.shapeTriangles(c[1]).map((t) => ({ key: keyOf(Theory.triangleCorners(t).map(move)), triad: [Theory.up(c[0], t.triad[0]), t.triad[1]] })),
+      lines: Theory.shapeLines(c[1]).map(([p, q]) => [move(p), move(q)]) };
+  }
+  const CENTRE = [0, 0];
+  const px = (a) => M + (a[0] - SH_BOX.left) * W / 2, py = (a) => M + (SH_BOX.top - a[1]) * H;
+  // The grid drawn: every triangle and note; `lit`: drawings [{foot, cls}] painted over it (cls "on" the chord, "to"
+  // another, "past" one gone by), with arrows [[from, to]] and numbers [[at, text]]
+  function drawGrid(svgEl, patch, lit, arrows = [], marks = [], title = "") {
+    const width = 2 * M + (SH_BOX.right - SH_BOX.left) * W / 2, height = 2 * M + (SH_BOX.top - SH_BOX.bottom) * H;
+    svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const filled = new Map(), notes = new Map();
+    const first = (cls) => cls === "on" || cls === "snd";   // over the others (snd, sounding, drawn last, over on)
+    for (const { foot, cls } of lit) {
+      for (const t of foot.tris) if (!filled.has(t.key) || first(cls)) filled.set(t.key, cls);
+      for (const n of foot.notes) if (!notes.has(n.at.join(",")) || first(cls)) notes.set(n.at.join(","), { cls, n });
+    }
+    let tris = "", lines = "", dots = "", heads = "";
+    patch.tris.forEach((t, k) => {
+      const key = keyOf(t.corners), cls = filled.has(key) ? ` fp ${filled.get(key)}` : "";
+      tris += `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="tr${t.min ? " min" : ""}${cls}" ` +
+        `data-k="${k}" data-chord="${t.root}${t.min ? "m" : "M"}"/>`;
+    });
+    for (const { foot, cls } of lit) for (const [p, q] of foot.lines)
+      lines += `<line x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}" class="sh-line ${cls}"/>`;
+    for (const [a, b] of arrows) {
+      const x1 = px(a), y1 = py(a), x2 = px(b), y2 = py(b), len = Math.hypot(x2 - x1, y2 - y1) || 1, r = 13;
+      heads += `<line x1="${Math.round(x1 + (x2 - x1) * r / len)}" y1="${Math.round(y1 + (y2 - y1) * r / len)}" x2="${Math.round(x2 - (x2 - x1) * (r + 3) / len)}" ` +
+        `y2="${Math.round(y2 - (y2 - y1) * (r + 3) / len)}" class="mv-arrow" marker-end="url(#${svgEl.id}-ah)"/>`;
+    }
+    for (const n of patch.notes) {
+      const k = n.at.join(","), on = notes.get(k), cls = on ? ` in ${on.cls}${on.n.root ? " root" : ""}${on.n.ringed ? " ringed" : ""}` : "";
+      dots += `<g class="nd${cls}" data-pc="${n.pc}" data-at="${k}" role="button" tabindex="0" aria-label="${names[n.pc]}"><circle cx="${px(n.at)}" cy="${py(n.at)}" r="12"/>` +
+        `<text x="${px(n.at)}" y="${py(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
+    }
+    const nums = marks.map(([a, t]) => `<text x="${px(a) - 13}" y="${py(a) - 13}" text-anchor="middle" dominant-baseline="central" class="sh-num">${t}</text>`).join("");
+    svgEl.innerHTML = `<title>${Util.esc(title)}</title><defs><marker id="${svgEl.id}-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">` +
+      `<path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs><g>${tris}</g><g>${lines}</g><g class="mv-arrows">${heads}</g><g class="mv-dots">${dots}</g><g>${nums}</g>`;
+    homeMarks(svgEl);
+  }
+  // The arrows of the voices that move from one drawing to the next: each from the note's place in the first to the
+  // place of the note it goes to in the second
+  const voiceArrows = (from, to, moves) => moves.map((m) => [from.notes.find((n) => n.pc === m.from).at, to.notes.find((n) => n.pc === m.to).at]);
+  const voicesText = (moves, nm) => moves.map((m) => `${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", ");
+  // The shape buttons of a figure: the groups of TABLES.shapeTables (three notes, four notes, extensions), each
+  // named on the chord's root; `only`: one group
+  function shapeButtons(el, root, chosen, only) {
+    el.innerHTML = Object.entries(SH.groups).filter(([gname]) => !only || gname === only).map(([gname, ss]) =>
+      `<span class="sh-group" role="group" aria-label="${gname}"><small>${gname === "three notes" ? "3 notes" : gname === "four notes" ? "4 notes" : "more"}</small>` +
+      ss.map((s) => `<button type="button" data-shape="${Util.esc(s)}" aria-pressed="${s === chosen}" title="${Util.esc(SH.words[s])}">${Util.esc(Theory.shapeName([root, s], names))}</button>`).join("") +
+      `</span>`).join("");
+  }
+
+  // ---------------------------------------------------------------- two chords, one after the other
+  // seventhPair: the chord on the key's home note `tonic` as a triad, then with a seventh on top (`shape`: "maj7",
+  // "7" or "m7"; the triad minor for "m7", else major), each its name in the key's spelling `names` and its notes from
+  // the root up (Theory.shapeNotes, shapeName), and the note the seventh adds with its half steps above the root.
+  // Pure: scripts/guide_page_test.py runs it in Node (kind "first tabs") in the 24 keys against hearsight/shapes.py.
+  function seventhPair(tonic, minor, names, shape) {
+    const chord = (c) => { const notes = Theory.shapeNotes(c); return { chord: c, name: Theory.shapeName(c, names), notes, bass: c[0] }; };
+    const a = chord([tonic, Theory.TABLES.shapeTables.kind[shape] === "min" ? "m" : ""]), b = chord([tonic, shape]);
+    const added = b.notes.filter((p) => !a.notes.includes(p)), steps = Theory.between(tonic, added[0]);
+    const spell = (x) => x.notes.map((p) => names[p]).join(" ");
+    return { chords: [a, b], added,
+      say: `${a.name}: ${spell(a)}; ${b.name}: ${spell(b)}, ${names[added[0]]} added ${steps} half steps above ${names[tonic]}.` };
+  }
+  // bassPair: the same four notes over two basses, the home note's sixth chord and the minor seventh on the note a
+  // minor third below it (C6 and Am7 in C major; in a minor key the home's minor seventh first, Am7 and C6 in A minor:
+  // a fact of the 12-note clock, shapes.same_notes), each its name, its notes from the bass up, and the second written
+  // over the first's bass ("Am7/C"). Pure: run in Node (kind "first tabs") in the 24 keys against hearsight/shapes.py.
+  function bassPair(tonic, minor, names) {
+    const six = [minor ? Theory.up(tonic, 3) : tonic, "6"], m7 = [minor ? tonic : Theory.up(tonic, 9), "m7"];
+    const chords = (minor ? [m7, six] : [six, m7]).map((c) => ({ chord: c, name: Theory.shapeName(c, names), notes: Theory.shapeNotes(c), bass: c[0] }));
+    const [a, b] = chords, over = `${b.name}/${names[a.bass]}`;
+    const spell = (x) => `${names[x.bass]} lowest, ${x.notes.slice(1).map((p) => names[p]).join(" ")} above`;
+    return { chords, over, say: `${a.name}: ${spell(a)}; ${b.name}: ${spell(b)}. ${a.name} has the notes of ${over}.` };
+  }
+  // The two figures: a chord tapped plays alone; "Play one, then the other" plays the two once, each lit as it
+  // sounds; the clock (g.clock, drawn once, never moved) shows the chord tapped or sounding joined as a shape, its
+  // bass underlined, and a note tapped on it is heard alone. make(): the figure (seventhPair, bassPair) in the bar's key
+  function pairFigure(id, make, look) {
+    const row = document.getElementById(id + "-pair"), run = document.getElementById(id + "-play");
+    const st = { at: 1, snd: -1, f: null };
+    const paintClock = g.clock(document.getElementById(id + "-svg"), (pc) => { stopExtra(); g.soundNote(pc, playKey()); });
+    function paint() {
+      st.f = make();
+      const c = st.f.chords[st.snd >= 0 ? st.snd : st.at];
+      row.innerHTML = st.f.chords.map((x, i) => `<button type="button" data-i="${i}" data-chord="${x.chord[0]}${x.chord[1]}"` +
+        ` class="${i === st.snd ? "snd" : ""}" aria-pressed="${i === st.at}">${Util.esc(x.name)}</button>`).join("");
+      paintClock(names, (pc) => (pc === c.bass ? "in root" : c.notes.includes(pc) ? "in" + look(st.f, c, pc) : ""), c.notes);
+      document.getElementById(id + "-name").textContent = c.name;
+      document.getElementById(id + "-say").textContent = st.f.say;
+    }
+    row.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-i]");
+      if (!b) return;
+      stopExtra();
+      st.at = +b.dataset.i;
+      paint();
+      sound(chordObj(st.f.chords[st.at].chord), playKey());
+    });
+    run.addEventListener("click", () => {
+      if (g.extra && g.extra.pair === id) { stopExtra(); return; }
+      playSeq(st.f.chords.map((x, i) => ({ chord: chordObj(x.chord), key: playKey(), i })), false, (s) => {
+        st.snd = st.at = s.i;
+        run.textContent = "Stop";
+        paint();
+      }, () => { st.snd = -1; run.textContent = run.dataset.label; paint(); });
+      g.extra.pair = id;
+    });
+    return { paint, reset() { st.at = 1; st.snd = -1; } };
+  }
+  const sv = { shape: "maj7" };
+  const svFig = pairFigure("sv", () => seventhPair(g.tonic, g.minor, names, sv.shape), (f, c, pc) => (f.added.includes(pc) && c === f.chords[1] ? " added" : ""));
+  document.getElementById("sv-fig").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-seventh]");
+    if (!b) return;
+    stopExtra();
+    sv.shape = b.dataset.seventh;
+    for (const x of document.querySelectorAll("#sv-fig [data-seventh]")) x.setAttribute("aria-pressed", String(x === b));
+    svFig.reset();
+    svFig.paint();
+    sound(chordObj([g.tonic, sv.shape]), playKey());
+  });
+  const bsFig = pairFigure("bs", () => bassPair(g.tonic, g.minor, names), () => "");
+
+  // ---------------------------------------------------------------- figure A: the shapes
+  // shapeFigure: the chord c ([root, shape]) drawn with its root at `at` on the grid of the key `tonic`, minor or not,
+  // named with `names`, from theory.js: its notes, its name and words, the chords of the same notes (Theory.sameNotes),
+  // the triads inside (Theory.triadsIn), its shape in the mirror (Theory.twin) and its image in the key's mirror, the
+  // home note swapped with its fifth (Theory.mirrorChord, shapeMirror), the drawing (place) and the patch. Pure:
+  // scripts/guide_page_test.py runs it in Node for every shape on every root in the 24 keys against shapes.py, and
+  // checks that the patch is the same for every chord of a key and holds every drawing.
+  function shapeFigure(c, at, tonic, minor, names) {
+    const notes = Theory.shapeNotes(c), foot = place(c, tonic, at);
+    const same = Theory.sameNotes(c).slice(1).map((d) => Theory.shapeName(d, names));
+    const inside = Theory.triadsIn(c).map((t) => triadName(t, names));
+    const twin = Theory.twin(c[1]), fifth = Theory.up(tonic, 7), image = Theory.mirrorChord(c, tonic, fifth);
+    const turned = Theory.shapeMirror(c, tonic, fifth).map((x) => names[x]);
+    return { chord: c, name: Theory.shapeName(c, names), words: SH.words[c[1]], notes, noteNames: notes.map((x) => names[x]),
+      same, inside, twin, image: image && Theory.shapeName(image, names), turned, foot, patch: gridPatch(tonic),
+      facts: [["Notes", notes.map((x) => names[x]).join(" ")], ["Same notes as", same.length ? same.join(", ") : "no other shape here"],
+        ["Triads inside", inside.length ? inside.join(", ") : "none"],
+        ["Mirror", twin === null ? `none of these shapes (${turned.join(" ")})` : `${twin === c[1] ? "its own shape" : SH.words[twin]}: in the key's mirror (${names[tonic]} ↔ ${names[fifth]}) ${image ? Theory.shapeName(image, names) : ""}`]],
+      say: `${Theory.shapeName(c, names)}, ${SH.words[c[1]]}: ${notes.map((x) => names[x]).join(" ")}.` };
+  }
+  const sa = { shape: "maj7", root: 0, at: CENTRE, fig: null };
+  function renderShapes() {
+    const f = shapeFigure([sa.root, sa.shape], sa.at, g.tonic, g.minor, names);
+    sa.fig = f;
+    sa.at = f.foot.at;
+    shapeButtons(document.getElementById("sa-shapes"), sa.root, sa.shape);
+    drawGrid(document.getElementById("sa-svg"), f.patch, [{ foot: f.foot, cls: "on" }], [], [], `${f.say} Tap a note to put the root there.`);
+    document.getElementById("sa-say").textContent = f.say;
+    document.getElementById("sa-facts").innerHTML = f.facts.map(([k, v]) => `<dt>${Util.esc(k)}</dt><dd>${Util.esc(v)}</dd>`).join("");
+  }
+  const saChord = () => chordObj([sa.root, sa.shape]);
+  const saFig = document.getElementById("sa-fig");
+  saFig.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), pad = e.target.closest(".nd");
+    if (pad) { stopExtra(); sa.root = +pad.dataset.pc; sa.at = pad.dataset.at.split(",").map(Number); renderShapes(); sound(saChord(), playKey()); return; }
+    if (!b) return;
+    if (b.dataset.shape !== undefined) { stopExtra(); sa.shape = b.dataset.shape; renderShapes(); sound(saChord(), playKey()); return; }
+    if (b.id === "sa-play") { stopExtra(); sound(saChord(), playKey()); }
+  });
+  saFig.addEventListener("keydown", (e) => {
+    const pad = e.target.closest(".nd");
+    if (pad && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pad.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+
+  // ---------------------------------------------------------------- figure B: change a seventh chord
+  // seventhFigure: from the chord c ([root, shape] of four notes) drawn at `at`, the others of Theory.SEVENTHS in the
+  // groups of Theory.shapeRanked under `measure` ("halfSteps" or "kept"), in the key `tonic`, minor or not, named with
+  // `names`: each group's distance and words; each row the chord, its other names (Theory.sameNotes), its numeral
+  // and borrowing in the key (Theory.keyChord), the notes kept, the half steps in all, the voice that moves most, the
+  // voices that move ("B♭→A ↓½") and its drawing put near the chord's (place); the patch of the key. Pure: run in Node
+  // for every chord of four notes, both measures and the 24 keys against shapes.ranked and theory.numeral.
+  function seventhFigure(c, at, measure, tonic, minor, names) {
+    const mode = minor ? "minor" : "major", foot = place(c, tonic, at);
+    const others = (d) => Theory.sameNotes(d).slice(1).filter((e) => Theory.FOUR.includes(e[1])).map((e) => Theory.shapeName(e, names));
+    const groups = Theory.shapeRanked(c, measure);
+    const unit = measure === "kept" ? (d) => `${4 - d} note${4 - d === 1 ? "" : "s"} kept`
+      : (d) => (d === 1 ? "no voice moves more than ½ step" : d === 2 ? "no voice moves more than a whole step" : `a voice moves ${size(d)} steps`);
+    const row = (x) => { const k = Theory.keyChord(x.chord, tonic, mode);
+      return { chord: x.chord, name: Theory.shapeName(x.chord, names), also: others(x.chord), numeral: k.numeral, borrowed: k.borrowed,
+        kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves, voices: voicesText(x.moves, names), foot: place(x.chord, tonic, foot.at) }; };
+    const out = groups.map((gr) => ({ distance: Theory.shapeDistance(gr[0], measure), label: unit(Theory.shapeDistance(gr[0], measure)), rows: gr.map(row) }));
+    const home = Theory.keyChord(c, tonic, mode), first = out[0].rows.filter((r) => r.halfSteps === out[0].rows[0].halfSteps);
+    return { chord: c, name: Theory.shapeName(c, names), also: others(c), numeral: home.numeral, measure, groups: out, foot, patch: gridPatch(tonic),
+      say: `From ${Theory.shapeName(c, names)} (${home.numeral}), nearest by ${measure === "kept" ? "notes kept" : "half steps"}: ` +
+        `${first.map((r) => r.name).join(", ")} (${out[0].label}, ${first[0].halfSteps} half step${first[0].halfSteps === 1 ? "" : "s"} in all)` +
+        `${out[0].rows.length > first.length ? `, then ${out[0].rows.length - first.length} more in that group` : ""}.` };
+  }
+  const SB_TRAIL = 8;
+  // the trail: the chords gone to, each with its place on the grid ({c, at}); `sounding`: the one of it playing (its index)
+  const sb = { chord: null, at: CENTRE, measure: "halfSteps", more: false, trail: [], fig: null, preview: null, sounding: -1 };
+  const sbLegend = { halfSteps: "Grouped by the voice that moves most: ½ step, a whole step, more; in a group, by the half steps in all.",
+    kept: "Grouped by the notes the two chords share: 3, 2, 1 or none." };
+  const borrowWord = (n) => (n === null ? "no mode here" : n < 0 ? `darker ${-n}` : n > 0 ? `brighter ${n}` : "");
+  function renderSeventh() {
+    const f = seventhFigure(sb.chord, sb.at, sb.measure, g.tonic, g.minor, names);
+    sb.fig = f;
+    sb.at = f.foot.at;
+    shapeButtons(document.getElementById("sb-shapes"), sb.chord[0], sb.chord[1], "four notes");
+    const lit = [{ foot: f.foot, cls: "on" }], arrows = [];
+    const playing = sb.trail[sb.sounding];
+    if (playing) lit.push({ foot: place(playing.c, g.tonic, playing.at), cls: "snd" });
+    if (sb.preview) { lit.unshift({ foot: sb.preview.foot, cls: "to" }); arrows.push(...voiceArrows(f.foot, sb.preview.foot, sb.preview.moves)); }
+    drawGrid(document.getElementById("sb-svg"), f.patch, lit, arrows, [], f.say);
+    for (const b of document.querySelectorAll("#sb-fig [data-measure]")) b.setAttribute("aria-pressed", String(b.dataset.measure === sb.measure));
+    document.getElementById("sb-legend").textContent = sbLegend[sb.measure];
+    document.getElementById("sb-say").textContent = f.say;
+    let shown = 0, html = "";
+    f.groups.forEach((gr, i) => {
+      if (!(sb.more || i === 0)) return;
+      shown += gr.rows.length;
+      html += `<li class="cc-group"><p class="cc-head">${Util.esc(gr.label)} <span class="cc-count">(${gr.rows.length})</span></p><ul>` + gr.rows.map((r, j) =>
+        `<li class="cc-row"><span class="cc-chord"><strong>${Util.esc(r.name)}</strong>${r.also.length ? ` <span class="cc-numeral">= ${Util.esc(r.also.join(" = "))}</span>` : ""} <span class="cc-numeral">${Util.esc(r.numeral)}</span>` +
+        `${r.borrowed === 0 ? "" : ` <span class="cc-out">${Util.esc(borrowWord(r.borrowed))}</span>`}</span>` +
+        `<span class="cc-nums">kept ${r.kept.length} · ${r.halfSteps} half step${r.halfSteps === 1 ? "" : "s"}</span><span class="cc-voices">${Util.esc(r.voices || "no voice moves")}</span>` +
+        `<span class="cc-act"><button type="button" class="cc-play" data-g="${i}" data-r="${j}" aria-label="Play ${Util.esc(r.name)}">▶</button>` +
+        `<button type="button" class="cc-go" data-g="${i}" data-r="${j}" aria-label="Go to ${Util.esc(r.name)}">go</button></span></li>`).join("") + `</ul></li>`;
+    });
+    document.getElementById("sb-list").innerHTML = html;
+    const total = f.groups.reduce((n, gr) => n + gr.rows.length, 0), moreEl = document.getElementById("sb-more");
+    moreEl.textContent = sb.more ? "Fewer" : `More: the ${total - shown} others`;
+    moreEl.setAttribute("aria-expanded", String(sb.more));
+    document.getElementById("sb-trail").innerHTML = sb.trail.map((t, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
+      `<span class="cc-step${i === sb.sounding ? " now" : ""}">${Util.esc(Theory.shapeName(t.c, names))}</span>`).join("");
+  }
+  function sbGo(c, at) {
+    stopExtra();
+    sb.preview = null;
+    sb.chord = c;
+    sb.at = at;
+    sb.trail = [...sb.trail, { c, at: place(c, g.tonic, at).at }].slice(-SB_TRAIL);
+    renderSeventh();
+  }
+  const sbFig = document.getElementById("sb-fig"), sbPlay = document.getElementById("sb-trail-play");
+  sbFig.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), pad = e.target.closest(".nd");
+    if (pad) { sbGo([+pad.dataset.pc, sb.chord[1]], pad.dataset.at.split(",").map(Number)); sound(chordObj(sb.chord), playKey()); return; }
+    if (!b) return;
+    if (b.dataset.shape !== undefined) { sbGo([sb.chord[0], b.dataset.shape], sb.at); sound(chordObj(sb.chord), playKey()); return; }
+    if (b.dataset.measure) { stopExtra(); sb.measure = b.dataset.measure; sb.preview = null; renderSeventh(); return; }
+    if (b.id === "sb-more") { sb.more = !sb.more; renderSeventh(); return; }
+    if (b.id === "sb-trail-clear") { stopExtra(); sb.trail = [{ c: sb.chord, at: sb.at }]; renderSeventh(); return; }
+    if (b.dataset.g !== undefined) {
+      const r = sb.fig.groups[+b.dataset.g].rows[+b.dataset.r];
+      if (b.classList.contains("cc-go")) { sbGo(r.chord, r.foot.at); sound(chordObj(r.chord), playKey()); return; }
+      // ▶: that chord alone (the reader plays the chord he is on himself), drawn beside it with its voices' arrows
+      stopExtra();
+      sb.preview = r;
+      renderSeventh();
+      sound(chordObj(r.chord), playKey());
+      return;
+    }
+    if (b === sbPlay) {
+      if (g.extra && g.extra.trail) { stopExtra(); return; }
+      // each chord lit at its place as it sounds (.snd), the trail's step with it; none after
+      playSeq(sb.trail.map((t, i) => ({ chord: chordObj(t.c), key: playKey(), i })), false, (s) => { sb.sounding = s.i; renderSeventh(); },
+        () => { sb.sounding = -1; renderSeventh(); sbPlay.textContent = sbPlay.dataset.label; });
+      g.extra.trail = true;
+      sbPlay.textContent = "Stop";
+    }
+  });
+
+  // ---------------------------------------------------------------- figure C: progressions with shapes
+  // progressionFigure: the preset p of Theory.PROGRESSIONS on the key's home note `tonic` as a major home, named with
+  // `names`: each chord, its name, numeral and borrowing in the major key (Theory.keyChord), its drawing (the first
+  // near the middle, each next near the one before: place); each move's notes kept, half steps, the voice that moves
+  // most and the voices (Theory.progressionSteps), with the words "keeps D, F; A→G ↓1, C→B ↓½: 3 half steps"; and the
+  // seven sevenths of the key's own mode (Theory.keySevenths). Pure: run in Node for every preset in the 24 keys
+  // against shapes.progression and steps.
+  function progressionFigure(p, tonic, minor, names) {
+    const cs = Theory.progression(p, tonic), feet = [];
+    cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));
+    const chords = cs.map((c, i) => { const k = Theory.keyChord(c, tonic, "major");
+      return { chord: c, name: Theory.shapeName(c, names), numeral: k.numeral, borrowed: k.borrowed, foot: feet[i] }; });
+    const moves = Theory.progressionSteps(p, tonic).map((x, i) => {
+      const down = x.moves.filter((m) => !m.up).length, up = x.moves.length - down;
+      return { from: chords[i].name, to: chords[i + 1].name, kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves,
+        words: `${chords[i].name} → ${chords[i + 1].name}: ${x.kept.length ? "keeps " + list(x.kept.map((n) => names[n])) : "keeps no note"}` +
+          `${x.moves.length ? "; " + voicesText(x.moves, names) : ""}: ${x.halfSteps} half step${x.halfSteps === 1 ? "" : "s"}` +
+          `${x.moves.length ? `, ${down ? down + " down" : ""}${down && up ? ", " : ""}${up ? up + " up" : ""}` : ""}` };
+    });
+    const own = Theory.keySevenths(tonic, minor ? "minor" : "major").map((k) => ({ chord: k.chord, name: Theory.shapeName(k.chord, names), numeral: k.numeral }));
+    return { name: p.name, chords, moves, own, patch: gridPatch(tonic) };
+  }
+  const sc = { preset: 0, step: 0, fig: null, own: null, playing: false };
+  function renderProgression() {
+    const f = progressionFigure(Theory.PROGRESSIONS[sc.preset], g.tonic, g.minor, names);
+    sc.fig = f;
+    sc.step = Math.min(sc.step, f.chords.length - 1);
+    document.getElementById("sc-presets").innerHTML = Theory.PROGRESSIONS.map((p, i) =>
+      `<button type="button" data-preset="${i}" aria-pressed="${i === sc.preset}">${Util.esc(p.name)}</button>`).join("");
+    const lit = [], arrows = [];
+    if (sc.own) lit.push({ foot: place(sc.own, g.tonic, CENTRE), cls: "on" });
+    else {
+      f.chords.forEach((c, i) => { if (i !== sc.step) lit.push({ foot: c.foot, cls: "past" }); });
+      lit.push({ foot: f.chords[sc.step].foot, cls: "on" });
+      if (sc.playing) lit.push({ foot: f.chords[sc.step].foot, cls: "snd" });   // and sounding, while Play plays
+      if (sc.step > 0) arrows.push(...voiceArrows(f.chords[sc.step - 1].foot, f.chords[sc.step].foot, f.moves[sc.step - 1].moves));
+    }
+    const marks = sc.own ? [] : f.chords.map((c, i) => [c.foot.at, String(i + 1)]);
+    drawGrid(document.getElementById("sc-svg"), f.patch, lit, arrows, marks, `${f.name}: ${f.chords.map((c) => c.name).join(" ")}`);
+    const now = f.chords[sc.step];
+    document.getElementById("sc-say").textContent = sc.own ? `${Theory.shapeName(sc.own, names)}: one of the key's seven.`
+      : `${sc.step + 1} of ${f.chords.length}: ${now.name} (${now.numeral}${now.borrowed ? ", " + borrowWord(now.borrowed) : ""}).` +
+        (sc.step ? ` ${f.moves[sc.step - 1].words}.` : "");
+    document.getElementById("sc-steps").innerHTML = f.moves.map((m, i) => `<li class="${i === sc.step - 1 && !sc.own ? "on" : ""}">${Util.esc(m.words)}</li>`).join("");
+    document.getElementById("sc-key-title").textContent = `The key's sevenths (${names[g.tonic]} ${g.minor ? "minor" : "major"}):`;
+    document.getElementById("sc-key").innerHTML = f.own.map((k, i) => `<button type="button" data-own="${i}" aria-pressed="${!!sc.own && sc.own.join() === k.chord.join()}">` +
+      `${Util.esc(k.numeral)} <small>${Util.esc(k.name)}</small></button>`).join("");
+  }
+  const scFig = document.getElementById("sc-fig"), scPlay = document.getElementById("sc-play");
+  const scStep = (i) => { sc.own = null; sc.step = i; renderProgression(); };
+  scFig.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.preset !== undefined) { stopExtra(); sc.preset = +b.dataset.preset; sc.own = null; sc.step = 0; renderProgression(); return; }
+    if (b.dataset.own !== undefined) { stopExtra(); sc.own = sc.fig.own[+b.dataset.own].chord; renderProgression(); sound(chordObj(sc.own), playKey()); return; }
+    const n = sc.fig.chords.length;
+    if (b.id === "sc-prev" || b.id === "sc-next") {
+      stopExtra();
+      scStep(sc.own ? 0 : (sc.step + (b.id === "sc-next" ? 1 : n - 1)) % n);
+      sound(chordObj(sc.fig.chords[sc.step].chord), playKey());
+      return;
+    }
+    if (b === scPlay) {
+      if (g.extra && g.extra.progression) { stopExtra(); return; }
+      playSeq(sc.fig.chords.map((c, i) => ({ chord: chordObj(c.chord), key: playKey(), i })), false, (s) => { sc.playing = true; scStep(s.i); },
+        () => { sc.playing = false; renderProgression(); scPlay.textContent = scPlay.dataset.label; });
+      g.extra.progression = true;
+      scPlay.textContent = "Stop";
+    }
+  });
+
+  // A new key: every figure starts again from the key's home note
+  function keyChanged() {
+    names = g.names;
+    sv.shape = g.minor ? "m7" : "maj7";
+    for (const x of document.querySelectorAll("#sv-fig [data-seventh]")) x.setAttribute("aria-pressed", String(x.dataset.seventh === sv.shape));
+    svFig.reset(); bsFig.reset();
+    svFig.paint(); bsFig.paint();
+    sa.root = g.tonic; sa.at = CENTRE;
+    sb.chord = [g.tonic, g.minor ? "m7" : "maj7"]; sb.at = CENTRE; sb.trail = [{ c: sb.chord, at: CENTRE }]; sb.preview = null; sb.sounding = -1;
+    sc.own = null; sc.step = 0;
+    renderShapes(); renderSeventh(); renderProgression();
+  }
+  g.onKey(keyChanged);
+  keyChanged();
+});
+</script>
+</body>
+</html>

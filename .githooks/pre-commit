@@ -1,0 +1,3 @@
+#!/bin/sh
+# The content rules on the staged changes (scripts/commit_guard.py). Skip: git commit --no-verify.
+exec uv run --quiet --no-sync scripts/commit_guard.py

@@ -1,0 +1,6 @@
+* text=auto
+# Shell scripts run in WSL: keep Unix line endings
+*.sh text eol=lf
+.githooks/* text eol=lf
+# The pages' copy of Lit and its licence, byte for byte as scripts/vendor_lit.mjs writes them (its test compares bytes)
+hearsight/webui/vendor/* -text

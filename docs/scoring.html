@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcriptor scoring</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #dcd8cf; --code-bg: #f2efe8;
+  --keys: #c2410c; --keys-soft: #fff0e6; --band: #6d28d9; --band-soft: #f2ecff;
+  --page: #0f766e; --page-soft: #e3f4f1; --shared: #1d4ed8; --shared-soft: #e8efff;
+  --warn: #b45309; --warn-soft: #fff6e0; --arrow: #6b6f76; --miss: #c0262d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+    --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+    --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+    --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
+  --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
+  --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+  --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--shared); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; background: var(--code-bg);
+  padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h1 { font-size: 2rem; margin: 0 0 6px; }
+h2 { font-size: 1.5rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; margin: 32px 0 8px; }
+h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 4px; }
+p, ul, ol, dl { margin: 8px 0; }
+li { margin: 3px 0; }
+.layout { display: grid; grid-template-columns: 1fr; max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .layout { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; } }
+nav.toc { font-size: 0.9rem; }
+@media (min-width: 1100px) { nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 0; } }
+@media (max-width: 1099px) {
+  nav.toc { padding: 20px 0 0; border-bottom: 1px solid var(--line); }
+  nav.toc ol ol { display: none; }   /* narrow screens: chapters only */
+  nav.toc > ol { columns: 2; column-gap: 16px; }
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc ol ol { padding-left: 14px; margin: 2px 0 6px; font-size: 0.86rem; }
+nav.toc a { display: block; padding: 2px 8px; border-left: 2px solid transparent; color: var(--muted); }
+nav.toc a.on { color: var(--ink); border-left-color: var(--keys); }
+nav.toc .title { font-weight: 600; color: var(--ink); margin: 0 0 8px 8px; }
+main { min-width: 0; padding: 28px 0 80px; max-width: 900px; }
+header .sub { color: var(--muted); margin: 0; }
+.theme-btn { float: right; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.lead { font-size: 1.07rem; }
+.note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+.rule { background: var(--shared-soft); border-left: 3px solid var(--shared); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+figure { margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.tablewrap { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--panel); }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-weight: 600; }
+td.num { text-align: right; white-space: nowrap; }
+article.ev { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 14px; margin: 18px 0; }
+article.ev > h3 { margin-top: 14px; }
+article.ev > h3 a { color: var(--ink); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; vertical-align: middle;
+  margin-left: 6px; letter-spacing: 0.02em; }
+.tag.keys { background: var(--keys-soft); color: var(--keys); }
+.tag.band { background: var(--band-soft); color: var(--band); }
+.tag.real { background: var(--warn-soft); color: var(--warn); }
+.tag.rendered { background: var(--page-soft); color: var(--page); }
+dl.io { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; font-size: 0.95rem; margin: 10px 0; }
+dl.io dt { color: var(--muted); font-weight: 600; }
+dl.io dd { margin: 0; min-width: 0; }
+@media (max-width: 560px) { dl.io { grid-template-columns: 1fr; } dl.io dd { margin-bottom: 6px; } }
+dl.gloss { display: grid; grid-template-columns: 1fr; gap: 2px; }
+@media (min-width: 700px) { dl.gloss { grid-template-columns: 190px minmax(0, 1fr); gap: 8px 16px; } }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0 0 6px; min-width: 0; }
+/* SVG diagram styles: every colour comes from the tokens above, so both themes work */
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; }
+svg .t-b { font-weight: 600; }
+svg .t-s { font-size: 11px; fill: var(--muted); }
+svg .t-xs { font-size: 10px; fill: var(--muted); }
+svg .t-hit { font-size: 11px; fill: var(--page); font-weight: 600; }
+svg .t-miss { font-size: 11px; fill: var(--miss); font-weight: 600; }
+svg .axis { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .beat { stroke: var(--ink); stroke-width: 1.6; }
+svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .mid { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+svg .win { fill: var(--page-soft); stroke: var(--page); stroke-width: 1; }
+svg .hit { fill: var(--page); }
+svg .miss { fill: var(--miss); }
+svg .ch-a { fill: var(--shared-soft); stroke: var(--shared); stroke-width: 1.2; }
+svg .ch-b { fill: var(--keys-soft); stroke: var(--keys); stroke-width: 1.2; }
+svg .perf { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+svg .fit { fill: none; stroke: var(--keys); stroke-width: 3; stroke-linecap: round; }
+svg .warp { fill: none; stroke: var(--band); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.4; }
+svg .lane { fill: var(--code-bg); }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <p class="title">Contents</p>
+  <ol>
+    <li><a href="#why">1. Why scoring, and its limits</a></li>
+    <li><a href="#words">2. The measures in plain words</a>
+      <ol>
+        <li><a href="#notes-f">Notes: found, false, F1</a></li>
+        <li><a href="#beat-f">Beat F and its 70 ms window</a></li>
+        <li><a href="#tempo">Tempo right, or a multiple</a></li>
+        <li><a href="#middles">Chords at the middle of each beat</a></li>
+        <li><a href="#chord-levels">Root, triad kind, 7th, exact</a></li>
+        <li><a href="#flicker">Lines per change: flicker</a></li>
+        <li><a href="#delay">Delay</a></li>
+      </ol></li>
+    <li><a href="#timing">3. Absorbing timing differences</a></li>
+    <li><a href="#evals">4. The evaluations, one by one</a>
+      <ol>
+        <li><a href="#window">window_test.py</a></li>
+        <li><a href="#chord">chord_test.py</a></li>
+        <li><a href="#midi-analysis">midi_analysis.py</a></li>
+        <li><a href="#score-eval">score_eval.py</a></li>
+        <li><a href="#key-eval">key_eval.py, labels.py</a></li>
+        <li><a href="#chart">chart_eval.py</a></li>
+        <li><a href="#section">section_eval.py</a></li>
+        <li><a href="#loop-eval">loop_eval.py</a></li>
+        <li><a href="#midi-eval">midi_eval.py</a></li>
+        <li><a href="#melody-eval">melody_eval.py</a></li>
+        <li><a href="#align">align_score.py --refine</a></li>
+        <li><a href="#latency">e2e_test.py, latency_bench.py</a></li>
+        <li><a href="#others">Other checks</a></li>
+        <li><a href="#scorecard">scorecard.py</a></li>
+      </ol></li>
+    <li><a href="#summary">5. Summary table</a></li>
+    <li><a href="architecture.html">Architecture guide ↗</a></li>
+  </ol>
+</nav>
+
+<main>
+<header>
+  <button class="theme-btn" id="theme-btn" type="button">Light / dark</button>
+  <h1>How the scoring works</h1>
+  <p class="sub">What each test in <code>scripts/</code> measures, against what, and what the numbers mean musically.</p>
+</header>
+
+<p class="lead">Every change to Transcriptor is checked against known answers before and after, and the numbers go in
+<a href="../PLAN.md">PLAN.md</a> and a local results store (<a href="#scorecard">the scorecard</a>). This page explains those numbers: what a "beat F of 0.97" or "1.3 lines per change" says
+about what you would see on the page while playing along on the Exquis, what each test compares the output with, and how
+it copes with a recording whose timing is not the reference's.</p>
+<p>It is the companion of the <a href="architecture.html">architecture guide</a>, which describes the code being scored
+(section 10 there lists the scripts). Numbers quoted here come from public datasets (MAESTRO, SMD) and our own rendered
+test songs only; results on real recordings stay in the private local notes.</p>
+
+<!-- ============================================================ 1 -->
+<h2 id="why">1. Why scoring, and its limits</h2>
+<p>Two kinds of material are used, and they answer different questions:</p>
+<ul>
+  <li><strong>Rendered material</strong> <span class="tag rendered">rendered</span>: progressions and songs we write, render through
+    sounds (General MIDI or VST3 instruments) and therefore know exactly: every note, every chord's start, the tempo. Scores here
+    are clean and comparable from one change to the next, but the music is cleaner than real productions.</li>
+  <li><strong>Real recordings</strong> <span class="tag real">real</span>: captures of songs, scored against a reference you own (a
+    MIDI from a tab or score, a chord chart, chords of some sections). They are the final check, but the reference is never
+    the recording itself, so part of every "error" is the reference's.</li>
+</ul>
+<div class="note"><strong>A reference is not the performance.</strong> A recording drifts: a band speeds up into a chorus, a
+pianist slows at the end of a phrase. A sheet or a tab is machine-exact, sometimes written at another tempo, and often without
+the swing that is really played (straight eighths on paper, long-short in the recording). So the tests are built to forgive
+timing as far as they can, and to judge what matters for learning a song: <strong>the chords and the notes</strong>. Exact tempo
+matters much less. It matters at all only because keys mode decides its chords <em>per beat</em>: a tempo three times too fast
+means a chord decision on every arpeggio note, so the chord flickers.</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="words">2. The measures in plain words</h2>
+
+<h3 id="notes-f">Notes: found, false, F1</h3>
+<p>A played note counts as <strong>found</strong> when the transcription has a note of the same pitch (same key on a piano, not
+just the same note name) starting within <strong>50 ms</strong> of it. 50 ms is about a 32nd note at 120 bpm: closer than a
+listener can tell apart. When the note ends is not scored: piano notes fade, so their "end" is fuzzy even in the reference.</p>
+<dl class="gloss">
+  <dt>Recall</dt><dd>Of the notes really played, the share found. Low recall: notes missing from the roll and the pads.</dd>
+  <dt>Precision</dt><dd>Of the notes shown, the share really played. Low precision: phantom notes (an octave ghost, drums read as
+    piano).</dd>
+  <dt>F1</dt><dd>One number for both, their harmonic mean: high only when both are. 96% F1 means about 1 note in 25 missed or
+    invented.</dd>
+  <dt>Any octave (<code>pc</code>)</dt><dd>The same test by note <em>name</em> only (any C for a C). Used against tabs, whose
+    octave often differs from the record (a bass written an octave up).</dd>
+</dl>
+
+<h3 id="beat-f">Beat F and its 70 ms window</h3>
+<p>The beats found are matched one to one with the reference's beats: a found beat within <strong>±70 ms</strong> of a reference
+beat is a hit, and beat F combines hits, misses and extra beats like note F1 above (<code>mir_eval</code>'s standard measure).
+<strong>Downbeat F</strong> is the same for bar starts (beat 1).</p>
+<p>The window is fixed in milliseconds, not in beats, and that makes it <strong>harsh at slow tempos</strong>. At 60 bpm a beat lasts
+a second, and ±70 ms is only 14% of it; at 180 bpm it is 42%. A tracker that puts its beats a tenth of a beat late is counted
+right at 120 bpm and wrong at 60. And slow music is played more freely: a pianist's rubato easily moves a beat by 100 ms at
+60 bpm, which a listener hears as expression, not as a mistake.</p>
+
+<figure>
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="fa-t">
+  <title id="fa-t">The ±70 ms beat window at 60, 120 and 180 bpm, on one time scale</title>
+  <rect class="win" x="200" y="12" width="20" height="12"/><text x="226" y="23" class="t-s">±70 ms around each reference beat (a hit inside)</text>
+  <circle class="hit" cx="530" cy="18" r="5"/><text x="540" y="23" class="t-s">a beat found a tenth of a beat late</text>
+
+  <text x="10" y="74" class="t-b">60 bpm</text><text x="10" y="90" class="t-s">window = 14% of a beat</text>
+  <line class="axis" x1="190" y1="78" x2="870" y2="78"/>
+  <rect class="win" x="179" y="66" width="42" height="24"/><rect class="win" x="479" y="66" width="42" height="24"/><rect class="win" x="779" y="66" width="42" height="24"/>
+  <line class="beat" x1="200" y1="62" x2="200" y2="94"/><line class="beat" x1="500" y1="62" x2="500" y2="94"/><line class="beat" x1="800" y1="62" x2="800" y2="94"/>
+  <circle class="miss" cx="530" cy="78" r="5"/><text x="540" y="108" class="t-miss">100 ms late: miss</text>
+
+  <text x="10" y="144" class="t-b">120 bpm</text><text x="10" y="160" class="t-s">window = 28% of a beat</text>
+  <line class="axis" x1="190" y1="148" x2="870" y2="148"/>
+  <rect class="win" x="179" y="136" width="42" height="24"/><rect class="win" x="329" y="136" width="42" height="24"/><rect class="win" x="479" y="136" width="42" height="24"/><rect class="win" x="629" y="136" width="42" height="24"/><rect class="win" x="779" y="136" width="42" height="24"/>
+  <line class="beat" x1="200" y1="132" x2="200" y2="164"/><line class="beat" x1="350" y1="132" x2="350" y2="164"/><line class="beat" x1="500" y1="132" x2="500" y2="164"/><line class="beat" x1="650" y1="132" x2="650" y2="164"/><line class="beat" x1="800" y1="132" x2="800" y2="164"/>
+  <circle class="hit" cx="515" cy="148" r="5"/><text x="530" y="178" class="t-hit">50 ms late: hit</text>
+
+  <text x="10" y="214" class="t-b">180 bpm</text><text x="10" y="230" class="t-s">window = 42% of a beat</text>
+  <line class="axis" x1="190" y1="218" x2="870" y2="218"/>
+  <rect class="win" x="179" y="206" width="42" height="24"/><rect class="win" x="279" y="206" width="42" height="24"/><rect class="win" x="379" y="206" width="42" height="24"/><rect class="win" x="479" y="206" width="42" height="24"/><rect class="win" x="579" y="206" width="42" height="24"/><rect class="win" x="679" y="206" width="42" height="24"/><rect class="win" x="779" y="206" width="42" height="24"/>
+  <line class="beat" x1="200" y1="202" x2="200" y2="234"/><line class="beat" x1="300" y1="202" x2="300" y2="234"/><line class="beat" x1="400" y1="202" x2="400" y2="234"/><line class="beat" x1="500" y1="202" x2="500" y2="234"/><line class="beat" x1="600" y1="202" x2="600" y2="234"/><line class="beat" x1="700" y1="202" x2="700" y2="234"/><line class="beat" x1="800" y1="202" x2="800" y2="234"/>
+  <circle class="hit" cx="510" cy="218" r="5"/><text x="525" y="248" class="t-hit">33 ms late: hit</text>
+</svg>
+<figcaption>Drawn on one time scale: the same 70 ms is a small part of a slow beat. The same tracker error, a tenth of a beat,
+fails at 60 bpm and passes at 120 and 180 bpm. A reference placed on the recording by an alignment (section 3) adds its own
+error on top: chroma alignment works in 0.1 s frames, already more than the window, which is why the note-level refinement of
+<a href="#align"><code>align_score.py --refine</code></a> matters for scoring beats.</figcaption>
+</figure>
+
+<p><strong>AMLt</strong> is the forgiving partner of beat F. It asks only whether the found beats keep a steady pulse that is
+<em>metrically related</em> to the reference: counting in eighth notes (double tempo), in half notes (half tempo), or clapping
+on the "and" (off-beat) all count as continuous. A high AMLt with a low beat F means "the pulse is right but at the wrong level
+or offset": the music feels in time, but the counting is not the sheet's.</p>
+
+<h3 id="tempo">Tempo right, or a metrical multiple</h3>
+<p>The tempo found is compared with the reference's (its median over the beats with notes) as a ratio. It counts as
+<strong>right</strong> when the ratio is within <strong>4%</strong> of 1 (<code>midi_analysis.py</code>; <code>chord_test.py</code> allows 5%
+on its rendered songs). Otherwise the ratio is named when it is within 4% of a <strong>metrical multiple</strong>:</p>
+<div class="tablewrap"><table>
+  <tr><th>Ratio</th><th>What it means musically</th></tr>
+  <tr><td class="num">×2, ×4</td><td>Counting eighth (or sixteenth) notes as beats: a busy hi-hat or a running bass taken for the pulse.</td></tr>
+  <tr><td class="num">×½, ×¼</td><td>Half time: counting only beats 1 and 3, or only bar starts.</td></tr>
+  <tr><td class="num">×3, ×⅓</td><td>Each note of a triplet taken as a beat (a slow piece with a running triplet arpeggio), or the reverse.</td></tr>
+  <tr><td class="num">×1.5, ×⅔</td><td>Hearing three beats where there are two (a dotted-quarter feel), or the reverse.</td></tr>
+</table></div>
+<p>A metrical multiple is a sensible mistake (the music fits that count too), but in keys mode it changes the chords: chords are
+decided once per beat, so at ×3 a chord is decided on every note of an arpeggio. That is why the tempo is scored at all, and why
+the live page lets you set it (type it, or <strong>Tap</strong>): keys mode then only finds where the beats fall.</p>
+
+<h3 id="middles">Chords at the middle of each beat</h3>
+<p>Wherever a test has a beat grid (the reference MIDI's, a chart's, a section's), the chord is checked <strong>at the middle of
+each beat</strong>, not at its start. A real band pushes chords: the change lands an eighth or a sixteenth before the bar line
+(an anticipation), or a little after, and swing moves the off-beats. Any of that moves a change by <em>less than half a beat</em>, so
+the middle of every beat still shows the chord of that beat, and the test does not count it as wrong. Only a change that is a
+whole beat off, or a different chord, costs points.</p>
+
+<figure>
+<svg viewBox="0 0 900 270" role="img" aria-labelledby="fb-t">
+  <title id="fb-t">A change from C to F checked at beat middles: pushed, late, and a beat late</title>
+  <text x="230" y="28" text-anchor="middle" class="t-s">beat 1</text><text x="410" y="28" text-anchor="middle" class="t-s">beat 2</text>
+  <text x="590" y="28" text-anchor="middle" class="t-s">beat 3</text><text x="770" y="28" text-anchor="middle" class="t-s">beat 4</text>
+  <line class="grid" x1="140" y1="36" x2="140" y2="236"/><line class="grid" x1="320" y1="36" x2="320" y2="236"/>
+  <line class="grid" x1="500" y1="36" x2="500" y2="236"/><line class="grid" x1="680" y1="36" x2="680" y2="236"/>
+  <line class="grid" x1="860" y1="36" x2="860" y2="236"/>
+
+  <text x="10" y="64" class="t-b">reference</text>
+  <rect class="ch-a" x="140" y="44" width="360" height="30" rx="4"/><text x="320" y="64" text-anchor="middle" class="t-b">C</text>
+  <rect class="ch-b" x="500" y="44" width="360" height="30" rx="4"/><text x="680" y="64" text-anchor="middle" class="t-b">F</text>
+
+  <text x="10" y="114" class="t-s">pushed a 16th early</text>
+  <rect class="ch-a" x="140" y="94" width="315" height="30" rx="4"/><text x="298" y="114" text-anchor="middle" class="t-b">C</text>
+  <rect class="ch-b" x="455" y="94" width="405" height="30" rx="4"/><text x="680" y="114" text-anchor="middle" class="t-b">F</text>
+
+  <text x="10" y="164" class="t-s">a 16th late, or swung</text>
+  <rect class="ch-a" x="140" y="144" width="405" height="30" rx="4"/><text x="320" y="164" text-anchor="middle" class="t-b">C</text>
+  <rect class="ch-b" x="545" y="144" width="315" height="30" rx="4"/><text x="702" y="164" text-anchor="middle" class="t-b">F</text>
+
+  <text x="10" y="214" class="t-s">a whole beat late</text>
+  <rect class="ch-a" x="140" y="194" width="540" height="30" rx="4"/><text x="365" y="214" text-anchor="middle" class="t-b">C</text>
+  <rect class="ch-b" x="680" y="194" width="180" height="30" rx="4"/><text x="725" y="214" text-anchor="middle" class="t-b">F</text>
+
+  <line class="mid" x1="230" y1="84" x2="230" y2="234"/><line class="mid" x1="410" y1="84" x2="410" y2="234"/>
+  <line class="mid" x1="590" y1="84" x2="590" y2="234"/><line class="mid" x1="770" y1="84" x2="770" y2="234"/>
+  <circle class="hit" cx="230" cy="130" r="4.5"/><circle class="hit" cx="410" cy="130" r="4.5"/><circle class="hit" cx="590" cy="130" r="4.5"/><circle class="hit" cx="770" cy="130" r="4.5"/>
+  <circle class="hit" cx="230" cy="180" r="4.5"/><circle class="hit" cx="410" cy="180" r="4.5"/><circle class="hit" cx="590" cy="180" r="4.5"/><circle class="hit" cx="770" cy="180" r="4.5"/>
+  <circle class="hit" cx="230" cy="230" r="4.5"/><circle class="hit" cx="410" cy="230" r="4.5"/><circle class="miss" cx="590" cy="230" r="4.5"/><circle class="hit" cx="770" cy="230" r="4.5"/>
+  <text x="500" y="258" text-anchor="middle" class="t-s">dashed lines: the beat middles where the chord is read · green: right · red: wrong (C shown where F is due)</text>
+</svg>
+<figcaption>One bar of 4/4 with a change from C to F on beat 3. Pushed or delayed by a sixteenth, the chord at every beat middle
+is still the reference's: four right out of four. Only the change a whole beat late loses beat 3.</figcaption>
+</figure>
+
+<p>Two readings of "the chord at that moment" are used, and they answer different questions:</p>
+<ul>
+  <li><strong>Decision</strong>: the chord the analysis decided <em>for that beat</em>, wherever in time it was decided. This is the
+    harmony as you would write it on a chart afterwards.</li>
+  <li><strong>Screen</strong>: the chord actually on the page at that instant, guesses included. It includes the display's delay
+    (a chord is decided once its beat is over), so it is always a little lower: it is what you would have seen while playing
+    along.</li>
+</ul>
+
+<h3 id="chord-levels">Root, triad kind, 7th, exact</h3>
+<p>A chord is judged at increasing levels of detail. On the Exquis they match what your hand does:</p>
+<dl class="gloss">
+  <dt>Root</dt><dd>The chord's letter: A for Am7. On the pads, the pad your shape starts from. Getting the root right is enough
+    to play a bass line or a power chord along.</dd>
+  <dt>Triad kind</dt><dd>Root plus major / minor / diminished / augmented (a sus chord counts as its own kind). On the Exquis, the
+    shape: a major triad goes up-right (+4, a major third) then up-left (+3); a minor triad up-left then up-right; both land on the
+    fifth two rows above the root. 7ths and the bass note are ignored at this level, so Am7 and Am count alike. An augmented triad
+    is symmetric, so its root may be any of its three notes.</dd>
+  <dt>7th</dt><dd>On the beats where the triad is right, whether the 7th (or 6th, or none) is too: Am vs Am7 vs Am6. One more pad
+    on top of the shape. On recordings (<code>score_eval.py</code>, <code>section_eval.py</code>) the measure comes in two halves, from
+    chord names only: <code>seventh</code>, of the beats written with a 7, m7 or maj7, the share shown with root, kind and seventh
+    right; <code>seventh_plain</code>, of the beats written as a plain major or minor, the share shown with a seventh added. Both are
+    needed, as always naming a seventh would win the first. A plain name may only mean nobody wrote the seventh: where a score's
+    notes hold one on that beat, the beat isn't counted. Sections have no notes to check, so their <code>seventh_plain</code> compares
+    runs and doesn't count errors.</dd>
+  <dt>Exact</dt><dd>(<code>chord_test.py</code>) root, quality with its 7th, and the bass note of a slash chord all right: G/B must be
+    G/B, not G. The strictest level, because a moving left hand changes the bass every few beats.</dd>
+  <dt>Extensions</dt><dd>(<code>chart_eval.py</code> with band mode's notes) 9ths, 11ths, 13ths shown where the chart has them, and
+    false ones where it does not.</dd>
+</dl>
+
+<h3 id="flicker">Lines per change: flicker</h3>
+<p>The share of time a chord is right says nothing about how calm the display is. A display that flips C → C/E → C inside one
+bar can still be "right" most of the time but is tiring to follow. <strong>Lines per change</strong> counts the chord lines shown
+divided by the real chord changes: <strong>1.0</strong> means one line per real change; <strong>1.3</strong> means 3 extra lines every
+10 changes (a wrong guess corrected, a passing bass note shown as a slash chord); above 2, the chord flickers. A line that only
+completes the previous one (A5 → Am as the third arrives, G7 → G13 as the colour notes come in) rewrites the same line and is not
+counted.</p>
+
+<h3 id="delay">Delay</h3>
+<p>Delays are given as a <strong>median</strong> (half the cases are faster) and often a <strong>p90</strong> (9 cases out of 10 are
+faster). Two clocks are used: <strong>stream time</strong>, how much audio had been received when a note or chord was decided (the
+delay the method itself causes), and <strong>end to end</strong>, from the sound leaving the PC to the event reaching the page
+(everything included: the sound card, the capture, the models). For playing along, the second is what you feel.</p>
+
+<!-- ============================================================ 3 -->
+<h2 id="timing">3. Absorbing timing differences</h2>
+<p>To compare a recording with a reference, the test needs a <em>time map</em>: where each moment of the reference falls in the
+recording. The tests use three kinds, from the strictest to the most forgiving:</p>
+
+<figure>
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="fc-t">
+  <title id="fc-t">Three ways to map a reference onto a recording that drifts</title>
+  <text x="150" y="30" text-anchor="middle" class="t-b">one tempo, one start</text>
+  <text x="150" y="46" text-anchor="middle" class="t-s">chart_eval.py, midi_eval.py</text>
+  <text x="440" y="30" text-anchor="middle" class="t-b">each section on its own</text>
+  <text x="440" y="46" text-anchor="middle" class="t-s">section_eval.py</text>
+  <text x="730" y="30" text-anchor="middle" class="t-b">a warp that bends</text>
+  <text x="730" y="46" text-anchor="middle" class="t-s">align_score.py (--refine)</text>
+
+  <path class="axis" d="M40,60 V230 H260"/><path class="axis" d="M330,60 V230 H550"/><path class="axis" d="M620,60 V230 H840"/>
+  <text x="150" y="250" text-anchor="middle" class="t-xs">reference time (sheet, chart) →</text>
+  <text x="440" y="250" text-anchor="middle" class="t-xs">reference time →</text>
+  <text x="730" y="250" text-anchor="middle" class="t-xs">reference time →</text>
+  <text x="34" y="66" text-anchor="end" class="t-xs">rec.</text><text x="324" y="66" text-anchor="end" class="t-xs">rec.</text><text x="614" y="66" text-anchor="end" class="t-xs">rec.</text>
+
+  <path class="fit" d="M40,219 L260,70"/>
+  <path class="perf" d="M40,230 L45,223 L50,216 L55,209 L60,204 L65,199 L70,194 L75,190 L80,186 L85,182 L90,178 L95,174 L100,170 L105,166 L110,162 L115,159 L120,157 L125,156 L130,155 L135,154 L140,154 L145,153 L150,152 L155,150 L160,147 L165,144 L170,141 L175,138 L180,134 L185,131 L190,128 L195,125 L200,121 L205,118 L210,113 L215,108 L220,101 L225,95 L230,88 L235,80 L240,74 L245,67 L250,61 L255,56 L260,51"/>
+
+  <path class="fit" d="M345,207 L405,158"/><path class="fit" d="M425,158 L480,130"/><path class="fit" d="M495,120 L545,55"/>
+  <path class="perf" d="M330,230 L335,223 L340,216 L345,209 L350,204 L355,199 L360,194 L365,190 L370,186 L375,182 L380,178 L385,174 L390,170 L395,166 L400,162 L405,159 L410,157 L415,156 L420,155 L425,154 L430,154 L435,153 L440,152 L445,150 L450,147 L455,144 L460,141 L465,138 L470,134 L475,131 L480,128 L485,125 L490,121 L495,118 L500,113 L505,108 L510,101 L515,95 L520,88 L525,80 L530,74 L535,67 L540,61 L545,56 L550,51"/>
+
+  <path class="warp" d="M620,230 L625,223 L630,216 L635,209 L640,204 L645,199 L650,194 L655,190 L660,186 L665,182 L670,178 L675,174 L680,170 L685,166 L690,162 L695,159 L700,157 L705,156 L710,155 L715,154 L720,154 L725,153 L730,152 L735,150 L740,147 L745,144 L750,141 L755,138 L760,134 L765,131 L770,128 L775,125 L780,121 L785,118 L790,113 L795,108 L800,101 L805,95 L810,88 L815,80 L820,74 L825,67 L830,61 L835,56 L840,51"/>
+  <path class="perf" d="M620,230 L625,223 L630,216 L635,209 L640,204 L645,199 L650,194 L655,190 L660,186 L665,182 L670,178 L675,174 L680,170 L685,166 L690,162 L695,159 L700,157 L705,156 L710,155 L715,154 L720,154 L725,153 L730,152 L735,150 L740,147 L745,144 L750,141 L755,138 L760,134 L765,131 L770,128 L775,125 L780,121 L785,118 L790,113 L795,108 L800,101 L805,95 L810,88 L815,80 L820,74 L825,67 L830,61 L835,56 L840,51"/>
+
+  <path class="perf" d="M60,280 H96"/><text x="104" y="284" class="t-s">the performance (it speeds up, slows down)</text>
+  <path class="fit" d="M380,280 H416"/><text x="424" y="284" class="t-s">straight fits</text>
+  <path class="warp" d="M560,280 H596"/><text x="604" y="284" class="t-s">the warp follows it</text>
+</svg>
+<figcaption>Each panel plots where each moment of the reference falls in the recording. A steady performance would be a straight
+line. Left: one tempo and one start for the whole song fit the average, and the playing wanders off it in between. Middle:
+each section gets its own tempo and start, so the error never builds up; gaps between sections are not scored. Right: a
+warp bends with the performance, rubato included.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>One tempo and one start</strong> for the whole reference. It absorbs a recording that starts later than the chart
+    and a tempo that differs slightly, but not drift: once the playing is half a beat away from the straight line, beat middles
+    land in the neighbouring beat and every change is scored a beat off. Fine for music played to a click; harsh on a live band.</li>
+  <li><strong>Per section</strong>: each section is found where it plays, at its own tempo, so drift between sections is absorbed;
+    only drift <em>inside</em> a section counts.</li>
+  <li><strong>A warp</strong> (dynamic time warping): the map can speed up and slow down anywhere, so rubato is followed. The price:
+    with a repeating loop, a warp can slip by a whole loop (every repeat looks the same), and its precision is its frame size
+    unless refined on notes.</li>
+</ul>
+<p>The tests on rendered material need none of this: the answer key was rendered with the audio, on the same clock.</p>
+
+<!-- ============================================================ 4 -->
+<h2 id="evals">4. The evaluations, one by one</h2>
+
+<article class="ev" id="window">
+<h3><a href="../scripts/window_test.py">window_test.py</a><span class="tag keys">keys · notes</span><span class="tag rendered">public data</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>How many of the notes a pianist really played the live transcriber finds, and how many it invents, for each
+    window and lookahead (how much audio after a note it waits for).</dd>
+  <dt>Against</dt><dd>MAESTRO and SMD: real pianos (Disklavier) recorded together with the MIDI of what the keys did, so the answer
+    is exact, to the millisecond. Also against the same model on the whole file (its best case).</dd>
+  <dt>Timing</dt><dd>Nothing to absorb: audio and MIDI share one clock. A note must start within 50 ms.</dd>
+</dl>
+<p><strong>Read the numbers as</strong>: whole file 96.4% F1, live 2 s window with 0.1 s lookahead 96.1%, so waiting 0.1 s after a
+note costs almost nothing; with no lookahead, F1 drops to 81.7% because about 3 notes in 10 are missed (their attack is not fully
+heard yet). On SMD, another piano and room: 93.9% live against 94.6% whole.</p>
+</article>
+
+<article class="ev" id="chord">
+<h3><a href="../scripts/chord_test.py">chord_test.py</a><span class="tag keys">keys · end to end</span><span class="tag rendered">rendered</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>Whether keys mode shows the right chord, calmly, finds the tempo, the loop and the key, on progressions played
+    the ways a keyboard player plays them. The whole chain runs: audio → piano model → analysis, as live.</dd>
+  <dt>Against</dt><dd>Progressions we wrote, so every chord's start and name is known: pop (C G/B Am F), ii–V–I (Dm7 G7 Cmaj7 A7),
+    a waltz in A minor, a ballad with 2 chords a bar, a 10-beat loop, a pop loop whose tempo drifts by ±4%, a minor ballad with
+    the leading tone (Am F C E), the Andalusian cadence (Am G F E) and a Mixolydian vamp (G F C/G G). Each is rendered on a Rhodes
+    (Stage-73), a synth (Jup-8) and a General MIDI piano.</dd>
+  <dt>Timing</dt><dd>None needed (rendered on the answer's clock). The chord on screen is sampled every 0.05 s of music after the
+    first loop (the warm-up), skipping the first 0.25 s after each change: the score includes the display's delay beyond that.</dd>
+</dl>
+<h4>The five styles, musically</h4>
+<div class="tablewrap"><table>
+  <tr><th>Style</th><th>What is played</th><th>What it tests</th></tr>
+  <tr><td>block</td><td>Bass and the whole chord struck together on every beat</td><td>the easy case: every beat says the chord</td></tr>
+  <tr><td>arp</td><td>Bass held, chord tones one at a time in eighths, up and down</td><td>a chord spread over time: only part of it sounds at once</td></tr>
+  <tr><td>sparse</td><td>Octave bass on every beat, the chord struck once and held</td><td>chords known from held notes, beats from the bass</td></tr>
+  <tr><td>broken</td><td>Left hand root–fifth–octave–fifth in eighths, chord held above every two beats</td><td>a moving bass that must not become slash chords</td></tr>
+  <tr><td>melody</td><td>The sparse accompaniment under a right-hand line in eighths: a chord tone on the beat, the scale note above it off the beat</td><td>passing notes that must not change the chord</td></tr>
+</table></div>
+<p><strong>Read the numbers as</strong> (latest in PLAN.md): block chords, roots 99.8–100% and exact 93–100% with about 1.06 lines per
+change; arpeggios, roots 94.6–97.6%, exact 74–84% and about 1.3 lines per change (a 7th or a slash bass is easily missed when the
+chord comes one note at a time); broken, roots 94–97.5%; melody, roots 82–93% after off-beat notes were made to count half. The
+loop is found in 8 or 9 of 9 progressions per style.</p>
+</article>
+
+<article class="ev" id="midi-analysis">
+<h3><a href="../scripts/midi_analysis.py">midi_analysis.py</a><span class="tag keys">keys · analysis only</span><span class="tag real">real songs' MIDIs</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>How good keys mode's <em>reasoning</em> is when the notes are perfect: given exactly the notes of a song, does it
+    find the pulse, the bars, the loop, the chords and the key? An upper bound for keys mode, and a way to tell its two kinds of
+    error apart (wrong notes, or wrong conclusions from right notes).</dd>
+  <dt>Against</dt><dd>Each song's reference MIDI (from a tab or score you own), fed note by note in 20 ms steps as if live, drums
+    left out; beats and bars from the MIDI's own tempo map and time signatures; chords from the chord names in the tab or score
+    (or your chart); the key from those chords, or a <code>key.txt</code> you write.</dd>
+  <dt>Timing</dt><dd>Nothing to absorb: the notes are the MIDI's, so the MIDI's beats are exactly right. That is the point: what is
+    left is the logic's own error.</dd>
+</dl>
+<h4>What each column says</h4>
+<ul>
+  <li><strong>tempo</strong>: right within 4%, or the metrical multiple it found (×2, ×⅓…); <strong>beat F</strong>, <strong>AMLt</strong>,
+    <strong>downbeat F</strong> as in section 2, over the stretch with notes (no beats expected in silence).</li>
+  <li><strong>bar ok</strong>: share of beats whose bar has the reference's length (3 or 4 beats).</li>
+  <li><strong>loop</strong>: share of beats where the loop shown has the length of the chords' own repeat (the smallest period over
+    which the reference roots repeat locally), or a multiple of it (×n: two loops counted as one).</li>
+  <li><strong>root, triad, 7th</strong> at beat middles, for the decision and for the screen; <strong>lines/chg</strong> (a new 7th counts
+    as a line here).</li>
+  <li><strong>key</strong>: per beat once a key is shown, and at the end; <strong>tonic</strong> only asks for the home note (A minor and
+    A Dorian agree); <strong>key lines</strong>: how often the key changed after the first.</li>
+</ul>
+<p>Feeds (<code>--feed</code>) choose which instruments are "heard": every pitched one but the voice (default), keyboards only (keys
+mode's ideal case), chord instruments and bass. Chord means skip songs whose chord names cover less than half the song, since a
+tab that names a riff's chord once gives no fair count of changes. Results are per real song, so they stay in the local notes.</p>
+</article>
+
+<article class="ev" id="score-eval">
+<h3><a href="../scripts/score_eval.py">score_eval.py</a><span class="tag keys">keys</span><span class="tag band">band</span><span class="tag real">real</span><span class="tag rendered">rendered</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>Beat by beat through a whole song: is the chord on screen the right one, are the beats where they should be, is
+    the tempo right, how often does a new chord line appear? With the tempo found, and with the tempo given (what happens if
+    you type it on the page).</dd>
+  <dt>Against</dt><dd>On a real recording, the song's score placed on it (<a href="#align"><code>align_score.py</code></a>). With
+    <code>--rendered</code>, the same score rendered to audio through General MIDI sounds: then the MIDI is its own answer, exact for
+    every song with a reference, recorded or not.</dd>
+  <dt>Timing</dt><dd>The placement's time map, or nothing at all on rendered audio. Beats come from the MIDI's tempo map and meter:
+    a song with tempo changes is followed through them, a 12/8 song is counted in dotted quarters.</dd>
+</dl>
+<p>Which chord counts as right on a beat depends on what the score offers, and each score says which it used:</p>
+<ul>
+  <li><strong>placed chart</strong>: a chart's chords laid on the sheet's bars section by section (<code>place_chords.py</code>), each
+    section filled with the chart's loops that fit the sheet's notes best, checked against them and by ear; what no source names is
+    marked X and not scored. It keeps the chart's fast changes (a chord a beat) that the score notes merge.</li>
+  <li><strong>score names</strong>: the chord names written in the sheet or chart, when they cover half the beats. The best reference there is.</li>
+  <li><strong>score notes</strong>: otherwise the chords read from the score's own notes, without the voice, as segments of 1 to 8
+    beats held across beats. Reading each beat alone makes the reference sway: it changes root about 1.5 times a bar where written
+    chords change 0.9 times, because a passing bass note or a melody note on the beat is enough to tip it. Even held, it agrees with
+    written chords only 83% of the time, so <strong>use it to compare runs, not as an absolute level</strong>.</li>
+</ul>
+<p>Beats get two readings. <strong>beat_f</strong> is the ±70 ms window above. <strong>beat_cmlt</strong> uses a window of 17.5% of the beat, and
+asks for the right tempo and the right phase; <strong>beat_amlt</strong> also accepts double, half and off-beat. Tempo is compared with the
+score's local tempo over 9 beats, so a kink in a time map doesn't count against the mode. A sheet written in half time (its beats
+at half the tempo validated by ear) is counted at the pulse a listener hears: a beat is added between each two of the sheet's.</p>
+<p>Band mode also says where it is in the bar, and when a chord starts, so both are judged on the score's beats and bars.
+<strong>change_on_beat</strong>: of the score's root changes, the share where band mode's decided chords start that root on the same
+beat (the nearest such start within 4 beats); <strong>change_near</strong> allows one beat either way, and <strong>change_early</strong> /
+<strong>change_late</strong> count the changes made 1 to 4 beats before or after (lower is better; the rest are not within 4 beats). Lost
+beats in <em>root</em> say how much a late change costs; these say which way it goes. <strong>beat_place</strong>: of the score's beats, the
+share whose beat shown (within 70 ms) has the score's place in the bar; <strong>bar_number</strong> asks for the bar number too, once band
+mode's count, which starts at its first beat, is offset by the one difference most beats share, so a count that jumps or a sheet's
+short bar shows here (band mode counts on in fours through a sheet's 2-beat bar). Neither is scored on a sheet written in half
+time, whose bars aren't the ones heard.</p>
+<p><strong>Is the score's beat on the music?</strong> A placed score's beats can sit tens of ms off the attacks, which is the size of those
+windows: a perfect beat tracker would score badly, and the score would be measuring the placement. <code>grid_check.py</code> checks each
+grid from the recording alone, so a tracker is never judged by itself: it folds the attacks on the beats (where in the beat do they
+fall?), over the whole song and over windows of 16 beats, on all bands and then on the kick and bass. A grid whose attacks peak within a
+quarter of a beat, in the same place on three windows in four, is <em>confirmed</em>: its offset, from 40 ms up, moves the beats and
+the score's notes together. Any other grid leaves the song out of the beat scores; its chords and tempo still count, since a chord
+lasts longer than the error. Nothing is ever moved by half a beat. On exact beats (rendered songs) the check confirms 15 songs of 16
+and moves none; the 16th has no drums and leans on the off-beat, so <em>not confirmed</em> means not proven, not wrong. The 40 ms floor
+was set after a +34 ms shift made a good song read worse. The check can't tell a beat from another level of the pulse:
+a song counted in a different subdivision by the tracker stays a real miss.</p>
+<p>The <code>notes_f1</code> of a real recording means something for solo piano only: on a band mix the piano model hears the whole band,
+and it is held down by every part the score has, heard or not. Three scores look at the notes part by part instead.
+<code>notes_precision</code> is the share of the notes keys mode logged that some part plays. <code>notes_piano_recall</code> is the
+share of the piano's notes it logged: the piano is the tracks the song's <code>trust.json</code> names (<code>"piano_parts"</code>), else
+those whose name says piano, since a drum kit or a guitar saved as program 0 isn't one. <code>notes_piano_f1</code> pairs that recall
+with a precision over the logged notes no other part explains: a bass note the piano model logs is a note of the song, not the
+piano's mistake. A song without a piano part has none of the three piano scores, and each part's share logged is printed. Band mode's notes are scored by <a href="#midi-eval"><code>midi_eval.py --rendered</code> and <code>--placed</code></a>.</p>
+</article>
+
+<article class="ev" id="key-eval">
+<h3><a href="../scripts/key_eval.py">key_eval.py</a> and <a href="../scripts/labels.py">labels.py</a><span class="tag keys">keys</span><span class="tag band">band</span><span class="tag real">real</span><span class="tag rendered">rendered</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>Is the key right, the exact scale (natural, harmonic or melodic minor told apart), and the tempo?</dd>
+  <dt>Against</dt><dd>Each song's <code>labels.json</code>: tonic, scale, the tempo you'd tap, meter, where each came from, and whether it has
+    been checked by ear. Labels are suggested from the references, then follow the community analysis until you validate them
+    (<code>labels.py review</code>): a validated key counts as "labels", a default one as "labels community". A song whose key is in doubt (two possible homes on the same notes,
+    sources that disagree) is marked unsure and <strong>scored apart</strong> as "labels unsure": a mode isn't wrong for naming one of two
+    defensible homes. A song settled by ear that good ears can still hear another way has its other readings in <code>also</code>
+    and is scored apart as "labels ambiguous": unsure means the answer isn't known yet, ambiguous means there is more than one. The label
+    stays the main answer, and readings are written from the ear, before looking at what a mode answers. A song that keeps moving key has a
+    timeline in <code>key_changes</code>, written by ear in seconds on its recording, and is scored against the key in force as "labels by
+    time". A short detour (a bridge, a solo) stays out: one key is fair there.</dd>
+  <dt>Timing</dt><dd>Shares of the time, from 15 s in and from 15 s after each key change (a key takes 8 to 16 s to be set).</dd>
+</dl>
+<p><strong>key_right</strong>: right tonic and third. <strong>key_any</strong>: the same, accepting the other readings too; only on ambiguous
+songs, next to the strict score, so a gain from the looser rule can't pass for a real one. <strong>key_lag_s</strong>: how long the new key
+takes to be shown after a change. <strong>same_notes</strong>: the same 7 notes, whatever the home (C Dorian for G minor).
+<strong>scale_right</strong>: the labelled scale, note for note: the hardest. <strong>key_final</strong>: the key shown at the end.</p>
+<p><strong>Which minor?</strong> A scale label can't judge natural, harmonic or melodic minor: the people who write "minor" often mean the
+key, and in some songs labelled so the 7th is raised nearly all the time. So the form comes from the notes of the song's reference MIDI:
+of the time spent on the two 6ths and the two 7ths of the key, how much is on the raised one. Under 15% it isn't used, over 60% it is the song's;
+natural raises neither, harmonic the 7th, melodic both, and anything else is undecided (both 7ths in use, as in many songs: V is major and
+the melody still falls on ♭7). A harmonic or melodic you validated by ear wins over the notes. <code>labels.py forms</code> lists them.</p>
+<p>Showing plain "minor" is an honest answer when in doubt, so it is neither right nor wrong: only the names natural minor, harmonic minor
+and melodic minor claim a form. Within the time the right tonic is shown, <strong>form_precision</strong> is how often a claim is right and
+<strong>form_coverage</strong> how much of the time the song's form is claimed. Read them together: saying nothing has no wrong claims and no
+coverage, and always saying "natural" has the coverage and precision of how many songs are natural, 9 songs in 13 here.
+<strong>form_wrong</strong> is the time another form is claimed; it exists even when nothing is claimed, so a change can't escape the test by
+claiming less. <strong>form_overclaim</strong> is the time a form is claimed on a song whose notes leave it undecided. No song raises both
+notes yet, so melodic minor is not tested, and only 4 songs are harmonic.</p>
+</article>
+
+<article class="ev" id="chart">
+<h3><a href="../scripts/chart_eval.py">chart_eval.py</a><span class="tag keys">keys</span><span class="tag band">band</span><span class="tag real">real</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>On a real recording, how often each mode shows the chord the chart says, how calm it is, and for band mode also
+    the bar counter, the loop, how soon a new chord is on screen and the extensions.</dd>
+  <dt>Against</dt><dd>A chord chart you type (the chart in <code>chords.json</code>: tempo, beats per bar, then bars and chords, one or two chords a
+    bar; <code>X</code> not scored; <code>G7?</code> extensions not scored where the recording varies).</dd>
+  <dt>Timing</dt><dd><strong>One tempo and one start for the whole chart</strong>: bar 1 anywhere in the first 30 s and the tempo within
+    ±1.5 bpm of the chart's, the pair that puts the most right roots on the beats (searched in 0.05 bpm and 50 ms steps, then
+    5 ms). A late start and a chart tempo slightly off are absorbed; drift is not, so on a band that speeds up the score falls
+    late in the song even when every chord is right. That search also lets the system being scored pull the chart to where
+    its own chords fit best. So a chart whose bars were placed on the recording and <strong>heard right</strong> carries
+    their start times (<code>bar_times</code>), and is scored on them instead: the same grid for every system, drift
+    included, and the beat where you hear it, not where a pushed part plays it.</dd>
+</dl>
+<p>Scored on every chart beat, at its middle: <strong>root</strong>, <strong>chord</strong> (root and triad kind), <strong>lines per
+change</strong>. For band mode, also what the screen showed in real time (each chord from the moment it appeared, guesses
+included) and, per change of root, the delay until the new root is first shown (within 4 beats, else counted as missed). With
+band mode's notes, <strong>ext right</strong> (the chart's 9th, 11th or 13th shown) and <strong>false ext</strong> (one shown where the
+chart has none).</p>
+</article>
+
+<article class="ev" id="section">
+<h3><a href="../scripts/section_eval.py">section_eval.py</a><span class="tag keys">keys</span><span class="tag band">band</span><span class="tag real">real</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>The same chord questions as <code>chart_eval.py</code>, when the reference gives only some sections (an intro, a
+    verse, a chorus, each with its chords in beats) and not the whole song in order.</dd>
+  <dt>Against</dt><dd>The community sections of <code>chords.json</code>: per section a tempo, beats per bar and chords with their lengths in beats.</dd>
+  <dt>Timing</dt><dd><strong>Each section found at its own tempo</strong>: the section's tempo within ±3% (0.5% steps), or half or
+    double it, at any start (50 ms steps), wherever at least 60% of its roots agree with the chords shown. Then the sections
+    <strong>claim the recording jointly</strong>: the best placement of any section first, then the next best that overlaps none
+    already taken, and so on. A chorus and its lead-out share chords; each ends up where it fits best. Sections under 8 beats are
+    skipped (two chords match almost anywhere).</dd>
+</dl>
+<p>Every system is then scored on the same beats, at their middles: <strong>root</strong> and <strong>chord</strong> (root and triad kind;
+a sus chord counts as its own kind, bass ignored), and <a href="#chord-levels"><code>seventh</code>, <code>seventh_plain</code></a>. Because one system's chords find the sections, that system is favoured;
+the scorecard's runs use band mode's, so read this as band mode's upper bound and compare it with written chords and charts. Placing
+the sections on the score's notes instead, with no mode involved, was tried and placed them worse.</p>
+</article>
+
+<article class="ev" id="loop-eval">
+<h3><a href="../scripts/loop_eval.py">loop_eval.py</a><span class="tag keys">logic</span><span class="tag band">band</span><span class="tag real">real songs' MIDIs and recordings</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>Is the loop shown the song's loop, and does it have the right shape (12tone's model, <code>hearsight/loop_shape.py</code>:
+    Cascade, Disc, extreme or subdued, from how the roots move between the loop's four slots)?</dd>
+  <dt>Against</dt><dd><code>loop_shape.json</code>: the song's loop (the chorus, else the verse, else the first section with a shape) and each
+    named section's shape, read from the chords agreed for the song. Songs whose sections have no four-slot loop are not scored.</dd>
+  <dt>Systems</dt><dd><strong>logic</strong>: the study analysis on the song's reference MIDI, the loop the study page shows for the sheet.
+    <strong>band</strong>: the loop band mode shows at the end of its replay of the recording (its dump keeps only that one).</dd>
+</dl>
+<p><code>loop_kind</code>: the kind shown is the song's loop's. <code>loop_slots</code>: the share of the four slots that hold a chord of the
+song's loop in the same slot, read from the slot that matches best (a loop read from another chord is the same loop): 100% is the
+same loop, 75% one chord off. The <code>_any</code> versions take the best of the song's sections, since band mode's last loop is
+often the outro's. <code>loop_found</code>: a shape is shown at all; <code>loop_sections</code> (logic): the share of the sections'
+kinds that one of the analysis's blocks shows. A loop's kind holds wherever it is read from, so the kind can be right with the
+chords wrong (another loop of the same shape); read the two together.</p>
+</article>
+
+<article class="ev" id="midi-eval">
+<h3><a href="../scripts/midi_eval.py">midi_eval.py</a><span class="tag keys">keys</span><span class="tag band">band · notes</span><span class="tag real">real</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>On a real recording, how many of the song's notes each note source finds, per instrument track: YourMT3+ on the
+    whole song (its best case), band mode's live worker, what the page shows with its default instrument families, and keys
+    mode's piano model. Also how much of what is shown is noise (matches no note of the song in any track and octave).</dd>
+  <dt>Against</dt><dd>The song's reference MIDI, one track per instrument (from a tab or score you own).</dd>
+  <dt>Timing</dt><dd><strong>One tempo factor and one offset</strong>, the pair that matches the most MIDI notes with YourMT3+'s
+    whole-song notes (same pitch, within 50 ms): factor 0.97–1.03 by default in steps of 0.0005 (0.1 s over a 4-minute song),
+    offset −10 to 40 s. A tab written at another tempo needs a wider range: <code>--scale 0.88 0.94</code> for an 80 bpm tab of an
+    88 bpm record. Only the stretch both cover is scored.</dd>
+</dl>
+<p>Read the numbers as <strong>lower bounds</strong>: a tab is often another version or arrangement, an octave off (hence the any-octave
+<code>pc</code> column) and rhythmically quantised, so some "misses" are the tab's. Scoring at 100–150 ms and by note name shows how
+much of the gap is timing and octave.</p>
+<p><code>--rendered</code> and <code>--placed</code> score band mode for the scorecard: the notes the page shows by default against the score's
+without the voice, same pitch, onset within 80 ms, as keys mode's <code>notes_f1</code>. On rendered audio this is exact; on a placed score the
+placement's error counts against the notes, and so does every written note that can't be heard in the mix: a part buried under the
+others, or played differently on the record. A placed score's notes are a weak target, so compare runs there and never read the level: a
+note lost to the mix and a note the model missed cost the same. Judge a change to the notes on rendered songs first.
+Where a part was heard arranged otherwise on the record (the score holds a chord the band changes, or writes an accompaniment
+under a solo the record plays alone), the song's <code>trust.json</code> leaves that span out of the note scores only: its beats and
+chords, checked by ear, still count.</p>
+</article>
+
+<article class="ev" id="melody-eval">
+<h3><a href="../scripts/melody_eval.py">melody_eval.py</a><span class="tag band">band · notes</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>How much of a song's tune a melody transcription finds: the notes whose onset is within 50 ms with the same pitch
+    (<code>melody_f1</code>, with its precision and recall), the same with the note's end within 20% of its length
+    (<code>melody_f1_offset</code>), and with the octave ignored (<code>melody_f1_octave</code>: a tune found an octave away).</dd>
+  <dt>Against</dt><dd>One track of the rendered song's MIDI: the voice track with the most notes (the lead vocal: backing vocals and
+    harmonies are left out, so following them costs precision), or with <code>--ref lead</code> the busiest synth lead, reed or brass
+    track. Songs without one are skipped. The transcription is a <code>melody_full.lab</code> (start, end, MIDI pitch, track);
+    <code>--est-track</code> keeps one of its tracks (SheetSage2: 0 vocal, 1 instrumental).</dd>
+  <dt>Timing</dt><dd>Nothing to align: the audio is rendered from the MIDI. A live run's notes come late by its delay and a note
+    more than 50 ms late counts as missed, so score a whole-song run for the model's own accuracy and the live lab to see what the
+    delay costs.</dd>
+</dl>
+<p>Checked on made-up transcriptions: the melody itself scores 100%, 30 ms late still 100%, 80 ms late about 0%, an octave up 0% but
+100% with the octave ignored, half the notes missing 100% precision and 50% recall.</p>
+</article>
+
+<article class="ev" id="align">
+<h3><a href="../scripts/align_score.py">align_score.py --refine</a><span class="tag keys">solo piano</span><span class="tag real">real</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>Where each bar and note of a score falls in a real performance that speeds up and slows down: a page-turner
+    following the pianist. Its output is the reference the other measures need on a free performance: beats, bars, local tempo and
+    chords placed on the recording's own time.</dd>
+  <dt>Against</dt><dd>A score you own (MIDI) and the notes keys mode heard in the capture (its <code>capture.json</code> log); it checks
+    bar lines and roots against your chart when you give bar 1 and the tempo.</dd>
+  <dt>Timing</dt><dd><strong>A warp</strong>. First chroma DTW: both are turned into 12-note-name energy every 0.1 s and matched by
+    dynamic time warping, so the map bends with rubato and drift (<code>--steps bounded</code> keeps the local tempo within ×0.5–×2;
+    <code>free</code> allows skipped or extra bars). Then <code>--refine</code> moves it onto the notes: each score note with a heard
+    note of the same pitch near its warped time gives an offset, and the median offset over 2 s moves the map there, twice (searching
+    0.3 s, then 0.15 s). That takes the map from 0.1 s chroma frames to note onsets.</dd>
+</dl>
+<p>It reports, per part: the share of bars whose harmony fits the recording better in place than in any of the 11 other keys
+(chance: 1 in 12); with a chart, how far the warped bar lines are from the chart's grid (in beats) and how often the score's own
+chord has the chart's root; and the share of score notes within 80 ms of a heard note of the same name, in any octave (a match by
+chance is a few percent). <code>aligned.align.json</code> keeps the time map
+(score seconds → recording seconds) and the score's bar lines on the recording. Limits: chroma cannot tell repeats of a loop apart,
+so a part can slip by whole loops where the harmony repeats; a sparse part (a melody alone) gives a weak path against a full mix;
+the refinement relies on the notes being heard well, which in practice means solo piano. <code>--linear</code> places a sheet with one
+straight line instead, for records at a steady tempo, where a warp can only slip; a placement whose notes don't beat chance is marked
+<code>unreliable</code>.</p>
+</article>
+
+<article class="ev" id="latency">
+<h3><a href="../scripts/e2e_test.py">e2e_test.py</a> and <a href="../scripts/latency_bench.py">latency_bench.py</a><span class="tag keys">keys</span><span class="tag band">band</span><span class="tag rendered">rendered</span></h3>
+<dl class="io">
+  <dt>Says</dt><dd>How long after you hear something it shows up: for a note, the time to its pad lighting; for a chord, the time to
+    the new root on screen (a ▷ guess counts).</dd>
+  <dt>Against</dt><dd><code>latency_bench.py</code>: MAESTRO pieces (notes) and the rendered <code>chord_test.py</code> progressions
+    (chords), fed as live, in stream time, with each stage timed. <code>e2e_test.py</code>: a rendered progression (C G/B Am F, block
+    chords, 120 bpm) <em>played through the speakers</em> while a mode listens as it does live and the page's event stream is read on
+    the same clock (it is audible).</dd>
+  <dt>Timing</dt><dd>The stream's offset to the file is found first; then a note is matched by pitch with its onset within 50 ms, and
+    a chord by its new root.</dd>
+</dl>
+<div class="tablewrap"><table>
+  <tr><th>End to end, median (p90)</th><th>Notes</th><th>New chord root</th></tr>
+  <tr><td>Keys mode, default</td><td class="num">250 ms (261)</td><td class="num">250 ms (261)</td></tr>
+  <tr><td>Keys mode, <code>--fast</code></td><td class="num">155 ms (196)</td><td class="num">155 ms (195)</td></tr>
+  <tr><td>Band mode, <code>--notes</code> (YourMT3+)</td><td class="num">417 ms (554)</td><td class="num">323 ms (375)</td></tr>
+</table></div>
+<p>About 40 ms of that is the path from the sound card to the loopback capture and about 30 ms capture blocks and transport; the
+rest is the models' lookahead and hop. For comparison, a sixteenth note at 120 bpm lasts 125 ms: keys mode with <code>--fast</code>
+shows a note a little over a sixteenth after you hear it.</p>
+</article>
+
+<article class="ev" id="others">
+<h3>Other checks</h3>
+<div class="tablewrap"><table>
+  <tr><th>Script</th><th>Says</th><th>Against, and how</th></tr>
+  <tr><td><a href="../scripts/band_test.py"><code>band_test.py</code></a></td><td>Keys mode against band mode on full mixes: chords, beats, key</td><td>Rendered band songs (drums, bass, keys, strings, a "voice" line); <code>mir_eval</code> by share of time: root, major/minor, 7ths; beat and downbeat F; the first loop skipped. Roots 84.1% for keys mode against 97.7% for band mode live.</td></tr>
+  <tr><td><a href="../scripts/scale_test.py"><code>scale_test.py</code></a></td><td>The scale shown with the key (A harmonic minor, E Phrygian dominant…)</td><td>Synthetic note shares with known answers and progressions fed to the key tracker: 32/32 and 8/8.</td></tr>
+  <tr><td><a href="../scripts/band_notes_test.py"><code>band_notes_test.py</code></a></td><td>Keyboard and bass notes in a band mix</td><td>Rendered band songs' stems: 87.2% F1 for YourMT3+ kept to keys and bass, 64.7% for the piano model, which reads drums and voice as piano.</td></tr>
+  <tr><td><a href="../scripts/offchord_test.py"><code>offchord_test.py</code></a></td><td>The "off the chord" widget's noise</td><td>Rendered progressions with only chord tones, so every note it lists is noise: 0.08 a chord.</td></tr>
+</table></div>
+</article>
+
+<article class="ev" id="scorecard">
+<h3><a href="../scripts/scorecard.py">scorecard.py</a> and the results store</h3>
+<p>Every test takes <code>--record LABEL</code> and adds its scores to one local store (<code>hearsight/results.py</code>,
+<code>&lt;private&gt;/results/</code>, the private folder), each with its song, mode, area, reference, whether the tempo was found or given, and a hash of the engine's
+code. <code>scorecard.py run</code> runs the battery, <code>show</code> and <code>html</code> show it, <code>coverage</code> says what each song can be
+scored on and why not, <code>history</code> lists the changes tried, kept or dropped.</p>
+<ul>
+  <li><strong>Official runs and tries.</strong> A label starting with <code>baseline</code>, or <code>current</code>, is official: it is what
+    <code>show</code> reads. Anything else (<code>try-my-change</code>) stays apart, so an experiment can't quietly replace the reference.</li>
+  <li><strong>Judging a change.</strong> <code>compare A B</code> gives the mean of each score before and after on the songs both runs have,
+    how many songs moved each way, and which moved most. Compare on one reference: a mean over other songs isn't a change.</li>
+  <li><strong>Placements are checked.</strong> A record's tempo is nearly the tab's, so a time map that squeezes the score (the median bar
+    far from the tab's length, or a quarter of the bars off the song's tempo) is another version of the song, not a placement.
+    Scores on such a map are left out of means and comparisons, whenever they were made, and coverage says why. The beat scores of a song
+    whose beats aren't confirmed on its attacks (<a href="#score-eval"><code>grid_check.py</code></a>) are left out the same way.</li>
+  <li><strong>Stale scores.</strong> Each score carries a hash of the code of its stage: note recognition, chords from notes, band
+    mode. A stage's code is its programs and every file of the repository they import, found by reading the imports, so a file a
+    stage starts to use counts without a list to keep up to date. <code>status</code> shows each stage's scores and what is out of date.
+    <code>watch</code> reruns what needs no GPU whenever the chord code has settled for 5 minutes.</li>
+  <li><strong>Only what changed is run again.</strong> The battery's costly parts are the models' outputs it saves: band mode's dumps,
+    its notes, the rendered songs and keys mode's notes on them. Each carries a note of what made it (the same kind of hash of its
+    program's code, its audio, its options), and a run remakes it only when one of these changed. A change to band mode's display
+    remakes band mode's dumps and keeps the rest; <code>--remake all</code> remakes everything, for a milestone or when in doubt (code a
+    model loads by path, third-party code and the packages of the WSL environment are not followed).</li>
+  <li><strong>Checks that should change nothing.</strong> <code>diff A B</code> lists every score that differs at all between two runs,
+    without statistics: a refactor rescored, or a run that reused saved outputs against one that remade them, must show none.
+    <a href="../scripts/scorer_snapshot.py"><code>scorer_snapshot.py</code></a> runs the scoring functions on made-up inputs and compares
+    a digest of each answer with the committed one, as <code>theory_snapshot.py</code> does for the music code: a scorer that changes
+    its answers fails until the change is accepted on purpose (<code>--accept</code>, in the same commit).</li>
+</ul>
+<p><strong>How sure is a number?</strong> A song is the unit: beats inside a song are far from independent, since a loop repeats the same
+chords and one wrong chord costs it every time, so counting beats would claim a precision we don't have. Every ± is a 95% interval from
+resampling songs. <code>compare</code> tests each change on the same songs with an exact sign-flip test, which assumes nothing about the
+shape of the differences, then corrects for reading dozens of scores at once (Holm). Its verdict is <em>better</em>, <em>worse</em>,
+<em>no evidence</em>, or <em>too few songs</em> (under 6 songs nothing can reach 5%). "Can show" is the change those songs would catch 8 times
+in 10: a smaller real change reads "no evidence", which is not the same as no change. Replaying from a file adds no noise of its own: six
+songs replayed twice with the same code gave the same value on all 426 scores, so what limits a verdict is the number of songs, not the
+run. This covers accuracy from a file; delays on a live machine can still vary. When a scorer or a reference changes, the saved replays of
+each run are scored again, each keeping the code it was made with, so before and after sit on the same reference.</p>
+<p><strong>Songs set aside.</strong> One song in three is kept out of <code>compare</code> (<code>&lt;private&gt;/results/split.json</code>, fixed once). Tuning on
+every test song would measure how well the tuning fits these songs. <code>--holdout</code> reads them, for milestones only; each use is logged.</p>
+<p>Limits that stay: chroma can't see a slip by a whole loop of the same chords, so a placement that passes may still be some bars off
+inside a repeat; a score's section chart found with band mode's own chords flatters band mode (placing them on the score's notes
+instead was tried and was worse); a label not checked by ear is only a suggestion.</p>
+</article>
+
+<!-- ============================================================ 5 -->
+<h2 id="summary">5. Summary table</h2>
+<div class="tablewrap"><table>
+  <tr><th>Evaluation</th><th>Question, musically</th><th>Compared against</th><th>Timing absorbed by</th></tr>
+  <tr><td><code>window_test.py</code></td><td>Are the notes right, live?</td><td>MAESTRO, SMD (recorded with their MIDI)</td><td>nothing needed; onset within 50 ms</td></tr>
+  <tr><td><code>chord_test.py</code></td><td>Right chord, calm, tempo, loop, key in keys mode?</td><td>rendered progressions in 5 styles</td><td>nothing needed; 0.25 s grace after each change</td></tr>
+  <tr><td><code>midi_analysis.py</code></td><td>With perfect notes, is the reasoning right?</td><td>reference MIDIs, sheet chords</td><td>nothing needed (the MIDI is the clock); chords at beat middles</td></tr>
+  <tr><td><code>score_eval.py</code></td><td>Beat by beat, chord, beats, tempo, with the tempo found or given?</td><td>a placed score; with <code>--rendered</code>, the MIDI itself</td><td>the placement's time map, or nothing on rendered audio</td></tr>
+  <tr><td><code>key_eval.py</code></td><td>The key, the exact scale, the minor form, the tempo?</td><td>each song's labels; the form from its MIDI's notes</td><td>shares of the time, from 15 s in</td></tr>
+  <tr><td><code>chart_eval.py</code></td><td>On a recording, the chart's chords?</td><td>your chart</td><td>one tempo (±1.5 bpm) and one start, or the bar times heard right; beat middles</td></tr>
+  <tr><td><code>section_eval.py</code></td><td>The chords of each known section?</td><td>the community sections of <code>chords.json</code></td><td>each section at its own tempo (±3%, or ½ / ×2) and start; beat middles</td></tr>
+  <tr><td><code>loop_eval.py</code></td><td>The song's loop, and its shape?</td><td>the loop shapes read from the agreed chords (<code>loop_shape.json</code>)</td><td>nothing needed: the loop is compared as four slots, from any slot</td></tr>
+  <tr><td><code>midi_eval.py</code></td><td>The song's notes, per instrument?</td><td>reference MIDI</td><td>one tempo factor (<code>--scale</code>) and one offset; 50 ms</td></tr>
+  <tr><td><code>melody_eval.py</code></td><td>The tune, note by note?</td><td>the rendered MIDI's lead vocal (or lead instrument) track</td><td>nothing needed (rendered); 50 ms, offsets within 20%</td></tr>
+  <tr><td><code>align_score.py --refine</code></td><td>Where is each bar of the score in this performance?</td><td>a score, the notes heard</td><td>a warp (chroma, then notes): rubato and drift followed</td></tr>
+  <tr><td><code>e2e_test.py</code>, <code>latency_bench.py</code></td><td>How late does it show?</td><td>a rendered progression (speakers); MAESTRO and renders (stream)</td><td>the stream's offset found first</td></tr>
+</table></div>
+</main>
+</div>
+
+<script>
+// Theme toggle (shared with the architecture guide) and table-of-contents highlight
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("transcriptor.docTheme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("theme-btn").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("transcriptor.docTheme", root.dataset.theme); } catch (e) {}
+  };
+  const links = [...document.querySelectorAll('nav.toc a[href^="#"]')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }
+  }, { rootMargin: "0px 0px -75% 0px" });
+  targets.forEach((t) => io.observe(t));
+})();
+</script>
+</body>
+</html>

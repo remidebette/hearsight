@@ -1,0 +1,176 @@
+/* The top of the guides (the journey's pages, docs/start.html to chains.html and moves.html, then layouts.html in
+   their Tools menu) and of the page of proofs, the journey's last tab
+   (docs/proofs.html, which has no sticky bar below it): one stylesheet, linked in each page's
+   <head> after the tokens (../hearsight/webui/tokens.css: the colours and fonts, the guides' palette on a page whose
+   <html> has the class guide) and before its own style, so that the block is drawn at once and in the same place
+   and size on each.
+
+   The block is written in each page as the first thing in <body> (scripts/guide_page_test.py checks that it is the
+   same in the four pages but for the one marked current):
+   - the app's bar (.appbar), as hearsight/webui/home.html and study.html have it, but named Hearsight, the guides' site
+     (the link home; the app's own pages say Transcriptor, the tool), the
+     menu (Study mode, Theory: the current one), the light / dark button ◐ (#theme-btn, bound by each page's script).
+     Its look is pages.css's: its `header ...` rules read `.appbar ...`, the body's font and colour, the quiet button
+     (scripts/guide_page_test.py compares them); its colours are the app's, which tokens.css sets on .appbar. Each selector starts with .appbar, which outweighs the guides' bare
+     h1, a, a:hover, button and :focus-visible, whatever their order;
+   - the row of the guides and the page of proofs (nav.guides, the current one marked).
+   In the app or not, without a script: scripts/study_web.py adds data-app="Transcriptor" to <html> on the guides it
+   serves. Without that mark (scripts/guides.py, a published copy, a file opened from disk) the app's menu is hidden
+   and the name is plain text: "/" would not lead to the app there. The name can still take the keyboard focus.
+   A guide opened from disk gets one more line at the end of the block, saying how to open it (.guide-disk).
+
+   Right after the block, a direct child of <body> in the three, the bar that stays at the top while the page
+   scrolls (.guide-bar, marked data-gx-clear in the page so that the on-screen Exquis stays below it): the page's
+   key (the theory guide's Key, the Home note of layouts.html, the Key and level of moves.html), then the Chords
+   and Sound menus at its right end (docs/guide_sound.js builds them into #guide-sound), and the sound's status line, which
+   floats under the bar's right end and takes no room, so that it never moves the page. Its height, which grows
+   when it wraps on a phone, is --guide-bar-h on the root element, kept by docs/guide_sound.js (a ResizeObserver)
+   and given a value here for before that: the pages' contents columns and the headings jumped to stay below it.
+
+   Also here: the guide's title and the line under it, the same in the three; and the room the on-screen Exquis
+   takes as a column (docs/guide_exquis.js sets html.gx-column and --gx-w from what is stored as soon as it is read
+   in <head>, so the text is laid out beside the column from the first paint). The rest of each page's look stays in
+   its own <style>, with the guides' colours (tokens.css: --bg, --ink, --muted, --line, --panel, --keys, --warn,
+   --shared used here). */
+
+.appbar { display: flex; align-items: center; gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font: 15px/1.45 var(--font-app); margin: 0;
+  box-sizing: border-box; text-align: left; }
+.appbar * { box-sizing: border-box; }
+.appbar h1 { font-size: 16px; margin: 0; font-weight: 650; line-height: inherit; padding: 0; border: 0; }
+.appbar h1 a { color: inherit; text-decoration: none; }
+.appbar nav { display: flex; gap: 4px; }
+.appbar nav a { color: var(--muted); text-decoration: none; padding: 3px 10px; border-radius: 8px; font-size: 14px; }
+.appbar nav a[aria-current] { color: var(--ink); background: var(--pad); }
+.appbar a:hover { text-decoration: none; }
+.appbar .spacer { flex: 1; }
+.appbar button { font: inherit; font-weight: 500; color: var(--ink); background: var(--pad); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-block; margin: 0; }
+.appbar :focus-visible { outline: revert; outline-offset: revert; }
+/* Outside the app: no menu, the name plain text */
+html:not([data-app]) .appbar nav { display: none; }
+html:not([data-app]) .appbar h1 a { pointer-events: none; cursor: default; }
+
+/* The block: its own font and line height, so that the page's own (16px/1.6, 16px/1.5) do not change its size; the
+   phone's safe areas (moves.html covers the whole screen) */
+.guide-top { font: 15px/1.45 var(--font-app); margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+
+/* The tabs of the journey (docs/start.html to proofs.html, in order), one row under the bar, the current one
+   marked, each one word (its plain name and its classic term are its title); the Tools menu at the row's right end.
+   The tabs never scroll sideways: where the row is too narrow for them they wrap onto a second line, so every tab
+   is in sight. Each tab keeps a 44 px touch height */
+.guide-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 12px; padding: 0 16px;
+  border-bottom: 1px solid var(--line); }
+.guide-row nav.guides { display: flex; flex-wrap: wrap; gap: 0 16px; flex: 1 1 auto; min-width: 0; }
+.guide-row nav.guides a { display: inline-flex; align-items: baseline; gap: 5px; flex: none; min-height: 44px; padding-top: 12px;
+  color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+.guide-row nav.guides a:hover { color: var(--ink); text-decoration: none; }
+/* the current one by its colour and its line only: a heavier weight would widen it and shift the others from page to page */
+.guide-row nav.guides a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--keys); }
+.guide-row :focus-visible { outline: 2px solid var(--shared); outline-offset: -2px; }
+/* The Tools menu: the live listener and study mode (the app's, so shown inside the app only; outside it a line says
+   they need the program), the Exquis layouts and the technical pages; it opens over the page, never in its flow */
+.guide-tools { position: relative; flex: none; }
+.guide-tools > summary { list-style: none; display: inline-flex; align-items: center; min-height: 44px; padding-left: 12px;
+  border-left: 1px solid var(--line); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.guide-tools > summary::-webkit-details-marker { display: none; }
+/* on a phone the tabs and the Tools menu share the lines (the row wraps, the nav's box gives way to its tabs), in a
+   smaller size: two lines at 390 px */
+@media (max-width: 700px) {
+  .guide-row { flex-wrap: wrap; font-size: 14px; }
+  .guide-row nav.guides { display: contents; }
+  .guide-row nav.guides a, .guide-tools > summary { min-height: 38px; padding-top: 8px; }
+  .guide-tools > summary { padding-left: 0; border-left: 0; align-items: baseline; }
+}
+/* ... and outside the app, where the bar's own menu is hidden and leaves room, the Tools menu goes up into the bar,
+   a button beside the theme's: among the tabs it read as one more tab and was not found */
+@media (max-width: 700px) {
+  html:not([data-app]) .guide-top { position: relative; }
+  html:not([data-app]) .guide-tools { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 68px); font-size: 15px; }
+  html:not([data-app]) .guide-tools > summary { min-height: 0; padding: 7px 12px; align-items: center; color: var(--ink);
+    background: var(--pad); border: 1px solid var(--line); border-radius: 8px; font-weight: 500; }
+}
+.guide-tools > summary::after { content: "▾"; margin-left: 4px; font-size: 0.8em; }
+.guide-tools[open] > summary, .guide-tools > summary:hover { color: var(--ink); }
+.guide-tools .gt-menu { position: absolute; right: 0; top: 100%; z-index: 40; width: max-content; max-width: min(19em, calc(100vw - 32px));
+  margin-top: 1px; padding: 6px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
+.guide-tools .gt-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--ink); text-decoration: none; }
+.guide-tools .gt-menu a:hover { background: var(--pad); text-decoration: none; }
+.guide-tools .gt-menu a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--keys); }
+.guide-tools .gt-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.guide-tools .gt-alone { margin: 0; padding: 6px 14px 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.guide-tools .gt-alone a { display: inline; min-height: 0; padding: 0; color: var(--shared); }
+html:not([data-app]) .guide-tools .gt-app { display: none; }
+html[data-app] .guide-tools .gt-alone { display: none; }
+
+/* Previous and next at the foot of each page of the journey, in the tabs' order */
+.guide-pager { display: flex; gap: 12px; margin: 48px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  font: 15px/1.45 var(--font-app); }
+.guide-pager a { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; }
+.guide-pager a small { color: var(--muted); font-size: 12px; }
+.guide-pager a[rel="next"] { margin-left: auto; text-align: right; }
+
+/* The contents of a page, folded under one line on a narrow screen (where they come before the text); open beside
+   it from 1100 px wide, where the line is their title (docs/guide_site.js opens them there) */
+nav.toc > details > summary { cursor: pointer; }
+@media (min-width: 1100px) {
+  nav.toc > details > summary { list-style: none; cursor: default; pointer-events: none; }
+  nav.toc > details > summary::-webkit-details-marker { display: none; }
+}
+
+/* A guide opened from disk runs no module: docs/guide_theory.js says so in a line at the end of the block */
+.guide-disk { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--warn); }
+
+/* The guide's title and the line under it */
+h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }
+.sub { color: var(--muted); line-height: 1.5; margin: 0 0 12px; }
+
+/* The page's key and the sound, in a bar that stays at the top while the page scrolls under it. A sticky element
+   sticks only within its parent: the bar is a child of <body>, so it sticks over the whole page; as wide as the
+   pages' text (their .layout: 1240 px, 16 px each side). Its menus are 44 px tall, touch targets on a
+   phone, where it wraps to two lines: 57 px tall on one line (44, its padding and border), 107 on two */
+:root { --guide-bar-h: 57px; }
+.guide-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line);
+  max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.guide-bar label { font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; }
+.guide-bar select { font: inherit; font-weight: 400; font-size: 0.95rem; margin-left: 5px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 6px; padding: 3px 6px; min-height: 44px; max-width: 100%; }
+.guide-bar :focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
+/* The Sound menu at the right end (docs/guide_sound.js builds its label and select into .gs-place) */
+/* and the Chords menu before it (block chords or arpeggios, the same builder) */
+.guide-bar .gs-place { margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+/* On a phone the words "Chords" and "Sound" give their room to the menus (they say "Block chords", "Electric piano";
+   the labels still name them for a screen reader), so that the bar holds on two lines */
+@media (max-width: 480px) {
+  .guide-bar .gs-sound, .guide-bar .gs-chords { font-size: 0; }
+  .guide-bar .gs-sound select, .guide-bar .gs-chords select { margin-left: 0; }
+  .guide-bar .gs-place { gap: 6px 8px; }
+}
+/* The sound's status (samples loading, an error): under the bar's right end, over the page, never in its flow */
+.guide-bar .gs-status { position: absolute; top: 100%; right: 16px; z-index: 6; max-width: min(36em, calc(100% - 32px)); margin: 4px 0 0;
+  padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--warn);
+  font-size: 13px; line-height: 1.4; box-shadow: 0 4px 12px rgb(0 0 0 / .12); }
+.guide-bar .gs-status[hidden] { display: none; }
+
+/* The on-screen Exquis as a column, from 1400 px wide (docs/guide_exquis.js: WIDE): the text gives it the room; the
+   block keeps the window's whole width, as on the app's pages, and the column begins under it */
+@media (min-width: 1400px) {
+  html.gx-column body { padding-right: var(--gx-w, 360px); }
+  html.gx-column .guide-top { margin-right: calc(-1 * var(--gx-w, 360px)); }
+}
+
+/* A chip: a notion named before the tab that introduces it (<a class="term" data-term="...">, docs/guide_site.js gives
+   its link and definition from the glossary): the text's colour, a dotted underline; a tap opens .term-pop under it */
+a.term { color: inherit; text-decoration: underline dotted var(--muted); text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  cursor: help; border-radius: 3px; }
+a.term:hover, a.term[aria-expanded="true"] { text-decoration-color: var(--shared); text-decoration-style: solid; }
+a.term:focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
+.term-pop { position: absolute; z-index: 20; display: block; box-sizing: border-box; max-width: min(22rem, calc(100vw - 32px));
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+  font: 14px/1.45 var(--font-app, inherit); box-shadow: 0 4px 12px rgb(0 0 0 / .15); }
+.term-pop a { color: var(--shared); font-weight: 600; white-space: nowrap; }

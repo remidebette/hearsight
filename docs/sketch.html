@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketchpad · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+<style>
+/* The sketchpad's own parts; the rest is the guides' (theory_pages.css: the figures, the playable Tonnetz's
+   triangles, the folds, the "i" sources, the marks of what is not yet heard) */
+.sk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; }
+.sk-bar button, .sk-tools button, .sk-picked button, .sk-row button, .sk-tries button, .shelf button {
+  font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 4px 12px; min-height: 40px; cursor: pointer; }
+.sk-bar button:hover:not(:disabled), .sk-tools button:hover:not(:disabled), .sk-picked button:hover:not(:disabled),
+.sk-row button:hover:not(:disabled), .sk-tries button:hover:not(:disabled), .shelf button:hover { border-color: var(--ink); }
+.sk-bar button:disabled, .sk-tools button:disabled, .sk-picked button:disabled { color: var(--muted); cursor: default; }
+.sk-bar button[aria-pressed="true"], .sk-tries button[aria-pressed="true"], .sk-tools .seg button[aria-pressed="true"] {
+  background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+.sk-bar label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+.sk-bar input { font: inherit; width: 4.2em; min-height: 40px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); }
+/* The loop: a tile per chord, wider for a longer chord, a mark between two (solid: a strong root move, dashed: a
+   weak one) and after the last (the move back to the first) */
+.sk-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 4px; margin: 4px 0 0; }
+.sk-strip .slot { min-height: 56px; line-height: 1.2; padding: 4px 6px; touch-action: pan-y; }
+.sk-strip .slot small { white-space: nowrap; }
+.sk-strip .slot.drag { cursor: grabbing; z-index: 2; opacity: 0.85; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+.sk-strip .slot.snd { border-color: var(--band); background: var(--band-soft); }
+.sk-strip .arr { flex: none; width: 12px; }
+.sk-strip .arr.back { opacity: 0.5; }
+.sk-strip .add { min-width: 44px; min-height: 56px; border: 1px dashed var(--line); border-radius: 8px; background: none;
+  color: var(--muted); font: inherit; font-size: 1.2rem; cursor: pointer; }
+.sk-strip .add:disabled { cursor: default; opacity: 0.5; }
+.sk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: 0.9rem; }
+.sk-tools .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.sk-tools .seg button { border: 0; border-radius: 0; }
+.sk-tools .seg button + button { border-left: 1px solid var(--line); }
+/* The Tonnetz: drawn round the key's home note, never moved by a tap; scrolled sideways on a narrow screen */
+.sk-wrap { overflow-x: auto; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.sk-wrap svg { display: block; width: 100%; min-width: 600px; height: auto; }
+#sk-svg .tl { font-size: 12px; }
+#sk-svg .tr.in { fill: var(--shared-soft); }
+#sk-svg .tr.snd { fill: var(--band-soft); }
+#sk-svg .sk-n circle { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+#sk-svg .sk-n text { font-size: 9px; fill: var(--muted); pointer-events: none; }
+#sk-svg .tf { font-size: 11px; font-weight: 700; fill: var(--page); pointer-events: none; }
+#sk-svg .ov { fill: none; pointer-events: none; }
+#sk-svg .ov.sel { stroke: var(--ink); stroke-width: 2.4; }
+#sk-svg .ov.pick { stroke: var(--warn); stroke-width: 2.4; stroke-dasharray: 5 3; }
+#sk-svg .dt { fill: var(--keys-soft); stroke: var(--keys); stroke-width: 2; pointer-events: none; }
+#sk-svg .dt.snd { fill: var(--band-soft); stroke: var(--band); stroke-width: 3; }
+#sk-svg .mv-strong, #sk-svg .mv-weak { pointer-events: none; }
+#sk-svg .back { opacity: 0.5; }
+#sk-svg .head.strong { fill: var(--keys); }
+#sk-svg .head.weak { fill: var(--shared); }
+#sk-svg .bd circle { fill: var(--ink); }
+#sk-svg .bd text { fill: var(--bg); font-size: 10px; font-weight: 700; pointer-events: none; }
+#sk-svg .bd.back { opacity: 0.45; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
+.legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.sw.in { background: var(--shared-soft); }
+.sw.nb { background: var(--page-soft); border-color: var(--page); }
+.sw.sounding { background: var(--band-soft); border-color: var(--band); }
+.sw.dt { background: var(--keys-soft); border-color: var(--keys); border-radius: 50%; }
+.sw.home { border: 2px solid var(--keys); }
+.sk-picked { margin: 8px 0 0; padding: 6px 10px; border: 1px dashed var(--warn); border-radius: 8px; }
+.sk-picked[hidden] { display: none; }
+.sk-picked p { margin: 0 0 4px; }
+.sk-picked div { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Typing, the moves between the chords, the readings, what to try, keeping */
+.sk-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 8px 0 0; }
+.sk-row input { font: inherit; min-height: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); flex: 1 1 16em; min-width: 0; max-width: 28em; }
+.status { color: var(--warn); font-weight: 600; font-size: 0.9rem; margin: 4px 0 0; }
+.status:empty { display: none; }
+.juncs { list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.92rem; }
+.juncs li { padding: 5px 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.juncs li.back { font-style: italic; }
+.juncs .fl { color: var(--page); font-weight: 600; }
+.juncs .nt { color: var(--muted); }
+.tag.strong { background: var(--keys-soft); color: var(--keys); }
+.tag.weak { background: var(--shared-soft); color: var(--shared); }
+.reads { list-style: none; padding: 0; margin: 0; }
+.reads > li { padding: 8px 0; border-top: 1px solid var(--line); }
+.reads > li:first-child { border-top: 0; }
+.reads .what { font-weight: 600; }
+.sk-tries h3 { margin: 14px 0 6px; font-size: 1rem; }
+.sk-tries ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sk-tries li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 6px 4px 10px; }
+.sk-tries li.now { border-color: var(--band); }
+.sk-tries .txt { flex: 1 1 14em; min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.sk-tries .chips { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-right: 6px; vertical-align: middle; }
+.sk-tries .none { color: var(--muted); font-style: italic; margin: 4px 0; }
+.shelf { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.shelf li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); }
+.shelf .line { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.shelf label.tick { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 0.9rem; }
+.shelf label.tick input { width: 20px; height: 20px; margin: 0; }
+.shelf textarea { font: inherit; width: 100%; min-height: 3em; resize: vertical; margin: 4px 0 0; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.ear li { margin: 8px 0; }
+</style>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html" aria-current="page">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#sk-fig">Your loop</a></li>
+    <li><a href="#type">Type chords</a></li>
+    <li><a href="#moves">Between the chords</a></li>
+    <li><a href="#readings">What the loop does</a></li>
+    <li><a href="#try">What to try</a></li>
+    <li><a href="#ear">By ear</a></li>
+    <li><a href="#keep">Keeping sketches</a></li>
+    <li><a href="#sources">Where the readings come from</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Sketchpad</h1>
+  <p class="sub">Write a <a class="term" href="start.html" data-term="loop">loop</a> of your own and play it round:
+  tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map</a> or type their names. The
+  page says what the chords do; your ear decides.</p>
+</header>
+
+<figure id="sk-fig">
+<div class="sk-bar" role="group" aria-label="Play the loop">
+  <button type="button" id="sk-once" data-seq aria-pressed="false">▶ Play once</button>
+  <button type="button" id="sk-loop" data-seq aria-pressed="false">⟳ Loop</button>
+  <button type="button" id="sk-stop">■ Stop</button>
+  <button type="button" id="sk-undo">↶ Undo</button>
+  <label>Tempo <input type="number" id="sk-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
+</div>
+<div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
+<div class="sk-tools" id="sk-tools"></div>
+<div class="sk-wrap" id="sk-wrap"></div>
+<p class="legend" aria-label="What the map shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
+  <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R</span><span><i class="sw sounding"></i>sounding</span><span><i class="sw home"></i>the key's
+  home chord</span><span><i class="sw dt"></i>notes of another chord</span></p>
+<div class="sk-picked" id="sk-picked" hidden></div>
+<figcaption class="try"><span>Try: press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in
+place of the chord chosen; drag a chord of the loop to move it. On the keyboard: one chord a bar. Listen for: which chord
+sounds like home?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="type">Type chords</h2>
+<div class="sk-row"><input type="text" id="sk-typed" placeholder="C Am F G, or A minor: Am*2 F G*1/2" autocomplete="off"
+    spellcheck="false" aria-label="Chords by name" aria-describedby="sk-typed-hint">
+  <button type="button" id="sk-typed-use">Use as the loop</button>
+  <button type="button" id="sk-typed-add">Add after the chord chosen</button></div>
+<p class="howto" id="sk-typed-hint">Names as on a chart (Cmaj7, G7/B, F♯m7♭5, B♭sus4). A chord lasts one bar; write
+<code>*2</code> or <code>*1/2</code> after it for two bars or half a bar. A key before a colon sets the key.</p>
+<p class="status" id="sk-typed-status" role="status"></p>
+
+<h2 id="moves">Between the chords</h2>
+<p>How each chord goes to the next, and the last back to the first: the root's move, <a class="term"
+href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>; the move's short name when it has one;
+the notes held and those that move.</p>
+<ol class="juncs" id="sk-juncs" aria-label="The moves between the chords"></ol>
+<p class="howto" id="sk-juncs-src"></p>
+
+<h2 id="readings">What the loop does</h2>
+<ul class="reads" id="sk-reads"></ul>
+
+<h2 id="try">What to try</h2>
+<figure id="try-fig">
+<p id="sk-try-from"></p>
+<div class="sk-tries" id="sk-tries"></div>
+<figcaption class="try"><span>Try: Hear plays the loop with the change, Keep puts it in (Undo takes it back). Listen
+for: does the change make the loop come home more, or less?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="ear">By ear</h2>
+<p>This page cannot listen: what it says about how a loop sounds is what the theory claims. Check it on the keyboard.</p>
+<ol class="ear" id="sk-ear"></ol>
+
+<h2 id="keep">Keeping sketches</h2>
+<p>Kept in this browser only. Tick heard once you have played a sketch and checked what you wanted to hear; the note
+is yours.</p>
+<div class="sk-row"><input type="text" id="sk-save-name" placeholder="my_song verse" autocomplete="off" aria-label="Name of the sketch">
+  <button type="button" id="sk-save">Keep this sketch</button></div>
+<p class="status" id="sk-keep-status" role="status"></p>
+<ul class="shelf" id="sk-shelf"></ul>
+<h3>As one line of text</h3>
+<div class="sk-row"><input type="text" id="sk-export" readonly aria-label="The sketch as a line">
+  <button type="button" id="sk-copy">Copy</button></div>
+<div class="sk-row"><input type="text" id="sk-import" placeholder="C major: C Am F G" autocomplete="off" spellcheck="false"
+    aria-label="A line to read">
+  <button type="button" id="sk-import-go">Read this line</button></div>
+
+<details class="more" id="sources"><summary>More: where the readings come from</summary>
+<ul>
+  <li>The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named
+  chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2,
+  pp. 512-522 (read); <a href="change.html#flips">The map of chords</a>.</li>
+  <li>Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened
+  To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three
+  orders proved in Lean: <a href="proofs.html">What is proved</a>).</li>
+  <li>Home and the positions: Philip Tagg, <em>Everyday Tonality II</em> (2014), the positions pp. 414-415 and
+  424-425, the shuttles pp. 371-400 (read); <a href="loops.html#tagg">Loops</a>.</li>
+  <li>The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.</li>
+  <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
+  "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
+</ul>
+</details>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script id="sketch-music">
+// ---------------------------------------------------------------- the sketch (pure functions, run in Node by
+// scripts/sketch_page_test.py)
+// A sketch is a key (tonic, minor), a tempo and 2 to 8 chords, each {root, q, bass, bars}: its root and bass as pitch
+// classes (bass null: the root), its quality as hearsight/webui/theory.js's tables write it ("", "m", "7", "maj7"...)
+// and its length in bars. Every rule of music is Theory's (T): the qualities' notes, the chords' names (shapeName) and
+// numerals (keyChord, numeral), the flips (flip), the short name of a move (changeLabel), the voices that move
+// (voices), strong and weak moves, the shape, the modes that fit and a loop read in a mode, the key's chords, the three
+// orders and the pairings (reorderings, rootPairings), the steps of another progression (variationOptions, Apply,
+// Words), the reading of typed names (typedChart, readChordName). What is the page's own: the voicing (the bass low,
+// the other notes each at one pitch, as the guides' figures play them), the drawing of the map (from Theory's Tonnetz
+// pad layout, padNote), which copy of a chord the path takes, the line of text a sketch is written as, the edits and
+// the kept list. Limits: the shape is read for four chords of the same length (theory.js's shape takes one root a
+// slot); the modes' reading for triads only; a chord of a quality the shapes do not list (6/9, 7♭9...) gets its
+// triad's numeral, its quality after it.
+function sketchMusic(T) {
+  "use strict";
+  const Q = T.TABLES.qualities, VT = T.TABLES.variations;
+  const LENGTHS = [0.5, 1, 2], MIN = 2, MAX = 8, BEATS = 4;      // bars a chord may last; chords in a loop; beats a bar
+  const TEMPO = { low: 40, high: 200, start: 90 };
+  const START = "C Am F G";                                       // the made-up loop a first visit starts with
+  const MODES = ["major", "minor"];
+  const VOICE = { bass: 36, upper: 55, from: 7 };   // MIDI: the bass from C2; the other notes from G3 (pitch class 7) to F♯4
+
+  // ---- chords
+  const chord = (root, q, bass = null, bars = 1) => ({ root, q, bass, bars });
+  const sameChord = (a, b) => a.root === b.root && a.q === b.q && a.bass === b.bass;
+  const sortedText = (xs) => [...xs].sort((a, b) => a - b).join();
+  // The triad a quality is (its notes exactly a triad's), or null; the triad it holds (the first kind, Theory.KINDS'
+  // order, whose notes it has), for the numeral of a quality the shapes do not list
+  const kindOf = (q) => T.KINDS.find((k) => sortedText(T.TRIADS[k]) === sortedText(Q[q].tones)) || null;
+  const triadIn = (q) => T.KINDS.find((k) => T.TRIADS[k].every((d) => Q[q].tones.includes(d))) || null;
+  const tonesOf = (c) => Q[c.q].tones.map((d) => T.up(c.root, d));
+  const notesOf = (c) => [...new Set([c.bass === null ? c.root : c.bass, ...tonesOf(c)])];   // the bass first
+  // [root, kind] of a triad with no bass of its own outside it, else null; of a major or minor one only (flips)
+  const triadOf = (c) => {
+    const k = kindOf(c.q);
+    return k && (c.bass === null || tonesOf(c).includes(c.bass)) ? [c.root, k] : null;
+  };
+  const flipOf = (c) => { const t = triadOf(c); return t && (t[1] === "maj" || t[1] === "min") ? t : null; };
+  const midisOf = (c) => [VOICE.bass + (c.bass === null ? c.root : c.bass), ...tonesOf(c).map((p) => VOICE.upper + T.between(VOICE.from, p))];
+  // How a figure's element says its chord (as the guides' triangles do): "0M", "9m" for a major or minor triad, else
+  // its root and notes
+  const chordId = (c) => { const t = flipOf(c); return t ? t[0] + (t[1] === "maj" ? "M" : "m") : c.root + ":" + notesOf(c).join("."); };
+
+  // ---- the key and names
+  const modeOf = (st) => (st.minor ? "minor" : "major");
+  const keyOf = (st) => ({ ...T.key(st.tonic, modeOf(st)), mode: modeOf(st) });
+  // The major home the steps of another progression count from: the key's tonic, or the relative major of a minor key
+  const majorHome = (st) => (st.minor ? T.up(st.tonic, -VT.degrees.minorHome) : st.tonic);
+  const nameOf = (key, c) => T.shapeName([c.root, c.q], key.names) + (c.bass === null ? "" : "/" + key.names[c.bass]);
+  function numeralOf(key, c) {
+    let base;
+    if (T.SHAPES.includes(c.q)) base = T.keyChord([c.root, c.q], key.tonic, key.mode).numeral;
+    else {
+      const k = triadIn(c.q);
+      base = (k ? T.numeral(c.root, k, key.tonic, key.scale) : T.degree(c.root, key.tonic, key.scale)) + ` (${c.q})`;
+    }
+    return base + (c.bass === null ? "" : "/" + T.degree(c.bass, key.tonic, key.scale));
+  }
+  const inKey = (key, c) => notesOf(c).every((p) => key.scale.includes(p));
+  const panelChord = (key, c) => ({ name: nameOf(key, c), root: c.root, pcs: notesOf(c), notes: midisOf(c) });
+
+  // ---- lengths, the line of text
+  const barsText = (b) => (b < 1 ? "1/" + Math.round(1 / b) : String(b));
+  const barsWords = (b) => (b === 1 ? "1 bar" : b < 1 ? "½ bar" : b + " bars");
+  function readBars(s) {
+    const m = /^(\d+)(?:\/(\d+))?$/.exec(s.replace("½", "1/2"));
+    if (!m) return null;
+    const v = m[2] ? +m[1] / +m[2] : +m[1];
+    return LENGTHS.includes(v) ? v : null;
+  }
+  const seconds = (st, c) => (c.bars * BEATS * 60) / st.tempo;
+  const SEPARATORS = /(?:->|=>|→|[|,\s])+/;   // as Theory.typedChart splits a progression
+  // "A minor" -> {tonic, minor}; a tonic alone is major; null when not read
+  function readKey(text) {
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    if (!words.length || words.length > 2) return null;
+    const tonic = T.readChordName(words[0][0].toUpperCase() + words[0].slice(1));
+    const mode = (words[1] || "major").toLowerCase();
+    if (!tonic || tonic.quality || tonic.bass !== null || !MODES.includes(mode)) return null;
+    return { tonic: tonic.root, minor: mode === "minor" };
+  }
+  // Chords typed by name, each read by Theory.typedChart, a length after * ("Am*2", "G*1/2"), a key before a colon
+  // ("A minor: Am F C G"): {key (or null), chords, unread}
+  function parse(text) {
+    let key = null, body = text;
+    const unread = [], chords = [], colon = text.indexOf(":");
+    if (colon >= 0) {
+      key = readKey(text.slice(0, colon));
+      if (!key) unread.push(text.slice(0, colon).trim() + ":");
+      body = text.slice(colon + 1);
+    }
+    for (const word of body.split(SEPARATORS).filter(Boolean)) {
+      const [name, len, ...more] = word.split("*");
+      const bars = len === undefined ? 1 : readBars(len);
+      const got = T.typedChart(name, 0);
+      if (more.length || bars === null || got.unread.length || got.chart.length !== 1) { unread.push(word); continue; }
+      const [root, q, bass] = got.chart[0];
+      chords.push(chord(root, q, bass, bars));
+    }
+    return { key, chords, unread };
+  }
+  // The sketch as one line: "C major: C Am*2 F G*1/2"
+  const line = (st) => keyOf(st).label + ": "
+    + st.chords.map((c) => nameOf(keyOf(st), c) + (c.bars === 1 ? "" : "*" + barsText(c.bars))).join(" ");
+
+  // ---- the state and its edits: each edit gives a new state, or null where it is not allowed
+  const copy = (st) => ({ ...st, chords: st.chords.map((c) => ({ ...c })) });
+  function start(tonic = 0, minor = false) {
+    return { tonic, minor, tempo: TEMPO.start, chords: parse(START).chords, sel: 0 };
+  }
+  const edits = {
+    select(st, i) { return i >= 0 && i < st.chords.length ? { ...copy(st), sel: i } : null; },
+    bars(st, i, b) {
+      if (!LENGTHS.includes(b) || st.chords[i].bars === b) return null;
+      const out = copy(st);
+      out.chords[i].bars = b;
+      return out;
+    },
+    move(st, i, by) {
+      const j = i + by;
+      if (j < 0 || j >= st.chords.length || i === j) return null;
+      const out = copy(st);
+      [out.chords[i], out.chords[j]] = [out.chords[j], out.chords[i]];
+      out.sel = j;
+      return out;
+    },
+    // chord i taken out and put back at place j (a drag): the chords between shift by one
+    moveTo(st, i, j) {
+      if (i === j || Math.min(i, j) < 0 || Math.max(i, j) >= st.chords.length) return null;
+      const out = copy(st);
+      out.chords.splice(j, 0, ...out.chords.splice(i, 1));
+      out.sel = j;
+      return out;
+    },
+    remove(st, i) {
+      if (st.chords.length <= MIN) return null;
+      const out = copy(st);
+      out.chords.splice(i, 1);
+      out.sel = Math.min(i, out.chords.length - 1);
+      return out;
+    },
+    insert(st, at, c) {
+      if (st.chords.length >= MAX || at < 0 || at > st.chords.length) return null;
+      const out = copy(st);
+      out.chords.splice(at, 0, { ...c });
+      out.sel = at;
+      return out;
+    },
+    // A chord put in place of another keeps that one's length
+    replace(st, i, c) {
+      if (sameChord(st.chords[i], c)) return null;
+      const out = copy(st);
+      out.chords[i] = { ...c, bars: st.chords[i].bars };
+      out.sel = i;
+      return out;
+    },
+    chords(st, chords, sel = 0) {
+      if (chords.length < MIN || chords.length > MAX) return null;
+      return { ...copy(st), chords: chords.map((c) => ({ ...c })), sel: Math.max(0, Math.min(sel, chords.length - 1)) };
+    },
+  };
+
+  // ---- the moves between successive chords, and back from the last to the first
+  // The short name of a move between two major or minor triads (Theory.changeLabel: P, L, R, S, N, H, R′, +½, −½, or
+  // the numeral of a mediant counted from the first chord's root), with its words; null when it has none
+  const MOVE_WORDS = { P: "parallel", L: "leading tone", R: "relative", S: "slide", N: "Nebenverwandt", H: "hexpole",
+    "R′": "one note kept", "+½": "a half step up", "−½": "a half step down" };
+  function moveName(key, a, b) {
+    const fa = flipOf(a), fb = flipOf(b);
+    if (!fa || !fb) return null;
+    const label = T.changeLabel(fa, fb);
+    return !label ? null : label in MOVE_WORDS ? `${label} (${MOVE_WORDS[label]})` : `${label} of ${key.names[a.root]} (a mediant)`;
+  }
+  function junction(key, a, b) {
+    const d = T.between(a.root, b.root), xs = notesOf(a), ys = notesOf(b);
+    const names = (ps) => ps.map((p) => key.names[p]);
+    return { from: nameOf(key, a), to: nameOf(key, b), distance: d, move: T.TABLES.moves[d], strong: T.strong(a.root, b.root),
+      name: moveName(key, a, b), held: names(xs.filter((p) => ys.includes(p))),
+      voices: T.voices(xs, ys).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) };
+  }
+  // A junction's notes in words: "C E held; G up to A"
+  function noteWords(j) {
+    const moved = j.voices.map((v) => `${v.from} ${v.up ? "up" : "down"} to ${v.to}`).join(", ");
+    return [j.held.length ? j.held.join(" ") + " held" : "no note held", moved].filter(Boolean).join("; ");
+  }
+  function junctions(st) {
+    const key = keyOf(st), n = st.chords.length;
+    return st.chords.map((c, i) => ({ ...junction(key, c, st.chords[(i + 1) % n]), at: i, back: i === n - 1 }));
+  }
+
+  // ---- the map: Theory's Tonnetz pad layout (padNote: a steps up-right, b up-left) drawn flat, the tonic in the
+  // middle. Columns c = a - b, rows r = a + b: one column right is a fifth up, one row up a major third up-right.
+  // Every small triangle is a triad: pointing up, major (root bottom-left), pointing down, minor (root top-left)
+  const SIDE = 56, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-10, 10], ROWS = [-3, 3];
+  const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
+  const even = (x) => Math.abs(x % 2) === 0;
+  const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
+  const VIEW = { x: (COLS[0] - 1.2) * SIDE / 2, y: -(ROWS[1] + 0.7) * HIGH, w: (COLS[1] - COLS[0] + 2.4) * SIDE / 2,
+                 h: (ROWS[1] - ROWS[0] + 1.4) * HIGH };
+  function lattice(tonic) {
+    const points = [], tris = [];
+    for (let r = ROWS[0]; r <= ROWS[1]; r++) {
+      for (let c = COLS[0]; c <= COLS[1]; c++) if (even(c + r)) points.push({ c, r, pc: pcAt(tonic, c, r), at: xy(c, r) });
+    }
+    const tri = (kind, corners) => {
+      const pts = corners.map(([c, r]) => xy(c, r)), mid = [0, 1].map((d) => (pts[0][d] + pts[1][d] + pts[2][d]) / 3);
+      tris.push({ i: tris.length, kind, root: pcAt(tonic, ...corners[0]), notes: corners.map(([c, r]) => pcAt(tonic, c, r)), pts, mid,
+                  corners: corners.map(([c, r]) => c + "," + r) });
+    };
+    for (let r = ROWS[0]; r < ROWS[1]; r++) {
+      for (let c = COLS[0]; c <= COLS[1] - 2; c++) {
+        if (even(c + r)) tri("maj", [[c, r], [c + 1, r + 1], [c + 2, r]]);
+        else tri("min", [[c, r + 1], [c + 1, r], [c + 2, r + 1]]);
+      }
+    }
+    // A triangle inside the drawing has its three neighbours drawn (each shares two corners with it): a chord of the
+    // path is drawn on one of those, so that its flips are always beside it
+    for (const t of tris) t.inner = tris.filter((u) => u.corners.filter((k) => t.corners.includes(k)).length === 2).length === 3;
+    return { points, tris };
+  }
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const nearest = (items, at, pos) => items.reduce((best, it) => (!best || dist(pos(it), at) < dist(pos(best), at) - 1e-9 ? it : best), null);
+  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, its root's dot
+  // nearest and each other note's dot nearest that root
+  function placeAt(lat, c, at) {
+    const t = flipOf(c);
+    if (t) {
+      const tri = nearest(lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]), at, (x) => x.mid);
+      return { tri: tri.i, dots: null, mid: tri.mid };
+    }
+    const root = nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
+    const dots = notesOf(c).map((pc) => (pc === c.root ? root : nearest(lat.points.filter((p) => p.pc === pc), root.at, (p) => p.at)));
+    const mid = [0, 1].map((d) => dots.reduce((s, p) => s + p.at[d], 0) / dots.length);
+    return { tri: null, dots: dots.map((p) => [p.c, p.r]), mid };
+  }
+  // The loop's path: each chord at the copy nearest the chord before; the first chord's copy the one whose path stays
+  // nearest the middle of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop
+  // closing)
+  function place(st) {
+    const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
+    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, mid: x.mid }))
+      : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
+    let best = null;
+    for (const s of starts) {
+      const path = [s];
+      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], path[i - 1].mid));
+      const far = Math.max(...path.map((p) => dist(p.mid, [0, 0])));
+      const length = path.slice(1).reduce((sum, p, i) => sum + dist(p.mid, path[i].mid), 0);
+      if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length };
+    }
+    const path = best.path;
+    return { lattice: lat, path, back: placeAt(lat, first, path[path.length - 1].mid) };
+  }
+  // The three chords one flip from chord i, each at its copy beside the chord's (they share an edge with it)
+  function neighbours(st, placed, i) {
+    const t = flipOf(st.chords[i]), at = placed.path[i];
+    if (!t || at.tri === null) return [];
+    return ["P", "L", "R"].map((letter) => {
+      const [root, kind] = T.flip(t[0], t[1], letter);
+      const tri = nearest(placed.lattice.tris.filter((x) => x.root === root && x.kind === kind), at.mid, (x) => x.mid);
+      return { letter, root, kind, tri: tri.i };
+    });
+  }
+
+  // ---- readings of the whole loop (Tagg's positions and the shape's words: theory_pages.js's loopLines, the page's)
+  function readings(st) {
+    const key = keyOf(st), cs = st.chords, roots = cs.map((c) => c.root);
+    const evenBars = cs.every((c) => c.bars === cs[0].bars);
+    const shape = cs.length === 4 && evenBars ? T.shape(roots) : null;
+    const noShape = shape ? null : cs.length !== 4 ? "four" : !evenBars ? "lengths" : "still";
+    const heard = [...new Set(cs.flatMap(notesOf))];
+    const triads = cs.map(triadOf), mode = modeOf(st);
+    const reading = shape && triads.every((t) => t && t[1] !== "aug") ? T.reading(triads, key.tonic, mode) : null;
+    return { key, numerals: cs.map((c) => numeralOf(key, c)), names: cs.map((c) => nameOf(key, c)), shape, noShape,
+      arrives: shape ? cs.map((c, i) => i).filter((i) => shape.roles[i] === "destination") : [],
+      home: key.names[key.tonic], fits: T.fits(heard, key.tonic), mode, reading,
+      pairings: cs.length === 4 ? T.rootPairings(roots) : null };
+  }
+
+  // ---- what to try from the chosen chord: each item the loop it gives ({chords, sel}) and its words
+  const familyOf = (id) => T.VARIATION_RULES.find((r) => r.id === id).family;
+  function suggestions(st) {
+    const key = keyOf(st), i = st.sel, c = st.chords[i], n = st.chords.length, name = (x) => nameOf(key, x), groups = [];
+    const replaced = (nc) => { const e = edits.replace(st, i, nc); return e && { chords: e.chords, sel: i }; };
+    const t = flipOf(c);
+    if (t) {
+      groups.push({ id: "flips", items: ["P", "L", "R"].map((letter) => {
+        const [root, kind] = T.flip(t[0], t[1], letter), nc = chord(root, T.TABLES.quality[kind]);
+        return { label: `${letter}: ${name(nc)}`, words: `${name(c)} becomes ${name(nc)}, ${numeralOf(key, nc)}`, ...replaced(nc) };
+      }) });
+    }
+    const raised = T.TABLES.raisedSeventh, added = st.minor ? [T.up(key.tonic, raised[raised.length - 1][0])] : [];
+    groups.push({ id: "key", items: T.keyChords(key.tonic, key.scale, added).map(([root, kind]) => chord(root, T.TABLES.quality[kind]))
+      .filter((nc) => !sameChord(nc, c)).map((nc) => ({ label: name(nc), words: numeralOf(key, nc), ...replaced(nc) })) });
+    if (n === 4) {
+      const own = (o) => o.map((j) => st.chords[j].root);
+      groups.push({ id: "orders", items: T.reorderings([0, 1, 2, 3]).slice(1).map((o) => {
+        const sh = st.chords.every((x) => x.bars === c.bars) ? T.shape(own(o)) : null;
+        return { label: o.map((j) => name(st.chords[j])).join(" "), words: sh ? sh.label : "no shape read",
+          chords: o.map((j) => ({ ...st.chords[j] })), sel: o.indexOf(i) };
+      }) });
+    }
+    const home = majorHome(st);
+    const chart = st.chords.map((x) => [T.between(home, x.root), x.q, x.bass === null ? null : T.between(home, x.bass)]);
+    const back = ([r, q, b]) => chord(T.up(home, r), q, b === null ? null : T.up(home, b));
+    const chartName = (m) => name(back(m));
+    const steps = [];
+    for (const o of T.variationOptions(chart, st.minor, true).filter((x) => x.at === i)) {
+      const v = T.variationApply(chart, o), fam = familyOf(o.rule), g = o.gives.length;
+      if (v.chart.length > MAX) continue;
+      // lengths: an added chord one bar, a chord put in place the length of the one it replaces, a rotation turns them
+      const bars = fam === "adding" ? [...st.chords.slice(0, o.at).map((x) => x.bars), ...o.gives.map(() => 1), ...st.chords.slice(o.at).map((x) => x.bars)]
+        : fam === "replacing" ? [...st.chords.slice(0, o.at).map((x) => x.bars), ...o.gives.map(() => c.bars), ...st.chords.slice(o.at + 1).map((x) => x.bars)]
+        : [...st.chords.slice(o.at), ...st.chords.slice(0, o.at)].map((x) => x.bars);
+      const rule = T.VARIATION_RULES.find((r) => r.id === o.rule);
+      steps.push({ label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
+        words: T.variationWords(chartName, chart, o, st.minor, true),
+        chords: v.chart.map((m, k) => ({ ...back(m), bars: bars[k] })),
+        sel: { adding: o.at + g, replacing: o.at, rotating: 0 }[fam] });
+    }
+    groups.push({ id: "steps", items: steps });
+    return groups.map((gr) => ({ ...gr, items: gr.items.filter((x) => x.chords) }));
+  }
+
+  // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
+  function earTips(st) {
+    const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], t = flipOf(c);
+    tips.push({ play: `Loop ${st.chords.map((x) => nameOf(key, x)).join(" ")} four times round.`,
+      listen: r.shape ? (r.arrives.length ? `Whether it comes to rest on ${[...new Set(r.arrives.map((i) => r.names[i]))].join(" and ")}, as its shape says.`
+        : "Whether it keeps moving without a place to rest, as its shape says.")
+        : `Where it seems to rest, and whether ${r.home} feels like home.` });
+    if (t) {
+      const [root, kind] = T.flip(t[0], t[1], "P"), p = chord(root, T.TABLES.quality[kind]);
+      const j = junction(key, c, p), v = j.voices[0];
+      tips.push({ play: `Play ${nameOf(key, c)}, then ${nameOf(key, p)} (its P), then ${nameOf(key, c)} again.`,
+        listen: `Only ${v.from} moves, a half step ${v.up ? "up" : "down"} to ${v.to}: the colour turns while the root stays.` });
+    }
+    const js = junctions(st).filter((j) => j.held.length === 2 && !j.back);
+    if (js.length) {
+      const j = js[0];
+      tips.push({ play: `Play ${j.from} → ${j.to} slowly and sing ${j.held.join(" or ")} through the change.`,
+        listen: "The held notes glue the two chords: the sung note never has to move." });
+    }
+    if (st.chords.length === 4) {
+      tips.push({ play: "Hear the two other orders under What to try, each played as long as yours.",
+        listen: "Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not." });
+    }
+    return tips;
+  }
+
+  // ---- keeping: the sketch as plain data, and the list kept in a storage (localStorage, or a stand-in)
+  const serial = (st) => ({ tonic: st.tonic, minor: !!st.minor, tempo: st.tempo,
+    chords: st.chords.map((c) => [c.root, c.q, c.bass, c.bars]) });
+  const isPc = (x) => Number.isInteger(x) && x >= 0 && x < T.N;
+  function unserial(o) {
+    if (!o || !isPc(o.tonic) || !Array.isArray(o.chords) || o.chords.length < MIN || o.chords.length > MAX) return null;
+    const chords = o.chords.map((c) => (Array.isArray(c) && isPc(c[0]) && Object.hasOwn(Q, c[1]) && (c[2] === null || isPc(c[2]))
+      && LENGTHS.includes(c[3]) ? chord(c[0], c[1], c[2], c[3]) : null));
+    if (chords.includes(null)) return null;
+    const tempo = Number.isFinite(o.tempo) ? Math.min(TEMPO.high, Math.max(TEMPO.low, Math.round(o.tempo))) : TEMPO.start;
+    return { tonic: o.tonic, minor: !!o.minor, tempo, chords, sel: 0 };
+  }
+  function shelf(storage, place = "transcriptor.sketches") {
+    const read = () => {
+      try {
+        const v = JSON.parse(storage.getItem(place));
+        return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+      } catch (e) { return {}; }
+    };
+    const write = (all) => { try { storage.setItem(place, JSON.stringify(all)); return true; } catch (e) { return false; } };
+    return {
+      list: () => Object.entries(read()).map(([name, v]) => ({ name, heard: !!(v && v.heard), note: String((v && v.note) || ""),
+        saved: v && v.saved, sketch: unserial(v && v.sketch) })).filter((x) => x.sketch).sort((a, b) => a.name.localeCompare(b.name)),
+      save(name, st, now = "") {
+        const all = read(), old = all[name] || {};
+        all[name] = { sketch: serial(st), heard: false, note: String(old.note || ""), saved: now };   // changed: not heard again
+        return write(all);
+      },
+      mark(name, fields) {
+        const all = read();
+        if (!all[name]) return false;
+        if ("heard" in fields) all[name].heard = !!fields.heard;
+        if ("note" in fields) all[name].note = String(fields.note);
+        return write(all);
+      },
+      remove(name) { const all = read(); delete all[name]; return write(all); },
+    };
+  }
+
+  return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
+    tonesOf, notesOf, midisOf, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
+    seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, placeAt, place,
+    neighbours, readings, suggestions, earTips, serial, unserial, shelf };
+}
+if (typeof module !== "undefined") module.exports = sketchMusic;
+</script>
+<script>
+// ---------------------------------------------------------------- the page
+// The sketchpad on the guides' shared parts (docs/theory_pages.js, `g`): the key of the bar at the top (g.tonic,
+// g.minor, g.onKey: a sketch in another key sets the bar's), the light / dark button, the Chords and Sound menus, the
+// folds and the "i" sources, the key's home chord outlined on the map (g.homeMarks), the loop of its own loop (Loops'
+// lines, g.loopLines). The sound is the guides' (GuideSound.strike: block or arpeggio as the Chords menu says), each
+// chord shown on the instrument panel (GuideExquis.show, its notes lit as they start); the page's own is the timing of
+// a loop at its tempo, one sequence at a time. Not yet heard.
+TheoryPages.run(function (g) {
+  const $ = (id) => document.getElementById(id);
+  if (!$("sk-fig")) return;
+  const esc = Util.esc;
+  const src = (text) => `<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>${esc(text)}</div></details>`;
+  const S = sketchMusic(Theory);
+  const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const kept = S.shelf(storage), DRAFT = "transcriptor.sketchDraft";
+  let st = (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })() || S.start(g.tonic, g.minor);
+  let past = [], picked = null, placed = null;   // past: [{st, label}] for Undo; picked: a triangle tapped once
+  const key = () => S.keyOf(st);
+
+  // ---- the key: the bar's. A sketch in another key (loaded, read, undone) puts its key in the bar's menus
+  function barKey(tonic, minor) {
+    if (tonic === g.tonic && minor === g.minor) return false;
+    $("pl-tonic").value = String(tonic);
+    $("pl-mode").value = minor ? "1" : "0";
+    $("pl-tonic").dispatchEvent(new Event("change"));
+    return true;
+  }
+  g.onKey(() => { st = { ...st, tonic: g.tonic, minor: g.minor }; picked = null; render(); });
+
+  // ---- edits: each kept for Undo (the choice of a chord alone is not)
+  function apply(next, label) {
+    if (!next) return false;
+    past.push({ st, label });
+    if (past.length > 50) past.shift();
+    st = next;
+    picked = null;
+    if (!barKey(st.tonic, st.minor)) render();
+    return true;
+  }
+
+  // ---- sound: chords struck by GuideSound (block or arpeggio), shown on the instrument panel; one sequence at a time
+  let playing = null;   // {owner, timers, light}
+  function strike(c, len) {
+    const onsets = GuideSound.strike(S.midisOf(c), len);
+    GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });
+  }
+  function stop() {
+    if (!playing) return;
+    const was = playing;
+    playing = null;
+    was.timers.forEach(clearTimeout);
+    was.light(-1);
+    GuideSound.stop();
+  }
+  // Plays chords (a list, or a function giving the list at each round of a loop), each for its length at the tempo;
+  // light(i) lights the one sounding (lit first, so that what is lit is what sounds), light(-1) at the end
+  function play(chords, { loop = false, owner, light = () => {} }) {
+    stop();
+    const me = playing = { owner, timers: [], light };
+    const round = () => {
+      const cs = typeof chords === "function" ? chords() : chords;
+      let t = 0;
+      cs.forEach((c, i) => {
+        const len = S.seconds(st, c);
+        me.timers.push(setTimeout(() => { if (playing === me) { light(i); strike(c, len); } }, t * 1000));
+        t += len;
+      });
+      me.timers.push(setTimeout(() => {
+        if (playing !== me) return;
+        if (loop) round(); else { playing = null; light(-1); }
+      }, t * 1000));
+    };
+    round();
+  }
+  // One chord alone (a tile or a triangle tapped): whatever plays stops, this chord sounds, lit while it does
+  const playOne = (c, light) => play([c], { owner: "one", light });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  const looping = () => !!playing && (playing.owner === "loop" || playing.owner === "once");
+  // The loop's own playing: its tiles and its chords on the map lit
+  function lightLoop(i) {
+    for (const el of $("sk-strip").querySelectorAll(".slot")) el.classList.toggle("snd", i >= 0 && +el.dataset.i === i);
+    for (const el of $("sk-wrap").querySelectorAll("[data-step]")) el.classList.toggle("snd", i >= 0 && +el.dataset.step === i);
+  }
+  function playLoop(loop) {
+    const owner = loop ? "loop" : "once";
+    if (playing && playing.owner === owner) { stop(); return; }
+    play(() => st.chords, { loop, owner, light: (i) => { lightLoop(i); pressed(owner, i >= 0); } });
+  }
+  function pressed(owner, on) {
+    $("sk-once").setAttribute("aria-pressed", String(on && owner === "once"));
+    $("sk-loop").setAttribute("aria-pressed", String(on && owner === "loop"));
+  }
+  $("sk-once").addEventListener("click", () => playLoop(false));
+  $("sk-loop").addEventListener("click", () => playLoop(true));
+  $("sk-stop").addEventListener("click", stop);
+  $("sk-undo").addEventListener("click", () => {
+    const last = past.pop();
+    if (!last) return;
+    st = last.st;
+    picked = null;
+    if (!barKey(st.tonic, st.minor)) render();
+  });
+  $("sk-tempo").addEventListener("change", () => {
+    const v = Math.round(+$("sk-tempo").value);
+    st = { ...st, tempo: Number.isFinite(v) && v > 0 ? Math.min(S.TEMPO.high, Math.max(S.TEMPO.low, v)) : S.TEMPO.start };
+    render();
+  });
+
+  // ---- the loop's tiles, the chosen chord's tools, the moves between the chords
+  // A tile dragged onto another's place moves its chord there (S.edits.moveTo). A drag starts once the pointer has gone
+  // DRAG_START px from where it went down; the click that would follow the drop is swallowed. The Move buttons do the
+  // same from the keyboard.
+  const DRAG_START = 8;
+  function dragTile(el) {
+    let from = null, dragging = false;
+    const end = () => { from = null; dragging = false; el.classList.remove("drag"); el.style.transform = ""; };
+    el.addEventListener("pointerdown", (e) => { if (e.button === 0) from = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener("pointermove", (e) => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y;
+      if (!dragging && Math.hypot(dx, dy) < DRAG_START) return;
+      if (!dragging) { dragging = true; el.setPointerCapture(e.pointerId); el.classList.add("drag"); }
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (!dragging) { from = null; return; }
+      const over = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x !== el && x.classList.contains("slot") && x.closest("#sk-strip"));
+      const i = +el.dataset.i;
+      end();
+      el.addEventListener("click", (c) => c.stopImmediatePropagation(), { capture: true, once: true });
+      if (over) apply(S.edits.moveTo(st, i, +over.dataset.i), "a chord moved");
+    });
+    el.addEventListener("pointercancel", end);
+  }
+  function renderStrip() {
+    const k = key(), js = S.junctions(st), n = st.chords.length;
+    let html = "";
+    st.chords.forEach((c, i) => {
+      const name = S.nameOf(k, c), num = S.numeralOf(k, c), j = js[i];
+      html += `<button type="button" class="slot${i === st.sel ? " from" : ""}" data-i="${i}" data-chord="${esc(S.chordId(c))}" aria-pressed="${i === st.sel}"`
+        + ` style="min-width: ${(3.4 + 2.2 * c.bars).toFixed(1)}em" aria-label="Chord ${i + 1}: ${esc(name)}, ${esc(num)}, ${esc(S.barsWords(c.bars))}">`
+        + `${esc(name)}<small>${esc(num)}</small><small>${esc(S.barsWords(c.bars))}</small></button>`
+        + `<i class="arr${j.strong ? "" : " weak"}${j.back ? " back" : ""}" title="${j.back ? "back to the first: " : ""}${j.strong ? "strong" : "weak"}, ${esc(j.move)}"></i>`;
+    });
+    html += `<button type="button" class="add" id="sk-dup" title="Add a copy of the chord chosen after it" aria-label="Add a copy of the chord chosen after it"${n >= S.MAX ? " disabled" : ""}>+</button>`;
+    $("sk-strip").innerHTML = html;
+    for (const el of $("sk-strip").querySelectorAll(".slot")) {
+      el.addEventListener("click", () => {
+        const i = +el.dataset.i, next = S.edits.select(st, i);
+        if (next) { st = next; picked = null; render(); }
+        // a loop playing goes on (the tile is chosen only); else the chord is heard alone, its tile lit
+        if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
+        $("sk-strip").querySelector(`.slot[data-i="${i}"]`)?.focus();
+      });
+      dragTile(el);
+    }
+    $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), "a copy added"));
+    $("sk-undo").disabled = !past.length;
+    $("sk-undo").title = past.length ? "Undo: " + past[past.length - 1].label : "Nothing to undo";
+  }
+  function renderTools() {
+    const k = key(), i = st.sel, c = st.chords[i], n = st.chords.length;
+    $("sk-tools").innerHTML = `<b>${i + 1}: ${esc(S.nameOf(k, c))}</b>
+      <span class="seg" role="group" aria-label="Length">${S.LENGTHS.map((b) => `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(S.barsWords(b))}</button>`).join("")}</span>
+      <button type="button" data-do="left" aria-label="Move left"${i ? "" : " disabled"}>◀</button>
+      <button type="button" data-do="right" aria-label="Move right"${i < n - 1 ? "" : " disabled"}>▶</button>
+      <button type="button" data-do="remove"${n > S.MIN ? "" : " disabled"}>Remove</button>`;
+    for (const b of $("sk-tools").querySelectorAll("[data-bars]")) b.addEventListener("click", () => apply(S.edits.bars(st, i, +b.dataset.bars), "a length changed"));
+    const act = { left: () => apply(S.edits.move(st, i, -1), "a chord moved"), right: () => apply(S.edits.move(st, i, 1), "a chord moved"),
+                  remove: () => apply(S.edits.remove(st, i), `${S.nameOf(k, c)} removed`) };
+    for (const b of $("sk-tools").querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
+  }
+  function renderJunctions() {
+    $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b>`
+      + `${j.back ? "<span>(back to the first)</span>" : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? "strong" : "weak"}</span>`
+      + `<span>${esc(j.move)}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
+    $("sk-juncs-src").innerHTML = "Where these come from " + src("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled."
+      + " The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read."
+      + " R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The map of chords counts it.");
+  }
+
+  // ---- the map: drawn round the key's home note (it follows the key, never a tap); the loop over it as a numbered path
+  function renderMap() {
+    const k = key();
+    placed = S.place(st);
+    const { lattice, path, back } = placed, V = S.VIEW, nb = S.neighbours(st, placed, st.sel);
+    const onPath = new Map(path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null));
+    const near = new Map(nb.map((x) => [x.tri, x.letter]));
+    const f = (v) => v.toFixed(1);
+    const pts = (t) => t.pts.map((p) => p.map(f).join(",")).join(" ");
+    const kindWord = { maj: "major", min: "minor" };
+    let tris = "", labels = "", nodes = "", over = "", moves = "", badges = "";
+    for (const t of lattice.tris) {
+      const c = S.chord(t.root, Theory.TABLES.quality[t.kind]), step = onPath.get(t.i);
+      const cls = `tr ${t.kind}${step !== undefined ? " in" : ""}${near.has(t.i) ? " nb" : ""}${picked === t.i ? " on" : ""}`;
+      tris += `<polygon points="${pts(t)}" class="${cls}" data-t="${t.i}" data-root="${t.root}" data-min="${t.kind === "min" ? 1 : 0}"`
+        + `${step !== undefined ? ` data-step="${step}"` : ""} role="button" tabindex="0" aria-label="${esc(k.names[t.root] + " " + kindWord[t.kind])}"/>`;
+      labels += `<text class="tl${S.inKey(k, c) ? "" : " out"}" x="${f(t.mid[0])}" y="${f(t.mid[1] + 4)}" text-anchor="middle">${esc(S.nameOf(k, c))}</text>`;
+      if (near.has(t.i)) labels += `<text class="tf" x="${f(t.mid[0])}" y="${f(t.mid[1] + 17)}" text-anchor="middle">${near.get(t.i)}</text>`;
+    }
+    for (const p of lattice.points) {
+      nodes += `<g class="sk-n"><circle cx="${f(p.at[0])}" cy="${f(p.at[1])}" r="8"/><text x="${f(p.at[0])}" y="${f(p.at[1] + 3)}" text-anchor="middle">${esc(k.names[p.pc])}</text></g>`;
+    }
+    const triOf = (i) => lattice.tris[i];
+    const at = (c, r) => lattice.points.find((p) => p.c === c && p.r === r).at;
+    path.forEach((p, i) => {
+      if (p.tri !== null) { if (i === st.sel) over += `<polygon class="ov sel" points="${pts(triOf(p.tri))}"/>`; }
+      else for (const [c, r] of p.dots) over += `<circle class="dt" data-step="${i}" data-chord="${esc(S.chordId(st.chords[i]))}" cx="${f(at(c, r)[0])}" cy="${f(at(c, r)[1])}" r="11"/>`;
+    });
+    // the moves: an arrow from each chord to the next, and back from the last to the first (lighter)
+    const arrow = (a, b, strong, extra) => {
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d < 1) return "";
+      const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], cut = Math.min(12, d / 3);
+      const s = [a[0] + u[0] * cut, a[1] + u[1] * cut], e = [b[0] - u[0] * (cut + 6), b[1] - u[1] * (cut + 6)];
+      const tip = [b[0] - u[0] * cut, b[1] - u[1] * cut], side = [-u[1] * 5, u[0] * 5];
+      const head = [tip, [e[0] + side[0], e[1] + side[1]], [e[0] - side[0], e[1] - side[1]]].map((p) => p.map(f).join(",")).join(" ");
+      const cls = strong ? "strong" : "weak";
+      return `<line class="mv-${cls}${extra}" x1="${f(s[0])}" y1="${f(s[1])}" x2="${f(e[0])}" y2="${f(e[1])}"/>`
+        + `<polygon class="head ${cls}${extra}" points="${head}"/>`;
+    };
+    const js = S.junctions(st);
+    path.forEach((p, i) => { if (i) moves += arrow(path[i - 1].mid, p.mid, js[i - 1].strong, ""); });
+    moves += arrow(path[path.length - 1].mid, back.mid, js[js.length - 1].strong, " back");
+    // the numbers: one badge per chord, side by side where two chords take the same place
+    const used = new Map();
+    const badge = (mid, text, cls) => {
+      const k2 = mid.map((v) => v.toFixed(0)).join(), n = used.get(k2) || 0;
+      used.set(k2, n + 1);
+      const x = mid[0] + n * 15 - 7, y = mid[1] - 18;
+      return `<g class="bd${cls}"><circle cx="${f(x)}" cy="${f(y)}" r="8"/><text x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${text}</text></g>`;
+    };
+    path.forEach((p, i) => { badges += badge(p.mid, i + 1, ""); });
+    if (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join()) badges += badge(back.mid, 1, " back");
+    const wrap = $("sk-wrap"), left = wrap.scrollLeft;
+    wrap.innerHTML = `<svg id="sk-svg" viewBox="${f(V.x)} ${f(V.y)} ${f(V.w)} ${f(V.h)}" role="group" aria-labelledby="sk-svg-t">`
+      + `<title id="sk-svg-t">The loop on the map of chords: ${esc(st.chords.map((c) => S.nameOf(k, c)).join(", "))}; each triangle a chord to hear</title>`
+      + `<g>${tris}</g><g>${over}</g><g aria-hidden="true">${nodes}</g><g aria-hidden="true">${labels}</g><g aria-hidden="true">${moves}</g><g aria-hidden="true">${badges}</g></svg>`;
+    wrap.scrollLeft = left;
+    const svg = $("sk-svg");
+    // the lit triangles drawn last, so that their outlines are not covered
+    for (const el of svg.querySelectorAll(".tr.in, .tr.nb, .tr.on")) el.parentNode.appendChild(el);
+    g.homeMarks(svg);
+    for (const el of svg.querySelectorAll(".tr")) {
+      const pick = () => tapTriangle(+el.dataset.t);
+      el.addEventListener("click", pick);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    }
+    renderPicked();
+  }
+  // On a narrow screen the map scrolls sideways: once, as the page opens, to the chosen chord
+  function scrollMap() {
+    const wrap = $("sk-wrap"), svg = $("sk-svg");
+    if (!svg || !placed || svg.clientWidth <= wrap.clientWidth) return;
+    const x = (placed.path[st.sel].mid[0] - S.VIEW.x) / S.VIEW.w * svg.clientWidth;
+    wrap.scrollLeft = Math.max(0, x - wrap.clientWidth / 2);
+  }
+  // A triangle tapped: heard alone, and picked; tapped again, it takes the chosen chord's place
+  function tapTriangle(i) {
+    const t = placed.lattice.tris[i], c = S.chord(t.root, Theory.TABLES.quality[t.kind]);
+    // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
+    if (picked === i) apply(S.edits.replace(st, st.sel, c), `${S.nameOf(key(), c)} put in`);
+    else { picked = i; renderMap(); }
+    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); });
+    $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
+  }
+  function renderPicked() {
+    const box = $("sk-picked");
+    if (picked === null) { box.hidden = true; box.innerHTML = ""; return; }
+    const k = key(), t = placed.lattice.tris[picked], c = S.chord(t.root, Theory.TABLES.quality[t.kind]), sel = st.chords[st.sel];
+    const name = S.nameOf(k, c), i = st.sel, n = st.chords.length;
+    box.hidden = false;
+    box.innerHTML = `<p><b>${esc(name)}</b> (${esc(S.numeralOf(k, c))}): tap it again to put it in place of chord ${i + 1}.</p>
+      <div><button type="button" data-do="replace"${S.edits.replace(st, i, c) ? "" : " disabled"}>In place of ${esc(S.nameOf(k, sel))}</button>
+      <button type="button" data-do="after"${n < S.MAX ? "" : " disabled"}>Add after it</button>
+      <button type="button" data-do="end"${n < S.MAX ? "" : " disabled"}>Add at the end</button>
+      <button type="button" data-do="drop">Unpick</button></div>`;
+    const act = { replace: () => apply(S.edits.replace(st, i, c), `${name} put in`), after: () => apply(S.edits.insert(st, i + 1, c), `${name} added`),
+                  end: () => apply(S.edits.insert(st, n, c), `${name} added`), drop: () => { picked = null; renderMap(); } };
+    for (const b of box.querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
+  }
+
+  // ---- what the loop does
+  const SRC = {
+    numerals: "Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality.",
+    shape: "12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled; the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean).",
+    tagg: "Philip Tagg, Everyday Tonality II (2014): the positions pp. 414-415 and 424-425; the shuttles pp. 371-400, read.",
+    modes: "The seven modes and a loop read in one: the tab Bright and dark, \"Loops in a mode\"; the roles are 12tone's (2025).",
+  };
+  function renderReadings() {
+    const r = S.readings(st), k = r.key, items = [];
+    const loop = st.chords.map((c) => ({ root: c.root, c }));
+    const lines = g.loopLines(loop, { root: k.tonic, min: st.minor }, (x) => S.nameOf(k, x.c), (x) => S.numeralOf(k, x.c));
+    items.push(`<span class="what">In ${esc(k.label)}:</span> ${r.numerals.map(esc).join(" ")} ${src(SRC.numerals)}`);
+    if (r.shape) {
+      const roles = r.names.map((nm, i) => `${esc(nm)} ${esc(r.shape.roles[i])}`).join(" · ");
+      items.push(`<span class="what">Its shape: ${esc(r.shape.label)}</span> (${esc(r.shape.kind)}): ${roles}; ${esc(lines.arrives)}.`
+        + ` The three ways of pairing its chords (1-2 with 3-4, 1-3 with 2-4, 1-4 with 2-3) hold ${r.pairings.join(", ")} strong moves. ${src(SRC.shape)}`);
+    } else {
+      const why = { four: "The shape is read for loops of four chords.", lengths: "The shape is read here for four chords of the same length (one a slot).",
+                    still: "The root never moves: no shape." }[r.noShape];
+      items.push(`<span class="what">Its shape:</span> ${esc(why)} ${src(SRC.shape)}`);
+    }
+    items.push(`<span class="what">Home and the positions:</span> ${esc(lines.home || r.home + " is not in the loop: no positions")} ${src(SRC.tagg)}`);
+    let modes = `<span class="what">Modes on ${esc(r.home)} that hold all its notes:</span> ${esc(r.fits.length ? r.fits.join(", ") : "none of the seven")}.`;
+    if (r.reading) {
+      const rd = r.reading, mode = r.mode;
+      const pinned = rd.pinned ? `pinned to ${mode}` : rd.fits.includes(mode) ? `open (fits ${mode} and ${rd.fits.filter((m) => m !== mode).join(", ")})` : `leaves ${mode}`;
+      modes += ` In ${esc(k.label)}: ${rd.home ? `the home chord is a ${esc(rd.home)}` : "the home chord is not in the loop"}`
+        + `${rd.way_home ? `, reached by a ${esc(rd.way_home)}` : ""}; the loop rests ${rd.rests_in_mode === null ? "nowhere" : rd.rests_in_mode ? "on chords of the mode" : "on a chord from outside"};`
+        + ` ${rd.outside} chord${rd.outside === 1 ? "" : "s"} from outside; ${esc(pinned)}.`;
+    }
+    items.push(modes + ` ${src(SRC.modes)}`);
+    $("sk-reads").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+  }
+
+  // ---- what to try
+  const HEADS = { flips: ["Its flips", "One note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read."],
+    key: ["The key's other chords", "The chords of the key in the bar (a minor key's nine, with the leading note), as the instrument panel lists them."],
+    orders: ["The two other orders", "Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean)."],
+    steps: ["Steps from Moves that work", "As in \"Another progression from one\" on the tab Moves that work: each step with its source."] };
+  let shown = [];
+  function renderTry() {
+    const k = key(), c = st.chords[st.sel];
+    $("sk-try-from").textContent = `From ${S.nameOf(k, c)}, chord ${st.sel + 1} of your loop (tap another chord of the loop to try from it).`;
+    const groups = S.suggestions(st);
+    shown = groups.flatMap((gr) => gr.items);
+    let n = 0;
+    $("sk-tries").innerHTML = groups.map((gr) => `<h3>${esc(HEADS[gr.id][0])} ${src(HEADS[gr.id][1])}</h3>`
+      + (gr.items.length ? `<ul>${gr.items.map((it) => {
+        const i = n++;
+        return `<li data-item="${i}"><span class="txt"><b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}</span>`
+          + `<span class="chips" aria-hidden="true">${it.chords.map((x, j) => `<span class="chip" data-chord="${esc(S.chordId(x))}" data-j="${j}">${esc(S.nameOf(k, x))}</span>`).join("")}</span>`
+          + `<button type="button" data-hear="${i}" data-seq aria-pressed="false">Hear</button><button type="button" data-keep="${i}">Keep</button></li>`;
+      }).join("")}</ul>` : `<p class="none">Nothing here for ${esc(S.nameOf(k, c))}.</p>`)).join("");
+    for (const b of $("sk-tries").querySelectorAll("[data-hear]")) {
+      b.addEventListener("click", () => {
+        const i = +b.dataset.hear, it = shown[i], owner = "hear" + i, row = b.closest("li");
+        if (playing && playing.owner === owner) { stop(); return; }
+        play(it.chords, { owner, light: (j) => {
+          b.setAttribute("aria-pressed", String(j >= 0));
+          row.classList.toggle("now", j >= 0);
+          for (const ch of row.querySelectorAll(".chip")) ch.classList.toggle("now", +ch.dataset.j === j);
+        } });
+      });
+    }
+    for (const b of $("sk-tries").querySelectorAll("[data-keep]")) {
+      b.addEventListener("click", () => { const it = shown[+b.dataset.keep]; apply(S.edits.chords(st, it.chords, it.sel), `kept ${it.label}`); });
+    }
+  }
+
+  // ---- by ear, keeping
+  function renderEar() {
+    $("sk-ear").innerHTML = S.earTips(st).map((t) => `<li>Try: ${esc(t.play)} Listen for: ${esc(t.listen)} <span class="unheard">not yet heard</span></li>`).join("");
+  }
+  function renderShelf() {
+    const list = kept.list();
+    $("sk-shelf").innerHTML = list.length ? list.map((x, i) => `<li><div class="sk-row" style="margin:0"><b>${esc(x.name)}</b>
+        <button type="button" data-load="${i}">Load</button>
+        <label class="tick"><input type="checkbox" data-heard="${i}"${x.heard ? " checked" : ""}> heard</label>
+        <button type="button" data-del="${i}">Delete</button></div>
+        <div class="line">${esc(S.line(x.sketch))}${x.heard ? "" : " · not yet heard"}</div>
+        <textarea data-note="${i}" aria-label="Your note on ${esc(x.name)}" placeholder="A note: what you heard, what to try next">${esc(x.note)}</textarea></li>`).join("")
+      : `<li class="line">No sketch kept yet${storage ? "" : " (this browser keeps nothing here)"}.</li>`;
+    const say = (t) => { $("sk-keep-status").textContent = t; };
+    for (const b of $("sk-shelf").querySelectorAll("[data-load]")) b.addEventListener("click", () => {
+      const x = list[+b.dataset.load];
+      apply(x.sketch, `${x.name} loaded`);
+      $("sk-save-name").value = x.name;
+      say("");
+    });
+    for (const b of $("sk-shelf").querySelectorAll("[data-del]")) b.addEventListener("click", () => {
+      const x = list[+b.dataset.del];
+      say(kept.remove(x.name) ? `${x.name} deleted.` : "Could not delete: this browser keeps nothing here.");
+      renderShelf();
+    });
+    for (const b of $("sk-shelf").querySelectorAll("[data-heard]")) b.addEventListener("change", () => { kept.mark(list[+b.dataset.heard].name, { heard: b.checked }); renderShelf(); });
+    for (const b of $("sk-shelf").querySelectorAll("[data-note]")) b.addEventListener("change", () => kept.mark(list[+b.dataset.note].name, { note: b.value }));
+  }
+  $("sk-save").addEventListener("click", () => {
+    const name = $("sk-save-name").value.trim() || S.line(st);
+    $("sk-keep-status").textContent = kept.save(name, st, new Date().toISOString()) ? `Kept as "${name}" (not yet heard).` : "Could not keep it: this browser keeps nothing here.";
+    renderShelf();
+  });
+  $("sk-copy").addEventListener("click", async () => {
+    $("sk-export").select();
+    try { await navigator.clipboard.writeText($("sk-export").value); $("sk-keep-status").textContent = "Copied."; } catch (e) { $("sk-keep-status").textContent = "Selected: copy it with your keyboard."; }
+  });
+  // A line read: its chords (and key) become the loop; a name not read is said, and nothing changes
+  function readLine(text, status, add) {
+    const got = S.parse(text);
+    if (got.unread.length) { status.textContent = `Not read: ${got.unread.join(", ")}`; return; }
+    if (!got.chords.length) { status.textContent = "No chord to read."; return; }
+    let next = add ? got.chords.reduce((s, c, k) => s && S.edits.insert(s, st.sel + 1 + k, c), st)
+      : S.edits.chords(got.key ? { ...st, ...got.key } : st, got.chords);
+    if (next && add) next = { ...next, sel: st.sel + 1 };
+    if (!next) { status.textContent = `A loop holds ${S.MIN} to ${S.MAX} chords.`; return; }
+    status.textContent = "";
+    apply(next, add ? "chords added" : "chords typed");
+  }
+  $("sk-typed-use").addEventListener("click", () => readLine($("sk-typed").value, $("sk-typed-status"), false));
+  $("sk-typed-add").addEventListener("click", () => readLine($("sk-typed").value, $("sk-typed-status"), true));
+  $("sk-typed").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); readLine($("sk-typed").value, $("sk-typed-status"), false); } });
+  $("sk-import-go").addEventListener("click", () => readLine($("sk-import").value, $("sk-keep-status"), false));
+
+  function render() {
+    stopIfChanged();
+    $("sk-tempo").value = String(st.tempo);
+    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderReadings(); renderTry(); renderEar();
+    $("sk-export").value = S.line(st);
+    try { storage.setItem(DRAFT, JSON.stringify(S.serial(st))); } catch (e) { /* no storage: the draft is not kept */ }
+  }
+  // A Hear playing stops when what to try is drawn again (its rows are gone); the loop goes on
+  function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }
+  if (!barKey(st.tonic, st.minor)) render();
+  renderShelf();
+  scrollMap();
+});
+</script>
+</body>
+</html>

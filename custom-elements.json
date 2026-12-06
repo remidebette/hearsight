@@ -1,0 +1,933 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "hearsight/webui/exquis_view.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The on-screen Exquis: the pads, the buttons under them, the legend and the settings (the file's comment above).",
+          "name": "ExquisView",
+          "cssProperties": [
+            {
+              "description": "the background behind labels and the pressed buttons' text (tokens.css, the app's palette)",
+              "name": "--panel"
+            },
+            {
+              "description": "text",
+              "name": "--ink"
+            },
+            {
+              "description": "quieter text, the degrees, the pitch arrow",
+              "name": "--muted"
+            },
+            {
+              "description": "the pads' borders and the lines",
+              "name": "--line"
+            },
+            {
+              "description": "the chord's borders, labels and triangles",
+              "name": "--chord"
+            },
+            {
+              "description": "the chord's root pad",
+              "name": "--chord-soft"
+            },
+            {
+              "description": "the buttons' background",
+              "name": "--scale"
+            },
+            {
+              "description": "a sounding note's fill",
+              "name": "--held"
+            },
+            {
+              "description": "a pad outside the scale",
+              "name": "--pad"
+            },
+            {
+              "description": "the note names",
+              "name": "--pad-ink"
+            },
+            {
+              "description": "a pad of the scale",
+              "name": "--pad-scale"
+            },
+            {
+              "description": "the line of a scale note outside plain major / natural minor, and the mark of a note added beside the scale",
+              "name": "--pad-altered"
+            },
+            {
+              "description": "the tonic's pad",
+              "name": "--tonic"
+            },
+            {
+              "description": "the names on the tonic's pad",
+              "name": "--tonic-ink"
+            },
+            {
+              "description": "the left hand's fill",
+              "name": "--left"
+            },
+            {
+              "description": "the right hand's fill",
+              "name": "--right"
+            },
+            {
+              "description": "the opacity of a sounding note's fill",
+              "name": "--fill-max"
+            },
+            {
+              "description": "the names on a filled pad",
+              "name": "--lit-ink"
+            },
+            {
+              "description": "a chord pointed at",
+              "name": "--hover"
+            },
+            {
+              "description": "its root pad",
+              "name": "--hover-soft"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "the \"Exquis\" heading",
+              "name": "title"
+            },
+            {
+              "description": "the pads' SVG",
+              "name": "pads"
+            },
+            {
+              "description": "the buttons under the pads",
+              "name": "bar"
+            },
+            {
+              "description": "the legend, three rows",
+              "name": "legend"
+            },
+            {
+              "description": "the More settings button",
+              "name": "gear"
+            },
+            {
+              "description": "the settings, shown by the gear",
+              "name": "settings"
+            }
+          ],
+          "slots": [
+            {
+              "description": "under the title",
+              "name": "caption"
+            },
+            {
+              "description": "after the buttons under the pads (the host's switches)",
+              "name": "bar"
+            },
+            {
+              "description": "under the buttons",
+              "name": "below-bar"
+            },
+            {
+              "description": "at the end of More settings (the host's Keyboard chooser)",
+              "name": "settings"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "_now"
+            },
+            {
+              "kind": "method",
+              "name": "_later"
+            },
+            {
+              "kind": "field",
+              "name": "key"
+            },
+            {
+              "kind": "field",
+              "name": "chord"
+            },
+            {
+              "kind": "field",
+              "name": "pointed"
+            },
+            {
+              "kind": "field",
+              "name": "held"
+            },
+            {
+              "kind": "field",
+              "name": "hands"
+            },
+            {
+              "kind": "field",
+              "name": "padArea",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "draw"
+            },
+            {
+              "kind": "method",
+              "name": "followDevice",
+              "parameters": [
+                {
+                  "name": "notes"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "setBase",
+              "parameters": [
+                {
+                  "name": "base"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "showBaseInfo"
+            },
+            {
+              "kind": "method",
+              "name": "padNotes",
+              "parameters": [
+                {
+                  "name": "set"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "field",
+              "name": "store"
+            },
+            {
+              "kind": "field",
+              "name": "settings",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "follow",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "arrowNote"
+            },
+            {
+              "kind": "field",
+              "name": "_pads",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_key",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_chord",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_pointed",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_held",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_hands",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_due",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "events": [
+            {
+              "description": "{settings, place}: a setting or a button changed the settings",
+              "name": "settings-change"
+            },
+            {
+              "description": "{base, by}: pad 0 is on another note (\"hand\", \"page\" or \"keyboard\")",
+              "name": "pad0-move"
+            },
+            {
+              "description": "{wide}: after each drawing, whether the view is wider than tall",
+              "name": "shape-change"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "exquis-view",
+          "customElement": true,
+          "summary": "The on-screen Exquis keyboard: pads, chord, scale and the notes sounding."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ExquisView",
+          "declaration": {
+            "name": "ExquisView",
+            "module": "hearsight/webui/exquis_view.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "exquis-view",
+          "declaration": {
+            "name": "ExquisView",
+            "module": "hearsight/webui/exquis_view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "hearsight/webui/piano_view.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The on-screen piano: its keys with the key's scale, the chord and the notes sounding, the legend and the settings.",
+          "name": "PianoView",
+          "cssProperties": [
+            {
+              "description": "the chord's borders",
+              "name": "--chord"
+            },
+            {
+              "description": "the opacity of a sounding note's fill",
+              "name": "--fill-max"
+            },
+            {
+              "description": "a sounding note's fill",
+              "name": "--held"
+            },
+            {
+              "description": "a chord pointed at",
+              "name": "--hover"
+            },
+            {
+              "description": "its root key",
+              "name": "--hover-soft"
+            },
+            {
+              "description": "text",
+              "name": "--ink"
+            },
+            {
+              "description": "a black key",
+              "name": "--key-black"
+            },
+            {
+              "description": "the note names",
+              "name": "--key-ink"
+            },
+            {
+              "description": "the chord's root key",
+              "name": "--key-root"
+            },
+            {
+              "description": "a white key of the scale",
+              "name": "--key-scale"
+            },
+            {
+              "description": "a black key of the scale",
+              "name": "--key-scale-black"
+            },
+            {
+              "description": "the tonic's dot",
+              "name": "--key-tonic"
+            },
+            {
+              "description": "a white key",
+              "name": "--key-white"
+            },
+            {
+              "description": "the left hand's fill",
+              "name": "--left"
+            },
+            {
+              "description": "the borders, the arrows at the ends",
+              "name": "--line"
+            },
+            {
+              "description": "quieter text, the degrees, the octaves' names",
+              "name": "--muted"
+            },
+            {
+              "description": "the line of an altered note, the edge of an added one",
+              "name": "--pad-altered"
+            },
+            {
+              "description": "the background behind the settings",
+              "name": "--panel"
+            },
+            {
+              "description": "the right hand's fill",
+              "name": "--right"
+            },
+            {
+              "description": "the buttons' background",
+              "name": "--scale"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "the \"Piano\" heading",
+              "name": "title"
+            },
+            {
+              "description": "the keys' SVG",
+              "name": "pads"
+            },
+            {
+              "description": "the line under the keys",
+              "name": "bar"
+            },
+            {
+              "description": "the legend, three rows",
+              "name": "legend"
+            },
+            {
+              "description": "the More settings button",
+              "name": "gear"
+            },
+            {
+              "description": "the settings, shown by the gear",
+              "name": "settings"
+            }
+          ],
+          "slots": [
+            {
+              "description": "under the title",
+              "name": "caption"
+            },
+            {
+              "description": "under the bar",
+              "name": "below-bar"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "_range"
+            },
+            {
+              "kind": "method",
+              "name": "_labels"
+            },
+            {
+              "kind": "method",
+              "name": "_octave",
+              "parameters": [
+                {
+                  "name": "by"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_later"
+            },
+            {
+              "kind": "field",
+              "name": "key"
+            },
+            {
+              "kind": "field",
+              "name": "chord"
+            },
+            {
+              "kind": "field",
+              "name": "pointed"
+            },
+            {
+              "kind": "field",
+              "name": "held"
+            },
+            {
+              "kind": "field",
+              "name": "hands"
+            },
+            {
+              "kind": "field",
+              "name": "padArea",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "setBase"
+            },
+            {
+              "kind": "method",
+              "name": "showBaseInfo"
+            },
+            {
+              "kind": "method",
+              "name": "padNotes"
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "method",
+              "name": "draw"
+            },
+            {
+              "kind": "method",
+              "name": "_legend",
+              "parameters": [
+                {
+                  "name": "names"
+                },
+                {
+                  "name": "tonic"
+                },
+                {
+                  "name": "scale"
+                },
+                {
+                  "name": "k"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "store"
+            },
+            {
+              "kind": "field",
+              "name": "settings",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_key",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_chord",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_pointed",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_held",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_hands",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_due",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "events": [
+            {
+              "name": "settings-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "{settings, place}: its range or labels changed"
+            },
+            {
+              "name": "shape-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "{wide}: after each drawing (always wide)"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "piano-view",
+          "customElement": true,
+          "summary": "The on-screen piano keyboard: scale, chord and the notes sounding."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PianoView",
+          "declaration": {
+            "name": "PianoView",
+            "module": "hearsight/webui/piano_view.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "piano-view",
+          "declaration": {
+            "name": "PianoView",
+            "module": "hearsight/webui/piano_view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "hearsight/webui/instrument_panel.js",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "FIRST",
+          "type": {
+            "text": "string"
+          },
+          "default": "\"piano\""
+        },
+        {
+          "kind": "class",
+          "description": "The on-screen instrument of a page: its view (the Exquis), the keyboard's switches and chooser, the link.",
+          "name": "InstrumentPanel",
+          "cssProperties": [
+            {
+              "description": "text of the Keyboard chooser (and the view's, tokens.css)",
+              "name": "--ink"
+            },
+            {
+              "description": "background of the Keyboard chooser",
+              "name": "--panel"
+            },
+            {
+              "description": "border of the Keyboard chooser",
+              "name": "--line"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "the view's \"Exquis\" heading",
+              "name": "title"
+            },
+            {
+              "description": "the view's pads (SVG)",
+              "name": "pads"
+            },
+            {
+              "description": "the view's buttons under the pads",
+              "name": "bar"
+            },
+            {
+              "description": "the view's legend",
+              "name": "legend"
+            },
+            {
+              "description": "the view's More settings button",
+              "name": "gear"
+            },
+            {
+              "description": "the view's settings",
+              "name": "settings"
+            },
+            {
+              "description": "the switch between the views",
+              "name": "choose"
+            }
+          ],
+          "slots": [
+            {
+              "description": "under the view's heading",
+              "name": "caption"
+            },
+            {
+              "description": "under the view's buttons",
+              "name": "below-bar"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "instrument"
+            },
+            {
+              "kind": "method",
+              "name": "_send",
+              "parameters": [
+                {
+                  "name": "view"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_now"
+            },
+            {
+              "kind": "field",
+              "name": "view",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "key"
+            },
+            {
+              "kind": "field",
+              "name": "chord"
+            },
+            {
+              "kind": "field",
+              "name": "pointed"
+            },
+            {
+              "kind": "field",
+              "name": "held"
+            },
+            {
+              "kind": "field",
+              "name": "sounding"
+            },
+            {
+              "kind": "field",
+              "name": "hands"
+            },
+            {
+              "kind": "method",
+              "name": "draw"
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "method",
+              "name": "onKeyboard",
+              "parameters": [
+                {
+                  "name": "listener"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "onDeviceKey",
+              "parameters": [
+                {
+                  "name": "listener"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "store",
+              "type": {
+                "text": "any"
+              },
+              "default": "{ get: (k, d) => d, set() {} }"
+            },
+            {
+              "kind": "field",
+              "name": "settings",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "link",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "follow",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "arrowNote"
+            },
+            {
+              "kind": "field",
+              "name": "instruments",
+              "type": {
+                "text": "array"
+              },
+              "default": "[FIRST, ...Object.keys(VIEWS).filter((n) => n !== FIRST)]"
+            },
+            {
+              "kind": "field",
+              "name": "_instrument",
+              "type": {
+                "text": "string | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_host",
+              "type": {
+                "text": "any"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_shown",
+              "type": {
+                "text": "object"
+              },
+              "default": "{ key: null, chord: null, pointed: null, held: null, sounding: [], hands: false }"
+            }
+          ],
+          "events": [
+            {
+              "name": "instrument-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "{instrument}: the view shown changed (the switch, or the property)"
+            },
+            {
+              "description": "the view's, passed on",
+              "name": "settings-change"
+            },
+            {
+              "description": "the view's, passed on",
+              "name": "pad0-move"
+            },
+            {
+              "description": "the view's, passed on",
+              "name": "shape-change"
+            },
+            {
+              "description": "the keyboard's own key read (\"key from my Exquis\"), named, or null when it stops (detail)",
+              "name": "device-key"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "instrument-panel",
+          "customElement": true,
+          "summary": "A page's on-screen instrument and its link to the physical keyboard."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FIRST",
+          "declaration": {
+            "name": "FIRST",
+            "module": "hearsight/webui/instrument_panel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "InstrumentPanel",
+          "declaration": {
+            "name": "InstrumentPanel",
+            "module": "hearsight/webui/instrument_panel.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "instrument-panel",
+          "declaration": {
+            "name": "InstrumentPanel",
+            "module": "hearsight/webui/instrument_panel.js"
+          }
+        }
+      ]
+    }
+  ]
+}

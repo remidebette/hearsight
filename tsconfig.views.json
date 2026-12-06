@@ -1,0 +1,11 @@
+// The instrument panel's modules (the views, the panel, its host and its link) and the notes' player (sound.js), checked by TypeScript as
+// tsconfig.json's files are but not strictly (`npm run typecheck`, scripts/npm_test.py): the drawing, the elements, the
+// link and the player were written untyped, and strict mode would ask a type of every parameter of their 1,400 lines. Unknown
+// names, wrong calls of the typed modules (theory.js) and of the DOM are caught.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": false },
+  "files": ["hearsight/webui/exquis_pads.js", "hearsight/webui/exquis_view.js", "hearsight/webui/instrument_panel.js",
+            "hearsight/webui/panel_host.js", "hearsight/webui/exquis_link.js", "hearsight/webui/sound.js",
+            "hearsight/webui/piano_view.js", "hearsight/webui/piano_keys.js"]
+}

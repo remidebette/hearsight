@@ -1,0 +1,413 @@
+"""Chords of any shape: a root and a set of distances above it, on the Tonnetz, in the mirror, and changing by small
+steps.
+
+A chord is a root and a **shape** (`Chord`): one of the chord qualities the repository already names (pitch.CHORDS,
+EXTENDED, moves.QUALITY_TONES, read through moves.tones), spelled as everywhere else ("maj7", "m7♭5", "m(maj7)").
+The guide's page "Seventh chords and other shapes" (docs/shapes.html) shows three groups (`GROUPS`):
+
+  three notes   major, minor, diminished, augmented, sus2, sus4
+  four notes    maj7, 7, m7, m7♭5 (half-diminished, ø7), dim7, m(maj7), 6, m6, add9
+  extensions    9, maj9, m9, 11, 13: a seventh chord with notes further along the fifths (the 9th two fifths above
+                the root, the 13th three, the 11th one below)
+
+**Same notes** (`same_notes`). Two chords of different shapes can hold the same notes: C6 and Am7 (C E G A), Cm6 and
+Aø7, Csus2 and Gsus4 (C D G), and a diminished seventh chord or an augmented triad from each of its notes.
+
+**On the Tonnetz** (`footprint`, `triangles`, `lines`, `ringed`). Each note of a chord is put on a pad of the Tonnetz
+layout (hearsight/pads.py: up-right a major third, up-left a minor third down, right a fifth), the root on (0, 0),
+the others where the drawing is smallest. The rule (ours): the placement with the least spread, the sum of the
+distances on the grid between every two of its notes (steps across a side, `grid_steps`); on a tie, the one
+reaching furthest right from the root, then highest; then the first found. A chord then covers the grid's
+triangles whose three corners are its notes (each a major or minor triad), the sides between two of its notes that
+are no side of those, and its notes on no triangle. So: Cmaj7 is C and Em sharing the side E-G; Am7 (= C6) Am and C
+sharing C-E; C7 the triangle C plus B♭ a minor third past G (C7 and Cø7 are mirror images); C°7 four notes in a row
+of minor thirds; C+ three in a row of major thirds; sus2 and sus4 three in a row of fifths (the root at the end of
+sus2's, in the middle of sus4's); Cadd9 the triangle C plus D two fifths along. On the 12-note clock.
+
+**The mirror** (`twin`, `mirror_chord`). A mirror of the clock (pitch.reflect) turns a chord upside down: its
+distances above the root become distances below the mirrored root, the shape read backwards. A shape is its own
+mirror when its notes turned over are the same shape moved: dim, aug, sus2, sus4 (each its own; sus2 of C is sus4 of
+G as notes), maj7, m7, 6 (= m7 as notes), dim7 and 9. Else its `twin` is the shape it becomes: major and minor, 7
+and m7♭5, maj9 and m9, and m6 becomes 7 (m6 holds the notes of a m7♭5); none of the shapes here for m(maj7) (it
+becomes C E G♯ B, an augmented major seventh), add9 (a minor chord with an added fourth, C E♭ F G), 11 and 13.
+
+**Changing a chord** (`changes`, `ranked`, `neighbours`). Between two chords of four notes, figure 2i's measures:
+the notes kept, the half steps in all (triads.steps_apart: the best pairing of the voices) grouped by the voice that
+moves most (triads.largest_apart). From a diminished seventh chord, lowering any one note a half step gives a
+dominant seventh, raising any one a half-diminished seventh; each dominant seventh, and each half-diminished one,
+is one half step from exactly one diminished seventh chord (R. Cohn, Audacious Euphony, 2012, pp. 150-158, draws
+these seventh chords round the diminished sevenths; the counts here are ours, proved in the spec).
+
+**Triads inside** (`triads_in`, `added`, `flip_union`). A seventh chord holds two triads (Cmaj7: C and Em; C7: C and
+E°; Am7: Am and C); a major or minor triad with one note added gives the sevenths and sixths of `added`; and the two
+triads of a flip L or R, taken together, are a seventh chord (L: C and Em make Cmaj7; R: C and Am make Am7, C6),
+while those of P are both thirds on one root (C E♭ E G), no shape here.
+
+**In a key** (`sevenths`, `key_sevenths`). On each note of a seven-note mode, the chord of the notes 0, 2, 4 and 6
+scale steps up: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7
+♭VII7; their numerals are theory.numeral's, their borrowing modes.borrowing_notes'.
+
+The spec is spec/lean/MusicSpec/Shapes.lean (shapes.tsv, shapechange.tsv, compared by scripts/spec_test.py): what
+holds for every clock (a voice's step and a pairing's half steps unchanged by transposing and by a mirror; a shape
+mirrored is its distances turned round) and, on 12 notes by `decide`, the footprints, twins, same notes, triads
+inside, the flips' unions, the diminished sevenths' neighbours and the sevenths of the major and minor keys. The
+voices that move (`voices`) and the progressions' moves are tested only.
+
+Limits: the shapes' distances and the grid's steps are the 12-note clock's (on 24 notes the same rules apply to
+other tables). Chords are sets of notes: no inversion, no voicing, no octave.
+
+Standard library only.
+"""
+
+import itertools
+from collections.abc import Sequence
+from typing import NamedTuple
+
+from hearsight import modes, moves, pads, scales, theory, triads
+from hearsight.pitch import (SHARP_NAMES, TRIAD_QUALITY, Interval, Kind, PitchClass, ScaleName, between, reflect, up,
+                             upward)
+
+Shape = str  # a chord quality as the repository spells it: "", "m", "maj7", "m7♭5", "m(maj7)", "9"
+Pad = pads.Pad  # (a, b): a steps up-right (a major third), b up-left (a minor third down)
+
+# The three groups the guide shows, each in its order
+THREE: tuple[Shape, ...] = ("", "m", "dim", "aug", "sus2", "sus4")
+FOUR: tuple[Shape, ...] = ("maj7", "7", "m7", "m7♭5", "dim7", theory.MINOR_MAJOR_SEVENTH, "6", "m6", "add9")
+EXTENSIONS: tuple[Shape, ...] = ("9", "maj9", "m9", "11", "13")
+GROUPS: dict[str, tuple[Shape, ...]] = {"three notes": THREE, "four notes": FOUR, "extensions": EXTENSIONS}
+SHAPES: tuple[Shape, ...] = (*THREE, *FOUR, *EXTENSIONS)
+# How the guide writes a shape after the root, compact: C°, C+, Cø7, C°7; the others as spelled
+SHOWN: dict[Shape, str] = {"dim": "°", "aug": "+", "m7♭5": "ø7", "dim7": "°7"}
+# The words for a shape
+WORDS: dict[Shape, str] = {
+    "": "major", "m": "minor", "dim": "diminished", "aug": "augmented", "sus2": "sus2", "sus4": "sus4",
+    "maj7": "major seventh", "7": "dominant seventh", "m7": "minor seventh", "m7♭5": "half-diminished seventh",
+    "dim7": "diminished seventh", theory.MINOR_MAJOR_SEVENTH: "minor-major seventh", "6": "sixth", "m6": "minor sixth",
+    "add9": "added ninth", "9": "ninth", "maj9": "major ninth", "m9": "minor ninth", "11": "eleventh", "13": "thirteenth"}
+
+
+class Chord(NamedTuple):
+    """A chord: its root and its shape."""
+    root: PitchClass
+    shape: Shape
+
+
+def tones(shape: Shape) -> tuple[Interval, ...]:
+    """The distances above the root of a shape, as the repository's tables give them (moves.tones)."""
+    return moves.tones(shape)
+
+
+def notes(c: Chord) -> list[PitchClass]:
+    """The chord's notes, in its shape's order: C7 is C E G B♭."""
+    return [up(c.root, d) for d in tones(c.shape)]
+
+
+def name(c: Chord, names: Sequence[str] = SHARP_NAMES) -> str:
+    """The chord as the guide writes it: "Cmaj7", "C♯ø7", "E♭°7", "Gsus4"."""
+    return names[c.root] + SHOWN.get(c.shape, c.shape)
+
+
+# Every chord of every shape, by shape then root from C (on 12 notes)
+ALL: tuple[Chord, ...] = tuple(Chord(PitchClass(r), s) for s in SHAPES for r in range(len(SHARP_NAMES)))
+
+
+def same_set(xs: Sequence[PitchClass], ys: Sequence[PitchClass]) -> bool:
+    """Whether two lists hold the same notes (the order and doubles aside)."""
+    return set(xs) == set(ys)
+
+
+def same_notes(c: Chord) -> list[Chord]:
+    """The chords of SHAPES holding exactly the notes of `c`: `c` first, then by SHAPES' order, each shape's roots up
+    from c's. C6: C6, Am7; Csus2: Csus2, Gsus4; C°7: C°7, E♭°7, F♯°7, A°7; Cmaj7: Cmaj7 alone."""
+    own = notes(c)
+    found = [d for d in ALL if d != c and same_set(notes(d), own)]
+    return [c, *sorted(found, key=lambda d: (SHAPES.index(d.shape), between(c.root, d.root)))]
+
+
+def named(xs: Sequence[PitchClass], among: Sequence[Shape] = SHAPES) -> Chord | None:
+    """The first chord of `among` (in its order, then by root from C) holding exactly the notes `xs`, or None."""
+    return next((Chord(PitchClass(r), s) for s in among for r in range(len(SHARP_NAMES))
+                 if same_set(notes(Chord(PitchClass(r), s)), xs)), None)
+
+
+# ---------- on the Tonnetz ----------
+
+LAYOUT: pads.Layout = "tonnetz"
+# The pads searched for a note's place: enough to hold every note once whatever the root's place
+REACH = 3
+
+
+def grid_steps(p: Pad, q: Pad) -> int:
+    """How many steps across a side of the grid from pad p to pad q (a fifth, a major or a minor third each):
+    the six neighbours (pads.NEIGHBOURS) 1, the pad two rows up 2."""
+    da, db = q[0] - p[0], q[1] - p[1]
+    return (abs(da) + abs(db) + abs(da + db)) // 2
+
+
+def spread(placed: Sequence[Pad]) -> int:
+    """The sum of the grid steps between every two pads of a placement: how compact its drawing is."""
+    return sum(grid_steps(p, q) for p, q in itertools.combinations(placed, 2))
+
+
+def footprint(shape: Shape) -> list[Pad]:
+    """Where each note of the shape lies on the Tonnetz layout with its root on pad (0, 0), in the shape's order: the
+    placement with the least `spread`; on a tie, the one reaching furthest right from the root (the sum of a - b),
+    then highest (of a + b), then the first in the order of the pads searched. Cmaj7: C (0, 0), E (1, 0), G (1, -1),
+    B (2, -1), the triangles C and Em sharing a side."""
+    near = [(a, b) for a in range(-REACH, REACH + 1) for b in range(-REACH - 1, REACH + 2)]
+    places = [[p for p in near if pads.note(LAYOUT, PitchClass(0), p) == up(PitchClass(0), d)] for d in tones(shape)[1:]]
+
+    def key(placed: list[Pad]) -> tuple[int, int, int]:
+        return spread(placed), -sum(a - b for a, b in placed), -sum(a + b for a, b in placed)
+
+    return min(([(0, 0), *rest] for rest in itertools.product(*places)), key=key)
+
+
+class Triangle(NamedTuple):
+    """A triangle of the grid a chord covers: its root's pad and its triad, the root as a distance above the
+    chord's root (Am in C6: the pad (0, 1), Triad(9, False))."""
+    at: Pad
+    triad: triads.Triad
+
+
+# A triangle's corners from its root's pad: a major triad points up (the root, a major third up-right, a fifth
+# right), a minor one down (the root, a minor third down-right, a fifth right)
+CORNERS: dict[bool, tuple[Pad, Pad, Pad]] = {True: ((0, 0), (1, 0), (1, -1)), False: ((0, 0), (0, -1), (1, -1))}
+
+
+def corners(t: Triangle) -> list[Pad]:
+    """The three pads of a triangle, root first."""
+    return [(t.at[0] + d[0], t.at[1] + d[1]) for d in CORNERS[t.triad.major]]
+
+
+def triangles(shape: Shape) -> list[Triangle]:
+    """The triangles of the grid whose three corners are notes of the footprint, in its notes' order, the major one
+    first on a root: Cmaj7's C and Em, Am7's Am and C, C9's C and Gm."""
+    placed = footprint(shape)
+    found = [Triangle(p, triads.Triad(pads.note(LAYOUT, PitchClass(0), p), major)) for p in placed for major in (True, False)]
+    return [t for t in found if all(q in placed for q in corners(t))]
+
+
+def lines(shape: Shape) -> list[tuple[Pad, Pad]]:
+    """The sides of the grid between two notes of the footprint that are no side of its triangles: C7's G-B♭, C°7's
+    three minor thirds, sus4's F-C and C-G."""
+    tris = [corners(t) for t in triangles(shape)]
+    return [(p, q) for p, q in itertools.combinations(footprint(shape), 2)
+            if grid_steps(p, q) == 1 and not any(p in cs and q in cs for cs in tris)]
+
+
+def ringed(shape: Shape) -> list[Pad]:
+    """The notes of the footprint on none of its triangles: C7's B♭, Cadd9's D, every note of C°7."""
+    tris = [corners(t) for t in triangles(shape)]
+    return [p for p in footprint(shape) if not any(p in cs for cs in tris)]
+
+
+# ---------- the mirror ----------
+
+def turned(shape: Shape) -> list[Interval]:
+    """The shape upside down: its distances below the root, as distances above it (C7's 0 4 7 10 -> 0 8 5 2)."""
+    return [between(up(PitchClass(0), d), PitchClass(0)) for d in tones(shape)]
+
+
+def twin(shape: Shape) -> Shape | None:
+    """The shape a mirror turns this one into: itself when its notes turned over are the same shape moved (maj7,
+    m7, 6, dim7, aug, dim, sus2, sus4), else the first of SHAPES that is (7 -> m7♭5, m6 -> 7, "" -> "m"); None when
+    none is (m(maj7), add9)."""
+    upside = [up(PitchClass(0), d) for d in turned(shape)]
+    for s in (shape, *SHAPES):
+        if any(same_set(upside, notes(Chord(PitchClass(r), s))) for r in range(len(SHARP_NAMES))):
+            return s
+    return None
+
+
+def mirror(c: Chord, a: PitchClass, b: PitchClass) -> list[PitchClass]:
+    """The chord's notes in the mirror swapping `a` and `b` (pitch.reflect), in its shape's order."""
+    return [reflect(a, b, x) for x in notes(c)]
+
+
+def mirror_chord(c: Chord, a: PitchClass, b: PitchClass) -> Chord | None:
+    """The chord the mirror swapping `a` and `b` makes of `c`, of its twin's shape: with C and G (negative harmony in
+    C), G7 -> Dø7 (the notes of Fm6), Cmaj7 -> A♭maj7, C6's C E G A -> G E♭ C B♭, E♭6 (= Cm7). None when the twin is
+    none."""
+    s = twin(c.shape)
+    if s is None:
+        return None
+    image = mirror(c, a, b)
+    return next(Chord(PitchClass(r), s) for r in range(len(SHARP_NAMES)) if same_set(notes(Chord(PitchClass(r), s)), image))
+
+
+# ---------- triads inside, one note added, a flip's two triads ----------
+
+KINDS: tuple[Kind, ...] = ("maj", "min", "dim", "aug")
+
+
+def triads_in(c: Chord) -> list[tuple[PitchClass, Kind]]:
+    """The triads (major, minor, diminished, augmented) whose three notes are all in the chord, by root up from
+    c's, then in KINDS' order, an augmented triad once: Cmaj7: C, Em; C7: C, E°; Am7: Am, C; C°7: C°, E♭°, F♯°, A°;
+    Cm(maj7): Cm, E♭+; Csus4: none."""
+    own = set(notes(c))
+    found: dict[frozenset[PitchClass], tuple[PitchClass, Kind]] = {}
+    for r in sorted(map(PitchClass, range(len(SHARP_NAMES))), key=lambda r: between(c.root, r)):
+        for k in KINDS:
+            held = frozenset(up(r, d) for d in tones(TRIAD_QUALITY[k]))
+            if held <= own:
+                found.setdefault(held, (r, k))   # an augmented triad once, from its first note up from c's root
+    return list(found.values())
+
+
+def added(t: triads.Triad) -> list[tuple[PitchClass, Chord]]:
+    """Each note that, added to a major or minor triad, makes a chord of four notes of FOUR, with that chord (the
+    first name of `named` among FOUR), by the note up from the root: C with A (Am7, = C6), with B♭ (C7), with B
+    (Cmaj7), with D (Cadd9); Cm with A (Aø7, = Cm6), B♭ (Cm7), B (Cm(maj7))."""
+    own = triads.notes(t)
+    out = []
+    for k in range(1, len(SHARP_NAMES)):
+        x = up(t.root, Interval(k))
+        c = None if x in own else named([*own, x], FOUR)
+        if c is not None:
+            out.append((x, c))
+    return out
+
+
+def flip_union(t: triads.Triad, f: triads.Flip) -> tuple[list[PitchClass], Chord | None]:
+    """The four notes of a triad and its flip together, rising from the triad's root, and the chord of FOUR they
+    make (`named`): L makes a major seventh (C and Em: Cmaj7; Cm and A♭: A♭maj7), R a minor seventh (C and Am: Am7, the
+    same notes as C6), P none (C and Cm: C E♭ E G, both thirds on one root)."""
+    both = upward(set(triads.notes(t)) | set(triads.notes(triads.FLIPS[f](t))), t.root)
+    return both, named(both, FOUR)
+
+
+# ---------- changing a chord of four notes ----------
+
+# The chords of four notes, each set of notes once, by the first shape of FOUR that names it then by root from C:
+# 12 each of maj7, 7, m7 (C6 among them), m7♭5 (Cm6 among them), m(maj7), add9 and the 3 dim7 (C°7, C♯°7, D°7): 75
+SEVENTHS: tuple[Chord, ...] = tuple(dict.fromkeys(c for s in FOUR for r in range(len(SHARP_NAMES))
+                                                  if (c := named(notes(Chord(PitchClass(r), s)), FOUR)) is not None))
+
+
+def canonical(c: Chord) -> Chord:
+    """The chord of SEVENTHS holding the same notes as `c` (C6 -> Am7, Cm6 -> Aø7, E♭°7 -> C°7)."""
+    found = named(notes(c), FOUR)
+    assert found is not None
+    return found
+
+
+class Change(NamedTuple):
+    """Another chord of four notes seen from one: the chord, the notes kept (in the first chord's order), the half
+    steps in all, the largest single voice's move and the voices that move."""
+    chord: Chord
+    kept: list[PitchClass]
+    half_steps: int
+    largest: int
+    moves: list[triads.VoiceMove]
+
+
+def change(a: Chord, b: Chord) -> Change:
+    """The measures of the change from `a` to `b` (chords of any size: the voices pair as triads.pairings does)."""
+    xs, ys = notes(a), notes(b)
+    return Change(b, [x for x in xs if x in ys], triads.steps_apart(xs, ys), triads.largest_apart(xs, ys),
+                  triads.voices(xs, ys))
+
+
+def changes(c: Chord) -> list[Change]:
+    """The 74 other chords of SEVENTHS seen from `c` (a chord of FOUR), in SEVENTHS' order."""
+    own = canonical(c)
+    return [change(c, d) for d in SEVENTHS if d != own]
+
+
+# The two measures, as figure 2i's first two: notes kept, half steps (grouped by the voice that moves most)
+MEASURES: tuple[triads.Measure, ...] = ("kept", "half_steps")
+
+
+def distance(x: Change, measure: triads.Measure) -> int:
+    """How far a change is under a measure, smaller nearer: 4 minus the notes kept; or the voice that moves most."""
+    return len(notes(x.chord)) - len(x.kept) if measure == "kept" else x.largest
+
+
+def ranked(c: Chord, measure: triads.Measure) -> list[list[Change]]:
+    """The 74 others from `c` in groups of equal distance under `measure`, the nearest first; inside a group by the
+    measure's own count, then the other's (the half steps counted in all), then in SEVENTHS' order. From C7 by half
+    steps, the first group (no voice more than a half step): those one half step away in all (Cm7, Cmaj7, C♯°7...),
+    then two, three and four."""
+    other = "half_steps" if measure == "kept" else "kept"
+
+    def count(x: Change, m: str) -> int:
+        return x.half_steps if m == "half_steps" else distance(x, "kept")
+
+    order = sorted(changes(c), key=lambda x: (distance(x, measure), count(x, measure), count(x, other), SEVENTHS.index(x.chord)))
+    return [list(g) for _, g in itertools.groupby(order, key=lambda x: distance(x, measure))]
+
+
+def neighbours(c: Chord, moving: int) -> list[Chord]:
+    """The chords of SEVENTHS reached from `c` with exactly `moving` voices moving a half step each and the others
+    kept, in SEVENTHS' order: C7 with one, Cm7, Cmaj7, C♯°7 and others; G7 with two, D♭7 (the tritone substitute)."""
+    return [x.chord for x in changes(c) if len(x.kept) == len(notes(c)) - moving and x.largest == 1 and x.half_steps == moving]
+
+
+# ---------- in a key ----------
+
+def sevenths(mode: ScaleName) -> list[tuple[Interval, Shape]]:
+    """The seven chords of four notes of a seven-note mode, one on each note: the notes 0, 2, 4 and 6 scale steps up,
+    as a distance above the home note and the shape of FOUR they make. Major: maj7, m7, m7, maj7, 7, m7, m7♭5."""
+    at = [up(PitchClass(0), d) for d in scales.steps(mode)]
+    out = []
+    for k in range(len(at)):
+        stack = [(at * 2)[k + j] for j in (0, 2, 4, 6)]  # round the mode: its notes twice over
+        found = named(stack, FOUR)
+        assert found is not None and found.root == stack[0]
+        out.append((Interval(stack[0]), found.shape))
+    return out
+
+
+class KeyChord(NamedTuple):
+    """A chord of a key: the chord, its numeral, and how far it is borrowed from (modes.borrowing_notes: 0 in the
+    mode)."""
+    chord: Chord
+    numeral: str
+    borrowed: int | None
+
+
+def key_chord(c: Chord, tonic: PitchClass, mode: ScaleName) -> KeyChord:
+    """A chord read in the mode on `tonic`: its numeral (theory.numeral with the mode's notes) and its borrowing."""
+    scale = [up(tonic, d) for d in scales.steps(mode)]
+    return KeyChord(c, theory.numeral(c.root, c.shape, tonic, scale), modes.borrowing_notes(notes(c), tonic, mode))
+
+
+def key_sevenths(tonic: PitchClass, mode: ScaleName) -> list[KeyChord]:
+    """The mode's seven sevenths on `tonic` with their numerals: in C major Cmaj7 Imaj7, Dm7 ii7 ... Bø7 viiø7."""
+    return [key_chord(Chord(up(tonic, d), s), tonic, mode) for d, s in sevenths(mode)]
+
+
+# ---------- progressions with shapes ----------
+
+class Progression(NamedTuple):
+    """A progression of the guide: its name and its chords, each a distance above the major home note and a shape."""
+    name: str
+    chords: tuple[tuple[Interval, Shape], ...]
+
+
+def _p(name: str, *chords: tuple[int, Shape]) -> Progression:
+    return Progression(name, tuple((Interval(d), s) for d, s in chords))
+
+
+# Figure C's presets, in a major key (distances above its home note, on 12 notes): the two-five-one; with the tritone
+# substitute of its V7 (♭II7, sharing the tritone); the seven sevenths of the key by falling fifths; a diminished
+# seventh passing between I and ii (♯i°7); a suspension resolving (Vsus4 V I)
+PROGRESSIONS: tuple[Progression, ...] = (
+    _p("ii7 V7 Imaj7", (2, "m7"), (7, "7"), (0, "maj7")),
+    _p("ii7 ♭II7 Imaj7", (2, "m7"), (1, "7"), (0, "maj7")),
+    _p("Imaj7 IVmaj7 viiø7 iii7 vi7 ii7 V7 Imaj7", (0, "maj7"), (5, "maj7"), (11, "m7♭5"), (4, "m7"), (9, "m7"), (2, "m7"),
+       (7, "7"), (0, "maj7")),
+    _p("I ♯i°7 ii7", (0, ""), (1, "dim7"), (2, "m7")),
+    _p("Vsus4 V I", (7, "sus4"), (7, ""), (0, "")))
+
+
+def progression(p: Progression, tonic: PitchClass) -> list[Chord]:
+    """The progression's chords on a home note."""
+    return [Chord(up(tonic, d), s) for d, s in p.chords]
+
+
+def steps(p: Progression, tonic: PitchClass) -> list[Change]:
+    """Each move of the progression on `tonic`, as `change` gives it (chords of different sizes too)."""
+    cs = progression(p, tonic)
+    return [change(a, b) for a, b in itertools.pairwise(cs)]

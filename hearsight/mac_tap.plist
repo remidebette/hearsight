@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded in mac_tap (the __TEXT,__info_plist section): macOS asks for the system audio permission with this
+     text, for this program alone. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>dev.transcriptor.mac-tap</string>
+	<key>CFBundleName</key>
+	<string>transcriptor tap</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>The transcriptor hears what the Mac plays, to show its notes, chords and key.</string>
+</dict>
+</plist>

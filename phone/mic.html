@@ -1,0 +1,147 @@
+<title>Transcriptor Phone Mic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- The microphone as band mode's input, in a phone's browser (served by phone/serve.py; an artifact
+     page cannot use the microphone).
+     "Rates": opens the microphone at 22,050 Hz (band mode), 16,000 Hz (the piano model) and the
+     device's own rate; for each, the rate the browser actually runs, the delays it reports
+     (AudioContext.baseLatency, the track's latency) and how regularly 128-sample blocks arrive.
+     "Round trip": plays three short clicks on the speaker and finds them in the microphone, on the
+     audio clock: speaker-to-microphone delay = output delay + input delay (+ the few cm of air).
+     The results go to the PC (out/phone/). -->
+<style>
+  :root {
+    --bg: #f6f7f4; --fg: #1c211e; --muted: #606a63; --line: #d5dbd4; --panel: #eceee9; --accent: #2d6a57; --on-accent: #f6f7f4;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "Cascadia Mono", "Roboto Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #141815; --fg: #e4e8e3; --muted: #97a39a; --line: #2f3731; --panel: #1c211e; --accent: #7fc3aa; --on-accent: #141815; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #141815; --fg: #e4e8e3; --muted: #97a39a; --line: #2f3731; --panel: #1c211e; --accent: #7fc3aa; --on-accent: #141815; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans);
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+  main { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 22px; margin: 0; }
+  p { margin: 0; max-width: 65ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: 0.5; }
+  #status { font-weight: 600; min-height: 1.5em; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 var(--mono); background: var(--panel);
+        border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 6em; font-variant-numeric: tabular-nums; }
+</style>
+<main>
+  <h1>Transcriptor Phone Mic</h1>
+  <p>Checks the microphone as band mode's input: which sample rates the browser gives, and how late the sound arrives. "Round trip" plays three short clicks on the speaker: keep the phone in a quiet room, volume at half or more.</p>
+  <div class="row">
+    <button class="primary" id="b-rates" type="button">Rates</button>
+    <button id="b-trip" type="button">Round trip</button>
+  </div>
+  <div id="status" role="status"></div>
+  <pre id="log" aria-label="Results"></pre>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const log = (s) => { $("log").textContent += s + "\n"; console.log(s); };
+const report = { page: "mic", ua: navigator.userAgent, started: new Date().toISOString(), rates: [], trips: [], errors: [] };
+const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+
+// An AudioWorklet that posts each 128-sample block with the audio clock's time
+const worklet = URL.createObjectURL(new Blob([`
+  class Tap extends AudioWorkletProcessor {
+    process(inputs) {
+      const ch = inputs[0][0];
+      if (ch) this.port.postMessage({ t: currentTime, frame: currentFrame, x: ch.slice() });
+      return true;
+    }
+  }
+  registerProcessor("tap", Tap);`], { type: "text/javascript" }));
+
+async function openMic(rate) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: RAW });
+  const ctx = rate ? new AudioContext({ sampleRate: rate, latencyHint: "interactive" }) : new AudioContext({ latencyHint: "interactive" });
+  await ctx.audioWorklet.addModule(worklet);
+  const src = ctx.createMediaStreamSource(stream), tap = new AudioWorkletNode(ctx, "tap");
+  src.connect(tap);
+  return { stream, ctx, tap };
+}
+
+async function rates() {
+  for (const rate of [22050, 16000, null]) {
+    $("status").textContent = `Listening at ${rate ?? "the device's own"} Hz…`;
+    const { stream, ctx, tap } = await openMic(rate);
+    const arrivals = [], frames = [];
+    let sumSq = 0, n = 0;
+    tap.port.onmessage = (e) => {
+      arrivals.push(performance.now()); frames.push(e.data.frame);
+      for (const v of e.data.x) sumSq += v * v; n += e.data.x.length;
+    };
+    await new Promise((r) => setTimeout(r, 3000));
+    const s = stream.getAudioTracks()[0].getSettings();
+    const gaps = arrivals.slice(1).map((t, i) => t - arrivals[i]).sort((a, b) => a - b);
+    const lost = frames.slice(1).filter((f, i) => f - frames[i] !== 128).length;
+    const r = { asked: rate, context_rate: ctx.sampleRate, track_rate: s.sampleRate ?? null, track_latency_ms: s.latency != null ? s.latency * 1000 : null,
+                base_latency_ms: ctx.baseLatency * 1000, output_latency_ms: (ctx.outputLatency ?? 0) * 1000,
+                blocks: arrivals.length, block_ms: 128 / ctx.sampleRate * 1000, gap_median_ms: gaps[gaps.length >> 1], gap_max_ms: gaps[gaps.length - 1],
+                frames_skipped: lost, rms_db: 10 * Math.log10(sumSq / Math.max(n, 1) + 1e-12),
+                echo: s.echoCancellation, noise: s.noiseSuppression, agc: s.autoGainControl };
+    report.rates.push(r);
+    log(`asked ${rate ?? "device"} Hz: runs at ${r.context_rate} Hz (microphone ${r.track_rate ?? "?"} Hz); delays: input ${r.track_latency_ms?.toFixed(1) ?? "?"} ms, base ${r.base_latency_ms.toFixed(1)} ms, output ${r.output_latency_ms.toFixed(1)} ms`);
+    log(`  ${r.blocks} blocks of ${r.block_ms.toFixed(1)} ms in 3 s, gaps median ${r.gap_median_ms?.toFixed(1)} / max ${r.gap_max_ms?.toFixed(1)} ms, ${lost} skips; level ${r.rms_db.toFixed(0)} dB; processing off: ${!r.echo && !r.noise && !r.agc}`);
+    stream.getTracks().forEach((t) => t.stop()); await ctx.close();
+  }
+}
+
+async function roundTrip() {
+  for (const rate of [22050, null]) {
+    $("status").textContent = `Clicks at ${rate ?? "the device's own"} Hz…`;
+    const { stream, ctx, tap } = await openMic(rate);
+    const sr = ctx.sampleRate, rec = new Float32Array(Math.ceil(sr * 4)), clicks = [];
+    let start = null;
+    tap.port.onmessage = (e) => {
+      start ??= e.data.frame;
+      const o = e.data.frame - start;
+      if (o >= 0 && o + 128 <= rec.length) rec.set(e.data.x, o);
+    };
+    await new Promise((r) => setTimeout(r, 300));
+    for (let i = 0; i < 3; i++) {  // 3 ms clicks of a 2 kHz tone, 1 s apart, on the audio clock
+      const t = ctx.currentTime + 0.5 + i, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = 2000; g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0.8, t); g.gain.setValueAtTime(0, t + 0.003);
+      osc.connect(g).connect(ctx.destination); osc.start(); osc.stop(t + 0.01);
+      clicks.push(Math.round(t * sr));
+    }
+    await new Promise((r) => setTimeout(r, 3800));
+    // Recording frame f is audio-clock frame start + f; find each click's onset within 400 ms after it was played
+    const noise = Math.sqrt(rec.slice(0, Math.round(0.3 * sr)).reduce((a, v) => a + v * v, 0) / Math.round(0.3 * sr)) + 1e-6;
+    const delays = [];
+    for (const c of clicks) {
+      const from = c - start, to = Math.min(rec.length, from + Math.round(0.4 * sr));
+      let peak = 0; for (let f = from; f < to; f++) peak = Math.max(peak, Math.abs(rec[f]));
+      let onset = -1;
+      for (let f = from; f < to; f++) if (Math.abs(rec[f]) > Math.max(0.3 * peak, 8 * noise)) { onset = f; break; }
+      if (onset >= 0 && peak > 8 * noise) delays.push((onset - from) / sr * 1000);
+    }
+    const r = { asked: rate, context_rate: sr, base_latency_ms: ctx.baseLatency * 1000, output_latency_ms: (ctx.outputLatency ?? 0) * 1000,
+                track_latency_ms: (stream.getAudioTracks()[0].getSettings().latency ?? NaN) * 1000, round_trip_ms: delays };
+    report.trips.push(r);
+    log(`round trip at ${sr} Hz: ${delays.length ? delays.map((d) => d.toFixed(1)).join(", ") + " ms" : "clicks not heard (louder, or a quieter room)"} (reported: output ${r.output_latency_ms.toFixed(1)} ms, input ${r.track_latency_ms.toFixed(1)} ms)`);
+    stream.getTracks().forEach((t) => t.stop()); await ctx.close();
+  }
+}
+
+async function save(name) {
+  try {
+    await fetch(`/results?name=${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(report) });
+    log(`Results saved (${name}).`);
+  } catch (e) { log(`Could not save the results: ${e}`); }
+}
+async function guarded(fn, name) {
+  for (const b of document.querySelectorAll("button")) b.disabled = true;
+  try { await fn(); } catch (e) { report.errors.push(String(e)); log(`Stopped: ${e}`); }
+  await save(name);
+  $("status").textContent = "Done."; for (const b of document.querySelectorAll("button")) b.disabled = false;
+}
+$("b-rates").onclick = () => guarded(rates, "mic-rates");
+$("b-trip").onclick = () => guarded(roundTrip, "mic-trip");
+</script>

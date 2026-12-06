@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" aria-current="page" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#make">Make a loop</a></li>
+    <li><a href="#numerals">Numbers for chords</a></li>
+    <li><a href="#loops">Two ways to read a loop</a>
+      <ol>
+        <li><a href="#tagg">Tagg's reading: home and the positions</a>
+          <ol>
+            <li><a href="#home">Home, and the way out and back</a></li>
+            <li><a href="#shuttles">Two chords: shuttles</a></li>
+            <li><a href="#tagg-claims">What Tagg adds</a></li>
+            <li><a href="#tagg-limits">Its source and limits</a></li>
+          </ol></li>
+        <li><a href="#model">The loop model: the shape of the motion</a>
+          <ol>
+            <li><a href="#strong">Strong and weak root moves</a></li>
+            <li><a href="#roles">Roles and kinds</a></li>
+            <li><a href="#two-loops">Two loops, drawn</a></li>
+            <li><a href="#rest">Where the loop arrives</a></li>
+            <li><a href="#orders">Four chords, three loops</a></li>
+            <li><a href="#meet">Where the Tonnetz and the loop model meet</a></li>
+            <li><a href="#thumb">Rules of thumb</a></li>
+            <li><a href="#model-limits">Its source and limits</a></li>
+          </ol></li>
+        <li><a href="#both">The two readings side by side</a>
+          <ol>
+            <li><a href="#both-loops">The same loops, read both ways</a></li>
+            <li><a href="#pages">What the live pages show</a></li>
+            <li><a href="#play">Play it</a></li>
+            <li><a href="#families">Loops from the home chord</a></li>
+          </ol></li>
+      </ol></li>
+    <li><a href="proofs.html#sources">Sources ↗</a></li>
+    <li><a href="proofs.html">What is proved ↗</a></li>
+    <li><a href="layouts.html">Pad layouts ↗</a></li>
+    <li><a href="architecture.html">Architecture guide ↗</a></li>
+    <li><a href="scoring.html">How the scoring works ↗</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Loops</h1>
+  <p class="sub">A loop is a few chords played round and round. Play one, then change its chords.</p>
+</header>
+
+<h2 id="make">Make a loop</h2>
+<figure id="make-fig">
+<div class="slots" id="mk-slots" role="group" aria-label="The loop's four chords: tap one to choose it"></div>
+<div class="fambar" id="mk-row" role="group" aria-label="The chords of the key: tap one to put it in the place chosen"></div>
+<p class="loopbar"><button type="button" id="mk-run" data-seq data-label="Play the loop">Play the loop</button></p>
+<p>More room to write a loop: <a href="sketch.html">the sketchpad</a>.</p>
+<figcaption class="try"><span><strong>Figure 1.</strong> Try: play the loop. Then tap one of its four chords and pick
+another from the row under it, and play it again. On the keyboard: one chord a bar, round and round. Listen for: which
+chord of the loop sounds like the place to stop?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<p>A series of chords is a <strong>progression</strong>; a loop is a progression that comes round again. The row under
+the loop holds the seven chords of the key chosen in the bar at the top.</p>
+
+<h2 id="numerals">Numbers for chords</h2>
+<p>Number the chords of a key from its home: the chord on the first note of the scale is I, on the second ii, then
+iii, IV, V, vi and vii°. Capitals are major chords, small letters minor. The numbers do not change with the key, so a
+loop written in numbers can be played in any key: I V vi IV is C G Am F in C, and G D Em C in G.</p>
+<figure id="num-fig">
+<div class="tablewrap"><table class="num-loop" id="num-loop"></table></div>
+<p class="loopbar" id="num-keys" role="group" aria-label="Play the loop in another key" data-seq></p>
+<figcaption class="try"><span><strong>Figure 2.</strong> Try: play the loop in C, then in G and in F: the names change,
+the numbers stay. The Key menu at the top does the same for the whole page. Listen for: is it the same loop in every
+key, only higher or lower?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<p>In a minor key the home chord is minor, i, and a ♭ marks a chord whose root is a half step lower than in the major
+key on the same home: in A minor, C is ♭III, F is ♭VI and G is ♭VII.</p>
+
+
+<!-- ============================================================ 3 -->
+<h2 id="loops">Two ways to read a loop</h2>
+<p>Two readings, kept apart: Philip Tagg's places each chord against home; the other, from the YouTube channel 12tone,
+reads how the roots move from chord to chord.</p>
+<details class="more"><summary>More: the three parts of this section</summary>
+<ul>
+  <li><a href="#tagg">Tagg's reading: home and the positions</a>. Philip Tagg reads a loop against its home chord and
+  says where each chord sits, on the way out from home and back. It needs the key.</li>
+  <li><a href="#model">The loop model: the shape of the motion</a>. The YouTube channel 12tone reads how the roots
+  move from one chord to the next, and where that motion arrives. It needs no key.</li>
+  <li><a href="#both">The two readings side by side</a>: the question each one answers, the same loops read both ways,
+  and the parts of this page that use both at once.</li>
+</ul>
+<p>Each of the three has a label on its heading, and so has each line the figures write when they show both:
+<span class="tag tagg">Tagg</span> or <span class="tag model">loop model</span>.</p>
+</details>
+
+<!-- 3, first reading: Tagg's. It uses none of the loop model's words -->
+<h3 id="tagg">Tagg's reading: home and the positions<span class="tag tagg">Tagg</span></h3>
+<details class="more"><summary>More: what Tagg's reading is</summary>
+<div class="intro"><p>Home is the tonic, taken from the key. Read the loop from home and back: each chord is home,
+outgoing, medial or incoming.</p>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Philip Tagg, <em>Everyday Tonality
+II</em> (2014): a chord loop, a short run of chords played again and again, p. 401; a shuttle, two chords back and
+forth, p. 399; the positions, pp. 414-415 and 424-425 (<a href="proofs.html#sources">sources</a>).</div></details></div>
+</details>
+
+<h4 id="home">Home, and the way out and back</h4>
+<details class="more"><summary>More: the four positions</summary>
+<div class="tablewrap"><table>
+  <tr><th>Position</th><th>Which chord</th></tr>
+  <tr><td><strong>home</strong></td><td>the home chord itself</td></tr>
+  <tr><td><strong>outgoing</strong></td><td>the first chord after home</td></tr>
+  <tr><td><strong>medial</strong></td><td>the chords in between</td></tr>
+  <tr><td><strong>incoming</strong></td><td>the last chord before home</td></tr>
+</table></div>
+</details>
+<figure id="home-fig">
+<div class="fams" id="home-list" data-seq></div>
+<figcaption class="try"><span>Try: click a loop to hear it go round, and again to stop it. Its positions are written
+under it, each chord once.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: what the positions say, with worked loops</summary>
+<p>Home is the chord the music belongs to. The program does not hear it from the loop: it takes it from the key it
+found in the song, or the key chosen at the top of this page. In C major home is C (I). In A minor it is Am (i). The
+figure's loops are in C major and A minor; a heavy outline marks the home chord, and the chord sounding turns
+purple.</p>
+<p class="rule">The four words only say where a chord sits in the loop, counted from home. They judge nothing: not
+how the chord sounds, not what it does. The only decision in this reading is which chord is home, and that comes from
+the key. Tagg brings the words in for loops in place of "dominant" and "subdominant" (p. 414). In a loop, V need not
+lead home and IV often does, so he names a chord by its place: in his first example V is medial "simply because it
+occurs in the middle of the loop" (p. 414).</p>
+<div class="tablewrap"><table>
+  <tr><th>Loop</th><th>Home</th><th>Outgoing</th><th>Medial</th><th>Incoming</th></tr>
+  <tr><td>C Am F G (I vi IV V)</td><td>C</td><td>Am (vi)</td><td>F (IV)</td><td>G (V)</td></tr>
+  <tr><td>C F G G (I IV V V)</td><td>C</td><td>F (IV)</td><td>G (V)</td><td>G (V)</td></tr>
+  <tr><td>C G F F (I V IV IV)</td><td>C</td><td>G (V)</td><td>F (IV)</td><td>F (IV)</td></tr>
+  <tr><td>Am F C G, in C (vi IV I V)</td><td>C</td><td>G (V)</td><td>Am (vi)</td><td>F (IV)</td></tr>
+  <tr><td>C Am Dm G Em (I vi ii V iii)</td><td>C</td><td>Am (vi)</td><td>Dm (ii) and G (V)</td><td>Em (iii)</td></tr>
+</table></div>
+<p>The fourth loop starts on Am, but home is still C. The positions do not care where you start: they are read from
+home.</p>
+<p><strong>A chord with two positions.</strong> A chord held, or met twice, can hold two positions. In C F G G, G is
+medial and incoming: it comes in the middle, and it is the last chord before home. In C G F G, G is outgoing and
+incoming, and F alone is medial. In a loop of three chords the medial and the incoming are usually the same chord
+(p. 415).</p>
+<p><strong>Another home, other positions.</strong> Take the four chords of C Am F G in A minor, Am F C G, with home on
+Am (i). F (♭VI) is outgoing, C (♭III) is medial, and G (♭VII) is incoming. The chords are the same. Home has moved, so
+every chord has another place.</p>
+</details>
+
+<h4 id="shuttles">Two chords: shuttles</h4>
+<p>A loop of two chords going back and forth is a shuttle. Tagg names each one by the distance from home to the other
+chord.</p>
+<details class="more"><summary>More: the shuttle names</summary>
+<p>C F is plagal when C is home, quintal when F is. A loop of two chords goes out and comes back on the same chord, so its positions say little. Tagg names a shuttle
+instead by where the other chord sits above home (pp. 371-400). The program gives the name from that distance
+alone:</p>
+<div class="tablewrap"><table>
+  <tr><th>The other chord, above home</th><th>Shuttle</th><th>In C</th></tr>
+  <tr><td>a half step (♭II)</td><td>phrygian</td><td>C D♭</td></tr>
+  <tr><td>a whole step (II)</td><td>supertonic</td><td>C Dm</td></tr>
+  <tr><td>a minor or major third (♭III, III)</td><td>mediantal</td><td>C E♭, C Em</td></tr>
+  <tr><td>a fourth (IV)</td><td>plagal</td><td>C F</td></tr>
+  <tr><td>a fifth (V)</td><td>quintal</td><td>C G</td></tr>
+  <tr><td>a minor or major sixth (♭VI, VI)</td><td>submediantal; from a minor home chord up to ♭VI, aeolian</td><td>C Am; in A minor, Am F</td></tr>
+  <tr><td>a minor seventh (♭VII)</td><td>subtonic</td><td>C B♭</td></tr>
+  <tr><td>the tritone, a major seventh</td><td>no name</td><td>C F♯, C B</td></tr>
+</table></div>
+</details>
+
+<details class="more"><summary>More: what Tagg adds, and the limits of this reading</summary>
+<h4 id="tagg-claims">What Tagg adds</h4>
+<p>Tagg does more than place the chords. When he says what a position does in the loop he calls it a function, and
+these statements are his claims, from listening to records. The program does not use them, and nothing of ours
+measures them.</p>
+<ul>
+  <li><strong>A chord with more positions weighs more.</strong> He gives it as a rule of thumb: the more positions a
+  chord holds, the more it counts in the loop (p. 424). In C F G G that is G, medial and incoming; in C G F F it is F
+  (p. 425).</li>
+  <li><strong>The medial chord is the other pole.</strong> Home is where the loop belongs. The medial chord is, for
+  him, the other place to be in the loop: its counterpoise (p. 424; also p. 448). In C Am F G that is F (IV).</li>
+  <li><strong>How he finds home.</strong> Where the loop alone does not show it, he weighs clues: the music around the
+  loop, the chord a performance ends on, a pickup that drives into a chord, a chord with two positions that comes first
+  or last, the habits of the style (pp. 426-427), and the chord where a run of fifths in one direction stops
+  (p. 431), but not simply the first chord (p. 430).</li>
+  <li><strong>Some shuttles are rare.</strong> The mediantal ones very much so (p. 399), and he found none on the
+  major seventh (p. 389). Some shuttles have no clear home at all (p. 399).</li>
+</ul>
+
+<h4 id="tagg-limits">Its source and limits</h4>
+<p>The source is Philip Tagg, <em>Everyday Tonality II</em> (2014): loops p. 401, shuttles pp. 371-400, the
+positions pp. 414-415 and 424-425. The program reads the positions as a rule on roots. A chord on the home root is
+home. Each stretch of other chords between two home chords, round the loop, is read on its own: its first chord is
+outgoing, its last incoming, those between medial. A chord held is one chord.</p>
+<ul>
+  <li>Home comes from the key. If the key is wrong, every position is wrong. A loop without the home chord gets no
+  positions.</li>
+  <li>The program reads roots only. Am and A are one chord to it. So it cannot tell the dorian shuttle (Dm G in D
+  Dorian, i and a major IV) from a plagal one (p. 375). And it calls i to ♭VII subtonic, where Tagg hears it as a
+  form of the phrygian shuttle (pp. 389-390).</li>
+  <li>Every stretch between two home chords is read by the same rule. Tagg hears some loops otherwise. In C F E♭ C
+  (I IV ♭III I) he names E♭ incoming; the rule makes it medial and incoming (p. 448, note 41).</li>
+  <li>Played backwards, outgoing and incoming swap, but the medial can move. C F G G backwards is C G G F: G goes
+  out, and F is medial and incoming.</li>
+  <li>The shuttle names are those of 12 notes to the octave.</li>
+  <li>Tagg also names a turnaround chord, the one that leads back to the start of the loop (p. 414). The program
+  does not.</li>
+</ul>
+</details>
+
+<!-- 3, second reading: the loop model. It uses none of Tagg's words, and needs no home chord -->
+<h3 id="model">The loop model: the shape of the motion<span class="tag model">loop model</span></h3>
+<div class="intro"><p>The loop model gives a loop's shape from its roots alone, with no key: where it pushes forward
+and where that push arrives.</p>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>12tone, “I Listened To 500 Songs To
+Prove A Point” (2025), and the script of that video (<a href="proofs.html#sources">sources</a>). Computed in
+<code>hearsight/loop_shape.py</code>.</div></details></div>
+<details class="more"><summary>More: the four slots</summary>
+<p>The loop's time is split into four equal <strong>slots</strong>. A chord held for half the loop fills two slots; two
+quick chords can share one. So C for two bars, then G and F for a bar each, reads C, C, G, F.</p>
+</details>
+
+<h4 id="strong">Strong and weak root moves</h4>
+<p>Strong: the root moves by a step, a fourth or a fifth. Weak: by a third, the tritone, or not at all.</p>
+<figure>
+<svg viewBox="0 0 900 440" role="img" aria-labelledby="f3-t"><title id="f3-t">The lattice of notes around C, each note coloured by how strong a root move from C to it is</title><defs><marker id="ah-strong" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--keys)"/></marker><marker id="ah-weak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--shared)"/></marker></defs><line x1="471.0" y1="205.0" x2="529.0" y2="205.0" class="mv-strong" marker-end="url(#ah-strong)"/><line x1="429.0" y1="205.0" x2="371.0" y2="205.0" class="mv-strong" marker-end="url(#ah-strong)"/><line x1="461.1" y1="187.1" x2="488.8" y2="142.3" class="mv-weak" marker-end="url(#ah-weak)"/><line x1="438.9" y1="222.9" x2="411.2" y2="267.7" class="mv-weak" marker-end="url(#ah-weak)"/><line x1="461.1" y1="222.9" x2="488.8" y2="267.7" class="mv-weak" marker-end="url(#ah-weak)"/><line x1="438.9" y1="187.1" x2="411.2" y2="142.3" class="mv-weak" marker-end="url(#ah-weak)"/><g class="nd-home"><circle cx="86" cy="121" r="21"/><text x="86" y="121" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd-weak"><circle cx="138" cy="37" r="21"/><text x="138" y="37" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd-strong"><circle cx="86" cy="289" r="21"/><text x="86" y="289" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd-weak"><circle cx="138" cy="205" r="21"/><text x="138" y="205" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd-strong"><circle cx="190" cy="121" r="21"/><text x="190" y="121" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd-strong"><circle cx="242" cy="37" r="21"/><text x="242" y="37" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd-strong"><circle cx="138" cy="373" r="21"/><text x="138" y="373" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd-weak"><circle cx="190" cy="289" r="21"/><text x="190" y="289" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-strong"><circle cx="242" cy="205" r="21"/><text x="242" y="205" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd-strong"><circle cx="294" cy="121" r="21"/><text x="294" y="121" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd-weak"><circle cx="346" cy="37" r="21"/><text x="346" y="37" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-weak"><circle cx="242" cy="373" r="21"/><text x="242" y="373" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd-strong"><circle cx="294" cy="289" r="21"/><text x="294" y="289" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-strong"><circle cx="346" cy="205" r="21"/><text x="346" y="205" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd-weak"><circle cx="398" cy="121" r="21"/><text x="398" y="121" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd-strong"><circle cx="450" cy="37" r="21"/><text x="450" y="37" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-weak"><circle cx="346" cy="373" r="21"/><text x="346" y="373" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd-weak"><circle cx="398" cy="289" r="21"/><text x="398" y="289" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd-home"><circle cx="450" cy="205" r="21"/><text x="450" y="205" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd-weak"><circle cx="502" cy="121" r="21"/><text x="502" y="121" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd-weak"><circle cx="554" cy="37" r="21"/><text x="554" y="37" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd-strong"><circle cx="450" cy="373" r="21"/><text x="450" y="373" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd-weak"><circle cx="502" cy="289" r="21"/><text x="502" y="289" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd-strong"><circle cx="554" cy="205" r="21"/><text x="554" y="205" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd-strong"><circle cx="606" cy="121" r="21"/><text x="606" y="121" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd-weak"><circle cx="658" cy="37" r="21"/><text x="658" y="37" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd-weak"><circle cx="554" cy="373" r="21"/><text x="554" y="373" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-strong"><circle cx="606" cy="289" r="21"/><text x="606" y="289" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd-strong"><circle cx="658" cy="205" r="21"/><text x="658" y="205" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd-weak"><circle cx="710" cy="121" r="21"/><text x="710" y="121" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-strong"><circle cx="762" cy="37" r="21"/><text x="762" y="37" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd-strong"><circle cx="658" cy="373" r="21"/><text x="658" y="373" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-strong"><circle cx="710" cy="289" r="21"/><text x="710" y="289" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd-weak"><circle cx="762" cy="205" r="21"/><text x="762" y="205" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd-strong"><circle cx="814" cy="121" r="21"/><text x="814" y="121" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-weak"><circle cx="762" cy="373" r="21"/><text x="762" y="373" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd-home"><circle cx="814" cy="289" r="21"/><text x="814" y="289" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd-home"><circle cx="120" cy="418" r="8"/></g><text x="134" y="418" dominant-baseline="central" class="t-s">from C</text><g class="nd-strong"><circle cx="210" cy="418" r="8"/></g><line x1="224" y1="418" x2="254" y2="418" class="mv-strong"/><text x="262" y="418" dominant-baseline="central" class="t-s">strong move: a step, a 4th or a 5th</text><g class="nd-weak"><circle cx="520" cy="418" r="8"/></g><line x1="534" y1="418" x2="564" y2="418" class="mv-weak"/><text x="572" y="418" dominant-baseline="central" class="t-s">weak move: a 3rd, the tritone, or staying</text></svg>
+<figcaption><strong>Figure 4.</strong> Root moves from C on the grid of figure 2: along the row strong, along a
+diagonal weak, from any note.</figcaption>
+</figure>
+<details class="more"><summary>More: the moves from C, and two facts from the proofs</summary>
+<ul>
+  <li><strong>strong</strong>: by a half step or a whole step, or by a fourth or a fifth, up or down. From C, that is
+  to D♭ or B, D or B♭, F or G: the roots of ♭II, VII, II, ♭VII, IV and V in the key of C;</li>
+  <li><strong>weak</strong>: by a third, major or minor, up or down (from C to E, A♭, E♭ or A: III, ♭VI, ♭III, VI), by
+  the tritone (C to F♯: ♯IV), or not moving at all.</li>
+</ul>
+<p>On the grid, from C, the two neighbours along the row (a fifth away) are strong, and the four neighbours on the
+diagonals (a third away) are weak. Two places along the row is a whole step, still strong. A row step and then a
+diagonal step onward (C to G to B) land a half step from C: strong again.</p>
+<p>Two facts about this split came out of the proofs and are worth knowing as a player:</p>
+<ul>
+  <li>The weak moves are exactly the moves that stay inside an augmented triad (C, E, A♭) or a diminished seventh
+  (C, E♭, F♯, A): the notes you reach by repeating a major third or a minor third. Everything else is strong.</li>
+  <li>The split is the same on the circle of fifths as on the half-step clock (the two clocks below): strong is one,
+  two or five places away on either. So the model does not care whether you think in steps or in fifths.</li>
+</ul>
+</details>
+<details class="more" id="strong-clocks"><summary>More: strong and weak moves on the two clocks</summary>
+<p>The clocks of the tab Notes, coloured by the move from C to each note. Orange: a strong root move from C; blue,
+dashed: a weak one.</p>
+<figure>
+<svg viewBox="0 0 900 340" role="img" aria-labelledby="sw-clocks-t"><title id="sw-clocks-t">The twelve notes round the clock, by half steps and by fifths, coloured by how strong a root move from C is</title><text x="230" y="24" text-anchor="middle" class="t-b">Round by half steps</text><circle cx="230" cy="165" r="108" class="ring"/><g class="nd-home"><circle cx="230" cy="57" r="20"/><text x="230" y="57" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd-strong"><circle cx="284" cy="71" r="20"/><text x="284" y="71" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-strong"><circle cx="324" cy="111" r="20"/><text x="324" y="111" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd-weak"><circle cx="338" cy="165" r="20"/><text x="338" y="165" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd-weak"><circle cx="324" cy="219" r="20"/><text x="324" y="219" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd-strong"><circle cx="284" cy="259" r="20"/><text x="284" y="259" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd-weak"><circle cx="230" cy="273" r="20"/><text x="230" y="273" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-strong"><circle cx="176" cy="259" r="20"/><text x="176" y="259" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd-weak"><circle cx="136" cy="219" r="20"/><text x="136" y="219" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd-weak"><circle cx="122" cy="165" r="20"/><text x="122" y="165" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd-strong"><circle cx="136" cy="111" r="20"/><text x="136" y="111" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd-strong"><circle cx="176" cy="71" r="20"/><text x="176" y="71" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><text x="670" y="24" text-anchor="middle" class="t-b">Round by fifths</text><circle cx="670" cy="165" r="108" class="ring"/><g class="nd-home"><circle cx="670" cy="57" r="20"/><text x="670" y="57" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd-strong"><circle cx="724" cy="71" r="20"/><text x="724" y="71" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd-strong"><circle cx="764" cy="111" r="20"/><text x="764" y="111" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd-weak"><circle cx="778" cy="165" r="20"/><text x="778" y="165" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd-weak"><circle cx="764" cy="219" r="20"/><text x="764" y="219" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd-strong"><circle cx="724" cy="259" r="20"/><text x="724" y="259" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd-weak"><circle cx="670" cy="273" r="20"/><text x="670" y="273" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd-strong"><circle cx="616" cy="259" r="20"/><text x="616" y="259" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd-weak"><circle cx="576" cy="219" r="20"/><text x="576" y="219" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd-weak"><circle cx="562" cy="165" r="20"/><text x="562" y="165" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd-strong"><circle cx="576" cy="111" r="20"/><text x="576" y="111" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd-strong"><circle cx="616" cy="71" r="20"/><text x="616" y="71" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd-home"><circle cx="120" cy="318" r="8"/></g><text x="134" y="318" dominant-baseline="central" class="t-s">from C</text><g class="nd-strong"><circle cx="210" cy="318" r="8"/></g><line x1="224" y1="318" x2="254" y2="318" class="mv-strong"/><text x="262" y="318" dominant-baseline="central" class="t-s">strong move: a step, a 4th or a 5th</text><g class="nd-weak"><circle cx="520" cy="318" r="8"/></g><line x1="534" y1="318" x2="564" y2="318" class="mv-weak"/><text x="572" y="318" dominant-baseline="central" class="t-s">weak move: a 3rd, the tritone, or staying</text></svg>
+<figcaption><strong>Figure 4b.</strong> From C, the strong moves are one, two or five places away on either
+clock.</figcaption>
+</figure>
+</details>
+
+<h4 id="roles">Roles and kinds</h4>
+<p>Each slot gets a role from the move into it and the move out of it.</p>
+<div class="tablewrap"><table>
+  <tr><th>Role</th><th>Move in</th><th>Move out</th><th>What it does</th></tr>
+  <tr><td><strong>connector</strong></td><td>strong</td><td>strong</td><td>pushes on</td></tr>
+  <tr><td><strong>island</strong></td><td>weak</td><td>weak</td><td>floats</td></tr>
+  <tr><td><strong>signpost</strong></td><td>weak</td><td>strong</td><td>starts a run of strong moves</td></tr>
+  <tr><td><strong>destination</strong></td><td>strong</td><td>weak</td><td>ends it: the loop arrives here</td></tr>
+</table></div>
+<details class="more"><summary>More: the five kinds of loop, and the survey</summary>
+<p>A loop has four moves, each strong or weak, so there are 16 patterns. They fall into five families, and every loop
+has as many signposts as destinations, because every run of strong moves starts once and ends once.</p>
+<div class="tablewrap"><table>
+  <tr><th>Kind</th><th>Name</th><th>Strong moves</th><th>Roles, from some slot</th><th>Patterns</th><th>Share of all four-root loops</th></tr>
+  <tr><td rowspan="2">balanced</td><td>Cascade</td><td>3</td><td>signpost, connector, connector, destination</td><td class="num">4</td><td class="num">20.8%</td></tr>
+  <tr><td>Disc</td><td>2 in a row</td><td>destination, island, signpost, connector</td><td class="num">4</td><td class="num">29.2%</td></tr>
+  <tr><td rowspan="2">extreme</td><td>all connectors</td><td>4</td><td>connector four times</td><td class="num">1</td><td class="num">7.3%</td></tr>
+  <tr><td>signpost and destination</td><td>2, alternating</td><td>signpost, destination, signpost, destination</td><td class="num">2</td><td class="num">14.6%</td></tr>
+  <tr><td>subdued</td><td>islands</td><td>1 or 0</td><td>two islands or more</td><td class="num">5</td><td class="num">28.1%</td></tr>
+</table></div>
+<p>The last column counts all 20,736 ways to put four roots in four slots (the 12 with one root all along have no shape).
+It is what chance would give. The model's survey of 500 hit songs found 71% balanced loops, two thirds of them Cascades,
+22% extreme and 7% subdued. Chance gives 50% balanced, 22% extreme and 28% subdued. So songs choose Cascades more than
+twice as often as chance would, and subdued loops a quarter as often.</p>
+<p>A loop's kind does not depend on the key, on which slot you start reading from, or on playing it backwards. Its
+arrival slots (the destinations) do move when you start from another slot: <a href="#rest">Where the loop arrives</a>
+follows them. The kind can change when the same chords are put in another order:
+<a href="#orders">Four chords, three loops</a> says how.</p>
+</details>
+
+<h4 id="two-loops">Two loops, drawn</h4>
+<p>The same four chords, C, G, Am and F, in two orders: a Disc and a Cascade.</p>
+<figure>
+<svg viewBox="0 0 900 376" role="img" aria-labelledby="f4-t"><title id="f4-t">The loops C Am F G and C G Am F drawn as moves along the strip of triangles F, Am, C, Em, G</title><defs><marker id="ah-strong" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--keys)"/></marker><marker id="ah-weak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--shared)"/></marker></defs><text x="225" y="22" text-anchor="middle" class="t-b">Disc: C  Am  F  G</text><polygon points="90,262 135,184 180,262" class="tri-c"/><text x="135" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">F</text><polygon points="135,184 180,262 225,184" class="tri-c"/><text x="180" y="210" text-anchor="middle" dominant-baseline="central" class="t-b">Am</text><polygon points="180,262 225,184 270,262" class="tri-c"/><text x="225" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">C</text><polygon points="225,184 270,262 315,184" class="tri-o"/><text x="270" y="210" text-anchor="middle" dominant-baseline="central" class="t-s">Em</text><polygon points="270,262 315,184 360,262" class="tri-c"/><text x="315" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">G</text><g class="nd"><circle cx="90" cy="262" r="16"/><text x="90" y="262" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd"><circle cx="180" cy="262" r="16"/><text x="180" y="262" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd"><circle cx="270" cy="262" r="16"/><text x="270" y="262" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd"><circle cx="360" cy="262" r="16"/><text x="360" y="262" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd"><circle cx="135" cy="184" r="16"/><text x="135" y="184" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd"><circle cx="225" cy="184" r="16"/><text x="225" y="184" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd"><circle cx="315" cy="184" r="16"/><text x="315" y="184" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><text x="135" y="154" text-anchor="middle" class="t-b">F</text><text x="180" y="154" text-anchor="middle" class="t-b">Am</text><text x="225" y="154" text-anchor="middle" class="t-b">C</text><text x="270" y="154" text-anchor="middle" class="t-s">Em</text><text x="315" y="154" text-anchor="middle" class="t-b">G</text><path d="M220 138 Q202 98 185 138" class="mv-weak" fill="none" marker-end="url(#ah-weak)"/><circle cx="202" cy="118" r="9" class="badge"/><text x="202" y="118" text-anchor="middle" dominant-baseline="central" class="t-xs2">1</text><path d="M175 138 Q158 54 140 138" class="mv-weak" fill="none" marker-end="url(#ah-weak)"/><circle cx="158" cy="96" r="9" class="badge"/><text x="158" y="96" text-anchor="middle" dominant-baseline="central" class="t-xs2">2</text><path d="M140 138 Q225 -34 310 138" class="mv-strong" fill="none" marker-end="url(#ah-strong)"/><circle cx="225" cy="52" r="9" class="badge"/><text x="225" y="52" text-anchor="middle" dominant-baseline="central" class="t-xs2">3</text><path d="M310 138 Q270 10 230 138" class="mv-strong" fill="none" marker-end="url(#ah-strong)"/><circle cx="270" cy="74" r="9" class="badge"/><text x="270" y="74" text-anchor="middle" dominant-baseline="central" class="t-xs2">4</text><text x="70" y="312" class="t-b">C</text><text x="70" y="330" class="t-s">destination</text><text x="166" y="312" class="t-b">Am</text><text x="166" y="330" class="t-s">island</text><text x="262" y="312" class="t-b">F</text><text x="262" y="330" class="t-s">signpost</text><text x="358" y="312" class="t-b">G</text><text x="358" y="330" class="t-s">connector</text><text x="675" y="22" text-anchor="middle" class="t-b">Cascade: C  G  Am  F</text><polygon points="540,262 585,184 630,262" class="tri-c"/><text x="585" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">F</text><polygon points="585,184 630,262 675,184" class="tri-c"/><text x="630" y="210" text-anchor="middle" dominant-baseline="central" class="t-b">Am</text><polygon points="630,262 675,184 720,262" class="tri-c"/><text x="675" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">C</text><polygon points="675,184 720,262 765,184" class="tri-o"/><text x="720" y="210" text-anchor="middle" dominant-baseline="central" class="t-s">Em</text><polygon points="720,262 765,184 810,262" class="tri-c"/><text x="765" y="236" text-anchor="middle" dominant-baseline="central" class="t-b">G</text><g class="nd"><circle cx="540" cy="262" r="16"/><text x="540" y="262" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd"><circle cx="630" cy="262" r="16"/><text x="630" y="262" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd"><circle cx="720" cy="262" r="16"/><text x="720" y="262" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd"><circle cx="810" cy="262" r="16"/><text x="810" y="262" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd"><circle cx="585" cy="184" r="16"/><text x="585" y="184" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd"><circle cx="675" cy="184" r="16"/><text x="675" y="184" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd"><circle cx="765" cy="184" r="16"/><text x="765" y="184" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><text x="585" y="154" text-anchor="middle" class="t-b">F</text><text x="630" y="154" text-anchor="middle" class="t-b">Am</text><text x="675" y="154" text-anchor="middle" class="t-b">C</text><text x="720" y="154" text-anchor="middle" class="t-s">Em</text><text x="765" y="154" text-anchor="middle" class="t-b">G</text><path d="M680 138 Q720 54 760 138" class="mv-strong" fill="none" marker-end="url(#ah-strong)"/><circle cx="720" cy="96" r="9" class="badge"/><text x="720" y="96" text-anchor="middle" dominant-baseline="central" class="t-xs2">1</text><path d="M760 138 Q698 -34 635 138" class="mv-strong" fill="none" marker-end="url(#ah-strong)"/><circle cx="698" cy="52" r="9" class="badge"/><text x="698" y="52" text-anchor="middle" dominant-baseline="central" class="t-xs2">2</text><path d="M625 138 Q608 98 590 138" class="mv-weak" fill="none" marker-end="url(#ah-weak)"/><circle cx="608" cy="118" r="9" class="badge"/><text x="608" y="118" text-anchor="middle" dominant-baseline="central" class="t-xs2">3</text><path d="M590 138 Q630 10 670 138" class="mv-strong" fill="none" marker-end="url(#ah-strong)"/><circle cx="630" cy="74" r="9" class="badge"/><text x="630" y="74" text-anchor="middle" dominant-baseline="central" class="t-xs2">4</text><text x="520" y="312" class="t-b">C</text><text x="520" y="330" class="t-s">connector</text><text x="616" y="312" class="t-b">G</text><text x="616" y="330" class="t-s">connector</text><text x="712" y="312" class="t-b">Am</text><text x="712" y="330" class="t-s">destination</text><text x="808" y="312" class="t-b">F</text><text x="808" y="330" class="t-s">signpost</text><line x1="130" y1="356" x2="160" y2="356" class="mv-strong"/><text x="168" y="356" dominant-baseline="central" class="t-s">strong move</text><line x1="290" y1="356" x2="320" y2="356" class="mv-weak"/><text x="328" y="356" dominant-baseline="central" class="t-s">weak move</text><text x="450" y="356" dominant-baseline="central" class="t-s">the numbers give the order of the four moves; move 4 goes back to the start</text></svg>
+<figcaption><strong>Figure 5.</strong> Left, a Disc arriving on C; right, a Cascade arriving on Am.</figcaption>
+</figure>
+<details class="more"><summary>More: the two loops, move by move</summary>
+<p>On the Tonnetz the four chords sit in one strip of neighbouring triangles: F, Am, C, Em, G. Left, C Am F G: two
+short weak moves, then two strong ones. Right, C G Am F: three strong moves and one weak.</p>
+<p>In C Am F G the first two moves each go to the triangle next door: one flip, two notes held. They are weak, and Am
+is an island between them. Then F to G jumps the whole strip with no note in common, and G to C is a fifth: both strong.
+F is the signpost that starts the push, G carries it on, and C is where it lands.</p>
+<p>In C G Am F the loop starts with a fifth, then a whole step up to Am: strong, strong. Am to F is the one weak move,
+so Am is the destination. F to C is a fifth again, which makes F the signpost that sets the loop off once more.</p>
+</details>
+
+<h4 id="rest">Where the loop arrives</h4>
+<p>A destination is reached by a strong move and left by a weak one: the loop arrives there. The slot it falls in
+changes the feel.</p>
+<p class="try"><span>Try: in “Play it” below, play C G Am F, then Am F C G: the same arrival chord, in slot 3, then
+slot 1.</span> <span class="unheard">not yet heard</span></p>
+<details class="more"><summary>More: how many arrivals, which slot, and the survey</summary>
+<p>The model calls this <strong>anchoring</strong>. The slots that hold a destination are the loop's anchors, and the
+page shows them as "arrives on". Two questions are worth keeping apart: how many arrival slots a loop has, and which
+slots they are.</p>
+<p><strong>How many</strong> depends only on the kind <span class="tag lean">proved</span>:</p>
+<div class="tablewrap"><table>
+  <tr><th>Kind</th><th>Arrival slots</th><th>Example</th></tr>
+  <tr><td>Cascade, Disc</td><td>one</td><td>C G Am F arrives on Am; C Am F G arrives on C</td></tr>
+  <tr><td>signpost and destination</td><td>two, opposite each other: slots 1 and 3, or slots 2 and 4</td><td>C F Dm Am arrives on F and on Am</td></tr>
+  <tr><td>all connectors</td><td>none: it keeps moving</td><td>C Dm Em F</td></tr>
+  <tr><td>subdued</td><td>one when it has a strong move, none when all four chords are islands</td><td>C Dm F Am arrives on Dm; C E♭ F♯ A keeps moving</td></tr>
+</table></div>
+<p><strong>Which slot</strong> is what the model's author cares about most. Slot 1 is where the loop starts again, so
+the same arrival feels different early or late in the loop. He predicted an order and then counted, in his survey of
+500 hit songs, the slot of each destination:</p>
+<div class="tablewrap"><table>
+  <tr><th>The loop arrives in</th><th>Loops in the survey</th><th>How it feels, as he describes it</th></tr>
+  <tr><td>slot 1</td><td class="num">100</td><td>The arrival falls as the loop starts again, so the song is already into its next statement: the loop never seems to end.</td></tr>
+  <tr><td>slot 3</td><td class="num">64</td><td>A stop halfway, as far from the restart as it can be: more active, a little restless.</td></tr>
+  <tr><td>slot 4</td><td class="num">48</td><td>The tension is released before the restart: very stable. He expects many of these loops to end on the chord they start on.</td></tr>
+  <tr><td>slot 2</td><td class="num">32</td><td>Right after the downbeat, the arrival unsettles the bar and the loop seems to float. He found many of these in the dance-influenced hits of the early 2010s.</td></tr>
+</table></div>
+<p>A loop of signposts and destinations in turn counts in two rows, and a loop with no destination in none.</p>
+
+<p><strong>The same loop from each of its chords.</strong> A chord's role comes from its two neighbours, and they do
+not change when the loop is read from another chord. So the loop always arrives on the same chord. What changes is the
+slot that chord falls in:</p>
+<div class="tablewrap"><table>
+  <tr><th>Read from</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Kind</th><th>Arrives in</th></tr>
+  <tr><td>C</td><td>C connector</td><td>G connector</td><td><strong>Am destination</strong></td><td>F signpost</td><td>Cascade</td><td>slot 3</td></tr>
+  <tr><td>G</td><td>G connector</td><td><strong>Am destination</strong></td><td>F signpost</td><td>C connector</td><td>Cascade</td><td>slot 2</td></tr>
+  <tr><td>Am</td><td><strong>Am destination</strong></td><td>F signpost</td><td>C connector</td><td>G connector</td><td>Cascade</td><td>slot 1</td></tr>
+  <tr><td>F</td><td>F signpost</td><td>C connector</td><td>G connector</td><td><strong>Am destination</strong></td><td>Cascade</td><td>slot 4</td></tr>
+</table></div>
+<p>Read one chord later, a loop arrives one slot earlier, and an arrival in slot 1 moves to slot 4. A Cascade or a
+Disc therefore arrives in each of the four slots, once from each of its chords <span class="tag lean">proved</span>. In the
+model's terms, C G Am F and Am F C G are one loop with two feels: the first stops halfway, on its third chord; the
+second arrives as it restarts.</p>
+
+<p><strong>A held chord, and a loop that ends where it starts.</strong> A chord held over two slots is two chords with
+no move between them, and no move is a weak move. So the second of its two slots is entered weakly and cannot be an
+arrival slot; the first is one exactly when the chord before arrives by a strong move. C C G F arrives in slot 1, because
+F to C is a fourth. The same holds across the restart: in a loop that ends on the chord it starts on, like C F G C,
+slots 4 and 1 hold the same chord. Such a loop cannot arrive in slot 1, and arrives in slot 4 exactly when its third chord
+moves strongly to the last <span class="tag lean">proved</span>. This is the loop the author expects behind many of
+the arrivals in slot 4.</p>
+
+<p><strong>The key plays no part.</strong> The author says it in so many words: in this model a chord's role does
+not come from a key or a scale, only from how the chord is entered and left. The roles and the arrival slots are the
+same in every key <span class="tag lean">proved</span>. So the model needs no home chord: where the loop arrives is a
+question about the motion alone.</p>
+</details>
+
+<h4 id="orders">Four chords, three loops</h4>
+<p>Four chords make only three loops. What tells them apart is the chord opposite the first one, two slots away.</p>
+<figure id="orders-fig">
+<p class="keybar"><label for="ord-0">Four chords</label><select id="ord-0" aria-label="First chord"></select><select id="ord-1" aria-label="Second chord"></select><select id="ord-2" aria-label="Third chord"></select><select id="ord-3" aria-label="Fourth chord"></select></p>
+<div class="orders" id="ord-list" data-seq></div>
+<div class="loopbar"><button type="button" id="ord-all" data-seq>Play the three in turn</button><button type="button" id="ord-last">Use the last four chords played below</button></div>
+<p class="say" id="ord-say" aria-live="polite"></p>
+<figcaption class="try"><span>Try: choose four chords, then click a loop to hear it, or Play the three in turn. A
+heavy ring marks where it arrives.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: why three, and which kind each one is</summary>
+<p>Reading a loop from another chord, or backwards, keeps its kind. Putting the chords in another order can change it.
+Four chords can be written in 24 orders, but these are only three loops: each loop can be read from its four chords,
+forwards or backwards, which makes 8 readings, and 3 × 8 = 24 <span class="tag lean">proved</span>. With the first
+chord kept first, the three loops of C, F, G, Am are C F G Am, C F Am G and C G F Am.</p>
+<p>In the drawings the four chords keep their corners, and so do the six moves between them: solid orange for a strong
+move, dashed blue for a weak one. Each loop walks along four of the six, drawn as arrows, and leaves out the two drawn
+pale: its opposite chords. The small numbers give the order of the walk; the chord sounding turns purple. The names
+follow the key chosen in the bar at the top of the page.</p>
+<p>Which kinds do the three loops have? Pair up the four chords. There are three ways to do it, and in each pairing
+count the strong moves: 0, 1 or 2.</p>
+<div class="tablewrap"><table>
+  <tr><th>Pairing</th><th>Moves</th><th>Strong moves</th></tr>
+  <tr><td>C with F, G with Am</td><td>a fourth, a whole step</td><td class="num">2</td></tr>
+  <tr><td>C with G, F with Am</td><td>a fifth, a third</td><td class="num">1</td></tr>
+  <tr><td>C with Am, F with G</td><td>a third, a whole step</td><td class="num">1</td></tr>
+</table></div>
+<p>In a loop, every chord is next to two others and opposite the third. So a loop makes neighbours of two pairings
+and leaves the third one out, as its two pairs of opposite chords. Its kind is decided by the two numbers it uses,
+whatever the order <span class="tag lean">proved</span>:</p>
+<div class="tablewrap"><table>
+  <tr><th>Strong moves in the two pairings used</th><th>Kind</th></tr>
+  <tr><td>2 and 2</td><td>all connectors</td></tr>
+  <tr><td>2 and 1</td><td>Cascade</td></tr>
+  <tr><td>1 and 1</td><td>Disc</td></tr>
+  <tr><td>2 and 0</td><td>signpost and destination</td></tr>
+  <tr><td>1 and 0, or 0 and 0</td><td>subdued</td></tr>
+</table></div>
+<p>For C, F, G, Am the numbers are 2, 1 and 1. C F G Am puts C opposite G and F opposite Am: it leaves out the second
+pairing and uses 2 and 1, a Cascade. C F Am G leaves out the third: 2 and 1 again, a Cascade. C G F Am puts C opposite
+F: it leaves out the pairing with two strong moves and uses 1 and 1, a Disc. So these four chords make two Cascades
+and a Disc, and nothing else. To choose the kind, choose the chord opposite your first one.</p>
+<p>The rule itself does not use the 12 notes. It holds for any notes and any way of calling a move strong, as long as
+a move is as strong coming back as going <span class="tag lean">proved</span>. What does depend on the 12 notes is
+which sets of three numbers can happen. Three numbers from 0 to 2 allow ten cases. Four different roots fall in eight
+of them <span class="tag lean">proved</span>; the count of each, over the 495 sets of four different roots, is
+checked on <span class="tag all">every case</span>:</p>
+<div class="tablewrap"><table>
+  <tr><th>Strong moves in the three pairings</th><th>The three loops</th><th>Sets of four roots</th><th>Example</th></tr>
+  <tr><td>0, 0, 0</td><td>three subdued loops, all islands</td><td class="num">3</td><td>C E♭ F♯ A</td></tr>
+  <tr><td>0, 0, 2</td><td>two of signposts and destinations, one subdued</td><td class="num">18</td><td>C D♭ E A</td></tr>
+  <tr><td>0, 1, 1</td><td>a Disc, two subdued</td><td class="num">108</td><td>C D♭ E♭ A</td></tr>
+  <tr><td>0, 1, 2</td><td>a Cascade, one of signposts and destinations, one subdued</td><td class="num">108</td><td>C Dm F Am</td></tr>
+  <tr><td>1, 1, 1</td><td>three Discs</td><td class="num">24</td><td>C D♭ E♭ F♯</td></tr>
+  <tr><td>0, 2, 2</td><td>one all connectors, two of signposts and destinations</td><td class="num">54</td><td>C Dm Em F</td></tr>
+  <tr><td>1, 1, 2</td><td>two Cascades, a Disc</td><td class="num">144</td><td>C F G Am</td></tr>
+  <tr><td>1, 2, 2</td><td>two Cascades, one all connectors</td><td class="num">36</td><td>C Dm F G</td></tr>
+</table></div>
+<p>The two cases that never happen: one strong move alone among the six pairs of four different roots, and all six
+strong. So no four chords push forward in every order: at least one of their three loops has a weak move.</p>
+</details>
+
+<details class="more"><summary>More: where the map of chords and the loop model meet</summary>
+<h4 id="meet">Where the Tonnetz and the loop model meet</h4>
+<p>The flips of section 2 look at whole chords: how many notes stay. The loop model looks at roots only: how the bass
+moves. They agree on one point, and it is proved: <strong>a single flip always moves the root weakly</strong>. C to Am,
+C to Em and C to Cm share two notes, and the root goes a third or stays. Chords that close together do not push the loop
+forward. That is why the island floats.</p>
+<p>Two flips can make a strong move: from a major chord L then R is a fifth up, R then L a fifth down. Two flips can also stay weak: the
+chromatic mediants (C to E, C to A♭) are weak root moves.</p>
+</details>
+
+<h4 id="thumb">Rules of thumb</h4>
+<p>The loop model as rules you can carry to any instrument. They say what the model will call what you play, not what
+sounds good.</p>
+<figure id="weak-fig">
+<p class="keybar"><label for="wk-root">From</label><select id="wk-root"></select></p>
+<div id="wk-clock"></div>
+<figcaption class="try"><span><strong>Rule 1.</strong> Try: choose a note. The corners of the triangle and the square
+are its weak moves; the six notes left are strong.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: the seven rules, with examples</summary>
+<p>The clock is the twelve notes a half step apart, the note you start from at the top. The triangle is the augmented
+triad on that note and the square its diminished seventh chord; their corners are the weak moves (blue, dashed). The
+six notes left over are the strong ones (orange): two steps on each side, a fourth and a fifth. Each rule below is a
+fact that is proved, or compared with the proofs on every case.</p>
+<div class="tablewrap"><table>
+  <tr><th></th><th>Rule</th><th>Example</th></tr>
+  <tr><td class="num">1</td><td><strong>Weak moves are the corners of two shapes.</strong> From any note, the bass moves weakly to the other notes of the augmented triad and of the diminished seventh chord on that note. The six notes left are strong moves. <span class="tag lean">proved</span></td><td>From C: E and A♭, and E♭, F♯ and A, are weak. D♭, D, F, G, B♭ and B are strong.</td></tr>
+  <tr><td class="num">2</td><td><strong>In a scale, skipping one note is weak.</strong> To the next note of the scale, or to the one three notes away (a fourth or a fifth), the move is strong. Skip one note (a third) and it is weak. The one exception is the scale's tritone, a fourth that is weak. <span class="tag lean">proved</span></td><td>In C major, from C: D, F, G and B are strong, E and A are weak. F to B is weak.</td></tr>
+  <tr><td class="num">3</td><td><strong>If two notes of the chord stay, the bass moved weakly.</strong> Two major or minor chords with two notes in common are one flip apart, and a flip never moves the root strongly. <span class="tag lean">proved</span></td><td>C to Am, C to Em, C to Cm.</td></tr>
+  <tr><td class="num">4</td><td><strong>To arrive on a chord, come in by a step, a fourth or a fifth, and leave by a third.</strong> Strong in and strong out, and the loop passes through the chord. Weak in and strong out, and the chord sets the loop off.</td><td>C Am F G arrives on C: G to C is a fifth, C to Am a third.</td></tr>
+  <tr><td class="num">5</td><td><strong>No third in the bass, no arrival.</strong> A loop whose four moves are all strong keeps moving, and a loop of thirds only floats. <span class="tag lean">proved</span></td><td>C Dm Em F keeps moving. C E♭ F♯ A floats.</td></tr>
+  <tr><td class="num">6</td><td><strong>Starting on another chord moves the arrival, not the loop.</strong> The kind and the chord arrived on stay; the arrival comes one slot earlier for each chord you skip. To land as the loop starts again, start on the chord it arrives on. <span class="tag lean">proved</span></td><td>C G Am F arrives on Am in slot 3. Am F C G arrives on Am in slot 1.</td></tr>
+  <tr><td class="num">7</td><td><strong>Four chords are three loops.</strong> Keep the first chord. Swap the second and third, or the third and fourth, and you have the two other loops; any other order is one of the three read from another chord or backwards. <span class="tag lean">proved</span></td><td>C F G Am and C F Am G are Cascades, C G F Am is a Disc.</td></tr>
+</table></div>
+<p>None of this needs a keyboard. Rule 1 asks for two shapes most players know from every note. Rule 4 follows from
+how the model defines a role.</p>
+</details>
+
+<details class="more"><summary>More: the loop model's source and limits</summary>
+<h4 id="model-limits">Its source and limits</h4>
+<p>The source is 12tone, "I Listened To 500 Songs To Prove A Point" (2025), and the script of that video, which its
+author publishes with it. The evidence is his survey of 500 hit songs: the shares of each kind
+(<a href="#roles">Roles and kinds</a>) and the loops counted in each arrival slot
+(<a href="#rest">Where the loop arrives</a>) are his figures, and so is what he says each slot feels like. Nothing
+of ours measures them.</p>
+<ul>
+  <li>The model reads roots only. Am and A are the same chord to it.</li>
+  <li>It reads four slots of equal length. A loop that cannot be cut into them gets no shape.</li>
+  <li>The slot numbers mean what the author means only when slot 1 is where the song's phrase starts. The kind and the
+  chord the loop arrives on do not depend on it.</li>
+  <li><strong>Loops of two chords are our own extension.</strong> The author describes loops of three chords and
+  more, and says nothing of two. Read by the same rules, a two-chord loop takes its kind from the lengths alone: C for
+  two bars then G for two swings between signpost and destination, while C for three bars then G for one is a Disc.
+  Treat that label with care.</li>
+  <li>The split into strong and weak moves is that of 12 notes to the octave.</li>
+</ul>
+</details>
+
+<!-- 3, the two readings together -->
+<h3 id="both">The two readings side by side<span class="tag tagg">Tagg</span><span class="tag model">loop model</span></h3>
+<p>Tagg's positions need the key; the loop model needs none and says where the push arrives. The page writes both:</p>
+<p class="note"><span class="tag tagg">Tagg</span> C home · Am outgoing · F medial · G incoming<br><span class="tag model">loop model</span> Disc loop (balanced): it arrives on C (I).</p>
+<details class="more"><summary>More: the same loops read both ways, and what the live pages show</summary>
+<p>Both readings take the same loop, and both treat it as a place to stay: it goes round, and nothing in it asks to
+stop (Tagg, p. 427). They answer different questions.</p>
+<h4 id="both-loops">The same loops, read both ways</h4>
+<div class="tablewrap"><table>
+  <tr><th>Loop</th><th>Home</th><th>Tagg: the positions</th><th>Loop model: the kind, and where it arrives</th><th>The two</th></tr>
+  <tr><td>C Am F G</td><td>C</td><td>C home · Am outgoing · F medial · G incoming</td><td>Disc: arrives on C (I)</td><td>meet: it arrives on home</td></tr>
+  <tr><td>C G Am F</td><td>C</td><td>C home · G outgoing · Am medial · F incoming</td><td>Cascade: arrives on Am (vi)</td><td>part</td></tr>
+  <tr><td>C F G G</td><td>C</td><td>C home · F outgoing · G medial and incoming</td><td>Cascade: arrives on G (V)</td><td>part</td></tr>
+  <tr><td>C G F G</td><td>C</td><td>C home · G outgoing and incoming · F medial</td><td>all connectors: keeps moving</td><td>part: no arrival</td></tr>
+  <tr><td>Am F C G</td><td>C</td><td>C home · G outgoing · Am medial · F incoming</td><td>Cascade: arrives on Am (vi)</td><td>part</td></tr>
+  <tr><td>Am F C G</td><td>Am</td><td>Am home · F outgoing · C medial · G incoming</td><td>Cascade: arrives on Am (i)</td><td>meet</td></tr>
+</table></div>
+<p><strong>Where they meet, and where they part.</strong> In C Am F G the loop arrives on C, which is home. In C G Am
+F home is C and the loop arrives on Am (vi). The same chords read in A minor, Am F C G, arrive on their home, Am: the
+loop model's line is the same in both keys but for the numeral, and Tagg's has moved. "Which chord is home" and "where the loop
+arrives" are two questions with two answers, and the home chord can take any of the loop model's four roles
+<span class="tag lean">proved</span>. In C major, C is a destination in C Am F G, a connector in C G Am F, a signpost
+in C F G Am and an island in C Am G Em.</p>
+<p><strong>How often the two meet.</strong> On 38 loops of the book where one home chord is named, the loop model's
+arrival is that home chord alone in 17, and that chord among its arrivals in 24. This is our own count on the book's
+examples. It is kept in private notes, and no committed test reproduces it.</p>
+<h4 id="pages">What the live pages show</h4>
+<p>The live pages show the loop model's line, read with the key they found; Tagg's line is on this guide only for
+now. The kind of a loop is the same wherever it is read from, so it does not depend on the program finding the loop's
+first chord. The arrival slot does. The band page cannot hear
+where a song's phrase begins: it takes as slot 1 the home chord of the key it found, when that chord is in the loop,
+and otherwise the first chord of the last pass it heard. The study page reads each section's loop from the section's
+first chord, so its slot numbers are as good as the start it found for the section. If the key or that start is wrong,
+the kind shown is still right and so is the chord the loop arrives on; only the slot number is off, by as many slots as
+the start is. On the band page, since the loop is read from the home chord whenever it can be, the slot number says
+how far the chord it arrives on is from the home chord: slot 1 when the loop arrives on the home chord itself.</p>
+<p>Both live pages also name the chord the loop arrives on by its numeral in the key: "arrives on Am (vi)". A loop with
+no arrival "keeps moving". Unlike the
+slot number, the numeral does not depend on where the loop is read from, only on the key. The keys page shows the
+loop's shape as the band page does, read from the home chord. And on the band page a beat where no chord is shown
+counts as the chord before it, as it does while the loop is being found: dropping those beats made the loop shorter
+and moved every slot.</p>
+</details>
+
+<h4 id="play">Play it</h4>
+<p>Play chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> or in the table of root moves. The last four make a loop, read both ways under the
+slots.</p>
+<figure id="playground">
+<div class="play">
+  <div id="play-board"><svg id="play-svg" viewBox="0 0 760 400" role="group" aria-labelledby="play-svg-t"><title id="play-svg-t">The 24 major and minor triads on the Tonnetz, each one a button that plays it</title><g><polygon points="50,356 170,356 110,252" class="tr" data-root="6" data-min="0" role="button" tabindex="0" aria-label="F♯ major"/><polygon points="170,356 110,252 230,252" class="tr min" data-root="10" data-min="1" role="button" tabindex="0" aria-label="B♭ minor"/><polygon points="170,356 290,356 230,252" class="tr" data-root="1" data-min="0" role="button" tabindex="0" aria-label="D♭ major"/><polygon points="290,356 230,252 350,252" class="tr min" data-root="5" data-min="1" role="button" tabindex="0" aria-label="F minor"/><polygon points="290,356 410,356 350,252" class="tr" data-root="8" data-min="0" role="button" tabindex="0" aria-label="A♭ major"/><polygon points="410,356 350,252 470,252" class="tr min" data-root="0" data-min="1" role="button" tabindex="0" aria-label="C minor"/><polygon points="410,356 530,356 470,252" class="tr" data-root="3" data-min="0" role="button" tabindex="0" aria-label="E♭ major"/><polygon points="530,356 470,252 590,252" class="tr min" data-root="7" data-min="1" role="button" tabindex="0" aria-label="G minor"/><polygon points="110,252 230,252 170,148" class="tr" data-root="10" data-min="0" role="button" tabindex="0" aria-label="B♭ major"/><polygon points="230,252 170,148 290,148" class="tr min" data-root="2" data-min="1" role="button" tabindex="0" aria-label="D minor"/><polygon points="230,252 350,252 290,148" class="tr" data-root="5" data-min="0" role="button" tabindex="0" aria-label="F major"/><polygon points="350,252 290,148 410,148" class="tr min" data-root="9" data-min="1" role="button" tabindex="0" aria-label="A minor"/><polygon points="350,252 470,252 410,148" class="tr" data-root="0" data-min="0" role="button" tabindex="0" aria-label="C major"/><polygon points="470,252 410,148 530,148" class="tr min" data-root="4" data-min="1" role="button" tabindex="0" aria-label="E minor"/><polygon points="470,252 590,252 530,148" class="tr" data-root="7" data-min="0" role="button" tabindex="0" aria-label="G major"/><polygon points="590,252 530,148 650,148" class="tr min" data-root="11" data-min="1" role="button" tabindex="0" aria-label="B minor"/><polygon points="170,148 290,148 230,44" class="tr" data-root="2" data-min="0" role="button" tabindex="0" aria-label="D major"/><polygon points="290,148 230,44 350,44" class="tr min" data-root="6" data-min="1" role="button" tabindex="0" aria-label="F♯ minor"/><polygon points="290,148 410,148 350,44" class="tr" data-root="9" data-min="0" role="button" tabindex="0" aria-label="A major"/><polygon points="410,148 350,44 470,44" class="tr min" data-root="1" data-min="1" role="button" tabindex="0" aria-label="D♭ minor"/><polygon points="410,148 530,148 470,44" class="tr" data-root="4" data-min="0" role="button" tabindex="0" aria-label="E major"/><polygon points="530,148 470,44 590,44" class="tr min" data-root="8" data-min="1" role="button" tabindex="0" aria-label="A♭ minor"/><polygon points="530,148 650,148 590,44" class="tr" data-root="11" data-min="0" role="button" tabindex="0" aria-label="B major"/><polygon points="650,148 590,44 710,44" class="tr min" data-root="3" data-min="1" role="button" tabindex="0" aria-label="E♭ minor"/></g><text x="110" y="310" text-anchor="middle" dominant-baseline="central" class="tl">F♯</text><text x="110" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♯IV<tspan class="tf" data-for="6M"></tspan></text><text x="170" y="282" text-anchor="middle" dominant-baseline="central" class="tl">B♭m</text><text x="170" y="300" text-anchor="middle" dominant-baseline="central" class="tn">♭vii<tspan class="tf" data-for="10m"></tspan></text><text x="230" y="310" text-anchor="middle" dominant-baseline="central" class="tl">D♭</text><text x="230" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭II<tspan class="tf" data-for="1M"></tspan></text><text x="290" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Fm</text><text x="290" y="300" text-anchor="middle" dominant-baseline="central" class="tn">iv<tspan class="tf" data-for="5m"></tspan></text><text x="350" y="310" text-anchor="middle" dominant-baseline="central" class="tl">A♭</text><text x="350" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭VI<tspan class="tf" data-for="8M"></tspan></text><text x="410" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Cm</text><text x="410" y="300" text-anchor="middle" dominant-baseline="central" class="tn">i<tspan class="tf" data-for="0m"></tspan></text><text x="470" y="310" text-anchor="middle" dominant-baseline="central" class="tl">E♭</text><text x="470" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭III<tspan class="tf" data-for="3M"></tspan></text><text x="530" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Gm</text><text x="530" y="300" text-anchor="middle" dominant-baseline="central" class="tn">v<tspan class="tf" data-for="7m"></tspan></text><text x="170" y="206" text-anchor="middle" dominant-baseline="central" class="tl">B♭</text><text x="170" y="224" text-anchor="middle" dominant-baseline="central" class="tn">♭VII<tspan class="tf" data-for="10M"></tspan></text><text x="230" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Dm</text><text x="230" y="196" text-anchor="middle" dominant-baseline="central" class="tn">ii<tspan class="tf" data-for="2m"></tspan></text><text x="290" y="206" text-anchor="middle" dominant-baseline="central" class="tl">F</text><text x="290" y="224" text-anchor="middle" dominant-baseline="central" class="tn">IV<tspan class="tf" data-for="5M"></tspan></text><text x="350" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Am</text><text x="350" y="196" text-anchor="middle" dominant-baseline="central" class="tn">vi<tspan class="tf" data-for="9m"></tspan></text><text x="410" y="206" text-anchor="middle" dominant-baseline="central" class="tl">C</text><text x="410" y="224" text-anchor="middle" dominant-baseline="central" class="tn">I<tspan class="tf" data-for="0M"></tspan></text><text x="470" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Em</text><text x="470" y="196" text-anchor="middle" dominant-baseline="central" class="tn">iii<tspan class="tf" data-for="4m"></tspan></text><text x="530" y="206" text-anchor="middle" dominant-baseline="central" class="tl">G</text><text x="530" y="224" text-anchor="middle" dominant-baseline="central" class="tn">V<tspan class="tf" data-for="7M"></tspan></text><text x="590" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Bm</text><text x="590" y="196" text-anchor="middle" dominant-baseline="central" class="tn">vii<tspan class="tf" data-for="11m"></tspan></text><text x="230" y="102" text-anchor="middle" dominant-baseline="central" class="tl">D</text><text x="230" y="120" text-anchor="middle" dominant-baseline="central" class="tn">II<tspan class="tf" data-for="2M"></tspan></text><text x="290" y="74" text-anchor="middle" dominant-baseline="central" class="tl">F♯m</text><text x="290" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♯iv<tspan class="tf" data-for="6m"></tspan></text><text x="350" y="102" text-anchor="middle" dominant-baseline="central" class="tl">A</text><text x="350" y="120" text-anchor="middle" dominant-baseline="central" class="tn">VI<tspan class="tf" data-for="9M"></tspan></text><text x="410" y="74" text-anchor="middle" dominant-baseline="central" class="tl">D♭m</text><text x="410" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭ii<tspan class="tf" data-for="1m"></tspan></text><text x="470" y="102" text-anchor="middle" dominant-baseline="central" class="tl">E</text><text x="470" y="120" text-anchor="middle" dominant-baseline="central" class="tn">III<tspan class="tf" data-for="4M"></tspan></text><text x="530" y="74" text-anchor="middle" dominant-baseline="central" class="tl">A♭m</text><text x="530" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭vi<tspan class="tf" data-for="8m"></tspan></text><text x="590" y="102" text-anchor="middle" dominant-baseline="central" class="tl">B</text><text x="590" y="120" text-anchor="middle" dominant-baseline="central" class="tn">VII<tspan class="tf" data-for="11M"></tspan></text><text x="650" y="74" text-anchor="middle" dominant-baseline="central" class="tl">E♭m</text><text x="650" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭iii<tspan class="tf" data-for="3m"></tspan></text><g class="nd" data-pc="6"><circle cx="50" cy="356" r="17"/><text x="50" y="356" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="1"><circle cx="170" cy="356" r="17"/><text x="170" y="356" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="8"><circle cx="290" cy="356" r="17"/><text x="290" y="356" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="3"><circle cx="410" cy="356" r="17"/><text x="410" y="356" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="10"><circle cx="530" cy="356" r="17"/><text x="530" y="356" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="10"><circle cx="110" cy="252" r="17"/><text x="110" y="252" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="5"><circle cx="230" cy="252" r="17"/><text x="230" y="252" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd" data-pc="0"><circle cx="350" cy="252" r="17"/><text x="350" y="252" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd" data-pc="7"><circle cx="470" cy="252" r="17"/><text x="470" y="252" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd" data-pc="2"><circle cx="590" cy="252" r="17"/><text x="590" y="252" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="2"><circle cx="170" cy="148" r="17"/><text x="170" y="148" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="9"><circle cx="290" cy="148" r="17"/><text x="290" y="148" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd" data-pc="4"><circle cx="410" cy="148" r="17"/><text x="410" y="148" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd" data-pc="11"><circle cx="530" cy="148" r="17"/><text x="530" y="148" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd" data-pc="6"><circle cx="650" cy="148" r="17"/><text x="650" y="148" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="6"><circle cx="230" cy="44" r="17"/><text x="230" y="44" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="1"><circle cx="350" cy="44" r="17"/><text x="350" y="44" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="8"><circle cx="470" cy="44" r="17"/><text x="470" y="44" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="3"><circle cx="590" cy="44" r="17"/><text x="590" y="44" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="10"><circle cx="710" cy="44" r="17"/><text x="710" y="44" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><defs><marker id="ah-ink" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs><line x1="44" y1="84" x2="88" y2="84" class="axis" marker-end="url(#ah-ink)"/><text x="98" y="88" class="t-s">5th</text><line x1="44" y1="84" x2="66" y2="46" class="axis" marker-end="url(#ah-ink)"/><text x="74" y="42" class="t-s">major 3rd</text><line x1="44" y1="84" x2="66" y2="122" class="axis" marker-end="url(#ah-ink)"/><text x="74" y="134" class="t-s">minor 3rd</text></svg></div>
+  <div>
+    <h5>Root moves from <span id="pl-from">C</span></h5>
+    <p class="hint">One cell right: up a major 3rd. One cell down: down a minor 3rd.</p>
+    <table class="grid moves" id="pl-grid">
+      <tr><td class="home" data-step="0"><small>same root</small><button type="button" data-min="0">C</button><button type="button" data-min="1">Cm</button></td><td class="weak" data-step="4"><small>up a major 3rd</small><button type="button" data-min="0">E</button><button type="button" data-min="1">Em</button></td><td class="weak" data-step="8"><small>down a major 3rd</small><button type="button" data-min="0">A♭</button><button type="button" data-min="1">A♭m</button></td></tr>
+      <tr><td class="weak" data-step="9"><small>down a minor 3rd</small><button type="button" data-min="0">A</button><button type="button" data-min="1">Am</button></td><td class="strong" data-step="1"><small>up a half step</small><button type="button" data-min="0">D♭</button><button type="button" data-min="1">D♭m</button></td><td class="strong" data-step="5"><small>up a 4th</small><button type="button" data-min="0">F</button><button type="button" data-min="1">Fm</button></td></tr>
+      <tr><td class="weak" data-step="6"><small>a tritone</small><button type="button" data-min="0">F♯</button><button type="button" data-min="1">F♯m</button></td><td class="strong" data-step="10"><small>down a whole step</small><button type="button" data-min="0">B♭</button><button type="button" data-min="1">B♭m</button></td><td class="strong" data-step="2"><small>up a whole step</small><button type="button" data-min="0">D</button><button type="button" data-min="1">Dm</button></td></tr>
+      <tr><td class="weak" data-step="3"><small>up a minor 3rd</small><button type="button" data-min="0">E♭</button><button type="button" data-min="1">E♭m</button></td><td class="strong" data-step="7"><small>up a 5th</small><button type="button" data-min="0">G</button><button type="button" data-min="1">Gm</button></td><td class="strong" data-step="11"><small>down a half step</small><button type="button" data-min="0">B</button><button type="button" data-min="1">Bm</button></td></tr>
+    </table>
+    <p class="say" id="pl-say" aria-live="polite">Click a triangle, or a chord in the table, to hear it.</p>
+  </div>
+</div>
+<h5>The last four chords, as a loop</h5>
+<div id="pl-loop"></div>
+<div class="loopbar"><button type="button" id="pl-run" data-seq>Play the loop</button><button type="button" id="pl-clear">Clear</button></div>
+<figcaption class="try"><span>Try C, Am, F, G, then C, G, Am, F. Click a chord in its slot to change the one after
+it.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: how the figure reads a loop, and how to edit it</summary>
+<p>The loop model names each move, each chord's role and the loop's kind; Tagg's line places each chord against the
+key's home chord. On the left are the 24 chords of figure 3, arranged by the notes they share. On the right are the
+same 24 chords, arranged by how the root moves from the chord you just played: one cell to the right is a major third
+up, one cell down is a minor third down. The top row and the left column are the weak moves, and the six other cells
+the strong ones. (It is the table of <a href="proofs.html#m-crt">two small clocks in the big one</a>, drawn again from
+each new chord.) Purple: the chord sounding. Green: the chords one flip away (P, L, R). Grey names: chords with a note
+outside the key. Orange and a solid line mean a strong root move, blue and a dashed line a weak one.</p>
+<p>Each chord you play takes the next of four slots, and the last four make a loop. Play a chord twice in a row to
+hold it for two slots. Under the slots you read each move and each chord's role, then two lines: Tagg's positions
+against the key's home chord (<a href="#home">Home, and the way out and back</a>), and the loop's kind and where it
+arrives. C, Am, F, G and C, G, Am, F are the two loops of figure 5.</p>
+<p>To change one chord of the loop, click the chord before it in its slot. The table of root moves is drawn from
+that chord again, and the next chord you play replaces the one in the slot after it; the other slots stay. The slot
+you went back to has a heavy outline, the one about to change a dashed one. The chords you play after that keep going
+round the four slots, each replacing the next one: after the fourth slot comes the first, so clicking the fourth chord
+lets you change the first. Until you go back to a slot, the loop moves on as before: a fifth chord follows the fourth
+and the first one leaves. "Clear" starts again.</p>
+<p>Choose the key in the bar at the top of the page, which stays in view as you scroll: it is the page's key. The
+drawing is then cut again so that the six chords of the key sit in the middle band, as those of C do in figure 3: every name moves and every numeral stays in its place, which is what a
+Roman numeral is for. The chords with a note outside the key are written in grey. A minor key has the notes of the
+major key a minor third above it (A minor and C major), so it keeps that key's drawing and only the numerals change:
+Am becomes i and C becomes ♭III. The chords you have already played keep their sound and are read again in the new
+key.</p>
+<p class="note">The sound is made by the browser. With "light my Exquis" on (under the on-screen Exquis's pads, on a PC), the notes of the chord
+that sounds are also lit on the keyboard; with "key on my Exquis" on, the figure's key shows on its own scale display (and
+the pads here take the keyboard's layout, read from it). The
+loop's kind comes from a table written into this page from <code>hearsight/loop_shape.py</code>, and the note names of
+each key from the spelling the app uses; a test checks that page and code agree (<a href="proofs.html#tested">proved, tested, or neither</a>).
+One difference from the app: the chord a half step above the tonic is named as ♭II (D♭ in C), where the app writes a
+single note there, in a major key, as the raised tonic (C♯).</p>
+</details>
+
+<h4 id="families">Loops from the home chord</h4>
+<p>Every loop of four chords from the key's home chord, sorted by the loop model's kind, with Tagg's positions under
+each.</p>
+<figure id="families-fig">
+<div class="fambar" id="fam-kinds" role="group" aria-label="Kind of loop"></div>
+<p class="hint">Chords from outside the key: choose up to three, and every loop shown holds them all. In bold, those
+that share a note with the home chord.</p>
+<div class="fambar guests" id="fam-guests" role="group" aria-label="Chords from outside the key"></div>
+<p class="keybar famrule"><label for="fam-rule">Shared notes</label><select id="fam-rule"><option value="joined">each chord shares a note with the one before</option><option value="last">only the last chord with the home chord</option><option value="any">any loop</option></select>
+<label class="tick"><input type="checkbox" id="fam-once" checked> count a loop in disguise once</label></p>
+<div class="fams" id="fam-list"></div>
+<figcaption class="try"><span>Try: pick a kind, then click a loop to hear it; add a chord from outside the key to
+widen the list.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+<details class="more"><summary>More: why 60 loops, the shared-note rule, and the count without a key</summary>
+<p>The home chord has a dark outline and the chords left out are pale. Solid orange: a strong move. Dashed blue: a
+weak one. Each move curves to its own left. Click a loop again to stop it; the chord sounding turns purple, and the
+loop is also put in the four slots of the figure above. "Also" names a loop left out because it is the one drawn, in
+another key and read from another chord. With a chord from outside the key, the whole patch of figure 3 is drawn, and
+only the chords of the key and of the loop are named.</p>
+<p>Which loops can the chords of a key make? Start on the home chord and add three of the five other chords, each
+once: that gives 60 loops. They are drawn below, sorted by kind, in the key chosen at the top (C major to begin with). To
+begin with the list shows only 8 of them, for two reasons given further down; the choices under it bring back the
+rest.</p>
+<p>The six chords of a key lie on one strip of triangles, each a third above the last: Dm, F, Am, C, Em, G in C.
+Between these six chords, a hop to the triangle next door is always a weak move (one flip, the root a third away),
+and any longer hop is a strong one (a step, a fourth or a fifth). So a loop's kind shows in its drawing. A Cascade has
+one short hop. A Disc has two, one after the other. A loop with two short hops apart from each other swings between
+signpost and destination, and one with none is all connectors. Three short hops make a subdued loop. Hops to the right
+are drawn above the strip and hops to the left below it, so every loop turns the way a clock does.</p>
+<p>Half of the 60 are Cascades and only 8 are Discs, far from the shares of the table above. The reason is the strip:
+each chord has at most two neighbours on it, so most hops are long ones. Loops that hold a chord for two slots are not
+listed; play those by hand above.</p>
+<p>The key is only a start: many loops borrow a chord from outside it. The minor iv gives the minor plagal cadence
+(Fm back to C). ♭VI and ♭VII come from the minor key on the same home note, and a major II or III leans on the chord
+that follows. Under the kinds, choose up to three such chords. The loops shown then hold all of them, and take their
+other chords from the key: 60 loops with one chord from outside, 30 with two, 6 with three.</p>
+<p>A chord from outside the key is off the strip, so the drawing widens to the whole patch of figure 3: Fm hangs under
+F, A sits on Am. A hop to the triangle next door is still always weak. A longer hop is no longer always strong: C to
+A♭ and C to E♭ are weak, the root moving by a third. And the patch wraps round, so a hop that looks long may be short
+across the edge.</p>
+<p>A loop sounds joined up when a note can stay in place from one chord to the next. The list keeps, to begin with,
+only the loops in which each chord shares a note with the one before, and the home chord with the last: Fm keeps C on
+its way home to C major. Twelve chords share a note with a major or minor chord (for C: F, G, A♭, E♭, E and A, and
+Am, Em, Cm, Fm, Gm and D♭m). Between the six chords of a key it means a hop of one or two triangles on the strip, or
+the hop between its two ends, Dm and G, which share D. It is a hard condition: 10 of the 60 loops pass, 4 Cascades
+and 6 that swing between signpost and destination. The best-known loop of all, I V vi IV, does not pass: G and Am
+have no note in common, nor have F and G, nor C and Dm.
+You can ask it of the last chord only, which leaves out just the 12 loops that end on Dm, or lift the condition.
+Unlike the counts and the proofs of this page, the condition is a matter of taste: it says which loops the list
+shows, not which loops are good.</p>
+<p>Two loops of the list can be one loop in disguise. C F Dm Am and C Am Em G both start on C. Move the first up a
+fifth, G C Am Em, and read it from its second chord: it is the second. The loop model reads the two the same way,
+with the same kind, and the chords it arrives on move along: F and Am in the first, C and Em in the second. Only the
+place of the home chord differs: a chord it arrives on in the second, a signpost in the first. The list counts such a
+loop once, draws the twin that gives the home chord the more restful place and names the other under it; untick the
+box to see both. Of the 10 loops, 8 are different, and of the 60, 54.</p>
+<p>Without a key, any of the 23 other chords can follow: 23 × 22 × 21 = 10,626 loops of four different chords start on
+a given home chord, and in 668 of them each chord shares a note with the one before. How many different loops is
+that? <a href="proofs.html#m-cycle">Burnside's lemma</a> counts them without listing them. Written out in all 12 keys and for
+both home chords, major and minor, the 668 make 24 × 668 = 16,032 loops, and there are 48 disguises: 12 keys times 4
+chords to read from.</p>
+<div class="tablewrap"><table>
+  <tr><th>Disguise</th><th>Loops it leaves unchanged</th><th>Count</th></tr>
+  <tr><td>none</td><td>all of them</td><td class="num">16,032</td></tr>
+  <tr><td>read two chords later, a tritone away</td><td>the second half is the first, a tritone away: C D♭m F♯ Gm (and the loops of the next line)</td><td class="num">96</td></tr>
+  <tr><td>read one chord later or earlier, a minor third up or down</td><td>the roots climb or fall by minor thirds, all major or all minor: C E♭ F♯ A, Cm Am F♯m E♭m</td><td class="num">4 × 24</td></tr>
+  <tr><td>the other 42</td><td>none: the four chords are different</td><td class="num">0</td></tr>
+</table></div>
+<p>The sum is 16,224, and 16,224 / 48 = 338 different loops in which each chord shares a note with the one before: 40
+Cascades, 72 Discs, 14 loops of connectors only, 66 that swing between signpost and destination, and 146 subdued
+loops. The condition favours the subdued kind, because a shared note often means roots a third apart, a weak move.
+A loop can start on a major home chord when it holds a major chord: 322 of the 338 do, the other 16 being all minor
+(and 322 can start on a minor home chord). So the 668 loops from a home chord are 322 different ones, each met about
+twice. Without the condition the same sum, 255,024 loops written out and 624 left unchanged, gives 5,326 different
+loops, 5,075 of them with a major chord to start on. That is too many to draw, which is why the list starts from a
+key.</p>
+</details>
+
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="chords.html"><small>Previous</small>Chords</a><a rel="next" href="keys.html"><small>Next</small>Bright and dark</a></nav>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<!-- What the playable figures read from this page: how many loops of four different chords of a key start on its home
+     chord, by kind (`home_loops`) and the counts of loops quoted in the text (`counts`: any loop, or "joined", each
+     chord sharing a note with the one before); the loops of a mode's chords are on keys.html, the numbers of the best
+     layout on change.html, in their own blocks. The loop rule itself (strong moves, the shapes, numerals, the modes,
+     the note names of each key) is hearsight/webui/theory.js's, loaded by guide_theory.js. Written from
+     hearsight/loop_shape.py and modes.py (`scripts/theory_props_test.py --block` writes it to out/loop_rule.json); fails when
+     it differs from them. -->
+<script type="application/json" id="loop-rule">{"home_loops":{"Cascade loop":30,"Disc loop":8,"extreme loop (all connectors)":6,"extreme loop (signpost and destination)":10,"subdued loop":6},"counts":{"any":{"key":60,"key_kinds":{"Cascade loop":30,"Disc loop":8,"extreme loop (all connectors)":6,"extreme loop (signpost and destination)":10,"subdued loop":6},"key_different":54,"from_home":10626,"written_out":255024,"unchanged":624,"different":5326,"kinds":{"Cascade loop":1344,"Disc loop":1392,"extreme loop (all connectors)":370,"extreme loop (signpost and destination)":832,"subdued loop":1388},"different_from_home":5075},"joined":{"key":10,"key_kinds":{"Cascade loop":4,"extreme loop (signpost and destination)":6},"key_different":8,"from_home":668,"written_out":16032,"unchanged":192,"different":338,"kinds":{"Cascade loop":40,"Disc loop":72,"extreme loop (all connectors)":14,"extreme loop (signpost and destination)":66,"subdued loop":146},"different_from_home":322}}}</script>
+<script>
+// "Play it" and the figures of section 3. A chord is {root, min}: a root 0-11 and
+// whether it is minor. Limits: major and minor triads only; the sound is docs/guide_sound.js's (a recorded electric
+// piano by default); the loop is the last four chords clicked, one slot each; keys are major or natural minor. The
+// music theory (the note names of each key, triads, P, L and R, numerals, the loop rule, the modes and `reading`) is
+// hearsight/webui/theory.js's (Theory, loaded by docs/guide_theory.js); the key, the sound and what the pages share
+// are docs/theory_pages.js's (g); this page's own rules are its drawings, the loops kept and the line of fifths.
+TheoryPages.run(function (g) {
+  const { N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, modeKey, numeralIn, numeral,
+    playKey, stopExtra, playSeq, homeMarks, loopLines } = g;
+  let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
+  const ruleEl = document.getElementById("loop-rule");
+  if (!ruleEl) return;
+  const rule = JSON.parse(ruleEl.textContent);
+
+  // "Play it": the drawing of the 24 chords (the playable Tonnetz of docs/chords.html, figure 3, copied into the
+  // page), the table of root moves, and the last four chords as a loop
+  const holder = document.getElementById("play-board"), grid = document.getElementById("pl-grid");
+  const svg = holder && holder.querySelector("svg");
+  if (!svg || !grid) return;
+  const say = document.getElementById("pl-say"), loopEl = document.getElementById("pl-loop");
+  const run = document.getElementById("pl-run");
+  const cells = [...grid.querySelectorAll("td[data-step]")];
+  const moveText = {};
+  for (const td of cells) moveText[td.dataset.step] = td.querySelector("small").textContent;
+  let cur = { root: 0, min: false }, last = [], timer = null, beat = 0;
+  // at: the slot gone back to by a click, whose chord the table is drawn from; null when it is the last chord played
+  let at = null;
+  const from = () => (at === null ? last.length - 1 : at);
+  const showPlay = g.board(svg, pick);
+
+  // The key. The drawing as written has the six chords of C major in its middle band. For another key every
+  // triangle and note is renamed by the distance from C to that key, so its chords take the same places and each
+  // numeral stays where it was. A minor key has the notes of the major key a minor third up: the same drawing,
+  // other numerals. The elements are listed once here, since lighting a chord reorders the triangles.
+  let own = [], scale = [];  // own: the key's chords; scale: its notes, from the home note of its major key
+  const triEls = [...svg.querySelectorAll(".tr")].map((el) => {
+    const c = { root: +el.dataset.root, min: el.dataset.min === "1" };
+    const tf = svg.querySelector('.tf[data-for="' + key(c) + '"]');
+    // pts, mid: the triangle's corners and centre at a third of the drawing's size, for the small drawings of loops
+    const pts = el.getAttribute("points").trim().split(/\s+/).map((p) => p.split(",").map((v) => +v / 3));
+    const mid = [0, 1].map((d) => (pts[0][d] + pts[1][d] + pts[2][d]) / 3);
+    return { el, c, now: c, tf, numeralText: tf.parentNode.firstChild, label: tf.parentNode.previousElementSibling, pts, mid };
+  });
+  const noteEls = [...svg.querySelectorAll("[data-pc]")].map((g) => ({ g, pc: +g.dataset.pc, text: g.querySelector("text") }));
+
+  function setBoard() {
+    const shift = between(0, minor ? up(tonic, 3) : tonic);
+    scale = Theory.MAJOR.map((d) => up(shift, d));
+    own = [];
+    for (const t of triEls) {
+      const c = { root: up(t.c.root, shift), min: t.c.min }, inKey = tones(c).every((p) => scale.includes(p));
+      if (inKey) own.push(c);
+      t.now = c;
+      t.el.dataset.root = c.root;
+      t.el.setAttribute("aria-label", names[c.root] + (c.min ? " minor" : " major"));
+      t.tf.dataset.for = key(c);
+      t.label.textContent = name(c);
+      t.label.classList.toggle("out", !inKey);
+      t.numeralText.nodeValue = numeral(c);
+    }
+    own.sort((a, b) => between(tonic, a.root) - between(tonic, b.root));
+    for (const n of noteEls) {
+      n.g.dataset.pc = up(n.pc, shift);
+      n.text.textContent = names[up(n.pc, shift)];
+    }
+    // the key's home chord outlined on both drawings, whatever is played or lit after
+    homeMarks(svg);
+  }
+
+  function draw(c, slot) {
+    cur = c;
+    showPlay(c);
+    document.getElementById("pl-from").textContent = names[c.root];
+    for (const td of cells) {
+      const root = up(c.root, +td.dataset.step);
+      td.querySelectorAll("button").forEach((b) => {
+        const chord = { root, min: b.dataset.min === "1" };
+        b.textContent = name(chord);
+        b.title = numeral(chord);
+        b.classList.toggle("on", key(chord) === key(c));
+      });
+    }
+    drawLoop(slot);
+  }
+
+  const strongMove = (a, b) => Theory.strong(a.root, b.root);
+  // The shape of four chords in four slots ({kind, name, label, roles}); null when the root never moves
+  const shapeOf = (four) => Theory.shape(four.map((c) => c.root));
+
+  // The positions line, or what is missing: the home chord's name when it is not in the loop
+  const homeLine = (lines, homeName) => lines.home || homeName + " is not in the loop: no positions";
+
+  function drawLoop(slot) {
+    const strong = (i) => strongMove(last[i], last[(i + 1) % 4]);
+    const full = last.length === 4, shape = full ? shapeOf(last) : null;
+    // While the loop plays (a slot is sounding) only that slot is marked; otherwise the slot the table is drawn
+    // from, and the chord after it when the next chord played will replace it
+    const here = slot < 0 && last.length ? from() : -1;
+    // after going back, the chord after the one gone back to; from the fourth slot of a full loop, the first
+    const next = here < 0 || at === null ? -1 : here + 1 < last.length ? here + 1 : full ? 0 : -1;
+    let html = '<div class="slots">';
+    for (let i = 0; i < 4; i++) {
+      const c = last[i];
+      const cls = "slot" + (c ? "" : " empty") + (i === slot ? " now" : "") + (i === here ? " from" : "") +
+        (c && i === next ? " next" : "");
+      const text = (c ? name(c) + '<span class="num">' + numeral(c) + "</span>" : "slot " + (i + 1)) +
+        "<small>" + (shape ? shape.roles[i] : "&nbsp;") + "</small>";
+      html += c ? '<button type="button" class="' + cls + '" data-slot="' + i + '" title="Go back to this chord">' + text + "</button>"
+        : '<span class="' + cls + '">' + text + "</span>";
+      const known = i < 3 ? last[i + 1] : full;
+      html += '<span class="mv ' + (known ? (strong(i) ? "strong" : "weak") : "none") + '"><small>' +
+        (known ? (strong(i) ? "strong" : "weak") + (i === 3 ? ", back to slot 1" : "") : "&nbsp;") + "</small></span>";
+    }
+    html += "</div><p>";
+    if (shape) {
+      const lines = loopLines(last, { root: tonic, min: minor }, name, numeral);
+      html += homeLine(lines, name({ root: tonic, min: minor })) + ".</p><p><strong>" + shape.label + "</strong>" +
+        (shape.kind === "balanced" ? " (balanced)" : "") + ": it " + lines.arrives + ".";
+    } else if (full) {
+      html += "One root all along: the loop has no shape.";
+    } else {
+      html += "Play " + (4 - last.length) + " more " + (last.length === 3 ? "chord" : "chords") + " to see the loop's shape.";
+    }
+    loopEl.innerHTML = html + "</p>";
+  }
+
+  // Back to the chord of a slot: the table is drawn from it again, and the next chord played takes the slot after it,
+  // which after the fourth slot of a full loop is the first: the loop goes round
+  function back(i) {
+    if (timer) stop();
+    at = i;
+    const c = last[i];
+    sound(c, playKey());
+    draw(c, -1);
+    say.textContent = "Back to " + name(c) + " (" + numeral(c) + ") in slot " + (i + 1) + ". The next chord you play " +
+      (i < last.length - 1 ? "replaces " + name(last[i + 1]) + " in slot " + (i + 2) + "."
+        : last.length < 4 ? "takes slot " + (i + 2) + "." : "replaces " + name(last[0]) + " in slot 1: the loop goes round.");
+  }
+  loopEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-slot]");
+    if (b) back(+b.dataset.slot);
+  });
+
+  function pick(c) {
+    clearFam();
+    const i = from(), prev = last.length ? last[i] : null;
+    if (at !== null && last.length && (i < last.length - 1 || last.length === 4)) {
+      // after going back to a slot: the chord replaces the one in the next slot (the first, after the fourth of a
+      // full loop) and the other slots stay; the next chord then goes in the slot after that, round the loop
+      at = (i + 1) % last.length;
+      last = last.slice();
+      last[at] = c;
+    } else {
+      last = [...last, c].slice(-4);
+      at = null;
+    }
+    sound(c, playKey());
+    draw(c, timer ? beat % last.length : -1);
+    const notes = tones(c).map((p) => names[p]);
+    if (!prev) { say.textContent = name(c) + " (" + numeral(c) + "): " + notes.join(", ") + "."; return; }
+    const d = between(prev.root, c.root), flips = chain(prev, c);
+    const held = notes.filter((n) => tones(prev).map((p) => names[p]).includes(n));
+    say.textContent = name(prev) + " to " + name(c) + " (" + numeral(prev) + " to " + numeral(c) + "): the root " + (d ? "moves " + moveText[d] : "stays") + ", a " +
+      (Theory.STRONG.includes(d) ? "strong" : "weak") + " move. " +
+      (flips ? flips.length + (flips.length > 1 ? " flips (" : " flip (") + flips.split("").join(", ") + ")" : "The same chord") +
+      ". Notes held: " + (held.join(", ") || "none") + ".";
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    run.textContent = "Play the loop";
+    clearFam();
+    // the table goes back to the chord the next one follows, not the one that happened to sound last
+    if (last.length) draw(last[from()], -1);
+    else drawLoop(-1);
+  }
+  function tick() {
+    const slot = beat % last.length;
+    beat += 1;
+    sound(last[slot], playKey());
+    draw(last[slot], slot);
+    const card = famEl.querySelector(".fam.on");
+    if (card) for (const p of card.querySelectorAll("polygon")) p.classList.toggle("now", p.dataset.k === key(last[slot]));
+  }
+  function start() {
+    stopExtra();
+    beat = 0;
+    tick();
+    timer = setInterval(tick, 1100);
+    run.textContent = "Stop";
+  }
+  run.onclick = () => {
+    if (timer) stop();
+    else if (last.length) start();
+  };
+  document.getElementById("pl-clear").onclick = () => {
+    if (timer) stop();
+    clearFam();
+    last = [];
+    at = null;
+    say.textContent = "Click a triangle, or a chord in the table, to hear it.";
+    draw(cur, -1);
+  };
+  // The loops from the home chord: every loop of four different chords that starts on the key's home chord and
+  // holds each guest chosen (up to three chords from outside the key), the other chords being the key's own;
+  // sorted by shape. `rule.home_loops` gives the kinds, and their counts when there is no guest.
+  const famEl = document.getElementById("fam-list"), famBar = document.getElementById("fam-kinds");
+  const guestBar = document.getElementById("fam-guests"), famRule = document.getElementById("fam-rule");
+  const famOnce = document.getElementById("fam-once");
+  let famKind = Object.keys(rule.home_loops)[0], fams = [], guests = [];
+  const inKey = (c) => own.some((o) => key(o) === key(c));
+  // Which loops are kept, by the notes their chords share. "joined": each chord holds a note of the one before
+  // (the home chord of the last), so a voice can stay where it is at every change. "last": at the return only.
+  const shares = (a, b) => tones(a).some((p) => tones(b).includes(p));
+  const KEEP = {
+    any: () => true,
+    last: (loop) => shares(loop[3], loop[0]),
+    joined: (loop) => loop.every((c, i) => shares(c, loop[(i + 1) % 4])),
+  };
+  // One name for a loop and all its disguises (the loop in each key, read from each of its chords): two loops
+  // with the same name are one loop.
+  function plain(loop) {
+    let first = null;
+    for (let k = 0; k < 4; k++) for (let t = 0; t < N; t++) {
+      const s = loop.map((_, i) => loop[(i + k) % 4]).map((c) => key({ root: up(c.root, t), min: c.min })).join(" ");
+      if (first === null || s < first) first = s;
+    }
+    return first;
+  }
+
+  function clearFam() {
+    for (const el of famEl.querySelectorAll(".on, .now")) el.classList.remove("on", "now");
+  }
+
+  // One loop as a small drawing: the triangles of `frame` (the key's strip, or the whole patch) from the big
+  // drawing, and the four moves as arrows that each curve to their own left, so that on the strip a move to the
+  // right passes above it and a move to the left below. Only the chords of the key and of the loop are named.
+  function mini(loop, frame) {
+    const xs = frame.flatMap((t) => t.pts.map((p) => p[0])), ys = frame.flatMap((t) => t.pts.map((p) => p[1]));
+    // on the strip the arrows pass outside it; on the patch they stay close to the triangles, to cover less
+    const wide = frame.length > own.length, off = wide ? 8 : 12, padX = wide ? 12 : 20, padY = wide ? 22 : 34;
+    const x0 = Math.min(...xs) - padX, y0 = Math.min(...ys) - padY;
+    const layers = { idle: "", used: "", home: "" }, xy = (v) => v.map((w) => w.toFixed(1)).join(" ");
+    let text = "", arrows = "";
+    for (const t of frame) {
+      const n = loop.findIndex((c) => key(c) === key(t.now)), cls = n === 0 ? "home" : n > 0 ? "used" : "idle";
+      layers[cls] += '<polygon points="' + t.pts.map((p) => p.join(",")).join(" ") + '" class="' + cls +
+        '" data-k="' + key(t.now) + '"/>';
+      if (n >= 0 || inKey(t.now)) {
+        text += '<text x="' + t.mid[0] + '" y="' + t.mid[1] + '" text-anchor="middle" dominant-baseline="central" class="' +
+          cls + '">' + name(t.now) + "</text>";
+      }
+    }
+    loop.forEach((c, n) => {
+      const next = loop[(n + 1) % 4], kind = strongMove(c, next) ? "strong" : "weak";
+      const p = frame.find((t) => key(t.now) === key(c)).mid, q = frame.find((t) => key(t.now) === key(next)).mid;
+      const len = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+      const left = [u[1], -u[0]], bend = wide ? Math.min(6 + len / 4, 26) : Math.min(12 + len / 2, 60);
+      const from = [0, 1].map((d) => p[d] + off * left[d] + 3 * u[d]), to = [0, 1].map((d) => q[d] + off * left[d] - 3 * u[d]);
+      const via = [0, 1].map((d) => (from[d] + to[d]) / 2 + bend * left[d]);
+      arrows += '<path d="M' + xy(from) + " Q" + xy(via) + " " + xy(to) + '" class="mv-' + kind +
+        '" marker-end="url(#ah-' + kind + ')"/>';
+    });
+    return '<svg class="mini" viewBox="' + [x0, y0, Math.max(...xs) - x0 + padX, Math.max(...ys) - y0 + padY].map((v) => v.toFixed(1)).join(" ") +
+      '" aria-hidden="true">' + layers.idle + layers.used + layers.home + arrows + text + "</svg>";
+  }
+
+  function renderFams() {
+    const home = own[0], pool = own.slice(1).concat(guests), byKind = {}, met = {};
+    const order = ["destination", "signpost", "connector", "island"], place = (shape) => order.indexOf(shape.roles[0]);
+    for (const a of pool) for (const b of pool) for (const c of pool) {
+      const loop = [home, a, b, c];
+      if (a === b || a === c || b === c || !guests.every((g) => loop.includes(g)) || !KEEP[famRule.value](loop)) continue;
+      const shape = shapeOf(loop), same = famOnce.checked ? plain(loop) : "", twin = met[same];
+      if (twin) {  // one loop met twice: the drawing goes to the one that gives the home chord the more restful role
+        const kept = place(shape) < place(twin.shape);
+        twin.twins.push(kept ? twin.loop : loop);
+        if (kept) Object.assign(twin, { loop, shape });
+        continue;
+      }
+      const fam = { loop, shape, twins: [] };
+      if (same) met[same] = fam;
+      (byKind[shape.label] = byKind[shape.label] || []).push(fam);
+    }
+    fams = (byKind[famKind] || []).sort((p, q) => place(p.shape) - place(q.shape));
+    famBar.innerHTML = Object.keys(rule.home_loops).map((k) => '<button type="button" data-kind="' + k + '"' +
+      (k === famKind ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + k + " · " +
+      (byKind[k] || []).length + "</button>").join("");
+    const outside = triEls.map((t) => t.now).filter((c) => !inKey(c));
+    outside.sort((a, b) => between(tonic, a.root) - between(tonic, b.root) || a.min - b.min);
+    guestBar.innerHTML = outside.map((c) => {
+      const on = guests.some((g) => key(g) === key(c));
+      return '<button type="button" data-k="' + key(c) + '" class="' + (on ? "on " : "") + (shares(c, home) ? "near" : "") +
+        '" aria-pressed="' + on + '">' + name(c) + " <small>" + numeral(c) + "</small></button>";
+    }).join("");
+    // the drawing's frame: the key's strip, or with guests every band of the patch that holds a chord in use
+    const top = (t) => Math.min(...t.pts.map((p) => p[1]));
+    const bands = triEls.filter((t) => inKey(t.now) || guests.some((g) => key(g) === key(t.now))).map(top);
+    const frame = triEls.filter((t) => (guests.length ? bands.includes(top(t)) : inKey(t.now)));
+    famEl.classList.toggle("wide", guests.length > 0);
+    famEl.innerHTML = fams.map(({ loop, shape, twins }, n) => {
+      const lines = loopLines(loop, { root: tonic, min: minor }, name);
+      const words = loop.map(numeral).join(" "), chords = loop.map(name).join(" ");
+      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + words + ": " + chords + '">' +
+        mini(loop, frame) + "<strong>" + words + "</strong><span>" + chords + "</span><small>" +
+        homeLine(lines, name({ root: tonic, min: minor })) + "</small><small>" + lines.arrives + "</small>" +
+        twins.map((twin) => "<small>also " + twin.map(numeral).join(" ") + "</small>").join("") + "</button>";
+    }).join("") || '<p class="hint">No loop of this kind with these chords.</p>';
+  }
+  famBar.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (timer) stop();
+    famKind = b.dataset.kind;
+    renderFams();
+  });
+  famRule.onchange = famOnce.onchange = () => {
+    if (timer) stop();
+    renderFams();
+  };
+  guestBar.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (timer) stop();
+    const had = guests.length;
+    guests = guests.filter((g) => key(g) !== b.dataset.k);
+    if (guests.length === had && had < 3) guests.push(triEls.map((t) => t.now).find((c) => key(c) === b.dataset.k));
+    renderFams();
+  });
+  famEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".fam");
+    if (!b) return;
+    const again = b.classList.contains("on");
+    if (timer) stop();
+    if (again) return;
+    last = fams[+b.dataset.n].loop.slice();
+    at = null;
+    say.textContent = "From the loops below: " + last.map(name).join(", ") + ".";
+    b.classList.add("on");
+    start();
+  });
+
+  // Four chords, three loops. The chords picked sit at the corners of a square, in the order picked. WAYS are
+  // the three loops of loop_shape.reorderings (a b c d, a b d c, a c b d) as walks through the corners: a loop
+  // uses the four pairs of corners that follow each other on its walk and leaves out the two others.
+  const ordEl = document.getElementById("ord-list"), ordSay = document.getElementById("ord-say");
+  const ordPicks = [0, 1, 2, 3].map((i) => document.getElementById("ord-" + i));
+  const EVERY = [];  // the 36 chords: major, minor and diminished on each note
+  for (let r = 0; r < N; r++) for (const k of ["maj", "min", "dim"]) EVERY.push(chord(r, k));
+  const CORNERS = [[36, 32], [124, 32], [124, 112], [36, 112]], WAYS = [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3]];
+  const USED = [[0, 2], [0, 1], [1, 2]];  // the two pairings each of the three loops makes neighbours of
+  let four = [chord(0, "maj"), chord(5, "maj"), chord(7, "maj"), chord(9, "min")], ordOn = -1;
+
+  function square(way, shape) {
+    const moveKind = (i, j) => (strongMove(four[i], four[j]) ? "strong" : "weak");
+    const seg = (i, j, cls, head) => {
+      const p = CORNERS[i], q = CORNERS[j], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const u = [(q[0] - p[0]) / len, (q[1] - p[1]) / len], end = head ? 23 : 19;
+      return '<path d="M' + (p[0] + 19 * u[0]).toFixed(1) + " " + (p[1] + 19 * u[1]).toFixed(1) + " L" +
+        (q[0] - end * u[0]).toFixed(1) + " " + (q[1] - end * u[1]).toFixed(1) + '" class="' + cls + '"' +
+        (head ? ' marker-end="url(#ah-' + head + ')"' : "") + "/>";
+    };
+    let lines = "", nodes = "";
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+      const k = way.indexOf(i);
+      if (j !== way[(k + 1) % 4] && j !== way[(k + 3) % 4]) lines += seg(i, j, "skip mv-" + moveKind(i, j));
+    }
+    way.forEach((i, k) => {
+      const j = way[(k + 1) % 4], [x, y] = CORNERS[i];
+      lines += seg(i, j, "mv-" + moveKind(i, j), moveKind(i, j));
+      nodes += '<g data-i="' + i + '"' + (shape && shape.roles[k] === "destination" ? ' class="rest"' : "") + '><circle cx="' +
+        x + '" cy="' + y + '" r="17"/><text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central">' +
+        name(four[i]) + '</text><text class="ord" x="' + (x + (x < 80 ? -26 : 26)) + '" y="' + (y + (y < 72 ? -12 : 14)) +
+        '" text-anchor="middle">' + (k + 1) + "</text></g>";
+    });
+    return '<svg class="sq" viewBox="0 0 160 144" aria-hidden="true">' + lines + nodes + "</svg>";
+  }
+
+  function renderOrders() {
+    ordPicks.forEach((sel, i) => {
+      sel.innerHTML = EVERY.map((c) => '<option value="' + key(c) + '">' + name(c) + "</option>").join("");
+      sel.value = key(four[i]);
+    });
+    const s = (i, j) => (strongMove(four[i], four[j]) ? 1 : 0), n4 = four.map(name);
+    const pairs = [s(0, 1) + s(2, 3), s(0, 2) + s(1, 3), s(0, 3) + s(1, 2)], labels = [];
+    ordEl.innerHTML = WAYS.map((way, n) => {
+      const loop = way.map((i) => four[i]), shape = shapeOf(loop), chords = loop.map(name).join(" ");
+      const lines = loopLines(loop, { root: tonic, min: minor }, name);
+      labels.push(shape ? shape.label : "no shape");
+      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + chords + '">' + square(way, shape) +
+        "<strong>" + chords + "</strong><span>" + (shape ? shape.label : "one root all along: no shape") + "</span>" +
+        "<small>strong moves used: " + pairs[USED[n][0]] + " and " + pairs[USED[n][1]] + "</small><small>" +
+        (lines.arrives || "") + "</small></button>";
+    }).join("");
+    ordSay.textContent = "Strong moves in the three pairings: " + n4[0] + " with " + n4[1] + " and " + n4[2] + " with " + n4[3] +
+      ", " + pairs[0] + "; " + n4[0] + " with " + n4[2] + " and " + n4[1] + " with " + n4[3] + ", " + pairs[1] + "; " +
+      n4[0] + " with " + n4[3] + " and " + n4[1] + " with " + n4[2] + ", " + pairs[2] + ". The three loops: " +
+      labels.join(", ") + ".";
+  }
+  // Plays the loops numbered in `which`: one of them round and round, or each of them twice and then stops
+  function playOrders(which, round) {
+    const steps = which.flatMap((n) => {
+      const once = WAYS[n].map((i) => ({ chord: four[i], n, i }));
+      return round ? once : once.concat(once);
+    });
+    playSeq(steps, round, (st) => {
+      ordOn = st.n;
+      ordEl.querySelectorAll(".fam").forEach((b, n) => {
+        b.classList.toggle("on", n === st.n);
+        b.querySelectorAll("g").forEach((g) => g.classList.toggle("now", n === st.n && +g.dataset.i === st.i));
+      });
+    }, () => {
+      ordOn = -1;
+      ordEl.querySelectorAll(".on, .now").forEach((el) => el.classList.remove("on", "now"));
+    });
+  }
+  ordPicks.forEach((sel, i) => {
+    sel.onchange = () => {
+      stopExtra();
+      four[i] = EVERY.find((c) => key(c) === sel.value);
+      renderOrders();
+    };
+  });
+  ordEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".fam");
+    if (!b) return;
+    if (g.extra && ordOn === +b.dataset.n) stopExtra();
+    else playOrders([+b.dataset.n], true);
+  });
+  document.getElementById("ord-all").onclick = () => {
+    if (g.extra && ordOn >= 0) stopExtra();
+    else playOrders([0, 1, 2], false);
+  };
+  document.getElementById("ord-last").onclick = () => {
+    stopExtra();
+    if (last.length < 4) { ordSay.textContent = 'Play four chords in "Play it" below first.'; return; }
+    four = last.map((c) => chord(c.root, kindOf(c)));
+    renderOrders();
+  };
+
+  // "Home, and the way out and back": worked loops in C major and A minor, each with Tagg's line from loopLines (the
+  // loop model's is left to its own part of the section), named in C's spelling whatever the page's key. A click plays the loop round (playSeq), again stops it.
+  const homeEl = document.getElementById("home-list"), C_NAMES = Theory.NAMES.major[0];
+  const HOME_LOOPS = [[0, "C Am F G"], [0, "C F G G"], [0, "C G F G"], [0, "Am F C G"], [9, "Am F C G"],
+    [0, "C Am Dm G Em"], [0, "C F"], [9, "Am F"]];
+  const fromName = (s) => chord(C_NAMES.indexOf(s.replace(/m$/, "")), s.endsWith("m") ? "min" : "maj");
+  const homeLoops = HOME_LOOPS.map(([h, text]) => ({ home: chord(h, h ? "min" : "maj"), loop: text.split(" ").map(fromName) }));
+  let homeOn = -1;
+  function renderHome() {
+    if (!homeEl) return;
+    const nm = (c) => nameIn(C_NAMES, c);
+    homeEl.innerHTML = homeLoops.map(({ home, loop }, n) => {
+      const lines = loopLines(loop, home, nm), mark = (c) => numeralIn(home.root, c);
+      const chips = loop.map((c, i) => '<b class="chip' + (c.root === home.root ? " rest" : "") + '" data-i="' + i + '">' +
+        nm(c) + "</b>").join(" ");
+      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + loop.map(nm).join(" ") + ", home " +
+        nm(home) + '"><span class="chips">' + chips + "</span><strong>" + loop.map(mark).join(" ") + "</strong><small>" +
+        lines.home + "</small></button>";
+    }).join("");
+  }
+  if (homeEl) homeEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".fam");
+    if (!b) return;
+    if (g.extra && homeOn === +b.dataset.n) { stopExtra(); return; }
+    const n = +b.dataset.n, { home, loop } = homeLoops[n];
+    const k = modeKey(home.root, home.min ? "minor" : "major");
+    playSeq(loop.map((c, i) => ({ chord: c, key: k, i })), true, (st) => {
+      homeOn = n;
+      homeEl.querySelectorAll(".fam").forEach((el, m) => {
+        el.classList.toggle("on", m === n);
+        el.querySelectorAll(".chip").forEach((ch) => ch.classList.toggle("now", m === n && +ch.dataset.i === st.i));
+      });
+    }, () => {
+      homeOn = -1;
+      homeEl.querySelectorAll(".on, .now").forEach((el) => el.classList.remove("on", "now"));
+    });
+  });
+
+  // Rule 1 of the rules of thumb: the clock of half steps from a note, with its augmented triad and its
+  // diminished seventh chord. Their corners are the weak moves (Theory.STRONG says so of each note).
+  const wkRoot = document.getElementById("wk-root"), wkClock = document.getElementById("wk-clock");
+  function renderWeak() {
+    const root = +wkRoot.value, spelling = Theory.NAMES.major[root];
+    const at = (k, r) => [190 + r * Math.sin(k * Math.PI / 6), 170 - r * Math.cos(k * Math.PI / 6)];
+    const shape = (ks) => '<polygon class="wk-shape" points="' + ks.map((k) => at(k, 105).map((v) => v.toFixed(1)).join(",")).join(" ") + '"/>';
+    let nodes = "";
+    for (let k = 0; k < N; k++) {
+      const [x, y] = at(k, 105), [tx, ty] = at(k, 146), cls = k === 0 ? "nd-home" : Theory.STRONG.includes(k) ? "nd-strong" : "nd-weak";
+      nodes += '<g class="' + cls + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19"/><text x="' + x.toFixed(1) +
+        '" y="' + y.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" class="nt">' + spelling[up(root, k)] + "</text></g>" +
+        (k ? '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" class="t-s">' +
+          Theory.MOVES[k].replace("fourth or fifth", k === 5 ? "fourth" : "fifth") + "</text>" : "");
+    }
+    wkClock.innerHTML = '<svg viewBox="0 0 380 340" role="img" aria-label="The twelve notes from ' + spelling[root] +
+      ', the weak moves at the corners of a triangle and of a square">' + shape([0, 4, 8]) + shape([0, 3, 6, 9]) + nodes + "</svg>";
+  }
+  for (let t = 0; t < N; t++) {
+    const o = wkRoot.appendChild(document.createElement("option"));
+    o.value = t;
+    o.textContent = Theory.NAMES.major[t][t];
+  }
+  wkRoot.onchange = renderWeak;
+  renderWeak();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && timer) stop();
+  });
+  g.beforePlay(() => { if (timer) stop(); });   // the figures' sequences stop "Play the loop"
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) pick({ root: up(cur.root, +b.closest("td").dataset.step), min: b.dataset.min === "1" });
+  });
+  // A new key: the chords played keep their sound and are read again; before any chord, the table starts from home
+  g.onKey(function keyChanged() {
+    ({ names, tonic, minor } = g);
+    setBoard();
+    guests = [];
+    renderFams();
+    renderOrders();
+    if (!last.length) cur = { root: tonic, min: minor };
+    say.textContent = "Key of " + names[tonic] + (minor ? " minor" : " major") + ". Its chords: " +
+      own.map((c) => name(c) + " (" + numeral(c) + ")").join(", ") + ".";
+    draw(cur, timer ? (beat + last.length - 1) % last.length : -1);
+  });
+  setBoard();
+  renderFams();
+  draw(cur, -1);
+  renderOrders();
+  renderHome();
+});
+</script>
+<script>
+// Figures 1 and 2: a loop of four chords of the bar's key to play and change, and the same loop as names and
+// numerals, played in other keys. The loop is kept as the places of its chords in the key (0: the chord on the home
+// note), so it follows the key: its chords are Theory.modeChords' of the key (the natural minor in a minor key), named
+// in its spelling, numbered by Theory.numeral against the home note (♭III in a minor key, as everywhere in the
+// guides). One sequence at a time (g.playSeq): round and round in figure 1 in the bar's key; once round in figure 2 in
+// the major key pressed, its table then in that key until the bar's key changes (the bar's key is left as it is); the
+// chord sounding lit in both. Not yet heard.
+TheoryPages.run(function (g) {
+  const slotsEl = document.getElementById("mk-slots"), rowEl = document.getElementById("mk-row");
+  const runEl = document.getElementById("mk-run"), tableEl = document.getElementById("num-loop"), keysEl = document.getElementById("num-keys");
+  if (!slotsEl || !rowEl || !runEl || !tableEl || !keysEl) return;
+  // The chords at the places `places` of the key on `tonic` (minor: the natural minor): each one's root, kind, name in
+  // the key's spelling `names` and numeral. Pure: scripts/guide_page_test.py runs it in Node against modes.chords_on
+  // and theory.numeral.
+  function loopIn(tonic, minor, names, places) {
+    const own = Theory.modeChords(tonic, minor ? "minor" : "major");
+    return places.map((d) => {
+      const [root, kind] = own[d];
+      return { root, kind, name: names[root] + (kind === "min" ? "m" : kind === "dim" ? "°" : ""), numeral: Theory.numeral(root, kind, tonic) };
+    });
+  }
+  const mk = { loop: [0, 4, 5, 3], at: 0, now: -1, playing: false, in: null };   // at: the place chosen; now: the place
+  // sounding; in: the major key figure 2 was last played in (null: the bar's key)
+  const numKey = () => (mk.in === null ? { tonic: g.tonic, minor: g.minor, names: g.names }
+    : { tonic: mk.in, minor: false, names: Theory.NAMES.major[mk.in] });
+  const KEYS = [0, 7, 5, 2];   // figure 2 plays the loop in these major keys: C, G, F, D
+  const ALL = [0, 1, 2, 3, 4, 5, 6];
+  const id = (c) => c.root + (c.kind === "maj" ? "M" : c.kind === "min" ? "m" : "d");   // as a triangle says its chord
+  const esc = Util.esc;
+  function paint() {
+    const cs = loopIn(g.tonic, g.minor, g.names, mk.loop);
+    slotsEl.innerHTML = cs.map((c, i) => `<button type="button" class="slot${i === mk.at ? " from" : ""}${i === mk.now && mk.playing ? " now snd" : ""}"` +
+      ` data-i="${i}" data-chord="${id(c)}" aria-pressed="${i === mk.at}">${esc(c.name)}</button>`).join("");
+    rowEl.innerHTML = loopIn(g.tonic, g.minor, g.names, ALL).map((c, d) => `<button type="button" data-d="${d}" data-chord="${id(c)}"` +
+      `${d === mk.loop[mk.at] ? ' class="on"' : ""}>${esc(c.name)}</button>`).join("");
+    const nk = numKey(), ns = loopIn(nk.tonic, nk.minor, nk.names, mk.loop);
+    const cell = (c, i, text) => `<td data-chord="${id(c)}"${i === mk.now && !mk.playing ? ' class="snd"' : ""}>${esc(text)}</td>`;
+    tableEl.innerHTML = '<tr><th scope="row">Names</th>' + ns.map((c, i) => cell(c, i, c.name)).join("") + "</tr>" +
+      '<tr><th scope="row">Numbers</th>' + ns.map((c, i) => cell(c, i, c.numeral)).join("") + "</tr>";
+    keysEl.innerHTML = KEYS.map((t) => `<button type="button" data-tonic="${t}" aria-pressed="${t === mk.in}">Play it in ` +
+      `${esc(Theory.NAMES.major[t][t])}</button>`).join("");
+  }
+  // The loop played: round and round in the bar's key (figure 1), or once in figure 2's key, each chord lit in both
+  // figures as it sounds
+  function play(round) {
+    const nk = round ? { tonic: g.tonic, minor: g.minor, names: g.names } : numKey();
+    const k = g.modeKey(nk.tonic, nk.minor ? "minor" : "major");
+    g.stopExtra();
+    mk.playing = round;   // which figure lights the chord sounding: figure 1 round and round, figure 2 once
+    g.playSeq(loopIn(nk.tonic, nk.minor, nk.names, mk.loop).map((c, i) => ({ chord: g.chord(c.root, c.kind), key: k, i })), round,
+      (s) => { mk.now = s.i; paint(); },
+      () => { mk.now = -1; mk.playing = false; runEl.textContent = runEl.dataset.label; paint(); });
+    if (round) runEl.textContent = "Stop";
+  }
+  runEl.onclick = () => {
+    if (mk.playing) { g.stopExtra(); return; }
+    mk.in = null;
+    play(true);
+  };
+  // A place of the loop tapped: chosen, and its chord heard; a chord of the row: put in the place chosen, and heard
+  slotsEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    g.stopExtra();
+    mk.at = +b.dataset.i;
+    paint();
+    const c = loopIn(g.tonic, g.minor, g.names, [mk.loop[mk.at]])[0];
+    g.sound(g.chord(c.root, c.kind), g.playKey());
+  });
+  rowEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-d]");
+    if (!b) return;
+    g.stopExtra();
+    mk.loop[mk.at] = +b.dataset.d;
+    paint();
+    const c = loopIn(g.tonic, g.minor, g.names, [mk.loop[mk.at]])[0];
+    g.sound(g.chord(c.root, c.kind), g.playKey());
+  });
+  // Figure 2: the loop once in the major key pressed, its table in that key
+  keysEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tonic]");
+    if (!b) return;
+    mk.in = +b.dataset.tonic;
+    play(false);
+  });
+  g.onKey(() => { mk.in = null; paint(); });
+  paint();
+});
+</script>
+</body>
+</html>

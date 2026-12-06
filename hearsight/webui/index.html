@@ -1,0 +1,2446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcriptor Live</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.4 var(--font-app); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--scale); color: var(--muted); }
+.badge.live { background: var(--accent-soft); color: var(--accent); }
+.stat { color: var(--muted); font-size: 13px; }
+.stat b { color: var(--ink); font-weight: 600; }
+header .spacer { flex: 1; }
+button { font: inherit; color: var(--ink); background: var(--scale); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+main { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.2fr); gap: 16px; padding: 16px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+main.exquis-side instrument-panel::part(pads) { max-width: 640px; }   /* a view wider than tall: let it be wider too */
+/* Wide screens: everything in one window, no scrolling. The Exquis view takes the full height on
+   the right (the pads scale to fit); on the left, the chord panel above the notes and keyboard. */
+@media (min-width: 861px) and (min-height: 560px) {
+  body { height: 100vh; display: flex; flex-direction: column; }
+  main { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 560px);
+    grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "chord exquis" "notes exquis"; }
+  #chord-panel, #chord-away { grid-area: chord; min-height: 0; overflow: auto; }
+  #exquis-wrap { grid-area: exquis; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  #exquis-wrap > instrument-panel { flex: 1 1 auto; min-height: 0; }
+  main .wide { grid-area: notes; }
+  main instrument-panel::part(pads) { flex: 1 1 0; min-height: 120px; width: 100%; max-width: none; }
+  main #roll { height: clamp(100px, 22vh, 260px); }
+  /* A pad view wider than tall (the Exquis turned sideways, or the tilted Tonnetz): its column is wide too */
+  main.exquis-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  main.exquis-side instrument-panel::part(pads) { max-width: none; }
+  /* A song with its YouTube video: the video above the chord, or beside it on a wide screen */
+  body.video main { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "video exquis" "chord exquis" "notes exquis"; }
+  main #video-panel { grid-area: video; }
+}
+@media (min-width: 1400px) and (min-height: 560px) {
+  body.video main { grid-template-columns: 620px minmax(0, 1fr) clamp(300px, 34vw, 560px); grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "video chord exquis" "notes notes exquis"; }
+  body.video #yt-box { width: min(100%, 480px); }   /* the controls under it */
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+.panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+#chord { font-size: clamp(56px, 10vw, 112px); font-weight: 700; line-height: 1; letter-spacing: -.02em;
+  padding: 10px 14px; border-radius: 12px; border: 2px solid transparent; display: inline-block; min-width: 2.5em; }
+/* A chord guess (▷): a quiet hint beside the chord until the end of its beat confirms it */
+#chord-next { font-size: clamp(16px, 2vw, 22px); color: var(--muted); padding: 2px 10px; border: 1.5px dashed var(--line);
+  border-radius: 8px; visibility: hidden; }
+#chord-next.on { visibility: visible; }
+#chord-next b { font-weight: 600; }
+/* A chord foreseen from the song's history (band mode's prediction): the big chord, dimmed until its beat confirms it */
+#chord-line.foreseen #chord, #chord-line.foreseen #numeral { opacity: .45; }
+#chord-line.foreseen #chord { border-style: dashed; border-color: var(--line); }
+#chord-notes { color: var(--muted); margin-top: 6px; min-height: 1.4em; }
+#chord-line { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+#numeral { font-size: clamp(26px, 4vw, 44px); font-weight: 650; color: var(--chord); font-family: Georgia, "Times New Roman", serif; }
+#numeral small { display: block; font: 400 12px/1.3 system-ui, sans-serif; color: var(--muted); }
+#chord-why { margin-top: 6px; font-size: 13px; color: var(--accent); min-height: 0; }
+#offchord { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; align-items: flex-start; }
+#offchord .none { color: var(--muted); font-size: 13px; }
+.off { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 9px; border-radius: 8px; font-size: 13px;
+  background: var(--scale); color: var(--ink); }
+.off b { font-size: 15px; }
+.off .deg { color: var(--muted); font-size: 12px; }
+.off .times { color: var(--muted); font-size: 11px; }
+.off.out { flex-basis: 100%; background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.off.out .role { color: var(--accent); font-weight: 600; }
+.chip i { font-style: normal; font-weight: 500; font-family: Georgia, serif; margin-left: 4px; }
+#beats { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--beat); transition: transform .08s; }
+.dot.bar { box-shadow: 0 0 0 2px var(--line) inset; }
+.dot.on { background: var(--accent); transform: scale(1.25); }
+#where { color: var(--muted); font-size: 13px; min-height: 1.3em; }
+#history { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chip { padding: 4px 10px; border-radius: 8px; background: var(--chord-soft); color: var(--chord); font-weight: 600; font-size: 14px; }
+.chip small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+#loop { margin-top: 12px; color: var(--muted); font-size: 13px; }
+#loop .shape { margin-top: 4px; cursor: help; }
+#heard { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 70px; margin-top: 18px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--muted); }
+.bar-col div { width: 100%; border-radius: 4px 4px 0 0; background: var(--scale); }
+.bar-col.in div { background: var(--chord); opacity: .55; }
+.bar-col.added div { background: var(--pad-altered); opacity: .55; }   /* a note shown beside the scale: the leading tone… */
+.leans { color: var(--muted); font-size: .9em; }   /* the form of minor a minor key's added notes lean towards */
+select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+.wide { grid-column: 1 / -1; }
+#roll { width: 100%; height: 220px; display: block; border-radius: 10px; background: var(--roll-bg); }
+#keys { width: 100%; height: 46px; display: block; margin-top: 6px; }
+#roll { cursor: grab; touch-action: none; }
+#roll.dragging { cursor: grabbing; }
+#scrub { width: 100%; margin: 8px 0 0; accent-color: var(--chord); }
+#view-info { font-weight: 400; text-transform: none; letter-spacing: 0; }
+#view-info.review { color: var(--chord); font-weight: 600; }
+#history .chip { cursor: pointer; }
+#history .chip.now { background: var(--chord); color: var(--panel); }
+#history .chip.now i, #history .chip.now small { color: inherit; }
+#history .chip.checked { box-shadow: 0 -2px 0 var(--chord) inset; }   /* rewritten by the corrector, as on the lane */
+#tempo-set { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+#tempo-set input { width: 4.2em; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
+#tempo-set button { padding: 2px 8px; font-size: 12px; }
+#tempo.set { color: var(--chord); }
+#pause.paused, #play.playing { background: var(--chord); color: var(--panel); border-color: var(--chord); }
+.roll-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
+.roll-head h2 { margin: 0; }
+#roll-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+#roll-controls button { padding: 3px 10px; }
+#roll-controls label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+#sound-status { font-size: 12px; }
+#sound-status.error { color: var(--accent); }
+#families { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#families label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; padding: 2px 8px;
+  border-radius: 999px; border: 1px solid var(--line); cursor: pointer; user-select: none; }
+#families input { margin: 0; }
+#families .fam-sound { font-size: 12px; padding: 1px 2px; margin-left: -4px; width: auto; max-width: 210px; }
+#families i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+/* Song mode (a study page): the song's chords under the roll, its sections as the seek bar, details on hover */
+header h1 a { color: inherit; text-decoration: none; }
+header h1 .song-title { font-weight: 500; color: var(--muted); }
+body.song #chord { font-size: clamp(40px, 5.5vw, 76px); padding: 4px 10px; }
+body.song #beats { margin-top: 10px; }
+body.song main #roll { height: clamp(110px, 24vh, 300px); }
+body.song main #roll.falling { height: clamp(160px, 34vh, 400px); }   /* the falling view: depth needs height */
+#chart { position: relative; overflow: hidden; height: 46px; margin-top: 8px; border-radius: 8px; background: var(--roll-bg); }
+#chart-track { position: absolute; left: 0; top: 0; bottom: 0; display: flex; will-change: transform; }
+.cbar { flex: none; height: 100%; border-top: 3px solid var(--sec); border-right: 1px solid var(--line); display: flex;
+  position: relative; padding: 11px 2px 2px; gap: 2px; }
+.cbar .n { position: absolute; top: 0; left: 4px; font-size: 9px; line-height: 11px; color: var(--muted); }
+.cbar .s { position: absolute; top: 0; left: 22px; font-size: 9px; line-height: 11px; font-weight: 700; color: var(--sec); white-space: nowrap; }
+.cc { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; border-radius: 5px;
+  font-weight: 650; font-size: 14px; line-height: 17px; color: var(--chord); cursor: pointer; }
+.cc i { display: block; font: 500 10px/12px Georgia, serif; color: var(--muted); font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+.cc.nc { color: var(--muted); font-weight: 400; }
+.cc.out { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.cc:hover, #song-chords .chip:hover, #loop .chip:hover { background: var(--hover-soft); color: var(--hover); box-shadow: 0 0 0 1.5px var(--hover) inset; }
+.cc:hover i { color: var(--hover); }
+.cc.now { background: var(--chord); color: var(--panel); text-decoration-color: var(--panel); }
+.cc.now i { color: inherit; }
+#chart-cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--chord); opacity: .5; pointer-events: none; }
+#sections { position: relative; height: 28px; margin-top: 8px; cursor: pointer; touch-action: none; user-select: none; }
+#sections-track { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--grid); }
+.sec { position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--panel); color: #fff; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+.sec:hover { filter: brightness(1.12); }
+#sections-head { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px;
+  background: var(--ink); pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#roll-controls .seg button, #video-panel .seg button { border: 0; border-radius: 0; padding: 3px 9px; background: var(--panel); }
+.seg button + button { border-left: 1px solid var(--line) !important; }
+#roll-controls .seg button[aria-pressed="true"], #video-panel .seg button[aria-pressed="true"] { background: var(--chord); color: var(--panel); }
+/* Song mode, a song in a recording's time: its YouTube video in a panel of its own. Nothing is drawn over the
+   player, not even a tip (YouTube's terms: showTip keeps them off it), and it stays at least 200 px high */
+#video-panel { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; grid-column: 1 / -1; }
+#yt-box { flex: 0 0 auto; width: min(100%, 356px); }
+#yt { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 200px; border: 0; background: #000; }
+#yt-side { flex: 1 1 190px; min-width: 0; }
+#yt-side h2 { margin-bottom: 8px; }
+.yt-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; font-size: 13px; }
+.yt-row:has(#yt-status:empty) { display: none; }
+#yt-offset { width: 6.5em; }
+#yt-link { flex: 1 1 14em; min-width: 0; }
+#yt-status { color: var(--muted); font-size: 12px; }
+#yt-note { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+.seg button:disabled { opacity: .4; cursor: default; }
+#song-chords { display: flex; flex-wrap: wrap; gap: 6px; }
+#song-chords .chip, #loop .chip { cursor: pointer; }
+#loop .chip { display: inline-block; margin: 2px 2px 0 0; }
+/* Song mode's loop: slots in a row, each chord with its role's letter; solid arrows strong, dotted weak */
+.lp-head { margin-bottom: 4px; }
+.lp-kind, .lp-chart { margin-left: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); cursor: help; white-space: nowrap; }
+.lp-row { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.lp-slot { position: relative; display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; border: 1.5px solid transparent; }
+.lp-slot.rest { border-color: var(--chord); }
+/* the role letter at the slot's top right corner */
+.lp-roles { position: absolute; top: -7px; right: -5px; display: flex; pointer-events: none; }
+.lp-roles b { min-width: 15px; height: 15px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+  font: 700 10px/13px system-ui, sans-serif; text-align: center; color: var(--muted); }
+.lp-roles b.rest { color: var(--chord); border-color: var(--chord); }
+.lp-slot .chip { text-align: center; }
+.lp-slot.ghost { opacity: 0.4; }
+#loop .lp-slot .chip { margin: 0; }
+.lp-mv { position: relative; width: 22px; height: 16px; margin: 0 6px 0 4px; cursor: help; }   /* tall enough to point at */
+.lp-mv::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; border-top: 2px solid var(--ink); }
+.lp-mv::after { content: ""; position: absolute; right: -6px; top: 3px; border: 5px solid transparent; border-left: 7px solid var(--ink); }
+.lp-mv.weak::before { border-top-style: dotted; border-top-color: var(--muted); }
+.lp-mv.weak::after { border-left-color: var(--muted); }
+.lp-mv:hover::before { border-top-color: var(--hover); } .lp-mv:hover::after { border-left-color: var(--hover); }
+[data-tip] { cursor: help; }
+.cc[data-tip], .chip[data-tip], .sec[data-tip] { cursor: pointer; }
+.stat[data-tip] b, .badge[data-tip] { text-decoration: underline dotted; text-underline-offset: 3px; }
+#tip { position: fixed; z-index: 20; max-width: min(440px, calc(100vw - 24px)); background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); padding: 9px 12px;
+  font-size: 13px; line-height: 1.45; pointer-events: none; }
+#tip .t { display: block; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+#tip .m { color: var(--muted); }
+#tip .w { color: var(--accent); }
+#tip .ok { color: var(--held); }
+#tip table { border-collapse: collapse; margin-top: 6px; }
+#tip th, #tip td { padding: 2px 10px 2px 0; text-align: left; vertical-align: top; }
+#tip th { color: var(--muted); font-weight: 600; font-size: 11px; }
+/* The chord panel in its pop-out window (body.popout, see "pop-out window"): the whole window, the chord, its
+   notes, the key and tempo line and the last chords first, the rest below them as the window grows */
+#popout[aria-pressed="true"] { background: var(--chord); color: var(--panel); border-color: var(--chord); }
+#chord-away { color: var(--muted); font-size: 13px; }
+body.popout { margin: 0; height: 100vh; overflow: hidden; }
+body.popout #chord-panel { display: flex; flex-direction: column; height: 100vh; overflow: auto; border: 0; border-radius: 0; padding: 8px 14px; }
+body.popout #chord-panel > * { order: 2; flex-shrink: 0; }
+body.popout #chord-panel > h2:first-child { display: none; }
+body.popout #chord-line, body.popout #chord-notes, body.popout #chord-why { order: 0; }
+body.popout #pop-line, body.popout #history { order: 1; }
+body.popout #chord { font-size: clamp(48px, 18vw, 150px); padding: 4px 10px; }
+body.popout #history { margin-top: 8px; }
+#pop-line { color: var(--muted); font-size: 13px; margin-top: 6px; min-height: 1.3em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Transcriptor</h1>
+  <span id="mode" class="badge">connecting…</span>
+  <span class="stat">tempo <b id="tempo">–</b>
+    <span id="tempo-set" title="When the tempo found is wrong (twice or three times too fast on a slow piece): type the tempo, or tap Tap on a few beats. Auto goes back to finding it."><input id="bpm-in" type="number" min="30" max="300" step="1" placeholder="bpm"><button id="tap">Tap</button><button id="auto" disabled>Auto</button></span></span>
+  <span class="stat">key <b id="key">–</b><span id="leans" class="leans"></span></span>
+  <span class="stat">scale <b id="modename">–</b></span>
+  <span class="stat" id="meter-stat" style="display:none">bars of <b id="meter">–</b></span>
+  <span class="stat" id="length-stat" style="display:none">length <b id="length">–</b></span>
+  <span class="spacer"></span>
+  <button id="reset" title="Start over for a new song (clears chords, key, loop and notes)">↺ New song</button>
+  <button id="popout" hidden aria-pressed="false" title="Show the chord in a small window that stays on top of the others, so it shows while YouTube, Spotify or any app is in front (Chrome or Edge 116+, Firefox 151+ on a computer). Click again, or close that window, to bring it back">⧉ Pop out</button>
+  <button id="theme" title="Switch light / dark">◐</button>
+</header>
+<main>
+  <section class="panel" id="video-panel" style="display:none" aria-label="YouTube video">
+    <div id="yt-box" style="display:none"><div id="yt"></div></div>
+    <div id="yt-side">
+      <h2 title="The song played from its YouTube video, with the capture's chords, notes and bars placed on it by the offset">YouTube video</h2>
+      <div class="yt-row" id="yt-play-row" style="display:none">
+        <span class="seg" id="source" role="group" aria-label="Play from"><button data-source="capture" title="Play from the capture of the recording, on this computer">Capture</button><button data-source="youtube" title="Play from the YouTube video: Play, Pause, the speed, the arrow keys and clicks on the roll, chords and sections then act on the YouTube player">YouTube</button></span>
+        <button id="yt-change" title="Use another video, or none">other video</button>
+      </div>
+      <div class="yt-row" id="yt-sync" style="display:none">
+        <button id="yt-tap" title="While the video plays, tap here (or the B key) on a beat 1 you hear: the nearest bar of the analysis is put there. A few taps that agree are averaged">Tap on beat 1</button>
+        <span class="seg" role="group" aria-label="Move the chords on the video"><button data-nudge="-bar" title="The chords a bar earlier on the video">−bar</button><button data-nudge="-0.05" title="The chords 50 ms earlier on the video">−50</button><button data-nudge="0.05" title="The chords 50 ms later on the video">+50</button><button data-nudge="bar" title="The chords a bar later on the video">+bar</button></span>
+      </div>
+      <div class="yt-row" id="yt-offset-row" style="display:none">
+        <label title="The video's time at the capture's 0:00, in seconds (negative: the capture starts before the video)">offset <input id="yt-offset" type="number" step="0.01"> s</label>
+        <button id="yt-start" title="Press when you hear the song's first note in the video (or with the video paused on it): the capture's first note is put there. A first rough line-up, before the taps">first note here</button>
+      </div>
+      <div id="yt-link-row">
+        <div class="yt-row">
+          <input id="yt-link" type="text" placeholder="Paste a YouTube link" aria-label="YouTube link to the same recording">
+          <button id="yt-use">Use</button><button id="yt-remove" style="display:none" title="Forget this song's video (the capture stays)">Remove</button>
+        </div>
+        <p id="yt-note">Only the same recording as the capture, not a live version or a radio edit. The page doesn't hear the video: tap on beat 1 to line up the chords.</p>
+      </div>
+      <div class="yt-row"><span id="yt-status" aria-live="polite"></span></div>
+    </div>
+  </section>
+  <section class="panel" id="chord-panel">
+    <h2>Chord</h2>
+    <div id="chord-line"><div id="chord">–</div><div id="numeral" title="The chord's degree in the key: upper case major, lower case minor, ° diminished"></div><div id="chord-next" title="A guess from the beat so far: it becomes the chord if the end of its beat confirms it, else it goes away">next: <b>–</b>?</div></div>
+    <div id="chord-notes"></div>
+    <div id="chord-why"></div>
+    <h2 id="offchord-title" style="margin-top:14px" title="Notes heard over the chord shown that are not in it (struck twice within the chord). The chord shown does not change for them.">Off the chord</h2>
+    <div id="offchord"></div>
+    <div id="beats"></div>
+    <div id="where"></div>
+    <div id="history"></div>
+    <div id="loop"></div>
+    <div id="song-chords-box" style="display:none">
+      <h2 style="margin-top:14px" title="The chords heard most in the song, most first: hover to see one on the pads, click to go to it">The song's chords</h2>
+      <div id="song-chords"></div>
+    </div>
+    <h2 style="margin-top:20px" id="heard-title">Notes heard</h2>
+    <div id="heard"></div>
+  </section>
+  <section class="panel" id="exquis-wrap"></section>
+  <section class="panel wide">
+    <div class="roll-head">
+      <h2><span id="roll-title">Notes</span> <span id="view-info">(last 10 s)</span></h2>
+      <div id="roll-controls">
+        <span class="seg" id="roll-view" style="display:none" role="group" aria-label="Notes view"><button data-view="across" title="The notes from left to right in time, higher notes higher, the chords on a lane on top">Across</button><button data-view="falling" title="The next notes come towards the keyboard below, from the distance, and reach each key as they sound (as in Synthesia or Guitar Hero): 10 s ahead, the bars and beats across, the chords where they start. Drag left or right or scroll to move in the song; click to bring the note or the time clicked to the keys">Falling</button></span>
+        <button id="pause" title="Freeze the view to look back at the notes (the analysis goes on). Space; ← → step back and forward">⏸ Pause</button>
+        <button id="play" disabled title="Play the notes again from the cursor (click the roll to place it). Space while paused">▶ Play</button>
+        <select id="speed" title="Replay speed"><option value="1">1×</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+        <label title="Also hear the notes replayed, to check them, on the sound chosen next to this. The live tool ignores the PC's sound meanwhile, so the replay is not transcribed again"><input type="checkbox" id="sound"> sound</label>
+        <span class="seg" id="hear" style="display:none" role="group" aria-label="What to hear"><button data-hear="recording" title="The recording">Recording</button><button data-hear="notes" title="The notes on the roll (the families ticked), on the sound chosen next to this">Notes</button><button data-hear="both" title="The recording and the notes together">Both</button></span>
+        <select id="sound-source" aria-label="Sound" title="What the notes replayed sound like.
+Instruments: a recorded instrument for each family, chosen beside the family (piano, bass, guitar, strings, winds, synth pads and leads, choir), downloaded the first time that family plays (2 to 3 MB each), then kept for offline use. Until it arrives, the simple synth plays.
+System MIDI synth: the notes go to a MIDI output, Windows' own synth by default (the browser asks first; Chrome or Edge), each family on the instrument chosen beside it.
+Simple synth: a plain electronic tone, nothing to download.
+Instrument samples: Fluid R3 GM soundfont (CC BY 3.0) and Musyng Kite soundfont (CC BY-SA 3.0), pre-rendered by gleitz/midi-js-soundfonts"><option value="samples">Instruments</option><option value="midi">System MIDI synth</option><option value="synth">Simple synth</option></select>
+        <select id="midi-out" style="display:none" aria-label="MIDI output" title="The MIDI output that plays the notes (remembered by name)"></select>
+        <label id="notes-vol-label" title="Volume of the notes replayed, against the recording: 100% is their own level, up to 300% to match a loud record (a YouTube video's own volume is in its player)">vol <input type="range" id="notes-vol" min="0" max="300" step="10" aria-label="Notes volume"><span id="notes-vol-pct"></span></label>
+        <span id="sound-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div id="families"></div>
+    <canvas id="roll" title="Click to place the cursor, scroll or drag to look back; Space to pause or play, ← → to step"></canvas>
+    <canvas id="keys"></canvas>
+    <div id="chart" style="display:none" title=""><div id="chart-track"></div><div id="chart-cursor"></div></div>
+    <div id="sections" style="display:none"><div id="sections-track"></div><div id="sections-head"></div></div>
+    <input type="range" id="scrub" min="0" max="1" step="0.05" value="1" title="The last 10 minutes: drag back to review, to the right end for live">
+    <div class="hint" id="roll-hint"></div>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<!-- The modules' bare name "lit": the local copy of Lit beside this page (vendor/, scripts/vendor_lit.mjs), no CDN -->
+<script type="importmap">{ "imports": { "lit": "./vendor/lit-core.min.js" } }</script>
+<script type="module">
+// The page's own code is a module: it imports the music theory and the small helpers (ES modules, one copy with the
+// guides), the instrument panel, the element <instrument-panel> (instrument_panel.js, which defines it and its
+// view), and the notes' player (sound.js, one copy with the guides). A module runs once the page is read (as a
+// deferred script).
+import * as Theory from "./theory.js";
+import * as Util from "./util.js";
+import "./instrument_panel.js";
+import { SoundPlayer } from "./sound.js";
+// ---------- state ----------
+const SHARPS = Theory.SHARPS;       // the music theory: hearsight/webui/theory.js, one copy with the guides
+let names = SHARPS;                 // spelling sent by the server with the key
+let mode = null;
+let chord = null;                   // the confirmed chord {name, root, pcs}
+let harmony = null;                 // the chord in the key and the notes off it ("harmony" event)
+let scale = [];                     // pitch classes of the scale shown with the key
+let held = new Map();               // MIDI note → fill level (0–1) of the shown families, each frame
+const notes = [];                   // {pitch, on, off|null, vel, family}
+// Instrument families (band mode notes come with one; keys mode notes are all "keys")
+const FAMILIES = { keys: "#e8590c", bass: "#7c3aed", guitar: "#0d9488", strings: "#ca8a04",
+                   winds: "#db2777", synth: "#2563eb", voice: "#64748b", other: "#94a3b8" };
+// Every pitched family but voice by default (YourMT3+ often names synths "guitar" or "strings").
+// The old default was keys and bass only, so a choice saved before (FAMILIES_VERSION 2) gets the
+// newly defaulted families added once; families unticked after that stay unticked.
+const DEFAULT_FAMILIES = ["keys", "bass", "guitar", "strings", "winds", "synth", "other"];
+const FAMILIES_VERSION = 2;
+const shownFamilies = new Set(store_get_families());
+let colourHands = store_get("hands", true);   // piano notes coloured by the hand guessed below
+let handsSeen = false;
+let heldHand = new Map();           // MIDI note → "L" / "R" for the sounding piano notes
+
+// ---------- left / right hand (a guess: the piano model gives pitches, not hands) ----------
+// Two hand positions follow the playing. Notes struck together (within 40 ms) are split as a
+// group: the lower ones to the left hand, the upper ones to the right, at the split that keeps
+// each hand within a 10th (with the notes it still holds), the left hand below the right, and the
+// notes near each hand's position. A single note also prefers the hand that just played a note
+// close to it (an arpeggio climbing towards the other hand stays in its hand). Good for melody
+// over accompaniment; hands that overlap or cross get mixed up.
+const HAND_SPAN = 16, HAND_GAP = 7, TOGETHER = 0.04;
+const hands = { L: 50, R: 71 };
+function assignHand(pitch, t) {
+  const group = notes.filter((n) => n.hand && Math.abs(n.on - t) <= TOGETHER);
+  const others = notes.filter((n) => n.hand && !group.includes(n) && n.on <= t && (n.off === null || n.off > t));
+  const pitches = group.map((n) => n.pitch).concat(pitch).sort((a, b) => a - b);
+  const held = (h) => others.filter((n) => n.hand === h).map((n) => n.pitch);
+  const last = (h) => { const r = notes.filter((n) => n.hand === h && n.on < t - TOGETHER); return r.length ? r[r.length - 1] : null; };
+  let best = null;
+  for (let k = 0; k <= pitches.length; k++) {
+    const L = held("L").concat(pitches.slice(0, k)), R = held("R").concat(pitches.slice(k));
+    let cost = pitches.slice(0, k).reduce((s, p) => s + Math.abs(p - hands.L), 0)
+             + pitches.slice(k).reduce((s, p) => s + Math.abs(p - hands.R), 0);
+    for (const ps of [L, R]) if (ps.length && Math.max(...ps) - Math.min(...ps) > HAND_SPAN) cost += 100;
+    if (L.length && R.length) cost += 5 * Math.max(0, Math.max(...L) - Math.min(...R));   // left above right
+    if (pitches.length === 1) {   // continuity: the hand that played a close note just before
+      const h = k === 1 ? "L" : "R", n = last(h);
+      if (n && t - n.on < 0.35 && Math.abs(n.pitch - pitch) <= 7) cost -= 8;
+    }
+    if (!best || cost < best.cost) best = { cost, k };
+  }
+  pitches.forEach((p, i) => {   // relabel the group (notes of a chord arrive one by one)
+    const n = group.find((g) => g.pitch === p && !g.relabelled);
+    if (n) { n.hand = i < best.k ? "L" : "R"; n.relabelled = true; }
+  });
+  group.forEach((n) => delete n.relabelled);
+  const idx = pitches.indexOf(pitch), h = idx < best.k ? "L" : "R";
+  for (const side of ["L", "R"]) {
+    const ps = side === "L" ? pitches.slice(0, best.k) : pitches.slice(best.k);
+    if (ps.length) hands[side] += 0.35 * (ps.reduce((s, p) => s + p, 0) / ps.length - hands[side]);
+  }
+  if (hands.R - hands.L < HAND_GAP) {
+    const mid = (hands.L + hands.R) / 2;
+    hands.L = mid - HAND_GAP / 2; hands.R = mid + HAND_GAP / 2;
+  }
+  return h;
+}
+function handColour(h) { return css(h === "L" ? "--left" : "--right"); }
+function store_get(k, d) {
+  try { const v = localStorage.getItem("transcriptor." + k); return v === null ? d : JSON.parse(v); } catch { return d; }
+}
+function store_get_families() {
+  try {
+    const v = localStorage.getItem("transcriptor.families");
+    const old = Number(localStorage.getItem("transcriptor.familiesVersion")) < FAMILIES_VERSION;
+    localStorage.setItem("transcriptor.familiesVersion", String(FAMILIES_VERSION));
+    if (!v) return DEFAULT_FAMILIES;
+    let saved = JSON.parse(v);
+    if (old) {
+      saved = [...new Set(saved.concat(DEFAULT_FAMILIES.filter((f) => f !== "keys" && f !== "bass")))];
+      localStorage.setItem("transcriptor.families", JSON.stringify(saved));
+    }
+    return saved;
+  } catch { return DEFAULT_FAMILIES; }
+}
+const seenFamilies = new Set();
+const chords = [];                  // {time, name, root}
+let beatInfo = null;                // {beat, length, bar}
+const beatMarks = [];               // {t, first (a bar's first beat), n (its bar number or null)}: the roll's lines
+let song = null;                    // song mode (?name=): {end, beats, bars, audio, t, beat, hear}, see loadSong
+let songData = null;                // the song's study data (scripts/study_report.py)
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("transcriptor." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("transcriptor." + k, JSON.stringify(v)); } catch {} },
+};
+// Names and degrees became the default pad labels (labels version 2): a saved "note names" moves to it once
+if (store.get("labelsVersion", 1) < 2) {
+  if (store.get("labels", "both") === "names") store.set("labels", "both");
+  store.set("labelsVersion", 2);
+}
+const layout = { base: store.get("base", 48), bottom: store.get("bottom", 6), labels: store.get("labels", "both"),
+                 rotation: store.get("rotation", 0), auto: store.get("baseAuto", true), unisons: store.get("unisons", "focus"),
+                 tonnetz: store.get("tonnetz", false), pads: store.get("padLayout", "exquis") };
+// Text put into markup, with what HTML would read as markup written as entities
+const esc = Util.esc;
+
+// The roll scrolls on the browser's clock, steered by the stream times the events carry. Events
+// come in bursts (each model step), so following them directly makes the roll jerk: the shown
+// time only glides towards them (at most 5% faster or slower than real time) and never goes back.
+// A gap over 1.5 s (new file, stalled stream) snaps.
+// Offsets are stream time minus browser time. The target follows the least-delayed event (the
+// highest offset) and drifts down slowly, in case the stream really runs slower than real time.
+let clock = { target: null, offset: 0, perf: performance.now() };
+function now() {
+  const p = performance.now(), dt = (p - clock.perf) / 1000;
+  clock.perf = p;
+  if (clock.target !== null) {
+    const err = clock.target - clock.offset;
+    if (Math.abs(err) > 1.5) clock.offset = clock.target;
+    else clock.offset += Math.max(-0.05 * dt, Math.min(0.05 * dt, err * Math.min(1, 2 * dt)));
+  }
+  return p / 1000 + clock.offset;
+}
+function setClock(t) {
+  if (typeof t !== "number") return;
+  const sample = t - performance.now() / 1000;
+  if (clock.target === null || Math.abs(sample - clock.target) > 1.5) { clock.target = clock.offset = sample; }
+  else if (sample > clock.target) clock.target = sample;
+  else clock.target += (sample - clock.target) * 0.02;
+}
+// ---------- pop-out window ----------
+// "Pop out" shows the chord panel in a small window of its own that stays on top of every other window
+// (Document Picture-in-Picture: Chrome and Edge 116+, Firefox 151+ on a computer, not Safari: without it the
+// button stays hidden), so the chord shows while YouTube, Spotify or any app is in front: the computer's
+// version of the phone app's floating window. The window builds its own copy of the panel, from the page's, and
+// nothing moves between the two documents (an element with styles adopted in one document can't be moved to
+// another): the page keeps its panel, hidden behind a note in its place, and goes on updating it by id through $ as
+// ever; a small channel, direct calls into the window's document, carries each change over (popMirror: the page's
+// panel watched, each of its parts that changed copied to the window's, its attributes and its content). The
+// pointing at and the clicks on the window's last chords go to the page's own handlers (historyClick, historyMove,
+// historyLeave), which read the chips' data as the page's. The page's styles and its light or dark theme are copied
+// over, and a line under the chord repeats the key and the tempo from the page's header (the phone's window shows
+// them too); the last chords are the panel's own. Closed (its own close button, the button clicked again, the page
+// closed), the copy goes with the window and the page's panel shows again.
+// Limits: the tooltips, the clicks the page listens to on the whole document (the song's chords) and the
+// keyboard keys (Space, ← →) work in the page only; the copy follows the page's panel within the same task.
+let popWin = null;                  // the pop-out window while it is open
+const $ = (id) => document.getElementById(id);
+const popButton = $("popout");
+let popOpening = false;
+popButton.hidden = !("documentPictureInPicture" in window);
+popButton.onclick = () => { if (popWin) popWin.close(); else popOut(); };
+// The first time, the panel's width (within 320–480 px) by enough height for the chord, its notes, the key and
+// tempo line and the last chords; then the size the user left it at
+function popSize() {
+  const w = $("chord-panel").getBoundingClientRect().width;
+  return store.get("popoutSize", null) || { width: Math.round(Math.min(480, Math.max(320, w))), height: 300 };
+}
+// The channel: the parts of the page's panel (its children) that the changes touched (an element, an attribute or a
+// text deep in one), copied to the window's, which has the same parts in the same order
+function popMirror(panel, copy, records) {
+  const parts = [...panel.children], changed = new Set();
+  for (const r of records) {
+    let el = r.target;
+    while (el && el.parentNode !== panel) el = el.parentNode;
+    if (el) changed.add(el);
+  }
+  for (const el of changed) {
+    const to = copy.children[parts.indexOf(el)];
+    if (!to) continue;
+    for (const a of [...to.attributes]) if (!el.hasAttribute(a.name)) to.removeAttribute(a.name);
+    for (const a of el.attributes) if (to.getAttribute(a.name) !== a.value) to.setAttribute(a.name, a.value);
+    if (to.innerHTML !== el.innerHTML) to.innerHTML = el.innerHTML;
+  }
+}
+async function popOut() {   // on a click: the browser opens the window only on a user's gesture
+  if (popOpening) return;
+  popOpening = true;
+  let win;
+  try { win = await window.documentPictureInPicture.requestWindow(popSize()); }
+  catch (e) { console.error("pop-out window refused:", e); return; }
+  finally { popOpening = false; }
+  const d = win.document, panel = $("chord-panel");
+  // The page's styles; a stylesheet linked (tokens.css) by its full address: the window's own address is about:blank
+  for (const el of document.head.querySelectorAll('style, link[rel="stylesheet"]')) {
+    const c = el.cloneNode(true);
+    if (el.href) c.href = el.href;
+    d.head.append(c);
+  }
+  d.title = "Chord";
+  d.body.classList.add("popout");
+  const theme = () => {
+    if (document.documentElement.dataset.theme) d.documentElement.dataset.theme = document.documentElement.dataset.theme;
+    else delete d.documentElement.dataset.theme;
+  };
+  // The window's own panel, built from the page's markup, with the key and tempo line under the chord
+  const copy = d.createElement("section");
+  copy.className = panel.className;
+  copy.id = panel.id;
+  copy.innerHTML = panel.innerHTML;
+  const line = d.createElement("div");
+  line.id = "pop-line";
+  const header = () => { line.textContent = [$("key").textContent, $("tempo").textContent].filter((s) => s && s !== "–").join(" · "); };
+  const history = copy.querySelector("#history");
+  if (history) {
+    history.onclick = historyClick;
+    history.addEventListener("pointermove", historyMove);
+    history.addEventListener("pointerleave", historyLeave);
+  }
+  // Its place on the page meanwhile: a note before the panel, hidden until the window closes
+  const away = document.createElement("div");
+  away.id = "chord-away";
+  away.className = "panel";
+  away.textContent = "The chord is in its pop-out window (⧉ Pop out again, or close that window, to bring it back).";
+  popWin = win;
+  panel.hidden = true;
+  panel.before(away);
+  d.body.append(copy);
+  copy.append(line);
+  theme(); header();
+  const watch = new MutationObserver(() => { theme(); header(); });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  for (const id of ["key", "tempo"]) watch.observe($(id), { childList: true, characterData: true, subtree: true });
+  const mirror = new MutationObserver((records) => popMirror(panel, copy, records));
+  mirror.observe(panel, { childList: true, characterData: true, attributes: true, subtree: true });
+  popButton.setAttribute("aria-pressed", "true");
+  win.addEventListener("resize", () => store.set("popoutSize", { width: win.innerWidth, height: win.innerHeight }));
+  win.addEventListener("pagehide", () => {
+    watch.disconnect();
+    mirror.disconnect();
+    copy.remove();
+    away.remove();
+    panel.hidden = false;
+    popWin = null;
+    popButton.setAttribute("aria-pressed", "false");
+  });
+}
+
+// ---------- the on-screen Exquis, created ----------
+// The instrument panel (<instrument-panel>, instrument_panel.js) shows what this page hands it: the key (showKey), the
+// chord and the chord pointed at (drawExquis), the notes sounding (drawRoll for the pads, soundingTick for the
+// keyboard's lights), on the on-screen Exquis (its view, <exquis-view>) and, with its switches, on the physical one (its
+// link, exquis_link.js). Pad 0 is placed by the page while it follows the song (autoBase, songBase), through the view
+const padPanel = /** @type {any} */ (document.createElement("instrument-panel"));
+Object.assign(padPanel, {
+  store, settings: layout, link: {},
+  arrowNote: () => (song && song.cover && song.cover.base === layout.base
+    ? ` ${Math.round(100 * song.cover.share)}% of the song's notes are on the pads.` : ""),
+});
+// A view wider than tall: the wider column; following the song turned on again: pad 0 placed
+padPanel.addEventListener("shape-change", (e) => document.querySelector("main").classList.toggle("exquis-side", e.detail.wide));
+padPanel.addEventListener("settings-change", (e) => { if (e.detail.place) autoBase(true); });
+// The panel's switch back to the Exquis (from the piano): a new view, pad 0 placed again while following the song
+padPanel.addEventListener("instrument-change", () => autoBase(true));
+$("exquis-wrap").append(padPanel);
+
+// ---------- theme ----------
+const root = document.documentElement;
+const savedTheme = store.get("theme", null);
+if (savedTheme) root.dataset.theme = savedTheme;
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  store.set("theme", root.dataset.theme);
+  cssCache.clear(); keysDrawn = null;
+  drawExquis();
+};
+
+// ---------- chord panel ----------
+// A provisional chord (▷, a guess from the beat so far) only shows as a quiet "next: Am?" beside
+// the chord: the big chord, the pads and the history change on confirmed chords alone. A chord
+// foreseen from the song's history (band mode's prediction, `predicted`) takes the big chord itself,
+// dimmed, on the beat it is expected (the pads and the history still wait). The event that settles
+// a guess is always a confirmed one: the guess itself (it becomes the chord), the chord already
+// shown (a wrong guess: the hint goes away, the big chord comes back) or another new chord.
+function showChord(ev) {
+  if (ev.provisional) {
+    guess = ev.name ? ev : null;
+    awaitingConfirm = true;
+    renderChord();
+    return;
+  }
+  const confirmed = guess && guess.name === ev.name;
+  guess = null;
+  chord = ev.name ? ev : null;
+  // History: a confirmed chord is added; a refinement (A5 -> Am) rewrites the last one; the
+  // confirmation of a guess adds the decided chord (unless it repeats the last one)
+  if (ev.name) {
+    const last = chords[chords.length - 1];
+    if (ev.refines && !awaitingConfirm && last && !last.checked) Object.assign(last, { name: ev.name, root: ev.root, pcs: ev.pcs });
+    else if (!last || last.name !== ev.name || !ev.refines) {
+      // a chord back-dated into the span the corrector has already rewritten starts where that span ends
+      chords.push({ time: Math.max(ev.time, laneChecked), name: ev.name, where: ev.where || "", root: ev.root, pcs: ev.pcs });
+      while (chords.length && chords[0].time < ev.time - HISTORY) chords.shift();
+    }
+    renderHistory();
+  }
+  awaitingConfirm = false;
+  // The server explains a guess as soon as it's made and doesn't repeat it when it's confirmed
+  if (confirmed && guessHarmony) showHarmony(guessHarmony);
+  guessHarmony = null;
+  renderChord();
+  renderGuess();
+  drawExquis();
+}
+// The corrector (band mode's --corrector, SheetSage2) rewrites the chord lane over [from, to), a second or two
+// behind the music: its chords replace band mode's there, and band mode's chord sounding at `to` carries on after
+// it. The big chord, the pads and the ▷ hint stay band mode's (the corrector can't name the present).
+let laneChecked = -Infinity;        // the corrector has rewritten the lane up to here
+function showLane(ev) {
+  let i = chords.length - 1;
+  while (i >= 0 && chords[i].time > ev.to) i--;
+  const sounding = i >= 0 ? chords[i] : null;   // the chord in effect at `to`
+  const kept = chords.filter((c) => c.time < ev.from || c.time >= ev.to);
+  const added = ev.chords.map((c) => ({ time: c.time, name: c.name, where: "", root: c.root, pcs: c.pcs, checked: true }));
+  if (sounding && !sounding.checked && sounding.time < ev.to && !kept.some((c) => c.time === ev.to))
+    added.push({ ...sounding, time: ev.to });
+  chords.length = 0;
+  chords.push(...[...kept, ...added].sort((a, b) => a.time - b.time));
+  laneChecked = Math.max(laneChecked, ev.to);
+  if (review) reviewedChord = -2;   // indices moved: the next frame finds the reviewed chord again
+  renderHistory();
+}
+let awaitingConfirm = false;
+let guess = null;                   // the provisional chord, shown as a hint until settled
+let guessHarmony = null;            // the "harmony" event that came with it
+function renderGuess() {
+  const el = $("chord-next"), g = !review && guess && !guess.predicted && (!chord || guess.name !== chord.name) ? guess : null;
+  if (g) el.querySelector("b").textContent = g.name;
+  el.classList.toggle("on", !!g);   // hidden, not removed: nothing else on the panel moves
+}
+function foreseen() {   // a predicted chord on the big chord, not confirmed yet
+  return !review && guess && guess.predicted && (!chord || guess.name !== chord.name) ? guess : null;
+}
+// The chord panel shows the current chord (or the one foreseen, dimmed), or while reviewing the
+// chord at the reviewed time (with its numeral; the notes off the chord are only kept for the current one)
+function renderChord() {
+  const f = foreseen(), c = f || playedChord(), el = $("chord");
+  el.textContent = c ? c.name : "–";
+  el.title = f ? "Foreseen from the song so far: it stays if its beat confirms it" : "";
+  $("chord-line").classList.toggle("foreseen", !!f);
+  $("chord-notes").textContent = c && c.pcs && c.pcs.length ? c.pcs.map((pc) => names[pc]).join(" · ") : "";
+  renderGuess();
+  if (!review) { renderHarmony(); return; }
+  $("numeral").innerHTML = c && c.numeral ? `${c.numeral}<small>in ${$("key").textContent}</small>` : "";
+  $("chord-why").textContent = song && c && c.why ? `Outside the scale: ${c.why}` : "";
+  $("offchord").innerHTML = `<span class="none">paused: back with Live</span>`;
+}
+// The last 10 chords; in song mode the chords around the cursor's, which is marked
+function renderHistory() {
+  if (song) return;   // the song's chords are under the roll
+  // one chip per chord: the corrector's "no chord" spans and a chord split where its rewrite ends are left out
+  const shown = [];
+  for (let i = Math.max(0, chords.length - 40); i < chords.length; i++)
+    if (chords[i].name && (!shown.length || chords[shown[shown.length - 1]].name !== chords[i].name)) shown.push(i);
+  $("history").innerHTML = shown.slice(-10).map((i) => { const c = chords[i];
+    return `<span class="chip${c.checked ? " checked" : ""}" data-i="${i}" data-t="${c.time}" title="Review from here`
+    + `${c.checked ? " (checked by the corrector)" : ""}">${c.name}${c.numeral ? `<i>${c.numeral}</i>` : ""}`
+    + `${c.where ? `<small>${c.where}</small>` : ""}</span>`; }).join("");
+  if (historyPointer) historyHover(document.elementFromPoint(...historyPointer));   // the chips moved under the pointer
+}
+// ---------- the chord in the key, and the notes heard off it ----------
+// From the "harmony" event (hearsight/offchord.py), sent after each chord and whenever the list
+// changes. It only explains: the chord shown never changes for these notes. Notes outside the key's
+// scale get a row of their own with the reason they work; scale notes (9ths, passing notes) a chip.
+function showHarmony(ev) {
+  // While a guess is out, the server describes the guess: keep that for when it's confirmed
+  if (guess && !(chord && ev.chord === chord.name)) { guessHarmony = ev; if (foreseen()) renderHarmony(); return; }
+  harmony = ev;
+  const last = chords[chords.length - 1];
+  if (last && last.name === ev.chord && ev.numeral && last.numeral !== ev.numeral) { last.numeral = ev.numeral; renderHistory(); }
+  renderHarmony();
+}
+function renderHarmony() {
+  if (review) return;   // the panel shows the reviewed chord
+  const h = foreseen() ? guessHarmony : harmony, box = $("offchord");   // a foreseen chord's numeral, dimmed
+  $("numeral").innerHTML = h && h.numeral ? `${h.numeral}<small>in ${$("key").textContent}</small>` : "";
+  $("chord-why").textContent = h && h.why ? `Outside the scale: ${h.why}` : "";
+  if (!h || !h.chord) { box.innerHTML = ""; return; }
+  if (!h.numeral) { box.innerHTML = `<span class="none">once the key is known (about 8 s of music)</span>`; return; }
+  const list = h.notes.filter((n) => !n.families || n.families.some((f) => shownFamilies.has(f)));
+  box.innerHTML = list.length ? list.map(offHtml).join("")
+    : `<span class="none">none so far: the notes heard are all in ${h.chord}</span>`;
+}
+function offHtml(n) {
+  const times = n.count > 1 ? `<span class="times">×${n.count}</span>` : "";
+  if (n.outside) {
+    return `<div class="off out" title="Outside the key's scale"><b>${n.name}</b><span class="deg">${n.degree}</span>`
+      + `<span class="role">${n.role}</span><span>${n.why}</span>${times}</div>`;
+  }
+  const label = n.role === "colour" ? n.why.replace(/^the /, "") : n.role;   // passing, or a leading tone in the scale
+  return `<span class="off" title="${n.why}"><b>${n.name}</b><span class="deg">${n.degree}</span>${label}${times}</span>`;
+}
+function showBeat(ev) {
+  beatInfo = ev;
+  const n = Math.min(ev.length || 4, 32);
+  const box = $("beats");
+  if (box.children.length !== n) {
+    box.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (ev.bar && i % ev.bar === 0 ? " bar" : "");
+      box.appendChild(d);
+    }
+  }
+  [...box.children].forEach((d, i) => d.classList.toggle("on", i === ((ev.beat - 1) % n)));
+  $("where").textContent = ev.label || "";
+}
+// A live beat's line on the roll, at the time it began (it reaches the page after its end)
+function markBeat(ev) {
+  if (ev.time == null) return;
+  const first = ev.bar ? (ev.beat - 1) % ev.bar === 0 : ev.number != null && ev.beat === 1;
+  while (beatMarks.length && beatMarks[beatMarks.length - 1].t >= ev.time - 0.01) beatMarks.pop();   // re-sent
+  beatMarks.push({ t: ev.time, first, n: first ? ev.number ?? null : null });
+  while (beatMarks.length && beatMarks[0].t < ev.time - HISTORY) beatMarks.shift();
+}
+function showKey(ev) {
+  if (ev.names) names = ev.names;
+  if (ev.tonic !== undefined && ev.tonic !== null && ev.tonic !== tonic) { tonic = ev.tonic; setTimeout(autoBase, 0); }
+  $("key").textContent = ev.key || "–";
+  $("modename").textContent = ev.mode || "–";
+  // the form of minor the added notes lean towards, beside the key's name, which stays "minor" (none in old dumps)
+  $("leans").textContent = ev.leans ? ` leaning to ${ev.leans}` : "";
+  scale = ev.scale || [];
+  const added = ev.added || [], beside = added.map(([p]) => p);   // the notes shown beside the scale (none in old dumps)
+  if (ev.heard) {
+    const max = Math.max(...ev.heard, 0.01);
+    $("heard").innerHTML = ev.heard.map((s, pc) =>
+      `<div class="bar-col ${scale.includes(pc) ? "in" : beside.includes(pc) ? "added" : ""}"><div style="height:${Math.round(100 * s / max)}%"></div>${names[pc]}</div>`).join("");
+  }
+  padPanel.key = { tonic, scale, altered: ev.altered || [], added, leans: ev.leans || null, names, label: $("key").textContent };
+  drawExquis();
+}
+
+// ---------- the on-screen Exquis (exquis_view.js) ----------
+// The pads show the chord playing (the one reviewed while paused) and a chord pointed at
+function drawExquis() { padPanel.chord = playedChord(); padPanel.pointed = hoverChord; padPanel.draw(); }
+
+// ---------- bottom-left pad that follows the song ----------
+// On the key's tonic (so a scale keeps its shape on the pads), in the octave that puts the most
+// notes played on the 61 pads (padOffsets: 40 semitones up from pad 0, the lowest, in the Exquis layout, 70 in
+// the tilted Tonnetz, a few less with five pads at the bottom); among octaves
+// within 5% of the best, the one that centres the median note. Once placed it stays put through
+// the chords: a new key moves it only when its scale has other notes (a relative minor or another
+// mode of the same notes keeps the pads, only the degrees change), to the nearest octave that
+// fits; the octave changes only when under 85% of the notes are on the pads and another octave
+// holds 10% more of them, for 20 s. "follow the song" unticked freezes it.
+const pitchHist = new Float64Array(128);   // notes played, decaying over a minute
+let histTime = null, tonic = null, baseChallenger = null, placedScale = null;
+function addPitch(p, t) {
+  if (histTime !== null && t > histTime) { const f = Math.exp(-(t - histTime) / 60); for (let i = 0; i < 128; i++) pitchHist[i] *= f; }
+  histTime = Math.max(histTime ?? t, t);
+  if (p >= 0 && p < 128) pitchHist[p] += 1;
+}
+function pitchQuantile(q) {
+  const total = pitchHist.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  for (let p = 0; p < 128; p++) { acc += pitchHist[p]; if (acc >= q * total) return p; }
+  return 60;
+}
+// The notes on the pads as semitones from pad 0's (the lowest in both layouts), and their middle. Exquis
+// layout: every note from 0 to 40 with six pads at the bottom, to 39 with five. Tilted Tonnetz: 61 of the
+// notes from 0 to 70 (to 67 with five), each once
+function padOffsets() {
+  const offs = new Set(padPanel.view.padNotes().map((p) => p.note - layout.base));
+  return { offs, mid: (Math.min(...offs) + Math.max(...offs)) / 2 };
+}
+function coverage(base) {   // share of the notes played that are on the pads
+  const { offs } = padOffsets();
+  let on = 0, total = 0;
+  for (let p = 0; p < 128; p++) { total += pitchHist[p]; if (offs.has(p - base)) on += pitchHist[p]; }
+  return total ? on / total : 0;
+}
+// Where pad 0 may go when it follows the song: the pads' middle note between G♯2 and G♯7 (pad 0 from C1 to C7
+// in the Exquis layout), pad 0 no lower than C0, the menus' lowest (C0 to A5 in the tilted Tonnetz)
+function baseRange() {
+  const { mid } = padOffsets();
+  return [Math.max(12, Math.floor(44 - mid)), Math.min(84, Math.floor(104 - mid))];
+}
+function octaves(pc) { const [lo, hi] = baseRange(), bs = []; for (let b = pc; b <= hi; b += 12) if (b >= lo) bs.push(b); return bs; }
+function placeBase(pc, near) {
+  const bs = octaves(pc), best = Math.max(...bs.map(coverage));
+  const ok = bs.filter((b) => coverage(b) >= best - 0.05);
+  const { mid } = padOffsets();
+  const dist = near === null ? (b) => Math.abs(pitchQuantile(0.5) - (b + mid)) : (b) => Math.abs(b - near);
+  return ok.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+}
+function setBase(base) { baseChallenger = null; padPanel.view.setBase(base); }
+function autoBase(force = false) {
+  if (padPanel.instrument !== "exquis") return;   // the piano has no pad 0
+  if (!layout.auto || tonic === null || !scale.length || pitchHist.reduce((a, b) => a + b, 0) < 8) return;
+  if (song) { if (force || !song.placed) songBase(); return; }   // a whole song: placed once, from all its notes
+  const notes = [...scale].sort((a, b) => a - b).join();
+  if (force || placedScale === null || (tonic !== layout.base % 12 && notes !== placedScale)) {
+    const first = force || placedScale === null;
+    placedScale = notes;
+    setBase(placeBase(tonic, first ? null : layout.base));
+    return;
+  }
+  placedScale = notes;   // same notes, maybe another tonic: the pads stay
+  const cur = coverage(layout.base);
+  const alt = octaves(layout.base % 12).reduce((a, b) => (coverage(b) > coverage(a) ? b : a));
+  if (cur >= 0.85 || coverage(alt) < cur + 0.1) { baseChallenger = null; return; }
+  const t = performance.now() / 1000;
+  if (!baseChallenger || baseChallenger.base !== alt) baseChallenger = { base: alt, since: t };
+  else if (t - baseChallenger.since >= 20) setBase(alt);
+}
+setInterval(autoBase, 1000);
+// Song mode: the pads show about 40 semitones (70 in the tilted Tonnetz) and most songs span more, so pad 0 goes on whichever
+// note puts the most of the song's notes (the families ticked) on the pads, any note, not only the tonic: a
+// scale or a chord keeps its shape anywhere, and the tonic is filled on every pad. Within 0.5% of the most,
+// the tonic first, then the most centred. On the study songs: 90.1% of the notes on the pads, against 87.2%
+// with the tonic at the bottom left (PLAN.md).
+function songCover(base, offs) {
+  let on = 0, all = 0;
+  for (const n of notes) if (shownFamilies.has(n.family)) { all++; if (offs.has(n.pitch - base)) on++; }
+  return all ? on / all : 0;
+}
+function songBase() {
+  const bases = [], med = (() => { const ps = notes.filter((n) => shownFamilies.has(n.family)).map((n) => n.pitch).sort((a, b) => a - b); return ps.length ? ps[ps.length >> 1] : 60; })();
+  const { offs, mid } = padOffsets(), [lo, hi] = baseRange();
+  for (let b = lo; b <= hi; b++) bases.push([b, songCover(b, offs)]);
+  const top = Math.max(...bases.map(([, c]) => c));
+  const pick = bases.filter(([, c]) => c >= top - 0.005)
+    .sort(([a], [b]) => ((a % 12 !== tonic) - (b % 12 !== tonic)) || Math.abs(med - (a + mid)) - Math.abs(med - (b + mid)))[0][0];
+  song.placed = true;
+  song.cover = { base: pick, share: bases[pick - lo][1] };
+  setBase(pick);
+  padPanel.view.showBaseInfo();
+}
+// Sounding notes fill their pad when they reach the page (~0.2 s after the sound with the piano model), by the
+// rule the guides share (util.js noteLevel: nearly full, dimmed to half while held, faded out at the end)
+const { noteLevel, attackPeak, FILL } = Util;
+const ATTACK_DECAY = FILL.attack, HOLD_LEVEL = FILL.hold;
+
+// ---------- the keyboard strip's keys and the falling notes' road ----------
+// Pure maths shared by the keyboard strip (drawKeyboard) and the roll's falling view (drawFalling), checked by
+// scripts/page_test.py (part "falling").
+// The strip is a piano's 88 keys, A0 (21) to C8 (108): 52 white keys side by side over the whole width (a 1 px
+// gap after each), the black keys 0.62 of a white key wide, on the line between their two white neighbours
+// (0.01 of a key to its left). Which keys are black is a fact of 12 notes to the octave.
+const KEY_LO = 21, KEY_HI = 108, WHITE_KEYS = 52;
+const BLACK_PCS = [1, 3, 6, 8, 10];
+const isBlackKey = (p) => BLACK_PCS.includes(Theory.pc(p));
+const WHITE_BEFORE = [];            // MIDI note → white keys of the strip below it
+for (let p = 0, n = 0; p <= KEY_HI; p++) { WHITE_BEFORE.push(n); if (p >= KEY_LO && !isBlackKey(p)) n++; }
+function keyX(p, W) {               // left edge of note p's key on a strip W wide
+  const ww = W / WHITE_KEYS;
+  return isBlackKey(p) ? (WHITE_BEFORE[p] - 0.32) * ww : WHITE_BEFORE[p] * ww;
+}
+function keyWidth(p, W) { const ww = W / WHITE_KEYS; return isBlackKey(p) ? ww * 0.62 : ww - 1; }
+function pitchAtX(x, W) {           // the key at x across the strip (a black key where it covers), null off the strip
+  if (x < 0 || x >= W) return null;
+  const i = Math.min(WHITE_KEYS - 1, Math.floor(x / (W / WHITE_KEYS)));
+  let p = KEY_LO;
+  while (p < KEY_HI && (isBlackKey(p) || WHITE_BEFORE[p] < i)) p++;   // the i-th white key
+  for (const b of [p - 1, p + 1]) {   // a black neighbour over it
+    if (b >= KEY_LO && b <= KEY_HI && isBlackKey(b) && x >= keyX(b, W) && x < keyX(b, W) + keyWidth(b, W)) return b;
+  }
+  return p;
+}
+// The falling view's road, as from a camera behind the keyboard looking along it (Guitar Hero, Synthesia): a time
+// `ahead` seconds away is drawn at scale s = d / (d + ahead), 1 on the hit line (the canvas's bottom edge, on the
+// keyboard strip's own scale), smaller with distance; it stands (1 - s) of the way from the hit line up to the
+// vanishing point, above the middle of the canvas, and across it s times as far from the middle. d is chosen so
+// that `span` seconds ahead (the farthest shown) is at the canvas's top edge, at scale `far`: the vanishing point,
+// where s would reach 0, is above the canvas. Each second nearer takes more height than the one behind it.
+function roadOf(W, H, span, far) {
+  return { W, H, span, d: span * far / (1 - far), rise: H / (1 - far), cx: W / 2, hitY: H };
+}
+function roadScale(R, ahead) { return R.d / (R.d + Math.max(0, ahead)); }
+function roadY(R, ahead) { return R.hitY - R.rise * (1 - roadScale(R, ahead)); }
+function roadX(R, x, ahead) { return R.cx + (x - R.cx) * roadScale(R, ahead); }
+function roadAhead(R, y) {          // the time ahead drawn at height y (Infinity at or above the vanishing point)
+  const s = 1 - (R.hitY - Math.min(R.hitY, y)) / R.rise;
+  return s <= 0 ? Infinity : R.d / s - R.d;
+}
+
+// ---------- piano roll + chord lane ----------
+const WINDOW = 10;
+
+// ---------- pause and look back ----------
+// The page keeps the last HISTORY seconds of notes and chords. Pause freezes the view (the
+// analysis goes on and keeps filling the history); scrolling or dragging the roll, the slider, the
+// arrow keys or a chord chip move it back. While reviewing, a cursor stands on the roll (at its
+// right edge, or where the roll was clicked) and the Exquis, the keyboard strip and the chord show
+// what sounds there. Play moves the notes under the cursor at real speed (or slower), with their
+// sound if asked (see "the notes' sound" below); the live tool drops the PC's audio meanwhile (POST /replaying), as it would
+// otherwise transcribe the replay. Live (or the slider's right end) returns to the music.
+let HISTORY = 600;                  // a whole song in song mode
+let review = null;                  // null: live; else {t, at}: stream time at the roll's right edge, cursor's place (0-1)
+let playing = null;                 // {last: performance.now() of the last frame} while replaying
+function cursorT() { return review.t - WINDOW * (1 - review.at); }
+let liveEnd = 0;                    // the roll's right edge when live (updated every frame)
+let reviewedChord = -1;             // index in chords of the chord shown on the pads while reviewing
+function oldest() {
+  const a = notes.length ? notes[0].on : liveEnd, b = chords.length ? chords[0].time : liveEnd;
+  return Math.min(a, b);
+}
+function setReview(t) {
+  if (song) { seekSong(t - WINDOW * (1 - review.at)); return; }   // t: the roll's right edge
+  if (t === null || t >= liveEnd - 0.05) { goLive(); return; }
+  if (!review) reviewedChord = -2;   // the next frame shows the reviewed chord
+  silenceNotes();
+  review = { t: Math.max(Math.min(oldest() + WINDOW * 0.5, liveEnd), t), at: review ? review.at : 1 };
+  showReviewState();
+}
+function goLive() {
+  if (review === null || song) return;
+  review = null; reviewedChord = -1; stopPlay();
+  hoverChord = null;   // a chord pointed at on the paused roll has scrolled away
+  showReviewState();
+  drawExquis();
+  renderChord();
+}
+function showReviewState() {
+  const b = $("pause");
+  b.textContent = review ? "● Live" : "⏸ Pause";
+  b.classList.toggle("paused", !!review);
+  $("play").disabled = !review;
+  $("play").textContent = playing ? "■ Stop" : "▶ Play";
+  $("play").classList.toggle("playing", !!playing);
+  const info = $("view-info");
+  info.classList.toggle("review", !!review);
+  info.textContent = song ? `${fmtClock(cursorT())} / ${fmtClock(song.end)}`
+    : review ? `${playing ? "replaying" : "paused"} · ${fmtAgo(liveEnd - cursorT())} ago` : "(last 10 s)";
+  if (song) $("play").textContent = (playing ? "⏸ Pause" : "▶ Play") + (song.source === "youtube" ? " YouTube" : "");
+}
+function fmtClock(s) {
+  s = Math.max(0, s);
+  return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+}
+function fmtAgo(s) {
+  s = Math.max(0, Math.round(s));
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+}
+function playedChord() {   // the reviewed chord, else the current one
+  return review ? (chords[reviewedChord] || null) : chord;
+}
+let hoverChord = null;              // song mode: a chord pointed at (under the roll, the song's chords), shown on the pads
+function viewChord() {   // the chord shown on the pads and bright on the roll
+  return hoverChord || playedChord();
+}
+$("pause").onclick = () => (review ? goLive() : setReview(liveEnd - 0.1));
+// (named: the pop-out window's copy of the history calls them too)
+function historyClick(e) {
+  const chip = e.target.closest(".chip");
+  if (chip && song) seekSong(Number(chip.dataset.t));
+  else if (chip) { setReview(Number(chip.dataset.t) + WINDOW / 2); if (review) review.at = 0.5; }   // the chord under the cursor, mid-roll
+}
+$("history").onclick = historyClick;
+// A chord of the history pointed at shows on the pads, in the pointed-at look (the chord playing faint under it)
+// (the chips move along as chords come in: the one under a still pointer is shown)
+let historyPointer = null;
+function historyHover(el) {
+  const chip = el && el.closest ? el.closest("#history .chip") : null;
+  setHover(chip ? chords[Number(chip.dataset.i)] || null : null);
+}
+function historyMove(e) { historyPointer = [e.clientX, e.clientY]; historyHover(e.target); }
+function historyLeave() { historyPointer = null; setHover(null); }
+$("history").addEventListener("pointermove", historyMove);
+$("history").addEventListener("pointerleave", historyLeave);
+
+// ---------- replay ----------
+let starting = null;                // Play pressed, waiting for the instruments: pressing again cancels
+async function startPlay() {
+  if (starting) { starting = null; showSoundStatus(); return; }
+  if (song) { if (cursorT() >= song.end - 0.05) seekSong(0); }   // at the end: from the start
+  else if (!review || cursorT() >= liveEnd - 0.1) return;   // nothing after the cursor yet
+  if (hearNotes()) { soundPlayer.start(); if (soundSource() === "midi") startMidi(); }   // the audio context starts on this click
+  // Instruments still downloading: start once they're in and the song's notes decoded (10 s at most), not on the
+  // simple synth
+  const loading = hearNotes() ? preloadSounds().filter((s) => s.state === "loading") : [];
+  if (loading.length) {
+    const me = starting = {};
+    await Promise.race([Promise.all(loading.map((s) => decoded.get(s.url))), new Promise((r) => setTimeout(r, 10000))]);
+    if (starting !== me) return;   // cancelled meanwhile
+    starting = null;
+  }
+  playing = { last: performance.now() };
+  if (song && song.audio) { song.audio.playbackRate = Number($("speed").value); song.audio.play().catch(() => stopPlay()); }
+  showReviewState();
+}
+function stopPlay() {
+  if (!playing) return;
+  playing = null;
+  silenceNotes();
+  if (song && song.audio) { song.audio.pause(); seekSong(song.audio.currentTime); }   // the cursor on the exact time
+  showReviewState();
+}
+$("play").onclick = () => (playing ? stopPlay() : startPlay());
+// One step of replay, on every frame and on a timer (a hidden tab gets no frames): the notes move under the
+// cursor; the notes ahead of it are queued (queueNotes)
+function stepPlay() {
+  const speed = Number($("speed").value), p = performance.now(), elapsed = (p - playing.last) / 1000;
+  const dt = Math.min(QUEUE_AHEAD, elapsed) * speed;
+  playing.last = p;
+  if (song) {   // the recording's player keeps the time (the page's clock for a song with no recording)
+    song.t = song.audio ? song.audio.currentTime : Math.min(song.end, song.t + elapsed * speed);
+    review.t = song.t + WINDOW * (1 - review.at);
+  } else review.t += dt;
+  const c = cursorT();
+  if (hearNotes()) queueNotes(c, speed, song ? song.end : liveEnd);
+  if (song) { if (c >= song.end || (song.audio && song.audio.ended)) stopPlay(); }
+  else if (c >= liveEnd) { review.t -= c - liveEnd; stopPlay(); }   // caught up with the music: stay paused there
+}
+// The timer ticks in a worker when the browser has them: a hidden page's own timers are slowed (once a second, then
+// once a minute while it is silent), a worker's are not; the page's own timer without one
+function tickEvery(ms, f) {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms});`], { type: "text/javascript" })));
+    w.onmessage = f;
+  } catch (e) { setInterval(f, ms); }
+}
+tickEvery(250, () => { if (playing) stepPlay(); });
+$("speed").addEventListener("change", () => silenceNotes());   // the notes queued were timed for the speed before
+function hearNotes() { return song ? song.hear !== "recording" : $("sound").checked; }
+
+// ---------- the notes' sound: instruments, the system's MIDI synth, or a simple synth ----------
+// Chosen beside the replay controls (stored as soundSource):
+// - Instruments: General MIDI samples, one instrument per family, fetched the first time a note of
+//   that family must sound and kept in the browser's cache (offline after that). A note still
+//   loading, or an instrument that couldn't be downloaded, plays on the simple synth.
+// - System MIDI synth: Web MIDI to an output (Windows' built-in synth by default), one channel per
+//   family. Missing or refused: the instruments play instead.
+// - Simple synth: a triangle and a sine, nothing to download.
+// The player (soundPlayer) is sound.js's, shared with the guides: the soundfont files, their cache, the decoding,
+// the notes' scheduling (ahead 0: at the time given), the volume, the compressor and the limiter, the MIDI output's
+// messages. This page has its instruments, its levels, the choice of output, the status line and the queue below.
+// Family → its MIDI channel (9 is drums: unused) and the General MIDI instruments offered for it, the first
+// the default: [name, soundfont (SoundPlayer.SOUNDFONTS), file, program (from 0)]. Chosen beside each family
+// (stored as instrument.<family>).
+const INSTRUMENTS = {
+  keys:    { ch: 0, choices: [["piano", "fluid", "acoustic_grand_piano", 0], ["piano, Musyng Kite", "musyng", "acoustic_grand_piano", 0],
+                              ["electric piano", "fluid", "electric_piano_1", 4], ["electric piano, Musyng Kite", "musyng", "electric_piano_1", 4]] },
+  bass:    { ch: 1, choices: [["finger bass, Musyng Kite", "musyng", "electric_bass_finger", 33], ["finger bass", "fluid", "electric_bass_finger", 33],
+                              ["pick bass, Musyng Kite", "musyng", "electric_bass_pick", 34], ["acoustic bass, Musyng Kite", "musyng", "acoustic_bass", 32],
+                              ["fretless bass, Musyng Kite", "musyng", "fretless_bass", 35], ["synth bass, Musyng Kite", "musyng", "synth_bass_1", 38]] },
+  guitar:  { ch: 2, choices: [["clean electric, Musyng Kite", "musyng", "electric_guitar_clean", 27], ["jazz guitar, Musyng Kite", "musyng", "electric_guitar_jazz", 26],
+                              ["nylon acoustic, Musyng Kite", "musyng", "acoustic_guitar_nylon", 24], ["steel acoustic, Musyng Kite", "musyng", "acoustic_guitar_steel", 25],
+                              ["steel acoustic", "fluid", "acoustic_guitar_steel", 25], ["clean electric", "fluid", "electric_guitar_clean", 27],
+                              ["overdriven, Musyng Kite", "musyng", "overdriven_guitar", 29]] },
+  strings: { ch: 3, choices: [["strings", "fluid", "string_ensemble_1", 48], ["strings, Musyng Kite", "musyng", "string_ensemble_1", 48],
+                              ["slow strings, Musyng Kite", "musyng", "string_ensemble_2", 49], ["synth strings, Musyng Kite", "musyng", "synth_strings_1", 50],
+                              ["violin, Musyng Kite", "musyng", "violin", 40], ["cello, Musyng Kite", "musyng", "cello", 42],
+                              ["pizzicato, Musyng Kite", "musyng", "pizzicato_strings", 45]] },
+  winds:   { ch: 4, choices: [["flute", "fluid", "flute", 73], ["flute, Musyng Kite", "musyng", "flute", 73],
+                              ["clarinet, Musyng Kite", "musyng", "clarinet", 71], ["alto sax, Musyng Kite", "musyng", "alto_sax", 65],
+                              ["tenor sax, Musyng Kite", "musyng", "tenor_sax", 66], ["trumpet, Musyng Kite", "musyng", "trumpet", 56],
+                              ["trombone, Musyng Kite", "musyng", "trombone", 57], ["brass section, Musyng Kite", "musyng", "brass_section", 61]] },
+  synth:   { ch: 5, choices: [["synth pad", "fluid", "pad_2_warm", 89], ["warm pad, Musyng Kite", "musyng", "pad_2_warm", 89],
+                              ["new age pad, Musyng Kite", "musyng", "pad_1_new_age", 88], ["polysynth, Musyng Kite", "musyng", "pad_3_polysynth", 90],
+                              ["square lead, Musyng Kite", "musyng", "lead_1_square", 80], ["sawtooth lead, Musyng Kite", "musyng", "lead_2_sawtooth", 81],
+                              ["sawtooth lead", "fluid", "lead_2_sawtooth", 81]] },
+  voice:   { ch: 7, choices: [["choir, Musyng Kite", "musyng", "choir_aahs", 52], ["voice oohs, Musyng Kite", "musyng", "voice_oohs", 53],
+                              ["choir", "fluid", "choir_aahs", 52]] },
+  other:   { ch: 6, choices: [["piano", "fluid", "acoustic_grand_piano", 0]] },
+};
+function instrumentOf(family) {   // {key, name, url, program, ch}: the family's chosen instrument
+  const fam = INSTRUMENTS[family] ? family : "other", { ch, choices } = INSTRUMENTS[fam];
+  const saved = store.get(`instrument.${fam}`, null);
+  const [name, sf, file, program] = choices.find((c) => `${c[1]}/${c[2]}` === saved) || choices[0];
+  return { key: `${sf}/${file}`, name: name.split(",")[0], url: `${SoundPlayer.SOUNDFONTS[sf]}${file}-mp3.js`, program, ch };
+}
+function instrumentSelect(family) {   // beside the family's tick box, when it has a choice and the sound isn't the simple synth
+  const e = INSTRUMENTS[family];
+  if (!e || e.choices.length < 2 || soundSource() === "synth") return "";
+  const now = instrumentOf(family).key;
+  return `<select class="fam-sound" data-fs="${family}" aria-label="${family} sound" title="What the ${family} notes sound like">`
+    + e.choices.map(([name, sf, file]) => `<option value="${sf}/${file}"${`${sf}/${file}` === now ? " selected" : ""}>${name}</option>`).join("") + "</select>";
+}
+function soundSource() { return $("sound-source").value; }
+// The mp3s peak near full scale, the synth's waveform at about 1.25: SAMPLE_LEVEL scales the synth's peak for the
+// samples (a starting point, to tune by ear). A sample fades over 0.2 s after the note's end (samples ring for
+// seconds). The volume can lift the notes up to a record's loudness: the limiter at -8 dB keeps the peaks under
+// full scale. The simple synth is soundPlayer's own (a triangle and its octave as a sine). Its engine is our own, or
+// smplr's for the trial of it when the address asks (?sound-engine=smplr: sound.js).
+const SAMPLE_LEVEL = 0.5;
+const soundPlayer = SoundPlayer({ ahead: 0, fade: 0.2, limit: -8, onState: () => showSoundStatus(),
+                                 engine: SoundPlayer.engineFrom(location.search) });
+function playNote(pitch, vel, dur, family, delay = 0) {   // delay: s from now
+  const source = soundSource(), peak = notePeak(vel);
+  if (source === "midi") {
+    const { ch, program } = instrumentOf(family);
+    if (soundPlayer.send(pitch, dur, { ch, program, vel })) return;   // false: no output, or it failed: the instruments
+  }
+  // a note of an instrument still loading is left silent rather than played on the synth; a pitch not decoded yet
+  // sounds once it is, a few ms late; an instrument that couldn't be downloaded plays on the synth (sound.js, play)
+  soundPlayer.play(source === "synth" ? null : instrument(family), pitch, dur, { synth: peak, sample: SAMPLE_LEVEL * peak }, delay);
+}
+// The replay's queue. A note is given to the player before its time, to start at that time on the audio clock, so
+// that the notes keep sounding while the page is hidden: a hidden tab gets no frames, and its timers run at most
+// once a second (Chrome: once a minute after 5 minutes, unless the page is playing sound, which it then is). The
+// MIDI output gets each note at its time, not ahead (sound.js, send): hidden, its notes come late or are skipped.
+const QUEUE_AHEAD = 1.5;            // s of the song queued ahead of the cursor (at speed 1)
+const QUEUE_JUMP = 0.5;             // s: a cursor this far past the queue's end jumped (a seek, a late timer)
+let queuedUpTo = null;              // the song's time up to which notes are queued; null: from the cursor
+// stop, pause, seek, another speed: every note still sounding fades out at once, those queued never start, the
+// queue starts over
+function silenceNotes() { soundPlayer.stop(0.1); queuedUpTo = null; }
+// Queue the notes of the families shown that start after the queue's end and up to QUEUE_AHEAD (at this speed)
+// after the cursor, not past `end`; each starts after its distance from the cursor at this speed. Past a jump, from
+// the cursor: the notes skipped are not played late.
+function queueNotes(cursor, speed, end) {
+  const from = queuedUpTo === null || queuedUpTo < cursor - QUEUE_JUMP ? cursor : queuedUpTo;
+  const to = Math.max(from, Math.min(end, cursor + (soundSource() === "midi" ? 0 : QUEUE_AHEAD) * speed));
+  for (const n of notes) {
+    if (n.on > from && n.on <= to && shownFamilies.has(n.family)) {
+      playNote(n.pitch, n.vel, Math.min(3, ((n.off === null ? n.on + 1 : n.off) - n.on) / speed), n.family,
+               Math.max(0, (n.on - cursor) / speed));
+    }
+  }
+  queuedUpTo = to;
+}
+// The loudness of a note struck at this velocity (the simple synth's peak)
+function notePeak(vel) { return 0.15 * (0.4 + 0.6 * Math.min(1, (vel || 90) / 110)); }
+
+// ---- instruments (sampled)
+// The family's instrument (sound.js), its download started the first time; once downloaded, the pitches it already
+// has to play (a whole song's) are decoded: `decoded`, which Play waits for
+const decoded = new Map();          // instrument url → a promise of the song's notes decoded
+function instrument(family) {
+  const ins = instrumentOf(family), s = soundPlayer.instrument(ins.url, ins.name);
+  if (!decoded.has(ins.url)) {
+    decoded.set(ins.url, s.ready.then(() => soundPlayer.load(s, notes.filter((n) => instrumentOf(n.family).url === ins.url).map((n) => n.pitch))));
+  }
+  return s;
+}
+// The instruments the families ticked will need, fetched now: when a song loads, a family is ticked or a
+// sound chosen, so that Play can wait for them rather than start on the simple synth
+function preloadSounds() {
+  if (soundSource() !== "samples") return [];
+  return [...new Set(notes.filter((n) => shownFamilies.has(n.family)).map((n) => n.family))].map(instrument);
+}
+
+// ---- the system's MIDI synth (Web MIDI)
+// Asked for only once this sound is chosen (the browser shows a permission prompt), or at load
+// when the permission was already given. The notes' messages are the player's (sound.js, send).
+// Windows' built-in synth (Microsoft GS Wavetable) answers late. During playback the notes could be
+// sent MIDI_LEAD ms early to make up for it, which we don't do yet.
+const MIDI_LEAD = 0;
+const midi = { access: null, out: null, asking: false, refused: false, note: "", bad: false };
+function setMidiNote(text, bad = false) { midi.note = text; midi.bad = bad; showSoundStatus(); }
+async function startMidi() {
+  if (midi.access || midi.asking || midi.refused) return;
+  if (!navigator.requestMIDIAccess) { midi.refused = true; setMidiNote("no MIDI in this browser (Chrome or Edge have it): instruments instead", true); return; }
+  midi.asking = true;
+  setMidiNote("asking to use MIDI…");
+  try { midi.access = await navigator.requestMIDIAccess(); }
+  catch { midi.refused = true; setMidiNote("MIDI not allowed: instruments instead", true); return; }
+  finally { midi.asking = false; }
+  midi.access.onstatechange = listMidiOutputs;
+  listMidiOutputs();
+}
+// The outputs, in the second select: the one chosen before (by name), else Windows' built-in synth,
+// else the first that isn't the Exquis (never chosen by default: it would get the replay's notes)
+function listMidiOutputs() {
+  const outs = [...midi.access.outputs.values()], saved = store.get("midiOut", null);
+  const pick = outs.find((o) => o.name === saved) || (midi.out && outs.find((o) => o.id === midi.out.id))
+    || outs.find((o) => /GS Wavetable/i.test(o.name)) || outs.find((o) => !/exquis/i.test(o.name)) || null;
+  $("midi-out").innerHTML = `<option value="">no output</option>` + outs.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("");
+  $("midi-out").value = pick ? pick.id : "";
+  setMidiOut(pick);
+}
+function setMidiOut(out) {
+  midi.out = out;
+  soundPlayer.midi(out);   // another output: the one before silenced, the programs sent again
+  setMidiNote(out ? "" : "no MIDI output: instruments instead", !out);
+}
+addEventListener("pagehide", silenceNotes);
+
+// ---- the choice, and what it's doing
+function showSoundStatus() {
+  const source = soundSource(), parts = [];
+  let bad = false;
+  if (source === "midi" && midi.note) { parts.push(midi.note); bad = midi.bad; }
+  if (source === "samples" || (source === "midi" && !midi.out)) {
+    const named = (state) => [...new Set([...soundPlayer.instruments.values()].filter((s) => s.state === state).map((s) => s.label))];
+    const loading = named("loading"), failed = named("failed");
+    if (loading.length) parts.push(`loading ${loading.join(", ")}…`);
+    if (failed.length) { parts.push(`couldn't download ${failed.join(", ")}: simple synth instead`); bad = true; }
+  }
+  $("sound-status").textContent = parts.join(" · ");
+  $("sound-status").classList.toggle("error", bad);
+  $("midi-out").style.display = source === "midi" && midi.access ? "" : "none";
+}
+$("sound-source").value = store.get("soundSource", "samples");
+if (!$("sound-source").value) $("sound-source").value = "samples";
+$("sound-source").onchange = () => {
+  const source = soundSource();
+  store.set("soundSource", source);
+  silenceNotes();
+  for (const [url, s] of soundPlayer.instruments) if (s.state === "failed") decoded.delete(url);
+  soundPlayer.retry();   // chosen again: the instruments that failed are tried again
+  if (source === "midi") { midi.refused = false; startMidi(); }
+  showSoundStatus();
+  renderFamilies();   // the instrument choices beside the families: not for the simple synth
+};
+$("midi-out").onchange = () => {
+  const out = midi.access.outputs.get($("midi-out").value) || null;
+  store.set("midiOut", out ? out.name : null);
+  setMidiOut(out);
+};
+$("sound").onchange = () => { if (!$("sound").checked) silenceNotes(); };
+if (soundSource() === "midi" && navigator.permissions) {
+  navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") startMidi(); }, () => {});
+}
+
+// ---- the notes' volume, set against the recording or the video: after the compressor for the synth and the
+// samples, as channel volume (CC 7) for a MIDI output (sound.js, volume). The slider's square, so its low half is not
+// all faint. 100% is the notes' own level, a chord some 10 dB under a mastered record's; up to 300% (+19 dB) to match
+// one. A MIDI output can't go over full channel volume: above 100% its notes are struck harder instead.
+function notesVolume() { return Number($("notes-vol").value) / 100; }
+$("notes-vol").value = String(store.get("notesVolume", 100));
+$("notes-vol-pct").textContent = ` ${$("notes-vol").value}%`;
+soundPlayer.volume(notesVolume());
+$("notes-vol").oninput = () => {
+  store.set("notesVolume", Number($("notes-vol").value));
+  $("notes-vol-pct").textContent = ` ${$("notes-vol").value}%`;
+  soundPlayer.volume(notesVolume());
+};
+let replayPosted = 0;
+setInterval(() => {   // while the replay sounds: tell the live tool to drop the PC's audio
+  if (!song && playing && $("sound").checked && performance.now() - replayPosted > 900) {
+    replayPosted = performance.now();
+    fetch("/replaying", { method: "POST" }).catch(() => {});
+  }
+}, 200);
+$("scrub").oninput = (e) => {
+  const lo = oldest(), v = Number(e.target.value);
+  if (song) seekSong(v * song.end);
+  else setReview(v >= 0.999 ? null : lo + v * (liveEnd - lo));
+};
+const rollEl = $("roll");
+rollEl.addEventListener("wheel", (e) => {   // scroll up / left: back in time
+  e.preventDefault();
+  const px = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  const d = px * (e.deltaMode === 1 ? 40 : 1) * WINDOW / rollEl.clientWidth;
+  setReview((review ? review.t : liveEnd) + d);
+}, { passive: false });
+let drag = null;
+rollEl.addEventListener("pointerdown", (e) => {
+  drag = { x: e.clientX, t: review ? review.t : liveEnd };
+  rollEl.setPointerCapture(e.pointerId);
+  rollEl.classList.add("dragging");
+});
+rollEl.addEventListener("pointermove", (e) => {   // the roll follows the hand, like sliding paper
+  if (drag && Math.abs(e.clientX - drag.x) > 2) {   // a drag pauses, even back at the live edge
+    setReview(Math.min(liveEnd - 0.1, drag.t - (e.clientX - drag.x) * WINDOW / rollEl.clientWidth));
+  } else if (!drag && review && !falling()) {   // a song, or the paused roll: a chord on the lane pointed at shows on the pads
+    const r = rollEl.getBoundingClientRect(), t = review.t - WINDOW * (1 - (e.clientX - r.left) / r.width);
+    const k = e.clientY - r.top <= 26 ? chordIndexAt(t) : -1;
+    setHover(k >= 0 && chords[k].root !== null ? chords[k] : null);
+  }
+});
+rollEl.addEventListener("pointerleave", () => setHover(null));
+const endDrag = () => { drag = null; rollEl.classList.remove("dragging"); };
+rollEl.addEventListener("pointerup", (e) => {
+  if (drag && Math.abs(e.clientX - drag.x) <= 2) {   // a click, not a drag: the cursor goes there
+    if (!review) setReview(liveEnd - 0.1);
+    const r = rollEl.getBoundingClientRect(), at = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (falling()) seekSong(fallingClickTime(e.clientX - r.left, e.clientY - r.top, r.width, r.height));
+    else if (song) seekSong(review.t - WINDOW * (1 - at));   // a song: the music jumps there, the cursor stays put
+    else if (review) { review.at = at; silenceNotes(); showReviewState(); }
+  }
+  endDrag();
+});
+rollEl.addEventListener("pointercancel", endDrag);
+// A click on the falling view: the note clicked (the key's lane at that depth) goes to the keys, at its start;
+// elsewhere the time at the depth clicked does
+function fallingClickTime(x, y, W, H) {
+  const R = roadOf(W, H, FALL_AHEAD, FALL_FAR), c = cursorT(), z = Math.min(FALL_AHEAD, roadAhead(R, y)), t = c + z;
+  const p = pitchAtX(R.cx + (x - R.cx) / roadScale(R, z), W);
+  const n = p === null ? null : notes.find((m) => m.pitch === p && m.on <= t && (m.off === null ? m.on : m.off) >= t && shownFamilies.has(m.family));
+  return n ? n.on : t;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, select, textarea, button")) return;   // their own keys (Space clicks a button)
+  if (e.key === " ") { e.preventDefault(); if (!review) setReview(liveEnd - 0.1); else if (playing) stopPlay(); else startPlay(); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    e.preventDefault();
+    const step = (e.shiftKey ? 5 : 1) * (e.key === "ArrowLeft" ? -1 : 1);
+    setReview((review ? review.t : liveEnd) + step);
+  } else if (e.key === "Escape") goLive();
+});
+setInterval(() => {   // slider and "… ago", a few times a second
+  const lo = oldest(), s = $("scrub");
+  if (document.activeElement !== s) s.value = song ? String(cursorT() / song.end)
+    : review && liveEnd > lo ? String((review.t - lo) / (liveEnd - lo)) : "1";
+  if (review) showReviewState();
+}, 250);
+// A note's fill while reviewing: struck at its onset, held until its end (no fade-out)
+function reviewLevel(n, t) {
+  if (n.on > t || (n.off !== null && n.off <= t)) return 0;
+  return HOLD_LEVEL + (attackPeak(n) - HOLD_LEVEL) * Math.exp(-(t - n.on) / ATTACK_DECAY);
+}
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  }
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, r.width, r.height];
+}
+// Colours from the CSS variables, read once per theme (getComputedStyle on every draw call was
+// ~26 style reads a frame)
+const cssCache = new Map();
+function css(v) {
+  if (!cssCache.has(v)) cssCache.set(v, getComputedStyle(root).getPropertyValue(v).trim());
+  return cssCache.get(v);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { cssCache.clear(); keysDrawn = null; drawExquis(); });
+const range = { lo: 48, hi: 84 };   // pitch range shown in the roll (fractional while easing)
+// The roll ends where the notes are known, not at "now": a note's start and end reach the page
+// ~0.3 s late (piano model; ~1 s with YourMT3+), so a sounding note drawn up to "now" looked up to
+// twice its length, then snapped back when its end arrived. The lag is the median delay of the
+// last 60 starts and ends. It moves by at most 2% of real time, so the scroll speed stays within
+// 2% of steady (eased per frame, it changed speed each time the median moved, faster at 120 fps).
+const lagSamples = [];
+const rollLag = { shown: 0.3, at: null };
+function noteLag(d) { if (d >= 0 && d < 3) { lagSamples.push(d); if (lagSamples.length > 60) lagSamples.shift(); } }
+// Drawn on every frame the screen shows (120 on a 120 Hz screen): a cap at 30 made the roll move in
+// visible steps, and a frame costs 0.1-0.3 ms of script
+function drawRoll() {
+  const [ctx, W, H] = fitCanvas($("roll"));
+  const p = performance.now(), dt = rollLag.at === null ? 0 : Math.min(0.1, (p - rollLag.at) / 1000);
+  rollLag.at = p;
+  if (lagSamples.length >= 5) {
+    const s = [...lagSamples].sort((a, b) => a - b);
+    const err = s[Math.floor(s.length / 2)] - rollLag.shown;
+    if (!rollLag.measured) { rollLag.shown += err; rollLag.measured = true; }   // first estimate: take it
+    else rollLag.shown += Math.max(-0.02 * dt, Math.min(0.02 * dt, err));
+  }
+  const tLive = now();
+  liveEnd = song ? song.end + WINDOW : tLive - rollLag.shown;
+  if (playing) stepPlay();
+  const t1 = review ? review.t : liveEnd, t0 = t1 - WINDOW;
+  const tNow = review ? cursorT() : tLive;   // the pads and keyboard strip: real time, or the cursor's time
+  if (review) {
+    let i = chords.length - 1;
+    while (i >= 0 && chords[i].time > tNow) i--;
+    if (i !== reviewedChord) { reviewedChord = i; drawExquis(); renderChord(); renderHistory(); }
+  }
+  if (song) { songBeat(tNow); updateChart(tNow); }
+  const shown = playedChord();   // bright notes: the chord playing, even while another one is pointed at
+  // the notes of the shown families sounding feed the keyboard strip and the Exquis fills
+  held = new Map(); heldHand = new Map();   // the pads and keyboard strip run on real time
+  for (const n of notes) {
+    if (n.on > tNow || !shownFamilies.has(n.family) || (n.off !== null && n.off < tNow - 2)) continue;
+    const lv = review ? reviewLevel(n, tNow) : noteLevel(n, tNow);
+    if (lv > 0.01 && lv > (held.get(n.pitch) || 0)) { held.set(n.pitch, lv); if (n.hand) heldHand.set(n.pitch, n.hand); }
+  }
+  padPanel.held = { levels: held, hands: heldHand, byHand: colourHands };
+  ctx.clearRect(0, 0, W, H);
+  if (falling()) drawFalling(ctx, W, H, tNow, shown);
+  else drawAcross(ctx, W, H, t0, t1, shown);
+  drawKeyboard();
+  requestAnimationFrame(drawRoll);
+}
+// The roll across: time from left to right over WINDOW seconds, pitch upwards, the chord lane on top
+function drawAcross(ctx, W, H, t0, t1, shown) {
+  const lane = 26;
+  // chord lane
+  ctx.font = "600 13px system-ui, sans-serif";
+  for (let i = 0; i < chords.length; i++) {
+    const a = chords[i].time, b = i + 1 < chords.length ? chords[i + 1].time : Math.max(t1, liveEnd);
+    if (b < t0 || a > t1 || !chords[i].name) continue;   // no box for the corrector's "no chord"
+    const cont = i > 0 && chords[i - 1].name === chords[i].name;   // the same chord on: one box, one name
+    const x0 = Math.max(0, (a - t0) / WINDOW * W), x1 = (b - t0) / WINDOW * W;
+    ctx.fillStyle = css("--chord-soft"); ctx.fillRect(x0 + (cont ? -1 : 1), 2, Math.max(0, x1 - x0 - (cont ? 0 : 2)), lane - 4);
+    if (chords[i].checked) {   // rewritten by the corrector: a line along the box's foot
+      ctx.fillStyle = css("--chord"); ctx.fillRect(x0 + (cont ? -1 : 1), lane - 4, Math.max(0, x1 - x0 - (cont ? 0 : 2)), 2);
+    }
+    if (!cont) { ctx.fillStyle = css("--chord"); ctx.fillText(chords[i].name, x0 + 6, 18); }
+  }
+  // notes of the shown families
+  const vis = notes.filter((n) => n.on <= t1 && (n.off === null ? t1 : n.off) >= t0 && shownFamilies.has(n.family));
+  // Pitch range: widens at once for a note outside it, narrows slowly, so the rows don't jump
+  let lo = 48, hi = 84;
+  if (vis.length) { lo = Math.min(...vis.map((n) => n.pitch)) - 2; hi = Math.max(...vis.map((n) => n.pitch)) + 2; }
+  if (hi - lo < 24) { const m = (hi + lo) / 2; lo = m - 12; hi = m + 12; }
+  range.lo = Math.min(lo, range.lo + (lo - range.lo) * 0.02);
+  range.hi = Math.max(hi, range.hi + (hi - range.hi) * 0.02);
+  lo = range.lo; hi = range.hi;
+  const top = lane + 4, h = (H - top) / (hi - lo + 1);
+  for (let p = Math.floor(lo); p <= Math.ceil(hi); p++) {
+    if (isBlackKey(p)) { ctx.fillStyle = css("--grid"); ctx.fillRect(0, top + (hi - p) * h, W, h); }
+  }
+  // Beats and bars: a faint line on each beat under the notes, a stronger one through the chord lane
+  // at each bar's start, with the bar's number
+  ctx.font = "10px system-ui, sans-serif";
+  for (let i = Math.max(0, lastAtOrBefore(beatMarks, t0, (m) => m.t)); i < beatMarks.length && beatMarks[i].t <= t1; i++) {
+    const m = beatMarks[i], x = Math.round((m.t - t0) / WINDOW * W);
+    if (x < 0) continue;
+    ctx.globalAlpha = m.first ? 0.5 : 1;
+    ctx.fillStyle = css(m.first ? "--muted" : "--line");
+    ctx.fillRect(x, m.first ? 0 : top, 1, H);
+    if (m.first && m.n !== null) { ctx.globalAlpha = 0.9; ctx.fillText(m.n, x + 3, top + 11); }
+  }
+  ctx.globalAlpha = 1;
+  for (const n of vis) {
+    const x0 = (n.on - t0) / WINDOW * W, x1 = (Math.min(n.off === null ? Math.min(t1, liveEnd) : n.off, t1) - t0) / WINDOW * W;
+    noteStyle(ctx, n, shown);
+    ctx.fillRect(x0, top + (hi - n.pitch) * h + 1, Math.max(2, x1 - x0), Math.max(2, h - 2));
+  }
+  ctx.globalAlpha = 1;
+  if (review) {   // the cursor
+    const x = Math.min(W - 1, Math.max(1, review.at * W));
+    ctx.fillStyle = css("--chord"); ctx.fillRect(x - 1, 0, 2, H);
+  }
+}
+// A note's colour: by hand (piano notes) or instrument family; notes of the chord playing full strength
+function noteStyle(ctx, n, shown) {
+  const inChord = shown && shown.pcs && shown.pcs.includes(Theory.pc(n.pitch));
+  ctx.globalAlpha = (inChord ? 0.95 : 0.55) * (0.6 + 0.4 * Math.min(1, n.vel / 110));
+  ctx.fillStyle = colourHands && n.hand ? handColour(n.hand) : FAMILIES[n.family] || FAMILIES.other;
+}
+// ---- the falling view (song mode, where the notes to come are known): the next notes come down a road onto the keys
+// Each key's lane runs from the key on the strip below (the hit line, the canvas's bottom edge, at the strip's own
+// scale) up towards a vanishing point above the canvas (roadOf), FALL_AHEAD seconds ahead at the top edge. A note
+// starts sounding as its near end reaches the hit line and ends as its far end does. Bars and beats cross the
+// road (Rocksmith's frets), each chord's name stands where the chord starts, the chord sounding on the hit line.
+// The road's x is the keyboard's, so a note lands on its key whatever the pitch range.
+const FALL_AHEAD = 5;               // seconds ahead at the top edge (10, the roll's window, was crowded far off)
+const FALL_FAR = 0.45;              // the scale there (1 on the hit line)
+let rollView = store.get("rollView", "across");
+const falling = () => !!song && rollView === "falling";
+function showRollView() {
+  for (const b of $("roll-view").children) b.setAttribute("aria-pressed", String(b.dataset.view === rollView));
+  $("roll").classList.toggle("falling", falling());
+}
+$("roll-view").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  rollView = b.dataset.view; store.set("rollView", rollView);
+  setHover(null);
+  showRollView();
+};
+// The stretch of a lane (x to x + w on the strip) from za to zb seconds ahead, at least 2 px tall
+function roadQuad(ctx, R, x, w, za, zb) {
+  const sa = roadScale(R, za), sb = roadScale(R, zb), ya = roadY(R, za), yb = Math.min(roadY(R, zb), ya - 2);
+  ctx.beginPath();
+  ctx.moveTo(R.cx + (x - R.cx) * sa, ya); ctx.lineTo(R.cx + (x + w - R.cx) * sa, ya);
+  ctx.lineTo(R.cx + (x + w - R.cx) * sb, yb); ctx.lineTo(R.cx + (x - R.cx) * sb, yb);
+  ctx.fill();
+}
+function drawFalling(ctx, W, H, t, shown) {
+  const R = roadOf(W, H, FALL_AHEAD, FALL_FAR), tEnd = t + FALL_AHEAD;
+  // the road: the black keys' lanes shaded as the roll's rows are, a line up from each C and along each edge
+  ctx.fillStyle = css("--grid");
+  for (let p = KEY_LO; p <= KEY_HI; p++) if (isBlackKey(p)) roadQuad(ctx, R, keyX(p, W), keyWidth(p, W), 0, FALL_AHEAD);
+  ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let p = KEY_LO; p <= KEY_HI + 1; p++) {
+    if (p % 12 !== 0 && p !== KEY_LO && p !== KEY_HI + 1) continue;
+    const x = p > KEY_HI ? W : keyX(p, W);
+    ctx.moveTo(x, H); ctx.lineTo(roadX(R, x, FALL_AHEAD), 0);
+  }
+  ctx.stroke();
+  // Beats and bars across the road, the bar's number at its right end
+  for (let i = Math.max(0, lastAtOrBefore(beatMarks, t, (m) => m.t)); i < beatMarks.length && beatMarks[i].t <= tEnd; i++) {
+    const m = beatMarks[i], z = m.t - t;
+    if (z < 0) continue;
+    const y = Math.round(roadY(R, z)), x0 = roadX(R, 0, z), x1 = roadX(R, W, z);
+    ctx.globalAlpha = m.first ? 0.6 : 1;
+    ctx.fillStyle = css(m.first ? "--muted" : "--line");
+    ctx.fillRect(x0, y - (m.first ? 1 : 0), x1 - x0, m.first ? 2 : 1);
+    if (m.first && m.n !== null) {
+      ctx.globalAlpha = 0.9; ctx.textAlign = "right";
+      ctx.font = `${Math.round(11 * Math.max(0.7, roadScale(R, z)))}px system-ui, sans-serif`;
+      ctx.fillText(m.n, x1 - 4, y - 3);
+    }
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = "left";
+  // The notes, white keys' first so that the black keys' (narrower, between them) stay on top. Song mode's notes
+  // are sorted by start: the loop ends at the first one past the road's far end.
+  ctx.strokeStyle = css("--roll-bg");
+  for (const black of [false, true]) {
+    for (const n of notes) {
+      if (n.on > tEnd) break;
+      const off = n.off === null ? n.on : n.off;
+      if (off < t || n.pitch < KEY_LO || n.pitch > KEY_HI || isBlackKey(n.pitch) !== black || !shownFamilies.has(n.family)) continue;
+      noteStyle(ctx, n, shown);
+      roadQuad(ctx, R, keyX(n.pitch, W), keyWidth(n.pitch, W), Math.max(0, n.on - t), Math.min(FALL_AHEAD, off - t));
+      if (black) { ctx.globalAlpha = 1; ctx.stroke(); }
+    }
+  }
+  // The hit line, and a flash on it over each key sounding
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = css("--chord"); ctx.fillRect(0, H - 2, W, 2);
+  for (const [p, lv] of held) {
+    if (p < KEY_LO || p > KEY_HI) continue;
+    ctx.globalAlpha = 0.35 + 0.65 * lv;
+    ctx.fillStyle = colourHands && heldHand.has(p) ? handColour(heldHand.get(p)) : css("--held");
+    ctx.fillRect(keyX(p, W), H - 5, keyWidth(p, W), 5);
+  }
+  ctx.globalAlpha = 1;
+  // Chord names where each chord starts (a line across the road), at the road's left edge; the chord sounding sits on
+  // the hit line until the next one comes down onto it
+  const k = chordIndexAt(t);
+  let nextY = -Infinity;
+  for (let i = Math.max(0, k + 1); i < chords.length && chords[i].time <= tEnd; i++) {
+    const c = chords[i];
+    if (!c.name || (i > 0 && chords[i - 1].name === c.name)) continue;   // the same chord on: one name
+    const z = c.time - t, y = roadY(R, z), s = roadScale(R, z);
+    ctx.globalAlpha = 0.6; ctx.fillStyle = css("--chord"); ctx.fillRect(roadX(R, 0, z), Math.round(y), roadX(R, W, z) - roadX(R, 0, z), 1);
+    ctx.globalAlpha = 1;
+    chordTag(ctx, c.name, roadX(R, 0, z) + 6, y - 4, Math.max(9, 14 * s));
+    nextY = Math.max(nextY, y);
+  }
+  if (k >= 0 && chords[k].name && nextY < H - 24) chordTag(ctx, chords[k].name, 6, H - 8, 14);
+}
+function chordTag(ctx, name, x, y, size) {   // a chord's name on its soft box, its foot at y
+  ctx.font = `600 ${Math.round(size)}px system-ui, sans-serif`;
+  const w = ctx.measureText(name).width;
+  ctx.fillStyle = css("--chord-soft"); ctx.fillRect(x - 4, y - size, w + 8, size + 4);
+  ctx.fillStyle = css("--chord"); ctx.fillText(name, x, y);
+}
+// 88-key strip, drawn like a piano: 52 white keys, narrower black keys on top; sounding keys filled
+// as on the pads (same levels and colours, hatched outside the scale).
+// Redrawn only when what it shows changes (levels in steps of 0.05, hands, scale, size)
+let keysDrawn = null;
+function drawKeyboard() {
+  const r = $("keys").getBoundingClientRect();
+  const state = `${r.width}x${r.height}|${colourHands}|${scale}|` + [...held].map(([p, lv]) => `${p}:${Math.round(lv * 20)}:${heldHand.get(p) || ""}`).join(",");
+  if (state === keysDrawn) return;
+  keysDrawn = state;
+  const [kc, KW, KH] = fitCanvas($("keys"));
+  kc.fillStyle = css("--line"); kc.fillRect(0, 0, KW, KH);   // the gaps between white keys (they blended into a light panel)
+  const lit = (p) => colourHands && heldHand.has(p) ? handColour(heldHand.get(p)) : css("--held");
+  const key = (x, w, h, base, p) => {
+    kc.globalAlpha = 1; kc.fillStyle = base; kc.fillRect(x, 0, w, h);
+    const lv = held.get(p);
+    if (!lv) return;
+    kc.globalAlpha = 0.35 + 0.65 * lv; kc.fillStyle = lit(p); kc.fillRect(x, 0, w, h);
+    if (scale.length && !scale.includes(p % 12)) {   // outside the scale: hatched, as on the pads
+      kc.save(); kc.beginPath(); kc.rect(x, 0, w, h); kc.clip();
+      kc.globalAlpha = 0.55; kc.strokeStyle = base; kc.lineWidth = 2;
+      for (let d = -h; d < w + h; d += 6) { kc.beginPath(); kc.moveTo(x + d, h); kc.lineTo(x + d + h, 0); kc.stroke(); }
+      kc.restore();
+    }
+  };
+  for (let p = KEY_LO; p <= KEY_HI; p++) if (!isBlackKey(p)) key(keyX(p, KW), keyWidth(p, KW), KH, "#f4f4f2", p);
+  for (let p = KEY_LO; p <= KEY_HI; p++) if (isBlackKey(p)) key(keyX(p, KW), keyWidth(p, KW), KH * 0.62, "#26262b", p);
+  kc.globalAlpha = 1;
+}
+
+// ---------- the notes sounding, for the keyboard's lights ----------
+// The instrument panel lights them on the physical Exquis when its "light my Exquis" is on (exquis_link.js): the
+// notes sounding on the page (the families shown), at the cursor while reviewing; a chord pointed at is the panel's
+// own rule (setChord). Told on a 30 ms timer, not on frames: a covered window gets no frames, and Chrome slows its
+// timers to one a second (a page playing a song's recording is not slowed).
+function soundingTick() {
+  const t = review ? cursorT() : now(), on = [];
+  for (const n of notes) if (n.on <= t && (n.off === null || n.off > t) && shownFamilies.has(n.family)) on.push(n.pitch);
+  padPanel.sounding = on;
+}
+setInterval(soundingTick, 30);
+
+// ---------- events ----------
+function handle(ev) {
+  if (typeof ev.now === "number") setClock(ev.now);
+  switch (ev.type) {
+    case "hello":
+      mode = ev.mode;
+      $("mode").textContent = `${ev.mode} mode · ${ev.source || ""}`;
+      $("mode").classList.add("live");
+      $("roll-hint").textContent = ev.mode === "band"
+        ? (ev.notes === "piano" ? "Notes from the piano model, chords from the band models. The roll ends where the notes are known (~0.3 s ago). Bright: notes of the current chord."
+           : ev.notes ? "Notes by instrument (YourMT3+), about 0.6 s behind the music. Bright: notes of the current chord."
+           : "Band mode without --notes: the lane shows chords only.")
+        : "Bright notes belong to the current chord.";
+      if (ev.mode === "band" && !ev.notes) {   // no notes: keep only the chord lane
+        $("roll").style.height = "30px";
+        $("keys").style.display = "none";
+        $("roll-title").textContent = "Chords";
+        $("offchord-title").style.display = $("offchord").style.display = "none";   // no notes to explain
+      }
+      break;
+    case "note": {
+      if (ev.kind === "off") {
+        if (ev.id !== undefined) {      // band mode: close an open note by its id
+          const n = notes.find((x) => x.id === ev.id);
+          if (n) { n.off = ev.time; n.offSeen = now(); noteLag(n.offSeen - n.off); }
+        } else {                        // keys mode: close the open note of that pitch
+          for (let i = notes.length - 1; i >= 0; i--) if (notes[i].pitch === ev.pitch && notes[i].off === null) {
+            notes[i].off = ev.time; notes[i].offSeen = now(); noteLag(notes[i].offSeen - ev.time); break;
+          }
+        }
+        break;
+      }
+      const fam = ev.family || "keys";  // keys mode notes have no family
+      if (!seenFamilies.has(fam)) { seenFamilies.add(fam); renderFamilies(); }
+      // Piano model notes (no instrument family) get a hand; YourMT3+ notes keep their family colour
+      const hand = ev.family ? null : assignHand(ev.pitch, ev.time);
+      if (hand && !handsSeen) { handsSeen = true; renderFamilies(); }
+      notes.push({ id: ev.id, pitch: ev.pitch, on: ev.time, off: ev.off ?? null, vel: ev.velocity, family: fam,
+                   seen: Math.max(ev.time, now()), hand });
+      noteLag(now() - ev.time);
+      if (shownFamilies.has(fam)) addPitch(ev.pitch, ev.time);
+      notes.sort((a, b) => a.on - b.on);
+      while (notes.length && notes[0].off !== null && notes[0].off < now() - HISTORY) notes.shift();
+      break;
+    }
+    case "chord": showChord(ev); break;
+    case "lane": showLane(ev); break;
+    case "harmony": showHarmony(ev); break;
+    case "beat": showBeat(ev); markBeat(ev); break;
+    case "tempo":
+      $("tempo").textContent = ev.bpm ? `${Math.round(ev.bpm)} bpm${ev.set ? " (set)" : ""}` : "–";
+      $("tempo").classList.toggle("set", !!ev.set);
+      $("auto").disabled = !ev.set;
+      break;
+    case "key": showKey(ev); break;
+    case "loop": $("loop").innerHTML = (ev.text ? `Loop: ${esc(ev.text)}` : "") + loopShape(ev.shape); break;
+    case "tick": break;
+    case "stats": if (perf) perf.server = ev; break;
+    case "reset": clearAll(); break;
+  }
+  if (ev.type === "note" || ev.type === "reset") deviceTick();   // at once, even in a window Chrome slows down
+}
+// ---------- tempo set by hand ----------
+// When the tempo found is wrong (a slow piece with a running arpeggio is often taken 3 times too
+// fast), type it or tap a few beats: the mode keeps that tempo and only finds where the beats fall.
+// Taps: the median gap of the last taps (a pause over 2 s starts over), sent from the third tap.
+async function sendTempo(bpm) {
+  try {
+    await fetch("/tempo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bpm }) });
+  } catch (e) { console.error(e); }
+}
+$("bpm-in").onchange = (e) => {
+  const v = Number(e.target.value);
+  if (v >= 30 && v <= 300) sendTempo(v);
+};
+let taps = [];
+$("tap").onclick = () => {
+  const t = performance.now() / 1000;
+  if (taps.length && t - taps[taps.length - 1] > 2) taps = [];
+  taps = taps.concat(t).slice(-8);
+  if (taps.length >= 3) {
+    const gaps = taps.slice(1).map((x, i) => x - taps[i]).sort((a, b) => a - b);
+    const bpm = Math.round(60 / gaps[Math.floor(gaps.length / 2)]);
+    $("bpm-in").value = bpm;
+    sendTempo(bpm);
+  }
+};
+$("auto").onclick = () => { $("bpm-in").value = ""; taps = []; sendTempo(null); };
+
+// ---------- reset (new song) ----------
+$("reset").onclick = async () => {
+  const b = $("reset");
+  b.disabled = true;
+  try { await fetch("/reset", { method: "POST" }); } catch (e) { console.error(e); }
+  setTimeout(() => (b.disabled = false), 1000);
+};
+function clearAll() {
+  chord = null; harmony = null; scale = []; held = new Map(); heldHand = new Map(); hands.L = 50; hands.R = 71; beatInfo = null; beatMarks.length = 0; awaitingConfirm = false;
+  pitchHist.fill(0); histTime = null; tonic = null; baseChallenger = null; placedScale = null; padPanel.reset();
+  notes.length = 0; chords.length = 0; laneChecked = -Infinity; review = null; reviewedChord = -1; showReviewState();
+  $("chord").textContent = "–"; guess = null; guessHarmony = null; renderGuess();
+  $("chord-notes").textContent = ""; $("beats").innerHTML = ""; $("where").textContent = "";
+  $("history").innerHTML = ""; $("loop").textContent = ""; $("heard").innerHTML = "";
+  $("key").textContent = "listening…"; $("leans").textContent = ""; $("modename").textContent = "–"; $("tempo").textContent = "–";
+  renderHarmony();
+  drawExquis();
+}
+function renderFamilies() {
+  const box = $("families");
+  box.innerHTML = Object.keys(FAMILIES).filter((f) => seenFamilies.has(f)).map((f) =>
+    `<label${songData ? ` data-tip="fam" data-fam="${f}"` : ""}><input type="checkbox" data-f="${f}" ${shownFamilies.has(f) ? "checked" : ""}><i style="background:${FAMILIES[f]}"></i>${f}</label>`
+    + instrumentSelect(f)).join("");
+  if (handsSeen) {
+    box.innerHTML += `<label title="Left hand / right hand, guessed from where the notes are"><input type="checkbox" id="hands" ${colourHands ? "checked" : ""}>`
+      + `<i style="background:linear-gradient(90deg, ${handColour("L")} 50%, ${handColour("R")} 50%)"></i>colour by hand</label>`;
+  }
+  padPanel.hands = handsSeen && colourHands;
+  box.querySelectorAll("select[data-fs]").forEach((el) => el.onchange = () => {
+    const fam = el.dataset.fs;
+    store.set(`instrument.${fam}`, el.value);
+    silenceNotes();   // the MIDI synth gets the new program with its next note (sound.js, send)
+    if (soundSource() === "samples") instrument(fam);   // fetched now, ready for the next note
+  });
+  preloadSounds();
+  box.querySelectorAll("input[data-f]").forEach((el) => el.onchange = () => {
+    el.checked ? shownFamilies.add(el.dataset.f) : shownFamilies.delete(el.dataset.f);
+    store.set("families", [...shownFamilies]);
+    preloadSounds();
+    renderHarmony();
+    if (song && layout.auto) songBase();   // the pads follow the families shown
+  });
+  if ($("hands")) $("hands").onchange = (e) => {
+    colourHands = e.target.checked; store.set("hands", colourHands);
+    padPanel.hands = colourHands;
+  };
+}
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = (m) => { try { handle(JSON.parse(m.data)); } catch (e) { console.error(e); } };
+  es.onerror = () => { $("mode").textContent = "reconnecting…"; $("mode").classList.remove("live"); };
+}
+// ---------- YouTube: the song's video as its player ----------
+// A study page can play the song from its YouTube video instead of the capture (<private>/songs/<song>/youtube.json:
+// {id, offset}, offset = the video's time at the capture's 0:00). The analysis stays the capture's: the page
+// never hears the video (an embedded player's sound can't be read, and YouTube's terms forbid it), so it is only
+// placed on it, by the offset the user sets with a tap on a beat 1. The video must be the same recording as the
+// capture: a live version or a radio edit has other timings.
+// YouTubeAudio wraps the IFrame Player API (YT.Player) in the surface the page uses of an audio element
+// (play, pause, currentTime in the capture's time, playbackRate, muted, ended, onended), so the replay code
+// is the same for both. The player reports its time a few times a second: between reports the time runs on
+// the page's clock, eased back toward each new report and never backwards while playing (a note crossed twice
+// would sound twice). Before the first play the video is only cued: a seek is kept for Play, since seekTo on a
+// cued video would start it (no playback the user didn't start). What the player's own buttons do (play,
+// pause) is passed on to the page (onexternalplay, onexternalpause) so the page follows it.
+const YT_STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+const YT_JUMP = 0.3;                // s: a report this far from the running time is a seek, taken as it is
+const YT_PULL = 0.3;                // share of the gap to a new report closed at once (the rest at the next ones)
+const YT_HOLD = 0.5;                // s: the running time goes at most this far past the last report (a stall)
+const YT_SEEK_MIN = 0.05;           // s: a seek closer than this to the video's time is not sent
+const YT_SETTLE = 1;                // s: after a seek, a report still this far from it is the old time
+const SYNC_TAPS = 4;                // taps averaged (median) when they agree...
+const SYNC_AGREE = 0.15;            // ...within this many seconds of the last one
+// The video id in a YouTube link (watch?v=, youtu.be/, /embed/, /shorts/, /live/, music.youtube.com) or a bare id
+function youtubeId(text) {
+  const s = String(text || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
+  let id = null;
+  if (host === "youtu.be") id = u.pathname.split("/")[1];
+  else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    id = u.pathname === "/watch" ? u.searchParams.get("v") : (u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/) || [])[1];
+  }
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+// The bar start nearest a time of the capture (starts sorted)
+function nearestStart(starts, t) {
+  let best = starts[0];
+  for (const s of starts) if (Math.abs(s - t) < Math.abs(best - t)) best = s;
+  return best;
+}
+// A tap on a beat 1 heard at video time v: the offset that puts the nearest bar start (by the offset in use) there
+const tapOffset = (v, offset, starts) => v - nearestStart(starts, v - offset);
+// The offsets of the last taps: the median of those that agree with the last (a tap off by a beat starts afresh)
+function syncOffset(implied) {
+  const last = implied[implied.length - 1];
+  const near = implied.slice(-SYNC_TAPS).filter((o) => Math.abs(o - last) <= SYNC_AGREE).sort((a, b) => a - b);
+  const m = near.length >> 1;
+  return near.length % 2 ? near[m] : (near[m - 1] + near[m]) / 2;
+}
+// The chords a bar later (dir +1) or earlier (-1) on the video, by the length of the bar at the capture's time t
+// and the one after (later) or before it (earlier)
+function barNudge(offset, starts, t, dir) {
+  let k = 0;
+  while (k + 1 < starts.length && starts[k + 1] <= t) k++;
+  const j = Math.max(0, Math.min(starts.length - 1, k + dir));
+  const len = j !== k ? Math.abs(starts[j] - starts[k]) : starts.length > 1 ? Math.abs(starts[1] - starts[0]) : 2;
+  return offset + dir * len;
+}
+class YouTubeAudio {
+  constructor(player, offset, clock = () => performance.now()) {
+    this.player = player;           // a YT.Player once ready (null until then: play() fails, seeks are kept)
+    this.offset = offset;
+    this.clock = clock;
+    this.state = YT_STATE.UNSTARTED;
+    this.want = false;              // the page asked to play (tells the player's own pause from ours)
+    this.pending = null;            // video time to start from, set before the first play
+    this.target = null;             // the last seek, {v, at}, until the player reports it
+    this.onended = null; this.onexternalplay = null; this.onexternalpause = null;
+    this.reset();
+  }
+  reset() { this.anchor = null; this.out = null; }
+  videoTime() {
+    const p = this.player;
+    if (this.pending !== null || !p || typeof p.getCurrentTime !== "function") return this.pending ?? 0;
+    const now = this.clock();
+    let r = p.getCurrentTime() || 0;
+    if (this.target) {   // just after a seek the player may still report the old time: the seek's
+      if (now - this.target.at < YT_SETTLE * 1000 && Math.abs(r - this.target.v) > YT_JUMP) r = this.target.v;
+      else this.target = null;
+    }
+    if (this.state !== YT_STATE.PLAYING) { this.reset(); return r; }
+    const rate = (p.getPlaybackRate && p.getPlaybackRate()) || 1;
+    const run = (a) => a.v + ((now - a.at) / 1000) * rate;
+    if (!this.anchor) this.anchor = { v: r, at: now, r };
+    else if (r !== this.anchor.r) {   // a new report: ease toward it, or take it (a seek)
+      const p0 = run(this.anchor), gap = r - p0;
+      this.anchor = { v: Math.abs(gap) > YT_JUMP ? r : p0 + gap * YT_PULL, at: now, r };
+    }
+    let t = Math.min(run(this.anchor), r + YT_HOLD);
+    if (this.out !== null && t < this.out && this.out - t < YT_JUMP) t = this.out;   // never back while playing
+    this.out = t;
+    return t;
+  }
+  get currentTime() { return this.videoTime() - this.offset; }
+  get start() { return -this.offset; }   // the capture's time at the video's 0:00
+  set currentTime(t) {
+    const v = Math.max(0, t + this.offset), p = this.player;
+    const cued = this.state === YT_STATE.UNSTARTED || this.state === YT_STATE.CUED;
+    if (!p || cued) { this.pending = v; return; }
+    if (Math.abs(v - this.videoTime()) < YT_SEEK_MIN) return;
+    this.seek(v);
+  }
+  seek(v) { this.reset(); this.target = { v, at: this.clock() }; this.player.seekTo(v, true); }
+  play() {
+    const p = this.player;
+    if (!p || typeof p.playVideo !== "function") return Promise.reject(new Error("the YouTube player isn't ready"));
+    this.want = true;
+    if (this.pending !== null) { this.seek(this.pending); this.pending = null; }
+    p.playVideo();
+    return Promise.resolve();
+  }
+  pause() {
+    this.want = false;
+    if (this.player && typeof this.player.pauseVideo === "function") this.player.pauseVideo();
+  }
+  get playbackRate() { return this.player && this.player.getPlaybackRate ? this.player.getPlaybackRate() : 1; }
+  set playbackRate(r) { if (this.player && this.player.setPlaybackRate) this.player.setPlaybackRate(r); }
+  get muted() { return !!(this.player && this.player.isMuted && this.player.isMuted()); }
+  set muted(m) { if (this.player && this.player.mute) { if (m) this.player.mute(); else this.player.unMute(); } }
+  get ended() { return this.state === YT_STATE.ENDED; }
+  // The player's onStateChange, passed on
+  stateChange(s) {
+    this.state = s;
+    this.reset();
+    if (s === YT_STATE.ENDED) { this.want = false; if (this.onended) this.onended(); }
+    else if (s === YT_STATE.PLAYING && !this.want) { this.want = true; this.pending = null; if (this.onexternalplay) this.onexternalplay(); }
+    else if (s === YT_STATE.PAUSED && this.want) { this.want = false; if (this.onexternalpause) this.onexternalpause(); }
+  }
+}
+
+// ---------- song mode: a song's study page ----------
+// Opened as /song?name=<song> by scripts/study_web.py: the whole song comes at once from its study data
+// (scripts/study_report.py, facts only: this page draws them), so the page is always reviewing, with no
+// live edge. The recording's player (or its YouTube video, above) keeps the time and the cursor stays at a fixed
+// place on the roll.
+// Under the roll, the song's chords bar by bar slide with it (the cursor at the same place), and the
+// sections are the seek bar. Play and Pause (Space), click or drag the roll or the sections, ← → (1 s,
+// Shift 5 s), or click a chord to go to it. Hear the recording, the notes (a simple synth, the families
+// ticked) or both. Pointing at a chord shows it on the pads; pointing at a section, the key, the
+// families or the source badge tells more. The notes off the chord aren't worked out here.
+// A song from a sheet has no recording in its time: its notes play on the page's clock.
+const SONG_AT = 0.3;                // the cursor's place on the roll: 3 s behind it shown, 7 s ahead
+const BEAT_PX = 22;                 // width of a beat in the chords under the roll
+const LETTER_COLOURS = ["#5b8def", "#e8833a", "#3fae6a", "#c25bd6", "#d9534f", "#2bb3b1", "#a68a3b", "#7a7f8c"];
+function seekSong(c) {
+  // not before the start of the player's own time (a YouTube video may start after the capture's 0:00)
+  c = Math.max(0, song.audio && song.audio.start !== undefined ? song.audio.start : 0, Math.min(song.end, c));
+  review.t = c + WINDOW * (1 - review.at);
+  song.t = c;
+  silenceNotes();
+  if (song.audio) song.audio.currentTime = c;
+  showReviewState();
+}
+function lastAtOrBefore(list, t, time) {   // index of the last item at or before t (-1: none), list sorted by time
+  let lo = 0, hi = list.length - 1;
+  if (!list.length || time(list[0]) > t) return -1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (time(list[m]) <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+const chordIndexAt = (t) => lastAtOrBefore(chords, t, (c) => c.time);
+const barIndexAt = (t) => Math.max(0, lastAtOrBefore(songData.bars, t + 0.01, (b) => b.start));
+function sectionLabel(i) {
+  const s = songData.sections[i];
+  return !s ? "" : s.letter === "–" ? s.role : `${s.letter} ${s.role}`.trim();
+}
+// The loop's shape line (hearsight/loop_shape.py), its terms explained on hover
+const SHAPE_HELP = "The loop in 4 equal slots. A move between slots is strong by a 4th, 5th or step, weak otherwise. "
+  + "Connector: strong in and out, pushes on. Signpost: weak in, strong out, starts a resolution. "
+  + "Destination: strong in, weak out, the loop rests. Island: weak in and out, floats.";
+const KIND_TEXT = { recording: "from the recording", test: "test reference", sheet: "from the sheet" };
+const loopShape = (s) => s ? `<div class="shape" title="${esc(SHAPE_HELP)}">Shape: ${esc(s)}</div>` : "";
+// Song mode: the loop of the section playing, drawn as the model draws it: its slots in a row, each chord with its
+// role's letter, a solid arrow for a strong move (a step, a 4th or 5th), a dotted one for a weak move (a 3rd, the
+// tritone, or none), and the first slot again, faint, where the loop turns back
+const ROLE = { destination: ["D", "destination: strong in, weak out, the loop rests here"],
+  signpost: ["S", "signpost: weak in, strong out, starts a resolution"], connector: ["C", "connector: strong in and out, pushes on"],
+  island: ["I", "island: weak in and out, floats"] };
+const MOVE = { true: "strong move: a step, a 4th or a 5th", false: "weak move: a 3rd, the tritone, or the same root" };
+// A root move by its semitones up (0-11), named the short way round, the other way in brackets for 4ths and 5ths
+const STEP = ["stays on the same root", "up a half step", "up a whole step", "up a minor 3rd", "up a major 3rd",
+  "up a 4th (or down a 5th)", "a tritone, up or down", "down a 4th (or up a 5th)", "down a major 3rd", "down a minor 3rd",
+  "down a whole step", "down a half step"];
+let loopShown, loopChords = [], loopMoves = [];   // the section whose loop is shown; its chords and moves, for the tips and clicks
+function showLoop(i) {
+  const d = songData, s = i === null || i === undefined ? null : d.sections[i];
+  const L = s && s.loop;
+  if (!L || i === loopShown) return;   // between blocks (no chords of its own): the last loop stays
+  loopShown = i;
+  // A chord held over two slots stays two chords, joined by a weak move, as the model counts it (12tone: the loop's
+  // four even chunks are its chords; not moving is weak motion)
+  loopChords = L.slots.flatMap((x) => x.chords);
+  let k = 0;
+  const slot = (x, ghost) => `<span class="lp-slot${x.role === "destination" ? " rest" : ""}${ghost ? " ghost" : ""}"`
+    + `${x.role ? ` title="${ROLE[x.role][1]}"` : ""}>`
+    + x.chords.map((c) => `<span class="chip"` + (ghost ? `>${esc(c.name)}` : ` data-tip="lc" data-lc="${k++}">${esc(c.name)}<i>${esc(c.numeral)}</i>`) + `</span>`).join("")
+    + (x.role ? `<span class="lp-roles"><b${x.role === "destination" ? ` class="rest"` : ""}>${ROLE[x.role][0]}</b></span>` : "") + `</span>`;
+  // the move out of slot j: from its last chord to the next slot's first (the last one back to the first slot)
+  loopMoves = L.slots.map((x, j) => ({ from: x.chords.at(-1), to: L.slots[(j + 1) % L.slots.length].chords[0], strong: L.moves[j] }));
+  const arrow = (j) => `<span class="lp-mv${L.moves[j] ? "" : " weak"}" data-tip="mv" data-mv="${j}"></span>`;
+  const row = L.slots.map((x, j) => (j ? arrow(j - 1) : "") + slot(x)).join("")
+    + (L.closed && L.slots.length > 1 ? arrow(L.slots.length - 1) + slot(L.slots[0], true) : "");
+  const main = d.loop && d.sections[d.loop.section].letter === s.letter;
+  const shapes = d.test && d.test.shapes;   // a test song: the shapes read from its agreed chart, what the loop scores read
+  const chart = shapes && shapes.loop ? `<span class="lp-chart" title="${esc(`Read from ${shapes.source}.\n`
+    + shapes.sections.filter((x) => x.kind).map((x) => `${x.section}: ${x.line}`).join("\n"))}">chart's ${esc(shapes.loop.section)}: ${esc(shapes.loop.kind)}</span>` : "";
+  const label = sectionLabel(i);
+  $("loop").innerHTML = `<div class="lp-head">Loop · ${esc(label)}${main && !/main loop/.test(label) ? " · the song's main loop" : ""}`
+    + (L.kind ? ` <span class="lp-kind" title="${esc(SHAPE_HELP)}">${esc(L.kind)}</span>` : "") + chart + `</div><div class="lp-row">${row}</div>`;
+}
+// The beat dots and "bar · section" for the cursor's time, when its beat changes
+function songBeat(t) {
+  const b = song.beats, k = lastAtOrBefore(b, t, (x) => x[0]);
+  if (k < 0) { if (song.beat !== -1) { song.beat = -1; $("beats").innerHTML = ""; $("where").textContent = ""; } return; }
+  if (k === song.beat) return;
+  song.beat = k;
+  const bar = songData.bars[barIndexAt(t)];
+  const section = bar && bar.section !== null ? sectionLabel(bar.section) : "";
+  showBeat({ beat: b[k][1], length: b[k][2], bar: b[k][2], label: bar ? `bar ${bar.n}${section ? ` · ${section}` : ""}` : "" });
+}
+
+// ---- the chords under the roll, bar by bar, and the sections as the seek bar
+const chart = { x: [], w: [], tx: null, width: 0, cell: null };
+function sectionColours() {
+  const of = {};
+  for (const s of songData.sections) if (s.letter !== "–" && !(s.letter in of)) of[s.letter] = LETTER_COLOURS[Object.keys(of).length % LETTER_COLOURS.length];
+  return (i) => (i === null || i === undefined ? "var(--line)" : of[songData.sections[i].letter] || "#9a9aa6");
+}
+function buildChart() {
+  const colour = sectionColours();
+  let html = "", x = 0, prev = null;
+  chart.x = []; chart.w = [];
+  for (const [i, b] of songData.bars.entries()) {
+    const w = Math.max(2, b.beats) * BEAT_PX;
+    chart.x.push(x); chart.w.push(w); x += w;
+    // the chords sounding in the bar: the one at its start, then each change in it
+    const cells = [];
+    let k = chordIndexAt(b.start + 0.02), t = b.start;
+    for (let j = k + 1; j < chords.length && chords[j].time < b.end - 0.02; j++) {
+      if (chords[j].time - t >= 0.05) cells.push([k, t, chords[j].time]);
+      k = j; t = Math.max(t, chords[j].time);
+    }
+    cells.push([k, t, b.end]);
+    const label = b.section !== prev && b.section !== null ? `<span class="s">${esc(sectionLabel(b.section))}</span>` : "";
+    prev = b.section;
+    html += `<div class="cbar" style="width:${w}px;--sec:${colour(b.section)}"><span class="n">${b.n}</span>${label}`
+      + cells.map(([k, t0, t1]) => {
+        const c = chords[k], flex = `flex:${(t1 - t0).toFixed(3)}`;
+        if (!c || c.root === null) return `<div class="cc nc" style="${flex}" data-tip="cc" data-k="-1" data-bar="${i}" data-t="${t0}">–</div>`;
+        return `<div class="cc${c.why ? " out" : ""}" style="${flex}" data-tip="cc" data-k="${k}" data-bar="${i}" data-t="${t0}">`
+          + `${esc(c.name)}<i>${esc(c.numeral || "")}</i></div>`;
+      }).join("") + "</div>";
+  }
+  $("chart-track").innerHTML = html;
+  $("chart-cursor").style.left = `${100 * SONG_AT}%`;
+  chart.cells = [...$("chart-track").querySelectorAll(".cc")];
+  chart.width = $("chart").clientWidth;
+  // the sections, placed in time
+  const end = song.end || 1;
+  $("sections-track").innerHTML = songData.sections.map((s, i) => {
+    const share = (s.end - s.start) / end;
+    const label = share >= 0.08 ? sectionLabel(i) : share >= 0.025 && s.letter !== "–" ? s.letter : "";
+    return `<div class="sec" data-tip="sec" data-i="${i}" style="left:${(100 * s.start / end).toFixed(3)}%;`
+      + `width:${(100 * share).toFixed(3)}%;background:${colour(i)}">${esc(label)}</div>`;
+  }).join("");
+}
+window.addEventListener("resize", () => { if (song) { chart.width = $("chart").clientWidth; chart.tx = null; } });
+function chartX(t) {   // the time's place on the chords under the roll
+  const bars = songData.bars;
+  if (!bars.length) return 0;
+  const i = barIndexAt(t), b = bars[i], f = (t - b.start) / Math.max(0.01, b.end - b.start);
+  return chart.x[i] + Math.max(-4, Math.min(1, f)) * chart.w[i];
+}
+// Each frame: the chords slide so the cursor's time stands under the roll's cursor, its chord lit
+function updateChart(t) {
+  if (!songData.bars.length) return;
+  const tx = Math.round((SONG_AT * chart.width - chartX(t)) * 2) / 2;
+  if (tx !== chart.tx) { chart.tx = tx; $("chart-track").style.transform = `translateX(${tx}px)`; }
+  const bar = barIndexAt(t);
+  let cell = null;
+  for (const el of chart.cells) {   // cells are in time order: the last one started by t, in this bar
+    const b = Number(el.dataset.bar);
+    if (b > bar) break;
+    if (b === bar && Number(el.dataset.t) <= t + 0.01) cell = el;
+  }
+  if (cell !== chart.cell) { chart.cell?.classList.remove("now"); cell?.classList.add("now"); chart.cell = cell; }
+  showLoop(songData.bars[bar].section);
+  $("sections-head").style.left = `${(100 * Math.max(0, Math.min(1, t / song.end))).toFixed(2)}%`;
+}
+// The sections are the seek bar: click or drag
+let secDrag = false;
+const secSeek = (e) => { const r = $("sections").getBoundingClientRect(); seekSong(song.end * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); };
+$("sections").addEventListener("pointerdown", (e) => { secDrag = true; $("sections").setPointerCapture(e.pointerId); secSeek(e); });
+$("sections").addEventListener("pointermove", (e) => { if (secDrag) secSeek(e); });
+$("sections").addEventListener("pointerup", () => { secDrag = false; });
+$("sections").addEventListener("pointercancel", () => { secDrag = false; });
+// A click on a chord goes to it: under the roll, that place; in the song's chords, its next time after the cursor
+function nextTime(name) {
+  const now = cursorT(), all = chords.filter((c) => c.name === name);
+  return (all.find((c) => c.time > now + 0.05) || all[0] || { time: now }).time;
+}
+document.addEventListener("click", (e) => {
+  if (!song) return;
+  const el = e.target.closest("[data-t], [data-rc], [data-lc]");
+  if (!el) return;
+  if (el.dataset.t !== undefined) seekSong(Number(el.dataset.t));
+  else seekSong(nextTime((el.dataset.rc !== undefined ? songData.recurring[el.dataset.rc] : loopChords[el.dataset.lc]).name));
+});
+
+// ---- what to hear: the recording, the notes (synth) or both
+function setHear(h) {
+  if (!song.audio) h = "notes";
+  song.hear = h;
+  if (song.audio) { store.set("songHear", h); song.audio.muted = h === "notes"; }
+  $("hear").children[0].textContent = song.source === "youtube" ? "Video" : "Recording";
+  $("hear").children[0].title = song.source === "youtube" ? "The YouTube video's sound" : "The recording";
+  for (const b of $("hear").children) {
+    b.setAttribute("aria-pressed", String(b.dataset.hear === h));
+    b.disabled = !song.audio && b.dataset.hear !== "notes";
+    if (b.disabled) b.title = "No recording in the sheet's time: only its notes";
+  }
+  if (playing && h !== "recording") soundPlayer.start();
+  if (h === "recording") silenceNotes();
+}
+$("hear").onclick = (e) => { const b = e.target.closest("button"); if (b && !b.disabled) setHear(b.dataset.hear); };
+
+// ---- the YouTube video: play from it, line it up, keep it (scripts/study_web.py: youtube.json, POST /api/youtube)
+// Only for a song in a recording's time (not a sheet's). The player is YouTube's own, with its controls, below
+// nothing; it loads only when the song has a video, and plays only when the user presses Play (the page's or
+// the player's). The offset is saved half a second after the last change.
+const yt = { name: null, id: null, offset: 0, player: null, audio: null, taps: [], saving: null, first: 0 };
+let ytApi = null;                   // the IFrame Player API, loaded once: a promise of window.YT
+const YT_ERRORS = { 2: "not a valid video id", 5: "the video can't play in this player", 100: "the video was removed or is private",
+                    101: "its owner doesn't allow it to be embedded", 150: "its owner doesn't allow it to be embedded",
+                    153: "YouTube needs the page's address (Referer)" };
+function loadYouTubeApi() {
+  if (!ytApi) ytApi = new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { ytApi = null; reject(new Error("YouTube's player didn't load (offline?)")); };
+    document.head.appendChild(s);
+  });
+  return ytApi;
+}
+const ytStatus = (text) => { $("yt-status").textContent = text; };
+function initVideo(d, name) {
+  if (!(d.timed ?? d.kind !== "sheet")) return;
+  yt.name = name;
+  $("video-panel").style.display = "";
+  document.body.classList.add("video");
+  // The capture's first note (it often starts after some silence): a new video's offset puts it at the video's 0:00
+  yt.first = d.notes.length ? Math.min(...d.notes.map((n) => n[0])) : d.bars.length ? d.bars[0].start : 0;
+  yt.offset = d.youtube ? d.youtube.offset : -yt.first;
+  showVideo(d.youtube ? d.youtube.id : null);
+  setSource(store.get("songSource", "youtube"));
+}
+// The song's video (null: none), in the player made the first time
+function showVideo(id) {
+  yt.id = id;
+  for (const el of ["yt-box", "yt-play-row", "yt-sync", "yt-offset-row", "yt-remove"]) $(el).style.display = id ? "" : "none";
+  $("yt-link-row").style.display = id ? "none" : "";   // with a video: behind "other video"
+  $("yt-offset").value = yt.offset.toFixed(3);
+  if (!id) return;
+  if (!yt.audio) {
+    yt.audio = new YouTubeAudio(null, yt.offset);
+    yt.audio.onended = () => { if (song.audio === yt.audio) stopPlay(); };
+    yt.audio.onexternalplay = () => {   // played from the player's own button: the page follows it
+      if (song.audio !== yt.audio) setSource("youtube", false);
+      if (!playing) { playing = { last: performance.now() }; showReviewState(); }
+    };
+    yt.audio.onexternalpause = () => { if (playing && song.audio === yt.audio) stopPlay(); };
+  }
+  if (yt.player) { yt.audio.state = YT_STATE.UNSTARTED; yt.player.cueVideoById(id); return; }   // cued, not loaded: loading plays
+  ytStatus("loading YouTube's player…");
+  loadYouTubeApi().then((YT) => {
+    yt.player = new YT.Player("yt", {
+      videoId: id, width: "356", height: "200",
+      playerVars: { autoplay: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: () => {
+          yt.audio.player = yt.player;
+          if (song.audio === yt.audio) { yt.audio.muted = song.hear === "notes"; yt.audio.playbackRate = Number($("speed").value); }
+          ytStatus("");
+        },
+        onStateChange: (e) => yt.audio.stateChange(e.data),
+        onError: (e) => ytStatus(`YouTube: ${YT_ERRORS[e.data] || `error ${e.data}`}`),
+      },
+    });
+  }).catch((e) => ytStatus(e.message));
+}
+// Play from the capture or the video (both kept; the choice remembered). seek: the new one goes to the cursor,
+// else the cursor goes to it (the video started from its own button)
+function setSource(src, seek = true) {
+  if (src === "youtube" && !yt.id) src = "capture";
+  if (src === "capture" && !song.capture && yt.id) src = "youtube";
+  const next = src === "youtube" ? yt.audio : song.capture;
+  if (next !== song.audio) {
+    const t = cursorT();
+    stopPlay();
+    if (song.audio) song.audio.pause();
+    song.audio = next;
+    song.source = src;
+    if (seek) seekSong(t);
+    else { song.t = next.currentTime; review.t = song.t + WINDOW * (1 - review.at); }
+  }
+  song.source = src;
+  if (yt.id) store.set("songSource", src);
+  for (const b of $("source").children) {
+    b.setAttribute("aria-pressed", String(b.dataset.source === src));
+    b.disabled = b.dataset.source === "capture" && !song.capture;
+  }
+  setHear(song.hear);
+  showReviewState();
+}
+$("source").onclick = (e) => { const b = e.target.closest("button"); if (b && !b.disabled) setSource(b.dataset.source); };
+// While paused, the cursor follows a seek made with the player's own bar
+setInterval(() => {
+  if (!song || !yt.audio || song.audio !== yt.audio || playing || yt.audio.state !== YT_STATE.PAUSED || yt.audio.target) return;
+  const t = yt.audio.currentTime;
+  if (Math.abs(t - cursorT()) > 0.25) { song.t = t; review.t = t + WINDOW * (1 - review.at); showReviewState(); }
+}, 250);
+function setOffset(o) {
+  yt.offset = Math.round(Math.max(-86400, Math.min(86400, o)) * 1000) / 1000;
+  if (yt.audio) yt.audio.offset = yt.offset;
+  $("yt-offset").value = yt.offset.toFixed(3);
+  if (!playing && song.audio === yt.audio) {
+    if (yt.audio.state === YT_STATE.PAUSED) {   // the cursor at the same video time
+      song.t = yt.audio.currentTime; review.t = song.t + WINDOW * (1 - review.at); showReviewState();
+    } else seekSong(cursorT());   // not played yet: the video's start for Play, from the cursor
+  }
+  saveVideo();
+}
+function saveVideo() {
+  clearTimeout(yt.saving);
+  ytStatus("…");
+  yt.saving = setTimeout(async () => {
+    try {
+      const r = await fetch(`/api/youtube?name=${encodeURIComponent(yt.name)}`, { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: yt.id, offset: yt.offset }) });
+      const d = await r.json();
+      ytStatus(r.ok ? (yt.id ? "offset saved" : "video removed") : `not saved: ${d.error || r.status}`);
+    } catch (e) { ytStatus(`not saved: ${e.message}`); }
+  }, 500);
+}
+const barStarts = () => songData.bars.map((b) => b.start);
+function ytTap(e) {
+  if (!song || song.audio !== yt.audio || !playing) { ytStatus("tap while the video plays"); return; }
+  const late = e && e.timeStamp ? Math.max(0, performance.now() - e.timeStamp) / 1000 : 0;   // the event's own time
+  const v = yt.audio.videoTime() - late * yt.audio.playbackRate;
+  yt.taps.push(tapOffset(v, yt.offset, barStarts()));
+  setOffset(syncOffset(yt.taps));
+}
+$("yt-tap").onclick = ytTap;
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "b" || e.key === "B") && yt.id && !e.target.closest("input, select, textarea")) ytTap(e);
+});
+$("yt-sync").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-nudge]");
+  if (!b) return;
+  yt.taps = [];
+  const n = b.dataset.nudge;
+  setOffset(n.endsWith("bar") ? barNudge(yt.offset, barStarts(), cursorT(), n.startsWith("-") ? -1 : 1) : yt.offset + Number(n));
+});
+$("yt-offset").onchange = () => { const o = Number($("yt-offset").value); if (Number.isFinite(o)) { yt.taps = []; setOffset(o); } };
+$("yt-start").onclick = (e) => {
+  if (!yt.audio) return;
+  const late = playing && e.timeStamp ? Math.max(0, performance.now() - e.timeStamp) / 1000 : 0;
+  yt.taps = [];
+  setOffset(yt.audio.videoTime() - late * yt.audio.playbackRate - yt.first);
+};
+$("yt-use").onclick = () => {
+  const id = youtubeId($("yt-link").value);
+  if (!id) { ytStatus("not a YouTube link"); return; }
+  $("yt-link").value = "";
+  if (id === yt.id) { $("yt-link-row").style.display = "none"; return; }
+  yt.taps = [];
+  yt.offset = -yt.first;
+  if (yt.audio) yt.audio.offset = yt.offset;
+  showVideo(id);
+  saveVideo();
+  setSource("youtube");
+};
+$("yt-change").onclick = () => { const r = $("yt-link-row"); r.style.display = r.style.display === "none" ? "" : "none"; };
+$("yt-link").addEventListener("keydown", (e) => { if (e.key === "Enter") $("yt-use").click(); });
+$("yt-remove").onclick = () => {
+  stopPlay();
+  setSource("capture");
+  if (yt.audio) yt.audio.player = null;
+  if (yt.player) { yt.player.destroy(); yt.player = null; $("yt-box").innerHTML = `<div id="yt"></div>`; }
+  yt.audio = null;
+  showVideo(null);
+  saveVideo();
+  setSource("capture");
+};
+
+// ---- more on hover: a tip for the element pointed at; a chord pointed at shows on the pads
+function setHover(c) {
+  const next = c ? { name: c.name, root: c.root, pcs: c.pcs } : null;
+  if ((next && next.name) === (hoverChord && hoverChord.name)) return;
+  hoverChord = next;
+  drawExquis();
+}
+const pct = (x) => `${Math.round(100 * x)}%`;
+const noteName = (p) => Theory.noteName(p, names);
+function chordTip(c, more = "") {
+  return `<span class="t">${esc(c.name)}${c.numeral ? ` <span class="m">${esc(c.numeral)}</span>` : ""}</span>`
+    + (c.pcs && c.pcs.length ? `<div>${c.pcs.map((pc) => esc(names[pc])).join(" · ")}</div>` : "")
+    + (c.why ? `<div class="w">Outside the scale: ${esc(c.why)}</div>` : "") + more;
+}
+const TIPS = {
+  key() {
+    const d = songData, k = d.key;
+    let h = `<span class="t">${esc(k.key)}</span><div>Scale: ${esc(k.mode)}</div>`;
+    if (k.altered.length) h += `<div class="m">Altered from plain ${k.minor ? "minor" : "major"}: ${k.altered.map((p) => esc(k.names[p])).join(" ")}</div>`;
+    const added = k.added || [];   // none in data made before version 6
+    if (added.length) h += `<div class="m">Added: ${added.map(([p]) => esc(k.names[p])).join(" ")} (${esc(Theory.addedWords(added, k.leans || null))})</div>`;
+    if (d.outside.length) {
+      h += `<table><tr><th>Outside the scale</th><th>Share</th><th>What it does</th><th>Over</th><th>Played by</th></tr>`
+        + d.outside.map((o) => `<tr><td><b>${esc(o.name)}</b> <span class="m">${esc(o.degree)}</span></td><td>${(100 * o.share).toFixed(1)}%</td>`
+          + `<td>${esc(o.role)}${o.role === "chord tone" ? ": the chord leaves the scale (its tip says why)" : o.text ? `: ${esc(o.text)}` : ""}</td>`
+          + `<td>${esc(o.over.join(", "))}</td><td>${esc(o.by.join(", "))}</td></tr>`).join("") + "</table>"
+        + `<div class="m">Share: of all the note time in the song (voice included).</div>`;
+    } else h += `<div class="m">Every note in the song is in the scale.</div>`;
+    return h;
+  },
+  sources() {
+    const d = songData, c = d.check;
+    const skip = d.test ? d.test.skip : [];
+    return `<span class="t">${{ recording: "From the recording", test: "The test reference", sheet: "From the sheet" }[d.kind]}</span>`
+      + (d.kind === "recording" ? `<div>A transcription: a draft with wrong and missing notes.</div>` : "")
+      + (d.kind === "test" ? `<div>What the scores read: the score placed on the recording, its chords and key, and the loop shapes read from the agreed chart.</div>` : "")
+      + (skip.length ? `<div>Not scored: ${skip.map(([a, b, why]) => `${fmtClock(a)}–${fmtClock(b)} (${esc(why)})`).join("; ")}</div>` : "")
+      + `<div>Chords: ${esc(d.sources.chords)}</div><div>Bars: ${esc(d.sources.bars)}</div>`
+      + (c ? `<div class="m">They match the ${c.against === "notes" ? "notes'" : "sheet's"} chords: root ${pct(c.root)}${c.chord !== null ? `, chord ${pct(c.chord)}` : ""}</div>` : "");
+  },
+  sec(el) {
+    const d = songData, i = Number(el.dataset.i), s = d.sections[i];
+    const passes = s.passes.join(" | ");
+    return `<span class="t">${esc(sectionLabel(i) || "Section")}</span>`
+      + `<div class="m">bars ${s.bar + 1}–${s.bar + s.bars} · ${fmtClock(s.start)}–${fmtClock(s.end)}${s.times > 1 ? ` · ${s.unit} bars ×${s.times}` : ""}</div>`
+      + (s.letter !== "–" ? `<div>Chords${s.times > 1 ? " (one pass)" : ""}: <b>${esc(passes)}</b></div>` : "")
+      + (s.bass ? `<div>Bass: ${esc(s.bass.role)}<br><span class="m">${esc(s.bass.line.join(" | "))}</span></div>` : "")
+      + (s.marks.length ? `<div>The sheet says: ${esc(s.marks.join(", "))}</div>` : "")
+      + `<div class="m">${s.letter === "–" ? "" : "The same letter: the same chords. "}Click to play from there.</div>`;
+  },
+  cc(el) {
+    const d = songData, k = Number(el.dataset.k), b = d.bars[Number(el.dataset.bar)];
+    const where = `<div class="m">bar ${b.n}${b.section !== null ? ` · ${esc(sectionLabel(b.section))}` : ""}</div>`;
+    const under = b.ref ? `<div class="${b.agree ? "ok" : "w"}">${d.kind === "sheet" ? "The sheet" : "From the notes"}: ${esc(b.ref)}</div>` : "";
+    const mark = b.mark ? `<div>The sheet says: ${esc(b.mark)}</div>` : "";
+    const c = chords[k];
+    return (c && c.root !== null ? chordTip(c) : `<span class="t">No chord</span>`) + where + under + mark + `<div class="m">Click to play from here.</div>`;
+  },
+  rc(el) {
+    const c = songData.recurring[el.dataset.rc];
+    return chordTip(c, `<div class="m">${Math.round(c.beats / songData.meter)} bars in the song · click: its next time</div>`);
+  },
+  mv(el) {
+    const m = loopMoves[el.dataset.mv], step = Theory.between(m.from.root, m.to.root);
+    return `<span class="t">${esc(m.from.name)} → ${esc(m.to.name)}</span>`
+      + `<div>Root ${songData.key.names[m.from.root]}${step ? ` to ${songData.key.names[m.to.root]}` : ""}: ${STEP[step]}</div>`
+      + `<div class="m">${MOVE[m.strong]}</div>`;
+  },
+  lc(el) {
+    return chordTip(loopChords[el.dataset.lc], `<div class="m">click: its next time</div>`);
+  },
+  fam(el) {
+    const rows = songData.instruments.filter((r) => r.group === el.dataset.fam);
+    if (!rows.length) return "";
+    return `<table><tr><th>Track</th><th>Plays</th><th>At once</th><th>On chord tones</th><th>In</th><th>Range</th></tr>`
+      + rows.map((r) => `<tr><td>${esc(r.track)}</td><td>${esc(r.role)}</td><td>${r.poly.toFixed(1)}</td><td>${pct(r.fit)}</td>`
+        + `<td>${pct(r.bars)} of bars</td><td>${noteName(r.low)}–${noteName(r.high)}</td></tr>`).join("") + "</table>"
+      + `<div class="m">On chord tones: share of the track's note time on the chord sounding then; high for chords, arpeggios and bass.</div>`;
+  },
+};
+const tipEl = $("tip");
+let tipFor = null;
+function chordFor(el) {
+  if (el.dataset.k !== undefined) { const c = chords[Number(el.dataset.k)]; return c && c.root !== null ? c : null; }
+  if (el.dataset.rc !== undefined) return songData.recurring[el.dataset.rc];
+  if (el.dataset.lc !== undefined) return loopChords[el.dataset.lc];
+  return null;
+}
+function showTip(el) {
+  tipFor = el;
+  const html = el && TIPS[el.dataset.tip] ? TIPS[el.dataset.tip](el) : "";
+  setHover(el ? chordFor(el) : null);
+  if (!html) { tipEl.hidden = true; return; }
+  tipEl.innerHTML = html;
+  tipEl.hidden = false;
+  // below the element, or above it near the bottom of the window; within the window
+  const r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  const below = r.bottom + 8 + th <= innerHeight || r.top - 8 - th < 0;
+  tipEl.style.top = `${below ? r.bottom + 8 : r.top - 8 - th}px`;
+  tipEl.style.left = `${Math.max(8, Math.min(innerWidth - tw - 8, r.left + r.width / 2 - tw / 2))}px`;
+  // Nothing over the YouTube player: the other side of the element, or beside the player, within the window;
+  // else no tip
+  if (overPlayer(tipEl)) {
+    const p = document.getElementById("yt").getBoundingClientRect();
+    const tops = [below ? r.top - 8 - th : r.bottom + 8, r.bottom + 8, r.top - 8 - th];
+    const fits = (top, left) => {
+      tipEl.style.top = `${top}px`; tipEl.style.left = `${left}px`;
+      return top >= 0 && top + th <= innerHeight && left >= 0 && left + tw <= innerWidth && !overPlayer(tipEl);
+    };
+    tipEl.hidden = !(fits(tops[0], parseFloat(tipEl.style.left)) || tops.some((top) => fits(top, p.right + 8)));
+  }
+}
+function overPlayer(el) {
+  const p = document.getElementById("yt");
+  if (!p || !p.offsetParent) return false;   // no video shown
+  const a = el.getBoundingClientRect(), b = p.getBoundingClientRect();
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+document.addEventListener("mouseover", (e) => {
+  if (!songData) return;
+  const el = e.target.closest("[data-tip]");
+  if (el !== tipFor) showTip(el);
+});
+document.addEventListener("mouseout", (e) => { if (songData && !e.relatedTarget) showTip(null); });
+
+async function loadSong(name) {
+  $("mode").textContent = "opening the song…";
+  let d;
+  try {
+    const r = await fetch(`/api/song?name=${encodeURIComponent(name)}`);
+    d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+  } catch (e) { $("mode").textContent = `can't open this song: ${e.message}`; return; }
+  songData = d;
+  HISTORY = Infinity;
+  document.body.classList.add("song");
+  document.title = `${d.title} · Transcriptor`;
+  document.querySelector("header h1").innerHTML = `<a href="/" title="Home: live mode, study mode, the songs studied">Transcriptor</a> <span class="song-title">· ${esc(d.title)}</span>`;
+  for (const id of ["reset", "tempo-set", "pause", "offchord-title", "offchord", "history", "heard", "heard-title", "scrub", "roll-hint"]) $(id).style.display = "none";
+  $("sound").parentElement.style.display = "none";
+  for (const id of ["meter-stat", "length-stat", "chart", "sections"]) $(id).style.display = "";
+  $("hear").style.display = "inline-flex";
+  $("roll-view").style.display = "inline-flex";
+  $("mode").textContent = KIND_TEXT[d.kind] || d.kind;
+  $("mode").dataset.tip = "sources";
+  $("mode").classList.add("live");
+  $("key").parentElement.dataset.tip = "key";
+  $("tempo").textContent = `${Math.round(d.tempo)} bpm`;
+  $("meter").textContent = `${d.meter} beats`;
+  $("length").textContent = `${fmtClock(d.length).replace(/\.\d$/, "")} · ${d.bars.length} bars`;
+  $("roll").title = (d.kind === "test" ? "The score's notes, placed on the recording. " : d.audio ? "The notes heard in the recording. " : "The sheet's notes (no recording in their time). ")
+    + "Click or drag to move in the song, Space to play or pause, ← → to step 1 s (Shift: 5 s). Bright: notes of the chord. Point at a chord on the lane to see it on the pads.";
+  $("chart").title = "";
+  const heard = new Array(12).fill(0);
+  for (const [on, off, pitch, vel, family] of d.notes) {
+    notes.push({ pitch, on, off, vel, family, seen: on, hand: null });
+    if (!seenFamilies.has(family)) seenFamilies.add(family);
+    if (shownFamilies.has(family)) { addPitch(pitch, 0); heard[pitch % 12] += off - on; }
+  }
+  notes.sort((a, b) => a.on - b.on);
+  renderFamilies();
+  for (const c of d.chords) chords.push(c);
+  const total = heard.reduce((a, b) => a + b, 0) || 1;
+  for (const [t, beat] of d.beats) beatMarks.push({ t, first: beat === 1, n: beat === 1 ? d.bars[barIndexAt(t)]?.n ?? null : null });
+  song = { end: d.end, beats: d.beats, audio: d.audio ? new Audio(d.audio) : null, t: 0, beat: -2, hear: "recording", source: "capture" };
+  song.capture = song.audio;
+  if (song.audio) { song.audio.preload = "auto"; song.audio.onended = stopPlay; }
+  setHear(store.get("songHear", "recording"));
+  $("speed").onchange = () => { if (song.audio) song.audio.playbackRate = Number($("speed").value); };
+  // the song's chords, and its loop: the block heard most
+  $("song-chords-box").style.display = d.recurring.length ? "" : "none";
+  $("song-chords").innerHTML = d.recurring.map((c, i) => `<span class="chip" data-tip="rc" data-rc="${i}">${esc(c.name)}<i>${esc(c.numeral)}</i></span>`).join("");
+  loopShown = undefined;
+  showLoop(d.loop ? d.loop.section : null);
+  buildChart();
+  review = { t: WINDOW * (1 - SONG_AT), at: SONG_AT };
+  reviewedChord = -2;
+  showKey({ ...d.key, heard: heard.map((s) => s / total) });
+  initVideo(d, name);
+  showRollView();
+  $("play").disabled = false;
+  showReviewState();
+  updateChart(0);
+}
+drawExquis();
+const songName = new URLSearchParams(location.search).get("name");
+if (songName) loadSong(songName); else connect();
+
+// ---------- ?perf: load overlay ----------
+// Open the page as http://localhost:8766/?perf to see whether the page keeps up: frames a second
+// (the roll is drawn on every one), the longest pause between frames, and pauses
+// over 100 ms in the last 30 s, next to band mode's load (the chord and beat models' share of real
+// time, the note model's longest recent decode and its share of the time). If pauses line up with
+// long decodes, the models' GPU use is starving the browser.
+const perf = /[?&]perf\b/.test(location.search) ? { frames: [], stalls: [], server: null } : null;
+if (perf) {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:9;padding:8px 12px;border-radius:10px;" +
+    "background:var(--panel);border:1px solid var(--line);font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--ink)";
+  document.body.appendChild(box);
+  let last = null;
+  // A hidden or covered tab gets no frames: that's not a stall, so start over when it comes back
+  document.addEventListener("visibilitychange", () => { last = null; });
+  const tick = (ts) => {
+    if (last !== null && ts - last > 100 && ts - last < 2000) perf.stalls.push([ts, ts - last]);
+    perf.frames.push([ts, last === null ? 0 : ts - last]);
+    last = ts;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  setInterval(() => {
+    const t = performance.now();
+    perf.frames = perf.frames.filter(([at]) => at > t - 2000);
+    perf.stalls = perf.stalls.filter(([at]) => at > t - 30000);
+    const fps = perf.frames.length / 2, worst = Math.max(0, ...perf.frames.map(([, gap]) => gap));
+    const s = perf.server, pct = (x) => (x === null || x === undefined ? "–" : `${Math.round(100 * x)}%`);
+    box.innerHTML = `page ${fps.toFixed(0)} fps · longest pause ${worst.toFixed(0)} ms · ` +
+      `pauses &gt;100 ms (30 s): ${perf.stalls.length}` + (perf.stalls.length ? ` (worst ${Math.max(...perf.stalls.map(([, g]) => g)).toFixed(0)} ms)` : "") +
+      (s ? `<br>chord+beat models ${pct(s.band)} of real time · note model ${s.decode == null ? "–" : s.decode.toFixed(2) + " s/decode"}, busy ${pct(s.notes)}`
+        + (s.corrector != null ? ` · corrector busy ${pct(s.corrector)}` : "") : "");
+  }, 500);
+}
+requestAnimationFrame(drawRoll);
+</script>
+</body>
+</html>

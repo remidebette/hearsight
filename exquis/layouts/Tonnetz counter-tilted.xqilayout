@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<LAYOUT name="Tonnetz counter-tilted" isomorphic="1" octaveTranspose="0" octaveTransposeSteps="12"
+        topLeftInterval="-7" topRightInterval="-3" twoPath="1" transpose="-1"
+        flipX="0" flipY="0" flipXY="0">
+  <NOTE_LIST>
+    <NOTE noteNumber="50" colour="argb:00000000"/>
+    <NOTE noteNumber="54" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="58" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="62" colour="argb:00000000"/>
+    <NOTE noteNumber="66" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="70" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="47" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="51" colour="argb:FFFFBF7F"/>
+    <NOTE noteNumber="55" colour="argb:00000000"/>
+    <NOTE noteNumber="59" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="63" colour="argb:FFFFBF7F"/>
+    <NOTE noteNumber="40" colour="argb:00000000"/>
+    <NOTE noteNumber="44" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="48" colour="argb:00000000"/>
+    <NOTE noteNumber="52" colour="argb:00000000"/>
+    <NOTE noteNumber="56" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="60" colour="argb:00000000"/>
+    <NOTE noteNumber="37" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="41" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="45" colour="argb:00000000"/>
+    <NOTE noteNumber="49" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="53" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="30" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="34" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="38" colour="argb:00000000"/>
+    <NOTE noteNumber="42" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="46" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="50" colour="argb:00000000"/>
+    <NOTE noteNumber="27" colour="argb:FFFFBF7F"/>
+    <NOTE noteNumber="31" colour="argb:00000000"/>
+    <NOTE noteNumber="35" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="39" colour="argb:FFFFBF7F"/>
+    <NOTE noteNumber="43" colour="argb:00000000"/>
+    <NOTE noteNumber="20" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="24" colour="argb:00000000"/>
+    <NOTE noteNumber="28" colour="argb:00000000"/>
+    <NOTE noteNumber="32" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="36" colour="argb:00000000"/>
+    <NOTE noteNumber="40" colour="argb:00000000"/>
+    <NOTE noteNumber="17" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="21" colour="argb:00000000"/>
+    <NOTE noteNumber="25" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="29" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="33" colour="argb:00000000"/>
+    <NOTE noteNumber="10" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="14" colour="argb:00000000"/>
+    <NOTE noteNumber="18" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="22" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="26" colour="argb:00000000"/>
+    <NOTE noteNumber="30" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="7" colour="argb:00000000"/>
+    <NOTE noteNumber="11" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="15" colour="argb:FFFFBF7F"/>
+    <NOTE noteNumber="19" colour="argb:00000000"/>
+    <NOTE noteNumber="23" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="0" colour="argb:00000000"/>
+    <NOTE noteNumber="4" colour="argb:00000000"/>
+    <NOTE noteNumber="8" colour="argb:FFAE46CE"/>
+    <NOTE noteNumber="12" colour="argb:00000000"/>
+    <NOTE noteNumber="16" colour="argb:00000000"/>
+    <NOTE noteNumber="20" colour="argb:FFAE46CE"/>
+  </NOTE_LIST>
+</LAYOUT>

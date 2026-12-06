@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcriptor</title>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/pages.css">
+<style>
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .mode h3 { margin: 0 0 4px; font-size: 18px; }
+  .mode p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .live-row:first-of-type { border-top: 0; }
+  .live-row .what { flex: 1 1 180px; min-width: 0; }
+  .live-row .what b { display: block; }
+  .live-row .what small { color: var(--muted); font-size: 12px; }
+  .live-row .state { font-size: 13px; color: var(--muted); }
+  .live-row .state.ready { color: var(--ok); font-weight: 600; }
+  .live-row details { flex-basis: 100%; }
+  .live-row pre { font-size: 12px; max-height: 160px; overflow: auto; background: var(--pad); border-radius: 8px; padding: 8px;
+    white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .songs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 26px 0 10px; }
+  .songs-head h2 { margin: 0; }
+  .songs-head input { flex: 0 1 240px; }
+  .songs-head label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+  .songs-head select { font: inherit; font-size: 13px; }
+  .group h3 { margin: 18px 0 8px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+  .group h3 small { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  /* One card per song, opening its latest version; the others in a menu on hover (or keyboard focus) */
+  .card { position: relative; }
+  .song { display: block; height: 100%; box-sizing: border-box; text-decoration: none; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; transition: border-color .12s; }
+  .song:hover, .song:focus-visible, .card:focus-within .song { border-color: var(--accent); outline: none; }
+  .versions { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 5; padding-top: 4px; }
+  .card:hover .versions, .card:focus-within .versions { display: block; }
+  .versions div { background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; padding: 4px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+  .versions a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); font-size: 13px; }
+  .versions a:hover, .versions a:focus-visible { background: var(--pad); outline: none; }
+  .versions a small { display: block; color: var(--muted); font-size: 12px; }
+  .versions p { margin: 2px 8px 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .tag.more { background: transparent; border: 1px solid var(--line); }
+  .song b { display: block; font-size: 15px; }
+  .song .facts { font-size: 13px; color: var(--muted); }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--pad); color: var(--muted); margin-left: 6px;
+    font-weight: 500; vertical-align: 1px; }
+  .tag.rec { background: var(--chord-soft); color: var(--chord); }
+  .tag.test { background: transparent; border: 1px solid var(--chord); color: var(--chord); }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">Transcriptor</a></h1>
+  <nav><a href="/study">Study mode</a><a href="/docs/start.html">Guides</a></nav>
+  <span class="spacer"></span>
+  <button class="quiet" id="theme" title="Switch light / dark">◐</button>
+</header>
+<main>
+  <div class="modes">
+    <section class="panel mode">
+      <h3>Live mode</h3>
+      <p>Listens to what the PC plays, as it plays: notes, chords, beats, loop and key on the Exquis pads.
+        Starting one loads its models on the GPU (a few seconds, up to a minute for band mode).</p>
+      <div id="live"></div>
+    </section>
+    <section class="panel mode">
+      <h3>Study mode</h3>
+      <p>Send a recording: its key, beats, sections and chords are heard from the audio and its notes transcribed,
+        then you learn it at your pace, with the recording and the notes in step. About the song's own length on the GPU,
+        once per song.</p>
+      <a class="button" href="/study">Send a song</a>
+    </section>
+  </div>
+
+  <div class="songs-head">
+    <h2>Songs studied</h2>
+    <input type="search" id="filter" placeholder="Find a song" aria-label="Find a song">
+    <label><input type="checkbox" id="sheets" checked> from sheets</label>
+    <label title="Only the test songs' references: the notes, chords, beats, key and loop shapes the scores read, with the recording"><input type="checkbox" id="tests"> test references only</label>
+    <label>Group by <select id="group"><option value="scale">scale</option><option value="key">key</option><option value="loop">loop shape</option><option value="none">nothing (newest first)</option></select></label>
+  </div>
+  <p class="note" style="margin-top:0">Opening one reads what was already worked out: no GPU. Its data is made again on the CPU when it's
+    older than the page needs (a few seconds).</p>
+  <div id="songs"><p class="empty">Loading…</p></div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("transcriptor." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("transcriptor." + k, JSON.stringify(v)); } catch {} },
+};
+// ---- theme, shared with the live and song pages
+const root = document.documentElement;
+if (store.get("theme", null)) root.dataset.theme = store.get("theme", null);
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  store.set("theme", root.dataset.theme);
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// ---- live mode: start a live tool, open its page when it answers
+const LIVE_INFO = {
+  band: "Full band: chords and beats from the band models, notes by instrument (YourMT3+)",
+  piano: "Solo piano: the band models' chords and beats, the piano model's notes",
+  keys: "Keyboard only, fastest: chords from the piano model's notes (~0.2 s)",
+};
+let live = null, liveTimer = null;
+// on this computer's own name or address: from another device the app passes it on (study_web.py's relay)
+const liveUrl = (m) => `http://${location.hostname}:${live[m].port}/`;
+function renderLive() {
+  const box = $("live");
+  box.innerHTML = Object.entries(live).map(([m, s]) => {
+    const state = s.ready ? `<span class="state ready">running</span>`
+      : s.starting ? `<span class="state">loading the models…</span>`
+      : s.elsewhere ? `<span class="state ready">running (started elsewhere)</span>`
+      : s.exit !== null ? `<span class="state">stopped (exit ${s.exit})</span>` : "";
+    const actions = s.ready || s.elsewhere ? `<a class="button" href="${liveUrl(m)}" target="_blank" rel="noopener">Open</a>`
+      : s.starting ? "" : `<button data-start="${m}">Start</button>`;
+    const stop = s.ours ? `<button class="quiet" data-stop="${m}">Stop</button>` : "";
+    const log = s.log.length ? `<details><summary>What it printed</summary><pre>${esc(s.log.join("\n"))}</pre></details>` : "";
+    return `<div class="live-row"><span class="what"><b>${esc(s.title)}</b><small>${esc(LIVE_INFO[m] || "")}</small></span>`
+      + `${state}${actions}${stop}${log}</div>`;
+  }).join("") + `<p class="note">Or in a terminal: <code>${esc(live.band.command)}</code></p>`;
+  box.querySelectorAll("[data-start]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    const r = await fetch(`/api/live/start?mode=${b.dataset.start}`, { method: "POST" });
+    if (!r.ok) alert((await r.json()).error);
+    refreshLive();
+  });
+  box.querySelectorAll("[data-stop]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    await fetch(`/api/live/stop?mode=${b.dataset.stop}`, { method: "POST" });
+    refreshLive();
+  });
+}
+async function refreshLive() {
+  clearTimeout(liveTimer);
+  try { live = await (await fetch("/api/live")).json(); renderLive(); } catch {}
+  liveTimer = setTimeout(refreshLive, live && Object.values(live).some((s) => s.starting) ? 1500 : 5000);
+}
+refreshLive();
+
+// ---- songs studied: one card per song (its versions: from the sheet, the recording, a recording sent
+// again), opening the test reference heard against the recording when there is one (the notes and chords
+// checked by ear), else the latest; grouped by the latest version's scale, key or loop shape
+let songList = [];
+$("sheets").checked = store.get("homeSheets", true);
+$("group").value = store.get("homeGroup", "scale");
+$("filter").oninput = renderSongs;
+$("sheets").onchange = () => { store.set("homeSheets", $("sheets").checked); renderSongs(); };
+$("tests").checked = store.get("homeTests", false);
+$("tests").onchange = () => { store.set("homeTests", $("tests").checked); renderSongs(); };
+$("group").onchange = () => { store.set("homeGroup", $("group").value); renderSongs(); };
+// The scales in the order they're learnt, with what sets each apart. On the Exquis a scale has one shape
+// whatever its tonic, so a group is one shape to know
+const SCALES = {
+  major: "the plain major scale", minor: "natural minor, often with the leading tone borrowed",
+  Dorian: "minor with a major 6th", Phrygian: "minor with a ♭2", Lydian: "major with a ♯4",
+  Mixolydian: "major with a ♭7", Locrian: "a ♭2 and a ♭5", "harmonic minor": "minor with a major 7th",
+  "melodic minor": "minor with a major 6th and 7th",
+};
+// The loop shapes (hearsight/loop_shape.py), most common first in 12tone's survey of 500 hits
+const SHAPES = {
+  "Cascade loop": "balanced: three strong moves, rests once and keeps pushing",
+  "Disc loop": "balanced: rests, floats on an island, then pushes back home",
+  "extreme loop (all connectors)": "every move strong: pure momentum, never rests",
+  "extreme loop (signpost and destination)": "strong and weak moves in turn: rests every other chord",
+  "subdued loop": "mostly weak moves: floats, hardly pushes",
+};
+const scaleOf = (s) => (s.key ? s.key.split(" ").slice(1).join(" ") : "");
+const day = (t) => new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const kindTag = (s) => s.kind === "recording" ? `<span class="tag rec" title="Transcribed from the recording, played with it">recording</span>`
+  : s.kind === "test" ? `<span class="tag test" title="The test reference: the score placed on the recording, with the chords, key and loop shapes the scores read, played with the recording">test</span>`
+  : `<span class="tag" title="From the song's tab or score: its notes play on their own">sheet</span>`;
+const facts = (s) => s.key ? [s.key, s.tempo ? `${Math.round(s.tempo)} bpm` : "", s.length ? clock(s.length) : "",
+  s.sections ? `sections ${s.sections.length > 10 ? s.sections.slice(0, 10) + "…" : s.sections}` : ""].filter(Boolean).join(" · ")
+  : "worked out when opened";
+const page = (s) => `/song?name=${encodeURIComponent(s.name)}`;
+function card(versions) {
+  const s = versions[0], many = versions.length > 1;   // the heard test reference, else the latest
+  const title = (many ? (s.heard ? "The version heard against the recording; " : "The latest version; ") + "the others on hover. " : "") + (s.ready ? "" : "Its data is made again first (a few seconds, no GPU)");
+  const menu = many ? `<div class="versions"><div><p>Versions</p>${versions.map((v, i) =>
+    `<a href="${page(v)}">${kindTag(v)} ${day(v.modified)}${i ? "" : s.heard ? " · heard, opens first" : " · latest"}<small>${esc(facts(v))}</small></a>`).join("")}</div></div>` : "";
+  return `<div class="card"><a class="song" href="${page(s)}" title="${title}">`
+    + `<b>${esc(s.title)}${kindTag(s)}${many ? `<span class="tag more">${versions.length} versions</span>` : ""}</b>`
+    + `<span class="facts">${esc(facts(s))}${s.ready ? "" : " · to update"}</span></a>${menu}</div>`;
+}
+function renderSongs() {
+  const q = $("filter").value.trim().toLowerCase(), box = $("songs"), by = $("group").value;
+  const shown = songList.filter((s) => ($("tests").checked ? s.kind === "test" : s.kind !== "sheet" || $("sheets").checked)
+    && (!q || s.title.toLowerCase().includes(q)));
+  if (!shown.length) {
+    box.innerHTML = `<p class="empty">${songList.length ? "No song matches." : "No song yet: send one to study mode."}</p>`;
+    return;
+  }
+  const versions = new Map();   // song -> its versions, newest first (the list comes newest first)
+  for (const s of shown) versions.set(s.song, [...(versions.get(s.song) || []), s]);
+  const songs = [...versions.values()].map((v) => v.sort((a, b) => !!b.heard - !!a.heard));   // stable: newest first after it
+  if (by === "none") { box.innerHTML = `<div class="songs">${songs.map(card).join("")}</div>`; return; }
+  const groups = new Map();
+  for (const v of songs) {
+    const g = (by === "scale" ? scaleOf(v[0]) : by === "loop" ? (v[0].ready ? v[0].loop || "no loop shape" : "") : v[0].key) || "";
+    groups.set(g, [...(groups.get(g) || []), v]);
+  }
+  const order = Object.keys(by === "loop" ? SHAPES : SCALES);
+  const rank = (g) => (!g ? 1e9 : by !== "key" && order.includes(g) ? order.indexOf(g) : 100);
+  const sorted = [...groups].sort(([a, x], [b, y]) => rank(a) - rank(b) || y.length - x.length || a.localeCompare(b));
+  box.innerHTML = sorted.map(([g, list]) => {
+    const help = by === "scale" ? SCALES[g] : by === "loop" ? SHAPES[g]
+      || (g ? "a longer progression, or chords that don't repeat in 4 slots" : "its data is made again when opened") : "";
+    const what = help ? ` · ${help}` : "";
+    const name = !g ? (by === "loop" ? "Not worked out yet" : "Key not worked out yet") : by === "loop" ? g[0].toUpperCase() + g.slice(1) : g;
+    return `<section class="group"><h3>${esc(name)}<small>${list.length} song${list.length > 1 ? "s" : ""}${esc(what)}</small></h3>`
+      + `<div class="songs">${list.map(card).join("")}</div></section>`;
+  }).join("");
+}
+(async () => {
+  try { songList = await (await fetch("/api/songs")).json(); } catch { songList = []; }
+  renderSongs();
+})();
+</script>
+</body>
+</html>

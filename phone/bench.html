@@ -1,0 +1,48 @@
+<title>Transcriptor Phone Bench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Band mode's models in a phone's browser, timed: the logic and how it runs is in phone/bench.js.
+     Written as a claude.ai artifact page (no html/head/body: the host adds them; phone/serve.py too). -->
+<style>
+  /* One column of controls, then a monospaced log: a lab notebook for a phone screen */
+  :root {
+    --bg: #f6f7f4; --fg: #1c211e; --muted: #606a63; --line: #d5dbd4; --panel: #eceee9; --accent: #2d6a57; --on-accent: #f6f7f4;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "Cascadia Mono", "Roboto Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #141815; --fg: #e4e8e3; --muted: #97a39a; --line: #2f3731; --panel: #1c211e; --accent: #7fc3aa; --on-accent: #141815; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #141815; --fg: #e4e8e3; --muted: #97a39a; --line: #2f3731; --panel: #1c211e; --accent: #7fc3aa; --on-accent: #141815; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans);
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+  main { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 22px; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  p { margin: 0; max-width: 65ch; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #status { font-weight: 600; min-height: 1.5em; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 var(--mono); background: var(--panel);
+        border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 6em; font-variant-numeric: tabular-nums; }
+</style>
+<main>
+  <h1>Transcriptor Phone Bench</h1>
+  <p>Times band mode's chord model (BTC) and beat model (Beat This!) in this browser, on the GPU (WebGPU) and the CPU (WebAssembly). Then it plays two rendered songs through the live steps and checks the chords and beats against the PC's. A live step must take under 279 ms.</p>
+  <p class="muted" id="device">Checking this device…</p>
+  <p class="muted">Open this page in Chrome. "Run everything" downloads about 125 MB of models and takes a few minutes; keep the screen on.</p>
+  <div class="row">
+    <button class="primary" id="b-all" type="button">Run everything</button>
+    <button id="b-models" type="button">Models only</button>
+  </div>
+  <div class="row">
+    <select id="song" aria-label="Song"><option value="rock-C">rock-C</option><option value="jazz-iiVI">jazz-iiVI</option></select>
+    <select id="ep" aria-label="Runs on"><option value="webgpu">GPU (WebGPU)</option><option value="wasm">CPU (WebAssembly)</option></select>
+    <button id="b-live" type="button">Live run</button>
+  </div>
+  <div id="status" role="status"></div>
+  <pre id="log" aria-label="Results"></pre>
+</main>
+<script type="module" src="bench.js"></script>

@@ -1,0 +1,55 @@
+<title>iPhone Model Bench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- The iPhone's browser checked, and Transcriptor's three models timed in it: the logic is in ios.js.
+     Written as a claude.ai artifact page (no html/head/body: the host adds them; phone/ios/serve.py too). -->
+<style>
+  /* One column: what the browser offers, the controls, then a monospaced log (a lab notebook on a phone) */
+  :root {
+    --bg: #f5f6f8; --fg: #1b1f27; --muted: #5d6573; --line: #d3d8e0; --panel: #e9ecf1; --accent: #2f5b9a; --on-accent: #f5f6f8;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12151b; --fg: #e3e7ee; --muted: #9aa3b2; --line: #2c323d; --panel: #1b2029; --accent: #8db4ec; --on-accent: #12151b; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12151b; --fg: #e3e7ee; --muted: #9aa3b2; --line: #2c323d; --panel: #1b2029; --accent: #8db4ec; --on-accent: #12151b; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans);
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+  main { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 22px; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  p { margin: 0; max-width: 65ch; }
+  .muted { color: var(--muted); font-size: 13px; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #status { font-weight: 600; min-height: 1.5em; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 var(--mono); background: var(--panel);
+        border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 6em; font-variant-numeric: tabular-nums; }
+</style>
+<main>
+  <h1>iPhone Model Bench</h1>
+  <p>Checks what this browser offers Transcriptor, then times its three models on one live window each: the piano
+     model's note half (keys mode, 2 s), BTC (chords) and Beat This! (beats, 10 s), on the GPU (WebGPU) and the CPU
+     (WebAssembly). The piano must take under 100 ms; band mode's step under 93 ms (hop 1) or 279 ms (hop 3).</p>
+  <h2>This browser</h2>
+  <dl id="checks"><dt>Checking</dt><dd>…</dd></dl>
+  <p class="muted">"Time the models" downloads about 220 MB and takes a few minutes; keep the screen on.</p>
+  <div class="row">
+    <button class="primary" id="b-models" type="button">Time the models</button>
+    <button id="b-mic" type="button">Microphone</button>
+    <button id="b-midi" type="button">Web MIDI</button>
+  </div>
+  <div class="row">
+    <select id="ep" aria-label="Runs on"><option value="webgpu">GPU (WebGPU)</option><option value="wasm">CPU (WebAssembly)</option></select>
+    <button id="b-sustain" type="button">Piano for 30 s</button>
+  </div>
+  <div id="status" role="status"></div>
+  <pre id="log" aria-label="Results"></pre>
+</main>
+<script type="module" src="ios.js"></script>

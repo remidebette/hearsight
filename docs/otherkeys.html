@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other keys · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" aria-current="page" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#near">How near is another key?</a></li>
+    <li><a href="#moving">Moving to another key</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Other keys</h1>
+  <p class="sub">Every key has neighbours, keys that share most of its notes. Tap a key below to hear its home chord,
+  then Play: a cadence at home, then the same in the key you tapped.</p>
+</header>
+
+<!-- ============================================================ 3 -->
+<h2 id="near">How near is another key?</h2>
+<figure id="kn-fig">
+<div class="kn-wrap"><svg id="kn-svg" viewBox="0 0 424 118" role="group" aria-labelledby="kn-t"><title id="kn-t">The 24 keys by how far their window slides on the line of fifths from the home key: majors above, their relative minors below; tap one to hear its home chord</title></svg></div>
+<p class="kn-legend" aria-hidden="true"><span class="kn-sw kn-sw-home"></span>home key <span class="kn-sw kn-sw-pick"></span>key picked <span class="kn-sw kn-sw-snd"></span>key playing</p>
+<p class="say" id="kn-say" aria-live="polite"></p>
+<p class="keybar"><button type="button" id="kn-play" data-seq>Play home</button></p>
+<div class="kn-cad" id="kn-cad" role="group" aria-label="The cadences played, each chord a button"></div>
+<div class="tablewrap"><table id="kn-table" class="kn-table"></table></div>
+<figcaption class="try"><span><strong>Figure 3.</strong> Try, in C major: tap G (a tap picks a key and plays its
+home chord), then Play: the cadence in C, then in G, each chord lit in the rows under the button as it sounds; tap a
+chord there to hear it alone. Then A minor and C minor. The columns are the line's answer: the relative key sits under its
+major, in the same column, as the two have the same notes; the parallel key (C minor from C major) is three columns
+to the left. <strong>Listen for</strong>: after C major, which key sounds nearest, and does your order match one of
+the three?</span>
+<span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The line of fifths and the
+window of seven are this page's own (figure 1); the count of notes shared is ours. Lerdahl's distances: F. Lerdahl,
+<em>Tonal Pitch Space</em>, Oxford University Press (2001), Fig. 2.27a, p. 69 (read), from a major key only: he prints
+no such table from a minor key, so the column stays empty there; his nearest keys, the dominant, subdominant,
+relative and parallel, all at 7: p. 64 (read). Krumhansl and Kessler's method: the profile of ratings of the 12 notes
+in each key (minor in its harmonic form), and the distance between two keys as the correlation of their profiles moved
+to each tonic: C. Krumhansl and E. Kessler, "Tracing the Dynamic Changes in Perceived Tonal Organization in a Spatial
+Representation of Musical Keys", <em>Psychological Review</em> 89(4) (1982), pp. 343-344 (read); their map puts
+C major nearer A minor than C minor, and nearer E minor than D minor: p. 346 (read). The paper prints no table of the
+correlations: the five numbers here (from C major: G and F .591, A minor .651, C minor .511, E minor .536) are second
+hand, as R. Cohn quotes them beside Lerdahl's in his review of Lerdahl, <em>Music Theory Spectrum</em> 29(1) (2007),
+Example 2, p. 111 (read), after Krumhansl (1990), p. 38 (not read). From a minor key the same three pairs are read the
+other way, as a correlation is the same both ways (ours). Proved in the spec: a minor key has its relative major's
+notes, the notes shared are seven less the places the window slides but never fewer than two, Lerdahl's table names
+each key once, and Cohn's column of Lerdahl's numbers is the one on p. 69 (<a href="proofs.html#proved-keys">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the table's three answers, side by side and never added up</summary>
+<p>The <strong>line of fifths</strong> counts notes: how many places a
+key's window of seven slides from the home key's, and how many notes the two scales share. F. Lerdahl's
+<strong>distances</strong> come from his theory of tonal pitch space (the numbers he prints, from a major key only). C. Krumhansl and E.
+Kessler's <strong>correlations</strong> come from listeners: how alike two keys' profiles of ratings are, higher is
+nearer. Here they are the five numbers another author quotes, so most cells of that column stay empty.</p>
+</details>
+<details class="more"><summary>More: why the three answers differ, and what each leaves out</summary>
+<p><strong>Notes, or something else.</strong> The line counts only notes: A minor shares all seven of C major's, so it
+does not move; C minor shares four, so it is three places away, as far as E♭ major. Lerdahl puts G, F, A minor and C
+minor all at 7: his distance adds a move along the circle of fifths, a move of the chord, and the notes that are new
+(p. 60), so the shared home note of C minor counts as much as the shared notes of A minor. The listeners' correlations
+put A minor first (.651), then G and F (.591), E minor (.536) and C minor last of the five (.511).</p>
+<p><strong>What each leaves out.</strong> The line does not hear the home note, so a parallel key looks far. Lerdahl
+questions some of his own values and his simple sum himself (pp. 77-79). The correlations come
+from listeners rating single notes after a chord or a cadence (p. 343), with minor in its harmonic form (raised seventh), not the
+natural minor this figure uses; and only five are quoted here. None of the three is "how near it sounds to you": that
+is what the figure asks.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): play the home cadence, then the cadence in A minor, then in C
+minor. Which sounds like the same place in a different light, and which like somewhere else? Then G and F: does one
+side of the line (the sharp side, G) sound brighter than the other, though both are one place away and share six
+notes?</p>
+</details>
+
+<h2 id="moving">Moving to another key</h2>
+<p>A piece that goes from its key to another one <strong>modulates</strong>: the move is a
+<strong>modulation</strong>. On the grid above, the keys one column to either side of home and the key under it share
+six or all seven of home's notes, so going there brings one new note or none; a key further along brings more.</p>
+<p>Play, above, plays one cadence twice, I IV V I: from the home note, then from the key you tapped. Moving every note
+by the same distance like this, so that the numerals stay and the names change, is a <strong>transposition</strong>.
+The Key menu in the bar at the top transposes every figure of these guides: pick another key and the same loops come
+back higher or lower.</p>
+<p id="pentatonic">Some scales have fewer than seven notes. A <strong>pentatonic</strong> scale has five, such as
+C D E G A, or C E♭ F G B♭; a major chord on each of the five makes a loop of its own. Those loops are presets of
+<a href="keys.html#kb-penta">figure 2 of Bright and dark</a>, to play there on the line of fifths.</p>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="shapes.html"><small>Previous</small>Richer chords</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script>
+// How near another key is (figure 3, moved here from the page of keys and modes, docs/keys.html, whose line of fifths
+// it reads: a key's window of seven on it). The music theory is hearsight/webui/theory.js's (Theory: keyParent,
+// keyMove, keyScale, sharedNotes, lerdahlDistance, kkCorrelation, KK_QUOTED); the key, the sound and what the pages
+// share are docs/theory_pages.js's (g); this page's own rules are its drawing, the grid of 24 keys (KN), and the words.
+TheoryPages.run(function (g) {
+  const { sound, stopExtra, playSeq, modeKey, homeMarks } = g;
+  const SH = Theory.TABLES.shapeTables;
+  const FIFTH = Theory.TABLES.fifth;   // the generator of the line: a fifth, on the 12-note clock of theory.js's tables
+  const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
+  const signed = (x, digits) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(digits);
+
+  // Figure 3: how near another key is. The 24 keys in a fixed grid of 12 columns, the column the places a key's window
+  // slides on the line of fifths from the home key's (Theory.keyMove, -5 to +6), its major key above and that key's
+  // relative minor below, the home key's column in the middle: a pick only lights a cell, the grid moves with the key.
+  // Three measures for the key picked and the keys Cohn compares, side by side (Theory.sharedNotes, lerdahlDistance,
+  // kkCorrelation), never added up. Pure: run in Node by scripts/guide_page_test.py ("key near").
+  const KN = { lo: -5, cols: 12, cw: 34, ch: 34, x0: 4, y0: 18 };
+  const keyName = (t, m) => Theory.NAMES[m ? "minor" : "major"][t][t] + (m ? "m" : "");
+  // the relative minor of a major key: the tonic whose major key with the same notes it is (Theory.keyParent read back)
+  const relMinor = (major) => Theory.up(major, Theory.between(Theory.keyParent(major, true), major));
+  const keyWords = (t, m) => Theory.NAMES[m ? "minor" : "major"][t][t] + (m ? " minor" : " major");
+  function nearFigure(home, minor, pick) {
+    const parent = Theory.keyParent(home, minor), cells = [];
+    for (let i = 0; i < KN.cols; i++) {
+      const k = KN.lo + i, major = Theory.up(parent, FIFTH * k);
+      [false, true].forEach((m, row) => {
+        const t = m ? relMinor(major) : major;
+        const x = KN.x0 + i * KN.cw, y = KN.y0 + row * (KN.ch + 4);
+        cells.push({ k, row, tonic: t, minor: m, name: keyName(t, m), chord: `${t}${m ? "m" : "M"}`,
+          points: `${x + 1},${y} ${x + KN.cw - 1},${y} ${x + KN.cw - 1},${y + KN.ch} ${x + 1},${y + KN.ch}`, cx: x + KN.cw / 2, cy: y + KN.ch / 2,
+          home: t === home && m === minor, picked: !!pick && pick[0] === t && pick[1] === m });
+      });
+    }
+    const measures = (t, m) => ({ key: keyWords(t, m), tonic: t, minor: m, move: Theory.keyMove(home, minor, t, m),
+      shared: Theory.sharedNotes(home, minor, t, m), lerdahl: Theory.lerdahlDistance(home, minor, t, m),
+      kk: Theory.kkCorrelation(home, minor, t, m) });
+    // Cohn's keys from the home key: those with a quoted correlation, in his order
+    const quoted = cells.filter((c) => Theory.kkCorrelation(home, minor, c.tonic, c.minor) !== null);
+    const order = Theory.KK_QUOTED.map(([d, m]) => (minor ? quoted.find((c) => !c.minor && Theory.between(c.tonic, home) === d && m) : quoted.find((c) => c.minor === m && Theory.between(home, c.tonic) === d))).filter(Boolean);
+    const rows = [];
+    if (pick && !(pick[0] === home && pick[1] === minor)) rows.push({ ...measures(pick[0], pick[1]), picked: true });
+    for (const c of order) if (!rows.some((r) => r.tonic === c.tonic && r.minor === c.minor)) rows.push({ ...measures(c.tonic, c.minor), picked: false });
+    let say = "Tap a key to pick it: its home chord plays, and the table gives the three measures.";
+    // The cadence I IV V I (i iv V i in a minor key) of home, then of the key picked (none when that is home): a row
+    // each, each chord named in its key with its numeral small under it
+    const cadence = (t, m) => [[t, m ? "m" : ""], [Theory.up(t, Theory.between(FIFTH, 0)), m ? "m" : ""], [Theory.up(t, FIFTH), ""], [t, m ? "m" : ""]];
+    const cadenceRow = (who, t, m) => ({ who, key: [t, m], words: keyWords(t, m), cells: cadence(t, m).map(([r, k], i) =>
+      ({ chord: [r, k], name: Theory.NAMES[m ? "minor" : "major"][t][r] + k, numeral: (m ? ["i", "iv", "V", "i"] : ["I", "IV", "V", "I"])[i] })) });
+    const cadences = [cadenceRow("Home key", home, minor)];
+    if (pick && !(pick[0] === home && pick[1] === minor)) cadences.push(cadenceRow("Key picked", pick[0], pick[1]));
+    const play = cadences.length > 1 ? `Play ${keyWords(home, minor)}, then ${cadences[1].words}` : `Play home (${keyWords(home, minor)})`;
+    const seq = cadences.flatMap((c) => c.cells.map((x) => x.chord));
+    if (pick) {
+      const r = measures(pick[0], pick[1]), names = Theory.NAMES[pick[1] ? "minor" : "major"][pick[0]];
+      const own = Theory.keyScale(home, minor), other = Theory.keyScale(pick[0], pick[1]);
+      const fresh = other.filter((x) => !own.includes(x)).map((x) => names[x]);
+      const side = r.move > 0 ? "sharp" : "flat", places = Math.abs(r.move) === 1 ? "place" : "places";
+      say = r.move === 0 && r.shared === 7
+        ? (pick[0] === home && pick[1] === minor ? `${r.key}: home.` : `${r.key}: the same seven notes as home (the relative key); the window does not slide.`)
+        : `${r.key}: the window slides ${Math.abs(r.move)} ${places} to the ${side} side${Math.abs(r.move) === 6 ? ", the far side of the clock" : ""}; ` +
+          `${r.shared} of 7 notes shared, new: ${list(fresh)}.`;
+    }
+    return { cells, rows, say, seq, cadences, play };
+  }
+  function drawNear(svgEl, f) {
+    let out = "";
+    for (let i = 0; i < KN.cols; i++) {
+      const k = KN.lo + i, x = KN.x0 + i * KN.cw + KN.cw / 2;
+      out += `<text x="${x}" y="10" text-anchor="middle" class="kn-small">${signed(k, 0)}</text>`;
+    }
+    for (const c of f.cells) {
+      out += `<polygon points="${c.points}" class="tr kn-key${c.picked ? " on" : ""}${c.minor ? " min" : ""}" data-chord="${c.chord}" role="button" tabindex="0" ` +
+        `aria-label="${Util.esc(keyWords(c.tonic, c.minor))}: hear its home chord"/>` +
+        `<text x="${c.cx}" y="${c.cy}" text-anchor="middle" dominant-baseline="central" class="kn-name">${Util.esc(c.name)}</text>`;
+    }
+    const yb = KN.y0 + 2 * KN.ch + 4 + 14;
+    out += `<text x="${KN.x0}" y="${yb}" class="kn-small">← flat side</text><text x="${KN.x0 + KN.cols * KN.cw}" y="${yb}" text-anchor="end" class="kn-small">sharp side →</text>` +
+      `<text x="${KN.x0 + KN.cols * KN.cw / 2}" y="${yb}" text-anchor="middle" class="kn-small">places the window slides</text>`;
+    svgEl.innerHTML = `<title>The 24 keys by how far their window slides on the line of fifths; tap one to hear its home chord</title>` + out;
+    homeMarks(svgEl);
+  }
+  const kn = { pick: null, fig: null };
+  const knPlay = document.getElementById("kn-play"), knCad = document.getElementById("kn-cad");
+  // The chord `i` of the cadences lit (-1: none) and its key lit on the grid (.snd), nothing else changed
+  function knLight(i) {
+    knCad.querySelectorAll("[data-cad]").forEach((b) => { const on = +b.dataset.cad === i; b.classList.toggle("now", on); b.setAttribute("aria-pressed", String(on)); });
+    const row = i < 0 ? null : kn.fig.cadences[Math.floor(i / 4)], key = row && `${row.key[0]}${row.key[1] ? "m" : "M"}`;
+    document.querySelectorAll("#kn-svg .kn-key").forEach((el) => el.classList.toggle("snd", el.dataset.chord === key));
+  }
+  const dash = (v, digits) => (v === null ? "–" : digits ? "." + String(v).padStart(3, "0") : String(v));
+  function renderNear() {
+    kn.fig = nearFigure(g.tonic, g.minor, kn.pick);
+    drawNear(document.getElementById("kn-svg"), kn.fig);
+    document.getElementById("kn-say").textContent = kn.fig.say;
+    knPlay.textContent = kn.fig.play;
+    knCad.innerHTML = kn.fig.cadences.map((c, r) => `<div class="kn-row"><span class="kn-lab">${c.who}<small>${Util.esc(c.words)}</small></span>` +
+      c.cells.map((x, i) => `<button type="button" class="kn-cell" data-cad="${4 * r + i}" data-chord="${x.chord[0]}${x.chord[1] ? "m" : "M"}" aria-pressed="false" ` +
+        `aria-label="${Util.esc(x.name)}, ${x.numeral} of ${Util.esc(c.words)}: hear it alone">${Util.esc(x.name)}<small>${x.numeral}</small></button>`).join("") + "</div>").join("");
+    const head = `<thead><tr><th>Key</th><th>Slides <small>line of fifths</small></th><th>Shared <small>notes of 7</small></th><th>Lerdahl <small>p. 69</small></th><th>K&amp;K <small>via Cohn p. 111</small></th></tr></thead>`;
+    document.getElementById("kn-table").innerHTML = head + "<tbody>" + kn.fig.rows.map((r) =>
+      `<tr class="${r.picked ? "on" : ""}"><td title="${Util.esc(r.key)}">${Util.esc(keyName(r.tonic, r.minor))}</td><td>${signed(r.move, 0)}</td><td>${r.shared}</td><td>${dash(r.lerdahl)}</td><td>${dash(r.kk, 3)}</td></tr>`).join("") + "</tbody>";
+  }
+  const knFig = document.getElementById("kn-fig");
+  knFig.addEventListener("click", (e) => {
+    const cell = e.target.closest(".kn-key");
+    if (cell) {
+      const c = kn.fig.cells.find((x) => x.chord === cell.dataset.chord);
+      stopExtra();
+      kn.pick = [c.tonic, c.minor];
+      renderNear();
+      sound(chordObj([c.tonic, c.minor ? "m" : ""]), modeKey(c.tonic, c.minor ? "minor" : "major"));
+      return;
+    }
+    const cad = e.target.closest("[data-cad]");
+    if (cad) {
+      const i = +cad.dataset.cad, [t, m] = kn.fig.cadences[Math.floor(i / 4)].key;
+      stopExtra();
+      knLight(i);
+      sound(chordObj(kn.fig.seq[i]), modeKey(t, m ? "minor" : "major"));
+      return;
+    }
+    if (e.target.closest("button") === knPlay) {
+      if (g.extra && g.extra.near) { stopExtra(); return; }
+      const steps = kn.fig.seq.map((c, i) => { const [t, m] = kn.fig.cadences[Math.floor(i / 4)].key; return { i, chord: chordObj(c), key: modeKey(t, m ? "minor" : "major") }; });
+      playSeq(steps, false, (s) => knLight(s.i), () => { knLight(-1); knPlay.textContent = kn.fig.play; });
+      g.extra.near = true;
+      knPlay.textContent = "Stop";
+    }
+  });
+  knFig.addEventListener("keydown", (e) => {
+    if (e.target.closest(".kn-key") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+
+  // A new key: no key picked, the grid drawn again round the new home key
+  function keyChanged() {
+    kn.pick = null;
+    renderNear();
+  }
+  g.onKey(keyChanged);
+  keyChanged();
+});
+</script>
+</body>
+</html>

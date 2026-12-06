@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "sh scripts/vercel_build.sh",
+  "outputDirectory": "out/site",
+  "redirects": [{ "source": "/start.html", "destination": "/", "permanent": false }]
+}

@@ -1,0 +1,25 @@
+[project]
+name = "muscriptor-model"
+version = "0.1.0"
+description = "MuScriptor (Mirelo x Kyutai) multi-instrument transcription, for comparison with YourMT3+"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "muscriptor",
+    "librosa",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# CUDA wheels on Windows and Linux; macOS has none, so it takes PyPI's (CPU and Apple GPU)
+torch = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+torchaudio = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

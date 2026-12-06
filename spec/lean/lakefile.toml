@@ -1,0 +1,11 @@
+name = "music-spec"
+defaultTargets = ["MusicSpec", "tables"]
+
+# The spec and its proofs: checked once by `lake build`.
+[[lean_lib]]
+name = "MusicSpec"
+
+# Writes the tables that scripts/spec_test.py compares with the Python.
+[[lean_exe]]
+name = "tables"
+root = "Tables"

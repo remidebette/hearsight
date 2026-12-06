@@ -1,0 +1,16 @@
+// The browser files whose JSDoc types TypeScript checks (`npm run typecheck`, scripts/npm_test.py): nothing is
+// written, the files run as they are. The list grows as files are typed (PLAN.md, section D, the front-end stack).
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"],
+    "types": []
+  },
+  "files": ["hearsight/webui/theory.js", "hearsight/webui/util.js"]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "hearsight",
+  "private": true,
+  "description": "Development tools for the browser code (types, tests, the elements' manifest, the single-file guides) and the source of the pages' copies of Lit and smplr (npm run vendor); the pages themselves need no install",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.views.json",
+    "test": "vitest run",
+    "vendor": "node scripts/vendor_lit.mjs && node scripts/vendor_smplr.mjs",
+    "manifest": "cem analyze",
+    "guides": "node scripts/build_guides.mjs",
+    "site": "node scripts/build_guides.mjs --site && uv run --no-sync scripts/site_check.py out/site"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "0.11.0",
+    "happy-dom": "21.0.4",
+    "rolldown": "1.2.16",
+    "tonal": "6.5.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "lit": "3.3.3",
+    "smplr": "1.1.0"
+  },
+  "customElements": "custom-elements.json"
+}
