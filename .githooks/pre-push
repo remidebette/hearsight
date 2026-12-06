@@ -1,4 +1,19 @@
 #!/bin/sh
-# The quick checks (scripts/quick_check.py, about 30 s, no GPU) before anything reaches GitHub.
-# Skip: git push --no-verify.
+# Before anything reaches GitHub. Skip: git push --no-verify.
+#
+# 1. A push to the public repository (remidebette/hearsight) carries only commits that descend from its first
+#    commit, 4865be6. The project began in a private repository whose history is kept apart; a clone that still holds
+#    those branches could otherwise publish them with one `git push`. Such a push is refused here.
+case "$2" in
+  *github.com/remidebette/hearsight | *github.com/remidebette/hearsight.git | *github.com:remidebette/hearsight.git)
+    while read -r local_ref local_sha remote_ref remote_sha; do
+      [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue   # a deletion
+      if ! git merge-base --is-ancestor 4865be6 "$local_sha" 2>/dev/null; then
+        echo "pre-push: $local_ref does not descend from the public repository's first commit (4865be6): refused" >&2
+        exit 1
+      fi
+    done
+    ;;
+esac
+# 2. The quick checks (scripts/quick_check.py, no GPU).
 exec uv run --quiet --no-sync scripts/quick_check.py
