@@ -832,7 +832,7 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 @keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--major) 35%, transparent); } }
 .gx-open-btn.st-call { animation: st-call 1.4s ease-in-out 4; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  #st-story-svg { left: 0; right: 0; top: 0; bottom: auto; height: 60vh; height: 60svh; width: 100%; }
+  #st-story-svg { left: 0; right: 0; top: 8vh; top: 8svh; bottom: auto; height: 72vh; height: 72svh; width: 100%; }
   .st-stage { background: radial-gradient(ellipse at 50% 28%, var(--stage-glow) 0%, var(--st-bg) 60%); }
   .st-step { align-items: flex-end; padding: 0 0 64px; }
   .st-card, .st-hero .st-card { width: 100%; padding: 18px 18px 8px; font-size: 0.98rem;

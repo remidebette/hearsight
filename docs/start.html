@@ -305,12 +305,12 @@ on a computer).</li>
     });
     draw(next);
     // the cards fade as they leave: at the window's edges, and on a narrow window before they pass over the drawing
-    const H = innerHeight, under = svg.getBoundingClientRect().bottom, narrow = svg.getBoundingClientRect().left < 40;
+    const H = innerHeight, narrow = svg.getBoundingClientRect().left < 40;
     for (const c of cards) {
       const r = c.getBoundingClientRect();
       // the opening card fades as the story starts, wherever it is
       const o = c === cards[0] ? 1 - span(s, 0.08, 0.5)
-        : narrow ? clamp((r.top - under * 0.45) / (under * 0.3))
+        : narrow ? clamp((r.top - H * 0.2) / (H * 0.25))
         : clamp(Math.min(r.bottom / (H * 0.3), (H - r.top) / (H * 0.3)));
       c.style.opacity = o.toFixed(3);
       c.style.visibility = o < 0.02 ? "hidden" : "";
