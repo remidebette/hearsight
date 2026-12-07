@@ -270,7 +270,7 @@ on a computer).</li>
     piano.style.opacity = (mix(0.45, 1, span(s, 0, 0.8)) * (1 - span(s, 2.2, 2.85))).toFixed(3);
     // the opening's soft focus clears as the first step comes in, with the scroll, not at a card's edge
     const blur = mix(6, 0, span(s, 0.05, 0.85));
-    svg.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+    svg.style.filter = `blur(${blur > 0.05 ? blur.toFixed(2) : 0}px)`;   // never unset: a phone redrew the drawing elsewhere when it was
     cue.style.opacity = (1 - span(s, 0.02, 0.3)).toFixed(3);
     cue.style.visibility = s > 0.3 ? "hidden" : "";
     piano.style.pointerEvents = s < 2.5 ? "auto" : "none";
