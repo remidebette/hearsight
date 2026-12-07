@@ -251,6 +251,8 @@ export class ExquisView extends LitElement {
 
   // The drawing, handed the markup once it is there; what was set before goes to it
   firstUpdated() {
+    // the guides' Do Ré Mi names when the reader chose them (docs/guide_site.js GuideSite.watchNames; none in the app)
+    /** @type {any} */ (globalThis).GuideSite?.watchNames?.(this.renderRoot);
     const send = (type, detail) => this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
     this._pads = exquisPads(this.renderRoot, {
       store: this.store, layout: this.settings, follow: this.follow, arrowNote: () => this.arrowNote(),

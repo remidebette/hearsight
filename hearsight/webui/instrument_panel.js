@@ -183,6 +183,8 @@ export class InstrumentPanel extends LitElement {
   }
 
   firstUpdated() {
+    // the guides' Do Ré Mi names when the reader chose them (docs/guide_site.js GuideSite.watchNames; none in the app)
+    /** @type {any} */ (globalThis).GuideSite?.watchNames?.(this.renderRoot);
     const view = /** @type {any} */ (this.renderRoot.querySelector(".view"));
     this._host = panelHost(view, { store: this.store, link: this.link, doc: this.ownerDocument });
     this._send(view);

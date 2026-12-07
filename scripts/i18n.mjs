@@ -27,7 +27,8 @@
 // so that a translation of a sentence slightly changed can be taken back by hand; they are dropped at the next update.
 //
 // Usage:
-//   node scripts/i18n.mjs update fr [page.html ...]    the catalogues brought up to date with the pages (all by default)
+//   node scripts/i18n.mjs update fr [page.html ...]    the catalogues brought up to date with the pages (all by default;
+//                                                      the shared one with all, or when _shared.txt is named)
 //   node scripts/i18n.mjs status fr                    per page: pieces translated, left, gone
 //   node scripts/i18n.mjs check fr                     a translation's tags and links differ from its English: exit 1
 //   node scripts/i18n.mjs missing fr page.html         the English pieces of a page still without translation
@@ -44,7 +45,7 @@ export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.htm
   "shapes.html", "otherkeys.html", "chains.html", "sketch.html", "layouts.html", "proofs.html", "theory.html",
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)
-const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
+const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "hearsight/webui/util.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
   "docs/theory_pages.js", "hearsight/webui/instrument_panel.js", "hearsight/webui/panel_host.js",
   "hearsight/webui/piano_view.js", "hearsight/webui/exquis_view.js"];
 const SHARED = "_shared.txt";
@@ -147,7 +148,7 @@ export function pieces(html) {
 // The strings of the scripts' t("...") calls in a text
 export function scriptStrings(src) {
   const out = [];
-  const re = /(?<![\w$.])(?:GuideSite\.)?t\(\s*"((?:[^"\\\n]|\\.)*)"/g;
+  const re = /(?<![\w$.])(?:(?:GuideSite|Util)\.)?t\(\s*"((?:[^"\\\n]|\\.)*)"/g;
   let m;
   while ((m = re.exec(src))) out.push(JSON.parse(`"${m[1]}"`));
   return out;
@@ -249,8 +250,9 @@ export function update(lang, pages = SITE_PAGES) {
     writeCatalogue(file, lang, [...live, ...gone], title);
     return { total: live.length, done: live.filter((e) => e.tr).length, gone: gone.length };
   };
-  const report = { [SHARED]: merge(catFile(lang, SHARED), shared, "Shared by the pages") };
-  for (const page of pages) {
+  // the shared catalogue only when every page is brought up to date (or it is named): one page's update leaves it alone
+  const report = pages.length === SITE_PAGES.length || pages.includes(SHARED) ? { [SHARED]: merge(catFile(lang, SHARED), shared, "Shared by the pages") } : {};
+  for (const page of pages.filter((p) => p !== SHARED)) {
     const own = found[page].filter((e) => !(e.kind === "en" && count.get(e.en) >= SHARED_FROM) && !sharedSeen.has(e.kind + ":" + e.en));
     report[page] = merge(catFile(lang, page), own, page);
   }

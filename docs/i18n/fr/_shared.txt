@@ -258,6 +258,9 @@ fr: Elle fonctionne sur votre propre ordinateur, pas sur ce site.
 js: port {port} of your computer
 fr: le port {port} de votre ordinateur
 
+js: Names
+fr: Noms
+
 js: Further down this page
 fr: Plus bas sur cette page
 

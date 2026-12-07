@@ -186,7 +186,11 @@ export class PianoView extends LitElement {
     this.dispatchEvent(new CustomEvent("settings-change", { detail: { settings: this.settings, place: false }, bubbles: true, composed: true }));
   }
 
-  firstUpdated() { this._later(); }
+  firstUpdated() {
+    // the guides' Do Ré Mi names when the reader chose them (docs/guide_site.js GuideSite.watchNames; none in the app)
+    /** @type {any} */ (globalThis).GuideSite?.watchNames?.(this.renderRoot);
+    this._later();
+  }
   updated() { if (this.hasUpdated) this._later(); }
   _later() {
     if (this._due) return;

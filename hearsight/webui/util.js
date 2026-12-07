@@ -5,10 +5,19 @@
                       and the guides' one rule (FILL: struck nearly full, dimmed towards half while held, faded out
                       over FILL.release after its end); note {seen, off, offSeen, vel}: when the page learnt of its
                       start, its end (null while it sounds), when the page learnt of the end, its velocity
+     Util.t(english, vars)   the words in the page's language: the guides' GuideSite.t (docs/guide_site.js, a page of
+                      the public site in French, scripts/i18n.mjs) when it is there, else the English with each {name}
+                      filled in (the app, Node); the English is written as the call's literal first argument
 
    Limits: an ES module (no build step), its API the named exports (`import * as Util from "./util.js"`), loaded with
    theory.js and set as the global Util for the scripts not yet modules in the same way (see theory.js). It touches no
    document. Its types are JSDoc comments, checked by TypeScript (tsconfig.json, scripts/npm_test.py). */
+/** @type {(s: string, vars?: Record<string, unknown>) => string} */
+export const t = (s, vars) => {
+  const site = /** @type {any} */ (globalThis).GuideSite;
+  if (site && site.t) return site.t(s, vars);
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
+};
 /** @type {Record<string, string>} */
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 /** @type {(s: unknown) => string} */

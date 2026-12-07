@@ -41,9 +41,9 @@ describe("pieces of a page", () => {
 });
 
 describe("the scripts' strings", () => {
-  it("are read from t(\"...\") and GuideSite.t(\"...\") calls", () => {
-    expect(scriptStrings('a = GuideSite.t("Step {n}", { n }); b = t("A \\"quoted\\" one"); c = at("no"); d = x.t("no")'))
-      .toEqual(["Step {n}", 'A "quoted" one']);
+  it("are read from t(\"...\"), GuideSite.t(\"...\") and Util.t(\"...\") calls", () => {
+    expect(scriptStrings('a = GuideSite.t("Step {n}", { n }); b = t("A \\"quoted\\" one"); c = at("no"); d = x.t("no"); e = Util.t("Kept")'))
+      .toEqual(["Step {n}", 'A "quoted" one', "Kept"]);
   });
 });
 
@@ -63,6 +63,21 @@ describe("a translated page", () => {
     expect(fr.t("Not there")).toBe("Not there");
     expect(fr.lang).toBe("fr");
     expect(make(null).t("Step {n}", { n: 3 })).toBe("Step 3");
+  });
+});
+
+describe("Do Ré Mi names (GuideSite.solfege)", () => {
+  const src = readFileSync(join(ROOT, "docs", "guide_site.js"), "utf-8");
+  const G = new Function("window", src + "\nreturn GuideSite;")({ GUIDE_I18N: { lang: "fr", base: "../", dict: {} } });
+  it("is the default on a French page, letters on an English one", () => {
+    expect(G.noteNames).toBe("solfege");
+    expect(new Function("window", src + "\nreturn GuideSite;")({}).noteNames).toBe("letters");
+  });
+  it("names notes and chords, and leaves words, numerals and the article alone", () => {
+    expect(G.solfege("C E G sounds bright, and D F A")).toBe("Do Mi Sol sounds bright, and Ré Fa La");
+    expect(G.solfege("F♯m7 to B♭maj7, C/E, G7, Csus4, Bø7, C°7, E+")).toBe("Fa♯m7 to Si♭maj7, Do/Mi, Sol7, Dosus4, Siø7, Do°7, Mi+");
+    expect(G.solfege("A minor, A chord, Am, A♭ major")).toBe("La minor, A chord, Lam, La♭ major");
+    expect(G.solfege("Chords, Dorian, ii–V–I, C’est, Do Ré Mi")).toBe("Chords, Dorian, ii–V–I, C’est, Do Ré Mi");
   });
 });
 

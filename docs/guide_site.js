@@ -16,6 +16,15 @@
      carries its scripts' words in window.GUIDE_I18N ({lang, base, dict}); GuideSite.t(english, {name})
      gives the translation, or the English when there is none (and on every English page), with each {name} filled in.
      The glossary's definitions and the tabs' names go through it too.
+   - Note names: the reader picks letters (C D E, as in English) or fixed-do names (Do Ré Mi, as taught in France and
+     elsewhere) in the bar's Names menu, kept (localStorage hearsight.noteNames; by default Do Ré Mi on a page in French,
+     letters otherwise). The pages and their figures are written with letters; with Do Ré Mi chosen, GuideSite.watchNames
+     rewrites every note and chord name the page shows (text, and the title and aria-label read aloud), as it is drawn
+     and each time a figure redraws (a MutationObserver), in the page and in the shadow roots the instrument panel's
+     elements hand it: C → Do, F♯m7 → Fa♯m7, F/G → Fa/Sol. A name is a capital A to G standing alone or followed only
+     by an accidental, a chord's quality or its numbers ("C", "B♭", "Am7", "Csus4", "G7"); a capital A followed by a
+     word in small letters is the English article and stays, as do the sources (details.src), code, the user's own
+     input fields, and what is marked data-letters. Changing the menu reloads the page.
    Pure: GuideSite.target(page, hash) is the address an old one goes on to (null: it stays), run in Node by
    scripts/guide_site.test.mjs against every page's ids.
    Limits: the page is named by the last part of its address, so a page served under another name (a prettified
@@ -148,6 +157,65 @@ var GuideSite = (function () {
     const out = Object.prototype.hasOwnProperty.call(I18N.dict, s) ? I18N.dict[s] : s;
     return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : out;
   }
+  // Note names (see the head of this file): "letters" or "solfege"
+  const NAMES_KEY = "hearsight.noteNames";
+  let noteNames = I18N.lang === "fr" ? "solfege" : "letters";
+  try { const kept = typeof localStorage !== "undefined" && localStorage.getItem(NAMES_KEY); if (kept === "letters" || kept === "solfege") noteNames = kept; } catch (e) { /* no storage */ }
+  const DO = { C: "Do", D: "Ré", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+  // A note or chord name in letters: the letter, an accidental, a quality, numbers (alterations: ♭5, ♯11), nothing else
+  const NAME = /(?<![\p{L}\p{N}'’#_-])([A-G])(?=[♯♭𝄪𝄫]?(?:maj|min|dim|aug|sus|add|m|M|ø|°|\+)?(?:\d+)?(?:[♯♭]\d+)*(?![\p{L}\p{N}'’_]))/gu;
+  const ARTICLE = /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u;   // "A chord", not "A minor"
+  const solfege = (text) => text.replace(NAME, (m, l, at, all) => (l === "A" && ARTICLE.test(all.slice(at, at + 12)) ? m : DO[l]));
+  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch";
+  function convert(node) {
+    if (node.nodeType === 3) {
+      const p = node.parentElement;
+      if (p && p.closest && p.closest(SKIP)) return;
+      const out = solfege(node.data);
+      if (out !== node.data) node.data = out;
+      return;
+    }
+    if (node.nodeType !== 1 && node.nodeType !== 11) return;
+    if (node.nodeType === 1) {
+      if (node.closest(SKIP)) return;
+      for (const a of ["title", "aria-label"]) {
+        const v = node.getAttribute(a);
+        if (v) { const out = solfege(v); if (out !== v) node.setAttribute(a, out); }
+      }
+    }
+    for (const k of node.childNodes) convert(k);
+  }
+  // Rewrites a root's names now and as it changes (Do Ré Mi chosen only)
+  function watchNames(root) {
+    if (noteNames !== "solfege" || !root || typeof MutationObserver === "undefined") return;
+    convert(root);
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === "characterData") convert(m.target);
+        else if (m.type === "attributes") convert(m.target);
+        else for (const n of m.addedNodes) convert(n);
+      }
+    }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label"] });
+  }
+  // The bar's Names menu, after the key's
+  function namesMenu() {
+    const bar = document.querySelector(".guide-bar");
+    if (!bar || bar.querySelector(".names-pick")) return;
+    const span = document.createElement("span");
+    span.className = "names-pick";
+    span.setAttribute("data-letters", "");
+    const label = document.createElement("label"), sel = document.createElement("select");
+    label.htmlFor = sel.id = "note-names";
+    label.textContent = t("Names");
+    for (const [v, words] of [["letters", "C D E"], ["solfege", "Do Ré Mi"]]) sel.add(new Option(words, v, false, v === noteNames));
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem(NAMES_KEY, sel.value); } catch (e) { /* no storage */ }
+      location.reload();
+    });
+    span.append(label, sel);
+    const key = bar.querySelector(".keypick");
+    key ? key.after(span) : bar.prepend(span);
+  }
   // The address `page#hash` goes on to (the search kept by the caller), or null when it stays
   function target(page, hash) {
     const here = MOVED[page];
@@ -222,6 +290,8 @@ var GuideSite = (function () {
     addEventListener("hashchange", goOn);
     addEventListener("DOMContentLoaded", () => {
       chips();
+      namesMenu();
+      watchNames(document.documentElement);
       const toc = document.querySelector("nav.toc > details");
       if (toc && matchMedia("(min-width: 1100px)").matches) toc.open = true;
       // a phone's row of tabs scrolls sideways (guide.css): the current tab in view, the page itself not scrolled
@@ -235,5 +305,6 @@ var GuideSite = (function () {
       });
     });
   }
-  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base };
+  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
+    get noteNames() { return noteNames; }, solfege, watchNames };
 })();
