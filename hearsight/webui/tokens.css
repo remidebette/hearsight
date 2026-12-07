@@ -16,7 +16,7 @@
    The light / dark choice is data-theme="light" / "dark" on the root element (each page's script in <head>, from
    what is stored); none: the system's.
 
-   Fonts: --font-app (the app's pages, the bar and the block at the top of the guides, the on-screen Exquis's panel in
+   Fonts: --font-display (the guides' titles and the site's name: a serif the system has, no web font), --font-app (the app's pages, the bar and the block at the top of the guides, the on-screen Exquis's panel in
    a guide, the guides' figures' labels), --font-guide (the guides' text). The live page's canvas labels and two of
    its small labels name system-ui alone, a canvas cannot read a custom property. Sizes stay with the rules that use
    them: none is shared as a value.
@@ -27,6 +27,7 @@
 :root {
   --font-app: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-guide: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 
 /* The app's palette. The --key-... tokens are the on-screen piano's (piano_view.js): its keys stay light and dark as a
@@ -65,32 +66,40 @@
   --key-root: #a9c1fa; --key-tonic: #141416;
 }
 
-/* The guides' palette: the text's ink and paper, the colours of the guides' figures (the keys mode, the band mode,
-   the page, what they share, a warning, the arrows, a note missing, a note in), the drawn keyboards' keys
-   (moves.html) */
+/* The guides' palette, one look for the whole site (Start's): warm paper in light, a dark concert hall in dark. The
+   text's ink and paper, the colours of the guides' figures (the keys mode, the band mode, the page, what they share, a
+   warning, the arrows, a note missing, a note in; --band is the chord lit, in the major chords' amber), the drawn
+   keyboards' keys (moves.html), the two kinds of triads (--major amber, --minor blue, and their soft fills), the light
+   behind a page's opening and the lines on it (--stage-glow, --stage-line) */
 :root.guide {
-  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #dcd8cf; --code-bg: #f2efe8;
-  --keys: #c2410c; --keys-soft: #fff0e6; --band: #6d28d9; --band-soft: #f2ecff;
-  --page: #0f766e; --page-soft: #e3f4f1; --shared: #1d4ed8; --shared-soft: #e8efff;
-  --warn: #b45309; --warn-soft: #fff6e0; --arrow: #6b6f76; --miss: #c0262d;
-  --miss-soft: #fde4e4; --in: #15803d; --in-soft: #dcf3e2; --wkey: #ffffff; --bkey: #2b2c30;
+  --bg: #f5f1e8; --panel: #fffcf6; --ink: #1f1c17; --muted: #6b645a; --line: #e0d8c8; --code-bg: #efe8da;
+  --keys: #b4470f; --keys-soft: #fbe7d9; --band: #9a5a00; --band-soft: #f8e6c4;
+  --page: #15775f; --page-soft: #daefe6; --shared: #2f5bc8; --shared-soft: #e4ebfb;
+  --warn: #a15207; --warn-soft: #fbf0d6; --arrow: #646870; --miss: #b42318;
+  --miss-soft: #fbe2df; --in: #14773a; --in-soft: #dcf0e2; --wkey: #fffdf8; --bkey: #24221e;
+  --major: #c27a12; --major-soft: #f6e3bf; --minor: #3d68d6; --minor-soft: #e2e9f8;
+  --stage-glow: #fffaf0; --stage-line: rgba(31, 28, 23, 0.16);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root.guide:not([data-theme="light"]) {
-    --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
-    --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
-    --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+    --bg: #0e0f13; --panel: #17181e; --ink: #ece6da; --muted: #9c968b; --line: #2b2d36; --code-bg: #1d1f27;
+    --keys: #fb923c; --keys-soft: #3a2415; --band: #f0b45a; --band-soft: #3a2a12;
+    --page: #4fd1a5; --page-soft: #10302a; --shared: #7aa2f5; --shared-soft: #18264a;
     --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
-    --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #cfccc6; --bkey: #101114;
+    --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #e4ded2; --bkey: #0b0b0e;
+    --major: #f0b45a; --major-soft: #2e2414; --minor: #6f9cf2; --minor-soft: #161f33;
+    --stage-glow: #1b1d27; --stage-line: rgba(236, 230, 218, 0.22);
     color-scheme: dark;
   }
 }
 :root.guide[data-theme="dark"] {
-  --bg: #141518; --panel: #1c1e22; --ink: #e9e7e3; --muted: #a3a6ad; --line: #34373e; --code-bg: #24272c;
-  --keys: #fb923c; --keys-soft: #3a2415; --band: #b197fc; --band-soft: #2a2142;
-  --page: #2dd4bf; --page-soft: #10302c; --shared: #7aa7ff; --shared-soft: #18264a;
+  --bg: #0e0f13; --panel: #17181e; --ink: #ece6da; --muted: #9c968b; --line: #2b2d36; --code-bg: #1d1f27;
+  --keys: #fb923c; --keys-soft: #3a2415; --band: #f0b45a; --band-soft: #3a2a12;
+  --page: #4fd1a5; --page-soft: #10302a; --shared: #7aa2f5; --shared-soft: #18264a;
   --warn: #fbbf24; --warn-soft: #3a2e10; --arrow: #9aa0a8; --miss: #ff6b6b;
-  --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #cfccc6; --bkey: #101114;
+  --miss-soft: #3f1c1e; --in: #4ade80; --in-soft: #123322; --wkey: #e4ded2; --bkey: #0b0b0e;
+  --major: #f0b45a; --major-soft: #2e2414; --minor: #6f9cf2; --minor-soft: #161f33;
+  --stage-glow: #1b1d27; --stage-line: rgba(236, 230, 218, 0.22);
   color-scheme: dark;
 }

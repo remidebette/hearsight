@@ -4,7 +4,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.6 var(--font-guide); }
+  font: 17px/1.62 var(--font-guide); }
 a { color: var(--shared); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; background: var(--code-bg);
@@ -61,16 +61,16 @@ dl.io dd { margin: 0; min-width: 0; }
 @media (max-width: 560px) { dl.io { grid-template-columns: 1fr; } dl.io dd { margin-bottom: 6px; } }
 .tag.lean { background: var(--band-soft); color: var(--band); margin-left: 0; }
 .tag.all { background: var(--page-soft); color: var(--page); margin-left: 0; }
-/* Which of section 3's two readings a heading or a line comes from: Tagg's or the loop model's. Quiet, an outline
+/* Which of section 3's two lines a line comes from: home and away (Tagg's positions) or where the push lands (the loop model). Quiet, an outline
    only, so it does not read as a level of proof. In the markup .tag.tagg and .tag.model; on the lines the figures
    write, the same label from here, by the line's place in its card, so the page's functions print what they did:
    "Play it" (#pl-loop: the line after the slots, then the next), the loops from the home chord (#fam-list) and in a
    mode (#md-list: the first line, then the second and third) */
 .tag.tagg, .tag.model { background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
 #pl-loop .slots + p:not(:last-child)::before, #fam-list .fam small:first-of-type::before,
-#md-list .fam small:first-of-type::before { content: "Tagg"; }
+#md-list .fam small:first-of-type::before { content: "home"; }
 #pl-loop .slots + p + p::before, #fam-list .fam small:nth-of-type(2)::before,
-#md-list .fam small:nth-of-type(2)::before, #md-list .fam small:nth-of-type(3)::before { content: "loop model"; }
+#md-list .fam small:nth-of-type(2)::before, #md-list .fam small:nth-of-type(3)::before { content: "lands"; }
 #pl-loop .slots + p::before, #fam-list .fam small::before, #md-list .fam small::before {
   display: inline-block; font-size: 0.68rem; line-height: 1.4; padding: 0 6px; margin-right: 5px; border: 1px solid var(--line);
   border-radius: 999px; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; vertical-align: 1px; }
@@ -80,6 +80,11 @@ td.weak { background: var(--shared-soft); }
 td.home { background: var(--code-bg); font-weight: 600; }
 table.grid { width: auto; }
 table.grid td, table.grid th { text-align: center; min-width: 4.5em; }
+/* Figures as cards on the paper; the Tonnetz's triangles tinted by kind, major amber and minor blue (the site's look:
+   docs/guide.css, its end) */
+figure { border-radius: 16px; padding: 16px; box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgb(0 0 0 / .35); }
+figcaption { font-size: 0.95rem; }
+nav.toc a.on { border-left-color: var(--major); }
 /* SVG figures: every colour comes from the tokens above, so both themes work. Strong moves are solid
    and orange, weak moves dashed and blue: the dash carries the meaning without the colour. */
 svg text { fill: var(--ink); font-family: var(--font-app); font-size: 13px; }
@@ -105,8 +110,8 @@ svg .badge { fill: var(--panel); stroke: var(--muted); stroke-width: 1; }
 td small, .slot small, .mv small { display: block; color: var(--muted); font-size: 0.8em; font-weight: 400; }
 /* The playable Tonnetz. Each triangle is a button: .on is the chord sounding, .nb a chord one flip from it,
    .snd a note of the chord. Minor triangles are shaded so the two kinds read apart without the names. */
-svg .tr { fill: var(--panel); stroke: var(--line); stroke-width: 1.3; cursor: pointer; }
-svg .tr.min { fill: var(--code-bg); }
+svg .tr { fill: color-mix(in srgb, var(--major-soft) 55%, var(--panel)); stroke: var(--line); stroke-width: 1.3; cursor: pointer; }
+svg .tr.min { fill: color-mix(in srgb, var(--minor-soft) 70%, var(--panel)); }
 svg .tr:hover, svg .tr:focus-visible { stroke: var(--ink); outline: none; }
 svg .tr.nb { fill: var(--page-soft); stroke: var(--page); stroke-width: 1.6; }
 svg .tr.on { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.6; }
@@ -740,15 +745,18 @@ h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
 #mk-slots .slot { min-width: 3.6em; }
 
 /* Start's story (docs/start.html): a stage that fills the window and stays while seven cards scroll over it. The stage
-   is dark in both themes, as a concert hall is; the notes are lights on it. Its look is its own (--st-*), the rest of
-   the page keeps the guides' palette. Wide windows: the drawing on the right, the cards in a column on the left;
+   follows the theme like the rest of the site (dark: a concert hall, the notes lights on it; light: paper); its names
+   (--st-*) read the guides' tokens. Wide windows: the drawing on the right, the cards in a column on the left;
    narrow ones: the drawing in the upper part, the cards over the lower part. */
-.st-story { --st-bg: #0e0f13; --st-ink: #ece6da; --st-dim: #9c968b; --st-line: rgba(236, 230, 218, 0.22);
-  --st-major: #f0b45a; --st-minor: #6f9cf2; --st-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  position: relative; background: var(--st-bg); color: var(--st-ink); }
+.st-page { --st-bg: var(--bg); --st-ink: var(--ink); --st-dim: var(--muted); --st-line: var(--stage-line);
+  --st-major: var(--major); --st-minor: var(--minor); --st-serif: var(--font-display);
+  --st-wash: color-mix(in srgb, var(--major) 12%, transparent); --st-edge: color-mix(in srgb, var(--major) 55%, transparent); }
+/* The key bar lies over the stage's top edge instead of pushing it down (hidden there, it comes back with the loops) */
+.st-page .guide-bar { margin-bottom: calc(-1 * var(--guide-bar-h)); }
+.st-story { position: relative; background: var(--st-bg); color: var(--st-ink); }
 .st-story::after { content: ""; display: block; height: 18vh; background: linear-gradient(var(--st-bg), var(--bg)); }
 .st-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
-  background: radial-gradient(ellipse at 65% 45%, #1b1d27 0%, var(--st-bg) 62%); }
+  background: radial-gradient(ellipse at 65% 45%, var(--stage-glow) 0%, var(--st-bg) 62%); }
 #st-story-svg { position: absolute; left: 36vw; top: 6vh; width: 60vw; height: 88vh; }
 .st-steps { position: relative; margin-top: -100vh; margin-top: -100svh; z-index: 1; pointer-events: none; }
 .st-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 0 max(4vw, 16px);
@@ -761,20 +769,28 @@ h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
 .st-card em { font-style: italic; color: var(--st-major); }
 .st-eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--st-dim); margin: 0 0 10px; }
 .st-lead { font-size: 1.15rem; color: var(--st-ink); }
-.st-card p { color: #d8d2c6; }
-.st-card a { color: #f6d39c; }
-.st-card a.term { color: inherit; text-decoration-color: rgba(240, 180, 90, 0.7); }
+.st-card p { color: color-mix(in srgb, var(--st-ink) 88%, var(--st-bg)); }
+.st-card a { color: var(--band); }
+.st-card a.term { color: inherit; text-decoration-color: var(--st-edge); }
 .st-more { color: var(--st-dim) !important; font-size: 0.92rem; }
 .st-hero .st-card { width: min(34vw, 520px); }
 .st-cta, .st-try { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
 .st-btn, .st-card .st-try button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 18px;
-  border-radius: 999px; border: 1px solid rgba(240, 180, 90, 0.55); background: rgba(240, 180, 90, 0.12);
+  border-radius: 999px; border: 1px solid var(--st-edge); background: var(--st-wash);
   color: var(--st-ink) !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 0; }
-.st-btn:hover, .st-card .st-try button:hover { background: rgba(240, 180, 90, 0.24); }
+.st-btn:hover, .st-card .st-try button:hover { background: color-mix(in srgb, var(--major) 24%, transparent); }
 .st-btn.st-quiet { border-color: var(--st-line); background: transparent; }
 .st-arrow { color: var(--st-major); font-weight: 700; }
 .st-card details.src > summary { color: var(--st-dim); border-color: var(--st-dim); }
 .st-card details.src > div { color: var(--st-dim); }
+/* The cue to scroll, at the foot of the opening, gone with the first step */
+.st-cue { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; min-width: 44px; min-height: 44px; color: var(--st-dim); text-decoration: none;
+  font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.st-cue:hover { color: var(--st-ink); }
+.st-cue svg { width: 26px; height: 26px; fill: none; stroke: var(--st-major); stroke-width: 2; stroke-linecap: round;
+  stroke-linejoin: round; animation: st-bob 1.8s ease-in-out infinite; }
+@keyframes st-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 /* The rail: one mark a step, the one in view long */
 .st-rail { position: absolute; left: max(4vw, 16px); bottom: 22px; display: flex; gap: 6px; z-index: 2; }
 .st-rail a { display: block; width: 14px; height: 24px; position: relative; transition: width 0.3s; }
@@ -782,7 +798,7 @@ h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
 .st-rail a[aria-current]::after { background: var(--st-major); }
 .st-rail a[aria-current] { width: 30px; }
 /* The drawing */
-#st-story-svg .st-key { fill: url(#st-ivory); stroke: #0e0f13; stroke-width: 2; cursor: pointer; }
+#st-story-svg .st-key { fill: url(#st-ivory); stroke: var(--bkey); stroke-width: 2; cursor: pointer; }
 #st-story-svg .st-key.black { fill: url(#st-ebony); stroke: #000; }
 #st-story-svg .st-key.snd { fill: #f6d39c; }
 #st-story-svg .st-key.black.snd { fill: #9a6a2a; }
@@ -798,31 +814,32 @@ h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
 #st-story-svg .home-marks { opacity: var(--tris, 0); }
 #st-story-svg .home-mark { stroke: var(--st-major); opacity: 0.8; }
 #st-story-svg .st-dot { cursor: pointer; }
-#st-story-svg .st-dot .core { fill: #15161c; stroke: rgba(236, 230, 218, 0.6); stroke-width: 1.4; transition: fill 0.2s, stroke 0.2s; }
+#st-story-svg .st-dot .core { fill: var(--panel); stroke: color-mix(in srgb, var(--st-ink) 60%, transparent); stroke-width: 1.4; transition: fill 0.2s, stroke 0.2s; }
 #st-story-svg .st-dot .halo { fill: var(--st-major); opacity: 0; transition: opacity 0.25s; }
 #st-story-svg .st-dot .nt { fill: var(--st-ink); font-size: 17px; font-weight: 600; pointer-events: none; }
 #st-story-svg .st-dot.snd .halo { opacity: 0.75; }
-#st-story-svg .st-dot.snd .core { fill: #3a2a12; stroke: var(--st-major); stroke-width: 2.4; }
+#st-story-svg .st-dot.snd .core { fill: var(--band-soft); stroke: var(--st-major); stroke-width: 2.4; }
 #st-story-svg.ring .st-dot.anchor .core { stroke: var(--st-major); stroke-width: 3; }
 #st-story-svg .st-dot:focus-visible { outline: none; }
-#st-story-svg .st-dot:focus-visible .core { stroke: #fff; stroke-width: 3; }
+#st-story-svg .st-dot:focus-visible .core { stroke: var(--st-ink); stroke-width: 3; }
 /* While the stage fills the window, the bar of the key and the sound steps aside (it comes back with the loops) */
 html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 .guide-bar { transition: opacity 0.3s; }
-@keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px rgba(240, 180, 90, 0.35); } }
+@keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--major) 35%, transparent); } }
 .gx-open-btn.st-call { animation: st-call 1.4s ease-in-out 4; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   #st-story-svg { left: 0; right: 0; top: 1vh; bottom: auto; height: 52vh; height: 52svh; width: 100%; }
-  .st-stage { background: radial-gradient(ellipse at 50% 28%, #1b1d27 0%, var(--st-bg) 60%); }
+  .st-stage { background: radial-gradient(ellipse at 50% 28%, var(--stage-glow) 0%, var(--st-bg) 60%); }
   .st-step { align-items: flex-end; padding: 0 0 64px; }
   .st-card, .st-hero .st-card { width: 100%; padding: 18px 18px 8px; font-size: 0.98rem;
-    background: linear-gradient(rgba(14, 15, 19, 0.7), rgba(14, 15, 19, 0.92) 30%); backdrop-filter: blur(6px);
+    background: linear-gradient(color-mix(in srgb, var(--st-bg) 70%, transparent), color-mix(in srgb, var(--st-bg) 92%, transparent) 30%); backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px); border-top: 1px solid var(--st-line); }
   .st-hero { align-items: flex-start; padding-top: 3vh; }
-  .st-hero .st-card { border: 0; background: linear-gradient(rgba(14, 15, 19, 0.92) 70%, rgba(14, 15, 19, 0)); padding-bottom: 28px; }
+  .st-hero .st-card { border: 0; background: linear-gradient(color-mix(in srgb, var(--st-bg) 85%, transparent) 60%, transparent);
+    backdrop-filter: none; -webkit-backdrop-filter: none; padding-bottom: 28px; }
   .st-card h2 { font-size: 1.65rem; }
   .st-rail { bottom: auto; top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gx-open-btn.st-call { animation: none; }
+  .gx-open-btn.st-call, .st-cue svg { animation: none; }
 }

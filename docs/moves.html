@@ -23,7 +23,7 @@ try {
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.5 var(--font-guide); }
+  font: 17px/1.55 var(--font-guide); }
 a { color: var(--shared); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
@@ -243,7 +243,7 @@ body.richer .richer-more { display: none; }
     <figure class="cad-fig" id="cad-fig">
       <div class="cad-row" id="cad-chords" role="group" aria-label="The three chords: each a button that plays it"></div>
       <div class="cad-row" id="cad-moves" role="group" aria-label="The two moves home: each a button that plays it" data-seq></div>
-      <figcaption class="try"><span>Try: tap I, IV and V, each alone; then play V → I and IV → I. Listen for: which of
+      <figcaption class="try"><span><b class="cap">Try</b> tap I, IV and V, each alone; then play V → I and IV → I.<br><b class="cap cap-ear">Listen for</b> which of
         the two endings sounds more final to you, and which softer?</span> <span class="unheard">not yet heard</span>
         <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>V → I, the authentic cadence:
         Open Music Theory, "Introduction to Harmony, Cadences, and Phrase Endings", p. 378, or perfect cadence: Tagg,
@@ -903,7 +903,7 @@ function init() {
   // ---- cards, by group
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   $("groups").innerHTML = D.groups.map((g) => `<section class="group" id="${slug(g.name)}">
-    <h2>${esc(g.name)}${g.jp ? `<small lang="ja">${esc(g.jp)}</small>` : ""}</h2>
+    <h2>${esc(g.name)}</h2>
     <div class="cards">${D.moves.filter((m) => m.group === g.name).map((m) => `<article class="card" id="move-${m.id}"></article>`).join("")}</div>
   </section>`).join("");
   // The contents: home and the two ways back, each group with its moves under it, then the page's parts; a move or a
@@ -953,7 +953,7 @@ function init() {
     const cols = chords.map(() => "minmax(0, 1fr)").join(" 12px ");
     const el = $((minor ? "minor-" : "move-") + move.id), owner = (minor ? "minor-" : "card-") + move.id;
     const pk = minor ? () => M.panelMinorKey(key) : () => M.panelKey(key);
-    el.innerHTML = `<h3>${esc(move.name)}${move.jp ? `<small lang="ja">${esc(move.jp)}</small>` : ""}</h3>
+    el.innerHTML = `<h3>${esc(move.name)}</h3>
       <p class="nums">${minor ? esc(pk().label) + ": " : ""}${chords.map((ch) => esc(ch.num)).join(" → ")}</p>
       <div class="pianos${four ? " four" : ""}" style="grid-template-columns: ${cols}">${pianos}</div>${juncs}
       <div class="foot"><button type="button" class="playbtn" aria-pressed="false">▶ Play</button><p>${esc(move.say)}</p></div>`;
@@ -965,7 +965,7 @@ function init() {
   const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"];
   const counted = (n, what) => `${NUMBER[n]} ${what}${n === 1 ? "" : "s"}`;
   $("strips").innerHTML = D.progressions.map((p, i) => `<div class="long" id="progression-${i}">
-    <h3>${esc(p.name)}${p.jp ? `<small lang="ja">${esc(p.jp)}</small>` : ""}</h3>
+    <h3>${esc(p.name)}</h3>
     <p class="lead"></p><div class="strip"></div><p class="left-line"></p>
     <button type="button" class="playbtn" aria-pressed="false">▶ Play</button></div>`).join("");
   function renderStrip(p) {

@@ -214,6 +214,9 @@ var GuideSite = (function () {
       chips();
       const toc = document.querySelector("nav.toc > details");
       if (toc && matchMedia("(min-width: 1100px)").matches) toc.open = true;
+      // a phone's row of tabs scrolls sideways (guide.css): the current tab in view, the page itself not scrolled
+      const tab = document.querySelector("nav.guides a[aria-current]"), row = tab && tab.parentElement;
+      if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
       const tools = document.querySelector("details.guide-tools");
       if (!tools) return;
       document.addEventListener("click", (e) => { if (tools.open && !tools.contains(e.target)) tools.open = false; });
