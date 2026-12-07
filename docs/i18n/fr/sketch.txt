@@ -1,0 +1,166 @@
+# sketch.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Sketchpad · Hearsight guides
+fr: 
+
+en: <a href="#sk-fig">Your loop</a>
+fr: 
+
+en: <a href="#type">Type chords</a>
+fr: 
+
+en: <a href="#moves">Between the chords</a>
+fr: 
+
+en: <a href="#readings">What the loop does</a>
+fr: 
+
+en: <a href="#try">What to try</a>
+fr: 
+
+en: <a href="#ear">By ear</a>
+fr: 
+
+en: <a href="#keep">Keeping sketches</a>
+fr: 
+
+en: <a href="#sources">Where the readings come from</a>
+fr: 
+
+en: Write a <a class="term" href="start.html" data-term="loop">loop</a> of your own and play it round: tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map</a> or type their names. The page says what the chords do; your ear decides.
+fr: 
+
+en: ▶ Play once
+fr: 
+
+en: ⟳ Loop
+fr: 
+
+en: ■ Stop
+fr: 
+
+en: ↶ Undo
+fr: 
+
+en: Tempo
+fr: 
+
+en: Tempo, beats a minute
+fr: 
+
+en: The chords of the loop: tap one to choose it and hear it, drag it to move it
+fr: 
+
+en: What the map shows
+fr: 
+
+en: <i class="sw in"></i>a chord of the loop
+fr: 
+
+en: <i class="sw nb"></i>its <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R
+fr: 
+
+en: <i class="sw sounding"></i>sounding
+fr: 
+
+en: <i class="sw home"></i>the key's home chord
+fr: 
+
+en: <i class="sw dt"></i>notes of another chord
+fr: 
+
+en: <b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in place of the chord chosen; drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord sounds like home?
+fr: 
+
+en: Type chords
+fr: 
+
+en: C Am F G, or A minor: Am*2 F G*1/2
+fr: 
+
+en: Chords by name
+fr: 
+
+en: Use as the loop
+fr: 
+
+en: Add after the chord chosen
+fr: 
+
+en: Names as on a chart (Cmaj7, G7/B, F♯m7♭5, B♭sus4). A chord lasts one bar; write <code>*2</code> or <code>*1/2</code> after it for two bars or half a bar. A key before a colon sets the key.
+fr: 
+
+en: Between the chords
+fr: 
+
+en: How each chord goes to the next, and the last back to the first: the root's move, <a class="term" href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>; the move's short name when it has one; the notes held and those that move.
+fr: 
+
+en: The moves between the chords
+fr: 
+
+en: What the loop does
+fr: 
+
+en: What to try
+fr: 
+
+en: <b class="cap">Try</b> Hear plays the loop with the change, Keep puts it in (Undo takes it back). Listen for: does the change make the loop come home more, or less?
+fr: 
+
+en: By ear
+fr: 
+
+en: This page cannot listen: what it says about how a loop sounds is what the theory claims. Check it on the keyboard.
+fr: 
+
+en: Keeping sketches
+fr: 
+
+en: Kept in this browser only. Tick heard once you have played a sketch and checked what you wanted to hear; the note is yours.
+fr: 
+
+en: my_song verse
+fr: 
+
+en: Name of the sketch
+fr: 
+
+en: Keep this sketch
+fr: 
+
+en: As one line of text
+fr: 
+
+en: The sketch as a line
+fr: 
+
+en: Copy
+fr: 
+
+en: C major: C Am F G
+fr: 
+
+en: A line to read
+fr: 
+
+en: Read this line
+fr: 
+
+en: More: where the readings come from
+fr: 
+
+en: The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2, pp. 512-522 (read); <a href="change.html#flips">The map of chords</a>.
+fr: 
+
+en: Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three orders proved in Lean: <a href="proofs.html">What is proved</a>).
+fr: 
+
+en: Home and the positions: Philip Tagg, <em>Everyday Tonality II</em> (2014), the positions pp. 414-415 and 424-425, the shuttles pp. 371-400 (read); <a href="loops.html#tagg">Loops</a>.
+fr: 
+
+en: The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.
+fr: 
+
+en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
+fr: 

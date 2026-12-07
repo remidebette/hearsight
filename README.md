@@ -121,6 +121,16 @@ link and anchor resolves (old addresses through their forwards), nothing is load
 them: without the private folder it says those were not checked), no file over 2 MB but the samples; it lists the
 hosts the files name and link to, and the server paths a script names. Not part of the quick checks (it needs a build).
 
+**Other languages** (French so far): the English pages stay the source, and each language keeps one catalogue per page
+of the English pieces of text and their translations, `docs/i18n/<lang>/<page>.txt` (`_shared.txt` for the top bar, the
+glossary and the scripts' words), plain text: an `en:` (or `js:`) line, then its `fr:` line, empty until translated.
+The site's build writes each page again under `fr/`, every translated piece in its place, the rest left in English, and
+a switch EN | FR in the bar (the choice kept; a first visit with a French browser goes to French). A script writes its
+words through `GuideSite.t("English {name}", {name})`. After changing a page's English, `node scripts/i18n.mjs update fr`
+brings the catalogues up to date (new pieces added empty, old ones kept at the end for reuse), `status fr` counts what is
+translated, `missing fr notes.html` lists what is left, and `check fr` (also in `scripts/i18n.test.mjs`) refuses a
+translation whose tags, links or `{names}` differ from its English.
+
 **Git hooks** (once per clone): `git config core.hooksPath .githooks`. Before each commit,
 `scripts/commit_guard.py` checks the staged changes and the message against the content rules (the
 private song folders' names in `<private>/songs/`, the terms of `<private>/private_terms.txt`, your e-mail address,

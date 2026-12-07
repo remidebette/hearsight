@@ -1,0 +1,121 @@
+# notes.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Notes · Hearsight guides
+fr: 
+
+en: <a href="#clock">Twelve notes round a clock</a>
+fr: 
+
+en: <a href="#steps">Steps, sharps and flats</a>
+fr: 
+
+en: <a href="#key">A scale and a key</a>
+fr: 
+
+en: <a href="#fifths">Round by fifths</a>
+fr: 
+
+en: <a href="#about">About these guides</a>
+fr: 
+
+en: Music is made of twelve notes, and after the twelfth they start again. Tap a note on the clock to hear it.
+fr: 
+
+en: Twelve notes round a clock
+fr: 
+
+en: The twelve notes round a clock, a half step apart; tap a note to hear it
+fr: 
+
+en: Play all twelve
+fr: 
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> tap C, then the note next to it, and on round the clock; or play all twelve and back to C. On the keyboard: start anywhere and play every note, black and white, up to the next note with the same name.<br><b class="cap cap-ear">Listen for</b> does the last C sound like the first one, only higher?
+fr: 
+
+en: From one note to the very next is a <strong>half step</strong>: on a piano, to the very next note, black or white. Twelve half steps take you round the clock and back to the same note, higher: that distance is an <strong>octave</strong>.
+fr: 
+
+en: Steps, sharps and flats
+fr: 
+
+en: Two half steps make a <strong>whole step</strong>: C to D, or E to F♯. The distance between two notes is an <strong>interval</strong>, counted in half steps. The common ones have names: three or four half steps make a <strong>third</strong>, five a <strong>fourth</strong>, six a <strong>tritone</strong> and seven a <strong>fifth</strong>.
+fr: 
+
+en: The black notes of a piano have two names each. ♯, <strong>sharp</strong>, means a half step up, and ♭, <strong>flat</strong>, a half step down: the black note between C and D is C♯ (C sharp), and it is also D♭ (D flat). Which name is written depends on the <a class="term" href="notes.html#key" data-term="key">key</a>.
+fr: 
+
+en: Try on figure 1: C then D♭ (a half step), C then D (a whole step), C then E (a third), C then G (a fifth).
+fr: 
+
+en: A scale and a key
+fr: 
+
+en: Seven of the twelve notes make a <strong>scale</strong>. The note it rests on, where a tune sounds finished, is its home; the seven notes and their home together are the <strong>key</strong>. The Key menu in the bar at the top chooses the key for every tab: here its seven notes are lit and its home is ringed.
+fr: 
+
+en: The key's seven notes on the clock, its home ringed
+fr: 
+
+en: Play the scale
+fr: 
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the scale, then choose another key in the bar at the top and play it again: other notes, the same steps. In C the seven are the white notes.<br><b class="cap cap-ear">Listen for</b> does the scale sound finished when it comes back to its home, and unfinished if you stop one note before?
+fr: 
+
+en: The Key menu has <a class="term" href="chords.html#three-notes" data-term="major">major</a> and <a class="term" href="chords.html#three-notes" data-term="minor">minor</a> keys: the next tab says what the two words mean.
+fr: 
+
+en: Round by fifths
+fr: 
+
+en: Going up a fifth at a time also visits all twelve notes before coming back: C, G, D, A and on. Drawn round a clock, that order is the <strong>circle of fifths</strong>, and on it the seven notes of a key sit side by side.
+fr: 
+
+en: The twelve notes round the circle of fifths; tap a note to hear it
+fr: 
+
+en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap round the circle, C, G, D, A; the key's seven notes are lit, all in a row.<br><b class="cap cap-ear">Listen for</b> do two notes a fifth apart sound closer to each other than two a half step apart?
+fr: 
+
+en: More: how the code counts notes
+fr: 
+
+en: Forget the octave, and there are twelve notes: C, D♭, D ... B, then C again. Put them round a clock with C at the top. The code calls a position on that clock a <strong>pitch class</strong> and numbers it from 0 (C) to 11 (B).
+fr: 
+
+en: A <strong>distance</strong> is how many half steps you go clockwise from one note to another: from C up to E is 4 (a major third), from C up to G is 7 (a fifth), from G up to C is 5 (a fourth). The code calls it an <strong>interval</strong>. Both are numbers from 0 to 11, and they are not the same kind of thing:
+fr: 
+
+en: a note plus a distance is a note: a fifth above A is E (<code>up(A, 7)</code>);
+fr: 
+
+en: the way up from one note to another is a distance: from G up to C is 5 (<code>between(G, C)</code>);
+fr: 
+
+en: adding two notes means nothing.
+fr: 
+
+en: More: about these guides
+fr: 
+
+en: Transcriptor names chords, reads them in a key and describes the shape of a chord loop. This page shows the small amount of arithmetic behind that on the Tonnetz and the Exquis pads, with the chords you play first (C, Am, F, G).
+fr: 
+
+en: Click any triangle or chord to hear it. The key, the sound and how chords are played (Chords: block chords, or arpeggios, each note in turn from the bass up and ringing on, to pick out each note of a chord) are in the bar at the top. Each “More” holds the explanations, each <span class="i-mark" aria-hidden="true">i</span> the sources.
+fr: 
+
+en: More: what the page rests on
+fr: 
+
+en: Which of its statements are proved by machine, which are tested on every case, and which are neither is on a page of its own, <a href="proofs.html">What is proved</a>. It is the companion of the <a href="architecture.html">architecture guide</a> (how the audio becomes what the page shows) and of <a href="scoring.html">How the scoring works</a> (how the results are measured). The code it describes is in <code>hearsight/pitch.py</code>, <code>loop_shape.py</code>, <code>theory.py</code>, <code>scales.py</code> and <code>harmony.py</code>; the proofs are in <code>spec/lean/</code>.
+fr: 
+
+en: Every “Try” line says what to click and what to listen for. Nobody has listened to these yet: each is marked <span class="unheard">not yet heard</span> until it has been checked by ear.
+fr: 
+
+en: <small>Previous</small>Start
+fr: 
+
+en: <small>Next</small>Chords
+fr: 

@@ -39,6 +39,7 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
@@ -71,14 +72,16 @@ export function inlinePage(html, at) {
     .replace("</head>", () => `<script type="module" src="./${ENTRY}"></script>\n</head>`);
 }
 
-function guidePage() {
+// lang: the page in another language (scripts/i18n.mjs), translated before its scripts and styles are put inside
+function guidePage(lang) {
+  const tr = (html, file) => (lang ? translatePage(html, lang, file.split(/[\\/]/).pop()).html : html);
   return {
     name: "guide-page",
-    transformIndexHtml: { order: "pre", handler: (html, ctx) => inlinePage(html, dirname(ctx.filename)) },
+    transformIndexHtml: { order: "pre", handler: (html, ctx) => inlinePage(tr(html, ctx.filename), dirname(ctx.filename)) },
   };
 }
 
-export async function buildGuides(out) {
+export async function buildGuides(out, lang = null) {
   const built = [];
   for (const page of PAGES) {
     await build({
@@ -88,16 +91,18 @@ export async function buildGuides(out) {
       logLevel: "warn",
       cacheDir: join(ROOT, "out", "vite"),
       resolve: { alias: [{ find: /^lit$/, replacement: LIT }] },
-      plugins: [guidePage(), viteSingleFile()],
+      plugins: [guidePage(lang), viteSingleFile()],
       // the styles as written (Vite's CSS minifier rewrites the inline ones and adds its own variables)
       build: { outDir: out, emptyOutDir: false, cssMinify: false, rollupOptions: { input: join(DOCS, page) } },
     });
     built.push([page, statSync(join(out, page)).size]);
   }
   for (const page of PLAIN) {
-    writeFileSync(join(out, page), inlinePlain(readFileSync(join(DOCS, page), "utf-8"), DOCS));
+    const html = readFileSync(join(DOCS, page), "utf-8");
+    writeFileSync(join(out, page), inlinePlain(lang ? translatePage(html, lang, page).html : html, DOCS));
     built.push([page, statSync(join(out, page)).size]);
   }
+  if (lang) return { built, sounds: [] };   // the samples once, at the site's root
   let sounds = [];
   if (existsSync(SOUNDS)) {
     sounds = readdirSync(SOUNDS).filter((f) => f.endsWith(".js"));
@@ -126,33 +131,72 @@ export async function buildGuides(out) {
 const SITE = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 export const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2L15 14H1z' fill='%23c4501f'/%3E%3C/svg%3E">`;
-export function footer(repo) {
+// t: the words in the page's language (GuideSite.t's way: the English when there is no translation); each English
+// string is written as the literal first argument of a call to t, so that scripts/i18n.mjs finds it
+const same = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
+export function footer(repo, t = same) {
   return `<footer class="site-foot" style="max-width: 48em; margin: 32px auto 0; padding: 14px 16px 28px; border-top: 1px solid var(--line, #ddd); ` +
-    `color: var(--muted, #666); font-size: 0.8rem; line-height: 1.5;">Hearsight, guides to learn to write music by ear and by shape. ` +
-    (repo ? `<a href="${esc(repo)}">Source and licence: the repository on GitHub</a>. ` : "") + `Instrument samples: Fluid R3 GM soundfont ` +
-    `(CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.</footer>\n`;
+    `color: var(--muted, #666); font-size: 0.8rem; line-height: 1.5;">${t("Hearsight, guides to learn to write music by ear and by shape.")} ` +
+    (repo ? `<a href="${esc(repo)}">${t("Source and licence: the repository on GitHub")}</a>. ` : "") +
+    `${t("Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.")}</footer>\n`;
 }
-export function publicPage(html, page, repo = SITE.SITE_REPO, about = SITE.ABOUT) {
+// The switch between the site's languages, in the app's bar before the light / dark button: a link to the same page in
+// each other language (a translated page lives in <lang>/), the choice kept (localStorage hearsight.lang). Each page
+// also names its versions in <head> (hreflang), and an English page goes on to the language kept, or at the first
+// visit to the browser's own when the site has it
+const LANG_KEY = "hearsight.lang";
+export function langLinks(page, lang = "en") {
+  const at = (l) => (l === "en" ? (lang === "en" ? "" : "../") : (lang === "en" ? `${l}/` : `../${l}/`)) + (page === "start.html" ? "" : page);
+  const all = ["en", ...Object.keys(LANGS)];
+  const name = { en: "English", ...LANGS };
+  const bar = all.filter((l) => l !== lang).map((l) =>
+    `<a class="lang-switch" href="${at(l) || "./"}" hreflang="${l}" lang="${l}" title="${name[l]}" ` +
+    `onclick="try{localStorage.setItem('${LANG_KEY}','${l}')}catch(e){}">${l.toUpperCase()}</a>`).join("");
+  const head = all.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l) || "./"}">`).join("\n");
+  const go = lang !== "en" ? "" : `<script>try{(function(){var k=localStorage.getItem("${LANG_KEY}"),` +
+    `w=k||((navigator.languages&&navigator.languages[0])||navigator.language||"").slice(0,2).toLowerCase(),` +
+    `at=${JSON.stringify(Object.fromEntries(Object.keys(LANGS).map((l) => [l, at(l)])))};` +
+    `if(at[w]!==undefined){if(!k)localStorage.setItem("${LANG_KEY}",w);location.replace(at[w]+location.hash);}})()}catch(e){}</script>`;
+  return { bar, head: head + (go ? "\n" + go : "") };
+}
+export function publicPage(html, page, repo = SITE.SITE_REPO, about = SITE.ABOUT, lang = "en") {
   if (!about[page]) throw new Error(`${page}: no description in GuideSite.ABOUT`);
+  const js = lang === "en" ? {} : dictionary(lang, page).js;
+  const t = (s, vars) => same(Object.prototype.hasOwnProperty.call(js, s) ? js[s] : s, vars);
   const blob = (path) => `${repo}/${path.endsWith("/") ? "tree" : "blob"}/main/${path}`;
   let out = html
     .replace(/<h1><a href="\/">Hearsight<\/a><\/h1><nav>[\s\S]*?<\/nav>/, '<h1><a href="start.html">Hearsight</a></h1>')
     .replace('<a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a>', '<a href="live.html">Live listener</a>')
-    .replace(/<p class="gt-alone">[\s\S]*?<\/p>/, '<p class="gt-alone">It runs on your own computer, not on this site.</p>')
-    .replace('<a href="../README.md#setup">The live listener</a>', '<a href="live.html">The live listener</a>');
+    .replace(/<p class="gt-alone">[\s\S]*?<\/p>/, () => `<p class="gt-alone">${t("It runs on your own computer, not on this site.")}</p>`)
+    .replace(/<a href="\.\.\/README\.md#setup">([^<]*)<\/a>/, (m, words) => (/live listener|écoute/i.test(words) ? `<a href="live.html">${words}</a>` : m));
   out = repo ? out.replace(/(href|src)="\.\.\/([^"#]*)((?:#[^"]*)?)"/g, (_, attr, path, hash) => `${attr}="${blob(path)}${hash}"`)
     : out.replace(/<a\b[^>]*\bhref="\.\.\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g, "$1");
-  out = out.replace(/<a href="http:\/\/localhost:(\d+)">localhost:\d+<\/a>/g, (_, port) => `port ${port} of your computer`);
-  if (!/<meta name="description" content=/.test(out)) out = out.replace(/(<title>[^<]*<\/title>)/, (t) => `${t}\n<meta name="description" content="${esc(about[page])}">`);
+  out = out.replace(/<a href="http:\/\/localhost:(\d+)">localhost:\d+<\/a>/g, (_, port) => t("port {port} of your computer", { port }));
+  if (!/<meta name="description" content=/.test(out)) out = out.replace(/(<title>[^<]*<\/title>)/, (m) => `${m}\n<meta name="description" content="${esc(t(about[page]))}">`);
   if (!/<link rel="icon"/.test(out)) out = out.replace("</head>", () => `${ICON}\n</head>`);
+  const links = langLinks(page, lang);
+  out = out.replace("</head>", () => `${links.head}\n</head>`)
+    .replace(/(<span class="spacer"><\/span>)/, (m) => `${m}${links.bar}`);
   const end = out.lastIndexOf("</body>");
-  return end < 0 ? out : out.slice(0, end) + footer(repo) + out.slice(end);
+  return end < 0 ? out : out.slice(0, end) + footer(repo, t) + out.slice(end);
 }
+// Each other language (scripts/i18n.mjs's LANGS) in its folder, <lang>/, the same pages translated as far as their
+// catalogues go, their own index.html, the samples shared at the root
 export async function buildSite(out) {
   const done = await buildGuides(out);
   for (const [page] of done.built) writeFileSync(join(out, page), publicPage(readFileSync(join(out, page), "utf-8"), page));
   copyFileSync(join(out, "start.html"), join(out, "index.html"));
   done.built.push(["index.html", statSync(join(out, "index.html")).size]);
+  for (const lang of Object.keys(LANGS)) {
+    const dir = join(out, lang);
+    const more = await buildGuides(dir, lang);
+    for (const [page] of more.built) {
+      writeFileSync(join(dir, page), translateText(publicPage(readFileSync(join(dir, page), "utf-8"), page, SITE.SITE_REPO, SITE.ABOUT, lang), lang, page).html);
+      done.built.push([`${lang}/${page}`, statSync(join(dir, page)).size]);
+    }
+    copyFileSync(join(dir, "start.html"), join(dir, "index.html"));
+    done.built.push([`${lang}/index.html`, statSync(join(dir, "index.html")).size]);
+  }
   return done;
 }
 

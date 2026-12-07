@@ -1,0 +1,640 @@
+# chains.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Chains and cycles · Hearsight guides
+fr: 
+
+en: <a href="#chains">Chains of flips</a>
+fr: 
+
+en: <a href="#cycles">Cycles of two flips</a>
+fr: 
+
+en: <a href="#hubs">The augmented triads between the cycles</a>
+fr: 
+
+en: <a href="#pole">H, the far side of the cycle</a>
+fr: 
+
+en: <a href="#dim7">The diminished seventh chords between the P and R cycles</a>
+fr: 
+
+en: <a href="#torus">The Tonnetz on a torus</a>
+fr: 
+
+en: <a href="#regions">One octave under the hand</a>
+fr: 
+
+en: <a href="#mirror">The mirror: a loop turned upside down</a>
+fr: 
+
+en: <a href="#tours">Play all 24 chords once</a>
+fr: 
+
+en: Chains and cycles
+fr: 
+
+en: Moves one after the other: chains of flips, the cycles of two flips, the Cube Dance, the diminished sevenths, the torus, the one-octave shapes of the pads, the mirror and the tours of all 24 chords.
+fr: 
+
+en: Chains of flips
+fr: 
+
+en: More: any chord from any other, by a chain of flips
+fr: 
+
+en: Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C major.
+fr: 
+
+en: Try: in <a href="chords.html#all-24">figure 3</a>, click C, then a green neighbour, then one of its own: each click is one flip.
+fr: 
+
+en: More: how many flips from C, and the chromatic mediants
+fr: 
+
+en: Along the middle row of figure 2 (from C: F, Am, C, Em, G) each chord is one flip from the next.
+fr: 
+
+en: From C major to
+fr: 
+
+en: In the key of C
+fr: 
+
+en: Flips
+fr: 
+
+en: Path
+fr: 
+
+en: Notes shared with C
+fr: 
+
+en: A minor, E minor, C minor
+fr: 
+
+en: G major (a fifth up)
+fr: 
+
+en: L then R: C, Em, G
+fr: 
+
+en: F major (a fifth down)
+fr: 
+
+en: R then L: C, Am, F
+fr: 
+
+en: E, A♭, A, E♭ major
+fr: 
+
+en: D minor (a whole step up)
+fr: 
+
+en: The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. B♭ minor is the one chord that needs all 5 flips.
+fr: 
+
+en: The four chords in the fourth row are the <strong>chromatic mediants</strong>: major chords a third away that leave the key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998, Table 3, p. 272); without a key, C to E (or A♭) was rated about as alike as C to G, and C to A (or E♭) farther, about as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16).
+fr: 
+
+en: The flips are defined for major and minor triads only. A seventh chord, a sus chord or a power chord (root and fifth, no third) is not a triangle on this grid.
+fr: 
+
+en: Cycles of two flips
+fr: 
+
+en: Use two flips in turn and the first chord comes back: P and L after 6 chords, P and R after 8, L and R after all 24.
+fr: 
+
+en: Which two flips
+fr: 
+
+en: P and L
+fr: 
+
+en: P and R
+fr: 
+
+en: L and R
+fr: 
+
+en: Play
+fr: 
+
+en: The cycle of the two flips chosen, from the home chord of the key, as a strip of triangles on the Tonnetz
+fr: 
+
+en: <b class="cap">Try</b> choose a pair and Play; each step says which note moves and how far. Click a triangle to hear it.
+fr: 
+
+en: The names and the three lengths: B. Hughes, “Neo-Riemannian Triadic Progressions”, <em>Open Music Theory</em>, pp. 512-522; the hexatonic cycle and its scale, p. 20, the P and R cycle and the octatonic scale, p. 91, and the L and R cycle through all 24 chords, an old exercise for pianists, p. 92: R. Cohn, <em>Audacious Euphony</em> (2012) (<a href="proofs.html#sources">sources</a>). The three as cycles of a graph, chords joined by P, L and R: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 246-249 (read): on their Chicken-Wire Torus, the dual of the Tonnetz (p. 247), P and L make the hexatonic cycles, P and R the three octatonic cycles of 8, L and R one cycle through all 24 (p. 249); the hexatonic cycles alone as their HexaCycles, the octatonic ones as OctaCycles (pp. 245-247). These facts are proved in the spec (<a href="proofs.html#proved-chords">proofs</a>).
+fr: 
+
+en: More: where each cycle runs, and the scale it stays in
+fr: 
+
+en: The strip starts on the home chord of the key in the bar at the top, drawn where it lies on the Tonnetz of figure 2: each triangle a chord sharing a side with the next, ending on the first chord again. Under each name is the flip to the next chord. P and L run along the major thirds, P and R along the minor thirds, and L and R along the row of fifths.
+fr: 
+
+en: Two flips together always move a major chord's root by the same distance: P then L a major third down, P then R a minor third up, L then R a fifth up. So the walk is home after 3 major thirds, 4 minor thirds or 12 fifths, two chords each time: 6, 8 or 24 chords. From a minor chord the same two flips move the root the same distance the other way (so two flips are not a transposition of every chord: J. Hook calls such a move a <em>schritt</em>, 2002, p. 74), and walk the same cycle the other way round.
+fr: 
+
+en: The P and L cycle stays inside the augmented scale (hexatonic, six notes: three major thirds apart, each with the note a half step below), the P and R cycle inside the half-whole diminished scale (octatonic, the one jazz players call the diminished scale), and each holds exactly the major and minor chords whose notes all lie in its scale. The scale is the same on the root of every chord of the cycle, so the cycle has no home of its own. None fits in one key, which has one chord on each note where the cycle has C and Cm. The L and R cycle holds all 24 chords up the circle of fifths: any six in a row from a minor chord are the six major and minor chords of one major key (Dm, F, Am, C, Em, G for C major), so walking it drifts from key to key, one sharp at a time.
+fr: 
+
+en: The augmented triads between the cycles
+fr: 
+
+en: An augmented triad (C, E, G♯) is a straight line on the Tonnetz. The four of them, with the P and L cycles between, make a ring: the Cube Dance.
+fr: 
+
+en: The way between the last two chords
+fr: 
+
+en: Play the way
+fr: 
+
+en: The four augmented triads and the four cycles of P and L as a ring, each chord a button that plays it
+fr: 
+
+en: The 24 major and minor chords on the Tonnetz and the four augmented triads as lines, each a button that plays it
+fr: 
+
+en: <strong class="fig-n">Figure 2c</strong> <b class="cap">Try</b> click C, then D, and Play the way: each chord moves one note by a half step.
+fr: 
+
+en: The augmented triad's region and the name Weitzmann region: B. Hughes, <em>Open Music Theory</em>, pp. 518-520; the Cube Dance, p. 521, which credits the drawing and its name to J. Douthett and P. Steinbach. Their article, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), read for this guide, draws it on pp. 253-254 (figure 9): the four augmented triads added to the hexatonic cycles, chords joined when one note moves a half step, each cycle becoming a cube; it gives the name to C. Krumhansl (note 11, p. 262). The drawing is credited to Douthett and Steinbach also by R. Cohn, <em>Audacious Euphony</em> (2012), p. 84 (Douthett's graph of 1992; so also J. Hook, <em>Exploring Musical Spaces</em>, 2023, p. 315 and p. 336 note 26), and D. Tymoczko, <em>A Geometry of Music</em> (2011), pp. 416-417; the name Weitzmann region, Cohn's, p. 59, and each region's chords as its augmented triad with one note lowered (major) or raised (minor), p. 34; the PLR cycle round one note, Cohn's “pitch retention loop”, p. 116; the Cube Dance as every move of one note by a half step between major, minor and augmented triads, each path as long as its half steps in all: D. Tymoczko, <em>Music Theory Online</em> 16/1 (2010), par. 5; the PLR cycle, p. 517. The three grades of mediants: M. Gotham, “Mediants”, in the same book, pp. 1142-1146 (<a href="proofs.html#sources">sources</a>).
+fr: 
+
+en: More: the ring, Weitzmann regions and the mediants
+fr: 
+
+en: Above, the ring: the four augmented triads (in the squares) and between each two the P and L cycle that joins them, major chords on the side of the augmented triad before, minor chords on the side of the one after; a line joins two chords one half step apart. Below, the same chords on the Tonnetz: a patch 4 fifths wide and 3 major thirds tall holds each of the 24 triangles once, and the thick lines are the augmented triads, C+, E♭+, D+ and D♭+ from left to right, each strip between two of them a P and L cycle. The grid closes on itself as figure 3 does: the line at the right edge is C+ again and the top row of notes is the bottom row again (drawn pale), so a triangle at the top has its P neighbour at the bottom. Click a chord in either drawing: it lights in both, and the chords one half step away turn green. Click a second chord to see a shortest way and its length in half steps; Play the way walks it in both.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): C, then D, Play the way: C, Cm, E♭+, E♭, E♭m, D+, D, each chord moving one note by a half step; the augmented triads sound unsettled, half way between two chords. Click the line C+, then A minor: G♯ rises to A.
+fr: 
+
+en: An <strong>augmented triad</strong> is three notes a major third apart: C, E, G♯. Three major thirds make the octave, so it is the same chord from each of its notes (C+, E+ and A♭+ are one) and there are only four: C+, D♭+, D+ and E♭+. On the Tonnetz it is not a triangle but a straight line up-right, along the major thirds: C, E, G♯, then C again. Each side of that line belongs to two triangles, and those six are the chords one half step from it, its <strong>Weitzmann region</strong>, after the theorist Carl Friedrich Weitzmann: lower one of its notes and you get a major chord (C, E, A♭, the triangles on one side), raise one and you get a minor chord (A minor, C♯ minor, F minor, on the other). The four regions hold each of the 24 chords once. R, S and N stay inside a region and pass through its augmented triad, one half step in and one out (C to A minor: G up to G♯, C+, then G♯ up to A); P, L and H leave it.
+fr: 
+
+en: Between two neighbouring lines lies a strip of six triangles: a P and L cycle, the three major chords of the line on its left and three minor chords of the line on its right. So the four augmented triads and the four P and L cycles make a ring. Draw the 28 chords with a line between any two one half step apart (every major or minor chord has three: its P, its L and its augmented triad; every augmented triad six; 48 lines) and you get the drawing the chapter calls the <strong>Cube Dance</strong>.
+fr: 
+
+en: The half steps between two chords is exactly the fewest lines walked between them: C to D takes 6. Using all three flips in turn makes one more cycle. P, L, R from C walks C, Cm, A♭, Fm, F, Am and then C again: the six chords that hold the note C, the chapter's PLR cycle. Any order of the three flips walks six chords round one note, the note its first two flips both keep. From C, P L R and R L P go round C, P R L and L R P round G, L P R and R P L round E.
+fr: 
+
+en: Chords whose roots are a third apart are called <strong>mediants</strong>, and a chapter of the same textbook sorts them into three grades by the notes they share. Grade 1 shares two notes and changes the mode: C and E minor, C and A minor, an L or an R. Grade 2 shares one note and keeps the mode: C and E, E♭, A or A♭ major, the chromatic mediants of <a href="#chains">Chains of flips</a>. Grade 3 shares none and changes the mode: C and E♭ minor, C and A♭ minor. H always gives a grade 3. Each chord has two mediants of grade 1, four of grade 2 and two of grade 3:
+fr: 
+
+en: Grade
+fr: 
+
+en: The grade and the half steps do not say the same thing. E is grade 2 but as close to C as A minor; E♭ minor is grade 3, sharing no note, and the farthest of them.
+fr: 
+
+en: On the pads, with the Tonnetz layout, the lines of figure 2c are there too: three pads in a row up-right are an augmented triad, the six triangles on its sides its region, and the next line of pads holds the next augmented triad of the ring. Along that line the device has room for the region twice on the tilted and on the straight Tonnetz (the same one, an octave apart), once on the counter-tilted one (the <a href="layouts.html#room">layouts guide</a> has the table).
+fr: 
+
+en: H, the far side of the cycle
+fr: 
+
+en: H keeps no note, yet every note moves only a half step: C, E, G to B, E♭, A♭. The two chords are the six notes of their P and L cycle, the corners of an octahedron, each note opposite its neighbour a half step away.
+fr: 
+
+en: The chord at the top
+fr: 
+
+en: from major
+fr: 
+
+en: from minor
+fr: 
+
+en: The octahedron
+fr: 
+
+en: solid
+fr: 
+
+en: flat
+fr: 
+
+en: The six notes of the cycle as a solid octahedron: drag to turn it, each face in front a button that plays its chord
+fr: 
+
+en: The six notes of the cycle as an octahedron, each face a button that plays its chord
+fr: 
+
+en: The same six notes on the Tonnetz, each triangle a button that plays its chord
+fr: 
+
+en: <strong class="fig-n">Figure 2e</strong> <b class="cap">Try</b> Play, then click any chord of the ring: its H is always the face across, every note crossing the centre.
+fr: 
+
+en: The name H, hexpole, and the P and L (hexatonic) cycle: B. Hughes, <em>Open Music Theory</em>, p. 518 and pp. 512-522; the hexatonic pole and its letter H, after E. Cook (1994), and every note moving a half step: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 31 and 21; the grades of mediants: M. Gotham, in the same book, pp. 1142-1146 (<a href="proofs.html#sources">sources</a>). The octahedron is this guide's own reading, not taken from a source: it is proved in the spec (<a href="proofs.html#proved-pole">proofs</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).
+fr: 
+
+en: More: every note a half step, the octahedron, and what else H is
+fr: 
+
+en: Left, the octahedron: <em>solid</em> turns under a finger or the mouse; <em>flat</em> shows it seen from just outside one of its two augmented faces: that face is the ring round the drawing, the other the triangle in the middle, and the six chords of the cycle go round between them in order (from C: C, Em, E, A♭m, A♭, Cm). The chord chosen is amber and its H green, across the ring; an arrow joins each of its notes to the opposite corner, through the centre. Right, the same notes on the Tonnetz: the strip between two lines of major thirds where the cycle runs (<a href="#hubs">figure 2c</a>), once round in the middle and repeated pale above and below. It stays put as you choose chords: only the lit chords and the arrows move. Click a chord in either drawing to choose it.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play C then A♭ minor, then C to D♭ and C to B, the other two chords every note of C reaches by a half step. Does H sound closer than its sharing no note suggests?
+fr: 
+
+en: <strong>Every note a half step.</strong> Of the 24 chords, three share no note with C and are only 3 half steps away, each note moving one: D♭ (all up), B (all down) and A♭ minor, the one that changes the kind, C and E down and G up. From a minor chord H takes the root down and the third and fifth up (A minor to C♯: A to G♯, C to C♯, E to F).
+fr: 
+
+en: <strong>The notes left over.</strong> C and A♭ minor together are C, E♭, E, G, A♭, B: the six notes of their P and L cycle, the augmented scale. H's chord is made of the cycle's notes that the chord leaves out.
+fr: 
+
+en: <strong>The octahedron.</strong> Join two of the six notes when a chord of the cycle, or one of its two augmented triads, holds both. Each note is then joined to four and not to one, the note a half step away (C and B, E and E♭, G and A♭): the corners of an octahedron, whose eight faces are the cycle's six chords and the two augmented triads (C+ and E♭+ for C), each face holding one note of each half-step pair. H sends each note to its opposite corner, so a face to the opposite face, which shares no corner with it; the two augmented triads are opposite each other. Two faces are as many half steps apart as the corners they do not share: from C, Em, Cm and C+ share an edge (1), E, A♭ and E♭+ a corner (2), A♭ minor none (3). Each face as a point, joined to those sharing an edge with it, makes a cube, the part of the <a href="#hubs">Cube Dance</a> between two augmented triads; H is its long diagonal, three lines away.
+fr: 
+
+en: <strong>On the Tonnetz.</strong> The note two rows straight above a note (up-right a major third, then up-left a minor third down) is a half step higher. P moves one note of a triangle along that vertical, H all three, two down and one up; the one that goes alone (up from a major chord, down from a minor one) lands on a pale copy of H's chord, three major thirds along, where the grid closes. The pads of the Tonnetz layout are the same: two rows straight up is a half step.
+fr: 
+
+en: <strong>What else H is.</strong> It undoes itself and changes the kind; it is P L P and L P L, and the far chord of the six-chord cycle, three flips either way. Its chord is one of the two mediants of grade 3 (<a href="#hubs">figure 2c</a>). And it is a mirror, as P and L are: it turns C, E, G upside down round the middle of G and A♭, a point between two notes, where R, S, N and R′ turn round a note. R′ (<a href="change.html#change">figure 2i</a>) keeps a note and moves 4 half steps; H keeps none and moves 3. All of it is proved for the 24 chords (<a href="proofs.html#proved-pole">proofs</a>).
+fr: 
+
+en: <strong>Heard in.</strong> H is the rarest of the seven moves: 13 of the 58,589 changes between two major or minor chords in 739 chart hits (McGill Billboard), 15 songs in all four sets counted. Among them, as the charts write the two chords: <em>Bicycle Race</em>, Queen (B♭m to D); <em>Somebody to Love</em>, Queen (G♭m to B♭7); <em>El Scorcho</em>, Weezer (Bm to E♭); <em>Paranoid Android</em>, Radiohead (E7 to Cm). Not yet checked by ear here.
+fr: 
+
+en: The diminished seventh chords between the P and R cycles
+fr: 
+
+en: A diminished seventh chord (C, E♭, F♯, A) is four notes a minor third apart: on the Tonnetz a straight line down-right. The three of them, with the P and R cycles between, make a ring, as the augmented triads and the P and L cycles do in the Cube Dance.
+fr: 
+
+en: The three diminished seventh chords and the three cycles of P and R as a ring, each chord a button that plays it
+fr: 
+
+en: The 24 major and minor chords on the Tonnetz and the three diminished seventh chords as lines, each a button that plays it
+fr: 
+
+en: <strong class="fig-n">Figure 2g</strong> <b class="cap">Try</b> click C, then E minor, and Play the way: L crosses a line of minor thirds, through C♯°7.
+fr: 
+
+en: The P and R (octatonic) cycle: B. Hughes, <em>Open Music Theory</em>, pp. 512-522 (<a href="proofs.html#sources">sources</a>). The ring, the regions and the lines are this guide's own reading, the minor-third twin of the Cube Dance (p. 521), not taken from a source: they are proved in the spec (<a href="proofs.html#proved-octatonic">proofs</a>). J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), read for this guide, draw seventh chords round the diminished seventh chords as their Power Towers (pp. 255-256, figure 10): dominant, minor and half-diminished sevenths joined when one note moves a half step, three octatonic towers coupled by the three diminished sevenths, each of which touches only dominant and half-diminished sevenths (p. 255); with the French sixths added, each tower becomes a four-dimensional cube, the 4-Cube Trio (note 12, p. 262). Theirs is a ring of seventh chords; this one is of triads, joined by two shared notes.
+fr: 
+
+en: More: the ring, the regions, and where L goes
+fr: 
+
+en: Above, the ring: the three diminished seventh chords (in the boxes) and between each two the P and R cycle that joins them, its major chords on the side of the chord before, its minor chords on the side of the one after. A line joins two chords that share two notes: P (a plain line) and R (a dashed line) inside a cycle, and each major or minor chord to its diminished seventh chord. Below, the same chords on the Tonnetz: a patch 4 minor thirds long and 3 major thirds across holds each of the 24 triangles once; the thick lines are the diminished seventh chords, C°7, C♯°7 and D°7 from the bottom left, and each strip between two of them a P and R cycle. The line at the top right is C°7 again, and the note at the right end of each line is the one at its left end (drawn pale). Click a chord in either drawing: it lights in both and the chords one line away turn green. Click a second chord to see a shortest way; Play the way walks it.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): C, then E minor, Play the way: C, C♯°7, Em. E and G stay, C moves a half step up to C♯ and B♭ comes in, then C♯ and B♭ settle on B. Then C to F♯: only 2 lines, through C♯°7, though the two chords share no note; C♯°7 holds E and B♭, the tritone of C7 and of F♯7.
+fr: 
+
+en: <strong>Regions.</strong> Each triangle of the Tonnetz has three sides: a fifth, a major third, a minor third. The minor third lies on one line of minor thirds, so each major or minor chord shares two notes with exactly one diminished seventh chord: its region, eight chords. A major chord's region is the diminished seventh chord its dominant seventh becomes when its root goes up a half step (C7, C E G B♭, to C♯°7); a minor chord's is the one its minor sixth chord becomes when its fifth goes down a half step (Cm6, C E♭ G A, to C°7). So the line from C to C♯°7 is one note a half step and one note added: the same chords as the dominant seventh with a flat ninth, C♯°7 being C7♭9 without its root. The three regions hold each of the 24 chords once.
+fr: 
+
+en: <strong>Where each flip goes.</strong> P and R keep two notes and stay in their strip: they walk the P and R cycle. L also keeps two notes, but the two it keeps are the minor third on the line, so it crosses into the next strip, through the diminished seventh chord: C and E minor share E and G, both on C♯°7. It is the same picture as the Cube Dance turned round: there P and L walk the cycles and R goes through the augmented triad.
+fr: 
+
+en: Cube Dance (figure 2c)
+fr: 
+
+en: This ring
+fr: 
+
+en: The line between strips
+fr: 
+
+en: augmented triad, 3 notes a major third apart
+fr: 
+
+en: diminished seventh chord, 4 notes a minor third apart
+fr: 
+
+en: How many
+fr: 
+
+en: The cycle in each strip
+fr: 
+
+en: P and L, 6 chords
+fr: 
+
+en: P and R, 8 chords
+fr: 
+
+en: Its notes
+fr: 
+
+en: the augmented scale, 6
+fr: 
+
+en: the half-whole diminished scale, 8
+fr: 
+
+en: The flip that crosses the line
+fr: 
+
+en: Chords in a region
+fr: 
+
+en: With all 27 chords and the 48 lines no two chords are more than 4 lines apart; a walk along the lines is never shorter than the way the figure finds, which is proved in the spec. The lines count shared notes, not half steps: C to A minor is one line and 2 half steps, C to E minor 2 lines and 1 half step.
+fr: 
+
+en: On the pads, with the Tonnetz layout, four pads in a row straight down-right are a diminished seventh chord, and the next row up-right the next chord: a patch of three such rows holds the whole ring.
+fr: 
+
+en: The eight notes of a P and R cycle are two diminished seventh chords. As the six notes of a P and L cycle make an octahedron (figure 2e), these eight make a square antiprism: the two chords as squares, one above the other, and the cycle's eight chords as the triangles round the side.
+fr: 
+
+en: The antiprism
+fr: 
+
+en: Play the cycle
+fr: 
+
+en: The eight notes of the cycle as a solid square antiprism: drag to turn it, each face in front a button that plays its chord
+fr: 
+
+en: The eight notes of the cycle as a square antiprism seen flat
+fr: 
+
+en: The same eight notes on the Tonnetz, the strip between two lines of minor thirds
+fr: 
+
+en: <strong class="fig-n">Figure 2h</strong> <b class="cap">Try</b> turn the solid, then Play the cycle: each chord is the next triangle round the side, P and R in turn.
+fr: 
+
+en: The P and R (octatonic) cycle: B. Hughes, <em>Open Music Theory</em>, pp. 512-522; the tritone substitution: <em>Open Music Theory</em>, “Substitutions”, p. 558 (<a href="proofs.html#sources">sources</a>). The antiprism is this guide's own reading, not taken from a source: it is proved in the spec (<a href="proofs.html#proved-octatonic">proofs</a>).
+fr: 
+
+en: More: the squares, the far chord, and the octahedron again
+fr: 
+
+en: Left, the antiprism: <em>solid</em> turns under a finger or the mouse; <em>flat</em> shows it from just outside one square: that square is the ring round the drawing, the other the square in the middle, and the eight chords of the cycle go round between them in order. The chord chosen is amber and the far chord of its cycle green; an arrow joins each of its notes to the note across its own square. Right, the same notes on the Tonnetz: the strip between two lines of minor thirds where the cycle runs, once round in the middle and repeated pale at both ends; it stays put as you choose chords.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): Play the cycle from C: C, Cm, E♭, E♭m, F♯, F♯m, A, Am and C again, one note moving at each step. Every chord uses only the eight notes of the half-whole diminished scale (C, C♯, E♭, E, F♯, G, A, B♭): try playing that scale over the loop. Then C and F♯ alone: as far apart as two chords get, yet in the same cycle.
+fr: 
+
+en: <strong>The squares.</strong> Every chord of the cycle has its minor third on one square and its third note on the other: the major chords their minor third on one square (C: E and G, on C♯°7), the minor chords on the other (Cm: C and E♭, on C°7). Join two notes when a chord of the cycle holds both, or when they are a minor third apart on a square: each note gets four edges, two on its own square and two on the other, 16 in all, and with 8 corners and 10 faces that makes a closed surface, a sphere. P crosses an edge of a fifth (C to Cm keeps C and G), R an edge of a major third (Cm to E♭ keeps E♭ and G); the squares' edges are the minor thirds. A minor third up turns the solid a quarter turn: the cycle comes back onto itself two chords along.
+fr: 
+
+en: <strong>The far chord.</strong> Four flips either way round the cycle (P R P R) lead to the same chord: the chord a tritone away, F♯ from C. Each note goes to the one note of its own square it has no edge to, across the square: the solid turned half way round. It is 6 half steps in all, as far as two chords can be, and the way round the cycle moves 0, 1, 3, 4, 6, 5, 3, 2 half steps from C. Their dominant sevenths share two notes (C7 and F♯7 share E and B♭): the tritone substitution of jazz.
+fr: 
+
+en: <strong>The octahedron again.</strong> The octahedron of figure 2e is an antiprism too, of triangles: its two augmented triads are the triangles top and bottom, the six chords of the P and L cycle the triangles round the side. There each note has a corner straight across, a half step away, and H takes every note there. A square antiprism has no corner straight across: no chord of the P and R cycle moves every note by a half step, and the far chord is a half turn, not a crossing of the centre. All of it is proved for the 24 chords (<a href="proofs.html#proved-octatonic">proofs</a>).
+fr: 
+
+en: The Tonnetz on a torus
+fr: 
+
+en: Three major thirds make the octave, and four minor thirds. Roll the Tonnetz up along both and every note is on it once: 12 notes on a ring, the 24 chords its triangles. The augmented triads go round it the short way, the diminished sevenths the long way.
+fr: 
+
+en: Unroll
+fr: 
+
+en: From the flat Tonnetz (left) to the torus (right)
+fr: 
+
+en: The Tonnetz rolled up into a torus: drag to turn it, each chord's name a button that plays it
+fr: 
+
+en: <strong class="fig-n">Figure 3b</strong> <b class="cap">Try</b> Unroll, then Roll up and watch the edges meet; choose P and R and Play: the cycle goes once round the long way.
+fr: 
+
+en: The Tonnetz as a torus, its rectangle with the opposite edges glued, the circle of fifths and the circles of thirds on it: A. Crans, T. Fiore, R. Satyendra, “Musical Actions of Dihedral Groups”, section 5 and figure 5, which cite R. Cohn (1997, 1998; not read here); B. Hughes, <em>Open Music Theory</em>, “Neo-Riemannian Triadic Progressions”, section “The Tonnetz”; the Tonnetz glued both ways into “what topologists call a torus”: R. Cohn, <em>Audacious Euphony</em> (2012), p. 88; its tile of three by four, every note once, and every drawing of the Tonnetz the same grid turned, mirrored or sheared: J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 23-24 and 26 (<a href="proofs.html#sources">sources</a>). The same torus drawn with chords as points, the Chicken-Wire Torus, the Tonnetz's dual: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 246-249 (read). That the torus shows shared notes and not voice leading, which is a three-dimensional, not toroidal, space (a ring of octahedra, the dual of the Cube Dance): D. Tymoczko, “The Generalized Tonnetz”, <em>Journal of Music Theory</em> 56/1 (2012), p. 10 (three readings of the Tonnetz), pp. 20-21 and 36-39 (read). The 3 and the 4 apart, the augmented and diminished circles, the cycles as bands and the fifths' knot are this guide's own reading, proved in the spec (<a href="proofs.html#proved-torus">proofs</a>).
+fr: 
+
+en: More: why 3 by 4, the circles and the bands
+fr: 
+
+en: A note's place on the ring is two counts: how far round the short way, in major thirds (C, E, A♭: three places), and how far round the long way, in minor thirds down (C, A, F♯, E♭: four places). Each of the 3 × 4 = 12 places holds one note, because 3 and 4 have no common factor: the note's number divided by 3 and by 4 leaves two remainders, and no two notes leave the same pair (the Chinese remainder theorem). A fifth is one step each way at once (C to G). On the pads, with the Tonnetz layout, three pads up-right or four pads up-left are the same note again: the pads are this ring unrolled, again and again.
+fr: 
+
+en: <strong>The circles.</strong> The short way round, three notes a major third apart: an augmented triad (C, E, G♯), four of them side by side. The long way round, four notes a minor third apart: a diminished seventh (C, E♭, F♯, A), three of them. Going round the Cube Dance (<a href="#hubs">figure 2c</a>) is going once the long way round: C+, E♭+, D+, D♭+, one augmented circle to the next.
+fr: 
+
+en: <strong>The bands.</strong> Between two neighbouring augmented circles lies a band of six triangles: a P and L cycle, round the short way. Between two diminished circles, a band of eight: a P and R cycle, round the long way. The L and R cycle crosses the bands, up the fifths; the fifths go four times round the short way and three times round the long way before C comes back, a knot drawn on the ring, and their cycle holds all 24 chords. Each square of the sheet holds a major and a minor chord on one root (C and Cm), P of each other, split along their shared fifth.
+fr: 
+
+en: <strong>No edge, no hole but its own.</strong> 12 notes, 36 sides, 24 triangles: 12 − 36 + 24 = 0, the count every surface shaped like a ring gives (the Euler characteristic). Each side borders two triangles and each note is the corner of six, the six chords that hold it (the PLR cycle round it), so a walk of flips never meets an edge.
+fr: 
+
+en: <strong>What the torus shows.</strong> The flat Tonnetz and its torus show which notes chords share. They are not a faithful picture of how far the voices move: drawn for voice leading, the Tonnetz of major and minor chords is another space, a ring of octahedra joined at the augmented triads (the shape dual to the Cube Dance of <a href="#hubs">figure 2c</a>), in which R passes through an augmented triad; the torus comes from drawing each augmented triad as a circle (D. Tymoczko, “The Generalized Tonnetz”, 2012, p. 10, pp. 20-21 and 36-39).
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): P and L, then P and R, each played round once: the first stays among six notes and comes back after three major thirds, the second among eight and after four minor thirds.
+fr: 
+
+en: One octave under the hand
+fr: 
+
+en: The torus cut open is a block of 3 by 4 pads holding every note once. It is one shape among many: any 12 pads in one piece with every note once cover the keyboard with their copies, as the block does. The Tonnetz has 3,487 such shapes (747 when pads must touch by a third), and moving one note at a time leads from any of them to any other. Pavement shows the copies: they cover the keyboard with no gap and no overlap, and any pad is the shape's pad with the same note, one copy away.
+fr: 
+
+en: The shape
+fr: 
+
+en: Shape
+fr: 
+
+en: Which pads touch
+fr: 
+
+en: Thirds and fifths
+fr: 
+
+en: Thirds only
+fr: 
+
+en: Play and move
+fr: 
+
+en: Wander
+fr: 
+
+en: Undo
+fr: 
+
+en: What is drawn
+fr: 
+
+en: Device
+fr: 
+
+en: Pavement
+fr: 
+
+en: The 61 pads of the Tonnetz layout, twelve of them lit: every note once, in one piece
+fr: 
+
+en: The chords whole in the shape
+fr: 
+
+en: <strong class="fig-n">Figure 3e</strong> <b class="cap">Try</b> tap a dashed pad: its note leaves its old pad and comes there. Watch the chords that stay whole; make a shape with none. Wander, then find the way back to the block. In Pavement, swap and watch every copy change at once.
+fr: 
+
+en: The question, how many connected groups of cells hold each class of a repeating grid once and how to list them, asked as coming from music theory: D. Feldman, MathOverflow, question 92966 (2012; read). Moving one cell at a time between two such groups: R. Bacher's answer there (read), which leaves open whether every group is reached. That it is, for cells touching by a side (here: by a third), on any clock: proved in <a class="term" href="proofs.html" data-term="Lean">Lean</a> in this project's second repository, music-conjectures (theorem <code>mo92966_main</code>; <a href="proofs.html#proved-regions">proofs</a>). Its key step, that hanging one leaf elsewhere links all spanning trees of a graph with no cut vertex: A. Kaneko and K. Yoshimoto, “The connectivities of leaf graphs of 2-connected graphs”, J. Combin. Theory Ser. B 76 (1999), pp. 155-169, Theorem 1 (read: pp. 155-158 and 169; given there as well known); H. Broersma and Li Xueliang, Ars Combin. 43 (1996), pp. 225-231, Theorem 1 (read second hand). The block of three by four, every note once: J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 23-24 (<a href="proofs.html#sources">sources</a>). The two counts and the pads touching by a fifth too are proved there as well (<code>count_twelve</code>, <code>count_twelve_hex</code>, <code>allLinked_hex</code>); the chords held whole and the counts on the keyboard's 61 pads are this guide's own, computed (<a href="proofs.html#proved-regions">proofs</a>).
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): choose Block and Play, then Two rows of fifths and Play. The same twelve notes: the block within an octave and a half, the rows over more than four octaves. After a swap, tap the pad that came and a pad beside it: the note kept its name and changed its octave, so its thirds and fifths now sit elsewhere under the hand.
+fr: 
+
+en: More: why a shape covers the keyboard, the counts, and why one pad at a time is enough
+fr: 
+
+en: <strong>A tile.</strong> On the pads a note comes back three pads up-right and four pads up-left, and so on across the whole grid. Move a shape by any of those jumps and it lands on the same notes again, on fresh pads: its copies cover the keyboard with no gap and no overlap. So a shape is one way to cut the Tonnetz into octaves, and the torus is any of them with its edges glued.
+fr: 
+
+en: <strong>The counts.</strong> Counted by listing them, and proved in <a class="term" href="proofs.html" data-term="Lean">Lean</a> in music-conjectures, a shape moved being the same shape: 747 when the pads of a shape must hang together by thirds, 3,487 when fifths count too. They are the same groups of pads on the Exquis layout, whose notes are these taken round the circle of fifths. The longest way across a shape is from 5 pads to 12. A shape holds at most 12 of the 24 chords whole (15 shapes do, the block among them); 102 hold none. The keyboard's 61 pads, held for the Tonnetz, have room for 25,212 placed shapes (4,728 by thirds), and swaps that stay on the pads still reach every one (these two counted only).
+fr: 
+
+en: <strong>One pad at a time.</strong> A pad may leave when the rest stays in one piece, and its note comes back on a pad touching the rest. Why this reaches every shape: join the pads of a shape by a tree, pad to touching pad. Read note by note, that tree joins the 12 notes by thirds and fifths; a swap takes a note at the end of a branch and hangs it from another note. Any tree on the 12 notes can be turned into any other by such steps, because no single note holds the others together.
+fr: 
+
+en: <strong>Other clocks.</strong> The rule is the same for any number of notes and any two steps that reach them all; only the counts change. On 24 notes the two thirds reach half the notes: no shape, until the pads get other steps.
+fr: 
+
+en: The mirror: a loop turned upside down
+fr: 
+
+en: Swap two notes, say C and G, and every note goes as far the other way: E to E♭, D to F, A to B♭. Every chord turns upside down, major to minor, and a loop turns into its twin. On the Tonnetz it is a half turn about one point. With the home chord's root and fifth it is what videos call negative harmony. Under the figure: the mode the twin lands in, the chords each loop borrows, and Slide, the other move that reaches the modes.
+fr: 
+
+en: The loop
+fr: 
+
+en: The chord a tap changes
+fr: 
+
+en: The mirror
+fr: 
+
+en: Swap
+fr: 
+
+en: The mirror a flip is at the chord chosen
+fr: 
+
+en: Slide the loop along the scale
+fr: 
+
+en: scale step −
+fr: 
+
+en: scale step +
+fr: 
+
+en: Mirror
+fr: 
+
+en: Play mirror
+fr: 
+
+en: The loop on the Tonnetz, numbered, and its mirror image, each triangle a button that plays it
+fr: 
+
+en: The note clock and the mirror's axis
+fr: 
+
+en: <strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> the loop I v ii iv, then Play and Play mirror: its two borrowed chords, darker, come back brighter by as many steps. Then I V ii IV and scale step +: ii vi iii V, the same notes, read from Dm in D Dorian. Change the axis: each one is named by the mode it gives on the home note.
+fr: 
+
+en: The mirrors as the inversions I<sub>n</sub>, x to n − x, their axis at n/2: J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, on a clock of any size pp. 213-214; the flips as contextual inversions, pp. 120 and 310; the mirrors and the flips commuting, each group the other's centralizer, pp. 328-329. N as the inversion about the root of a major chord or the fifth of a minor one: R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 (<a href="proofs.html#sources">sources</a>). Which half turn is which mirror: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 252-253 (read), on the Chicken-Wire Torus: the six mirrors that keep two notes (a tritone apart) are half turns about the centre of a hexagon or the middle of an R edge, the six that keep no note half turns about the middle of an L or a P edge. On the Tonnetz, its dual (our translation): about a note or the middle of a major-third side for the first six, about the middle of a fifth side or a minor-third side for the other six. The name “negative harmony” and its axis halfway between the key's root and fifth (in C between E♭ and E): P. Wilkinson's new introduction to E. Levy, <em>A Theory of Harmony</em> (new ed., SUNY, 2023), p. viii and pp. x-xi (read); the name is not Levy's (Wilkinson credits it, as far as he understands, to Steve Coleman, p. viii). Levy's own mirror, his polarity, is about the home note itself: it turns the major scale into the Phrygian scale on the same home note (pp. 16-17), the axis chooser's C ↔ C, marked “Levy's polarity”. His chords round C, G with F minor, F with G minor, D with B♭ minor (pp. 27-28), and G7 with D F A♭ C (p. 45), are pairs of the root-and-fifth mirror, and that mirror is his followed by a move up a fifth: both our computation, proved in the spec. That the mirror commutes with every word of flips, keeps the half steps and turns the modes round is proved in the spec (<a href="proofs.html#proved-mirror">proofs</a>). Which mode the mirror lands on from the home note and from the home chord's twin, the borrowed steps and the slides are our own computation, also proved there (<a href="proofs.html#proved-mirror-modes">proofs</a>).
+fr: 
+
+en: More: the 12 mirrors, the flips, and the modes
+fr: 
+
+en: The loop is numbered on the grid (amber); Mirror draws its twin (green, dashed), the same path turned half way round the black point. The point is the middle of the two notes swapped: on a side, on a note, or between two notes. Tap a slot, then a triangle, to change that chord; the small clock shows the axis.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): in C, Play I V ii IV (C G Dm F), then Play mirror (Cm Fm B♭ Gm). Does the twin sound like the same loop in a darker light, or like another loop? Then try V to I against its twin, Fm to Cm: the leading tone B rising to C becomes A♭ falling to G. Then I v ii iv (C Gm Dm Fm) against its twin, i IV ♭VII V (Cm F B♭ G): the loop leans dark and comes home by A♭ falling to G; does the twin lean bright, and does its G to Cm, B rising to C, sound like the same ending turned round? Last, slide I V ii IV one step (Dm Am Em G): does it still sound at home on Dm?
+fr: 
+
+en: <strong>Twelve mirrors.</strong> Two pairs make the same mirror when they add up the same: C and G, D and F, E♭ and E are one. So there are as many mirrors as notes: six with the axis through two notes (C and F♯), six between notes. Two mirrors one after the other move every note by the same step: a transposition.
+fr: 
+
+en: <strong>The flips are mirrors.</strong> P, L and R each keep two notes and swap them with nothing else: each is the mirror of those two notes, taken at that chord (P at C swaps C and G). A fixed mirror and the flips commute: mirror a loop, then flip, or flip, then mirror, the same chord comes out. So a progression's twin uses the same moves: P stays P, L stays L.
+fr: 
+
+en: <strong>Three readings of the twin's scale.</strong> The major scale is the same upside down about its second note (C major about D), so a mirror sends it to another major scale: the 12 mirrors give the 12 once each. Read from the same home note, 7 mirrors keep it in the scale and give the 7 modes once each (the axis chooser names them), and 5 leave it out. Read from the twin of the home chord, whatever the mirror: major and minor swap, Mixolydian and Dorian, Lydian and Phrygian, and Locrian stays Locrian, so every twin of a major loop is a minor loop. Read from where the home note goes, the order of brightness turns round: Lydian and Locrian swap, major and Phrygian, Mixolydian and minor, Dorian stays.
+fr: 
+
+en: <strong>Borrowed chords.</strong> A chord outside the loop's mode is marked by how far, along the modes on the same home note from Lydian (brightest) to Locrian (darkest), the nearest mode holding it is: in C major, Gm is darker 1 (C Mixolydian has its B♭), Fm darker 3 (C minor has its A♭). The mirror turns each darker into brighter by as many steps: a pure loop stays pure, I v ii iv (darker 1, darker 3) becomes i IV ♭VII V in C minor (brighter 1, brighter 3). Read from the home note's image this holds for every chord; from the home chord's twin, as the table reads it, for every chord a mode other than Locrian holds.
+fr: 
+
+en: <strong>Slide.</strong> scale step + moves every chord one note up the key's scale and keeps its notes: I V ii IV becomes ii vi iii V. Read from its first chord, the slid loop is in another mode, and slides alone reach all seven; the mirror pairs the modes and turns a slide up into a slide down. The buttons wait while the loop borrows (a borrowed chord has no step on the scale) and do not step onto the diminished chord, which has no triangle here.
+fr: 
+
+en: Play all 24 chords once
+fr: 
+
+en: The L and R cycle (<a href="#cycles">Cycles of two flips</a>) visits every major and minor chord once and comes home, one flip at a time. Other words of P, L and R do the same when said over and over: tours of all 24 chords. A tour is an exercise for the hands and the ear, not a song: it never stays in one key for long.
+fr: 
+
+en: Which tour
+fr: 
+
+en: LR
+fr: 
+
+en: PRLR
+fr: 
+
+en: PLPLRL
+fr: 
+
+en: PRPRPRLR
+fr: 
+
+en: PRPRLRLR
+fr: 
+
+en: Walk the tour
+fr: 
+
+en: The chord before
+fr: 
+
+en: The next chord
+fr: 
+
+en: The tour's word, the flip now lit
+fr: 
+
+en: The 24 major and minor chords on the Tonnetz, the tour's way through them, each triangle a button that plays its chord
+fr: 
+
+en: <strong class="fig-n">Figure 3d</strong> <b class="cap">Try</b> PRLR, then ▶ four times from the home chord and play the four chords again on the pads; then Play the whole tour. A tap on a triangle plays that chord alone.
+fr: 
+
+en: heard: the whole tour, fine
+fr: 
+
+en: A walk that meets every chord of a graph once and comes back, a Hamiltonian cycle, read as a complete sequence through the chords: G. Albini and M. P. Bernardi, “Hamiltonian Graphs as Harmonic Tools”, <em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, p. 221 (read); the major and minor chords under P, L and R as a graph of 24 chords and 36 edges, three at each chord, a Cayley graph of the dihedral group of order 24 and so with such cycles, the L and R cycle one of them, p. 224 (read). They give no count of the tours and no list: they point to G. Albini and S. Antonini (2009), not read here. The L and R cycle holding all 24, an old exercise judged too long to hold a listener's interest: R. Cohn, “Neo-Riemannian Operations, Parsimonious Trichords, and Their Tonnetz Representations”, <em>Journal of Music Theory</em> 41/1 (1997), p. 36 (read); again in R. Cohn, “Square Dances with Cubes”, <em>Journal of Music Theory</em> 42/2 (1998), p. 291 (read). R then L as one move of order 24, the circle of fifths with the minor chords between: C. Krumhansl, “Perceived Triad Distance”, <em>Journal of Music Theory</em> 42/2 (1998), p. 275 (read). The same cycle of alternating L and R through all 24 chords, called a Hamiltonian cycle: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), p. 249 (read). The other four tours, the count (62) and the eight kinds are this guide's own computation (<a href="proofs.html#proved-tours">proofs</a>).
+fr: 
+
+en: More: how many tours, where they sit in a key, and what to play
+fr: 
+
+en: The patch is the torus of <a href="#torus">figure 3b</a> laid flat once: each row is four fifths of the L and R cycle, the next row starts a major third up, so LR reads the rows from the bottom left, each to its end. A step that leaves the patch on one side comes back on the other: its arrow is drawn in two halves, at the two sides that are one side of the torus.
+fr: 
+
+en: <strong>How many.</strong> Counted here by trying every walk: from any chord 124 words of 24 flips tour the 24 chords, 62 tours each walked both ways round. Up to where they start and which way round they go there are 8 kinds, and only five of them repeat a short word: LR, PRLR, PLPLRL, PRPRPRLR and PRPRLRLR, the five buttons. Because P, L and R move with every transposition and every mirror, a word that tours from one chord tours from all 24 (proved in the spec).
+fr: 
+
+en: <strong>Inside one key.</strong> Under the figure, each step names the stretch it ends, when three or more chords in a row lie in one major key, with its numerals. PRLR from C walks Cm E♭ Gm B♭, ii IV vi I in B♭ major, then turns B♭ minor and starts again a whole step lower; it ends on Dm F Am C, ii IV vi I in C. PLPLRL ends on Bm G Em C, iii I vi IV in G. LR holds six chords of one key at a time (Dm F Am C Em G in C) and moves one sharp at each two steps: read backwards, from C, it is C Am F Dm, I vi IV ii. These stretches are the bits a song can take; the whole tour, with its drift through every key, is the exercise.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): PRLR from C, the first five chords: does Cm E♭ Gm B♭ sound like one key, B♭ major, after the jolt from C to Cm? PLPLRL from C to its end: does Bm G Em C sound like a familiar loop, iii I vi IV in G, or like a stop on the way? LR then PRLR, ten steps of each: which one keeps a key longer, and which one sounds like it is going somewhere?
+fr: 
+
+en: The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two flips: <a href="#cycles">above</a>.
+fr: 
+
+en: <small>Previous</small>Other keys
+fr: 
+
+en: <small>Next</small>What is proved
+fr: 

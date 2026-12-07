@@ -1,0 +1,16 @@
+# live.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: The live listener · Hearsight guides
+fr: 
+
+en: The live listener
+fr: 
+
+en: The live listener names what your computer plays, as it plays: the notes, the chords, the key and the loop, on the same map of chords and pads as these guides. It is a program that runs on your own computer, with its models for listening, so it cannot run on this site.
+fr: 
+
+en: To use it, install it from its source: <a href="../README.md#setup">how to set it up</a> (a computer with Windows 11 and an NVIDIA graphics card, or a Mac with Apple silicon for part of it). The guides on this site need nothing installed.
+fr: 
+
+en: <a href="start.html">Back to the guides →</a>
+fr: 

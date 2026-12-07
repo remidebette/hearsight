@@ -1,0 +1,322 @@
+# shapes.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Richer chords · Hearsight guides
+fr: 
+
+en: <a href="#sevenths">A fourth note: the seventh</a>
+fr: 
+
+en: <a href="#shapes">The shapes</a>
+fr: 
+
+en: <a href="#bass">Same notes, another bass</a>
+fr: 
+
+en: <a href="#change-seventh">Change a seventh chord</a>
+fr: 
+
+en: <a href="#progressions">Progressions with shapes</a>
+fr: 
+
+en: <a href="proofs.html#proved-shapes">What is proved ↗</a>
+fr: 
+
+en: Richer chords
+fr: 
+
+en: A triad has three notes; stack one more on top, a seventh above the root, and you have a seventh chord. Play the triad, then the same chord with its seventh.
+fr: 
+
+en: A fourth note: the seventh
+fr: 
+
+en: Which seventh
+fr: 
+
+en: major seventh
+fr: 
+
+en: dominant seventh
+fr: 
+
+en: minor seventh
+fr: 
+
+en: The two chords: each a button that plays it
+fr: 
+
+en: Play one, then the other
+fr: 
+
+en: The chord's notes on the clock of the twelve notes, joined as a shape; the note the seventh adds ringed
+fr: 
+
+en: <b class="cap">Try</b> press Play one, then the other: the triad, then the seventh chord, its fourth note ringed on the clock. Then pick dominant seventh and minor seventh, and tap each chord alone. On the keyboard, in C: C E G, then C E G B.<br><b class="cap cap-ear">Listen for</b> does the fourth note make the chord sound more settled or less, and which of the three sevenths seems to want to move on?
+fr: 
+
+en: A <strong>seventh chord</strong> is a triad with a fourth note a seventh above its root. Three are met most: the <strong>major seventh</strong> (Cmaj7: C E G B, the seventh 11 half steps above the root), the <strong>dominant seventh</strong> (C7: C E G B♭, 10 half steps; named after the dominant, G7 in C, where it is met most) and the <strong>minor seventh</strong> (Cm7: C E♭ G B♭, a minor triad with the same 10 half steps on top).
+fr: 
+
+en: The shapes
+fr: 
+
+en: A chord is a root and a <strong>shape</strong>: the distances of its notes above the root. The major and minor triads are the triangles of the Tonnetz; the other shapes are drawn on the same grid, as triangles sharing a side, a triangle with a note beside it, or notes in a row.
+fr: 
+
+en: More: the grid never moves
+fr: 
+
+en: The grid never moves: the key in the bar at the top places it, and only the light moves when you choose a chord.
+fr: 
+
+en: The shape
+fr: 
+
+en: The Tonnetz of the key, the chord chosen lit; tap a note to put the root there
+fr: 
+
+en: Play
+fr: 
+
+en: <strong class="fig-n">Figure A</strong> <b class="cap">Try</b> press maj7, then 7, then ø7, then °7: the triangle C with B (two triangles sharing a side), with B♭ (a note a minor third past G), then the minor triangle E♭m with C below it, then four notes in a row of minor thirds. Tap another note: the root moves there, the grid stays. To hear the notes one by one, choose Arpeggios under Chords in the bar at the top.
+fr: 
+
+en: Seventh chords drawn as solids of a Tonnetz in three dimensions: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and 10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the moves between them as flips across an edge or a corner (pp. 199-200). The dominant and the half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009, p. 33. The flat drawing here and the rule that picks the most compact one (the least spread, then reaching right, then up) are our own drawing rule: no published standard for drawing a seventh chord on the flat grid was found; the nearest idea is HexaChord's, which draws a chord as the part of the grid its notes cover and places it to be compact and to move little from the chord before (L. Bigo, D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, read; their measure of compactness is not given there). The mirror twins and the triads inside are our own computations; all of it is proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>); the mirror is that of <a href="chains.html#mirror">figure 3c</a>.
+fr: 
+
+en: The buttons hold the other shapes. With three notes: the <strong>diminished</strong> triad (C°: C E♭ G♭, two minor thirds stacked), the <strong>augmented</strong> triad (C+: C E G♯, two major thirds) and the <strong>suspended</strong> chords, whose third gives way to the second or the fourth note above the root (Csus2: C D G; Csus4: C F G). With four: the <strong>half-diminished</strong> seventh (Cø7: a diminished triad with a minor seventh on top, C E♭ G♭ B♭) and the <strong>diminished seventh</strong> (C°7: three minor thirds stacked, C E♭ G♭ A). Under “more”, the <strong>colour notes</strong>: a ninth, an eleventh or a thirteenth added above the seventh (C9 is C7 with D on top).
+fr: 
+
+en: More: how each shape lies, and each shape upside down
+fr: 
+
+en: <strong>On the grid.</strong> Right is a fifth, up-right a major third, down-right a minor third. A filled triangle is a major or minor triad inside the chord; a thick side joins two of its notes that are on no triangle of it; a ringed note is on none. Cmaj7 is C and Em sharing the side E–G; Cm7 is Cm and E♭ sharing E♭–G; C6 is C and Am, the notes of Am7. C7 is the triangle C with B♭ a minor third past G, Cø7 the minor triangle E♭m with C a minor third below E♭: the same picture turned over. Cm(maj7) is Cm with B a major third past G, Cm6 Cm with A a minor third below C, Cadd9 C with D a fifth past G. C°7 is four notes in a row along the minor thirds, C+ three in a row along the major thirds, Csus2 and Csus4 three in a row along the fifths (sus2 from its root C G D, sus4 round it F C G). The extensions add notes further along the fifths: C9 is C7 with D, two triangles C and Gm and a third, E°, inside.
+fr: 
+
+en: <strong>How the drawing is chosen.</strong> A note lies on many pads; of all the ways to put the chord's notes near its root, the figure takes the one whose notes are closest together (the steps across the grid between every two of them, added up), then the one reaching furthest right, then highest. It is a rule for drawing, ours, not a fact of the music: the same chord drawn elsewhere is the same chord. There is no published standard for it; the nearest idea is the compact drawing of a chord in L. Bigo and others' HexaChord (2015, p. 16).
+fr: 
+
+en: <strong>Upside down.</strong> The <a class="term" href="chains.html#mirror" data-term="mirror">mirror</a> of Math fun turns a chord upside down: the distances above the root become the same distances below. Major and minor swap, so do the dominant and the half-diminished seventh (C7 is C E G B♭; upside down from C it is C A♭ F D, Dø7) and the major and minor ninth. A major seventh, a minor seventh, a sixth (it is a minor seventh), a diminished seventh, a ninth and the diminished, augmented and suspended triads come back as their own shape. A minor sixth comes back as a dominant seventh (it holds the notes of a half-diminished one). The minor-major seventh, the added ninth, the eleventh and the thirteenth become none of these shapes. In the line under the figure the chord is turned about the key's own home note and its fifth, the two swapped (<a href="chains.html#mirror">figure 3c</a>).
+fr: 
+
+en: <strong>Triads inside.</strong> A seventh chord holds two triads: Cmaj7 C and Em, C7 C and E°, Am7 Am and C. So the two triads of a flip that shares a side, taken together, make a seventh chord: L (C and Em) a major seventh, R (C and Am) a minor seventh; P (C and Cm) makes C E♭ E G, none of these shapes.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play C, then Cmaj7, then C7: the same triangle with one note added, B a half step under C, then B♭ a whole step under. Does B pull up to C? Then Cmaj7 against Em: Em is Cmaj7 without its C. Then Am7 against C6: the same notes; does the lowest note decide which you hear?
+fr: 
+
+en: Same notes, another bass
+fr: 
+
+en: The chord's notes on the clock of the twelve notes, its bass underlined
+fr: 
+
+en: <b class="cap">Try</b> tap the two chords in turn: the same four notes on the clock, only the underlined one, the lowest, changes. On the keyboard, in C: C low with E G A above, then A low with C E G above.<br><b class="cap cap-ear">Listen for</b> with the notes the same, does the lowest one change what you hear the chord to be?
+fr: 
+
+en: The figures here play every chord with its root lowest, in the bass, and the other notes close above it. Put another of its notes in the bass and the chord is in <strong>inversion</strong>; written with its bass after a slash, as Am7/C (Am7 with C lowest) or F/G, it is a <strong>slash chord</strong>. Am7/C is C6 by its notes: which name fits depends on what the music around it does. Which octave each note is played in, and which notes are doubled or left out, is the chord's <strong>voicing</strong>: on the keyboard, C E G and E G C are two voicings of one chord.
+fr: 
+
+en: More: chords with the same notes
+fr: 
+
+en: <strong>Same notes.</strong> C6 and Am7 are the same four notes (C E G A), Cm6 and Aø7 too (C E♭ G A), and Csus2 is Gsus4 (C D G): which one you hear depends on the bass. An augmented triad has three names and a diminished seventh four, one from each of its notes. These hold from every root, and on the twelve-note clock only.
+fr: 
+
+en: Change a seventh chord
+fr: 
+
+en: As <a href="change.html#change">figure 2i</a> does for the triads, from a chord of four notes to the 74 others: the notes kept, and the half steps the voices move, grouped by the voice that moves most.
+fr: 
+
+en: The chord's shape
+fr: 
+
+en: How to measure
+fr: 
+
+en: Notes kept
+fr: 
+
+en: The Tonnetz of the key, the chord you are on lit; tap a note to put its root there
+fr: 
+
+en: The chords you went through
+fr: 
+
+en: Play the trail
+fr: 
+
+en: The other chords of four notes, nearest first
+fr: 
+
+en: More
+fr: 
+
+en: <strong class="fig-n">Figure B</strong> <b class="cap">Try</b> on °7, the nearest group is eight chords, each one voice a half step away: four dominant sevenths (one note of the °7 lowered) and four half-diminished (one raised). Go to a 7, then back: each dominant seventh has exactly one °7 a half step away. On G7, Cmaj7 keeps two notes and moves two by 3 half steps; D♭7 keeps B and F, the tritone, and slides the other two a half step.
+fr: 
+
+en: The seventh chords drawn round the diminished sevenths, each a half step from one: R. Cohn,
+fr: 
+
+en: Audacious Euphony
+fr: 
+
+en: (2012), pp. 150-158; the half steps in all as the size of a move, his “voice-leading work”, p. 6, and the “taxicab distance” of D. Tymoczko, “Geometrical Methods in Recent Music Theory”,
+fr: 
+
+en: Music Theory Online
+fr: 
+
+en: 16/1 (2010), [5]; one voice moving by one or two half steps as parsimonious voice leading, [3]; the notes shared kept, m of the others moved a half step and n a whole step, as J. Douthett and P. Steinbach's P
+fr: 
+
+en: : “Parsimonious Graphs”,
+fr: 
+
+en: Journal of Music Theory
+fr: 
+
+en: 42/2 (1998), p. 243 (read); in their Power Towers each diminished seventh is one half step from dominant and half-diminished sevenths only (p. 255). The groups, the counts and which chord is near which are our own computations, proved in the spec (
+fr: 
+
+en: proofs
+fr: 
+
+en: Published names for moves the figure shows (the examples are ours unless the source gives them; the buttons and rows here keep the guide's own words):
+fr: 
+
+en: Name
+fr: 
+
+en: What moves
+fr: 
+
+en: Source
+fr: 
+
+en: S<sub>a(b)</sub>, six of them
+fr: 
+
+en: F7 to Fø7, S<sub>2(3)</sub> (Childs's)
+fr: 
+
+en: between a dominant and a half-diminished seventh: two notes kept, two a half step the same way
+fr: 
+
+en: A. Childs, “Moving beyond Neo-Riemannian Triads”, <em>Journal of Music Theory</em> 42/2 (1998), p. 185, figure 5 p. 186
+fr: 
+
+en: C<sub>a(b)</sub>, three of them
+fr: 
+
+en: F7 to B7, C<sub>6(5)</sub>, the tritone substitute (so G7 to D♭7, ours); F7 to D7 and to A♭7, C<sub>3(2)</sub> and C<sub>3(4)</sub> (Childs's)
+fr: 
+
+en: dominant to dominant, or half-diminished to half-diminished: two notes kept, two a half step opposite ways
+fr: 
+
+en: Childs, p. 185, figure 5 p. 186
+fr: 
+
+en: Cø7 to Cm7 (G♭ to G)
+fr: 
+
+en: half-diminished to minor seventh, same root, one note a half step
+fr: 
+
+en: J. Douthett and P. Steinbach (1998), p. 250, figure 8
+fr: 
+
+en: Cm7 to C7 (E♭ to E)
+fr: 
+
+en: minor to dominant seventh, same root, one note a half step
+fr: 
+
+en: Douthett and Steinbach, p. 250
+fr: 
+
+en: Cø7 to E♭m7 (C to D♭)
+fr: 
+
+en: half-diminished to minor seventh, other root, one note a half step
+fr: 
+
+en: C7 to Am7 (B♭ to A)
+fr: 
+
+en: dominant to minor seventh, other root, one note a half step
+fr: 
+
+en: C7 to Eø7 (C to D)
+fr: 
+
+en: dominant to half-diminished seventh, one note a whole step (P<sub>0,1</sub>)
+fr: 
+
+en: The names clash: S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of Seventh Chords”,
+fr: 
+
+en: Mathematics and Computation in Music
+fr: 
+
+en: (MCM 2017), LNAI 10527, pp. 13-25 (read), call C7 to Eø7 L13 (Douthett and Steinbach's R*; Remark 3, p. 21, also E. Gollin's flip that keeps three notes) and C7 to Am7 R12 (their L
+fr: 
+
+en: *), pp. 20-21: the letters L and R are swapped between the two.
+fr: 
+
+en: More: the measures, and what the voices do
+fr: 
+
+en: The lit shape is the chord you are on; it starts on the key's home seventh (Imaj7, or i7 in a minor key). Tap a note to move its root there, a shape button to change its shape, a row's “go” to make it the chord you are on: the new chord is drawn near the old one, so the arrows of ▶ show where each voice goes. ▶ plays that chord alone: play the one you are on first yourself to hear the change. The key's home chord keeps an orange outline inside its triangles. <strong>Half steps</strong> pairs each note with a note of the other chord, moved the shorter way, the pairing that moves least, and groups by the voice that moves most: first the chords where no voice moves more than a half step. Inside a group, by the half steps in all. <strong>Notes kept</strong> counts what the two share. A row's voices say each move (“B♭→A ↓½”); a note that both chords hold stays and is not listed.
+fr: 
+
+en: The 75 chords are every set of four notes of the shapes maj7, 7, m7, m7♭5, °7, m(maj7) and add9 (a sixth is a minor seventh, a minor sixth a half-diminished seventh, so they are not counted twice). From C, the chords one voice a half step away (the others kept): Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1; two voices a half step each: 3, 13, 6, 13, 12, 6 and 6. These numbers are the same from every root.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): from C°7, lower each note in turn and hear four dominant sevenths (B7, D7, F7, A♭7); raise each and hear four half-diminished. From G7 play Cmaj7, then D♭7 then Cmaj7: in the second, every voice that moves slides a half step down. Does the tritone substitute sound closer to Cmaj7 than G7?
+fr: 
+
+en: Progressions with shapes
+fr: 
+
+en: The progression
+fr: 
+
+en: The Tonnetz of the key, the progression drawn chord after chord
+fr: 
+
+en: The chord before
+fr: 
+
+en: The next chord
+fr: 
+
+en: The moves
+fr: 
+
+en: <strong class="fig-n">Figure C</strong> <b class="cap">Try</b> ii7 V7 Imaj7, step by step: each move keeps two notes and moves two down, one a half step, one a whole step. Then ii7 ♭II7 Imaj7: one note kept at each move, every other voice a half step down. Then the seven sevenths of the key by falling fifths: the shape walks left along the grid, two notes kept each time.
+fr: 
+
+en: The moves' notes kept and half steps, and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of figure B. Which chord is borrowed is read as in <a href="chains.html#mirror">figure 3c</a>.
+fr: 
+
+en: More: the presets, and the sevenths of a key
+fr: 
+
+en: The presets are written in a major key on the key's home note: ii7 V7 Imaj7 (the two-five-one); ii7 ♭II7 Imaj7 (the same with the tritone substitute, the dominant seventh a half step above I sharing V7's tritone); the seven sevenths of the key one after another by falling fifths, back to I; I ♯i°7 ii7 (a diminished seventh passing up between I and ii); Vsus4 V I (the suspended fourth falling to the third). Each move says the notes kept and how far each other voice goes; a chord outside the key's seven notes is marked by the nearest mode on the same home note that holds it, darker or brighter by steps (none: no mode of the home note holds it).
+fr: 
+
+en: <strong>The sevenths of a key</strong> stack every other note of the scale four times: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it and see it on the grid.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I, the fourth falls a half step to the third: where does the tension go?
+fr: 
+
+en: <small>Previous</small>The map of chords
+fr: 
+
+en: <small>Next</small>Other keys
+fr: 

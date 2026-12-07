@@ -1,0 +1,73 @@
+# otherkeys.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Other keys · Hearsight guides
+fr: 
+
+en: <a href="#near">How near is another key?</a>
+fr: 
+
+en: <a href="#moving">Moving to another key</a>
+fr: 
+
+en: Other keys
+fr: 
+
+en: Every key has neighbours, keys that share most of its notes. Tap a key below to hear its home chord, then Play: a cadence at home, then the same in the key you tapped.
+fr: 
+
+en: How near is another key?
+fr: 
+
+en: The 24 keys by how far their window slides on the line of fifths from the home key: majors above, their relative minors below; tap one to hear its home chord
+fr: 
+
+en: <span class="kn-sw kn-sw-home"></span>home key <span class="kn-sw kn-sw-pick"></span>key picked <span class="kn-sw kn-sw-snd"></span>key playing
+fr: 
+
+en: Play home
+fr: 
+
+en: The cadences played, each chord a button
+fr: 
+
+en: <strong>Figure 3.</strong> Try, in C major: tap G (a tap picks a key and plays its home chord), then Play: the cadence in C, then in G, each chord lit in the rows under the button as it sounds; tap a chord there to hear it alone. Then A minor and C minor. The columns are the line's answer: the relative key sits under its major, in the same column, as the two have the same notes; the parallel key (C minor from C major) is three columns to the left. <strong>Listen for</strong>: after C major, which key sounds nearest, and does your order match one of the three?
+fr: 
+
+en: The line of fifths and the window of seven are this page's own (figure 1); the count of notes shared is ours. Lerdahl's distances: F. Lerdahl, <em>Tonal Pitch Space</em>, Oxford University Press (2001), Fig. 2.27a, p. 69 (read), from a major key only: he prints no such table from a minor key, so the column stays empty there; his nearest keys, the dominant, subdominant, relative and parallel, all at 7: p. 64 (read). Krumhansl and Kessler's method: the profile of ratings of the 12 notes in each key (minor in its harmonic form), and the distance between two keys as the correlation of their profiles moved to each tonic: C. Krumhansl and E. Kessler, "Tracing the Dynamic Changes in Perceived Tonal Organization in a Spatial Representation of Musical Keys", <em>Psychological Review</em> 89(4) (1982), pp. 343-344 (read); their map puts C major nearer A minor than C minor, and nearer E minor than D minor: p. 346 (read). The paper prints no table of the correlations: the five numbers here (from C major: G and F .591, A minor .651, C minor .511, E minor .536) are second hand, as R. Cohn quotes them beside Lerdahl's in his review of Lerdahl, <em>Music Theory Spectrum</em> 29(1) (2007), Example 2, p. 111 (read), after Krumhansl (1990), p. 38 (not read). From a minor key the same three pairs are read the other way, as a correlation is the same both ways (ours). Proved in the spec: a minor key has its relative major's notes, the notes shared are seven less the places the window slides but never fewer than two, Lerdahl's table names each key once, and Cohn's column of Lerdahl's numbers is the one on p. 69 (<a href="proofs.html#proved-keys">proofs</a>).
+fr: 
+
+en: More: the table's three answers, side by side and never added up
+fr: 
+
+en: The <strong>line of fifths</strong> counts notes: how many places a key's window of seven slides from the home key's, and how many notes the two scales share. F. Lerdahl's <strong>distances</strong> come from his theory of tonal pitch space (the numbers he prints, from a major key only). C. Krumhansl and E. Kessler's <strong>correlations</strong> come from listeners: how alike two keys' profiles of ratings are, higher is nearer. Here they are the five numbers another author quotes, so most cells of that column stay empty.
+fr: 
+
+en: More: why the three answers differ, and what each leaves out
+fr: 
+
+en: <strong>Notes, or something else.</strong> The line counts only notes: A minor shares all seven of C major's, so it does not move; C minor shares four, so it is three places away, as far as E♭ major. Lerdahl puts G, F, A minor and C minor all at 7: his distance adds a move along the circle of fifths, a move of the chord, and the notes that are new (p. 60), so the shared home note of C minor counts as much as the shared notes of A minor. The listeners' correlations put A minor first (.651), then G and F (.591), E minor (.536) and C minor last of the five (.511).
+fr: 
+
+en: <strong>What each leaves out.</strong> The line does not hear the home note, so a parallel key looks far. Lerdahl questions some of his own values and his simple sum himself (pp. 77-79). The correlations come from listeners rating single notes after a chord or a cadence (p. 343), with minor in its harmonic form (raised seventh), not the natural minor this figure uses; and only five are quoted here. None of the three is "how near it sounds to you": that is what the figure asks.
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play the home cadence, then the cadence in A minor, then in C minor. Which sounds like the same place in a different light, and which like somewhere else? Then G and F: does one side of the line (the sharp side, G) sound brighter than the other, though both are one place away and share six notes?
+fr: 
+
+en: Moving to another key
+fr: 
+
+en: A piece that goes from its key to another one <strong>modulates</strong>: the move is a <strong>modulation</strong>. On the grid above, the keys one column to either side of home and the key under it share six or all seven of home's notes, so going there brings one new note or none; a key further along brings more.
+fr: 
+
+en: Play, above, plays one cadence twice, I IV V I: from the home note, then from the key you tapped. Moving every note by the same distance like this, so that the numerals stay and the names change, is a <strong>transposition</strong>. The Key menu in the bar at the top transposes every figure of these guides: pick another key and the same loops come back higher or lower.
+fr: 
+
+en: Some scales have fewer than seven notes. A <strong>pentatonic</strong> scale has five, such as C D E G A, or C E♭ F G B♭; a major chord on each of the five makes a loop of its own. Those loops are presets of <a href="keys.html#kb-penta">figure 2 of Bright and dark</a>, to play there on the line of fifths.
+fr: 
+
+en: <small>Previous</small>Richer chords
+fr: 
+
+en: <small>Next</small>Math fun
+fr: 

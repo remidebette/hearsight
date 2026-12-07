@@ -1,0 +1,1168 @@
+# loops.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Loops · Hearsight guides
+fr: 
+
+en: <a href="#make">Make a loop</a>
+fr: 
+
+en: <a href="#numerals">Numbers for chords</a>
+fr: 
+
+en: Home, and where a loop leans
+fr: 
+
+en: Home and away
+fr: 
+
+en: <a href="#home">Home, and the way out and back</a>
+fr: 
+
+en: <a href="#shuttles">Two chords: shuttles</a>
+fr: 
+
+en: <a href="#tagg-claims">What the positions add</a>
+fr: 
+
+en: <a href="#tagg-limits">Its source and limits</a>
+fr: 
+
+en: Where the push lands
+fr: 
+
+en: <a href="#strong">Strong and weak root moves</a>
+fr: 
+
+en: <a href="#roles">Roles and kinds</a>
+fr: 
+
+en: <a href="#two-loops">Two loops, drawn</a>
+fr: 
+
+en: <a href="#rest">Where the loop arrives</a>
+fr: 
+
+en: <a href="#orders">Four chords, three loops</a>
+fr: 
+
+en: <a href="#meet">Where the Tonnetz and the loop model meet</a>
+fr: 
+
+en: <a href="#thumb">Rules of thumb</a>
+fr: 
+
+en: <a href="#model-limits">Its source and limits</a>
+fr: 
+
+en: The two readings side by side
+fr: 
+
+en: <a href="#both-loops">The same loops, read both ways</a>
+fr: 
+
+en: <a href="#pages">What the live pages show</a>
+fr: 
+
+en: <a href="#play">Play it</a>
+fr: 
+
+en: <a href="#families">Loops from the home chord</a>
+fr: 
+
+en: A loop is a few chords played round and round. Play one, then change its chords.
+fr: 
+
+en: Make a loop
+fr: 
+
+en: The loop's four chords: tap one to choose it
+fr: 
+
+en: The chords of the key: tap one to put it in the place chosen
+fr: 
+
+en: More room to write a loop: <a href="sketch.html">the sketchpad</a>.
+fr: 
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> play the loop. Then tap one of its four chords and pick another from the row under it, and play it again. On the keyboard: one chord a bar, round and round.<br><b class="cap cap-ear">Listen for</b> which chord of the loop sounds like the place to stop?
+fr: 
+
+en: A series of chords is a <strong>progression</strong>; a loop is a progression that comes round again. The row under the loop holds the seven chords of the key chosen in the bar at the top.
+fr: 
+
+en: Numbers for chords
+fr: 
+
+en: Number the chords of a key from its home: the chord on the first note of the scale is I, on the second ii, then iii, IV, V, vi and vii°. Capitals are major chords, small letters minor. The numbers do not change with the key, so a loop written in numbers can be played in any key: I V vi IV is C G Am F in C, and G D Em C in G.
+fr: 
+
+en: Play the loop in another key
+fr: 
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the loop in C, then in G and in F: the names change, the numbers stay. The Key menu at the top does the same for the whole page.<br><b class="cap cap-ear">Listen for</b> is it the same loop in every key, only higher or lower?
+fr: 
+
+en: In a minor key the home chord is minor, i, and a ♭ marks a chord whose root is a half step lower than in the major key on the same home: in A minor, C is ♭III, F is ♭VI and G is ♭VII.
+fr: 
+
+en: Home, and where a loop <em>leans</em>
+fr: 
+
+en: A loop goes round and never ends, yet it still has a shape. One chord sounds like <strong>home</strong>, and the others take you away from it and back. And the moves between the chords push forward, towards a chord where the loop seems to <strong>land</strong>. Often the loop lands on home; when it lands elsewhere, it leans away from home, and you can hear that pull.
+fr: 
+
+en: More: the four places a chord can take
+fr: 
+
+en: Home is the tonic, taken from the key. Read the loop from home and back: each chord is home, outgoing, medial or incoming.
+fr: 
+
+en: Philip Tagg, <em>Everyday Tonality II</em> (2014): a chord loop, a short run of chords played again and again, p. 401; a shuttle, two chords back and forth, p. 399; the positions, pp. 414-415 and 424-425 (<a href="proofs.html#sources">sources</a>).
+fr: 
+
+en: Home, and the way out and back
+fr: 
+
+en: More: the four positions
+fr: 
+
+en: Position
+fr: 
+
+en: Which chord
+fr: 
+
+en: <strong>home</strong>
+fr: 
+
+en: the home chord itself
+fr: 
+
+en: <strong>outgoing</strong>
+fr: 
+
+en: the first chord after home
+fr: 
+
+en: <strong>medial</strong>
+fr: 
+
+en: the chords in between
+fr: 
+
+en: <strong>incoming</strong>
+fr: 
+
+en: the last chord before home
+fr: 
+
+en: <b class="cap">Try</b> click a loop to hear it go round, and again to stop it. Its positions are written under it, each chord once.
+fr: 
+
+en: More: what the positions say, with worked loops
+fr: 
+
+en: Home is the chord the music belongs to. The program does not hear it from the loop: it takes it from the key it found in the song, or the key chosen at the top of this page. In C major home is C (I). In A minor it is Am (i). The figure's loops are in C major and A minor; a heavy outline marks the home chord, and the chord sounding turns amber.
+fr: 
+
+en: The four words only say where a chord sits in the loop, counted from home. They judge nothing: not how the chord sounds, not what it does. The only decision in this reading is which chord is home, and that comes from the key. Tagg brings the words in for loops in place of "dominant" and "subdominant" (p. 414). In a loop, V need not lead home and IV often does, so he names a chord by its place: in his first example V is medial "simply because it occurs in the middle of the loop" (p. 414).
+fr: 
+
+en: Loop
+fr: 
+
+en: Home
+fr: 
+
+en: Outgoing
+fr: 
+
+en: Medial
+fr: 
+
+en: Incoming
+fr: 
+
+en: Am F C G, in C (vi IV I V)
+fr: 
+
+en: Dm (ii) and G (V)
+fr: 
+
+en: The fourth loop starts on Am, but home is still C. The positions do not care where you start: they are read from home.
+fr: 
+
+en: <strong>A chord with two positions.</strong> A chord held, or met twice, can hold two positions. In C F G G, G is medial and incoming: it comes in the middle, and it is the last chord before home. In C G F G, G is outgoing and incoming, and F alone is medial. In a loop of three chords the medial and the incoming are usually the same chord (p. 415).
+fr: 
+
+en: <strong>Another home, other positions.</strong> Take the four chords of C Am F G in A minor, Am F C G, with home on Am (i). F (♭VI) is outgoing, C (♭III) is medial, and G (♭VII) is incoming. The chords are the same. Home has moved, so every chord has another place.
+fr: 
+
+en: Two chords: shuttles
+fr: 
+
+en: A loop of two chords going back and forth is a shuttle. Tagg names each one by the distance from home to the other chord.
+fr: 
+
+en: More: the shuttle names
+fr: 
+
+en: C F is plagal when C is home, quintal when F is. A loop of two chords goes out and comes back on the same chord, so its positions say little. Tagg names a shuttle instead by where the other chord sits above home (pp. 371-400). The program gives the name from that distance alone:
+fr: 
+
+en: The other chord, above home
+fr: 
+
+en: Shuttle
+fr: 
+
+en: In C
+fr: 
+
+en: a half step (♭II)
+fr: 
+
+en: phrygian
+fr: 
+
+en: a whole step (II)
+fr: 
+
+en: supertonic
+fr: 
+
+en: a minor or major third (♭III, III)
+fr: 
+
+en: mediantal
+fr: 
+
+en: a fourth (IV)
+fr: 
+
+en: plagal
+fr: 
+
+en: a fifth (V)
+fr: 
+
+en: quintal
+fr: 
+
+en: a minor or major sixth (♭VI, VI)
+fr: 
+
+en: submediantal; from a minor home chord up to ♭VI, aeolian
+fr: 
+
+en: C Am; in A minor, Am F
+fr: 
+
+en: a minor seventh (♭VII)
+fr: 
+
+en: subtonic
+fr: 
+
+en: the tritone, a major seventh
+fr: 
+
+en: no name
+fr: 
+
+en: More: what Tagg adds, and the limits of this reading
+fr: 
+
+en: What Tagg adds
+fr: 
+
+en: Tagg does more than place the chords. When he says what a position does in the loop he calls it a function, and these statements are his claims, from listening to records. The program does not use them, and nothing of ours measures them.
+fr: 
+
+en: <strong>A chord with more positions weighs more.</strong> He gives it as a rule of thumb: the more positions a chord holds, the more it counts in the loop (p. 424). In C F G G that is G, medial and incoming; in C G F F it is F (p. 425).
+fr: 
+
+en: <strong>The medial chord is the other pole.</strong> Home is where the loop belongs. The medial chord is, for him, the other place to be in the loop: its counterpoise (p. 424; also p. 448). In C Am F G that is F (IV).
+fr: 
+
+en: <strong>How he finds home.</strong> Where the loop alone does not show it, he weighs clues: the music around the loop, the chord a performance ends on, a pickup that drives into a chord, a chord with two positions that comes first or last, the habits of the style (pp. 426-427), and the chord where a run of fifths in one direction stops (p. 431), but not simply the first chord (p. 430).
+fr: 
+
+en: <strong>Some shuttles are rare.</strong> The mediantal ones very much so (p. 399), and he found none on the major seventh (p. 389). Some shuttles have no clear home at all (p. 399).
+fr: 
+
+en: Its source and limits
+fr: 
+
+en: The source is Philip Tagg, <em>Everyday Tonality II</em> (2014): loops p. 401, shuttles pp. 371-400, the positions pp. 414-415 and 424-425. The program reads the positions as a rule on roots. A chord on the home root is home. Each stretch of other chords between two home chords, round the loop, is read on its own: its first chord is outgoing, its last incoming, those between medial. A chord held is one chord.
+fr: 
+
+en: Home comes from the key. If the key is wrong, every position is wrong. A loop without the home chord gets no positions.
+fr: 
+
+en: The program reads roots only. Am and A are one chord to it. So it cannot tell the dorian shuttle (Dm G in D Dorian, i and a major IV) from a plagal one (p. 375). And it calls i to ♭VII subtonic, where Tagg hears it as a form of the phrygian shuttle (pp. 389-390).
+fr: 
+
+en: Every stretch between two home chords is read by the same rule. Tagg hears some loops otherwise. In C F E♭ C (I IV ♭III I) he names E♭ incoming; the rule makes it medial and incoming (p. 448, note 41).
+fr: 
+
+en: Played backwards, outgoing and incoming swap, but the medial can move. C F G G backwards is C G G F: G goes out, and F is medial and incoming.
+fr: 
+
+en: The shuttle names are those of 12 notes to the octave.
+fr: 
+
+en: Tagg also names a turnaround chord, the one that leads back to the start of the loop (p. 414). The program does not.
+fr: 
+
+en: Now forget home and listen only to the roots moving from chord to chord: some moves push forward, others let go. Where the pushes lead, the loop lands. This needs no key at all; we call it the loop model.
+fr: 
+
+en: 12tone, “I Listened To 500 Songs To Prove A Point” (2025), and the script of that video (<a href="proofs.html#sources">sources</a>). Computed in <code>hearsight/loop_shape.py</code>.
+fr: 
+
+en: More: the four slots
+fr: 
+
+en: The loop's time is split into four equal <strong>slots</strong>. A chord held for half the loop fills two slots; two quick chords can share one. So C for two bars, then G and F for a bar each, reads C, C, G, F.
+fr: 
+
+en: Strong and weak root moves
+fr: 
+
+en: Strong: the root moves by a step, a fourth or a fifth. Weak: by a third, the tritone, or not at all.
+fr: 
+
+en: The lattice of notes around C, each note coloured by how strong a root move from C to it is
+fr: 
+
+en: strong move: a step, a 4th or a 5th
+fr: 
+
+en: weak move: a 3rd, the tritone, or staying
+fr: 
+
+en: <strong>Figure 4.</strong> Root moves from C on the grid of figure 2: along the row strong, along a diagonal weak, from any note.
+fr: 
+
+en: More: the moves from C, and two facts from the proofs
+fr: 
+
+en: <strong>strong</strong>: by a half step or a whole step, or by a fourth or a fifth, up or down. From C, that is to D♭ or B, D or B♭, F or G: the roots of ♭II, VII, II, ♭VII, IV and V in the key of C;
+fr: 
+
+en: <strong>weak</strong>: by a third, major or minor, up or down (from C to E, A♭, E♭ or A: III, ♭VI, ♭III, VI), by the tritone (C to F♯: ♯IV), or not moving at all.
+fr: 
+
+en: On the grid, from C, the two neighbours along the row (a fifth away) are strong, and the four neighbours on the diagonals (a third away) are weak. Two places along the row is a whole step, still strong. A row step and then a diagonal step onward (C to G to B) land a half step from C: strong again.
+fr: 
+
+en: Two facts about this split came out of the proofs and are worth knowing as a player:
+fr: 
+
+en: The weak moves are exactly the moves that stay inside an augmented triad (C, E, A♭) or a diminished seventh (C, E♭, F♯, A): the notes you reach by repeating a major third or a minor third. Everything else is strong.
+fr: 
+
+en: The split is the same on the circle of fifths as on the half-step clock (the two clocks below): strong is one, two or five places away on either. So the model does not care whether you think in steps or in fifths.
+fr: 
+
+en: More: strong and weak moves on the two clocks
+fr: 
+
+en: The clocks of the tab Notes, coloured by the move from C to each note. Orange: a strong root move from C; blue, dashed: a weak one.
+fr: 
+
+en: The twelve notes round the clock, by half steps and by fifths, coloured by how strong a root move from C is
+fr: 
+
+en: Round by half steps
+fr: 
+
+en: Round by fifths
+fr: 
+
+en: <strong>Figure 4b.</strong> From C, the strong moves are one, two or five places away on either clock.
+fr: 
+
+en: Roles and kinds
+fr: 
+
+en: Each slot gets a role from the move into it and the move out of it.
+fr: 
+
+en: Role
+fr: 
+
+en: Move in
+fr: 
+
+en: Move out
+fr: 
+
+en: What it does
+fr: 
+
+en: <strong>connector</strong>
+fr: 
+
+en: strong
+fr: 
+
+en: pushes on
+fr: 
+
+en: <strong>island</strong>
+fr: 
+
+en: weak
+fr: 
+
+en: floats
+fr: 
+
+en: <strong>signpost</strong>
+fr: 
+
+en: starts a run of strong moves
+fr: 
+
+en: <strong>destination</strong>
+fr: 
+
+en: ends it: the loop arrives here
+fr: 
+
+en: More: the five kinds of loop, and the survey
+fr: 
+
+en: A loop has four moves, each strong or weak, so there are 16 patterns. They fall into five families, and every loop has as many signposts as destinations, because every run of strong moves starts once and ends once.
+fr: 
+
+en: Kind
+fr: 
+
+en: Name
+fr: 
+
+en: Strong moves
+fr: 
+
+en: Roles, from some slot
+fr: 
+
+en: Patterns
+fr: 
+
+en: Share of all four-root loops
+fr: 
+
+en: balanced
+fr: 
+
+en: Cascade
+fr: 
+
+en: signpost, connector, connector, destination
+fr: 
+
+en: Disc
+fr: 
+
+en: 2 in a row
+fr: 
+
+en: destination, island, signpost, connector
+fr: 
+
+en: extreme
+fr: 
+
+en: all connectors
+fr: 
+
+en: connector four times
+fr: 
+
+en: signpost and destination
+fr: 
+
+en: 2, alternating
+fr: 
+
+en: signpost, destination, signpost, destination
+fr: 
+
+en: subdued
+fr: 
+
+en: islands
+fr: 
+
+en: 1 or 0
+fr: 
+
+en: two islands or more
+fr: 
+
+en: The last column counts all 20,736 ways to put four roots in four slots (the 12 with one root all along have no shape). It is what chance would give. The model's survey of 500 hit songs found 71% balanced loops, two thirds of them Cascades, 22% extreme and 7% subdued. Chance gives 50% balanced, 22% extreme and 28% subdued. So songs choose Cascades more than twice as often as chance would, and subdued loops a quarter as often.
+fr: 
+
+en: A loop's kind does not depend on the key, on which slot you start reading from, or on playing it backwards. Its arrival slots (the destinations) do move when you start from another slot: <a href="#rest">Where the loop arrives</a> follows them. The kind can change when the same chords are put in another order: <a href="#orders">Four chords, three loops</a> says how.
+fr: 
+
+en: Two loops, drawn
+fr: 
+
+en: The same four chords, C, G, Am and F, in two orders: a Disc and a Cascade.
+fr: 
+
+en: The loops C Am F G and C G Am F drawn as moves along the strip of triangles F, Am, C, Em, G
+fr: 
+
+en: Disc: C Am F G
+fr: 
+
+en: destination
+fr: 
+
+en: island
+fr: 
+
+en: signpost
+fr: 
+
+en: connector
+fr: 
+
+en: Cascade: C G Am F
+fr: 
+
+en: strong move
+fr: 
+
+en: weak move
+fr: 
+
+en: the numbers give the order of the four moves; move 4 goes back to the start
+fr: 
+
+en: <strong>Figure 5.</strong> Left, a Disc arriving on C; right, a Cascade arriving on Am.
+fr: 
+
+en: More: the two loops, move by move
+fr: 
+
+en: On the Tonnetz the four chords sit in one strip of neighbouring triangles: F, Am, C, Em, G. Left, C Am F G: two short weak moves, then two strong ones. Right, C G Am F: three strong moves and one weak.
+fr: 
+
+en: In C Am F G the first two moves each go to the triangle next door: one flip, two notes held. They are weak, and Am is an island between them. Then F to G jumps the whole strip with no note in common, and G to C is a fifth: both strong. F is the signpost that starts the push, G carries it on, and C is where it lands.
+fr: 
+
+en: In C G Am F the loop starts with a fifth, then a whole step up to Am: strong, strong. Am to F is the one weak move, so Am is the destination. F to C is a fifth again, which makes F the signpost that sets the loop off once more.
+fr: 
+
+en: Where the loop arrives
+fr: 
+
+en: A destination is reached by a strong move and left by a weak one: the loop arrives there. The slot it falls in changes the feel.
+fr: 
+
+en: Try: in “Play it” below, play C G Am F, then Am F C G: the same arrival chord, in slot 3, then slot 1.
+fr: 
+
+en: More: how many arrivals, which slot, and the survey
+fr: 
+
+en: The model calls this <strong>anchoring</strong>. The slots that hold a destination are the loop's anchors, and the page shows them as "arrives on". Two questions are worth keeping apart: how many arrival slots a loop has, and which slots they are.
+fr: 
+
+en: <strong>How many</strong> depends only on the kind <span class="tag lean">proved</span>:
+fr: 
+
+en: Arrival slots
+fr: 
+
+en: Cascade, Disc
+fr: 
+
+en: one
+fr: 
+
+en: C G Am F arrives on Am; C Am F G arrives on C
+fr: 
+
+en: two, opposite each other: slots 1 and 3, or slots 2 and 4
+fr: 
+
+en: C F Dm Am arrives on F and on Am
+fr: 
+
+en: none: it keeps moving
+fr: 
+
+en: one when it has a strong move, none when all four chords are islands
+fr: 
+
+en: C Dm F Am arrives on Dm; C E♭ F♯ A keeps moving
+fr: 
+
+en: <strong>Which slot</strong> is what the model's author cares about most. Slot 1 is where the loop starts again, so the same arrival feels different early or late in the loop. He predicted an order and then counted, in his survey of 500 hit songs, the slot of each destination:
+fr: 
+
+en: The loop arrives in
+fr: 
+
+en: Loops in the survey
+fr: 
+
+en: How it feels, as he describes it
+fr: 
+
+en: slot 1
+fr: 
+
+en: The arrival falls as the loop starts again, so the song is already into its next statement: the loop never seems to end.
+fr: 
+
+en: slot 3
+fr: 
+
+en: A stop halfway, as far from the restart as it can be: more active, a little restless.
+fr: 
+
+en: slot 4
+fr: 
+
+en: The tension is released before the restart: very stable. He expects many of these loops to end on the chord they start on.
+fr: 
+
+en: slot 2
+fr: 
+
+en: Right after the downbeat, the arrival unsettles the bar and the loop seems to float. He found many of these in the dance-influenced hits of the early 2010s.
+fr: 
+
+en: A loop of signposts and destinations in turn counts in two rows, and a loop with no destination in none.
+fr: 
+
+en: <strong>The same loop from each of its chords.</strong> A chord's role comes from its two neighbours, and they do not change when the loop is read from another chord. So the loop always arrives on the same chord. What changes is the slot that chord falls in:
+fr: 
+
+en: Read from
+fr: 
+
+en: Slot 1
+fr: 
+
+en: Slot 2
+fr: 
+
+en: Slot 3
+fr: 
+
+en: Slot 4
+fr: 
+
+en: Arrives in
+fr: 
+
+en: C connector
+fr: 
+
+en: G connector
+fr: 
+
+en: <strong>Am destination</strong>
+fr: 
+
+en: F signpost
+fr: 
+
+en: Read one chord later, a loop arrives one slot earlier, and an arrival in slot 1 moves to slot 4. A Cascade or a Disc therefore arrives in each of the four slots, once from each of its chords <span class="tag lean">proved</span>. In the model's terms, C G Am F and Am F C G are one loop with two feels: the first stops halfway, on its third chord; the second arrives as it restarts.
+fr: 
+
+en: <strong>A held chord, and a loop that ends where it starts.</strong> A chord held over two slots is two chords with no move between them, and no move is a weak move. So the second of its two slots is entered weakly and cannot be an arrival slot; the first is one exactly when the chord before arrives by a strong move. C C G F arrives in slot 1, because F to C is a fourth. The same holds across the restart: in a loop that ends on the chord it starts on, like C F G C, slots 4 and 1 hold the same chord. Such a loop cannot arrive in slot 1, and arrives in slot 4 exactly when its third chord moves strongly to the last <span class="tag lean">proved</span>. This is the loop the author expects behind many of the arrivals in slot 4.
+fr: 
+
+en: <strong>The key plays no part.</strong> The author says it in so many words: in this model a chord's role does not come from a key or a scale, only from how the chord is entered and left. The roles and the arrival slots are the same in every key <span class="tag lean">proved</span>. So the model needs no home chord: where the loop arrives is a question about the motion alone.
+fr: 
+
+en: Four chords, three loops
+fr: 
+
+en: Four chords make only three loops. What tells them apart is the chord opposite the first one, two slots away.
+fr: 
+
+en: Four chords
+fr: 
+
+en: First chord
+fr: 
+
+en: Second chord
+fr: 
+
+en: Third chord
+fr: 
+
+en: Fourth chord
+fr: 
+
+en: Play the three in turn
+fr: 
+
+en: Use the last four chords played below
+fr: 
+
+en: <b class="cap">Try</b> choose four chords, then click a loop to hear it, or Play the three in turn. A heavy ring marks where it arrives.
+fr: 
+
+en: More: why three, and which kind each one is
+fr: 
+
+en: Reading a loop from another chord, or backwards, keeps its kind. Putting the chords in another order can change it. Four chords can be written in 24 orders, but these are only three loops: each loop can be read from its four chords, forwards or backwards, which makes 8 readings, and 3 × 8 = 24 <span class="tag lean">proved</span>. With the first chord kept first, the three loops of C, F, G, Am are C F G Am, C F Am G and C G F Am.
+fr: 
+
+en: In the drawings the four chords keep their corners, and so do the six moves between them: solid orange for a strong move, dashed blue for a weak one. Each loop walks along four of the six, drawn as arrows, and leaves out the two drawn pale: its opposite chords. The small numbers give the order of the walk; the chord sounding turns amber. The names follow the key chosen in the bar at the top of the page.
+fr: 
+
+en: Which kinds do the three loops have? Pair up the four chords. There are three ways to do it, and in each pairing count the strong moves: 0, 1 or 2.
+fr: 
+
+en: Pairing
+fr: 
+
+en: C with F, G with Am
+fr: 
+
+en: a fourth, a whole step
+fr: 
+
+en: C with G, F with Am
+fr: 
+
+en: a fifth, a third
+fr: 
+
+en: C with Am, F with G
+fr: 
+
+en: a third, a whole step
+fr: 
+
+en: In a loop, every chord is next to two others and opposite the third. So a loop makes neighbours of two pairings and leaves the third one out, as its two pairs of opposite chords. Its kind is decided by the two numbers it uses, whatever the order <span class="tag lean">proved</span>:
+fr: 
+
+en: Strong moves in the two pairings used
+fr: 
+
+en: 2 and 2
+fr: 
+
+en: 2 and 1
+fr: 
+
+en: 1 and 1
+fr: 
+
+en: 2 and 0
+fr: 
+
+en: 1 and 0, or 0 and 0
+fr: 
+
+en: For C, F, G, Am the numbers are 2, 1 and 1. C F G Am puts C opposite G and F opposite Am: it leaves out the second pairing and uses 2 and 1, a Cascade. C F Am G leaves out the third: 2 and 1 again, a Cascade. C G F Am puts C opposite F: it leaves out the pairing with two strong moves and uses 1 and 1, a Disc. So these four chords make two Cascades and a Disc, and nothing else. To choose the kind, choose the chord opposite your first one.
+fr: 
+
+en: The rule itself does not use the 12 notes. It holds for any notes and any way of calling a move strong, as long as a move is as strong coming back as going <span class="tag lean">proved</span>. What does depend on the 12 notes is which sets of three numbers can happen. Three numbers from 0 to 2 allow ten cases. Four different roots fall in eight of them <span class="tag lean">proved</span>; the count of each, over the 495 sets of four different roots, is checked on <span class="tag all">every case</span>:
+fr: 
+
+en: Strong moves in the three pairings
+fr: 
+
+en: The three loops
+fr: 
+
+en: Sets of four roots
+fr: 
+
+en: three subdued loops, all islands
+fr: 
+
+en: two of signposts and destinations, one subdued
+fr: 
+
+en: a Disc, two subdued
+fr: 
+
+en: a Cascade, one of signposts and destinations, one subdued
+fr: 
+
+en: three Discs
+fr: 
+
+en: one all connectors, two of signposts and destinations
+fr: 
+
+en: two Cascades, a Disc
+fr: 
+
+en: two Cascades, one all connectors
+fr: 
+
+en: The two cases that never happen: one strong move alone among the six pairs of four different roots, and all six strong. So no four chords push forward in every order: at least one of their three loops has a weak move.
+fr: 
+
+en: More: where the map of chords and the loop model meet
+fr: 
+
+en: Where the Tonnetz and the loop model meet
+fr: 
+
+en: The flips of section 2 look at whole chords: how many notes stay. The loop model looks at roots only: how the bass moves. They agree on one point, and it is proved: <strong>a single flip always moves the root weakly</strong>. C to Am, C to Em and C to Cm share two notes, and the root goes a third or stays. Chords that close together do not push the loop forward. That is why the island floats.
+fr: 
+
+en: Two flips can make a strong move: from a major chord L then R is a fifth up, R then L a fifth down. Two flips can also stay weak: the chromatic mediants (C to E, C to A♭) are weak root moves.
+fr: 
+
+en: Rules of thumb
+fr: 
+
+en: The loop model as rules you can carry to any instrument. They say what the model will call what you play, not what sounds good.
+fr: 
+
+en: From
+fr: 
+
+en: <strong>Rule 1.</strong> Try: choose a note. The corners of the triangle and the square are its weak moves; the six notes left are strong.
+fr: 
+
+en: More: the seven rules, with examples
+fr: 
+
+en: The clock is the twelve notes a half step apart, the note you start from at the top. The triangle is the augmented triad on that note and the square its diminished seventh chord; their corners are the weak moves (blue, dashed). The six notes left over are the strong ones (orange): two steps on each side, a fourth and a fifth. Each rule below is a fact that is proved, or compared with the proofs on every case.
+fr: 
+
+en: Rule
+fr: 
+
+en: <strong>Weak moves are the corners of two shapes.</strong> From any note, the bass moves weakly to the other notes of the augmented triad and of the diminished seventh chord on that note. The six notes left are strong moves. <span class="tag lean">proved</span>
+fr: 
+
+en: From C: E and A♭, and E♭, F♯ and A, are weak. D♭, D, F, G, B♭ and B are strong.
+fr: 
+
+en: <strong>In a scale, skipping one note is weak.</strong> To the next note of the scale, or to the one three notes away (a fourth or a fifth), the move is strong. Skip one note (a third) and it is weak. The one exception is the scale's tritone, a fourth that is weak. <span class="tag lean">proved</span>
+fr: 
+
+en: In C major, from C: D, F, G and B are strong, E and A are weak. F to B is weak.
+fr: 
+
+en: <strong>If two notes of the chord stay, the bass moved weakly.</strong> Two major or minor chords with two notes in common are one flip apart, and a flip never moves the root strongly. <span class="tag lean">proved</span>
+fr: 
+
+en: C to Am, C to Em, C to Cm.
+fr: 
+
+en: <strong>To arrive on a chord, come in by a step, a fourth or a fifth, and leave by a third.</strong> Strong in and strong out, and the loop passes through the chord. Weak in and strong out, and the chord sets the loop off.
+fr: 
+
+en: C Am F G arrives on C: G to C is a fifth, C to Am a third.
+fr: 
+
+en: <strong>No third in the bass, no arrival.</strong> A loop whose four moves are all strong keeps moving, and a loop of thirds only floats. <span class="tag lean">proved</span>
+fr: 
+
+en: C Dm Em F keeps moving. C E♭ F♯ A floats.
+fr: 
+
+en: <strong>Starting on another chord moves the arrival, not the loop.</strong> The kind and the chord arrived on stay; the arrival comes one slot earlier for each chord you skip. To land as the loop starts again, start on the chord it arrives on. <span class="tag lean">proved</span>
+fr: 
+
+en: C G Am F arrives on Am in slot 3. Am F C G arrives on Am in slot 1.
+fr: 
+
+en: <strong>Four chords are three loops.</strong> Keep the first chord. Swap the second and third, or the third and fourth, and you have the two other loops; any other order is one of the three read from another chord or backwards. <span class="tag lean">proved</span>
+fr: 
+
+en: C F G Am and C F Am G are Cascades, C G F Am is a Disc.
+fr: 
+
+en: None of this needs a keyboard. Rule 1 asks for two shapes most players know from every note. Rule 4 follows from how the model defines a role.
+fr: 
+
+en: More: the loop model's source and limits
+fr: 
+
+en: The source is 12tone, "I Listened To 500 Songs To Prove A Point" (2025), and the script of that video, which its author publishes with it. The evidence is his survey of 500 hit songs: the shares of each kind (<a href="#roles">Roles and kinds</a>) and the loops counted in each arrival slot (<a href="#rest">Where the loop arrives</a>) are his figures, and so is what he says each slot feels like. Nothing of ours measures them.
+fr: 
+
+en: The model reads roots only. Am and A are the same chord to it.
+fr: 
+
+en: It reads four slots of equal length. A loop that cannot be cut into them gets no shape.
+fr: 
+
+en: The slot numbers mean what the author means only when slot 1 is where the song's phrase starts. The kind and the chord the loop arrives on do not depend on it.
+fr: 
+
+en: <strong>Loops of two chords are our own extension.</strong> The author describes loops of three chords and more, and says nothing of two. Read by the same rules, a two-chord loop takes its kind from the lengths alone: C for two bars then G for two swings between signpost and destination, while C for three bars then G for one is a Disc. Treat that label with care.
+fr: 
+
+en: The split into strong and weak moves is that of 12 notes to the octave.
+fr: 
+
+en: When the loop lands away from home
+fr: 
+
+en: The figures below write both lines for the loop you play: where each chord sits against home, and where the push lands.
+fr: 
+
+en: <span class="tag tagg">home</span> C home · Am outgoing · F medial · G incoming<br><span class="tag model">lands</span> Disc loop (balanced): it arrives on C (I).
+fr: 
+
+en: More: the same loops read both ways
+fr: 
+
+en: Both readings take the same loop, and both treat it as a place to stay: it goes round, and nothing in it asks to stop (Tagg, p. 427). They answer different questions.
+fr: 
+
+en: The same loops, read both ways
+fr: 
+
+en: The two
+fr: 
+
+en: C home · Am outgoing · F medial · G incoming
+fr: 
+
+en: Disc: arrives on C (I)
+fr: 
+
+en: meet: it arrives on home
+fr: 
+
+en: C home · G outgoing · Am medial · F incoming
+fr: 
+
+en: Cascade: arrives on Am (vi)
+fr: 
+
+en: part
+fr: 
+
+en: C home · F outgoing · G medial and incoming
+fr: 
+
+en: Cascade: arrives on G (V)
+fr: 
+
+en: C home · G outgoing and incoming · F medial
+fr: 
+
+en: all connectors: keeps moving
+fr: 
+
+en: part: no arrival
+fr: 
+
+en: Am home · F outgoing · C medial · G incoming
+fr: 
+
+en: Cascade: arrives on Am (i)
+fr: 
+
+en: meet
+fr: 
+
+en: <strong>Where they meet, and where they part.</strong> In C Am F G the loop arrives on C, which is home. In C G Am F home is C and the loop arrives on Am (vi). The same chords read in A minor, Am F C G, arrive on their home, Am: the loop model's line is the same in both keys but for the numeral, and Tagg's has moved. "Which chord is home" and "where the loop arrives" are two questions with two answers, and the home chord can take any of the loop model's four roles <span class="tag lean">proved</span>. In C major, C is a destination in C Am F G, a connector in C G Am F, a signpost in C F G Am and an island in C Am G Em.
+fr: 
+
+en: What the live pages show
+fr: 
+
+en: The live pages show the loop model's line, read with the key they found; Tagg's line is on this guide only for now. The kind of a loop is the same wherever it is read from, so it does not depend on the program finding the loop's first chord. The arrival slot does. The band page cannot hear where a song's phrase begins: it takes as slot 1 the home chord of the key it found, when that chord is in the loop, and otherwise the first chord of the last pass it heard. The study page reads each section's loop from the section's first chord, so its slot numbers are as good as the start it found for the section. If the key or that start is wrong, the kind shown is still right and so is the chord the loop arrives on; only the slot number is off, by as many slots as the start is. On the band page, since the loop is read from the home chord whenever it can be, the slot number says how far the chord it arrives on is from the home chord: slot 1 when the loop arrives on the home chord itself.
+fr: 
+
+en: Both live pages also name the chord the loop arrives on by its numeral in the key: "arrives on Am (vi)". A loop with no arrival "keeps moving". Unlike the slot number, the numeral does not depend on where the loop is read from, only on the key. The keys page shows the loop's shape as the band page does, read from the home chord. And on the band page a beat where no chord is shown counts as the chord before it, as it does while the loop is being found: dropping those beats made the loop shorter and moved every slot.
+fr: 
+
+en: Play it
+fr: 
+
+en: Play chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> or in the table of root moves. The last four make a loop, read both ways under the slots.
+fr: 
+
+en: Root moves from <span id="pl-from">C</span>
+fr: 
+
+en: One cell right: up a major 3rd. One cell down: down a minor 3rd.
+fr: 
+
+en: same root
+fr: 
+
+en: up a major 3rd
+fr: 
+
+en: down a major 3rd
+fr: 
+
+en: down a minor 3rd
+fr: 
+
+en: up a half step
+fr: 
+
+en: up a 4th
+fr: 
+
+en: a tritone
+fr: 
+
+en: down a whole step
+fr: 
+
+en: up a whole step
+fr: 
+
+en: up a minor 3rd
+fr: 
+
+en: up a 5th
+fr: 
+
+en: down a half step
+fr: 
+
+en: Click a triangle, or a chord in the table, to hear it.
+fr: 
+
+en: The last four chords, as a loop
+fr: 
+
+en: Try C, Am, F, G, then C, G, Am, F. Click a chord in its slot to change the one after it.
+fr: 
+
+en: More: how the figure reads a loop, and how to edit it
+fr: 
+
+en: Under the slots, one line places each chord against the key's home chord, and the other names each move, each chord's role and where the push lands. On the left are the 24 chords of figure 3, arranged by the notes they share. On the right are the same 24 chords, arranged by how the root moves from the chord you just played: one cell to the right is a major third up, one cell down is a minor third down. The top row and the left column are the weak moves, and the six other cells the strong ones. (It is the table of <a href="proofs.html#m-crt">two small clocks in the big one</a>, drawn again from each new chord.) Amber: the chord sounding. Green: the chords one flip away (P, L, R). Grey names: chords with a note outside the key. Orange and a solid line mean a strong root move, blue and a dashed line a weak one.
+fr: 
+
+en: Each chord you play takes the next of four slots, and the last four make a loop. Play a chord twice in a row to hold it for two slots. Under the slots you read each move and each chord's role, then two lines: each chord's place against the key's home chord (<a href="#home">Home, and the way out and back</a>), and the loop's kind and where it arrives. C, Am, F, G and C, G, Am, F are the two loops of figure 5.
+fr: 
+
+en: To change one chord of the loop, click the chord before it in its slot. The table of root moves is drawn from that chord again, and the next chord you play replaces the one in the slot after it; the other slots stay. The slot you went back to has a heavy outline, the one about to change a dashed one. The chords you play after that keep going round the four slots, each replacing the next one: after the fourth slot comes the first, so clicking the fourth chord lets you change the first. Until you go back to a slot, the loop moves on as before: a fifth chord follows the fourth and the first one leaves. "Clear" starts again.
+fr: 
+
+en: Choose the key in the bar at the top of the page, which stays in view as you scroll: it is the page's key. The drawing is then cut again so that the six chords of the key sit in the middle band, as those of C do in figure 3: every name moves and every numeral stays in its place, which is what a Roman numeral is for. The chords with a note outside the key are written in grey. A minor key has the notes of the major key a minor third above it (A minor and C major), so it keeps that key's drawing and only the numerals change: Am becomes i and C becomes ♭III. The chords you have already played keep their sound and are read again in the new key.
+fr: 
+
+en: The sound is made by the browser. With "light my Exquis" on (under the on-screen Exquis's pads, on a PC), the notes of the chord that sounds are also lit on the keyboard; with "key on my Exquis" on, the figure's key shows on its own scale display (and the pads here take the keyboard's layout, read from it). The loop's kind comes from a table written into this page from <code>hearsight/loop_shape.py</code>, and the note names of each key from the spelling the app uses; a test checks that page and code agree (<a href="proofs.html#tested">proved, tested, or neither</a>). One difference from the app: the chord a half step above the tonic is named as ♭II (D♭ in C), where the app writes a single note there, in a major key, as the raised tonic (C♯).
+fr: 
+
+en: Loops from the home chord
+fr: 
+
+en: Every loop of four chords from the key's home chord, sorted by where the push lands, with each chord's place against home under each.
+fr: 
+
+en: Kind of loop
+fr: 
+
+en: Chords from outside the key: choose up to three, and every loop shown holds them all. In bold, those that share a note with the home chord.
+fr: 
+
+en: Chords from outside the key
+fr: 
+
+en: Shared notes
+fr: 
+
+en: each chord shares a note with the one before
+fr: 
+
+en: only the last chord with the home chord
+fr: 
+
+en: any loop
+fr: 
+
+en: count a loop in disguise once
+fr: 
+
+en: <b class="cap">Try</b> pick a kind, then click a loop to hear it; add a chord from outside the key to widen the list.
+fr: 
+
+en: More: why 60 loops, the shared-note rule, and the count without a key
+fr: 
+
+en: The home chord has a dark outline and the chords left out are pale. Solid orange: a strong move. Dashed blue: a weak one. Each move curves to its own left. Click a loop again to stop it; the chord sounding turns amber, and the loop is also put in the four slots of the figure above. "Also" names a loop left out because it is the one drawn, in another key and read from another chord. With a chord from outside the key, the whole patch of figure 3 is drawn, and only the chords of the key and of the loop are named.
+fr: 
+
+en: Which loops can the chords of a key make? Start on the home chord and add three of the five other chords, each once: that gives 60 loops. They are drawn below, sorted by kind, in the key chosen at the top (C major to begin with). To begin with the list shows only 8 of them, for two reasons given further down; the choices under it bring back the rest.
+fr: 
+
+en: The six chords of a key lie on one strip of triangles, each a third above the last: Dm, F, Am, C, Em, G in C. Between these six chords, a hop to the triangle next door is always a weak move (one flip, the root a third away), and any longer hop is a strong one (a step, a fourth or a fifth). So a loop's kind shows in its drawing. A Cascade has one short hop. A Disc has two, one after the other. A loop with two short hops apart from each other swings between signpost and destination, and one with none is all connectors. Three short hops make a subdued loop. Hops to the right are drawn above the strip and hops to the left below it, so every loop turns the way a clock does.
+fr: 
+
+en: Half of the 60 are Cascades and only 8 are Discs, far from the shares of the table above. The reason is the strip: each chord has at most two neighbours on it, so most hops are long ones. Loops that hold a chord for two slots are not listed; play those by hand above.
+fr: 
+
+en: The key is only a start: many loops borrow a chord from outside it. The minor iv gives the minor plagal cadence (Fm back to C). ♭VI and ♭VII come from the minor key on the same home note, and a major II or III leans on the chord that follows. Under the kinds, choose up to three such chords. The loops shown then hold all of them, and take their other chords from the key: 60 loops with one chord from outside, 30 with two, 6 with three.
+fr: 
+
+en: A chord from outside the key is off the strip, so the drawing widens to the whole patch of figure 3: Fm hangs under F, A sits on Am. A hop to the triangle next door is still always weak. A longer hop is no longer always strong: C to A♭ and C to E♭ are weak, the root moving by a third. And the patch wraps round, so a hop that looks long may be short across the edge.
+fr: 
+
+en: A loop sounds joined up when a note can stay in place from one chord to the next. The list keeps, to begin with, only the loops in which each chord shares a note with the one before, and the home chord with the last: Fm keeps C on its way home to C major. Twelve chords share a note with a major or minor chord (for C: F, G, A♭, E♭, E and A, and Am, Em, Cm, Fm, Gm and D♭m). Between the six chords of a key it means a hop of one or two triangles on the strip, or the hop between its two ends, Dm and G, which share D. It is a hard condition: 10 of the 60 loops pass, 4 Cascades and 6 that swing between signpost and destination. The best-known loop of all, I V vi IV, does not pass: G and Am have no note in common, nor have F and G, nor C and Dm. You can ask it of the last chord only, which leaves out just the 12 loops that end on Dm, or lift the condition. Unlike the counts and the proofs of this page, the condition is a matter of taste: it says which loops the list shows, not which loops are good.
+fr: 
+
+en: Two loops of the list can be one loop in disguise. C F Dm Am and C Am Em G both start on C. Move the first up a fifth, G C Am Em, and read it from its second chord: it is the second. The loop model reads the two the same way, with the same kind, and the chords it arrives on move along: F and Am in the first, C and Em in the second. Only the place of the home chord differs: a chord it arrives on in the second, a signpost in the first. The list counts such a loop once, draws the twin that gives the home chord the more restful place and names the other under it; untick the box to see both. Of the 10 loops, 8 are different, and of the 60, 54.
+fr: 
+
+en: Without a key, any of the 23 other chords can follow: 23 × 22 × 21 = 10,626 loops of four different chords start on a given home chord, and in 668 of them each chord shares a note with the one before. How many different loops is that? <a href="proofs.html#m-cycle">Burnside's lemma</a> counts them without listing them. Written out in all 12 keys and for both home chords, major and minor, the 668 make 24 × 668 = 16,032 loops, and there are 48 disguises: 12 keys times 4 chords to read from.
+fr: 
+
+en: Disguise
+fr: 
+
+en: Loops it leaves unchanged
+fr: 
+
+en: Count
+fr: 
+
+en: none
+fr: 
+
+en: all of them
+fr: 
+
+en: read two chords later, a tritone away
+fr: 
+
+en: the second half is the first, a tritone away: C D♭m F♯ Gm (and the loops of the next line)
+fr: 
+
+en: read one chord later or earlier, a minor third up or down
+fr: 
+
+en: the roots climb or fall by minor thirds, all major or all minor: C E♭ F♯ A, Cm Am F♯m E♭m
+fr: 
+
+en: the other 42
+fr: 
+
+en: none: the four chords are different
+fr: 
+
+en: The sum is 16,224, and 16,224 / 48 = 338 different loops in which each chord shares a note with the one before: 40 Cascades, 72 Discs, 14 loops of connectors only, 66 that swing between signpost and destination, and 146 subdued loops. The condition favours the subdued kind, because a shared note often means roots a third apart, a weak move. A loop can start on a major home chord when it holds a major chord: 322 of the 338 do, the other 16 being all minor (and 322 can start on a minor home chord). So the 668 loops from a home chord are 322 different ones, each met about twice. Without the condition the same sum, 255,024 loops written out and 624 left unchanged, gives 5,326 different loops, 5,075 of them with a major chord to start on. That is too many to draw, which is why the list starts from a key.
+fr: 
+
+en: <small>Previous</small>Chords
+fr: 
+
+en: <small>Next</small>Bright and dark
+fr: 

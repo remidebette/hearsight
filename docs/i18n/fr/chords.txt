@@ -1,0 +1,82 @@
+# chords.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Chords · Hearsight guides
+fr: 
+
+en: <a href="#three-notes">Three notes at once</a>
+fr: 
+
+en: <a href="#key-chords">The seven chords of a key</a>
+fr: 
+
+en: <a href="#all-24">All 24 chords on one map</a>
+fr: 
+
+en: A chord is three notes or more played together. Pick a note and hear the two commonest chords built on it.
+fr: 
+
+en: Three notes at once
+fr: 
+
+en: The note the chord is built on
+fr: 
+
+en: Major or minor
+fr: 
+
+en: The chord's three notes on the clock of the twelve notes, joined as a triangle
+fr: 
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> pick C, then major and minor in turn: one note moves, by a half step. Choose arpeggios in the Chords menu at the top and the three notes come one after another. On the keyboard: C E G, then C E♭ G.<br><b class="cap cap-ear">Listen for</b> which of the two sounds brighter to you, and which darker?
+fr: 
+
+en: The note a chord is built on is its <strong>root</strong>. Four half steps above it is its <strong>third</strong>, seven above it its <strong>fifth</strong>: root, third and fifth make a <strong>major</strong> chord. With the third three half steps up instead of four, the chord is <strong>minor</strong>, written with an m: Cm. Three notes stacked this way are a <strong>triad</strong>. Played one after another instead of together, they are an <strong>arpeggio</strong>.
+fr: 
+
+en: More: chords as numbers
+fr: 
+
+en: A chord's kind is a set of distances above its root, counted in half steps. A major triad is 0, 4, 7; a minor triad is 0, 3, 7. It becomes notes once you give it a root: major on C is C, E, G; major on F is F, A, C. A scale works the same way above its home note.
+fr: 
+
+en: The seven chords of a key
+fr: 
+
+en: Build a triad on each note of a scale, using only the scale's notes, and you get the seven chords of its key. In C they are C, Dm, Em, F, G, Am and B°: three major, three minor and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a>, B°, whose fifth is a half step short.
+fr: 
+
+en: The seven chords of the key: tap one to hear it
+fr: 
+
+en: Play them in turn
+fr: 
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap each chord, then play them in turn; then choose another key in the bar at the top: the names change, the order of major and minor stays.<br><b class="cap cap-ear">Listen for</b> which of the seven sounds most like the place to stop?
+fr: 
+
+en: All 24 chords on one map
+fr: 
+
+en: Twelve roots, major and minor: 24 chords. On this <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> each triangle is one of them, its corners its three notes; two triangles side by side share two notes.
+fr: 
+
+en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap a triangle to hear its chord; its three notes light up. The middle band holds the chords of C side by side: Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Listen for</b> tap two triangles side by side, then two far apart: which pair sounds closer?
+fr: 
+
+en: More: why the map closes on itself, and the sound
+fr: 
+
+en: The middle band holds the chords of the key of C side by side (Dm, F, Am, C, Em, G). The bands above and below hold the chords with notes from outside it; the minor chords are shaded.
+fr: 
+
+en: The map closes on itself. Its top row of notes is its bottom row again, because three major thirds make an octave. The note at the right end of a row is the note at the left end of the row above, because four fifths make a major third (B♭, F, C, G, D). So a chord on an edge finds its missing neighbours on the opposite edge: Bm, at the right end of the middle band, shares two notes with D, at the left end of the band above. Glued that way the map is a <a class="term" href="chains.html#torus" data-term="torus">torus</a>, the surface of a ring: <a href="chains.html#torus">figure 3b</a> of Math fun rolls it up. The moves from a triangle to its neighbours have names of their own, the <a class="term" href="change.html#flips" data-term="flip">flips</a>.
+fr: 
+
+en: The sound comes from the browser (a recorded electric piano, or the instrument chosen in the bar at the top), which needs JavaScript; the low note is the chord's root, and a note that two chords share stays at the same pitch, so you hear which note moves.
+fr: 
+
+en: <small>Previous</small>Notes
+fr: 
+
+en: <small>Next</small>Loops
+fr: 

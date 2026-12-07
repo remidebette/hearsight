@@ -12,6 +12,10 @@
      its link (its home: GuideSite.homeOf) and its definition come from GuideSite.GLOSSARY, and a tap shows the
      definition in a small note under it with a link to its tab. The order of the notions along the journey is
      checked by scripts/term_order.mjs (a ratchet: scripts/term_order.test.mjs).
+   - Other languages: a page of the public site in another language (scripts/i18n.mjs writes it under fr/ and so on)
+     carries its scripts' words in window.GUIDE_I18N ({lang, base, dict}); GuideSite.t(english, {name})
+     gives the translation, or the English when there is none (and on every English page), with each {name} filled in.
+     The glossary's definitions and the tabs' names go through it too.
    Pure: GuideSite.target(page, hash) is the address an old one goes on to (null: it stays), run in Node by
    scripts/guide_site.test.mjs against every page's ids.
    Limits: the page is named by the last part of its address, so a page served under another name (a prettified
@@ -138,6 +142,12 @@ var GuideSite = (function () {
     {"term": "mirror", "variants": ["mirror", "mirrors", "negative harmony"], "home": "chains.html", "id": "mirror", "def": "Every note turned upside down about a fixed point, which turns major chords into minor ones; songwriters call it negative harmony."},
     {"term": "Lean", "variants": ["Lean"], "home": "proofs.html", "def": "A programming language in which a computer checks mathematical proofs; the guides' rules are stated and proved in it."},
     {"term": "theorem", "variants": ["theorem", "theorems"], "home": "proofs.html", "def": "A statement proved true from definitions; here each one is checked by a computer."}];
+  // The page's language and its scripts' words (scripts/i18n.mjs): t(english, vars) is the text to show
+  const I18N = (typeof window !== "undefined" && window.GUIDE_I18N) || { lang: "en", base: "", dict: {} };
+  function t(s, vars) {
+    const out = Object.prototype.hasOwnProperty.call(I18N.dict, s) ? I18N.dict[s] : s;
+    return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : out;
+  }
   // The address `page#hash` goes on to (the search kept by the caller), or null when it stays
   function target(page, hash) {
     const here = MOVED[page];
@@ -168,7 +178,7 @@ var GuideSite = (function () {
       const g = by[a.dataset.term];
       if (!g) continue;
       a.href = homeOf(g);
-      a.title = g.def;
+      a.title = t(g.def);
       a.setAttribute("aria-expanded", "false");
       a.addEventListener("click", (e) => {
         if (from === a) return;
@@ -179,10 +189,10 @@ var GuideSite = (function () {
         pop.id = "term-pop";
         pop.setAttribute("role", "note");
         const def = document.createElement("span"), go = document.createElement("a");
-        def.textContent = g.def;
+        def.textContent = t(g.def);
         const tab = JOURNEY.find((t) => t[0] === g.home);
         go.href = homeOf(g);
-        go.textContent = (g.home === here() ? "Further down this page" : "Its tab: " + tab[1]) + " →";
+        go.textContent = (g.home === here() ? t("Further down this page") : t("Its tab: {name}", { name: t(tab[1]) })) + " →";
         pop.append(def, " ", go);
         document.body.append(pop);
         const r = a.getBoundingClientRect(), w = pop.offsetWidth;
@@ -225,5 +235,5 @@ var GuideSite = (function () {
       });
     });
   }
-  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target };
+  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base };
 })();

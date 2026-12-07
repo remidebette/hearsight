@@ -207,7 +207,7 @@ on a computer).</li>
     const up = [at(i, j), at(i + 1, j), at(i, j + 1)], down = [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
     for (const [pts, root, min] of [[up, pcAt(i, j), false], [down, pcAt(i, j + 1), true]]) {
       el("polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "tr" + (min ? " min" : ""), "data-root": root,
-        "data-min": min ? 1 : 0, role: "button", tabindex: -1, "aria-label": NAMES[root] + (min ? " minor" : " major") }, tris);
+        "data-min": min ? 1 : 0, role: "button", tabindex: -1, "aria-label": (min ? GuideSite.t("{name} minor", { name: NAMES[root] }) : GuideSite.t("{name} major", { name: NAMES[root] })) }, tris);
       const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, y = min ? pts[0][1] - 74 : pts[0][1] - 46;
       el("text", { x: cx, y, "text-anchor": "middle", "dominant-baseline": "central", class: "tl" }, names).textContent = NAMES[root] + (min ? "m" : "");
     }
@@ -274,7 +274,7 @@ on a computer).</li>
   // The scroll, read as one number: s = the step whose top has passed the top of the window, plus how far through it
   // the window's top is (0 to 1): s = 2 exactly when the second step's card is in full view. Every look below is a function of s, so the drawing follows the finger both ways.
   const steps = [...story.querySelectorAll(".st-step")], rail = story.querySelector(".st-rail");
-  rail.innerHTML = steps.map((e, i) => `<a href="#${e.id}" aria-label="${i ? "Step " + i : "The title"}"></a>`).join("");
+  rail.innerHTML = steps.map((e, i) => `<a href="#${e.id}" aria-label="${i ? GuideSite.t("Step {n}", { n: i }) : GuideSite.t("The title")}"></a>`).join("");
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card"));
   const cue = story.querySelector(".st-cue");

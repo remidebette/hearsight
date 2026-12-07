@@ -92,6 +92,15 @@ html:not([data-app]) .appbar h1 a { pointer-events: none; cursor: default; }
   html:not([data-app]) .guide-tools > summary { min-height: 0; padding: 7px 12px; align-items: center; color: var(--ink);
     background: var(--pad); border: 1px solid var(--line); border-radius: 8px; font-weight: 500; }
 }
+/* The public site's language switch (scripts/build_guides.mjs langLinks: EN on a translated page, FR on an English one),
+   a small button before the theme's; on a phone the Tools menu, placed in the bar by hand, moves left to make room */
+.appbar .lang-switch { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; padding: 6px 9px;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.05em; color: var(--g-ink, var(--ink)); text-decoration: none;
+  border: 1px solid var(--g-line, var(--line)); border-radius: 8px; }
+.appbar .lang-switch:hover { background: var(--pad); }
+@media (max-width: 700px) {
+  html:not([data-app]) .guide-top:has(.lang-switch) .guide-tools { right: calc(env(safe-area-inset-right, 0px) + 126px); }
+}
 .guide-tools > summary::after { content: "▾"; margin-left: 4px; font-size: 0.8em; }
 .guide-tools[open] > summary, .guide-tools > summary:hover { color: var(--ink); }
 .guide-tools .gt-menu { position: absolute; right: 0; top: 100%; z-index: 40; width: max-content; max-width: min(19em, calc(100vw - 32px));

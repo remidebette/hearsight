@@ -1,0 +1,328 @@
+# keys.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Keys and modes · Hearsight guides
+fr: 
+
+en: <a href="#modes">The line of fifths and the seven modes</a>
+fr: 
+
+en: <a href="#mode-names">Seven modes, and keys side by side</a>
+fr: 
+
+en: <a href="#loop-line">A loop on the line of fifths</a>
+fr: 
+
+en: <a href="#mode-loops">Loops in a mode</a>
+fr: 
+
+en: <a href="proofs.html#proved-keys">What is proved ↗</a>
+fr: 
+
+en: <a href="chains.html#mirror">The mirror of a mode ↗</a>
+fr: 
+
+en: Bright and dark
+fr: 
+
+en: On the tab Notes, a key was seven notes with one of them as home. Keep the seven notes, rest on another of them, and you have a mode: seven modes, from bright to dark.
+fr: 
+
+en: The line of fifths and the seven modes
+fr: 
+
+en: ◀ Darker
+fr: 
+
+en: Brighter ▶
+fr: 
+
+en: Play the scale
+fr: 
+
+en: The line of fifths round the home note, the mode's window of seven and its centre of gravity
+fr: 
+
+en: The Tonnetz of the home note, the mode's notes lit; tap a triangle to hear its chord
+fr: 
+
+en: Its triads
+fr: 
+
+en: The mode's triads: tap one to hear it
+fr: 
+
+en: Same notes
+fr: 
+
+en: The same notes on another home note (the relative modes)
+fr: 
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> start on major (the key in the bar at the top) and press Darker: the window slides one place left, B leaves at its sharp end and B♭ comes in at its flat end (Mixolydian, the ♭7), and the centre mark moves one place left; on the grid the band of lit triangles moves a fifth. Again: E becomes E♭ (Dorian); again: A becomes A♭ (minor). Each press changes one note. Tap a triad to hear it; the outlined ones hold the note that sets the mode apart from major or minor. On the keyboard: hold the home note in the bass and play the scale after each press.
+fr: 
+
+en: heard: the modes sound darker step by step, Lydian to Locrian
+fr: 
+
+en: The line of fifths measured from the home note, a section's notes as a stretch of it, and its mean position, the "center of gravity": D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.2]-[3.3] and [3.5] (pp. 5-6 of 19; read). A collection further to the sharp side, the home note fixed, heard as happier, his "happiness axis": [3.4] (pp. 5-6; read): one study with non-musicians (Temperley and Tan), six modes on C, Ionian happiest to Aeolian saddest in the order of the line; Lydian not explained by it, Locrian not tested. Seven notes spread as evenly as twelve allow, and the modes on one home note as the seven such sets that hold it, stepped round the circle of fifths: J. Clough and J. Douthett, "Maximally Even Sets", <em>Journal of Music Theory</em> 35 (1991), Def. 1.7 p. 96, Def. 1.8 p. 100, Theorem 1.10 p. 116 (read). Why seven: chains of fifths that keep their order in scale order have 1, 2, 3, 5, 7 or 12 notes: N. Carey and D. Clampitt, "Aspects of Well-Formed Scales", <em>Music Theory Spectrum</em> 11(2) (1989), Table 1 p. 190, p. 199 (read). The modes and the pentatonic scales as compact stretches of the line: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), pp. 22-23, Example 2.7 (read). Ionian, Mixolydian, Dorian and Aeolian the modes common in rock, Lydian, Phrygian and Locrian rare, and the forms of I, IV and V in each: pp. 19-21 (read); the same in N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), p. 98 and note 20 (Lydian mostly heard as a II chord; Phrygian and Locrian rare in rock, common in heavy metal; the modes used lie on the flat side of major; read). Ours: where the two notes outside major and minor are put (below, More), the centres -3 to +3, the arithmetic, proved in the spec (<a href="proofs.html#proved-keys">proofs</a>); one step changing one note is proved for every clock size.
+fr: 
+
+en: More: the strip's two ends, the sum of the notes, the note that sets a mode apart
+fr: 
+
+en: <strong>The two ends.</strong> On a keyboard there are twelve notes, so the line comes round: G♭ six places left of C is the same key as F♯ six places right, and D♭ five places left is C♯ seven places right. Temperley's line keeps spellings apart; this page holds the twelve notes, so it puts ♭V/♯IV and ♭II/♯I where they keep the stretch narrowest (the other notes of major and minor never move), our rule. One more: ♭VI's A♭ becomes ♯V's G♯ (+8), the third of III (E major on C), only when that makes the stretch strictly narrower, as with B or C♯ and nothing flatter than ♭III; else G♯ sits where A♭ is, and the line cannot tell them apart. The dashed cells at the strip's two ends are those second places.
+fr: 
+
+en: <strong>The sum of the notes.</strong> Number the notes up from the home note (C = 0, C♯ = 1, ...) and add up a mode's seven: C Lydian 39, major 38, down to Locrian 33, one less at each step darker (our count, on 12 notes). D. Tymoczko and J. Yust tie that sum to a Fourier phase ("Fourier Phase and Pitch-Class Sum", MCM 2019, Proposition 1, author copy p. 4; read); the centre of gravity of the window moves the same way, one place a step. Both order the modes on one home note only, and neither measures how bright a mode sounds.
+fr: 
+
+en: <strong>The note that sets a mode apart</strong> (the characteristic note, our rule for the common term): the one it changes from its neighbour towards the nearer of major and minor: Lydian ♯4, Mixolydian ♭7, Dorian 6, Phrygian ♭2, Locrian ♭5. It sits at one end of the window. The triads that hold it are outlined: use them to make the mode heard.
+fr: 
+
+en: <strong>Which modes are used.</strong> In rock, mostly the four from major to minor: major, Mixolydian, Dorian and minor (Aeolian), centres +2 down to −1. Lydian, Phrygian and Locrian are rare, the last two less so in heavy metal (Temperley 2018, pp. 19-21; Biamonte 2010, p. 98). In major I, IV and V are all major, in minor all minor; Mixolydian has I and IV with a minor v, Dorian i and v with a major IV (Temperley 2018, p. 21): the chords to play to hear each one.
+fr: 
+
+en: <strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against major: brighter, or only stranger?
+fr: 
+
+en: More: the line of fifths, a mode and its centre of gravity
+fr: 
+
+en: The <strong>line of fifths</strong> lays the notes a fifth apart, from the home note: one place right is a fifth up (C to G), one place left a fifth down (C to F). Further right is called the sharp side, further left the flat side. A <strong>mode</strong> is a window of seven places that holds the home note; a loop's notes cover a stretch of places, and the middle of that stretch, its <strong>centre of gravity</strong>, says how far to the sharp or flat side the loop sits. The grid under each strip shows the same notes, and never moves.
+fr: 
+
+en: Seven modes, and keys side by side
+fr: 
+
+en: A <strong>mode</strong> is a scale read from one of its notes as home. From the brightest, the seven are Lydian, major (also called <strong>Ionian</strong>), Mixolydian, Dorian, minor (also called <strong>Aeolian</strong>), Phrygian and Locrian. Darker and Brighter in figure 1 step through them on one home note.
+fr: 
+
+en: Two keys with the same seven notes and different homes are <strong>relative keys</strong>: C major and A minor, both the white notes. Two keys on the same home with different notes are <strong>parallel keys</strong>: C major and C minor. In figure 1 the row "Same notes" lists the relatives, and each press of Darker or Brighter keeps the home.
+fr: 
+
+en: A loop on the line of fifths
+fr: 
+
+en: Each chord of a loop is a few places on the line. Together they cover a stretch: seven places or fewer and the loop fits one mode; wider, and it mixes, with notes past the ends of the mode it is read in. A chord that reaches out alone for a moment is a momentary shift; a whole section moving is a sectional shift. Major and minor together cover ten places, ♭VI to VII, the usual outer limit in rock; ♭II and ♯IV lie outside it.
+fr: 
+
+en: The loop
+fr: 
+
+en: The loop's chords: tap one to hear it, drag one to move it, or focus it and press the arrow keys
+fr: 
+
+en: Add a chord
+fr: 
+
+en: Add
+fr: 
+
+en: The chord's shape
+fr: 
+
+en: Compare with
+fr: 
+
+en: A verse and a chorus
+fr: 
+
+en: The five triads of a five-note scale, as loops
+fr: 
+
+en: The loop's chords on the line of fifths, one row each, its stretch and centre of gravity
+fr: 
+
+en: The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord
+fr: 
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> I ♭VII IV fits one mode, Mixolydian. I V IV ♭VII is major, but its last chord reaches one place past the flat end: B♭, on the ♭VII alone, a momentary shift (its row sits further left). I ♭VI ♭VII is wider than any mode: Mixolydian plus A♭ and E♭ from the flat side. Then the verse and chorus pairs: the rows under the verse's show the chorus, and the arrow how far its centre moves (the first and last pairs go the usual way, the chorus sharper; the middle one the rarer way round). Build your own: add a chord, tap a triangle to add it, drag the chords to reorder them. On the keyboard, play C F G C, then C B♭ F C. Then the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads, 1 to 5: a major chord on each note of a five-note scale. Their roots are five places in a row (a window of five that slides as 4, 1, 3, 5, 2 go from flat to sharp), and each holds two notes in two forms, the cross-relations: 1 is C E♭ F G B♭ as chords, with E♭ and E, B♭ and B. Bass: the minor <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> on the home note (C E♭ F G B♭), one note a bar; hands: the major chord on each.
+fr: 
+
+en: heard: loops that stay inside the window sound closer to home than those that span wider
+fr: 
+
+en: the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads: not yet heard
+fr: 
+
+en: A section's notes as a stretch of the line, sections one under another, shifts momentary (a brief move out and back) or sectional (a whole section): D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.1]-[3.3] (p. 5 of 19; read). Momentary shifts are mostly to the flat side, ♭VII or ♭VI near the end of a chorus in a major song, and he would represent such a moment by its chord's own notes: [4.1]-[4.3] (pp. 7-8; read): this strip's rows. Major and minor together, his "supermode", ten adjacent places from ♭6 to 7: [2.2] (p. 3; read). A "mixed" collection holds two forms of one degree ([5.1], p. 8), a stretch holding the whole of major and minor is equivocal ([5.4], p. 9), and how much the single notes count against the collection is open ([5.6], p. 10; read). Compact sets favoured in rock: [6.4] (p. 11; read). In his book, the supermode is every degree but ♭2 and ♯4, which, when they come, tend to surprise and unsettle: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), pp. 24-25 (read); a listener avoids a home note that would need them: p. 36 (read). Songs keep to compact stretches of an axis as wide as the supermode; the flat-side ♭VII, ♭III and ♭VI often go with I and IV, while i with the sharp-side ii, vi and iii is rare: pp. 50-51 (read); leaving the song's stretch surprises, as a ♭VII ending a major chorus: pp. 53-54 (read). His mean position weights each degree by how often it sounds: p. 30 (read). Verse and chorus on one home note: a flat-side verse and a major chorus is the usual way, the chorus tending sharper, and a shift to the sharp side reads as brighter in mood, his own guess, untested: pp. 207-210 (read). The presets: I ♭VII IV, the double-plagal progression opened from the tonic, and I ♭VI ♭VII, the Aeolian progression on a major tonic, "modally mixed": N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), pp. 98, 101 (read); i IV, Dorian's tonic and IV: p. 97; I II IV, Lydian-inflected, and I ♭III IV, a reversed axe-fall: p. 106; ♭II with a minor tonic, Phrygian, more at home in heavy metal: pp. 98, 108 (read). I iv and I v ii iv are ours, and so are the mode a loop is read in (the one holding most of its chords, then the home chord, then the nearer to the key chosen, then the darker), where its notes are put, the places past an end, and the sentence; proved in the spec for every loop and home note (<a href="proofs.html#proved-keys">proofs</a>). The pentatonic triads: a major triad on each note of the minor pentatonic scale (a scheme she takes from W. Everett, not read here), the home note on any of its five notes, five rotations numbered from the minor pentatonic, their triads and cross-relations: Biamonte 2010, p. 104 and Example 20, p. 105 (read); each the tonic and four chords next to it on the circle of fifths, Example 21, p. 105 (read); 4 the most common in rock, then 1, and no example found of 2 and 5, whose cross-relations unsettle 1, 4 and 5: p. 105 (read); power chords hide the cross-relations, full triads let them be heard: p. 104 (read). That the line puts their roots five in a row and their two forms seven places apart, matching her two examples, is our reading, proved for the five on C in the spec. The presets are numerals, not songs.
+fr: 
+
+en: More: how a loop is placed and read, and what the strip leaves out
+fr: 
+
+en: <strong>How it is read.</strong> The mode is the one holding most of the loop's chords (then the one holding the chord on the home note, then the nearer to the key in the bar, then the darker), the same reading as the chords' borrowing elsewhere in the guide. Its window is drawn behind the rows. The places past its ends count how many steps darker or brighter a mode would have to be to hold that note.
+fr: 
+
+en: <strong>What the strip leaves out.</strong> Which notes are in the melody or the chords, how long or how often each sounds, which is the bass: Temperley calls the picture "a blunt instrument" ([3.3]). The centre of gravity counts each note once, where his mean position weights each by how often it sounds (2018, p. 30).
+fr: 
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play I ♭VII IV for a while, then I IV V: does the second sound brighter, as its centre is one place further right? Play I V IV ♭VII on a loop: is the ♭VII a brief shadow before home? Play I ♭VI ♭VII: does the loop sound darker than I ♭VII IV, though both rest on a major home chord? Then <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads 4 and 1, the two she found common, against 2 and 5, which she found in no song: do the sharp-side ones (II, III, VI as major chords) pull away from home, as she suggests, where the flat-side ones stay put? Play 1 as full chords, then as fifths only (root and fifth, no third): do E♭ against E and B♭ against B, the cross-relations, go when the thirds go?
+fr: 
+
+en: <strong>The <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads on the line.</strong> Each is five roots in a row on the line, the home chord among them, so as one slides its window of five one place the structure changes by one chord: 4 (♭VI to I), 1 (♭III to V), 3 (♭VII to II), 5 (IV to VI), 2 (I to III), flat to sharp. All their notes span nine places, wider than any mode, so the strip reads each in the mode holding most of its chords, with its other notes past an end; each of the two degrees it holds in two forms shows as two places seven apart. Biamonte's guess for why 2 and 5 are rare (their cross-relations touch 1, 4 or 5) is hers, not tested here.
+fr: 
+
+en: Loops in a mode
+fr: 
+
+en: Choose a home note and a mode, D Dorian say. A loop pins the mode when it plays both notes of the mode's tritone.
+fr: 
+
+en: Home note
+fr: 
+
+en: Clear the notes
+fr: 
+
+en: Take the notes of the loop playing below
+fr: 
+
+en: <b class="cap">Try</b> click the notes the music uses. A mode that lacks one turns pale: the rows left are the modes that fit.
+fr: 
+
+en: More: seven modes from one formula, and what pins one
+fr: 
+
+en: The columns are thirteen notes a fifth apart, the home note in the middle; the first and the last are the same note under two names. Each row is a mode, the brightest at the top, and holds seven notes in a row. An orange outline marks the two ends of a row: its tritone. A mode that lacks a note chosen (amber) has a cross under that note. To begin with the notes are those of the chords i, ♭III, v and ♭VII, which two modes hold: click the note at either end of the Dorian row to choose between them. Around a home note such as D♭ the outer columns need double flats: that is how those notes are written there, not a fault of the drawing.
+fr: 
+
+en: <strong>Seven modes from one formula.</strong> Spread 7 notes as evenly as 12 allow, and you get the scale: the note <em>k</em> steps above the home note sits ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ half steps above it. The seven values of <em>b</em>, 0 to 6, give the seven modes from the darkest to the brightest: Locrian, Phrygian, minor, Dorian, Mixolydian, major, Lydian. One more for <em>b</em> raises one note by a half step and keeps the six others. Each mode is the major scale read from another of its notes: D Dorian has the notes of C major <span class="tag lean">proved</span>.
+fr: 
+
+en: Each mode has seven chords, built on each note from that note, the one two steps up and the one four steps up: three major, three minor and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> (B°, the notes B D F, in C major and in D Dorian). And each mode holds one <strong>tritone</strong>, two notes half an octave apart: F and B in those two. The <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord is the only chord with both <span class="tag lean">proved</span>.
+fr: 
+
+en: <strong>Root moves, counted in scale steps.</strong> Inside a mode you need not count half steps. Two notes one scale step apart are a half or a whole step: a strong move. Two steps apart is a third: weak. Three steps apart is a fourth or a fifth: strong, with one exception, the fourth from F up to B, which is the tritone and weak <span class="tag lean">proved</span>. So each chord has two chords a weak move away, the ones a third above and a third below, and F and B° have each other as well. Since a loop arrives on a chord it reaches by a strong move and leaves by a weak one, this gives a rule to write with: <strong>to arrive on a chord, leave it by a third</strong>, and do not come back to it by one. In D Dorian, without the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord, a loop of the mode's chords arrives on Dm exactly when the next chord is F.
+fr: 
+
+en: <strong>What pins the mode.</strong> D Dorian and D minor differ by one note, B or B♭. A loop that never plays a B fits both. The general rule is short: a set of notes of a mode fits no other mode on the same home note exactly when it holds both notes of the tritone (and a third note, which any chord brings) <span class="tag lean">proved</span>. In D Dorian a loop from Dm already has the F, so it is pinned as soon as one of its chords holds a B: Em, G or B°. The third note matters in Lydian and Locrian only, where the home note is itself one of the two: C and F♯ alone are in C Lydian and in C Locrian.
+fr: 
+
+en: The rule is easiest to see with the notes put a fifth apart, as on the circle of fifths. A mode is then seven notes in a row, and its tritone is the two ends of the row <span class="tag lean">proved</span>. The seven modes on one home note are the seven rows of seven that hold it: Lydian has the home note at its flat end, Locrian at its sharp end. One mode brighter is the row moved one place towards the sharps: its flat end is raised by a half step and nothing else changes. Now mark the notes a piece uses. A mode fits when its row covers them all, so each note further out on the line rules out one more mode, and only one row can cover a stretch that is seven notes long. That stretch has the two ends of the row in it: the tritone.
+fr: 
+
+en: Every loop of the mode's chords from its home chord, with the roles that say how it sits in the mode.
+fr: 
+
+en: Mode
+fr: 
+
+en: The mode's chords: click one to leave it out, or to bring it back.
+fr: 
+
+en: Chords of the mode
+fr: 
+
+en: Chords from outside the mode: choose up to three, and every loop shown holds them all. The number after a chord is how many loops it would give with the choices below.
+fr: 
+
+en: Chords from outside the mode
+fr: 
+
+en: Show them all
+fr: 
+
+en: <b class="cap">Try</b> switch a chord off or bring one in from outside; click a loop to hear it, and again to stop it.
+fr: 
+
+en: More: the labels, how many loops, and three more rules of thumb
+fr: 
+
+en: Every loop starts on the home chord and takes three other chords from those switched on. Solid orange after a chord: a strong move to the next; dashed blue: a weak one; the last one goes back to the first chord. Under the chords: Tagg's positions against the home chord, then the loop's kind and where it arrives. A heavy outline: a chord the loop arrives on. A dashed outline: a chord from outside the mode. Each row of choices keeps the loops that fit, and the number after a choice is how many loops it would leave.
+fr: 
+
+en: This part reads loops with a home note and a mode, and uses the loop model's roles; Tagg's positions appear only in its figure, on the line marked Tagg. The loop model does not know the key: a chord's role comes from its two neighbours (<a href="loops.html#rest">Where the loop arrives</a>, on the tab Loops). A composer does know it. Choose a home note and a mode, D Dorian say, and the same roles answer five more questions about a loop. None of them changes the model: they are labels to sort loops by, and all of them are relative, so they read the same on every home note <span class="tag lean">proved</span>.
+fr: 
+
+en: Label
+fr: 
+
+en: What it says
+fr: 
+
+en: In D Dorian
+fr: 
+
+en: Arrives on
+fr: 
+
+en: The chords the loop arrives on, as numerals, and whether they are chords of the mode. A loop may use chords from outside the mode and still arrive inside it.
+fr: 
+
+en: Dm B♭ F C borrows B♭ and arrives on Dm (i); Dm G C Am arrives on C (♭VII)
+fr: 
+
+en: The home chord
+fr: 
+
+en: Its role: the loop arrives on it, passes through it, sets off from it, or lets it float
+fr: 
+
+en: Dm F C G arrives on Dm; Dm G C Am passes through it
+fr: 
+
+en: The way home
+fr: 
+
+en: The root move into the home chord: a fourth or fifth, a step, a third, or the tritone
+fr: 
+
+en: G to Dm is a fifth; C to Dm is a step
+fr: 
+
+en: The mode
+fr: 
+
+en: Whether the loop's notes fit this mode only (pinned), fit another mode on the same home note too (open), or leave the mode
+fr: 
+
+en: Dm F C G is pinned; Dm F Am C has no B and could be D minor
+fr: 
+
+en: From outside
+fr: 
+
+en: How many of its chords are not chords of the mode
+fr: 
+
+en: one in Dm B♭ F C
+fr: 
+
+en: <strong>How many loops.</strong> The seven chords of a scale make 210 loops of four different chords, a loop read from each of its chords counted once: 80 Cascades, 40 Discs, 44 that swing between signpost and destination, 22 of connectors only and 24 subdued <span class="tag all">every case</span>. The seven modes share these 210 loops: a mode only says which chord is home. Each loop holds four chords, so it starts on the home chord of four modes, and each mode has 120 loops from its home chord. In five modes the loop arrives on the home chord in 32 of them, passed through in 48, a start in 32 and left floating in 8. In Lydian and Locrian the home note is one of the tritone's notes and has a third weak move: 36, 24, 36 and 24. Most songs leave the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord out, and the figure does too to begin with (except in Locrian, where it is the home chord), which leaves 60 loops from the home chord.
+fr: 
+
+en: The page reads each loop with its own copy of the rule in <code>hearsight/modes.py</code>. When it loads, it reads 42 loops written into it from that code and compares; a difference would show under the figure. The labels themselves are a choice of what to look at, like the shared notes of the list above: they say how a loop sits in a mode, not whether it is good.
+fr: 
+
+en: <strong>Three more rules of thumb, for modes.</strong> They go on from the seven of the loop model (<a href="loops.html#thumb">Rules of thumb</a>, on the tab Loops), and count from the mode's home note.
+fr: 
+
+en: Rule
+fr: 
+
+en: <strong>Play both ends of the row and the mode is pinned.</strong> A mode is seven notes in a row on the circle of fifths, and its tritone is the two ends. Leave one end out and a neighbouring mode fits as well. <span class="tag lean">proved</span>
+fr: 
+
+en: D Dorian is F C G D A E B. With no B, the notes also fit D minor.
+fr: 
+
+en: <strong>One mode brighter: raise the flat end. One mode darker: lower the sharp end.</strong> Each by a half step, and nothing else changes. <span class="tag lean">proved</span>
+fr: 
+
+en: D Dorian to D Mixolydian: F becomes F♯. D Dorian to D minor: B becomes B♭.
+fr: 
+
+en: <strong>Where the two ends are, counted from the home note.</strong> Lydian: 1 and ♯4. Major: 4 and 7. Mixolydian: 3 and ♭7. Dorian: ♭3 and 6. Minor: 2 and ♭6. Phrygian: ♭2 and 5. Locrian: 1 and ♭5. <span class="tag lean">proved</span>
+fr: 
+
+en: In A minor: B and F. In G Mixolydian: B and F again, the same scale.
+fr: 
+
+en: Rules 8 and 9 ask for the fifth, which every instrument has a quick way to find: on a bass, or on the lower four strings of a guitar, it is the same fret one string lower. Rule 10 is the tritone of each mode as the spec computes it, compared with the code.
+fr: 
+
+en: <small>Previous</small>Loops
+fr: 
+
+en: <small>Next</small>Moves that work
+fr: 

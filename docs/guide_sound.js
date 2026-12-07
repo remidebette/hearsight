@@ -82,7 +82,7 @@ var GuideSound = (function () {
   // The shared player's options for the guides: notes 20 ms ahead (a chord's notes start together), a sample's fade
   // of 0.25 s once its chord is over, the limiter at -6 dB, the cut files beside the page, one triangle wave struck
   // and fading over the chord's length
-  const OPTIONS = { ahead: 0.02, fade: 0.25, limit: -6, beside: "sounds/",
+  const OPTIONS = { ahead: 0.02, fade: 0.25, limit: -6, beside: ((typeof window !== "undefined" && window.GUIDE_I18N && window.GUIDE_I18N.base) || "") + "sounds/",
                     synth: { partials: [[1, 1, "triangle"]], attack: 0.02, sustain: 1, release: 0.4 } };
   // A melody played as a hand plays it legato (step(); to tune by ear). beat: s a note (0.32 heard as hurried);
   // (a first note held longer was not wanted: every note of the run keeps the beat); last: s the last note is held
