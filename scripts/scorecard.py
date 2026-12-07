@@ -178,7 +178,7 @@ def run(args):
         uv("scripts/midi_eval.py", "--placed", *names, "--record", label, project="models/band")
     if side:
         side.join()
-        print(f"reference-midi (alongside): exit {side_codes}, log {log_file.relative_to(ROOT)}", flush=True)
+        print(f"reference-midi (alongside): exit {side_codes}, log {log_file}", flush=True)
 
 
 def placement_problems():
