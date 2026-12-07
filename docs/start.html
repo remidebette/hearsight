@@ -62,16 +62,18 @@ key: F♯. The piano does not show which is which.</p>
 <section class="st-step" id="st-notes" data-step="3"><div class="st-card">
 <p class="st-eyebrow">3 · Only the notes</p>
 <h2>Let the piano <em>go</em></h2>
-<p>Take the piano away and keep its twelve notes, each where it sat on the piano. C, E and G, the bright three, stay
-ringed so you can follow them.</p>
+<p>Line the twelve notes up in order, C to B, each one a
+<a class="term" href="notes.html#clock" data-term="half step">half step</a> above the one before, and take the piano
+away. C, E and G, the bright three, stay ringed so you can follow them.</p>
 </div></section>
 <section class="st-step" id="st-map" data-step="4"><div class="st-card">
 <p class="st-eyebrow">4 · The map</p>
 <h2>The same notes, <em>on a map</em></h2>
-<p>Lay the notes out another way. Going right, each note is a
+<p>Now stand the line up. On this map it is one of the lines going straight up: a
+<a class="term" href="notes.html#clock" data-term="half step">half step</a> up is always straight up. Round it come the other notes. Going right, each note is a
 <a class="term" href="notes.html#steps" data-term="fifth">fifth</a> above the one before: C, G, D. Up to the right, a
 <a class="term" href="notes.html#steps" data-term="third">major third</a>: C to E. Down to the right, a
-<a class="term" href="notes.html#steps" data-term="third">minor third</a>: E to G. Some notes come more than once, so
+<a class="term" href="notes.html#steps" data-term="third">minor third</a>: E to G. Every note comes many times, so
 that each one has all its neighbours round it.</p>
 <p>C, E and G now sit side by side, as one small triangle. This map is called the
 <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.</p>
@@ -161,15 +163,17 @@ on a computer).</li>
 <script src="theory_pages.js"></script>
 <script>
 // The Start page's story: one stage held at the top of the window while seven cards scroll over it (the title, then
-// six steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano with each note
-// named on its key; three notes struck together on it; the keys fading out and the notes left where they were; the
-// notes gliding onto the Tonnetz, each to its place on the grid of docs/chords.html's figure 3 and of the loops'
-// figure below (fifths to the right, major thirds up to the right), the notes that come more than once there splitting
-// off their first copy and the lines between neighbours drawing in; its triangles filling, the major ones warm and the
-// minor ones cool, to tap; the Instrument button shown. The grid is the loops' figure's, in C, and never moves: only the
-// notes travel, and a camera (the drawing's viewBox) goes from the piano to the map, closer in on a window taller than
-// wide so that the notes stay big enough to tap there. C, E and G stay ringed from the third step on, so that the
-// reader follows them from the keys to their triangle. The drawing needs no music theory (it is drawn at once, in C's
+// six steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
+// name coming onto its key with the first step; three notes struck together on it; the notes lining up from C to B
+// and the keys fading out; that line standing up on the Tonnetz, where it is one of the lines going straight up (a half
+// step up is two rows up and a fifth back), the view drawn back so that the whole line fits; the map's other notes
+// and the lines between neighbours coming in round it; the view closing in on the grid of docs/chords.html's figure 3
+// and of the loops' figure below (fifths to the right, major thirds up to the right); its triangles filling, the major
+// ones warm and the minor ones cool, to tap; the Instrument button shown. The grid is the loops' figure's, in C, and
+// never moves: only the notes travel, and a camera (the drawing's viewBox) goes from the piano to the map, closer in
+// on a window taller than wide so that the notes stay big enough to tap there. Every note shown can be tapped. C, E
+// and G stay ringed from the third step on, so that the reader follows them from the keys to their triangle. The
+// drawing needs no music theory (it is drawn at once, in C's
 // spelling); the sounds wait for it (g). Not yet heard.
 (function () {
   const svg = document.getElementById("st-story-svg"), story = document.getElementById("st-story");
@@ -197,7 +201,7 @@ on a computer).</li>
   // The Tonnetz: the note at column i of row j (j = 0 the lowest) is at x = 50 + 60 j + 120 i, y = 356 - 104 j,
   // F♯ at [0, 0], a fifth to the right, a major third up to the right (as the loops' figure below draws it)
   const at = (i, j) => [50 + 60 * j + 120 * i, 356 - 104 * j];
-  const pcAt = (i, j) => (6 + 7 * i + 4 * j) % 12;
+  const pcAt = (i, j) => (((6 + 7 * i + 4 * j) % 12) + 12) % 12;   // a fact of 12 notes, as the names
   const tris = el("g", { class: "st-tris" }, svg), lines = el("g", { class: "st-lines" }, svg), names = el("g", { class: "st-names" }, svg);
   for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
     const up = [at(i, j), at(i + 1, j), at(i, j + 1)], down = [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
@@ -208,35 +212,58 @@ on a computer).</li>
       el("text", { x: cx, y, "text-anchor": "middle", "dominant-baseline": "central", class: "tl" }, names).textContent = NAMES[root] + (min ? "m" : "");
     }
   }
-  // The lines between neighbours on the map (a fifth, a major third, a minor third), drawn in as the notes arrive
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
+  // The lines between neighbours on the map (a fifth, a major third, a minor third), drawn in as the notes arrive. The
+  // map is drawn larger than the figure (rows 0 to 23, x from XMIN to XMAX) so that a whole line of half steps fits on
+  // it: one half step up is two rows up and a fifth back, (i - 1, j + 2), straight above (pcAt(i - 1, j + 2) = pcAt(i, j) + 1).
+  // The figure itself, the loops' figure's, is rows 0 to 3, columns 0 to 4 (inWin)
+  const ROWS = 24, XMIN = -130, XMAX = 830;
+  const inWin = (i, j) => j >= 0 && j <= 3 && i >= 0 && i <= 4;
+  const pts = [];
+  for (let j = 0; j < ROWS; j++) for (let i = -12; i < 12; i++) {
+    const [x] = at(i, j);
+    if (x >= XMIN && x <= XMAX) pts.push([i, j]);
+  }
+  const has = new Set(pts.map(([i, j]) => i + "," + j));
+  const linesOut = el("g", { class: "st-lines out" }, svg);
+  for (const [i, j] of pts) {
     for (const [di, dj] of [[1, 0], [0, 1], [1, -1]]) {
       const i2 = i + di, j2 = j + dj;
-      if (i2 > 4 || j2 < 0 || j2 > 3) continue;
+      if (!has.has(i2 + "," + j2)) continue;
       const [a, b] = [at(i, j), at(i2, j2)];
-      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], pathLength: 1, class: "st-line" }, lines);
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], pathLength: 1, class: "st-line" }, inWin(i, j) && inWin(i2, j2) ? lines : linesOut);
     }
   }
+  // The line of half steps, C at the bottom (C at (2, 1)), B eleven half steps above: where the piano's notes land
+  const COL = (k) => at(2 - k, 1 + 2 * k);
+  const chroma = el("line", { x1: COL(0)[0], y1: COL(0)[1], x2: COL(11)[0], y2: COL(11)[1], pathLength: 1, class: "st-chroma" }, svg);
   // C E G's triangle, lit while the notes arrive on the map, before the other triangles fill
   el("polygon", { points: [at(2, 1), at(3, 1), at(2, 2)].map((p) => p.join(",")).join(" "), class: "st-ceg" }, svg);
   const piano = el("g", { class: "st-piano" }, svg);
   WHITE.forEach((pc, n) => el("rect", { x: 30 + 100 * n + 1.5, y: 70, width: 97, height: 310, rx: 8, class: "st-key", "data-pc": pc }, piano));
   for (const pc in BLACK) el("rect", { x: 30 + 100 * BLACK[pc] - 30, y: 66, width: 60, height: 194, rx: 6, class: "st-key black", "data-pc": pc }, piano);
-  // The notes: one dot for each place on the map; the first of each pitch class (the one nearest C) also has a key on
-  // the piano, the others leave from it
-  const dots = el("g", { class: "st-dots" }, svg), seen = {}, DOTS = [], places = [];
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) places.push([pcAt(i, j), ...at(i, j)]);
-  places.sort((a, b) => Math.hypot(a[1] - 350, a[2] - 252) - Math.hypot(b[1] - 350, b[2] - 252));
-  for (const [pc, x, y] of places) {
-    const copy = pc in seen;
-    seen[pc] = true;
-    const g = el("g", { class: "nd st-dot" + (copy ? " copy" : "") + ([0, 4, 7].includes(pc) && !copy ? " anchor" : ""), "data-pc": pc,
-      role: "button", tabindex: copy ? -1 : 0, "aria-label": NAMES[pc] }, dots);
+  // The notes: the twelve of the piano travel (keys, then a line from C to B, then that line stood up on the map); the
+  // map's other notes come in round them, those of the figure to stay, the others to fade as the view closes in
+  const restIn = el("g", { class: "st-dots" }, svg), restOut = el("g", { class: "st-dots" }, svg), travel = el("g", { class: "st-dots" }, svg);
+  const dot = (pc, parent, inside) => {   // C, E and G ringed on the piano's line and in the figure, not on every copy
+    const g = el("g", { class: "nd st-dot" + ([0, 4, 7].includes(pc) && parent !== restOut ? " anchor" : ""), "data-pc": pc, role: "button",
+      tabindex: inside ? 0 : -1, "aria-label": NAMES[pc] }, parent);
     el("circle", { r: 30, class: "halo", filter: "url(#st-glow)" }, g);
     el("circle", { r: 21, class: "core" }, g);
     el("text", { "text-anchor": "middle", "dominant-baseline": "central", class: "nt" }, g).textContent = NAMES[pc];
-    DOTS.push({ g, pc, copy, map: [x, y], piano: onPiano(pc) });
+    return g;
+  };
+  const place = (g, x, y) => { g.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(var(--k, 1))`; };
+  const onCol = new Set(Array.from({ length: 12 }, (_, k) => { const [x, y] = COL(k); return x + "," + y; }));
+  for (const [i, j] of pts) {
+    const [x, y] = at(i, j);
+    if (onCol.has(x + "," + y)) continue;
+    place(dot(pcAt(i, j), inWin(i, j) ? restIn : restOut, inWin(i, j)), x, y);
   }
+  const DOTS = Array.from({ length: 12 }, (_, k) => {
+    const g = dot(k, travel, k < 2);   // C and C♯ stay in the figure
+    if (k >= 2) g.classList.add("away");
+    return { g, k, piano: onPiano(k) };
+  });
 
   // The scroll, read as one number: s = the step whose top has passed the top of the window, plus how far through it
   // the window's top is (0 to 1): s = 2 exactly when the second step's card is in full view. Every look below is a function of s, so the drawing follows the finger both ways.
@@ -255,37 +282,58 @@ on a computer).</li>
   const span = (s, a, b) => ease(clamp((s - a) / (b - a)));
   const mix = (a, b, t) => a + (b - a) * t;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // The camera: the piano's frame, then the map's, closer in when the stage is taller than wide
+  // The camera: the piano's frame, the whole line of half steps on the map, then the figure's frame, closer in when the
+  // stage is taller than wide. The notes grow with the view (--k) so that they stay big enough to read and tap
   const frames = () => {
     const r = svg.getBoundingClientRect(), tall = r.height > r.width;
-    return { piano: [20, 50, 720, 340], map: tall ? [150, 10, 470, 390] : [20, 10, 720, 390] };
+    const top = COL(11)[1] - 90, h = COL(0)[1] + 110 - top, w = Math.max(760, h * r.width / Math.max(1, r.height));
+    return { piano: [20, 50, 720, 340], line: [COL(0)[0] - w / 2, top, w, h], map: tall ? [150, 10, 470, 390] : [20, 10, 720, 390] };
   };
   let s = -1, step = -1;
   function draw(next) {
     if (still.matches) next = Math.round(next);
     if (next === s) return;
     s = next;
-    const morph = span(s, 3.15, 3.85), f = frames();
-    svg.setAttribute("viewBox", f.piano.map((v, k) => mix(v, f.map[k], morph).toFixed(1)).join(" "));
-    piano.style.opacity = (mix(0.45, 1, span(s, 0, 0.8)) * (1 - span(s, 2.2, 2.85))).toFixed(3);
+    // 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.45 the line stands up on the map; 3.45 to 3.75
+    // the other notes come in; 3.75 to 4.05 the view closes in on the figure
+    const lineUp = span(s, 2.1, 2.55), stand = span(s, 3, 3.45), rest = span(s, 3.45, 3.75), close = span(s, 3.75, 4.05);
+    const f = frames(), cam = f.piano.map((v, k) => mix(mix(v, f.line[k], stand), f.map[k], close));
+    svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
+    svg.style.setProperty("--k", (1 + 1.8 * clamp((cam[3] - 390) / (f.line[3] - 390))).toFixed(3));
+    piano.style.opacity = (mix(0.45, 1, span(s, 0, 0.8)) * (1 - span(s, 2.45, 2.9))).toFixed(3);
     // the opening's soft focus clears as the first step comes in, with the scroll, not at a card's edge
     const blur = mix(6, 0, span(s, 0.05, 0.85));
     svg.style.filter = `blur(${blur > 0.05 ? blur.toFixed(2) : 0}px)`;   // never unset: a phone redrew the drawing elsewhere when it was
     cue.style.opacity = (1 - span(s, 0.02, 0.3)).toFixed(3);
     cue.style.visibility = s > 0.3 ? "hidden" : "";
-    piano.style.pointerEvents = s < 2.5 ? "auto" : "none";
+    piano.style.pointerEvents = s < 2.7 ? "auto" : "none";
+    // the names come onto the keys as the first step comes in
+    const named = span(s, 0.45, 0.95), gone = 1 - close;
+    // the line from C to B: piano keys, a row, then turned upright onto the map, C staying at the bottom
+    const c0 = [59 + 58 * 5.5, 270], c1 = [COL(0)[0], (COL(0)[1] + COL(11)[1]) / 2];
+    const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand), cx = mix(c0[0], c1[0], stand), cy = mix(c0[1], c1[1], stand);
     for (const d of DOTS) {
-      const x = mix(d.piano[0], d.map[0], morph), y = mix(d.piano[1], d.map[1], morph);
-      d.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      if (d.copy) { d.g.style.opacity = span(s, 3.6, 3.95).toFixed(3); d.g.style.pointerEvents = s >= 3.9 ? "auto" : "none"; }
+      const row = [cx + (d.k - 5.5) * gap * Math.cos(ang), cy - (d.k - 5.5) * gap * Math.sin(ang)];
+      place(d.g, mix(d.piano[0], row[0], stand ? 1 : lineUp), mix(d.piano[1], row[1], stand ? 1 : lineUp));
+      const o = named * (d.k < 2 ? 1 : gone);
+      d.g.style.opacity = o.toFixed(3);
+      d.g.style.pointerEvents = o > 0.4 ? "auto" : "none";
     }
+    chroma.style.setProperty("--drawn", span(s, 3.2, 3.5).toFixed(3));
+    chroma.style.opacity = (1 - span(s, 3.9, 4.25)).toFixed(3);
+    restIn.style.opacity = rest.toFixed(3);
+    restOut.style.opacity = (0.5 * rest * gone).toFixed(3);   // dimmer, so that the line of half steps stands out
+    restIn.style.pointerEvents = rest > 0.4 ? "auto" : "none";
+    restOut.style.pointerEvents = rest * gone > 0.8 ? "auto" : "none";
     lines.style.setProperty("--drawn", span(s, 3.45, 3.95).toFixed(3));
+    linesOut.style.setProperty("--drawn", span(s, 3.45, 3.95).toFixed(3));
+    linesOut.style.opacity = gone.toFixed(3);
     tris.style.opacity = span(s, 4.2, 4.8).toFixed(3);
     svg.style.setProperty("--tris", tris.style.opacity);   // the home chord's outline (g.homeMarks) with them
     names.style.opacity = span(s, 4.4, 4.9).toFixed(3);
     tris.style.pointerEvents = s >= 4.6 ? "auto" : "none";
     svg.classList.toggle("ring", s >= 2.5 && s < 4.9);
-    svg.classList.toggle("ceg", s >= 3.85 && s < 4.6);
+    svg.classList.toggle("ceg", s >= 3.95 && s < 4.6);
     const now = Math.min(steps.length - 1, Math.round(s));
     if (now !== step) {
       step = now;
@@ -309,7 +357,7 @@ on a computer).</li>
     for (const c of cards) {
       const r = c.getBoundingClientRect();
       // the opening card fades as the story starts, wherever it is
-      const o = c === cards[0] ? 1 - span(s, 0.08, 0.5)
+      const o = c === cards[0] ? 1 - span(s, 0.3, 0.85)
         : narrow ? clamp((r.top - H * 0.2) / (H * 0.25))
         : clamp(Math.min(r.bottom / (H * 0.3), (H - r.top) / (H * 0.3)));
       c.style.opacity = o.toFixed(3);

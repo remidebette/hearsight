@@ -810,6 +810,9 @@ html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-
 #st-story-svg .st-key.snd { fill: #f6d39c; }
 #st-story-svg .st-key.black.snd { fill: #9a6a2a; }
 #st-story-svg .st-line { stroke: var(--st-line); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--drawn, 0)); }
+/* the piano's line of half steps, stood up on the map */
+#st-story-svg .st-chroma { stroke: var(--st-major); stroke-width: 10; stroke-linecap: round; stroke-opacity: 0.7;
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--drawn, 0)); pointer-events: none; }
 #st-story-svg .tr { fill: var(--st-major); fill-opacity: 0.16; stroke: none; cursor: pointer; transition: fill-opacity 0.25s; }
 #st-story-svg .tr.min { fill: var(--st-minor); fill-opacity: 0.14; }
 #st-story-svg .tr:hover, #st-story-svg .tr:focus-visible { fill-opacity: 0.32; outline: none; }
