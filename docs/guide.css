@@ -198,7 +198,8 @@ main > header h1, main > h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); line-height
 main h1 em, h2 em { font-style: italic; color: var(--major); }
 main > header .sub, main > .sub { font-size: 1.12rem; color: color-mix(in srgb, var(--ink) 80%, var(--bg)); max-width: 40em; }
 main { position: relative; }
-main::before { content: ""; position: absolute; z-index: -1; inset: -40px -30vw auto; height: 420px; pointer-events: none;
+/* the glow stays inside the window: wider, it made every page wider than a phone, which then drew it zoomed out */
+main::before { content: ""; position: absolute; z-index: -1; inset: -40px 0 auto; height: 420px; pointer-events: none;
   background: radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 70%); }
 main h2 { font-size: clamp(1.6rem, 3.6vw, 2.05rem); border-top: 0; padding-top: 0; margin-top: 64px; }
 main h3 { font-size: 1.3rem; }
