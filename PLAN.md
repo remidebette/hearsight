@@ -1927,15 +1927,17 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
        https://hearsight.app).
     7. *After the first version*: the words of the chord moves guide in The map of chords (entry 32, three
        questions open with the user); a second full run of the planted mistakes.
-    8. *Start begins at the piano* (the user, 2026-12-07: musicians may not know the Tonnetz): a story told as the
-       page scrolls or by Next, in six steps over one fixed drawing (`docs/start.html`, `#st-story`): one octave of
+    8. *Start begins at the piano* (the user, 2026-12-07: musicians may not know the Tonnetz; then "more seamless,
+       a wow effect when shared"): a dark stage that fills the window, held while a title and six cards scroll over
+       it, the drawing a function of the scroll position (no step-by-step transitions; a camera, the viewBox, closer
+       in on a tall window), in six steps (`docs/start.html`, `#st-story`): one octave of
        a piano with each key named; three notes struck together (C E G, D F A, D F♯ A: the piano does not show which
        is bright); the keys taken away; the same notes moved onto the map of chords (the loops' figure's grid, in C,
        never moved; the notes that come twice split off), C E G ringed all along so the reader follows them to their
        triangle; the triangles major (up) and minor (down) to tap; the Instrument button shown. Each step links to its
        tab. "Piano key" is a notion of its own in the glossary, so that a piano's keys are not counted as early uses
-       of a key. Not yet heard, and not yet seen on a real phone (the figure is small at 390 px: the dots' names
-       about 8 px).
+       of a key. Not yet heard, and not yet seen on a real phone. The serif of the titles is the system's (no web
+       font: a font host would see every visitor; a self-hosted font is possible later).
 
     **Open with the user:** the five tab words chosen for him (Modes, Moves, Map, Sevenths, Keys), English only at
     first, the sketchpad in the first version or after. Not seen on a real phone: the tabs, the chips' notes

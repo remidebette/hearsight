@@ -487,7 +487,9 @@ var GuideExquis = (function () {
     pads.onDeviceKey((k) => { if (k) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
     panel.querySelector(".gx-close").onclick = () => { setOpen(false, true); button.focus(); };
     button.onclick = () => { setOpen(true, true); panel.querySelector(".gx-close").focus(); };
-    setOpen(store.get("guidePanel", W.innerWidth >= PHONE), false);
+    // open at first from a card's width, unless the page asks for it closed (<body data-gx-closed>: Start, whose stage
+    // fills the window); the reader's own choice, once made, holds on every page
+    setOpen(store.get("guidePanel", W.innerWidth >= PHONE && !document.body.hasAttribute("data-gx-closed")), false);
     const again = () => setOpen(!panel.hidden, false);   // the placement and the limits change with the window
     W.addEventListener("resize", again);
     for (const at of [WIDE, PHONE]) W.matchMedia(`(min-width: ${at}px)`).addEventListener("change", again);
