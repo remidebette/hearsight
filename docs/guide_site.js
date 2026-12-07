@@ -34,7 +34,7 @@ var GuideSite = (function () {
   const SITE_REPO = "https://github.com/remidebette/hearsight";
   // Each page of the public site in one sentence, its description for search engines (the journey's tabs, then the others)
   const ABOUT = {
-    "start.html": "Learn to write music by ear and by shape: loops to play at once, then a journey of ten tabs from the notes to the maths.",
+    "start.html": "Learn to write music by ear and by shape: a piano's notes moved onto the map of chords, loops to play at once, then a journey of ten tabs from the notes to the maths.",
     "notes.html": "The twelve notes on a clock to play: half and whole steps, sharps and flats, a scale, a key and the circle of fifths.",
     "chords.html": "Build a chord on any note and hear it: major and minor triads, the seven chords of a key, all 24 on one map.",
     "loops.html": "Make a loop of your own and change it one place at a time; the same loop as Roman numerals in any key.",
@@ -77,6 +77,7 @@ var GuideSite = (function () {
     {"term": "major", "variants": ["major"], "home": "chords.html", "id": "three-notes", "def": "A major chord stacks a major third and then a minor third on its root (C E G); a major key has a major chord as its home."},
     {"term": "minor", "variants": ["minor"], "home": "chords.html", "id": "three-notes", "def": "A minor chord stacks a minor third and then a major third on its root (A C E); a minor key has a minor chord as its home."},
     {"term": "arpeggio", "variants": ["arpeggio", "arpeggios"], "home": "chords.html", "id": "three-notes", "def": "A chord's notes played one after another instead of all at once."},
+    {"term": "piano key", "variants": ["piano key", "piano keys", "white key", "white keys", "black key", "black keys", "white or black key"], "home": "start.html", "def": "One of the keys of a piano's keyboard, each playing one note (not the key of a song)."},
     {"term": "loop", "variants": ["loop", "loops"], "home": "start.html", "def": "A few chords played in turn and repeated, round and round."},
     {"term": "progression", "variants": ["progression", "progressions", "chord progression", "chord progressions"], "home": "loops.html", "id": "make", "def": "A series of chords, one after another; a loop is a progression that repeats."},
     {"term": "tonic", "variants": ["tonic", "tonics", "home chord", "home chords", "home note"], "home": "notes.html", "id": "key", "def": "The chord, or the note, that a piece treats as home: where its loops start and come back to."},

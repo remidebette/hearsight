@@ -31,7 +31,8 @@ try {
 <nav class="toc" aria-label="Contents"><details>
   <summary class="title">Contents</summary>
   <ol>
-    <li><a href="#st-fig">Play a loop</a></li>
+    <li><a href="#st-story">From the piano to the map</a></li>
+    <li><a href="#st-play">Play a loop</a></li>
     <li><a href="#guide-pages">The journey, tab by tab</a></li>
     <li><a href="#tools">Tools</a></li>
   </ol>
@@ -40,10 +41,75 @@ try {
 <main>
 <header>
   <h1>Learn to write music by ear and by shape</h1>
-  <p class="sub">Most songs are built on a loop: a few <a class="term" href="chords.html" data-term="chord">chords</a>
-  that keep coming round. Tap one to hear it, and watch it move on the <a class="term" href="change.html#tonnetz"
-  data-term="Tonnetz">map</a> and on the pads.</p>
+  <p class="sub">Start from a piano you know, watch its notes move onto a map where every <a class="term" href="chords.html" data-term="chord">chord</a> has the same shape,
+  and play.</p>
 </header>
+
+<figure class="st-story" id="st-story" aria-label="From the piano to the map of chords">
+<div class="st-stage">
+<svg id="st-story-svg" viewBox="0 0 760 400" data-step="0" role="group" aria-labelledby="st-story-t"><title id="st-story-t">The twelve notes of one octave of a piano, then the same notes on the map of chords; every note and every triangle is a button that plays it</title></svg>
+<p class="st-nav"><button type="button" class="quiet" id="st-back" aria-label="Back one step">◀ Back</button><span id="st-count" aria-live="polite">1 / 6</span><button type="button" id="st-next" aria-label="Next step">Next ▶</button></p>
+</div>
+<div class="st-steps">
+<section class="st-step" id="st-piano" data-step="0">
+<h2>A piano</h2>
+<p>Each white or black key of a piano plays one note, and its name is written on it here: seven white keys, C D E F G
+A B, and five black keys between them. After B the names start again from C, one
+<a class="term" href="notes.html#clock" data-term="octave">octave</a> higher. Tap one to hear its note.</p>
+<p class="st-more">Further: <a href="notes.html">Notes</a>, the twelve notes and how far apart they are.</p>
+</section>
+<section class="st-step" id="st-together" data-step="1">
+<h2>Which notes go well together?</h2>
+<p>To improvise, you play several notes at once, and some sound good together. On a piano it is hard to tell which
+from the shape under your hand. Play these three, each three notes:</p>
+<p class="st-try" role="group" aria-label="Three groups of three notes"><button type="button" data-notes="60 64 67" data-name="C">C E G</button><button type="button" data-notes="62 65 69" data-name="Dm">D F A</button><button type="button" data-notes="62 66 69" data-name="D">D F♯ A</button></p>
+<p>C E G sounds bright, and D F A, the same shape on the white keys, sounds darker. The bright one on D needs a black
+key: F♯. The piano does not show which is which.</p>
+<p class="st-more">Further: <a href="chords.html">Chords</a>, how they are built on any note.</p>
+</section>
+<section class="st-step" id="st-notes" data-step="2">
+<h2>Keep only the notes</h2>
+<p>Take the piano away and keep its twelve notes, each where it sat on the piano. C, E and G, the bright three, stay
+ringed so you can follow them.</p>
+</section>
+<section class="st-step" id="st-map" data-step="3">
+<h2>The same notes, on a map</h2>
+<p>Now lay the notes out another way. Going right, each note is a
+<a class="term" href="notes.html#steps" data-term="fifth">fifth</a> above the one before: C, G, D. Up to the right, a
+<a class="term" href="notes.html#steps" data-term="third">major third</a>: C to E. Down to the right, a
+<a class="term" href="notes.html#steps" data-term="third">minor third</a>: E to G. Some notes come more than once, so
+that each one has all its neighbours round it.</p>
+<p>C, E and G now sit side by side, as one small triangle. This map is called the
+<a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.</p>
+<p class="st-more">Further: <a href="change.html">The map of chords</a>, where to go next from each triangle.</p>
+</section>
+<section class="st-step" id="st-triangles" data-step="4">
+<h2>Two kinds of triangle</h2>
+<p>Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a> of three notes. Pointing
+up, a <a class="term" href="chords.html#three-notes" data-term="major">major chord</a>, bright, like C E G. Pointing
+down, a <a class="term" href="chords.html#three-notes" data-term="minor">minor chord</a>, darker, like A C E. The shape
+is the same on every note: learn one and you know them all.</p>
+<p>Tap triangles and listen. Try two that share a side: only one note changes between them.</p>
+<p class="st-more">Further: <a href="chords.html">Chords</a>, the two kinds on any note.</p>
+</section>
+<section class="st-step" id="st-instrument" data-step="5">
+<h2>Tap, listen, look</h2>
+<p>On every page of this site, what you tap plays: notes, <a class="term" href="chords.html" data-term="chord">chords</a>, whole loops. The <strong>Instrument</strong> button,
+at the bottom right <span class="st-arrow" aria-hidden="true">↘</span>, shows what sounds on a piano (or on the pads
+of an Exquis), so you can find it under your own fingers.</p>
+<p class="st-try"><button type="button" id="st-open">Open the Instrument</button></p>
+<p class="st-more">Next: <a href="#st-play">play a loop</a> below, or start the journey with <a href="notes.html">Notes</a>.</p>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The map turned this way (fifths
+to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for
+every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis
+give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
+</section>
+</div>
+</figure>
+
+<h2 id="st-play">Now play a loop</h2>
+<p>Most songs are built on a loop: a few <a class="term" href="chords.html" data-term="chord">chords</a> that keep
+coming round. Tap one to hear it, and watch it move on the map.</p>
 
 <figure id="st-fig">
 <div class="loopbar st-loops" id="st-loops" role="group" aria-label="Four loops, each a button that plays it round" data-seq></div>
@@ -85,6 +151,151 @@ on a computer).</li>
 </div>
 
 <script src="theory_pages.js"></script>
+<script>
+// The Start page's story, step by step as the reader scrolls or taps Next: one octave of a piano with each note named
+// on its key (0), three notes struck together on it (1), the keys taken away and the notes left where they were (2),
+// the same notes moved onto the Tonnetz, each to its place on the grid of docs/chords.html's figure 3 and of the loops'
+// figure below (fifths to the right, major thirds up to the right), the notes that come more than once there split off
+// their first copy (3), its triangles the 24 chords, to tap (4), and the Instrument button shown (5). The grid is the
+// loops' figure's, in C, and never moves: only the notes travel, between the piano and their places, and back when the
+// reader scrolls back. C, E and G stay ringed from step 2 on, so that the reader follows them from the keys to their
+// triangle. The drawing needs no music theory (it is drawn at once, in C's spelling); the sounds wait for it (g).
+// Not yet heard.
+(function () {
+  const svg = document.getElementById("st-story-svg");
+  if (!svg) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const NAMES = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];   // C major's spelling
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return parent.appendChild(e);
+  };
+  // The piano: C4 to B4, seven white keys 100 wide from x = 30 (the width of the drawing, so that a phone shows it
+  // large), the black ones 60 wide on the line between two whites. A note's place on it: low on a white key, high on a
+  // black one
+  const WHITE = [0, 2, 4, 5, 7, 9, 11], BLACK = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };   // black pc: the white key it follows + 1
+  const onPiano = (pc) => (pc in BLACK ? [30 + 100 * BLACK[pc], 215] : [80 + 100 * WHITE.indexOf(pc), 330]);
+  // The Tonnetz: the note at column i of row j (j = 0 the lowest) is at x = 50 + 60 j + 120 i, y = 356 - 104 j,
+  // F♯ at [0, 0], a fifth to the right, a major third up to the right (as the loops' figure below draws it)
+  const at = (i, j) => [50 + 60 * j + 120 * i, 356 - 104 * j];
+  const pcAt = (i, j) => (6 + 7 * i + 4 * j) % 12;
+  const ROW = [5, 5, 5, 5];   // notes per row
+  const tris = el("g", { class: "st-tris" }, svg), names = el("g", { class: "st-names" }, svg);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+    const up = [at(i, j), at(i + 1, j), at(i, j + 1)], down = [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
+    for (const [pts, root, min] of [[up, pcAt(i, j), false], [down, pcAt(i, j + 1), true]]) {
+      const name = NAMES[root] + (min ? "m" : "");
+      el("polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "tr" + (min ? " min" : ""), "data-root": root,
+        "data-min": min ? 1 : 0, role: "button", tabindex: -1, "aria-label": NAMES[root] + (min ? " minor" : " major") }, tris);
+      const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, y = min ? pts[0][1] - 74 : pts[0][1] - 46;
+      el("text", { x: cx, y, "text-anchor": "middle", "dominant-baseline": "central", class: "tl" }, names).textContent = name;
+    }
+  }
+  const piano = el("g", { class: "st-piano" }, svg);
+  WHITE.forEach((pc, n) => el("rect", { x: 30 + 100 * n, y: 70, width: 100, height: 310, rx: 6, class: "st-key", "data-pc": pc }, piano));
+  for (const pc in BLACK) el("rect", { x: 30 + 100 * BLACK[pc] - 30, y: 70, width: 60, height: 190, rx: 4, class: "st-key black", "data-pc": pc }, piano);
+  // The notes: one dot for each place on the map; the first of each pitch class (the one nearest C) also has a key on
+  // the piano, the others leave from it
+  const dots = el("g", { class: "st-dots" }, svg), seen = {}, DOTS = [];
+  const places = [];
+  for (let j = 0; j < 4; j++) for (let i = 0; i < ROW[j]; i++) places.push([pcAt(i, j), ...at(i, j)]);
+  places.sort((a, b) => Math.hypot(a[1] - 350, a[2] - 252) - Math.hypot(b[1] - 350, b[2] - 252));
+  for (const [pc, x, y] of places) {
+    const copy = pc in seen;
+    seen[pc] = true;
+    const g = el("g", { class: "nd st-dot" + (copy ? " copy" : "") + ([0, 4, 7].includes(pc) && !copy ? " anchor" : ""), "data-pc": pc,
+      role: "button", tabindex: copy ? -1 : 0, "aria-label": NAMES[pc] }, dots);
+    el("circle", { r: 21 }, g);
+    el("text", { "text-anchor": "middle", "dominant-baseline": "central", class: "nt" }, g).textContent = NAMES[pc];
+    DOTS.push({ g, pc, map: [x, y], piano: onPiano(pc) });
+  }
+  const steps = [...document.querySelectorAll(".st-step")], count = document.getElementById("st-count");
+  let step = -1;
+  function show(s) {
+    if (s === step) return;
+    step = s;
+    svg.dataset.step = s;
+    for (const d of DOTS) {
+      const [x, y] = s >= 3 ? d.map : d.piano;
+      d.g.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    for (const t of tris.children) t.setAttribute("tabindex", s >= 4 ? 0 : -1);
+    for (const d of DOTS) if (d.g.classList.contains("copy")) d.g.setAttribute("tabindex", s >= 3 ? 0 : -1);
+    steps.forEach((e, i) => e.classList.toggle("on", i === s));
+    // a new step starts with nothing lit (but C, E and G ringed from step 2 on, by the stylesheet)
+    for (const n of svg.querySelectorAll(".snd, .tr.on")) n.classList.remove("snd", "on");
+    count.textContent = `${s + 1} / ${steps.length}`;
+    document.getElementById("st-back").disabled = s === 0;
+    document.getElementById("st-next").textContent = s === steps.length - 1 ? "Play a loop ▶" : "Next ▶";
+    const open = document.querySelector(".gx-open-btn");
+    if (open) open.classList.toggle("st-call", s === steps.length - 1);
+  }
+  show(0);
+  // The step is the last one whose top has come past a line a third of the way down the room left under the figure
+  // (the figure stays at the top, so the middle of the window may be under it on a phone)
+  const stage = document.querySelector(".st-stage");
+  const under = () => stage.getBoundingClientRect().bottom;
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const line = under() + (innerHeight - under()) / 3;
+      let s = 0;
+      steps.forEach((e, i) => { if (e.getBoundingClientRect().top <= line) s = i; });
+      if (steps[0].getBoundingClientRect().top < innerHeight) show(s);
+    });
+  }, { passive: true });
+  const go = (s) => {
+    if (s >= steps.length) { document.getElementById("st-play").scrollIntoView({ behavior: "smooth" }); return; }
+    show(s);
+    scrollTo({ top: steps[s].getBoundingClientRect().top + scrollY - under() + 1, behavior: "smooth" });
+  };
+  document.getElementById("st-next").addEventListener("click", () => go(step + 1));
+  document.getElementById("st-back").addEventListener("click", () => go(Math.max(0, step - 1)));
+  document.getElementById("st-open").addEventListener("click", () => { const b = document.querySelector(".gx-open-btn"); if (b) b.click(); });
+
+  TheoryPages.run(function (g) {
+    // What sounds is lit: notes (every copy of their pitch classes, and their keys) and a chord's triangle
+    function light(pcs, chordKey) {
+      for (const n of svg.querySelectorAll(".st-dot, .st-key")) n.classList.toggle("snd", pcs.includes(+n.dataset.pc));
+      for (const t of tris.children) t.classList.toggle("on", g.key({ root: +t.dataset.root, min: t.dataset.min === "1" }) === chordKey);
+    }
+    // Notes at their pitch on the piano (C4 to B4), shown on the Instrument as one chord
+    function notes(midis, name) {
+      g.stopExtra();
+      const pcs = midis.map((x) => x % 12);   // MIDI's octave: a fact of 12 notes, as the piano's
+      light(pcs, null);
+      const onsets = GuideSound.strike(midis, 1.1);
+      GuideExquis.show({ name, root: pcs[0], pcs, notes: midis }, null, { onsets });
+    }
+    const tapNote = (pc) => notes([60 + pc], NAMES[pc]);
+    svg.addEventListener("click", (e) => {
+      const t = e.target.closest(".tr"), d = e.target.closest(".st-dot, .st-key");
+      if (t) {   // a triangle takes taps only once it is shown (the stylesheet)
+        const c = { root: +t.dataset.root, min: t.dataset.min === "1" };
+        g.stopExtra();
+        light(g.tones(c), g.key(c));
+        g.sound(c);
+      } else if (d) tapNote(+d.dataset.pc);
+    });
+    svg.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const t = e.target.closest(".tr, .st-dot");
+      if (!t) return;
+      e.preventDefault();
+      t.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    for (const b of document.querySelectorAll("#st-together [data-notes]")) {
+      b.addEventListener("click", () => notes(b.dataset.notes.split(" ").map(Number), b.dataset.name));
+    }
+    g.homeMarks(svg);
+    g.onKey(() => g.homeMarks(svg));
+  });
+})();
+</script>
 <script>
 // The Start page's one figure: four loops to play at once, each chord lit on the map of the 24 chords as it sounds
 // (the drawing of docs/chords.html's figure 3, in C, never moved: a chord is lit where it is) and shown on the
