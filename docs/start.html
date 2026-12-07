@@ -214,7 +214,7 @@ on a computer).</li>
   }
   // The lines between neighbours on the map (a fifth, a major third, a minor third), drawn in as the notes arrive. The
   // map is drawn taller than the figure (rows JMIN to JMAX, x from XMIN to XMAX), at the same size, so that the line of
-  // half steps fits on it in four runs of three (rows 0 to 5) and a tall window is filled: one half step up is two rows
+  // half steps fits on it in four runs of three (rows -2 to 5) and a tall window is filled: one half step up is two rows
   // up and a fifth back, (i - 1, j + 2), straight above
   // (pcAt(i - 1, j + 2) = pcAt(i, j) + 1). The figure itself, the loops' figure's, is rows 0 to 3, columns 0 to 4 (inWin)
   const JMIN = -3, JMAX = 8, XMIN = 50, XMAX = 710;
@@ -235,9 +235,9 @@ on a computer).</li>
     }
   }
   // Where the piano's notes land: the line of half steps cut into four runs of three, each run on a line of the map
-  // going straight up, C C♯ D from the figure's C and D♯ E F beside it in the middle, F♯ G G♯ at the left edge and
-  // A B♭ B at the right (the only runs of three that fit on rows 0 to 5: found by trying every column)
-  const RUNS = [[2, 1], [3, 0], [0, 0], [5, 1]];   // the run's lowest note (i, j): C, D♯, F♯, A
+  // going straight up, the four lines side by side, x = 350 to 530 (C C♯ D, D♯ E F, F♯ G G♯, A B♭ B): on the next
+  // line to the right the same notes sit a row lower, so the runs make a stair, rows -2 to 5
+  const RUNS = [[2, 1], [3, 0], [4, -1], [5, -2]];   // the run's lowest note (i, j): C, D♯, F♯, A
   const COL = (k) => { const [i, j] = RUNS[Math.floor(k / 3)], m = k % 3; return [i - m, j + 2 * m]; };
   const chroma = RUNS.map((_, r) => {
     const [a, b] = [at(...COL(3 * r)), at(...COL(3 * r + 2))];
@@ -288,17 +288,17 @@ on a computer).</li>
   const span = (s, a, b) => ease(clamp((s - a) / (b - a)));
   const mix = (a, b, t) => a + (b - a) * t;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // The camera: the piano's frame, then the map's, rows 0 to 5 where the runs land with the figure (rows 0 to 3) at
-  // its foot. Both are as wide, so the notes and triangles keep one size, and the view only moves while the notes are
+  // The camera: the piano's frame, then the map's, rows -2 to 5 where the runs land with the figure (rows 0 to 3) in
+  // its middle. Both are as wide, so the notes and triangles keep one size, and the view only moves while the notes are
   // still travelling: from the moment they land, nothing that stays moves
-  const frames = () => ({ piano: [20, 50, 720, 340], map: [20, -195, 720, 605] });
+  const frames = () => ({ piano: [20, 50, 720, 340], map: [20, -195, 720, 795] });
   let s = -1, step = -1;
   function draw(next) {
     if (still.matches) next = Math.round(next);
     if (next === s) return;
     s = next;
     // 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.3 the runs stand up side by side, their tops
-    // (D, F, G♯, B) level; 3.3 to 3.6 they slide onto the map, two of them up a row; 3.6 to 3.85 the other notes come
+    // (D, F, G♯, B) level; 3.3 to 3.6 they slide down onto the map, 0 to 3 rows; 3.6 to 3.85 the other notes come
     // in; 3.85 to 4.1 those outside the figure fade
     const lineUp = span(s, 2.1, 2.55), stand = span(s, 3, 3.3), settle = span(s, 3.3, 3.6), rest = span(s, 3.6, 3.85);
     const close = span(s, 3.85, 4.1);
@@ -317,9 +317,10 @@ on a computer).</li>
     // the map, its lowest note at the bottom
     const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand);
     for (const d of DOTS) {
-      // standing, a run is over its column with its lowest note on row 0; settling, it slides up onto the column
-      const r = Math.floor(d.k / 3), m = (d.k % 3) - 1, x = at(...COL(3 * r))[0], up = d.map[1] - (148 - 208 * m);
-      const c = [mix(59 + 58 * (3 * r + 1), x, stand), mix(270, 148, stand)];
+      // standing, a run is over its column with its lowest note on row 1, C's; settling, it slides down onto the
+      // column, a row more for each run to the right
+      const r = Math.floor(d.k / 3), m = (d.k % 3) - 1, x = at(...COL(3 * r))[0], up = d.map[1] - (44 - 208 * m);
+      const c = [mix(59 + 58 * (3 * r + 1), x, stand), mix(270, 44, stand)];
       const row = [c[0] + m * gap * Math.cos(ang), c[1] - m * gap * Math.sin(ang) + up * settle];
       place(d.g, mix(d.piano[0], row[0], stand ? 1 : lineUp), mix(d.piano[1], row[1], stand ? 1 : lineUp));
       const o = named * (d.stays ? 1 : gone);
