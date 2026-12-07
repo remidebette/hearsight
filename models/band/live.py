@@ -544,6 +544,8 @@ class Display:
         self.hold_beats = hold_beats  # beats in a row a new chord must win before it shows (decide)
         self.half_bar = half_bar  # a new chord also shows at once on beat 3 of a 4/4 bar
         self.second_beat = second_beat  # ... and on beat 2 of a 4/4 bar
+        # ... and on any beat where BTC is this sure of the new chord (sure_new; 0: off, the default)
+        self.sure_change = 0.0
         self.minor_habit = minor_habit  # BTC's major chord shown minor where the key and its frames say so (minor_in_key)
         # The guess rules start off here (the first rules); live.py's options turn recent_guess, replace_guess
         # and predict on by default (display_options, set_display)
@@ -780,6 +782,24 @@ class Display:
                     pick = max(same, key=lambda k: acc[k])
         return labels[pick]
 
+    def sure_new(self, label: str, t0: float, t1: float) -> float:
+        """BTC's probability over the beat [t0, t1) of the chord `label` with its 7ths and 6ths (the labels with its
+        root and triad, as vote() groups them); 0 for no chord or without probabilities.
+        With `sure_change` (--sure-change, off by default) a new chord this sure shows at once on any beat, not only
+        after winning 2 beats or at a bar start: short and passing chords on beats 2 and 4, which decide() otherwise
+        never shows (a one-beat chord there was wrong 61% of the time). Where decide() held a new root back, BTC's
+        new chord at 0.8 or more was the score's 70% of the time against 17% for the chord kept (recordings); how
+        much the chords change from the beat before did not sort them (40% each). Replays, Nov 2026, at 0.8:
+        root +0.9 / +0.3 (recordings / rendered), chord +0.8 / +0.4, change on beat +0.8 / +0.5, lines per bar
+        1.13 -> 1.15 / 1.08 -> 1.11; no evidence yet (rendered lines worse): re-measure on the next baseline."""
+        acc = self.band.beat_probs(t0, t1) if self.probs else None
+        parsed = parse(label)
+        if acc is None or parsed is None:
+            return 0.0
+        labels, roots, kinds = self.label_kinds()
+        kind = kinds[labels.index(label)] if label in labels else None
+        return float(sum(acc[j] for j in np.nonzero(acc)[0] if roots[j] == parsed[0] and kinds[j] == kind))
+
     # ---------- extensions from the notes ----------
     def add_note(self, n: NoteMessage, now: float | None = None) -> None:
         """A note from the note model: {"id", "onset", "offset" (None while open), "pitch",
@@ -981,8 +1001,10 @@ class Display:
             half = self.half_bar and beat_in_bar == 3 and self.meter.length == 4
             # and with second_beat on beat 2: BTC's vote on beat 1 often still says the chord before
             second = self.second_beat and beat_in_bar == 2 and self.meter.length == 4
+            # and with sure_change on any beat where BTC is sure of the new chord: short and passing chords
+            sure = self.sure_change > 0 and self.sure_new(label, prev_t, t) >= self.sure_change
             decided = self.decide(self.minor_in_key(self.through_none(label), prev_t, t),
-                                  bar_start=beat_in_bar == 1 or half or second, t=prev_t)
+                                  bar_start=beat_in_bar == 1 or half or second or sure, t=prev_t)
             # A guess about a later beat than this one (a predicted chord, or with hold_guess BTC frames already in
             # the next beat): this beat's vote doesn't settle it
             later = self.guess_beat is not None and self.guess_beat > (prev_t + t) / 2
@@ -1379,6 +1401,9 @@ def display_options(ap: argparse.ArgumentParser) -> None:
                     help="a ▷ guess only for another root, not the shown chord's root with another 7th or quality")
     ap.add_argument("--second-beat", action="store_true",
                     help="a new chord also shows at once on beat 2 of a 4/4 bar (not after winning 2 beats)")
+    ap.add_argument("--sure-change", type=float, default=0.0, metavar="P",
+                    help="a new chord also shows at once on any beat where BTC gives it (with its 7ths and 6ths) P or "
+                         "more of the beat's probability: short and passing chords (0.8 measured; 0: off, the default)")
     ap.add_argument("--no-probs", dest="probs", action="store_false",
                     help="the models' labels and flags only, not their probabilities (the earlier display): the beat's chord "
                          "is the label most of its frames name, no minor chord from BTC's probabilities, bars from the "
@@ -1412,6 +1437,7 @@ def set_display(band: StreamingBand, web: LiveServer | None, args: argparse.Name
     display.loop_decided = args.loop_decided
     display.no_chord = args.no_chord
     display.first_is_one = not args.bars_wait
+    display.sure_change = args.sure_change
     display.reset()  # the meter is made with it
     return display
 

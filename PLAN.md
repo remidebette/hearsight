@@ -479,6 +479,10 @@ each event went back 101 times in 1779 frames).
 - **Not yet checked by the user while playing:** whether the latest note stands out enough from the ones
   held on the pads (judged on screenshots only; knobs `HOLD_LEVEL`, `ATTACK_DECAY`, `--fill-max`).
 - YourMT3+ notes in band mode: tested on `--file` runs, not yet live (on the family labels).
+- `--sure-change 0.8` (an option, off by default, 2026-11-25): a new chord shown at once where BTC gives it
+  0.8 of the beat (`Display.sure_new`), so passing chords on beats 2 and 4 show on their own beat. CPU replays
+  (dev songs, recordings / rendered): root +0.9 / +0.3, chord +0.8 / +0.4, lines per bar 1.13 → 1.15 / 1.08 →
+  1.11; no evidence yet: to re-measure on the next baseline.
 
 ### C. Study mode (offline): learn a part from a recording
 

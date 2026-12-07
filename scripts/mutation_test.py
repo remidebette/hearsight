@@ -286,6 +286,8 @@ MUTANTS = [
      "band mode's meter forgets the last bar start: bars of one beat count again"),
     ("models/band/live.py", "and not label_notes(labels[j]) <= held:", "and not label_notes(labels[j]) >= held:",
      "band mode's vote leaves the pull off chords that hold the shown chord, not those it holds"),
+    ("models/band/live.py", "if roots[j] == parsed[0] and kinds[j] == kind))", "if roots[j] == parsed[0]))",
+     "band mode's sureness of a new chord (--sure-change) adds up its minor and major labels"),
     ("hearsight/reference.py",
      "passes[start] = 0\n            start = i + 1  # the next repeat-end with no start of its own goes back to the bar after this one",
      "passes[start] = 0", "a tab's second repeat-end with no start of its own goes back to the first repeat's start, for ever"),
