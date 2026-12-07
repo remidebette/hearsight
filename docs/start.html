@@ -165,14 +165,14 @@ on a computer).</li>
 // The Start page's story: one stage held at the top of the window while seven cards scroll over it (the title, then
 // six steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
 // name coming onto its key with the first step; three notes struck together on it; the notes lining up from C to B
-// and the keys fading out; that line cut into four runs of three, each standing up on the Tonnetz on one of its lines
-// going straight up (a half step up is two rows up and a fifth back), the view moving up two rows; the map's other notes
-// and the lines between neighbours coming in round it; the view settling on the grid of docs/chords.html's figure 3
-// and of the loops' figure below (fifths to the right, major thirds up to the right); its triangles filling, the major
-// ones warm and the minor ones cool, to tap; the Instrument button shown. The grid is the loops' figure's, in C, and
-// never moves: only the notes travel, and a camera (the drawing's viewBox) moves from the piano to the map, at one size
-// throughout so that the triangles never change size. Every note shown can be tapped. C, E
-// and G stay ringed from the third step on, so that the reader follows them from the keys to their triangle. The
+// and the keys fading out; that line cut into four runs of three, standing up side by side with their tops level,
+// then sliding onto the Tonnetz, each on one of its lines going straight up (a half step up is two rows up and a fifth
+// back); the map's other notes and the lines between neighbours coming in round them, then those outside the grid of
+// docs/chords.html's figure 3 fading, the notes that stay never moving again (fifths to the right, major thirds up to
+// the right, as in the loops' figure below); its triangles filling, the major ones warm and the minor ones cool, to
+// tap; the Instrument button shown. The grid is the loops' figure's, in C, and never moves: only the notes travel, and
+// a camera (the drawing's viewBox) moves from the piano to the map while they do, at one size throughout so that the
+// triangles never change size. Every note shown can be tapped. C, E and G stay ringed from the third step on, so that the reader follows them from the keys to their triangle. The
 // drawing needs no music theory (it is drawn at once, in C's
 // spelling); the sounds wait for it (g). Not yet heard.
 (function () {
@@ -288,19 +288,21 @@ on a computer).</li>
   const span = (s, a, b) => ease(clamp((s - a) / (b - a)));
   const mix = (a, b, t) => a + (b - a) * t;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // The camera: the piano's frame, then the map's rows 0 to 5 where the runs land, then the figure's frame. All three
-  // are as wide, so the notes and triangles keep one size: the view only moves (on a tall window more of the map shows
-  // round the figure, its notes fading as the view settles)
-  const frames = () => ({ piano: [20, 50, 720, 340], line: [20, -99, 720, 390], map: [20, 10, 720, 390] });
+  // The camera: the piano's frame, then the map's, rows 0 to 5 where the runs land with the figure (rows 0 to 3) at
+  // its foot. Both are as wide, so the notes and triangles keep one size, and the view only moves while the notes are
+  // still travelling: from the moment they land, nothing that stays moves
+  const frames = () => ({ piano: [20, 50, 720, 340], map: [20, -195, 720, 605] });
   let s = -1, step = -1;
   function draw(next) {
     if (still.matches) next = Math.round(next);
     if (next === s) return;
     s = next;
-    // 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.45 the runs stand up on the map; 3.45 to 3.75
-    // the other notes come in; 3.75 to 4.05 the view closes in on the figure
-    const lineUp = span(s, 2.1, 2.55), stand = span(s, 3, 3.45), rest = span(s, 3.45, 3.75), close = span(s, 3.75, 4.05);
-    const f = frames(), cam = f.piano.map((v, k) => mix(mix(v, f.line[k], stand), f.map[k], close));
+    // 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.3 the runs stand up side by side, their tops
+    // (D, F, G♯, B) level; 3.3 to 3.6 they slide onto the map, two of them up a row; 3.6 to 3.85 the other notes come
+    // in; 3.85 to 4.1 those outside the figure fade
+    const lineUp = span(s, 2.1, 2.55), stand = span(s, 3, 3.3), settle = span(s, 3.3, 3.6), rest = span(s, 3.6, 3.85);
+    const close = span(s, 3.85, 4.1);
+    const f = frames(), cam = f.piano.map((v, k) => mix(v, f.map[k], span(s, 3, 3.6)));
     svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
     piano.style.opacity = (mix(0.45, 1, span(s, 0, 0.8)) * (1 - span(s, 2.45, 2.9))).toFixed(3);
     // the opening's soft focus clears as the first step comes in, with the scroll, not at a card's edge
@@ -315,24 +317,25 @@ on a computer).</li>
     // the map, its lowest note at the bottom
     const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand);
     for (const d of DOTS) {
-      const r = Math.floor(d.k / 3), m = (d.k % 3) - 1, mid = at(...COL(3 * r + 1));
-      const c = [mix(59 + 58 * (3 * r + 1), mid[0], stand), mix(270, mid[1], stand)];
-      const row = [c[0] + m * gap * Math.cos(ang), c[1] - m * gap * Math.sin(ang)];
+      // standing, a run is over its column with its lowest note on row 0; settling, it slides up onto the column
+      const r = Math.floor(d.k / 3), m = (d.k % 3) - 1, x = at(...COL(3 * r))[0], up = d.map[1] - (148 - 208 * m);
+      const c = [mix(59 + 58 * (3 * r + 1), x, stand), mix(270, 148, stand)];
+      const row = [c[0] + m * gap * Math.cos(ang), c[1] - m * gap * Math.sin(ang) + up * settle];
       place(d.g, mix(d.piano[0], row[0], stand ? 1 : lineUp), mix(d.piano[1], row[1], stand ? 1 : lineUp));
       const o = named * (d.stays ? 1 : gone);
       d.g.style.opacity = o.toFixed(3);
       d.g.style.pointerEvents = o > 0.4 ? "auto" : "none";
     }
     for (const c of chroma) {
-      c.style.setProperty("--drawn", span(s, 3.4, 3.6).toFixed(3));
-      c.style.opacity = (1 - span(s, 3.75, 3.95)).toFixed(3);
+      c.style.setProperty("--drawn", span(s, 3.55, 3.75).toFixed(3));
+      c.style.opacity = gone.toFixed(3);
     }
     restIn.style.opacity = rest.toFixed(3);
     restOut.style.opacity = (0.5 * rest * gone).toFixed(3);   // dimmer, so that the line of half steps stands out
     restIn.style.pointerEvents = rest > 0.4 ? "auto" : "none";
     restOut.style.pointerEvents = rest * gone > 0.8 ? "auto" : "none";
-    lines.style.setProperty("--drawn", span(s, 3.45, 3.95).toFixed(3));
-    linesOut.style.setProperty("--drawn", span(s, 3.45, 3.95).toFixed(3));
+    lines.style.setProperty("--drawn", span(s, 3.6, 3.95).toFixed(3));
+    linesOut.style.setProperty("--drawn", span(s, 3.6, 3.95).toFixed(3));
     linesOut.style.opacity = gone.toFixed(3);
     tris.style.opacity = span(s, 4.2, 4.8).toFixed(3);
     svg.style.setProperty("--tris", tris.style.opacity);   // the home chord's outline (g.homeMarks) with them
