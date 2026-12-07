@@ -753,6 +753,10 @@ h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
   --st-wash: color-mix(in srgb, var(--major) 12%, transparent); --st-edge: color-mix(in srgb, var(--major) 55%, transparent); }
 /* The key bar lies over the stage's top edge instead of pushing it down (hidden there, it comes back with the loops) */
 .st-page .guide-bar { margin-bottom: calc(-1 * var(--guide-bar-h)); }
+/* The top block lies over the stage instead of above it, so the stage is in place from the first screen and the
+   drawing never shifts when the block scrolls away (its height, --st-top, kept by the page's script) */
+html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.st-page .guide-top, .st-page .guide-top .appbar { background: transparent; }
 .st-story { position: relative; background: var(--st-bg); color: var(--st-ink); }
 .st-story::after { content: ""; display: block; height: 18vh; background: linear-gradient(var(--st-bg), var(--bg)); }
 .st-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
@@ -828,17 +832,17 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 @keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--major) 35%, transparent); } }
 .gx-open-btn.st-call { animation: st-call 1.4s ease-in-out 4; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  #st-story-svg { left: 0; right: 0; top: 1vh; bottom: auto; height: 52vh; height: 52svh; width: 100%; }
+  #st-story-svg { left: 0; right: 0; top: 0; bottom: auto; height: 60vh; height: 60svh; width: 100%; }
   .st-stage { background: radial-gradient(ellipse at 50% 28%, var(--stage-glow) 0%, var(--st-bg) 60%); }
   .st-step { align-items: flex-end; padding: 0 0 64px; }
   .st-card, .st-hero .st-card { width: 100%; padding: 18px 18px 8px; font-size: 0.98rem;
     background: linear-gradient(color-mix(in srgb, var(--st-bg) 70%, transparent), color-mix(in srgb, var(--st-bg) 92%, transparent) 30%); backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px); border-top: 1px solid var(--st-line); }
-  .st-hero { align-items: flex-start; padding-top: 3vh; }
+  .st-hero { align-items: flex-start; padding-top: calc(var(--st-top, 110px) + 2vh); }
   .st-hero .st-card { border: 0; background: linear-gradient(color-mix(in srgb, var(--st-bg) 85%, transparent) 60%, transparent);
     backdrop-filter: none; -webkit-backdrop-filter: none; padding-bottom: 28px; }
   .st-card h2 { font-size: 1.65rem; }
-  .st-rail { bottom: auto; top: 10px; }
+  .st-rail { bottom: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gx-open-btn.st-call, .st-cue svg { animation: none; }

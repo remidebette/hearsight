@@ -245,6 +245,11 @@ on a computer).</li>
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card"));
   const cue = story.querySelector(".st-cue");
+  // the top block lies over the stage (theory_pages.css): its height for the opening card
+  const top = document.querySelector(".guide-top");
+  const keepTop = () => { if (top) document.documentElement.style.setProperty("--st-top", top.offsetHeight + "px"); };
+  keepTop();
+  addEventListener("resize", keepTop);
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (x) => x * x * (3 - 2 * x);
   const span = (s, a, b) => ease(clamp((s - a) / (b - a)));
