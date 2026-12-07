@@ -64,7 +64,8 @@
    lines on a narrow window. This script keeps --guide-bar-h on the root element equal to the bar's height (a
    ResizeObserver, from DOMContentLoaded), for the pages' contents columns and the headings jumped to, which stay
    below it; guide.css has a value for before that. Here, not in docs/guide_exquis.js, so that it holds when the
-   on-screen Exquis cannot be loaded.
+   on-screen Exquis cannot be loaded. On a phone the Chords and Sound menus fold behind a button (.gs-toggle, added
+   here), so that the bar holds on one line.
 
    Limits: a classic script, loadable in Node (the document is touched only inside functions; module.exports when
    there is a `module`); there, the shared player is the global SoundPlayer when one is defined before this script, or
@@ -285,6 +286,21 @@ var GuideSound = (function () {
     if (!W || typeof document === "undefined" || typeof document.querySelector !== "function") return;
     const bar = document.querySelector(".guide-bar");
     if (!bar) return;
+    // On a phone the Chords and Sound menus fold behind one button, so that the bar holds on one line (guide.css)
+    const place = typeof bar.querySelector === "function" ? bar.querySelector(".gs-place") : null;
+    if (place && place.id && !bar.querySelector(".gs-toggle")) {
+      const fold = document.createElement("button");
+      fold.type = "button";
+      fold.className = "gs-toggle";
+      fold.setAttribute("aria-controls", place.id);
+      fold.setAttribute("aria-expanded", "false");
+      fold.textContent = "Sound";
+      fold.addEventListener("click", () => {
+        const open = bar.classList.toggle("gs-open");
+        fold.setAttribute("aria-expanded", String(open));
+      });
+      place.before(fold);
+    }
     const set = () => document.documentElement.style.setProperty("--guide-bar-h", Math.ceil(bar.getBoundingClientRect().height) + "px");
     set();
     if (W.ResizeObserver) new W.ResizeObserver(set).observe(bar);

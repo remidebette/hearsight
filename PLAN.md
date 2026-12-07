@@ -1931,6 +1931,28 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
        https://hearsight.app).
     7. *After the first version*: the words of the chord moves guide in The map of chords (entry 32, three
        questions open with the user); a second full run of the planted mistakes.
+    8. *Start begins at the piano* (the user, 2026-12-07: musicians may not know the Tonnetz; then "more seamless,
+       a wow effect when shared"): a dark stage that fills the window, held while a title and six cards scroll over
+       it, the drawing a function of the scroll position (no step-by-step transitions; a camera, the viewBox, closer
+       in on a tall window), in six steps (`docs/start.html`, `#st-story`): one octave of
+       a piano with each key named; three notes struck together (C E G, D F A, D F♯ A: the piano does not show which
+       is bright); the keys taken away; the same notes moved onto the map of chords (the loops' figure's grid, in C,
+       never moved; the notes that come twice split off), C E G ringed all along so the reader follows them to their
+       triangle; the triangles major (up) and minor (down) to tap; the Instrument button shown. Each step links to its
+       tab. "Piano key" is a notion of its own in the glossary, so that a piano's keys are not counted as early uses
+       of a key. Not yet heard, and not yet seen on a real phone. The serif of the titles is the system's (no web
+       font: a font host would see every visitor; a self-hosted font is possible later).
+    9. *One look for the whole site* (the user, 2026-12-07: the other tabs read as a "lab notebook"; a unified light
+       and dark mode in Start's style; Start needs a cue to scroll, and its opening blur left too abruptly). Done:
+       the guides' palette (`tokens.css`) is Start's, warm paper in light and a dark hall in dark, with colours by
+       meaning (`--major` amber, `--minor` blue, the chord lit amber, its neighbours green, home orange); titles in the
+       system serif (`--font-display`); the top block in the page's paper; on a phone the tabs on one sideways row and
+       the bar on one line (Chords and Sound behind a button, `guide_sound.js`); captions led by Try and Listen for
+       labels; Start's stage follows the theme, a Scroll cue, the opening blur cleared by the scroll. Loops' section 3
+       told as one story (home and away, where the push lands, when the loop lands away from home), the sources kept
+       behind "i"; the Japanese names no longer shown on Moves (kept in `moves.py` and the spec). Left: shorter
+       captions tab by tab, each tab's opening as a stage with its first figure, other traces of how a tab began.
+       Not yet seen on a real phone.
 
     **Open with the user:** the five tab words chosen for him (Modes, Moves, Map, Sevenths, Keys), English only at
     first, the sketchpad in the first version or after. Not seen on a real phone: the tabs, the chips' notes

@@ -3374,7 +3374,7 @@ def check_pole_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
                  "playSeq(steps, false, (s) => poleLight(s.at)", '<button type="button" id="hp-play" data-seq data-label="Play">Play</button>',
                  "extra.pole = true;", "const top = moveStart(hp), f = poleFigure(hp.chosen || top, top, names);",
                  "renderPole();\n  renderCycle();", '<li><a href="#pole">H, the far side of the cycle</a></li>',
-                 '<h3 id="pole">H, the far side of the cycle</h3>', "<strong>Figure 2e.</strong>"):
+                 '<h3 id="pole">H, the far side of the cycle</h3>', '<strong class="fig-n">Figure 2e</strong>'):
         n += 1
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
@@ -3637,7 +3637,7 @@ def check_region_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"the theory guide, swapWords from {a} to {b}: {said!r}, where {want_words!r}")
     for line in ('<h3 id="regions">', '<figure id="rg-fig">', '<svg id="rg-svg"', 'id="rg-preset"', 'data-touch="thirds"',
                  'id="rg-chords"', 'id="rg-undo"', "regionFigure(rg.cells, rg.touching, rgBase(), names)",
-                 "<strong>Figure 3e.</strong>", '<a href="#regions">'):
+                 '<strong class="fig-n">Figure 3e</strong>', '<a href="#regions">'):
         n += 1
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
@@ -5414,7 +5414,7 @@ def check_home_lines(node: str, docs: Path) -> tuple[list[str], int, str]:
                  '"</strong><small>" +\n        lines.home + "</small></button>";',
                  'pairs[USED[n][1]] + "</small><small>" +\n        (lines.arrives || "") + "</small></button>";',
                  # the labels of the lines where both readings show
-                 '{ content: "Tagg"; }', '{ content: "loop model"; }',
+                 '{ content: "home"; }', '{ content: "lands"; }',
                  '"</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +\n        lines.arrives',
                  "const lines = loopLines(r.loop, own[0], num);",
                  "playSeq(loop.map((c, i) => ({ chord: c, key: k, i })), true,"):
@@ -6384,8 +6384,8 @@ def check_tokens(docs: Path) -> tuple[list[str], int]:
             bad.append(f"tokens.css: {parts} does not get the app's palette as {sel} does")
     fonts = rules.get(("", ":root"), {})
     n += 1
-    if set(fonts) != {"--font-app", "--font-guide"}:
-        bad.append(f"tokens.css: the fonts' block names {sorted(fonts)}, not --font-app and --font-guide")
+    if set(fonts) != {"--font-app", "--font-guide", "--font-display"}:
+        bad.append(f"tokens.css: the fonts' block names {sorted(fonts)}, not --font-app, --font-guide and --font-display")
     tokens |= set(fonts)
     # declared once: in tokens.css, a token is declared only in its palette's blocks (a selector list each)
     declared = re.findall(r"(?<![\w(,-])(--[a-z0-9-]+)\s*:", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
@@ -6417,8 +6417,8 @@ def check_tokens(docs: Path) -> tuple[list[str], int]:
                    if not any(v == m or (m.endswith("-") and v.startswith(m)) for m in mine)}
         if unknown:
             bad.append(f"{rel}: reads {sorted(unknown)}, neither tokens nor its own")
-        if re.search(r"-apple-system|Segoe UI|Roboto", src):
-            bad.append(f"{rel}: names the app's or the guides' font family (tokens.css: --font-app, --font-guide)")
+        if re.search(r"-apple-system|Segoe UI|Roboto|Iowan|Palatino", src):
+            bad.append(f"{rel}: names the app's or the guides' font family (tokens.css: --font-app, --font-guide, --font-display)")
     # linked first: the app's pages and the guides
     for rel, href, before in (("hearsight/webui/index.html", "tokens.css", "<style>"),
                               ("hearsight/webui/home.html", "/tokens.css", '<link rel="stylesheet" href="/pages.css">'),
