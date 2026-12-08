@@ -31,6 +31,7 @@ try {
 <div class="st-stage">
 <div class="st-view"><svg id="st-story-svg" viewBox="20 40 720 350" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="st-story-t"><title id="st-story-t">The twelve notes of one octave of a piano, then the same notes on the map of chords; every note and every triangle is a button that plays it</title></svg></div>
 <nav class="st-rail" aria-label="Steps of the story"></nav>
+<button type="button" class="st-btn st-loop" aria-pressed="false" hidden>▶ Play a loop</button>
 <a class="st-cue" href="#st-piano"><span>Scroll</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
 </div>
 <div class="st-steps">
@@ -278,6 +279,7 @@ on a computer).</li>
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card"));
   const cue = story.querySelector(".st-cue");
+  const loopBtn = story.querySelector(".st-loop");
   // the top block lies over the stage (theory_pages.css): its height for the opening card
   const top = document.querySelector(".guide-top");
   const keepTop = () => { if (top) document.documentElement.style.setProperty("--st-top", top.offsetHeight + "px"); };
@@ -316,6 +318,7 @@ on a computer).</li>
     svg.style.filter = `blur(${blur > 0.05 ? blur.toFixed(2) : 0}px)`;   // never unset: a phone redrew the drawing elsewhere when it was
     cue.style.opacity = (1 - span(s, 0.02, 0.3)).toFixed(3);
     cue.style.visibility = s > 0.3 ? "hidden" : "";
+    loopBtn.hidden = s < 0.6;   // in the cue's place once it has gone
     piano.style.pointerEvents = s < 2.7 ? "auto" : "none";
     // the names come onto the keys as the first step comes in
     const named = span(s, 0.45, 0.95), gone = 1 - close;
@@ -406,6 +409,14 @@ on a computer).</li>
       const onsets = GuideSound.strike(midis, 1.1);
       GuideExquis.show({ name, root: pcs[0], pcs, notes: midis }, null, { onsets });
     }
+    // A loop of the figure below, playing on while the story scrolls: its chords lit here too, on the keys, the line or
+    // the map, wherever the drawing is (the figure's script sends each chord, and whether a loop plays)
+    document.addEventListener("st-chord", (e) => light(e.detail ? e.detail.pcs : [], e.detail ? e.detail.key : null));
+    document.addEventListener("st-loop", (e) => {
+      loopBtn.setAttribute("aria-pressed", String(!!e.detail));
+      loopBtn.textContent = e.detail ? `■ Stop ${e.detail}` : "▶ Play a loop";
+    });
+    loopBtn.addEventListener("click", () => document.dispatchEvent(new CustomEvent("st-loop-toggle")));
     svg.addEventListener("click", (e) => {
       const t = e.target.closest(".tr"), d = e.target.closest(".st-dot, .st-key");
       if (t) {   // a triangle takes taps only once it is shown
@@ -433,24 +444,28 @@ on a computer).</li>
 <script>
 // The Start page's one figure: four loops to play at once, each chord lit on the map of the 24 chords as it sounds
 // (the drawing of docs/chords.html's figure 3, in C, never moved: a chord is lit where it is) and shown on the
-// on-screen Exquis (g.sound). The loops are four of Theory.MIXTURE_LOOPS (hearsight/modes.py, the presets of
-// docs/keys.html's figure 2), named by their numerals there and shown here by their chords' names only: a loop
-// whose first chord is major is played from the major key of the bar's notes, one whose first chord is minor from its
-// relative minor (Theory.keyParent, as docs/otherkeys.html reads it), so that C major and A minor play the same chords.
-// The key, the sound and one sequence at a time are docs/theory_pages.js's (g). Not yet heard.
+// on-screen Exquis (g.sound). Four loops of four chords, three of them famous chains of the chord moves guide
+// (hearsight/moves.py CATALOGUE, group "Famous chains", their triad forms; docs/moves.html): the pop loop I V vi IV
+// (Theory.MIXTURE_LOOPS, docs/keys.html's figure 2); Just the Two of Us, IV III vi with the v that leads back to IV
+// (moves.py "two-of-us", its III a major chord from outside the key); the Andalusian descent vi V IV III ("andalusian",
+// home on vi); the royal road IV V iii vi ("royal-road"). Each chord is a distance above the major key of the bar's
+// notes (Theory.keyParent, as docs/otherkeys.html reads it), so that C major and A minor play the same chords; `home`
+// is the loop's home chord there, 0 (I, major) or 9 (vi, minor), whose key spells and plays it. The key, the sound
+// and one sequence at a time are docs/theory_pages.js's (g). Not yet heard.
 TheoryPages.run(function (g) {
   const svg = document.getElementById("st-svg"), bar = document.getElementById("st-loops");
   if (!svg || !bar) return;
-  const PICK = ["I V vi IV", "I IV V", "I ♭VII IV", "i ♭VI ♭III ♭VII"];
-  const LOOPS = PICK.map((n) => Theory.MIXTURE_LOOPS.find((p) => p.name === n)).filter(Boolean);
+  const pop = Theory.MIXTURE_LOOPS.find((p) => p.name === "I V vi IV");
+  const LOOPS = [
+    { name: "Pop's four chords", home: 0, chords: pop ? pop.chords : [] },
+    { name: "Just the Two of Us", home: 9, chords: [[5, ""], [4, ""], [9, "m"], [7, "m"]] },
+    { name: "Andalusian descent", home: 9, chords: [[9, "m"], [7, ""], [5, ""], [4, ""]] },
+    { name: "Royal road", home: 0, chords: [[5, ""], [7, ""], [4, "m"], [9, "m"]] }].filter((l) => l.chords.length);
   const tris = [...svg.querySelectorAll(".tr")];
   const chordOf = (el) => ({ root: +el.dataset.root, min: el.dataset.min === "1" });
-  // A loop's home: the major key with the bar's notes, or its relative minor when the loop starts on a minor chord
-  function home(loop) {
-    const major = Theory.keyParent(g.tonic, g.minor), minor = loop.chords[0][1] === "m";
-    return { tonic: minor ? Theory.up(major, Theory.between(Theory.keyParent(major, true), major)) : major, minor };
-  }
-  const chordsOf = (loop) => { const h = home(loop); return loop.chords.map(([d, s]) => g.chord(Theory.up(h.tonic, d), s === "m" ? "min" : "maj")); };
+  const major = () => Theory.keyParent(g.tonic, g.minor);
+  const chordsOf = (loop) => loop.chords.map(([d, s]) => g.chord(Theory.up(major(), d), s === "m" ? "min" : "maj"));
+  const keyOf = (loop) => g.modeKey(Theory.up(major(), loop.home), loop.home ? "minor" : "major");
   // The chord sounding lit (null: none): its triangle and its notes; the grid stays where it is
   function light(c) {
     for (const el of tris) {
@@ -459,22 +474,29 @@ TheoryPages.run(function (g) {
       el.classList.toggle("snd", on);
     }
     for (const n of svg.querySelectorAll("[data-pc]")) n.classList.toggle("snd", !!c && g.tones(c).includes(+n.dataset.pc));
+    document.dispatchEvent(new CustomEvent("st-chord", { detail: c ? { pcs: g.tones(c), key: g.key(c) } : null }));
   }
-  let playing = -1;
+  let playing = -1, last = 0;   // last: the loop the story's button plays
   function draw() {
     bar.innerHTML = LOOPS.map((l, i) => `<button type="button" data-loop="${i}" aria-pressed="${i === playing}">` +
-      chordsOf(l).map((c) => Util.esc(g.name(c))).join(" ") + "</button>").join("");
+      chordsOf(l).map((c) => Util.esc(g.name(c))).join(" ") + `<small>${Util.esc(l.name)}</small></button>`).join("");
     g.homeMarks(svg);
+    document.dispatchEvent(new CustomEvent("st-loop", { detail: playing < 0 ? null : chordsOf(LOOPS[playing]).map((c) => g.name(c)).join(" ") }));
   }
+  // The story's loop button: the loop last played here (the first at first), or a stop
+  document.addEventListener("st-loop-toggle", () => {
+    if (playing >= 0) g.stopExtra();
+    else bar.querySelector(`[data-loop="${last}"]`).click();
+  });
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("[data-loop]");
     if (!b) return;
     const i = +b.dataset.loop;
     if (playing === i) { g.stopExtra(); return; }
-    const h = home(LOOPS[i]), key = g.modeKey(h.tonic, h.minor ? "minor" : "major");
+    const key = keyOf(LOOPS[i]);
     g.playSeq(chordsOf(LOOPS[i]).map((chord) => ({ chord, key })), true, (s) => light(s.chord),
       () => { playing = -1; light(null); draw(); });
-    playing = i;
+    playing = last = i;
     draw();
   });
   // A chord tapped on the map: that chord alone, lit

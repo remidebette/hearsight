@@ -709,7 +709,9 @@ details.more[open] > summary { margin-bottom: 6px; }
 /* The Start page (docs/start.html): four loops as buttons over the map of chords (figure 3's drawing, without its
    numerals and its axes' names: no word of theory there yet), then three cards for the next tabs */
 .st-loops { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.st-loops button { min-height: 44px; padding: 4px 12px; margin: 0; font-weight: 600; }
+.st-loops button { min-height: 44px; padding: 4px 12px; margin: 0; font-weight: 600; display: inline-flex; flex-direction: column;
+  align-items: flex-start; justify-content: center; line-height: 1.2; }
+.st-loops button small { font-weight: 400; font-size: 0.8em; color: var(--muted); }
 .st-loops button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); }
 #st-svg .tn, #st-svg .axis, #st-svg .t-s { display: none; }
 /* Start's journey: each tab a link and one line on what you can do after it; the tools a small block under it */
@@ -797,6 +799,11 @@ html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
   align-items: center; gap: 2px; min-width: 44px; min-height: 44px; color: var(--st-dim); text-decoration: none;
   font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .st-cue:hover { color: var(--st-ink); }
+/* the story's loop button, in the cue's place once the story has started: a loop plays on while the story scrolls */
+.st-loop { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 3; white-space: nowrap; }
+.st-loop[hidden] { display: none; }
+@media (max-width: 899px) { .st-loop { top: max(14px, env(safe-area-inset-top, 0px)); bottom: auto; } }   /* the cards fill the bottom of a phone */
 .st-cue svg { width: 26px; height: 26px; fill: none; stroke: var(--st-major); stroke-width: 2; stroke-linecap: round;
   stroke-linejoin: round; animation: st-bob 1.8s ease-in-out infinite; }
 @keyframes st-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
