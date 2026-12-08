@@ -47,7 +47,7 @@ try {
 <h2>A piano, <em>named</em></h2>
 <p>Each white or black key of a piano plays one note, and its name is written on it here: seven white keys, C D E F G
 A B, and five black keys between them. After B the names start again from C, one
-<a class="term" href="notes.html#clock" data-term="octave">octave</a> higher. Tap one to hear its note.</p>
+<a class="term" href="notes.html#clock" data-term="octave">octave</a> higher. Tap one to hear its note, or press a few at once.</p>
 <p class="st-more">Further: <a href="notes.html">Notes</a>, the twelve notes and how far apart they are.</p>
 </div></section>
 <section class="st-step" id="st-together" data-step="2"><div class="st-card">
@@ -259,6 +259,8 @@ on a computer).</li>
   const piano = el("g", { class: "st-piano" }, svg);
   WHITE.forEach((pc, n) => el("rect", { x: 30 + 100 * n + 1.5, y: 70, width: 97, height: 310, rx: 8, class: "st-key", "data-pc": pc }, piano));
   for (const pc in BLACK) el("rect", { x: 30 + 100 * BLACK[pc] - 30, y: 66, width: 60, height: 194, rx: 6, class: "st-key black", "data-pc": pc }, piano);
+  // What the fingers hold on the keys, named above them: a chord's name, or its notes when it has none
+  const played = el("text", { x: 380, y: 38, "text-anchor": "middle", class: "st-played", "aria-live": "polite" }, piano);
   // The notes: the twelve of the piano travel (keys, then a line from C to B, then that line stood up on the map); the
   // map's other notes come in round them, those of the figure to stay, the others to fade as the view closes in
   const restIn = el("g", { class: "st-dots" }, svg), restOut = el("g", { class: "st-dots" }, svg), travel = el("g", { class: "st-dots" }, svg);
@@ -310,7 +312,7 @@ on a computer).</li>
     const h = (340 * w) / 720;
     return { piano: [370 - w / 2, 220 - h / 2, w, h], map: MAP };
   };
-  let s = -1, step = -1;
+  let s = -1, step = -1, onKeys = true;
   function draw(next) {
     if (still.matches) next = Math.round(next);
     if (next === s) return;
@@ -332,6 +334,7 @@ on a computer).</li>
     cue.style.visibility = s > 0.3 ? "hidden" : "";
     loopBtn.hidden = s < 0.6;   // in the cue's place once it has gone
     piano.style.pointerEvents = t < 2.7 ? "auto" : "none";
+    onKeys = t < 2.7;   // taps on the keys and their notes are the piano's (several fingers at once)
     // the names come onto the keys as the first step comes in
     const named = span(t, 0.45, 0.95), gone = 1 - close;
     // the line from C to B: piano keys, a row, then cut in four runs of three, each turned upright onto its place on
@@ -423,14 +426,40 @@ on a computer).</li>
     }
     // A loop of the figure below, playing on while the story scrolls: its chords lit here too, on the keys, the line or
     // the map, wherever the drawing is (the figure's script sends each chord, and whether a loop plays)
-    document.addEventListener("st-chord", (e) => light(e.detail ? e.detail.pcs : [], e.detail ? e.detail.key : null));
+    document.addEventListener("st-chord", (e) => { played.textContent = ""; light(e.detail ? e.detail.pcs : [], e.detail ? e.detail.key : null); });
     document.addEventListener("st-loop", (e) => {
       loopBtn.setAttribute("aria-pressed", String(!!e.detail));
       loopBtn.textContent = e.detail ? `■ Stop ${e.detail}` : "▶ Play a loop";
     });
     loopBtn.addEventListener("click", () => document.dispatchEvent(new CustomEvent("st-loop-toggle")));
+    // Several fingers on the keys: each note sounds as its finger comes down, and the notes held together are lit and
+    // named as one chord (Theory.namedShape, the first shape holding exactly them), on the keys and on the Instrument.
+    // A tap with the mouse is one finger
+    const held = new Map();   // pointerId -> MIDI note
+    function hold() {
+      const midis = [...new Set(held.values())].sort((a, b) => a - b), pcs = midis.map((x) => x % 12);   // a fact of 12 notes
+      if (!midis.length) return;
+      const c = pcs.length > 1 ? Theory.namedShape(pcs) : null;
+      const word = c && Theory.TABLES.shapeTables.words[c[1]];   // "C major", "G dominant seventh"; else as written
+      const name = c ? (word ? `${NAMES[c[0]]} ${word}` : Theory.shapeName(c, NAMES)) : pcs.map((pc) => NAMES[pc]).join(" ");
+      light(pcs, null);
+      played.textContent = name;
+      GuideExquis.show({ name, root: c ? c[0] : pcs[0], pcs, notes: midis }, null, {});
+    }
+    svg.addEventListener("pointerdown", (e) => {
+      const d = e.target.closest(".st-dot, .st-key");
+      if (!d || !onKeys || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (!held.size) g.stopExtra();
+      const midi = 60 + +d.dataset.pc;
+      held.set(e.pointerId, midi);
+      GuideSound.strike([midi], 1.1);
+      hold();
+    });
+    const release = (e) => { held.delete(e.pointerId); };
+    for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, release);
     svg.addEventListener("click", (e) => {
       const t = e.target.closest(".tr"), d = e.target.closest(".st-dot, .st-key");
+      if (d && onKeys && e.detail > 0) return;   // a finger or the mouse: played on pointerdown
       if (t) {   // a triangle takes taps only once it is shown
         const c = { root: +t.dataset.root, min: t.dataset.min === "1" };
         g.stopExtra();
