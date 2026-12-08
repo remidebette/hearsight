@@ -30,7 +30,7 @@ which reach the page through the panel (bubbling, composed).
   someElement.append(panel);
     store         {get(key, default), set(key, value)}: the settings kept between visits (the view's and the link's)
     settings      the view's settings object, shared with the page (exquis_view.js)
-    link          the link's options (panel_host.js: {relay, darkWhenHidden, pointedLit}); null (default): no keyboard,
+    link          the link's options (panel_host.js: {relay, darkWhenHidden, pointedLit, hear}); null (default): no keyboard,
                   no switches, no Keyboard chooser
     follow, arrowNote   the view's (exquis_view.js): whether the page places pad 0 by the song, the arrow's words
     instruments   the views offered by the switch, left to right, of VIEWS (default all, FIRST on the left: ["piano",
@@ -51,6 +51,8 @@ which reach the page through the panel (bubbling, composed).
   panel.onDeviceKey(listener)   listener(key) now and each time the keyboard's own key read changes ("key from my
                   Exquis": the key named, {tonic, scale, names, label}, or null): a guide takes it as its key; the
                   view already shows it, so a song or live page needs nothing
+  panel.onNotes(listener)   listener(notes, struck): the MIDI notes held on a keyboard, the note just struck (null on a
+                  release), while "play from my keyboard" is on (a link with hear: the guides)
   panel.view        the view, for what is its own and not the contract's: the Exquis's pad 0 (setBase, showBaseInfo,
                   padNotes, padArea), which the live page places by the song and a guide by its key
   Events: the view's (exquis_view.js: settings-change, pad0-move, shape-change), from the panel, and the host's
@@ -211,5 +213,6 @@ export class InstrumentPanel extends LitElement {
   reset() { this._shown.key = null; this._shown.held = null; this.view?.reset(); }
   onKeyboard(listener) { this._now()?.onKeyboard(listener); }
   onDeviceKey(listener) { this._now()?.onDeviceKey(listener); }
+  onNotes(listener) { this._now()?.onNotes(listener); }
 }
 if (!customElements.get("instrument-panel")) customElements.define("instrument-panel", InstrumentPanel);

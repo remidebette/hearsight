@@ -11,7 +11,8 @@ scripts/guide_page_test.py run it in Node with a stand-in view and document.
     store         {get(key, default), set(key, value)}: the link's settings kept between visits
     link          the link's options (exquis_link.js: {relay, darkWhenHidden}) and the host's own, pointedLit (default
                   true: a chord pointed at is lit on the keyboard, every note of it, instead of the notes sounding;
-                  false: the notes sounding only); null: no keyboard, no switches, no chooser
+                  false: the notes sounding only) and hear (true: the switch "play from my keyboard", the notes held
+                  handed to host.onNotes's listeners); null: no keyboard, no switches, no chooser
     doc           the document the controls are made in (default: the page's)
   host.setKey(key)   the key to the view ({tonic, scale, altered, added, leans, names, label}) and its tonic and scale to the
                   keyboard's own scale display: the scale shown only, never the notes added beside it (a minor key
@@ -22,6 +23,8 @@ scripts/guide_page_test.py run it in Node with a stand-in view and document.
   host.setChord(chord, pointed), host.setHeld({levels, hands, byHand}), host.setSounding(notes)
                   (the MIDI notes sounding, for the keyboard's lights: on a timer, not on frames), host.draw()
   host.onKeyboard(listener)   listener(state) now and after each change of the link (its state()); nothing without one
+  host.onNotes(listener)   listener(notes, struck) with the MIDI notes held on a keyboard and the note just struck (null
+                  on a release), while "play from my keyboard" is on
   host.link       the link (exquis_link.js's ExquisLink), or null
   host.view       the view the host talks to; host.setView(view): another view (the panel's switch, Exquis or piano):
                   the host's controls move into it, in the same slots, and the link stays as it is (the page hands
@@ -34,7 +37,9 @@ or no Exquis is found, its tooltip its own words (TITLES), then what it does now
 named Exquis; hidden where it can't reach a keyboard (no Web MIDI, and for the lights no app either), greyed out
 while None is chosen. The chooser, in More settings: Automatic, None, the devices connected. The same on every page.
 
-Limits: the controls' ids (pb-device, pb-key, pb-key-in, exquis-device) are unique in their shadow root, so one host per panel.
+On a page that takes the notes played (link.hear), one more, "play from my keyboard", for any MIDI keyboard.
+
+Limits: the controls' ids (pb-device, pb-key, pb-key-in, pb-hear, exquis-device) are unique in their shadow root, so one host per panel.
 The lights of a chord pointed at count MIDI's 12 notes to the octave. */
 import { ExquisLink } from "./exquis_link.js";
 import { pc, keyOfScale } from "./theory.js";
@@ -58,6 +63,9 @@ export const TITLES = {
     + "keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The "
     + "browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note "
     + "layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone",
+  hear: "Play here from a MIDI keyboard plugged into this computer or phone (by USB, or Bluetooth where the system "
+    + "pairs it): any keyboard, an Exquis or another, whatever the Keyboard setting. The page shows the notes you hold, "
+    + "names their chord and plays them. Chrome or Edge, which ask once to use MIDI devices; not Safari, so not on an iPhone",
   keyboard: "The MIDI device that \"light my Exquis\" and the key's switches use. Automatic: the first whose name holds "
     + "\"Exquis\". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are "
     + "connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes "
@@ -71,7 +79,8 @@ export function panelHost(view, { store, link = null, doc = document }) {
   const listeners = [];
 
   // ---------- the keyboard's switches and chooser ----------
-  let exquis = null, lightsButton = null, keyButton = null, keyInButton = null, select = null, shown = "";
+  let exquis = null, lightsButton = null, keyButton = null, keyInButton = null, hearButton = null, select = null, shown = "";
+  const noteListeners = [];
   let pageKey = null, deviceKey = null, deviceNote = null;
   const keyListeners = [];
   function button(id, text, title) {
@@ -107,6 +116,13 @@ export function panelHost(view, { store, link = null, doc = document }) {
       b.textContent = k.asking ? asking : !k.on || k.ready || s.none ? plain : "Exquis not found";
       b.title = title + (k.text ? `\n${k.text}` : "") + (k.warning ? `\n${k.warning}` : "");
     }
+    if (hearButton) {   // any keyboard: None in the Keyboard menu doesn't turn it off
+      const h = s.hear;
+      hearButton.hidden = !h.reachable;
+      hearButton.setAttribute("aria-pressed", String(!!h.ready));
+      hearButton.textContent = h.asking ? "allow MIDI in the browser" : !h.on || h.ready ? "play from my keyboard" : "no keyboard found";
+      hearButton.title = TITLES.hear + (h.text ? `\n${h.text}` : "");
+    }
     if (!deviceKey) { deviceNote.textContent = s.key.note; deviceNote.hidden = !s.key.note; }   // switched off by another page
     for (const f of listeners) f(s);
   }
@@ -114,6 +130,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
     lightsButton = button("pb-device", "light my Exquis", TITLES.lights);
     keyButton = button("pb-key", "key on my Exquis", TITLES.key);
     keyInButton = button("pb-key-in", "key from my Exquis", TITLES.keyFrom);
+    if (link.hear) hearButton = button("pb-hear", "play from my keyboard", TITLES.hear);
     deviceNote = doc.createElement("p");
     deviceNote.id = deviceNote.className = "device-key";
     deviceNote.hidden = true;
@@ -130,12 +147,14 @@ export function panelHost(view, { store, link = null, doc = document }) {
     view.append(label);
     exquis = ExquisLink({ store, relay: !!link.relay, darkWhenHidden: !!link.darkWhenHidden, onChange: show,
                           onLayout: (notes) => { if (view.followDevice) view.followDevice(notes); },
-                          onKey: deviceKeyRead });
+                          onKey: deviceKeyRead,
+                          onNotes: link.hear ? (notes, struck) => { for (const f of noteListeners) f(notes, struck); } : null });
     lightsButton.onclick = () => exquis.lights(!exquis.state().lights.on);
     // one way at a time: a click on the way that is on turns the key off, on the other turns it that way
     const turn = (dir) => () => { const k = exquis.state().key; exquis.key(k.on && k.dir === dir ? false : dir); };
     keyButton.onclick = turn("page");
     keyInButton.onclick = turn("exquis");
+    if (hearButton) hearButton.onclick = () => exquis.hear(!exquis.state().hear.on);
     select.onchange = (e) => exquis.choose(e.target.value);
     show();
   }
@@ -164,7 +183,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
   }
 
   // The host's own elements in the view's light DOM (the switches, the line under them, the chooser)
-  const own = () => [lightsButton, keyButton, keyInButton, deviceNote, select && select.parentNode].filter(Boolean);
+  const own = () => [lightsButton, keyButton, keyInButton, hearButton, deviceNote, select && select.parentNode].filter(Boolean);
   return {
     link: exquis,
     get view() { return view; },
@@ -180,6 +199,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
     setSounding(notes) { sounding = [...notes]; relight(); },
     draw() { view.draw(); },
     onKeyboard(listener) { if (!exquis) return; listeners.push(listener); listener(exquis.state()); },
+    onNotes(listener) { noteListeners.push(listener); },
     onDeviceKey(listener) { if (!exquis) return; keyListeners.push(listener); listener(deviceKey); },
   };
 }

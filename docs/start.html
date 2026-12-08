@@ -98,7 +98,8 @@ note: learn one, know them all.</p>
 <h2>Tap, listen, <em>look</em></h2>
 <p>On every page, what you tap plays. The <strong>Instrument</strong> button, bottom right
 <span class="st-arrow" aria-hidden="true">↘</span>, shows it on a piano or the pads of an Exquis, to find it under your
-fingers.</p>
+fingers. You can even plug a MIDI keyboard into your phone or computer: turn on "play from my keyboard" there, and
+what you play lights up here.</p>
 <p class="st-try"><button type="button" id="st-open">Open the Instrument</button><a class="st-btn" href="notes.html">Start the journey <span aria-hidden="true">→</span></a></p>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The map turned this way (fifths
 to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for
@@ -421,15 +422,23 @@ on a computer).</li>
     // A tap with the mouse is one finger
     const held = new Map();   // pointerId -> MIDI note
     function hold() {
-      const midis = [...new Set(held.values())].sort((a, b) => a - b), pcs = midis.map((x) => x % 12);   // a fact of 12 notes
+      const midis = [...new Set(held.values())];
       if (!midis.length) return;
-      const c = pcs.length > 1 ? Theory.namedShape(pcs) : null;
-      const word = c && Theory.TABLES.shapeTables.words[c[1]];   // "C major", "G dominant seventh"; else as written
-      const name = c ? (word ? `${NAMES[c[0]]} ${word}` : Theory.shapeName(c, NAMES)) : pcs.map((pc) => NAMES[pc]).join(" ");
-      light(pcs, null);
-      played.textContent = name;
-      GuideExquis.show({ name, root: c ? c[0] : pcs[0], pcs, notes: midis }, null, {});
+      const said = GuideExquis.nameNotes(midis, NAMES);
+      light(said.pcs, null);
+      played.textContent = said.name;
+      GuideExquis.show({ name: said.name, root: said.root, pcs: said.pcs, notes: midis.sort((x, y) => x - y) }, null, {});
     }
+    // A MIDI keyboard's notes ("play from my keyboard", docs/guide_exquis.js, which sounds and shows them): lit on the
+    // drawing wherever it is, a major or minor chord's triangle too, and named over the piano
+    document.addEventListener("guide-keyboard", (e) => {
+      const d = e.detail;
+      if (!d.notes.length) return;   // let go: the last stays lit, as a tap's
+      g.stopExtra();
+      const tri = d.shape === "" || d.shape === "m" ? g.key({ root: d.root, min: d.shape === "m" }) : null;
+      light(d.pcs, tri);
+      played.textContent = d.name;
+    });
     svg.addEventListener("pointerdown", (e) => {
       const d = e.target.closest(".st-dot, .st-key");
       if (!d || !onKeys || (e.pointerType === "mouse" && e.button !== 0)) return;
