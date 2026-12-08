@@ -289,9 +289,15 @@ on a computer).</li>
   const mix = (a, b, t) => a + (b - a) * t;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   // The camera: the piano's frame, then the map's, rows -2 to 5 where the runs land with the figure (rows 0 to 3) in
-  // its middle. Both are as wide, so the notes and triangles keep one size, and the view only moves while the notes are
-  // still travelling: from the moment they land, nothing that stays moves
-  const frames = () => ({ piano: [20, 50, 720, 340], map: [20, -195, 720, 795] });
+  // its middle. Both are drawn at one scale, the map's, so the notes and triangles keep one size (on a wide window the
+  // map's frame is the tall one, and the piano's is widened to match, the piano smaller in it), and the view only moves
+  // while the notes are still travelling: from the moment they land, nothing that stays moves
+  const MAP = [20, -195, 720, 795];
+  const frames = () => {
+    const r = svg.getBoundingClientRect(), w = Math.max(MAP[2], (MAP[3] * r.width) / Math.max(1, r.height));
+    const h = (340 * w) / 720;
+    return { piano: [370 - w / 2, 220 - h / 2, w, h], map: MAP };
+  };
   let s = -1, step = -1;
   function draw(next) {
     if (still.matches) next = Math.round(next);
