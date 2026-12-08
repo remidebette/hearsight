@@ -70,14 +70,9 @@ C G Am F. Pick one:</p>
 <p>Each one is a new hand shape on the piano, and songs finger the same loop differently. Let it play and scroll on.</p>
 <p class="st-more">Further: <a href="loops.html">Loops</a>, make your own.</p>
 </div></section>
-<section class="st-step" id="st-notes" data-step="4"><div class="st-card">
-<p class="st-eyebrow">4 · Only the notes</p>
-<h2>Let the piano <em>go</em></h2>
-<p>Line the twelve notes up, C to B, each a <a class="term" href="notes.html#clock" data-term="half step">half step</a>
-above the last. C, E and G stay ringed so you can follow them.</p>
-</div></section>
+<section class="st-step st-gap" id="st-notes" data-step="4" aria-label="The notes leave the piano for the map"></section>
 <section class="st-step" id="st-map" data-step="5"><div class="st-card">
-<p class="st-eyebrow">5 · The map</p>
+<p class="st-eyebrow">4 · The map</p>
 <h2>The same notes, <em>on a map</em></h2>
 <p>Cut the line into four runs of three and stand them up: here a
 <a class="term" href="notes.html#clock" data-term="half step">half step</a> up is straight up. The other notes come
@@ -89,7 +84,7 @@ right, a <a class="term" href="notes.html#steps" data-term="third">minor third</
 <p class="st-more">Further: <a href="change.html">The map of chords</a>, where to go next from each triangle.</p>
 </div></section>
 <section class="st-step" id="st-triangles" data-step="6"><div class="st-card">
-<p class="st-eyebrow">6 · Two shapes</p>
+<p class="st-eyebrow">5 · Two shapes</p>
 <h2>Bright points <em>up</em>, dark points <em>down</em></h2>
 <p>Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a>. Pointing up, a
 <a class="term" href="chords.html#three-notes" data-term="major">major chord</a>, bright: C E G. Pointing down, a
@@ -99,7 +94,7 @@ note: learn one, know them all.</p>
 <p class="st-more">Further: <a href="chords.html">Chords</a>, the two kinds on any note.</p>
 </div></section>
 <section class="st-step" id="st-instrument" data-step="7"><div class="st-card">
-<p class="st-eyebrow">7 · Your turn</p>
+<p class="st-eyebrow">6 · Your turn</p>
 <h2>Tap, listen, <em>look</em></h2>
 <p>On every page, what you tap plays. The <strong>Instrument</strong> button, bottom right
 <span class="st-arrow" aria-hidden="true">↘</span>, shows it on a piano or the pads of an Exquis, to find it under your
@@ -157,8 +152,8 @@ on a computer).</li>
 
 <script src="theory_pages.js"></script>
 <script>
-// The Start page's story: one stage held at the top of the window while eight cards scroll over it (the title, then
-// seven steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
+// The Start page's story: one stage held at the top of the window while seven cards scroll over it (the title, then
+// six steps, and between the loop's step and the map's a stretch with no card, where the notes travel), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
 // name coming onto its key with the first step; three notes struck together on it; a loop picked and played on its keys, the drawing held; the notes lining up from C to B
 // and the keys fading out; that line cut into four runs of three, standing up side by side with their tops level,
 // then sliding onto the Tonnetz, each on one of its lines going straight up (a half step up is two rows up and a fifth
@@ -271,9 +266,11 @@ on a computer).</li>
   // The scroll, read as one number: s = the step whose top has passed the top of the window, plus how far through it
   // the window's top is (0 to 1): s = 2 exactly when the second step's card is in full view. Every look below is a function of s, so the drawing follows the finger both ways.
   const steps = [...story.querySelectorAll(".st-step")], rail = story.querySelector(".st-rail");
-  rail.innerHTML = steps.map((e, i) => `<a href="#${e.id}" aria-label="${i ? "Step " + i : "The title"}"></a>`).join("");
+  // the rail: a mark for each step, the gap's hidden (its scroll is the notes' journey to the map, nothing to read)
+  let n = 0;
+  rail.innerHTML = steps.map((e, i) => `<a href="#${e.id}" aria-label="${i ? "Step " + ++n : "The title"}"${e.classList.contains("st-gap") ? " hidden" : ""}></a>`).join("");
   const marks = [...rail.children];
-  const cards = steps.map((e) => e.querySelector(".st-card"));
+  const cards = steps.map((e) => e.querySelector(".st-card")).filter(Boolean);   // the gap (st-gap) has none
   const cue = story.querySelector(".st-cue");
   const loopBtn = story.querySelector(".st-loop");
   // the top block lies over the stage (theory_pages.css): its height for the opening card
@@ -512,7 +509,7 @@ TheoryPages.run(function (g) {
     if (playing === i) { g.stopExtra(); return; }
     const key = keyOf(LOOPS[i]);
     g.playSeq(chordsOf(LOOPS[i]).map((chord) => ({ chord, key })), true, (s) => light(s.chord),
-      () => { playing = -1; light(null); draw(); });
+      () => { playing = -1; light(null); draw(); }, 1600);   // slower than the figures: time to watch each chord
     playing = last = i;
     draw();
   });

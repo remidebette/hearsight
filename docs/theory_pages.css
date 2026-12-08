@@ -866,3 +866,4 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 #st-story-svg .st-piano, #st-story-svg .st-dot { touch-action: pan-y; }
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
 
+.st-rail a[hidden] { display: none; }

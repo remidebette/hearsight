@@ -115,9 +115,9 @@ GuideTheory.run(function () {
   // switch is on, in the key `k` of its figure; a figure with no key shows it in the key the pads already
   // show (pads.for), so that its chords do not move the pads: a new tonic places pad 0 again.
   // Struck as a block or an arpeggio as the bar's Chords menu says (GuideSound); the pads fill as its notes start.
-  function sound(c, k) {
+  function sound(c, k, seconds = 1.1) {
     const notes = [36 + c.root, ...tones(c).map((p) => 55 + between(7, p))], inside = pads.for(c, k);
-    const onsets = GuideSound.strike(notes, 1.1);
+    const onsets = GuideSound.strike(notes, seconds);
     GuideExquis.show({ name: nameIn(inside.names, c), root: c.root, pcs: tones(c), notes }, inside, { onsets });
   }
   // One note alone (the clocks of docs/notes.html), struck at its one pitch among the chords' notes (G3 to F♯4) and
@@ -174,7 +174,8 @@ GuideTheory.run(function () {
     extra = null;
     done();
   }
-  function playSeq(steps, round, show, done) {
+  // `ms`: each chord's time (Start's loops are slower than the figures' 1.1 s)
+  function playSeq(steps, round, show, done, ms = 1100) {
     stopExtra();
     for (const f of beforePlay) f();
     let i = 0;
@@ -184,10 +185,10 @@ GuideTheory.run(function () {
         i = 0;
       }
       show(steps[i]);   // lit first, so that what is lit is what sounds
-      sound(steps[i].chord, steps[i].key);
+      sound(steps[i].chord, steps[i].key, ms / 1000);
       i += 1;
     };
-    extra = { timer: setInterval(tick, 1100), done };
+    extra = { timer: setInterval(tick, ms), done };
     tick();
   }
 
