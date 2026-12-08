@@ -60,15 +60,25 @@ from the shape under your hand. Play these three, each three notes:</p>
 key: F♯. The piano does not show which is which.</p>
 <p class="st-more">Further: <a href="chords.html">Chords</a>, how they are built on any note.</p>
 </div></section>
-<section class="st-step" id="st-notes" data-step="3"><div class="st-card">
-<p class="st-eyebrow">3 · Only the notes</p>
+<section class="st-step" id="st-loop-step" data-step="3"><div class="st-card">
+<p class="st-eyebrow">3 · A loop</p>
+<h2>Then, a <em>loop</em></h2>
+<p>Once you know a few <a class="term" href="chords.html" data-term="chord">chords</a>, a song often starts from a loop: a few of them coming round. The comedy band the
+Axis of Awesome sang dozens of hits over one, C G Am F. Pick one:</p>
+<p class="st-try st-loops" id="st-loop-pick" role="group" aria-label="Four loops, each a button that plays it round"></p>
+<p>On the piano keys each one is a new hand shape, and songs finger the same loop differently. Let it play and
+scroll on: on the map, a loop always draws the same path.</p>
+<p class="st-more">Further: <a href="loops.html">Loops</a>, make your own.</p>
+</div></section>
+<section class="st-step" id="st-notes" data-step="4"><div class="st-card">
+<p class="st-eyebrow">4 · Only the notes</p>
 <h2>Let the piano <em>go</em></h2>
 <p>Line the twelve notes up in order, C to B, each one a
 <a class="term" href="notes.html#clock" data-term="half step">half step</a> above the one before, and take the piano
 away. C, E and G, the bright three, stay ringed so you can follow them.</p>
 </div></section>
-<section class="st-step" id="st-map" data-step="4"><div class="st-card">
-<p class="st-eyebrow">4 · The map</p>
+<section class="st-step" id="st-map" data-step="5"><div class="st-card">
+<p class="st-eyebrow">5 · The map</p>
 <h2>The same notes, <em>on a map</em></h2>
 <p>Now cut the line into four runs of three notes and stand each one up: on this map a
 <a class="term" href="notes.html#clock" data-term="half step">half step</a> up is always straight up. Round them come the other notes. Going right, each note is a
@@ -80,8 +90,8 @@ that each one has all its neighbours round it.</p>
 <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.</p>
 <p class="st-more">Further: <a href="change.html">The map of chords</a>, where to go next from each triangle.</p>
 </div></section>
-<section class="st-step" id="st-triangles" data-step="5"><div class="st-card">
-<p class="st-eyebrow">5 · Two shapes</p>
+<section class="st-step" id="st-triangles" data-step="6"><div class="st-card">
+<p class="st-eyebrow">6 · Two shapes</p>
 <h2>Bright points <em>up</em>, dark points <em>down</em></h2>
 <p>Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a> of three notes. Pointing
 up, a <a class="term" href="chords.html#three-notes" data-term="major">major chord</a>, bright, like C E G. Pointing
@@ -90,8 +100,8 @@ is the same on every note: learn one and you know them all.</p>
 <p>Tap triangles and listen. Try two that share a side: only one note changes between them.</p>
 <p class="st-more">Further: <a href="chords.html">Chords</a>, the two kinds on any note.</p>
 </div></section>
-<section class="st-step" id="st-instrument" data-step="6"><div class="st-card">
-<p class="st-eyebrow">6 · Your turn</p>
+<section class="st-step" id="st-instrument" data-step="7"><div class="st-card">
+<p class="st-eyebrow">7 · Your turn</p>
 <h2>Tap, listen, <em>look</em></h2>
 <p>On every page of this site, what you tap plays: notes, <a class="term" href="chords.html" data-term="chord">chords</a>,
 whole loops. The <strong>Instrument</strong> button, at the bottom right <span class="st-arrow" aria-hidden="true">↘</span>,
@@ -163,9 +173,9 @@ on a computer).</li>
 
 <script src="theory_pages.js"></script>
 <script>
-// The Start page's story: one stage held at the top of the window while seven cards scroll over it (the title, then
-// six steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
-// name coming onto its key with the first step; three notes struck together on it; the notes lining up from C to B
+// The Start page's story: one stage held at the top of the window while eight cards scroll over it (the title, then
+// seven steps), and the drawing follows the scroll continuously, not step by step. One octave of a piano, each note's
+// name coming onto its key with the first step; three notes struck together on it; a loop picked and played on its keys, the drawing held; the notes lining up from C to B
 // and the keys fading out; that line cut into four runs of three, standing up side by side with their tops level,
 // then sliding onto the Tonnetz, each on one of its lines going straight up (a half step up is two rows up and a fifth
 // back); the map's other notes and the lines between neighbours coming in round them, then those outside the grid of
@@ -305,23 +315,25 @@ on a computer).</li>
     if (still.matches) next = Math.round(next);
     if (next === s) return;
     s = next;
-    // 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.3 the runs stand up side by side, their tops
+    // the loop's step (3) holds the piano as the second step leaves it: the drawing's own clock t stops at 2 there
+    const t = s - clamp(s - 2, 0, 1);
+    // On the drawing's clock t: 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.3 the runs stand up side by side, their tops
     // (D, F, G♯, B) level; 3.3 to 3.6 they slide down onto the map, 0 to 3 rows; 3.6 to 3.85 the other notes come
     // in; 3.85 to 4.1 those outside the figure fade
-    const lineUp = span(s, 2.1, 2.55), stand = span(s, 3, 3.3), settle = span(s, 3.3, 3.6), rest = span(s, 3.6, 3.85);
-    const close = span(s, 3.85, 4.1);
-    const f = frames(), cam = f.piano.map((v, k) => mix(v, f.map[k], span(s, 3, 3.6)));
+    const lineUp = span(t, 2.1, 2.55), stand = span(t, 3, 3.3), settle = span(t, 3.3, 3.6), rest = span(t, 3.6, 3.85);
+    const close = span(t, 3.85, 4.1);
+    const f = frames(), cam = f.piano.map((v, k) => mix(v, f.map[k], span(t, 3, 3.6)));
     svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
-    piano.style.opacity = (mix(0.45, 1, span(s, 0, 0.8)) * (1 - span(s, 2.45, 2.9))).toFixed(3);
+    piano.style.opacity = (mix(0.45, 1, span(t, 0, 0.8)) * (1 - span(t, 2.45, 2.9))).toFixed(3);
     // the opening's soft focus clears as the first step comes in, with the scroll, not at a card's edge
-    const blur = mix(6, 0, span(s, 0.05, 0.85));
+    const blur = mix(6, 0, span(t, 0.05, 0.85));
     svg.style.filter = `blur(${blur > 0.05 ? blur.toFixed(2) : 0}px)`;   // never unset: a phone redrew the drawing elsewhere when it was
-    cue.style.opacity = (1 - span(s, 0.02, 0.3)).toFixed(3);
+    cue.style.opacity = (1 - span(t, 0.02, 0.3)).toFixed(3);
     cue.style.visibility = s > 0.3 ? "hidden" : "";
     loopBtn.hidden = s < 0.6;   // in the cue's place once it has gone
-    piano.style.pointerEvents = s < 2.7 ? "auto" : "none";
+    piano.style.pointerEvents = t < 2.7 ? "auto" : "none";
     // the names come onto the keys as the first step comes in
-    const named = span(s, 0.45, 0.95), gone = 1 - close;
+    const named = span(t, 0.45, 0.95), gone = 1 - close;
     // the line from C to B: piano keys, a row, then cut in four runs of three, each turned upright onto its place on
     // the map, its lowest note at the bottom
     const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand);
@@ -337,29 +349,29 @@ on a computer).</li>
       d.g.style.pointerEvents = o > 0.4 ? "auto" : "none";
     }
     for (const c of chroma) {
-      c.style.setProperty("--drawn", span(s, 3.55, 3.75).toFixed(3));
+      c.style.setProperty("--drawn", span(t, 3.55, 3.75).toFixed(3));
       c.style.opacity = gone.toFixed(3);
     }
     restIn.style.opacity = rest.toFixed(3);
     restOut.style.opacity = (0.5 * rest * gone).toFixed(3);   // dimmer, so that the line of half steps stands out
     restIn.style.pointerEvents = rest > 0.4 ? "auto" : "none";
     restOut.style.pointerEvents = rest * gone > 0.8 ? "auto" : "none";
-    lines.style.setProperty("--drawn", span(s, 3.6, 3.95).toFixed(3));
-    linesOut.style.setProperty("--drawn", span(s, 3.6, 3.95).toFixed(3));
+    lines.style.setProperty("--drawn", span(t, 3.6, 3.95).toFixed(3));
+    linesOut.style.setProperty("--drawn", span(t, 3.6, 3.95).toFixed(3));
     linesOut.style.opacity = gone.toFixed(3);
-    tris.style.opacity = span(s, 4.2, 4.8).toFixed(3);
+    tris.style.opacity = span(t, 4.2, 4.8).toFixed(3);
     svg.style.setProperty("--tris", tris.style.opacity);   // the home chord's outline (g.homeMarks) with them
-    names.style.opacity = span(s, 4.4, 4.9).toFixed(3);
-    tris.style.pointerEvents = s >= 4.6 ? "auto" : "none";
-    svg.classList.toggle("ring", s >= 2.5 && s < 4.9);
-    svg.classList.toggle("ceg", s >= 3.95 && s < 4.6);
+    names.style.opacity = span(t, 4.4, 4.9).toFixed(3);
+    tris.style.pointerEvents = t >= 4.6 ? "auto" : "none";
+    svg.classList.toggle("ring", t >= 2.5 && t < 4.9);
+    svg.classList.toggle("ceg", t >= 3.95 && t < 4.6);
     const now = Math.min(steps.length - 1, Math.round(s));
     if (now !== step) {
       step = now;
       // a new step starts with nothing lit (but C, E and G ringed, by the stylesheet)
       for (const n of svg.querySelectorAll(".snd, .tr.on")) n.classList.remove("snd", "on");
       marks.forEach((m, i) => m.toggleAttribute("aria-current", i === step));
-      for (const t of tris.children) t.setAttribute("tabindex", step >= 5 ? 0 : -1);
+      for (const t of tris.children) t.setAttribute("tabindex", step >= 6 ? 0 : -1);
       const open = document.querySelector(".gx-open-btn");
       if (open) open.classList.toggle("st-call", step === steps.length - 1);
     }
@@ -478,8 +490,10 @@ TheoryPages.run(function (g) {
   }
   let playing = -1, last = 0;   // last: the loop the story's button plays
   function draw() {
+    const pick = document.getElementById("st-loop-pick");
     bar.innerHTML = LOOPS.map((l, i) => `<button type="button" data-loop="${i}" aria-pressed="${i === playing}">` +
       chordsOf(l).map((c) => Util.esc(g.name(c))).join(" ") + `<small>${Util.esc(l.name)}</small></button>`).join("");
+    if (pick) pick.innerHTML = bar.innerHTML;   // the same loops in the story's third step
     g.homeMarks(svg);
     document.dispatchEvent(new CustomEvent("st-loop", { detail: playing < 0 ? null : chordsOf(LOOPS[playing]).map((c) => g.name(c)).join(" ") }));
   }
@@ -488,7 +502,7 @@ TheoryPages.run(function (g) {
     if (playing >= 0) g.stopExtra();
     else bar.querySelector(`[data-loop="${last}"]`).click();
   });
-  bar.addEventListener("click", (e) => {
+  const pickLoop = (e) => {
     const b = e.target.closest("[data-loop]");
     if (!b) return;
     const i = +b.dataset.loop;
@@ -498,7 +512,10 @@ TheoryPages.run(function (g) {
       () => { playing = -1; light(null); draw(); });
     playing = last = i;
     draw();
-  });
+  };
+  bar.addEventListener("click", pickLoop);
+  const pick = document.getElementById("st-loop-pick");
+  if (pick) pick.addEventListener("click", pickLoop);
   // A chord tapped on the map: that chord alone, lit
   const tap = (el) => { g.stopExtra(); light(chordOf(el)); g.sound(chordOf(el)); };
   for (const el of tris) {

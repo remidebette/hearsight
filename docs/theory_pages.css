@@ -862,3 +862,6 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .gx-open-btn.st-call, .st-cue svg { animation: none; }
 }
+/* The story's loops: compact, so that the card fits under the piano on a phone */
+.st-card .st-try.st-loops { margin: 10px 0 4px; gap: 6px; }
+.st-card .st-try.st-loops button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
