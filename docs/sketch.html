@@ -164,7 +164,8 @@ try {
   home chord</span><span><i class="sw dt"></i>notes of another chord</span></p>
 <div class="sk-picked" id="sk-picked" hidden></div>
 <figcaption class="try"><span><b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in
-place of the chord chosen; drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord
+place of the chord chosen; hold a triangle and slide on to a note or a side to make it richer (C, then G to B♭:
+C7); drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord
 sounds like home?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
@@ -647,7 +648,9 @@ TheoryPages.run(function (g) {
   const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const kept = S.shelf(storage), DRAFT = "transcriptor.sketchDraft";
   let st = (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })() || S.start(g.tonic, g.minor);
-  let past = [], picked = null, placed = null;   // past: [{st, label}] for Undo; picked: a triangle tapped once
+  // past: [{st, label}] for Undo; picked: a triangle tapped once (its number), or a chord built by hand on the map
+  // ({built: chord}: a press swept over notes, sides and triangles, theory_pages.js's touch)
+  let past = [], picked = null, placed = null;
   const key = () => S.keyOf(st);
 
   // ---- the key: the bar's. A sketch in another key (loaded, read, undone) puts its key in the bar's menus
@@ -874,6 +877,7 @@ TheoryPages.run(function (g) {
     // the lit triangles drawn last, so that their outlines are not covered
     for (const el of svg.querySelectorAll(".tr.in, .tr.nb, .tr.on")) el.parentNode.appendChild(el);
     g.homeMarks(svg);
+    g.onBuilt(svg, builtOnMap);
     for (const el of svg.querySelectorAll(".tr")) {
       const pick = () => tapTriangle(+el.dataset.t);
       el.addEventListener("click", pick);
@@ -897,13 +901,25 @@ TheoryPages.run(function (g) {
     if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); });
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
   }
+  // A chord built on the map (b: Theory.builtChord's answer for the notes touched, named from the first one's left
+  // note): picked like a triangle tapped, to put in the loop as it is (C7, Cø7, F7/C), and played; notes that make no
+  // chord the tables name (a third alone) are only played
+  function builtOnMap(b) {
+    if (!b.chord) { g.soundBuilt(b); return; }
+    const c = S.chord(b.chord.chord[0], b.chord.chord[1], b.chord.bass);
+    picked = { built: c };
+    for (const el of $("sk-svg").querySelectorAll(".tr.on")) el.classList.remove("on");
+    renderPicked();
+    if (!looping()) playOne(c, () => {});
+  }
   function renderPicked() {
     const box = $("sk-picked");
     if (picked === null) { box.hidden = true; box.innerHTML = ""; return; }
-    const k = key(), t = placed.lattice.tris[picked], c = S.chord(t.root, Theory.TABLES.quality[t.kind]), sel = st.chords[st.sel];
+    const k = key(), sel = st.chords[st.sel];
+    const c = typeof picked === "number" ? ((t) => S.chord(t.root, Theory.TABLES.quality[t.kind]))(placed.lattice.tris[picked]) : picked.built;
     const name = S.nameOf(k, c), i = st.sel, n = st.chords.length;
     box.hidden = false;
-    box.innerHTML = `<p><b>${esc(name)}</b> (${esc(S.numeralOf(k, c))}): tap it again to put it in place of chord ${i + 1}.</p>
+    box.innerHTML = `<p><b>${esc(name)}</b> (${esc(S.numeralOf(k, c))})${typeof picked === "number" ? `: tap it again to put it in place of chord ${i + 1}` : ""}.</p>
       <div><button type="button" data-do="replace"${S.edits.replace(st, i, c) ? "" : " disabled"}>In place of ${esc(S.nameOf(k, sel))}</button>
       <button type="button" data-do="after"${n < S.MAX ? "" : " disabled"}>Add after it</button>
       <button type="button" data-do="end"${n < S.MAX ? "" : " disabled"}>Add at the end</button>
