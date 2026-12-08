@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, check, pieces, scriptStrings, translatePage } from "./i18n.mjs";
-import { langLinks } from "./build_guides.mjs";
+import { langLinks, publicPage } from "./build_guides.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = `<!doctype html><html lang="en"><head><title>Start · Hearsight guides</title>
@@ -86,6 +86,15 @@ describe("Do Ré Mi names (GuideSite.solfege)", () => {
 describe("the catalogues", () => {
   it("keep in each translation the English's tags, links and {names}", () => {
     for (const lang of Object.keys(LANGS)) expect(check(lang)).toEqual([]);
+  });
+});
+
+describe("a translated page made public", () => {
+  it("loses the app's links, its Tools menu's included, whatever their words", () => {
+    const fr = translatePage(readFileSync(join(ROOT, "docs", "start.html"), "utf-8"), "fr", "start.html").html;
+    const html = publicPage(fr, "start.html", "https://github.com/remidebette/hearsight", undefined, "fr");
+    expect(html).not.toMatch(/href="\/(study)?"/);
+    expect(html).toContain('<a href="live.html">Écoute en direct</a>');
   });
 });
 

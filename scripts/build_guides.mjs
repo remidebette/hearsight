@@ -166,7 +166,7 @@ export function publicPage(html, page, repo = SITE.SITE_REPO, about = SITE.ABOUT
   const blob = (path) => `${repo}/${path.endsWith("/") ? "tree" : "blob"}/main/${path}`;
   let out = html
     .replace(/<h1><a href="\/">Hearsight<\/a><\/h1><nav>[\s\S]*?<\/nav>/, '<h1><a href="start.html">Hearsight</a></h1>')
-    .replace('<a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a>', '<a href="live.html">Live listener</a>')
+    .replace(/<a class="gt-app" href="\/">([^<]*)<\/a><a class="gt-app" href="\/study">[^<]*<\/a>/, (m, words) => `<a href="live.html">${words}</a>`)
     .replace(/<p class="gt-alone">[\s\S]*?<\/p>/, () => `<p class="gt-alone">${t("It runs on your own computer, not on this site.")}</p>`)
     .replace(/<a href="\.\.\/README\.md#setup">([^<]*)<\/a>/, (m, words) => (/live listener|écoute/i.test(words) ? `<a href="live.html">${words}</a>` : m));
   out = repo ? out.replace(/(href|src)="\.\.\/([^"#]*)((?:#[^"]*)?)"/g, (_, attr, path, hash) => `${attr}="${blob(path)}${hash}"`)
