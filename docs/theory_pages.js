@@ -32,12 +32,10 @@
     root.dataset.theme = dark ? "light" : "dark";
     try { localStorage.setItem("transcriptor.theme", JSON.stringify(root.dataset.theme)); } catch (e) {}
   };
-  // The sound menu in the bar at the top, its status under it (the lights' switch is on the on-screen Exquis); the
-  // notes the figures play (roots C2 to B2, chord notes G3 to F♯4) are decoded at once, so that the first chord is
-  // sampled
-  const played = [];
-  for (let m = 36; m < 48; m++) played.push(m, m + 19);
-  GuideSound.controls(document.getElementById("guide-sound"), { status: document.getElementById("guide-sound-status"), notes: played });
+  // The sound menu in the bar at the top, its status under it (the lights' switch is on the on-screen Exquis); every
+  // note the figures play is among those GuideSound decodes when the page loads (MIDI 36 to 79), so that the first
+  // chord is sampled
+  GuideSound.controls(document.getElementById("guide-sound"), { status: document.getElementById("guide-sound-status") });
   // A link to a part folded in a "More" opens the folds round it and goes there: on load (once every figure is
   // drawn, so the place does not move after), on a change of the hash, and on a link to the hash already set
   const reveal = (id, always) => {
