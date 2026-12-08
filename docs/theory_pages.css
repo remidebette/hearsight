@@ -764,6 +764,8 @@ html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-
 /* The drawing's box: a block of a fixed size on the stage, the drawing filling it (an svg sized by itself was drawn at
    its own height on a phone, the piano jumping to the top) */
 .st-view { position: absolute; left: 36vw; top: 6vh; width: 60vw; height: 88vh; }
+/* the Instrument's column (html.gx-column, guide.css) takes the window's right side: the drawing narrows beside it */
+html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
 #st-story-svg { display: block; width: 100%; height: 100%; }
 .st-steps { position: relative; margin-top: -100vh; margin-top: -100svh; z-index: 1; pointer-events: none; }
 .st-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 0 max(4vw, 16px);

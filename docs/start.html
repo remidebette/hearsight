@@ -387,6 +387,8 @@ on a computer).</li>
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; read(); }); } };
   addEventListener("scroll", later, { passive: true });
   addEventListener("resize", () => { s = -1; later(); });
+  // the drawing's box changes without the window too: the Instrument's column opening or closing beside it
+  if (window.ResizeObserver) new ResizeObserver(() => { s = -1; later(); }).observe(svg);
   read();
   document.getElementById("st-open").addEventListener("click", () => { const b = document.querySelector(".gx-open-btn"); if (b) b.click(); });
 
