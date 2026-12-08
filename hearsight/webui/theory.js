@@ -126,6 +126,8 @@
                     namedShape(xs, among)    hearsight/shapes.py: a chord of any shape [root, shape] (3 notes, 4
                     notes, extensions), its notes and name ("Cø7", "F♯m(maj7)"), every chord of every shape, the
                     chords of the same notes (C6 = Am7), the chord a set of notes is
+     BUILT, builtChord(tonic, xs)    shapes.BUILT and built: the chord notes touched on the Tonnetz make, named
+                    from the tonic chosen (C7; F7/C when no shape on C holds them; null for a third alone)
      gridSteps(p, q), spread(placed), footprint(shape), triangleCorners(t), shapeTriangles(shape), shapeLines(shape),
                     ringed(shape)    shapes.grid_steps, spread, footprint, corners, triangles, lines and ringed: a
                     shape drawn on the Tonnetz layout, its root on [0, 0], by the least spread (our rule), the
@@ -723,6 +725,20 @@ export function sameNotes(c) {
 export function namedShape(xs, among = SHAPES) {
   for (const s of among) for (let r = 0; r < N; r++) if (sameSet(shapeNotes([r, s]), xs)) return [r, s];
   return null;
+}
+// The shapes a chord built on the Tonnetz is named with: SHAPES first, then every other quality the tables name (C5,
+// 7sus4, 7♯5...) (shapes.BUILT)
+export const BUILT = [...SHAPES, ...TABLES.variations.named.filter((q) => !SHAPES.includes(q))];
+// The chord the notes xs make with `tonic` as its root (shapes.built): the first shape of BUILT on the tonic holding
+// exactly these notes (C E G B♭ on C: C7; C G: C5), else the first chord of BUILT holding them, over the tonic
+// ({chord: F7, bass: C}, written F7/C), else null (a third alone). The guides' Tonnetz: the tonic is the left note of
+// the first thing touched (our rule)
+/** @param {number} tonic  @param {number[]} xs  @returns {{chord: Shaped, bass: number | null} | null} */
+export function builtChord(tonic, xs) {
+  const s = BUILT.find((q) => sameSet(shapeNotes([tonic, q]), xs));
+  if (s !== undefined) return { chord: [tonic, s], bass: null };
+  const other = namedShape(xs, BUILT);
+  return other === null ? null : { chord: other, bass: tonic };
 }
 // The steps across a side of the Tonnetz from pad p to pad q, each a fifth, a major or a minor third (shapes.grid_steps)
 /** @param {Pad} p  @param {Pad} q  @returns {number} */
