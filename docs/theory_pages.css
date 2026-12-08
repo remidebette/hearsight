@@ -837,9 +837,10 @@ html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
 #st-story-svg.ring .st-dot.anchor .core { stroke: var(--st-major); stroke-width: 3; }
 #st-story-svg .st-dot:focus-visible { outline: none; }
 #st-story-svg .st-dot:focus-visible .core { stroke: var(--st-ink); stroke-width: 3; }
-/* While the stage fills the window, the bar of the key and the sound steps aside (it comes back with the loops) */
-html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
-.guide-bar { transition: opacity 0.3s; }
+/* While the stage fills the window, the bar of the key and the sound steps aside (it comes back with the loops), and
+   so do the tabs: they show with that bar, at the end of the story */
+html.st-onstage :is(.guide-bar, .guide-top .guide-row, .gt-peek) { opacity: 0; pointer-events: none; visibility: hidden; }
+.guide-bar, .st-page .guide-top .guide-row { transition: opacity 0.3s, visibility 0.3s; }
 @keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--major) 35%, transparent); } }
 .gx-open-btn.st-call { animation: st-call 1.4s ease-in-out 4; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {

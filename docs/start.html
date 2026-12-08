@@ -16,6 +16,10 @@ try {
   if (t) document.documentElement.dataset.theme = t;
 } catch (e) { /* no storage */ }
 </script>
+<script>
+// the story opens on stage: the tabs wait for the key bar (theory_pages.css, st-onstage), even before the story's script runs
+if (!location.hash || location.hash === "#st-hero") document.documentElement.classList.add("st-onstage");
+</script>
 <script src="guide_site.js"></script>
 <script src="guide_theory.js"></script>
 <script src="guide_sound.js"></script>
