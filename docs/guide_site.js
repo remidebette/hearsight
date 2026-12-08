@@ -207,6 +207,42 @@ var GuideSite = (function () {
     const [page, hash] = to.split("#");
     location.replace(page + location.search + (hash ? "#" + hash : ""));
   }
+  // The tabs on the way up: once the top block (.guide-top) has scrolled out of view, scrolling up shows a copy of its
+  // row of tabs fixed at the top (html.gt-peeking, guide.css; --gt-peek its height, for the sticky bar to sit under
+  // it), scrolling down hides it, and it goes for good once the top block is back in view. The copy is inert while
+  // hidden, so that the keyboard and screen readers meet one row of tabs
+  function peek() {
+    const top = document.querySelector(".guide-top"), row = top && top.querySelector(".guide-row nav.guides");
+    if (!row) return;
+    const box = document.createElement("div");
+    box.className = "gt-peek";
+    const copy = document.createElement("div");
+    copy.className = "guide-row";
+    copy.appendChild(row.cloneNode(true));
+    box.appendChild(copy);
+    box.inert = true;
+    document.body.appendChild(box);
+    const root = document.documentElement;
+    let last = scrollY, shown = false;
+    const show = (on) => {
+      if (on === shown) return;
+      shown = on;
+      box.inert = !on;
+      if (on) {
+        root.style.setProperty("--gt-peek", box.offsetHeight + "px");
+        const tab = box.querySelector("a[aria-current]"), nav = tab && tab.parentElement;
+        if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+      }
+      root.classList.toggle("gt-peeking", on);
+    };
+    addEventListener("scroll", () => {
+      const y = scrollY;
+      if (top.getBoundingClientRect().bottom > 0) show(false);
+      else if (y < last - 6) show(true);
+      else if (y > last + 6) show(false);
+      if (Math.abs(y - last) > 6) last = y;
+    }, { passive: true });
+  }
   if (typeof location !== "undefined" && typeof addEventListener === "function") {
     goOn();
     addEventListener("hashchange", goOn);
@@ -217,6 +253,7 @@ var GuideSite = (function () {
       // a phone's row of tabs scrolls sideways (guide.css): the current tab in view, the page itself not scrolled
       const tab = document.querySelector("nav.guides a[aria-current]"), row = tab && tab.parentElement;
       if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+      peek();
       const tools = document.querySelector("details.guide-tools");
       if (!tools) return;
       document.addEventListener("click", (e) => { if (tools.open && !tools.contains(e.target)) tools.open = false; });
