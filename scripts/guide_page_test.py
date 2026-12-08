@@ -1604,7 +1604,7 @@ process.stdin.on("end", () => {
     const G = require(path);
     const got = G.controls(element("span"), {});
     return { tags, returned: Object.keys(got).sort(), shown: got.select.value, first: G.SOUNDS[0][0], chords: got.chords.value,
-             firstChords: G.CHORDS[0][0] };
+             firstChords: G.CHORDS[0][0], tonnetz: got.tonnetz.value, firstTonnetz: G.TONNETZ[0][0], read: G.tonnetz() };
   });
   process.stdout.write(JSON.stringify(runs));
 });
@@ -1615,6 +1615,10 @@ SOUND_STORES = [({}, "epiano"), ({"transcriptor.guideSound": "piano"}, "piano"),
                 ({"transcriptor.guideSound": "harp"}, "epiano")]
 CHORDS_STORES = [({}, "block"), ({"transcriptor.guideChords": "arpeggio"}, "arpeggio"),
                  ({"transcriptor.guideChords": "block"}, "block"), ({"transcriptor.guideChords": "strum"}, "block")]
+# The Tonnetz menu's: sevenths unless another choice was kept (docs/theory_pages.js reads it at each press)
+TONNETZ_STORES = [({}, "sevenths"), ({"transcriptor.tonnetzChords": "triads"}, "triads"),
+                  ({"transcriptor.tonnetzChords": "extensions"}, "extensions"), ({"transcriptor.tonnetzChords": "all"}, "all"),
+                  ({"transcriptor.tonnetzChords": "every"}, "sevenths")]
 # Loads the on-screen Exquis's drawing (a module, after the theory and helpers it imports) and the guides' script in
 # Node, with no document, and asks GuideExquis.baseFor for every tonic and pad 0, GuideExquis.padLayout with each
 # of the stores given, set after the script is loaded, and GuideExquis.chooserKey for each scale on each tonic
@@ -2409,7 +2413,7 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
         held = [w for w in ("requestMIDIAccess", "/api/lights", "0x7E") if w in (docs / name).read_text(encoding="utf-8")]
         if held:
             bad.append(f"{name} talks to the keyboard itself ({', '.join(held)}): only the panel's link does")
-    request = {"path": str(docs / "guide_sound.js"), "stores": [s for s, _ in SOUND_STORES + CHORDS_STORES]}
+    request = {"path": str(docs / "guide_sound.js"), "stores": [s for s, _ in SOUND_STORES + CHORDS_STORES + TONNETZ_STORES]}
     done = subprocess.run([node, "-e", CONTROLS_RUNNER], input=json.dumps(request),
                           capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
@@ -2417,15 +2421,23 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
     else:
         runs = json.loads(done.stdout)
         made = runs[0]
-        if made["tags"] != ["label", "select", "label", "select", "p"] or made["returned"] != ["chords", "select", "status"]:
+        if (made["tags"] != ["label", "select", "label", "select", "label", "select", "p"]
+                or made["returned"] != ["chords", "select", "status", "tonnetz"]):
             bad.append(f"GuideSound.controls builds {made['tags']} and returns {made['returned']}: a button besides the "
-                       "panel's, or not the Chords and Sound menus and the status")
+                       "panel's, or not the Tonnetz, Chords and Sound menus and the status")
         for (store, want), run in zip(SOUND_STORES, runs[:len(SOUND_STORES)], strict=True):
             if run["shown"] != want:
                 bad.append(f"the Sound menu shows {run['shown']} with {store or 'nothing'} stored, where it is {want}")
-        for (store, want), run in zip(CHORDS_STORES, runs[len(SOUND_STORES):], strict=True):
+        n = len(SOUND_STORES) + len(CHORDS_STORES)
+        for (store, want), run in zip(CHORDS_STORES, runs[len(SOUND_STORES):n], strict=True):
             if run["chords"] != want:
                 bad.append(f"the Chords menu shows {run['chords']} with {store or 'nothing'} stored, where it is {want}")
+        for (store, want), run in zip(TONNETZ_STORES, runs[n:], strict=True):
+            if run["tonnetz"] != want or run["read"] != want:
+                bad.append(f"the Tonnetz menu shows {run['tonnetz']} (read {run['read']}) with {store or 'nothing'} stored, "
+                           f"where it is {want}")
+        if made["firstTonnetz"] != "sevenths":
+            bad.append(f"the Tonnetz menu lists {made['firstTonnetz']} first, not the default (sevenths)")
         if made["firstChords"] != "block":
             bad.append(f"the Chords menu lists {made['firstChords']} first, not the default (block chords)")
         if made["first"] != "epiano":
@@ -2435,7 +2447,7 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
                    "pointedLit: false"):
         if needed not in view:
             bad.append(f"guide_exquis.js does not build the panel with the guides' link ({needed} missing)")
-    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + 2
+    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + len(TONNETZ_STORES) + 3
 
 
 def check_panel(node: str, docs: Path, cases, answer) -> tuple[list[str], int]:

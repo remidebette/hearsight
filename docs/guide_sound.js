@@ -50,15 +50,17 @@
     s, then let go under a slower damper (STEP.lastTau), never cut. GuideSound.hold(shape): how long a note of that
     shape is held, s (a page's timer to the next note: the note's beats times STEP.beat). One note, or two (a
     scale's first with its bass): never an arpeggio.
-   - GuideSound.controls(element, {status, notes, onChange}): builds into `element` the Chords picker (block or
-     arpeggio), the Sound picker and its
+   - GuideSound.controls(element, {status, notes, onChange}): builds into `element` the Tonnetz picker (which chords a
+     press on a Tonnetz builds), the Chords picker (block or arpeggio), the Sound picker and its
      status line (role="status", hidden while empty; into `status` instead when given: the guides give the one
      that floats under their sticky bar). `notes`: the MIDI notes the page plays, fetched and decoded at once so
      that the first tap is sampled. `onChange`: called when another sound is chosen (a page stops its loop there).
    The choice of sound is kept in localStorage under transcriptor.guideSound, one for all the guides (the
    chord moves guide's earlier key, moves.sound, is read when that one is not set); with neither, the electric
    piano. A reader who chose a sound keeps it. The Chords choice likewise, under transcriptor.guideChords ("block",
-   the default, or "arpeggio"), so that it holds on every guide.
+   the default, or "arpeggio"), so that it holds on every guide, and the Tonnetz choice under
+   transcriptor.tonnetzChords (TONNETZ: "sevenths", the default, "triads", "extensions" or "all"; read by
+   GuideSound.tonnetz(), at each press on a Tonnetz, docs/theory_pages.js).
 
    The bar's height. The Sound menu is in each guide's sticky bar (.guide-bar, docs/guide.css), which wraps to two
    lines on a narrow window. This script keeps --guide-bar-h on the root element equal to the bar's height (a
@@ -97,6 +99,12 @@ var GuideSound = (function () {
   // its last note has started
   const CHORDS = [["block", "Block chords"], ["arpeggio", "Arpeggios"]], CHORDS_KEY = "transcriptor.guideChords";
   const ARP_STEP = 0.23, ARP_SPREAD = 0.5;
+  // The Tonnetz menu: which chords a press on a drawing of the Tonnetz can build (docs/theory_pages.js, touch), the
+  // default first: a named chord of up to four notes swept; the triangles' own taps alone; a named chord of any size
+  // swept; or anything, a note, a side, any notes swept, named or not
+  const TONNETZ = [["sevenths", "Tonnetz: sevenths"], ["triads", "Tonnetz: triads"], ["extensions", "Tonnetz: extensions"],
+    ["all", "Tonnetz: all"]];
+  const TONNETZ_KEY = "transcriptor.tonnetzChords";
 
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } }
@@ -160,6 +168,14 @@ var GuideSound = (function () {
       chordsName = CHORDS.some((c) => c[0] === kept) ? kept : CHORDS[0][0];
     }
     return chordsName;
+  }
+  let tonnetzName = null;   // read from storage on first use
+  function tonnetz() {
+    if (tonnetzName === null) {
+      const kept = load(TONNETZ_KEY);
+      tonnetzName = TONNETZ.some((c) => c[0] === kept) ? kept : TONNETZ[0][0];
+    }
+    return tonnetzName;
   }
   // An arpeggio of these notes over `seconds`: the bass (the first) at 0, then the others from the lowest up, a step
   // apart (ARP_STEP, less for a short chord: the last starts by ARP_SPREAD of the length), each to the chord's end
@@ -264,12 +280,20 @@ var GuideSound = (function () {
       chordsName = v;
       keep(CHORDS_KEY, v);
     });
+    // What a press on a Tonnetz builds: from the next press
+    const tz = menu("gs-tonnetz", "Tonnetz", TONNETZ, tonnetz(), (v) => {
+      for (const w of views) w.tonnetz.value = v;
+      tonnetzName = v;
+      keep(TONNETZ_KEY, v);
+    });
+    tz.select.title = "What a press on a Tonnetz plays: triads (a tap on a triangle), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)";
+    element.appendChild(tz.label);
     element.appendChild(arp.label);
     element.appendChild(label);
     let status = opt.status;
     if (!status) { status = document.createElement("p"); status.className = "gs-status"; element.appendChild(status); }
     status.setAttribute("role", "status");
-    views.push({ select, status, chords: arp.select });
+    views.push({ select, status, chords: arp.select, tonnetz: tz.select });
     render();
     shared.then((p) => {   // fetched and decoded now: the first chord is sampled
       if (!p || current() === "synth") return;
@@ -278,7 +302,7 @@ var GuideSound = (function () {
         samples([...asked], true);
       } else instrumentOf(current());
     });
-    return { select, status, chords: arp.select };
+    return { select, status, chords: arp.select, tonnetz: tz.select };
   }
 
   // ---------------------------------------------------------------- the bar's height
@@ -309,6 +333,6 @@ var GuideSound = (function () {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", followBar); else followBar();
   }
 
-  return { SOUNDS, CHORDS, STEP, ready, strike, step, hold, stop, onStop, onsets, controls, shared };
+  return { SOUNDS, CHORDS, TONNETZ, STEP, tonnetz, ready, strike, step, hold, stop, onStop, onsets, controls, shared };
 })();
 if (typeof module !== "undefined") module.exports = GuideSound;
