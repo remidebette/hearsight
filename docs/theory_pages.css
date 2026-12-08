@@ -706,14 +706,10 @@ details.more[open] > summary { margin-bottom: 6px; }
 #kb-fig .ky-x { min-height: 26px; padding: 0 6px; margin: 0; border-color: transparent; background: transparent; color: var(--muted); }
 .ky-add select { max-width: 9.5em; }
 
-/* The Start page (docs/start.html): four loops as buttons over the map of chords (figure 3's drawing, without its
-   numerals and its axes' names: no word of theory there yet), then three cards for the next tabs */
-.st-loops { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.st-loops button { min-height: 44px; padding: 4px 12px; margin: 0; font-weight: 600; display: inline-flex; flex-direction: column;
-  align-items: flex-start; justify-content: center; line-height: 1.2; }
+/* The Start page's loops (docs/start.html, the story's third step): each one's chords, its name under them, the one
+   playing marked */
 .st-loops button small { font-weight: 400; font-size: 0.8em; color: var(--muted); }
 .st-loops button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); }
-#st-svg .tn, #st-svg .axis, #st-svg .t-s { display: none; }
 /* Start's journey: each tab a link and one line on what you can do after it; the tools a small block under it */
 .st-journey { list-style: none; counter-reset: tab; padding: 0; margin: 12px 0 0; display: grid; gap: 2px; }
 .st-journey li { counter-increment: tab; display: grid; grid-template-columns: 1.8em minmax(0, 1fr); column-gap: 4px;
@@ -869,3 +865,4 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
    named above the keys */
 #st-story-svg .st-piano, #st-story-svg .st-dot { touch-action: pan-y; }
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
+

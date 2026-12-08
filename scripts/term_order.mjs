@@ -49,8 +49,7 @@ const SKIP = "script, style, template, title, desc, .guide-top, .appbar, .guide-
 const BLOCK = /^(P|DIV|LI|UL|OL|DL|DT|DD|FIGURE|FIGCAPTION|H[1-6]|HEADER|FOOTER|SECTION|ARTICLE|ASIDE|MAIN|NAV|TABLE|TR|TD|TH|THEAD|TBODY|CAPTION|SUMMARY|DETAILS|BUTTON|OPTION|SELECT|LABEL|BR|BLOCKQUOTE|PRE|svg|text|tspan|g)$/;
 
 // The selectors the guides' stylesheets hide outright (a top-level rule with `display: none`, from docs/guide.css,
-// docs/theory_pages.css and the page's own <style>; rules inside @media are left out: they hide for one width only):
-// #st-svg .tn hides the numerals of the Start page's map, for one
+// docs/theory_pages.css and the page's own <style>; rules inside @media are left out: they hide for one width only)
 function hiddenBy(css) {
   const out = [];
   css = css.replace(/\/\*[\s\S]*?\*\//g, "");
