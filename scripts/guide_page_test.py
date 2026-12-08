@@ -5466,13 +5466,13 @@ def base_for(tonic: int, low: int) -> int:
     return max(under) if under else min(fits)
 
 
-def card_on_pads(h: int, layout: str, quality: str, low: int) -> tuple[int, list[int]]:
-    """What a card of the layouts guide plays on home note `h`, the on-screen Exquis showing `layout`: the quality's
-    tones (pitch.chord_tones) above its root, the home note; pad 0 where baseFor puts it under `low`; the root `k`
-    octaves above pad 0, 2 when every note then has a pad of the device in that layout (pads.window_notes), else 1.
-    Returns k and the MIDI notes."""
+def card_on_pads(h: int, layout: str, heard: list[int], low: int) -> tuple[int, list[int]]:
+    """What a card of the layouts guide plays on home note `h`, the on-screen Exquis showing `layout`: its drawn
+    shape's pads (`heard`: each one's half steps above the root's, shapes.drawn) from its root, the home note; pad 0
+    where baseFor puts it under `low`; the root `k` octaves above pad 0, 2 when every note then has a pad of the device
+    in that layout (pads.window_notes), else 1. Returns k and the MIDI notes."""
     octave, on = len(moves.KEYS), set(pads.window_notes(layout))
-    offsets = [int(d) for d in chord_tones(quality)]
+    offsets = [int(d) for d in heard]
     k = 2 if all(2 * octave + d in on for d in offsets) else 1
     return k, [base_for(h, low) + k * octave + d for d in offsets]
 
@@ -5599,8 +5599,8 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
     """docs/layouts.html's chords as the sound and the on-screen Exquis get them, in Node (its own shapeChord,
     progChord, panelChord, homeNote, layoutPlayed and modeKey, cut from the page, with the real GuideExquis.baseFor and
     a stand-in for GuideExquis.padLayout). First the facts the drawings rest on, from the data block and
-    hearsight/pads.py: in both layouts every shape's pads play its quality's tones (pitch.chord_tones, close above the
-    root), and every root of a progression's path is the chord's root above the home note, modulo the octave. Then on
+    hearsight/shapes.py: in both layouts every card's shape is shapes.drawn's and its pads play its quality's notes
+    (pitch.chord_tones, each in some octave), and every root of a progression's path is the chord's root above the home note, modulo the octave. Then on
     each of the 12 home notes, the on-screen Exquis showing each layout: every card hands its chord on the home note
     (name, root, pitch classes) and the home note's major key, and every chord of every progression its own. A card's
     notes as card_on_pads works them out (pad 0 on baseFor(home, data-gx-low), the home root two octaves up unless a
@@ -5618,6 +5618,7 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
     highest. Every mode's key has the home note as tonic, so pad 0 moves only with the home note; the page hands the
     panel a key only from the home note (the cards, the menu's redraw, the progressions with their mode), and the
     chips and the loop play their chords through progChord."""
+    from hearsight import shapes  # noqa: PLC0415
     text, data, code, missing = layouts_parts(docs)
     low = page_low(text)
     if missing or low is None:
@@ -5640,9 +5641,10 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
         for q in qualities:
             n += 1
             heard = [pads.pitch(layout, (a, b)) for a, b in q[layout]]
-            if heard != [int(d) for d in chord_tones(q["q"])] or heard != q["tones"]:
-                bad.append(f"layouts.html, the {q['q'] or 'major'} shape on the {layout} layout plays {heard} above its "
-                           f"root, not its tones {q['tones']}: its pads would not sound the chord")
+            if (q[layout] != [list(p) for p in shapes.drawn(layout, q["q"])] or heard != q["heard"]
+                    or sorted(d % len(moves.KEYS) for d in heard) != sorted(int(d) for d in chord_tones(q["q"]))):
+                bad.append(f"layouts.html, the {q['q'] or 'major'} shape on the {layout} layout is {q[layout]}, playing "
+                           f"{heard} above its root: not shapes.drawn's, or not its tones {q['tones']}")
         for pr in data["progressions"]:
             n += 1
             roots = [int(up(PitchClass(0), pads.pitch(layout, (a, b)))) for a, b in pr["pads"][layout]["roots"]]
@@ -5666,11 +5668,11 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
             for card, q in zip(run["cards"], qualities, strict=True):
                 n += 1
                 c = card["chord"]
-                k, want = card_on_pads(h, played, q["q"], lowest)
+                k, want = card_on_pads(h, played, q["heard"], lowest)
                 shape = [want[0] + pads.pitch(played, (a, b)) for a, b in q[played]]
                 notes_played |= set(c["notes"])
                 if (c["name"] != names[h][h] + q["q"] or c["root"] != h
-                        or c["pcs"] != [int(up(home, d)) for d in chord_tones(q["q"])] or c["notes"] != want
+                        or c["pcs"] != [int(up(home, d)) for d in q["heard"]] or c["notes"] != want
                         or c["notes"] != shape or not all(m - pad0 in on for m in c["notes"]) or card["key"] != want_key):
                     bad.append(f"{where}, card {q['q'] or 'major'}: hands {c} in {card['key']['label']}, where it is "
                                f"{names[h][h] + q['q']} on {h}, the notes {want} (the home root {k} octaves above pad 0 "
