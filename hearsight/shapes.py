@@ -163,6 +163,14 @@ def footprint(shape: Shape) -> list[Pad]:
     return min(([(0, 0), *rest] for rest in itertools.product(*places)), key=key)
 
 
+def drawn(layout: pads.Layout, shape: Shape) -> list[Pad]:
+    """The footprint on the pads of `layout`, the root on (0, 0): the Tonnetz layout's own; on the Exquis layout the
+    same notes at the same pitches, pad for pad (pads.mirror: the major thirds' steps kept, the minor thirds' turned
+    round), so the shape keeps its touching pads. The map of chord shapes of docs/layouts.html draws and plays it: a
+    note may sit below the root (C13's A, a minor third down from C), a voicing of the chord, not its close position."""
+    return [pads.mirror(p) if layout != LAYOUT else p for p in footprint(shape)]
+
+
 class Triangle(NamedTuple):
     """A triangle of the grid a chord covers: its root's pad and its triad, the root as a distance above the
     chord's root (Am in C6: the pad (0, 1), Triad(9, False))."""
