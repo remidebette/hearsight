@@ -206,13 +206,22 @@ GuideTheory.run(function () {
   // in all; and the words "keeps C and G, the root and the fifth; E moves down a half step to E♭: 1 half step in all".
   // Pure: run in Node with moveFigure.
   function noteMoves(a, b, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.chordNotes(...a), kept = Theory.held(a, b), total = Theory.halfSteps(a, b);
-    const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
     const moves = Theory.voiceLeading(a, b);
-    const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? "a half step" : n === 2 ? "a whole step" : n + " half steps");
-    const keeps = kept.length ? `keeps ${list(kept.map((p) => names[p]))}, ${list(kept.map((p) => "the " + role[notes.indexOf(p)]))}` : "keeps no note";
-    const went = moves.map((m, i) => `${names[m.from]} ${i ? "" : "moves "}${m.up ? "up" : "down"} ${how(m.steps)} to ${names[m.to]}`);
-    return { kept, moves, total, words: `${keeps}; ${list(went)}: ${total} half step${total === 1 ? "" : "s"} in all` };
+    const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? t("a half step") : n === 2 ? t("a whole step") : t("{n} half steps", { n }));
+    const the = { root: t("the root"), third: t("the third"), fifth: t("the fifth") };
+    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => names[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
+      : t("keeps no note");
+    const went = moves.map((m, i) => {
+      const v = { from: names[m.from], how: how(m.steps), to: names[m.to] };
+      if (i) return m.up ? t("{from} up {how} to {to}", v) : t("{from} down {how} to {to}", v);
+      return m.up ? t("{from} moves up {how} to {to}", v) : t("{from} moves down {how} to {to}", v);
+    });
+    const said = { keeps, went: list(went), total };
+    return { kept, moves, total, words: total === 1 ? t("{keeps}; {went}: 1 half step in all", said) : t("{keeps}; {went}: {total} half steps in all", said) };
   }
   // The chord a figure of moves starts from: the key's home chord, or the chord R of it when the other kind is
   // chosen ("from major", "from minor"); the figures of moves, H and the antiprism
@@ -261,8 +270,10 @@ GuideTheory.run(function () {
     const shape = loop.length === 4 ? Theory.shape(roots) : null;
     const at = shape ? [...new Set(loop.filter((c, i) => shape.roles[i] === "destination")
       .map((c) => label(c) + (mark ? " (" + mark(c) + ")" : "")))] : [];
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     return { home: Theory.positionsLine(roots, home.root, names, !!home.min), shape,
-      arrives: shape ? (at.length ? "arrives on " + at.join(" and ") : "keeps moving") : null };
+      arrives: shape ? (at.length ? t("arrives on {chords}", { chords: at.reduce((x, y) => t("{a} and {b}", { a: x, b: y })) }) : t("keeps moving")) : null };
   }
 
   // A clock of the twelve notes (docs/notes.html, chords.html, shapes.html): C at the top, round by half steps or, with `fifths`,

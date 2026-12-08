@@ -785,7 +785,13 @@ GuideTheory.run(function () {
   const TITLE = { exquis: "Exquis layout", tonnetz: "Tonnetz layout" };
   const WORDS = ["unison", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth",
     "minor sixth", "major sixth", "minor seventh", "major seventh"];
-  const SHORT = ["0", "½ step", "step", "min 3rd", "maj 3rd", "4th", "tritone", "5th", "min 6th", "maj 6th", "min 7th", "maj 7th"];
+  const SHORT = ["0", GuideSite.t("½ step"), GuideSite.t("step"), GuideSite.t("min 3rd"), GuideSite.t("maj 3rd"), GuideSite.t("4th"),
+    GuideSite.t("tritone"), GuideSite.t("5th"), GuideSite.t("min 6th"), GuideSite.t("maj 6th"), GuideSite.t("min 7th"), GuideSite.t("maj 7th")];
+  // WORDS and TITLE in the page's language, for the tables and the cards (the sweep's caption, in English, keeps WORDS)
+  const INTERVALS = [GuideSite.t("unison"), GuideSite.t("half step"), GuideSite.t("whole step"), GuideSite.t("minor third"),
+    GuideSite.t("major third"), GuideSite.t("fourth"), GuideSite.t("tritone"), GuideSite.t("fifth"), GuideSite.t("minor sixth"),
+    GuideSite.t("major sixth"), GuideSite.t("minor seventh"), GuideSite.t("major seventh")];
+  const layoutTitle = (l) => (l === "exquis" ? GuideSite.t("Exquis layout") : GuideSite.t("Tonnetz layout"));
   const mod = (x) => Theory.up(0, x);
   const pitchIn = (steps, p) => steps[0] * p[0] + steps[1] * p[1];
   const pitch = (layout, p) => Theory.padNote(layout, p[0], p[1]);
@@ -898,21 +904,24 @@ GuideTheory.run(function () {
   const homeSel = document.getElementById("home-sel");
   fillSelect(homeSel, majorNames(0), 0);
   let home = 0;
-  const stepRows = [["up-right", [1, 0]], ["up-left", [0, 1]], ["right: up-right − up-left", [1, -1]],
-    ["two rows up: up-right + up-left", [1, 1]]];
-  function stepCell(d) { return `${signed(d)}<small>${d === 0 ? "" : (d > 0 ? "up a " : "down a ") + WORDS[Math.abs(d) % N]}</small>`; }
+  const stepRows = [[GuideSite.t("up-right"), [1, 0]], [GuideSite.t("up-left"), [0, 1]], [GuideSite.t("right: up-right − up-left"), [1, -1]],
+    [GuideSite.t("two rows up: up-right + up-left"), [1, 1]]];
+  function stepCell(d) {
+    const word = INTERVALS[Math.abs(d) % N];
+    return `${signed(d)}<small>${d === 0 ? "" : d > 0 ? GuideSite.t("up a {interval}", { interval: word }) : GuideSite.t("down a {interval}", { interval: word })}</small>`;
+  }
   for (const [label, p] of stepRows) {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${label}</td>` + LAYOUTS.map((l) => `<td>${stepCell(pitch(l, p))}</td>`).join("");
     document.getElementById("steps-table").appendChild(tr);
   }
   const whyTable = document.getElementById("why-table");
-  for (const [label, p] of [["right", [1, -1]], ["two rows up", [1, 1]]]) {
+  for (const [label, p] of [[GuideSite.t("right"), [1, -1]], [GuideSite.t("two rows up"), [1, 1]]]) {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${label}</td>` + LAYOUTS.map((l) => {
       const [ur, ul] = stepsOf(l), d = pitch(l, p);
       const sum = p[1] < 0 ? `${ur} − ${ul < 0 ? "(" + signed(ul) + ")" : ul}` : `${ur} + ${ul < 0 ? "(" + signed(ul) + ")" : ul}`;
-      return `<td>${sum} = ${d}<small>${WORDS[mod(d)]}</small></td>`;
+      return `<td>${sum} = ${d}<small>${INTERVALS[mod(d)]}</small></td>`;
     }).join("");
     whyTable.appendChild(tr);
   }
@@ -932,30 +941,32 @@ GuideTheory.run(function () {
     make("line", { x1, y1, x2, y2, class: "diag-line" }, svg);
   }
   // The settings considered, from the data: what each is on the device, how it is held, its range
-  const HELD = { 0: "straight", 1: "turned 60° clockwise", "-1": "turned 60° counter-clockwise" };
-  const SETTING = { exquis: "Exquis", tonnetz: "Tilted Tonnetz", tonnetz_straight: "Tonnetz held straight",
-    tonnetz_counter: "Counter-tilted Tonnetz", exquis_tilted: "Tilted Exquis", tonnetz_fourths: "4th-across Tonnetz",
-    chromatic: "Most chromatic", exquis_counter: "Counter-tilted Exquis" };
-  const VERDICT = { tonnetz_straight: "replaced by the tilted one: less range, notes on two pads",
-    tonnetz_counter: "rejected: the same range, but notes on two pads", exquis_tilted: "rejected: no more range than held straight",
-    tonnetz_fourths: "second best: every half step of its range, a shorter one", chromatic: "the longest complete range, fewer notes under the hand",
-    exquis_counter: "rejected: less range than held straight" };
-  const SEEN = { tonnetz_fourths: "Tonnetz layout, every direction reversed", chromatic: "neither: right a half step" };
+  const HELD = { 0: GuideSite.t("straight"), 1: GuideSite.t("turned 60° clockwise"), "-1": GuideSite.t("turned 60° counter-clockwise") };
+  const SETTING = { exquis: GuideSite.t("Exquis"), tonnetz: GuideSite.t("Tilted Tonnetz"), tonnetz_straight: GuideSite.t("Tonnetz held straight"),
+    tonnetz_counter: GuideSite.t("Counter-tilted Tonnetz"), exquis_tilted: GuideSite.t("Tilted Exquis"), tonnetz_fourths: GuideSite.t("4th-across Tonnetz"),
+    chromatic: GuideSite.t("Most chromatic"), exquis_counter: GuideSite.t("Counter-tilted Exquis") };
+  const VERDICT = { tonnetz_straight: GuideSite.t("replaced by the tilted one: less range, notes on two pads"),
+    tonnetz_counter: GuideSite.t("rejected: the same range, but notes on two pads"), exquis_tilted: GuideSite.t("rejected: no more range than held straight"),
+    tonnetz_fourths: GuideSite.t("second best: every half step of its range, a shorter one"), chromatic: GuideSite.t("the longest complete range, fewer notes under the hand"),
+    exquis_counter: GuideSite.t("rejected: less range than held straight") };
+  const SEEN = { tonnetz_fourths: GuideSite.t("Tonnetz layout, every direction reversed"), chromatic: GuideSite.t("neither: right a half step") };
   for (const s of D.settings) {
     const tr = document.createElement("tr");
     tr.className = s.kept ? "" : "rejected";
     tr.innerHTML = `<td>${SETTING[s.name]}</td><td>${signed(s.steps[1])}, ${signed(s.steps[0])}</td><td>${HELD[s.turns]}</td>` +
-      `<td>${s.layout ? TITLE[s.layout] : SEEN[s.name]}</td><td class="num">${s.span}</td><td class="num">${s.distinct}</td>` +
+      `<td>${s.layout ? layoutTitle(s.layout) : SEEN[s.name]}</td><td class="num">${s.span}</td><td class="num">${s.distinct}</td>` +
       `<td class="num">${s.complete}</td><td class="num">${(s.hand / D.window.length).toFixed(2)}</td>` +
-      `<td>${s.kept ? "<strong>kept</strong>" : VERDICT[s.name]}</td>`;
+      `<td>${s.kept ? `<strong>${GuideSite.t("kept")}</strong>` : VERDICT[s.name]}</td>`;
     document.getElementById("settings-table").appendChild(tr);
   }
   // The room each setting gives along the player's right, up-right and up-left, from the data (each setting's `room`:
   // the step a pad makes, the longest line of pads, after how many pads the same note name comes back: pads.room and
   // best_layout.comes_back in Python, proved in Pads.lean and Clock.lean); scripts/guide_page_test.py compares it
   function roomRows() {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     return D.settings.map((s) => ({ name: s.name, kept: s.kept, cells: s.room.map((c) => ({ step: c.step, pads: c.pads,
-      back: c.back, say: `${c.pads} pads, the name back after ${c.back}` })) }));
+      back: c.back, say: t("{pads} pads, the name back after {back}", c) })) }));
   }
   for (const row of roomRows()) {
     const tr = document.createElement("tr");
@@ -967,19 +978,24 @@ GuideTheory.run(function () {
   // `strips`: the step, the most triangles in a row along it, the cycle that row walks and its length: pads.strips,
   // triads.along and cycle in Python, proved in Pads.lean); scripts/guide_page_test.py compares it
   function stripRows() {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     return D.settings.filter((s) => s.layout === "tonnetz").map((s) => ({ name: s.name, kept: s.kept,
       cells: [["L", "R"], ["P", "L"], ["P", "R"]].map((f) => {
         const c = s.strips.find((x) => x.flips && x.flips.join() === f.join());
         return { flips: f.join(""), step: c.step, triangles: c.triangles, length: c.length,
-          say: c.triangles >= c.length ? `${c.triangles} chords: the whole cycle of ${c.length}` : `${c.triangles} chords of ${c.length}` };
+          say: c.triangles >= c.length ? t("{triangles} chords: the whole cycle of {length}", c) : t("{triangles} chords of {length}", c) };
       }) }));
   }
   // The table of sides in a row (pads.bands): for each Tonnetz setting, along the player's right, up-right and up-left,
   // the most sides with both triangles on the device, and along the major thirds the whole regions they hold
   function bandRows() {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     return D.settings.filter((s) => s.layout === "tonnetz").map((s) => ({ name: s.name, kept: s.kept,
       cells: s.bands.map((c) => ({ step: c.step, sides: c.sides, regions: c.regions,
-        say: c.regions === null ? `${c.sides} sides` : `${c.sides} sides: ${c.regions} whole region${c.regions === 1 ? "" : "s"}` })) }));
+        say: c.regions === null ? t("{sides} sides", c) : c.regions === 1 ? t("{sides} sides: {regions} whole region", c)
+          : t("{sides} sides: {regions} whole regions", c) })) }));
   }
   for (const row of bandRows()) {
     const tr = document.createElement("tr");
@@ -1046,22 +1062,28 @@ GuideTheory.run(function () {
     R.cells.forEach((k, i) => make("rect", { x: i * W + 0.5, y: top, width: W - 1, height: H, class: "cell " + k }, strip));
     make("path", { d: `M${x(R.low) + 0.5},${top - 3}v-6H${x(R.high + 1) - 0.5}v6`, class: "bracket" }, strip);
     make("text", { x: (x(R.low) + x(R.high + 1)) / 2, y: 12, "text-anchor": "middle", class: "strip-t" }, strip,
-      `${nameOf(R.low)} to ${nameOf(R.high)}: ${R.high - R.low + 1} half steps in a row`);
+      GuideSite.t("{low} to {high}: {n} half steps in a row", { low: nameOf(R.low), high: nameOf(R.high), n: R.high - R.low + 1 }));
     for (let v = R.lo; v <= R.hi; v++) if (mod(v - R.notes[D.home]) === 0) {   // the home note's octaves
       make("line", { x1: x(v) + W / 2, y1: top + H, x2: x(v) + W / 2, y2: top + H + 6, class: "tick" }, strip);
       make("text", { x: x(v) + W / 2, y: top + H + 22, "text-anchor": "middle", class: "strip-t" }, strip, names[home]);
     }
-    make("text", { x: 0, y: top + H + 44, class: "strip-t small" }, strip, "pad 0");
-    make("text", { x: R.cells.length * W, y: top + H + 44, "text-anchor": "end", class: "strip-t small" }, strip, "pad " + last);
+    make("text", { x: 0, y: top + H + 44, class: "strip-t small" }, strip, GuideSite.t("pad {n}", { n: 0 }));
+    make("text", { x: R.cells.length * W, y: top + H + 44, "text-anchor": "end", class: "strip-t small" }, strip, GuideSite.t("pad {n}", { n: last }));
     const pads = (inside) => R.notes.filter(inside).length;
     const gaps = (from, to) => R.cells.slice(from - R.lo, to - R.lo).filter((k) => k === "gap").length;
-    const ends = (a, b, what) => a === b ? `${a} ${what} at each end` : `${a} ${what} at the low end and ${b} at the high end`;
-    document.getElementById("range-say").textContent =
-      `The ${R.notes.length} pads play ${new Set(R.notes).size} different notes, ${R.hi - R.lo} half steps from pad 0 to pad ${last}. ` +
-      `Green: the complete range, ${R.high - R.low + 1} half steps in a row, ${nameOf(R.low)} to ${nameOf(R.high)}, each on a pad. ` +
-      `Red: ${ends(pads((v) => v < R.low), pads((v) => v > R.high), "pads")}, outside it: the bass corner on your left, the high one on your right. ` +
-      `There the gaps begin: ${ends(gaps(R.lo, R.low), gaps(R.high + 1, R.hi + 1), "half steps")} are on no pad. ` +
-      `The strip shows them: one cell for each half step from pad 0's note to pad ${last}'s, low to high, the home note ticked in each octave.`;
+    const padEnds = (a, b) => a === b ? GuideSite.t("{a} pads at each end", { a }) : GuideSite.t("{a} pads at the low end and {b} at the high end", { a, b });
+    const gapEnds = (a, b) => a === b ? GuideSite.t("{a} half steps at each end", { a })
+      : GuideSite.t("{a} half steps at the low end and {b} at the high end", { a, b });
+    document.getElementById("range-say").textContent = [
+      GuideSite.t("The {pads} pads play {notes} different notes, {span} half steps from pad 0 to pad {last}.",
+        { pads: R.notes.length, notes: new Set(R.notes).size, span: R.hi - R.lo, last }),
+      GuideSite.t("Green: the complete range, {n} half steps in a row, {low} to {high}, each on a pad.",
+        { n: R.high - R.low + 1, low: nameOf(R.low), high: nameOf(R.high) }),
+      GuideSite.t("Red: {ends}, outside it: the bass corner on your left, the high one on your right.",
+        { ends: padEnds(pads((v) => v < R.low), pads((v) => v > R.high)) }),
+      GuideSite.t("There the gaps begin: {ends} are on no pad.", { ends: gapEnds(gaps(R.lo, R.low), gaps(R.high + 1, R.hi + 1)) }),
+      GuideSite.t("The strip shows them: one cell for each half step from pad 0's note to pad {last}'s, low to high, the home note ticked in each octave.", { last }),
+    ].join(" ");
   }
   // The modes of a major key in order of brightness, Lydian the brightest: the order in which the sweep plays them
   const MODES = ["Lydian", "Ionian (major)", "Mixolydian", "Dorian", "Aeolian (minor)", "Phrygian", "Locrian"];
@@ -1106,6 +1128,8 @@ GuideTheory.run(function () {
   }
   // The pads of mode k (none for -1) as playing, the pad `now` sounding
   function lightSweep(k, now) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const S = SWEEP, mine = k < 0 ? [] : S.needed.slice(S.starts[k], S.starts[k] + S.size + 1).map((d) => PLACE.low + d);
     sweepPads.forEach((sp, n) => {
       const v = S.range.notes[n], on = mine.includes(v), cur = on && n === now;
@@ -1116,7 +1140,7 @@ GuideTheory.run(function () {
       b.classList.toggle("on", sweep.timer !== null && (sweep.which === i || sweep.which === -1 && i === k));
       b.setAttribute("aria-pressed", String(sweep.timer !== null && sweep.which === i));
     });
-    document.getElementById("modes-all").textContent = sweep.timer !== null && sweep.which === -1 ? "■ Stop" : "▶ Play the sweep";
+    document.getElementById("modes-all").textContent = sweep.timer !== null && sweep.which === -1 ? t("■ Stop") : t("▶ Play the sweep");
   }
   // Play mode `which` (-1: the seven in order, a beat's pause between two), each note lit as it sounds; the same
   // again stops it
@@ -1217,7 +1241,7 @@ GuideTheory.run(function () {
       const far = Math.abs(p[0] + p[1]) === 2, centre = p[0] === 0 && p[1] === 0;
       const [x, y] = at(p, r);
       make("polygon", { points: hexPoints(x, y, r * 0.95), class: "pad " + (centre ? "home" : far ? "far" : p[1] === 0 ? "diag" : "") }, svg);
-      if (centre) { make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nm on-dark" }, svg, "pad"); continue; }
+      if (centre) { make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nm on-dark" }, svg, GuideSite.t("pad")); continue; }
       const d = pitchIn(steps, p);
       make("text", { x, y: y - 6, "text-anchor": "middle", "dominant-baseline": "central", class: "lbl" }, svg, signed(d));
       make("text", { x, y: y + 10, "text-anchor": "middle", "dominant-baseline": "central", class: "lbl2" }, svg, SHORT[Math.abs(d) % N]);
@@ -1230,8 +1254,9 @@ GuideTheory.run(function () {
   let t = 0, follow = [0, 1], notes = [], trail = null;
   const lerpAt = (p, s) => at([p[0], p[1] * (1 - 2 * s)], MR);
   function steps(a, b) {   // "2 up-right and 1 down-left" for (a, b)
-    const part = (n, upWord, downWord) => n === 0 ? "" : `${Math.abs(n)} ${n > 0 ? upWord : downWord}`;
-    return [part(a, "up-right", "down-left"), part(b, "up-left", "down-right")].filter(Boolean).join(" and ") || "the home pad itself";
+    const ur = a === 0 ? "" : a > 0 ? GuideSite.t("{n} up-right", { n: a }) : GuideSite.t("{n} down-left", { n: -a });
+    const ul = b === 0 ? "" : b > 0 ? GuideSite.t("{n} up-left", { n: b }) : GuideSite.t("{n} down-right", { n: -b });
+    return ur && ul ? GuideSite.t("{a} and {b}", { a: ur, b: ul }) : ur || ul || GuideSite.t("the home pad itself");
   }
   function drawMirror() {
     clear(mirrorSvg);
@@ -1249,7 +1274,7 @@ GuideTheory.run(function () {
     trail = make("line", { class: "trail" }, mirrorSvg);
     notes = all.map((p) => {
       const g = make("g", { class: "mv-note" + (p[0] === 0 && p[1] === 0 ? " home" : p[1] === 0 ? " ondiag" : ""), tabindex: 0, role: "button",
-        "aria-label": "Follow " + names[mod(home + pitch("exquis", p))] }, mirrorSvg);
+        "aria-label": GuideSite.t("Follow {note}", { note: names[mod(home + pitch("exquis", p))] }) }, mirrorSvg);
       make("circle", { cx: 0, cy: 0, r: MR * 0.72, class: "note-dot" }, g);
       make("text", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", class: "nm" }, g, names[mod(home + pitch("exquis", p))]);
       const pick = () => { follow = p; placeNotes(); };
@@ -1271,8 +1296,9 @@ GuideTheory.run(function () {
     trail.setAttribute("x1", ax); trail.setAttribute("y1", ay); trail.setAttribute("x2", bx); trail.setAttribute("y2", by);
     const name = names[mod(home + pitch("exquis", follow))], homeName = names[home];
     document.getElementById("mirror-say").textContent = follow[1] === 0
-      ? `${name} is on the major-third diagonal (${steps(follow[0], 0)} of ${homeName}): it stays put.`
-      : `${name}: ${steps(follow[0], follow[1])} of ${homeName} on the Exquis layout, ${steps(follow[0], -follow[1])} on the Tonnetz layout.`;
+      ? GuideSite.t("{note} is on the major-third diagonal ({steps} of {home}): it stays put.", { note: name, steps: steps(follow[0], 0), home: homeName })
+      : GuideSite.t("{note}: {steps} of {home} on the Exquis layout, {other} on the Tonnetz layout.",
+        { note: name, steps: steps(follow[0], follow[1]), home: homeName, other: steps(follow[0], -follow[1]) });
     document.getElementById("to-exquis").classList.toggle("on", t === 0);
     document.getElementById("to-tonnetz").classList.toggle("on", t === 1);
   }
@@ -1303,7 +1329,7 @@ GuideTheory.run(function () {
     clear(svg);
     svg.setAttribute("viewBox", "0 0 640 300");
     const stays = D.times7.map((m, d) => m === d);
-    [["Round by half steps", 160, (k) => k], ["Round by fifths", 480, (k) => D.times7[k]]].forEach(([title, cx, at]) => {
+    [[GuideSite.t("Round by half steps"), 160, (k) => k], [GuideSite.t("Round by fifths"), 480, (k) => D.times7[k]]].forEach(([title, cx, at]) => {
       make("text", { x: cx, y: 22, "text-anchor": "middle", class: "nm" }, svg, title);
       make("circle", { cx, cy: 160, r: 100, class: "ring" }, svg);
       for (let k = 0; k < N; k++) {
@@ -1319,7 +1345,7 @@ GuideTheory.run(function () {
   D.times7.forEach((m, d) => {
     const tr = document.createElement("tr");
     tr.className = m === d ? "stay" : D.times7[m] === d && (d === 1 || d === 7) ? "swap" : "";
-    tr.innerHTML = `<td>${d} · ${WORDS[d]}</td><td>${m} · ${WORDS[m]}</td>`;
+    tr.innerHTML = `<td>${d} · ${INTERVALS[d]}</td><td>${m} · ${INTERVALS[m]}</td>`;
     sevenTable.appendChild(tr);
   });
 
@@ -1570,7 +1596,7 @@ GuideTheory.run(function () {
       card.tabIndex = 0;
       card.setAttribute("role", "button");
       card.innerHTML = `<h4></h4><p class="aka" hidden></p><p class="notes"></p><div class="two">` +
-        LAYOUTS.map((l) => `<div><svg aria-hidden="true"></svg><p class="lay">${TITLE[l]}</p></div>`).join("") + "</div>";
+        LAYOUTS.map((l) => `<div><svg aria-hidden="true"></svg><p class="lay">${layoutTitle(l)}</p></div>`).join("") + "</div>";
       const hear = () => {
         stopAll();
         for (const c of shapeCards) c.card.classList.toggle("on", c.card === card);
@@ -1587,7 +1613,7 @@ GuideTheory.run(function () {
     for (const { card, q } of shapeCards) {
       const name = names[home] + q.q;
       card.classList.remove("on");
-      card.setAttribute("aria-label", "Play " + name);
+      card.setAttribute("aria-label", GuideSite.t("Play {chord}", { chord: name }));
       card.querySelector("h4").textContent = name;
       const aka = card.querySelector(".aka"), also = alsoCalled(q.q, names[home]);
       aka.textContent = also;
@@ -1601,16 +1627,18 @@ GuideTheory.run(function () {
   const progs = document.getElementById("progs"), cards = [];
   const BEAT = 0.8;   // seconds a slot when played
   for (const pr of D.progressions) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const art = document.createElement("article");
     art.className = "prog";
     art.innerHTML = `<h3></h3><div class="chips"></div><div class="slots"></div><p class="say"></p><p class="hint"></p>
-      <div class="bar"><button class="ctl play" type="button">▶ Play the loop</button></div>
-      <div class="pair">` + LAYOUTS.map((l) => `<figure data-layout="${l}"><p class="figtitle">${TITLE[l]}</p><div class="pathrow">
-      <svg class="path" role="img" aria-label="The roots on the ${TITLE[l]}"></svg><div class="minis"></div></div></figure>`).join("") + "</div>";
+      <div class="bar"><button class="ctl play" type="button">${t("▶ Play the loop")}</button></div>
+      <div class="pair">` + LAYOUTS.map((l) => `<figure data-layout="${l}"><p class="figtitle">${t(TITLE[l])}</p><div class="pathrow">
+      <svg class="path" role="img" aria-label="${t("The roots on the {layout}", { layout: t(TITLE[l]) })}"></svg><div class="minis"></div></div></figure>`).join("") + "</div>";
     progs.appendChild(art);
     art.querySelector("h3").textContent = pr.name;
     const card = { pr, art, lights: {}, timer: null,
-      idle: () => { art.querySelector(".play").textContent = "▶ Play the loop"; } };
+      idle: () => { art.querySelector(".play").textContent = t("▶ Play the loop"); } };
     art.querySelector(".play").addEventListener("click", () => play(card));
     cards.push(card);
   }
@@ -1655,15 +1683,17 @@ GuideTheory.run(function () {
         slots.appendChild(s);
         const m = document.createElement("span");
         m.className = "mv" + (loop.moves[i] ? "" : " weak");
-        m.title = loop.moves[i] ? "strong move" : "weak move";
+        m.title = loop.moves[i] ? GuideSite.t("strong move") : GuideSite.t("weak move");
         slots.appendChild(m);
       });
       const rests = loop.anchors.map((a) => loop.slots[a - 1].map((k) => `${chordName(pr, k, names, keyHome)} (${pr.numerals[k]})`).join("→"));
       const two = new Set(pr.chords.map((c) => c[0])).size === 2;
-      art.querySelector(".say").textContent = `${loop.label[0].toUpperCase() + loop.label.slice(1)}, ` +
-        (rests.length ? `arrives on ${[...new Set(rests)].join(" and ")}.` : "keeps moving.") +
-        (two ? " A loop of two chords: reading it this way is our extension of the model." : "");
-      art.querySelector(".hint").textContent = "The app's line: " + loop.line;
+      const label = loop.label[0].toUpperCase() + loop.label.slice(1);
+      art.querySelector(".say").textContent =
+        (rests.length ? GuideSite.t("{label}, arrives on {chords}.", { label, chords: [...new Set(rests)].join(" " + GuideSite.t("and") + " ") })
+          : GuideSite.t("{label}, keeps moving.", { label })) +
+        (two ? " " + GuideSite.t("A loop of two chords: reading it this way is our extension of the model.") : "");
+      art.querySelector(".hint").textContent = GuideSite.t("The app's line: {line}", { line: loop.line });
       for (const layout of LAYOUTS) {
         const fig = art.querySelector(`figure[data-layout="${layout}"]`), P = pr.pads[layout];
         card.lights[layout] = drawPath(fig.querySelector("svg.path"), layout, P.roots, P.shapes, loop, names, keyHome);
@@ -1673,7 +1703,7 @@ GuideTheory.run(function () {
         pr.chords.forEach((c, i) => {
           const m = document.createElement("button");
           m.className = "mini"; m.type = "button";
-          m.setAttribute("aria-label", "Play " + chordName(pr, i, names, keyHome));
+          m.setAttribute("aria-label", GuideSite.t("Play {chord}", { chord: chordName(pr, i, names, keyHome) }));
           m.innerHTML = `<svg aria-hidden="true"></svg>${chordName(pr, i, names, keyHome)}`;
           m.addEventListener("click", () => hear(i));
           minis.appendChild(m);
@@ -1699,10 +1729,12 @@ GuideTheory.run(function () {
   }
   function stopAll() { cards.forEach(stop); stop(sweep); }
   function play(card) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     if (card.timer) { stop(card); return; }
     stopAll();
     const keyHome = home, chords = card.pr.chords;
-    card.art.querySelector(".play").textContent = "■ Stop";
+    card.art.querySelector(".play").textContent = t("■ Stop");
     let i = 0, rounds = 0;
     const next = () => {
       const beats = chords[i][2];

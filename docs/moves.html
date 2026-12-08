@@ -483,7 +483,9 @@ body.richer .richer-more { display: none; }
 // and letters, the keys' usual names, each letter's note, the degrees, the root moves in words. What is the page's
 // own: the roles of the notes (colours), the voicing of the chords on the drawn keyboard and the chips of each move.
 // The arithmetic of notes is hearsight/webui/theory.js's (Theory.up, on the table's clock).
-function guideMusic(data) {
+// `t` gives the words in the page's language (GuideSite.t in the browser: scripts/i18n.mjs); by default the English,
+// each {name} filled in as GuideSite.t fills it
+function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s)) {
   const N = data.keys.length;                           // notes to the octave
   const mod = (a) => Theory.up(0, a, N);
   const LETTERS = data.letters.map((l) => l[0]), NAT = data.letters.map((l) => l[1]);
@@ -622,16 +624,16 @@ function guideMusic(data) {
     const p = pair(a.voicing.filter((n) => !forced.some(([x]) => x === n)), b.voicing.filter((n) => !forced.some(([, y]) => y === n)));
     const chip = (o, n, point) => {
       const step = n.midi - o.midi;
-      if (!step) return { from: o.pc, to: n.pc, text: o.name + " stays", kind: "stay", point };
+      if (!step) return { from: o.pc, to: n.pc, text: t("{note} stays", { note: o.name }), kind: "stay", point };
       return { from: o.pc, to: n.pc, text: o.name + (step > 0 ? " ↗ " : " ↘ ") + n.name,
         kind: point || (o.out && Math.abs(step) === 1) ? "res" : "move", point };
     };
     return {
-      distance: d, strong: data.strong.includes(d), words: data.root_words[d],
-      bass: a.slash || b.slash ? "bass " + data.root_words[bd] : null,
+      distance: d, strong: data.strong.includes(d), words: t(data.root_words[d]),
+      bass: a.slash || b.slash ? t("bass {move}", { move: t(data.root_words[bd]) }) : null,
       chips: [...forced.map(([o, n]) => chip(o, n, true)), ...p.pairs.map(([o, n]) => chip(o, n, false)),
         ...p.added.map((n) => ({ from: null, to: n.pc, text: "+ " + n.name, kind: "add", point: false })),
-        ...p.dropped.map((o) => ({ from: o.pc, to: null, text: o.name + " ends", kind: "end", point: false }))],
+        ...p.dropped.map((o) => ({ from: o.pc, to: null, text: t("{note} ends", { note: o.name }), kind: "end", point: false }))],
     };
   }
 
@@ -641,8 +643,9 @@ function guideMusic(data) {
   // distances up from the major home (a minor form's are up from the minor home)
   function tendencyWords(key, [kind, note, outcome, to], at, before, after) {
     const name = (d, names) => { const pc = mod(key.pc + at(d)); return names[pc] || key.names[pc]; };
-    return `the ${kind} ${name(note, before)} `
-      + (outcome === "resolves" ? `${data.tendency_verbs[kind]} ${name(to, after)}` : outcome);
+    return outcome === "resolves"
+      ? t("the {kind} {note} {verb} {to}", { kind: t(kind), note: name(note, before), verb: t(data.tendency_verbs[kind]), to: name(to, after) })
+      : t("the {kind} {note} {outcome}", { kind: t(kind), note: name(note, before), outcome: t(outcome) });
   }
   // Each junction's tendency tones in words (`tendencies`: the data's for each junction), on the junctions of a chain,
   // each note named by its chord
@@ -665,7 +668,7 @@ function guideMusic(data) {
     return withTendencies(chain(key, move[level].map(chordOf), halves), key, move.tendencies[level]);
   }
   // What a bass run says (moves.run_words): its words, up or down, then its notes named in the key
-  const runWords = (key, [, , down, notes]) => data.run_words[down ? 1 : 0] + ", "
+  const runWords = (key, [, , down, notes]) => t(data.run_words[down ? 1 : 0]) + ", "
     + notes.map((d) => key.names[mod(key.pc + d)]).join(" ");
   // A long progression (an index of data.progressions), each junction with its label (a move's id, or null) and,
   // apart from it, what moves where no move covers it (`plain`: the root move in words, or null where a move does),
@@ -680,17 +683,18 @@ function guideMusic(data) {
     got.junctions.forEach((j, i) => {
       const run = prog.runs.find(([start, n]) => start <= i && i < start + n - 1);
       j.label = prog.junctions[i];
-      j.plain = prog.plain[i] !== null && run ? prog.plain[i] + "; " + runWords(key, run) : prog.plain[i];
+      j.plain = prog.plain[i] !== null && run ? t("{plain}; {run}", { plain: t(prog.plain[i]), run: runWords(key, run) })
+        : prog.plain[i] && t(prog.plain[i]);
     });
     got.chords.forEach((ch, i) => {
       const a = prog.applied[i];
       const over = a ? got.chords.slice(i + 1, a[1]).map((c) => c.name) : [];   // the chords between, read across
-      const tail = over.length ? ", " + data.across_word + " " + over.join(" ") : "";
-      ch.applied = a ? data.applied_marks[a[0]] + " " + got.chords[a[1]].name + tail : null;
-      ch.appliedWords = a ? data.applied_words[a[0]] + " " + got.chords[a[1]].name + tail : null;
+      const tail = over.length ? ", " + t(data.across_word) + " " + over.join(" ") : "";
+      ch.applied = a ? t(data.applied_marks[a[0]]) + " " + got.chords[a[1]].name + tail : null;
+      ch.appliedWords = a ? t(data.applied_words[a[0]]) + " " + got.chords[a[1]].name + tail : null;
     });
     got.left = prog.left.length < prog.applied.length
-      ? data.left_words + ": " + prog.left.map((i) => got.chords[i].name).join(" ") : null;
+      ? t("{words}: {chords}", { words: t(data.left_words), chords: prog.left.map((i) => got.chords[i].name).join(" ") }) : null;
     return got;
   }
   // A minor form (data.minor_forms, its chords written up from the minor home, data.minor_home) in the relative minor
@@ -707,12 +711,13 @@ function guideMusic(data) {
   // a chord, its root, its notes (the bass with them) and the MIDI notes it sounds, the bass first
   function panelKey(k) {
     const key = keyOf(k);
-    return { tonic: key.pc, scale: key.scale, names: key.names, label: key.name + " major" };
+    return { tonic: key.pc, scale: key.scale, names: key.names, label: t("{key} major", { key: key.name }) };
   }
   // The key of a minor form's card: the relative minor's tonic, the same notes from it, the same names
   function panelMinorKey(k) {
     const key = keyOf(k), tonic = mod(key.pc + data.minor_home), i = key.scale.indexOf(tonic);
-    return { tonic, scale: [...key.scale.slice(i), ...key.scale.slice(0, i)], names: key.names, label: key.names[tonic] + " minor" };
+    return { tonic, scale: [...key.scale.slice(i), ...key.scale.slice(0, i)], names: key.names,
+      label: t("{key} minor", { key: key.names[tonic] }) };
   }
   const panelChord = (ch) => ({ name: ch.name, root: ch.root, pcs: ch.notes, notes: [ch.bassMidi, ...ch.voicing.map((n) => n.midi)] });
 
@@ -809,7 +814,7 @@ function guideMusic(data) {
     const plain = ([, q, bass]) => (q === "" || q === "m") && bass === null;
     return data.moves.filter((m) => m.tri.every(plain) && !words.some((w) => w.test(m.name + " " + m.say))).map((m) => m.id);
   }
-  return { N, LO, HI, data, card, strip, minorCard, keyOf, panelKey, panelMinorKey, panelChord, variationStrip, nameIn,
+  return { N, LO, HI, data, t, card, strip, minorCard, keyOf, panelKey, panelMinorKey, panelChord, variationStrip, nameIn,
     variationApplied, typedStart, variations, variationActions, cadence, triadMoves };
 }
 if (typeof module !== "undefined") module.exports = guideMusic;
@@ -820,7 +825,65 @@ if (typeof module !== "undefined") module.exports = guideMusic;
 function init() {
   const $ = (id) => document.getElementById(id);
   const esc = Util.esc;
-  const M = guideMusic(JSON.parse($("moves-table").textContent)), D = M.data;
+  const M = guideMusic(JSON.parse($("moves-table").textContent), GuideSite.t), D = M.data, t = M.t;
+  // The table's words for people to read (hearsight/moves.py: the groups, the moves and what they say, the long
+  // progressions and the starts, the root moves, the tendency tones, the applied chords' marks) are shown through t;
+  // each is written out here, a call of t on its literal, only so that scripts/i18n.mjs catalogues it (one the table
+  // gains later shows in English until it is added here)
+  const tableWords = () => [
+    t("Coming home"), t("A dominant for another chord"), t("Colour on the spot"), t("Bass lines and passing chords"),
+    t("Famous chains"), t("The resolution"),
+    t("The tense chord leans on home and falls into it: the ear hears “done”."), t("Two-five-one"),
+    t("One more strong step before home: two pulls in a row make the arrival feel earned."), t("The amen"),
+    t("Home from the other side: no leading note, a soft settling."), t("The false ending"),
+    t("The dominant promises home and lands next door, on its sad neighbour."), t("Dominant with no third"),
+    t("The dominant without its leading note: a soft, open pull home instead of a sharp one."),
+    t("Held, then let go"), t("The dominant holds back its third, then lets it fall into place."),
+    t("The tritone substitution"),
+    t("The dominant's stand-in from a tritone away: the same two tense notes, over a bass that slides a half step down into home."),
+    t("The back door"),
+    t("Home reached from a whole step below, through chords borrowed from minor: warm instead of sharp."),
+    t("The aeolian cadence"),
+    t("Two major chords borrowed from minor step up into a major home, its form with a Picardy third: a bright, heroic arrival."),
+    t("The crying turn"),
+    t("A major chord from outside the key, whose raised note climbs a half step into the minor chord: a sudden, tearful lift."),
+    t("Two-five into vi"), t("The crying turn with its own run-up: the two-five-one of the minor key."),
+    t("Home turns dominant"), t("Home takes a lowered seventh and turns restless: now it leans into IV."),
+    t("Two-five into IV"),
+    t("Home borrows a seventh and becomes a dominant: the music tips forward into IV instead of resting."),
+    t("The dominant's dominant"), t("A dominant aimed at the dominant: the pull home gets a pull of its own."),
+    t("A dominant for ii"), t("The vi chord turns major and pushes into ii: a lift where the ear expected calm."),
+    t("Major turns minor"), t("Same root, one note sinks a half step: bright turns soft without going anywhere."),
+    t("The minor fourth"), t("IV darkens to minor; its lowered note sinks a half step into home: bittersweet."),
+    t("The line inside the chord"), t("The chord stands still while one inner note walks down by half steps."),
+    t("The bass walks down"),
+    t("The bass slides down the scale while the notes above barely move: one smooth singing line."),
+    t("The passing diminished"), t("A tense chord squeezed between two neighbours: the bass climbs by half steps."),
+    t("The half-step slide"), t("The whole chord sinks by half steps: everything moves together, nothing resolves."),
+    t("Just the Two of Us"),
+    t("IV slips down a half step to a dominant that crowns the minor chord: smooth, wistful, urban."),
+    t("The royal road"),
+    t("Up a step, a drop that dodges home, then a fall of a fifth: J-pop's favourite four chords."),
+    t("The Komuro progression"),
+    t("Start sad, end home: the minor chord opens the door and the resolution closes it."),
+    t("The Andalusian descent"), t("Four steps down the scale to a major chord that begs to climb back."),
+    t("The chain of fifths"),
+    t("Every root falls a fifth: three strong moves in a row, each chord the target of the last."),
+    t("The bass steps down"),
+    t("Home's bass slips a half step down under the dominant: the leading note sings in the bass, and a line begins, wherever it goes next."),
+    t("The dominant promises home and lands next door, a half step up, on the major chord of the sixth degree."),
+    t("The Canon"), t("The Canon with two-fives"), t("Home and IV, with applied chords"),
+    t("Each dominant after its own V and ii"), t("down a 4th: strong"), t("up a half step: strong"),
+    t("up a 4th: strong"), t("up a step: strong"), t("down a 3rd: weak"), t("down a step: strong"),
+    t("down a half step: strong"), t("major turns minor"), t("dominant turns minor"), t("no move"),
+    t("up a half step"), t("up a step"), t("up a 3rd"), t("up a 4th"), t("a tritone"), t("down a 4th"),
+    t("down a 3rd"), t("down a step"), t("down a half step"), t("the bass line rises by step"),
+    t("the bass line falls by step"), t("leading note"), t("rises to"), t("seventh"), t("falls to"), t("ninth"),
+    t("fourth"), t("thirteenth"), t("leaps down to"), t("raised fifth"), t("stays"), t("does not resolve"), t("V of"),
+    t("tritone sub of V of"), t("backdoor dominant of"), t("ii of"), t("the applied dominant of"),
+    t("the tritone substitute of the dominant of"), t("the backdoor dominant of"), t("the ii of"),
+    t("Left without the applied chords"), t("across"), t("Home, then IV"), t("I vi IV V, as a loop"), t("ii V I"),
+    t("I V vi IV, as a loop"), t("i iv V in a minor key, as a loop")];
   let key = 0, level = "tri";
 
   // The ◐ button: one light / dark choice for the whole app (transcriptor.theme, kept as JSON as the app's pages keep
@@ -880,10 +943,11 @@ function init() {
   }
   // `round`: a loop, played round and back to its first chord
   function playButton(btn, owner, chords, marks, pk = () => M.panelKey(key), round = false) {
+    const { t } = M;   // the page's words (M is all this function is handed in scripts/guide_page_test.py)
     const light = (k) => {
       marks.forEach((p, j) => p.classList.toggle("now", k >= 0 && j === k % chords.length));
       btn.setAttribute("aria-pressed", String(k >= 0));
-      btn.textContent = k >= 0 ? "■ Stop" : "▶ Play";
+      btn.textContent = k >= 0 ? t("■ Stop") : t("▶ Play");
     };
     btn.addEventListener("click", () => {
       if (playing && playing.owner === owner) { stop(); return; }
@@ -903,16 +967,16 @@ function init() {
   // ---- cards, by group
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   $("groups").innerHTML = D.groups.map((g) => `<section class="group" id="${slug(g.name)}">
-    <h2>${esc(g.name)}</h2>
+    <h2>${esc(t(g.name))}</h2>
     <div class="cards">${D.moves.filter((m) => m.group === g.name).map((m) => `<article class="card" id="move-${m.id}"></article>`).join("")}</div>
   </section>`).join("");
   // The contents: home and the two ways back, each group with its moves under it, then the page's parts; a move or a
   // part shown only with richer chords is marked so (data-richer), and hidden with them
   const withTriads = new Set(M.triadMoves(GuideSite.GLOSSARY));
-  $("jump").innerHTML = `<li><a href="#cadence">Home, and two ways back</a></li>` + D.groups.map((g) => `<li><a href="#${slug(g.name)}">${esc(g.name)}</a>
-    <ol>${D.moves.filter((m) => m.group === g.name).map((m) => `<li${withTriads.has(m.id) ? "" : " data-richer"}><a href="#move-${m.id}">${esc(m.name)}</a></li>`).join("")}</ol></li>`).join("")
-    + [["long", "Long progressions"], ["variations", "Another progression"], ["reading", "Reading a chart"],
-      ["minor", "Reading a minor key"], ["sources", "Where the names come from"]]
+  $("jump").innerHTML = `<li><a href="#cadence">${t("Home, and two ways back")}</a></li>` + D.groups.map((g) => `<li><a href="#${slug(g.name)}">${esc(t(g.name))}</a>
+    <ol>${D.moves.filter((m) => m.group === g.name).map((m) => `<li${withTriads.has(m.id) ? "" : " data-richer"}><a href="#move-${m.id}">${esc(t(m.name))}</a></li>`).join("")}</ol></li>`).join("")
+    + [["long", t("Long progressions")], ["variations", t("Another progression")], ["reading", t("Reading a chart")],
+      ["minor", t("Reading a minor key")], ["sources", t("Where the names come from")]]
       .map(([id, text]) => `<li${id === "sources" ? "" : " data-richer"}><a href="#${id}">${text}</a></li>`).join("");
   // The line of the contents being read is marked, as in the two other guides: of the groups, cards and parts in
   // the top quarter of the window, the one a link was last followed to, else the lowest (a card inside its group),
@@ -942,49 +1006,53 @@ function init() {
         const j = junctions[i - 1];
         pianos += `<span class="arr${j.strong ? "" : " weak"}" aria-hidden="true"></span>`;
         juncs += `<div class="junc"><div class="head"><b>${esc(chords[i - 1].name)} → ${esc(ch.name)}</b>
-          <span>${esc(j.words)}</span><span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? "strong" : "weak"}</span>
+          <span>${esc(j.words)}</span><span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? t("strong") : t("weak")}</span>
           ${j.bass ? `<span class="bassmv">${esc(j.bass)}</span>` : ""}</div>
           <div class="mvs">${j.chips.map((x) => `<span class="mc ${x.kind}">${esc(x.text)}</span>`).join("")}</div>
           ${j.tendencies.length ? `<p class="tt">${esc(j.tendencies.join("; "))}</p>` : ""}</div>`;
       }
-      pianos += `<button type="button" class="pk" aria-label="Play ${esc(ch.name)}: ${esc(noteList(ch))}">
+      pianos += `<button type="button" class="pk" aria-label="${esc(t("Play {chord}: {notes}", { chord: ch.name, notes: noteList(ch) }))}">
         <span class="cn">${esc(ch.name)}</span>${piano(ch)}<span class="rn">${esc(ch.num)}</span></button>`;
     });
     const cols = chords.map(() => "minmax(0, 1fr)").join(" 12px ");
     const el = $((minor ? "minor-" : "move-") + move.id), owner = (minor ? "minor-" : "card-") + move.id;
     const pk = minor ? () => M.panelMinorKey(key) : () => M.panelKey(key);
-    el.innerHTML = `<h3>${esc(move.name)}</h3>
-      <p class="nums">${minor ? esc(pk().label) + ": " : ""}${chords.map((ch) => esc(ch.num)).join(" → ")}</p>
+    const nums = chords.map((ch) => ch.num).join(" → ");
+    el.innerHTML = `<h3>${esc(t(move.name))}</h3>
+      <p class="nums">${esc(minor ? t("{key}: {numerals}", { key: pk().label, numerals: nums }) : nums)}</p>
       <div class="pianos${four ? " four" : ""}" style="grid-template-columns: ${cols}">${pianos}</div>${juncs}
-      <div class="foot"><button type="button" class="playbtn" aria-pressed="false">▶ Play</button><p>${esc(move.say)}</p></div>`;
+      <div class="foot"><button type="button" class="playbtn" aria-pressed="false">${t("▶ Play")}</button><p>${esc(t(move.say))}</p></div>`;
     playButton(el.querySelector(".playbtn"), owner, chords, [...el.querySelectorAll(".pk")], pk);
   }
   $("minor-cards").innerHTML = D.minor_forms.map((m) => `<article class="card" id="minor-${m.id}"></article>`).join("");
 
   // ---- the long progressions
-  const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"];
-  const counted = (n, what) => `${NUMBER[n]} ${what}${n === 1 ? "" : "s"}`;
+  const NUMBER = [t("No"), t("One"), t("Two"), t("Three"), t("Four"), t("Five"), t("Six"), t("Seven"), t("Eight"), t("Nine"),
+    t("Ten"), t("Eleven")];
+  // n things, in words: `one` and `many` are the words for one and for any other count, {n} the number
+  const counted = (n, one, many) => (n === 1 ? one : many).replace("{n}", NUMBER[n]);
   $("strips").innerHTML = D.progressions.map((p, i) => `<div class="long" id="progression-${i}">
-    <h3>${esc(p.name)}</h3>
+    <h3>${esc(t(p.name))}</h3>
     <p class="lead"></p><div class="strip"></div><p class="left-line"></p>
-    <button type="button" class="playbtn" aria-pressed="false">▶ Play</button></div>`).join("");
+    <button type="button" class="playbtn" aria-pressed="false">${t("▶ Play")}</button></div>`).join("");
   function renderStrip(p) {
     const el = $("progression-" + p), { chords, junctions, left } = M.strip(key, p);
     let html = "";
     chords.forEach((ch, i) => {
       if (i) {
         const j = junctions[i - 1], move = j.label && D.moves.find((m) => m.id === j.label);
-        html += `<div class="sj${j.tendencies.length ? " has-tt" : ""}"><i class="dot${j.strong ? "" : " weak"}" title="${j.strong ? "strong" : "weak"}: ${esc(j.words)}"></i>
-          ${move ? `<a href="#move-${move.id}">${esc(move.name)}</a>` : `<span class="plain">${esc(j.plain || "")}</span>`}
+        html += `<div class="sj${j.tendencies.length ? " has-tt" : ""}"><i class="dot${j.strong ? "" : " weak"}" title="${esc(j.strong ? t("strong: {move}", { move: j.words }) : t("weak: {move}", { move: j.words }))}"></i>
+          ${move ? `<a href="#move-${move.id}">${esc(t(move.name))}</a>` : `<span class="plain">${esc(j.plain || "")}</span>`}
           ${j.tendencies.length ? `<span class="tt">${esc(j.tendencies.join("; "))}</span>` : ""}</div>`;
       }
-      html += `<button type="button" class="sc" aria-label="Play ${esc(ch.name)}: ${esc(noteList(ch))}${ch.applied ? `; ${esc(ch.appliedWords)}` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ch.applied ? `<small class="ap" title="${esc(ch.appliedWords)}">${esc(ch.applied)}</small>` : ""}</button>`;
+      html += `<button type="button" class="sc" aria-label="${esc(t("Play {chord}: {notes}", { chord: ch.name, notes: noteList(ch) }))}${ch.applied ? `; ${esc(ch.appliedWords)}` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ch.applied ? `<small class="ap" title="${esc(ch.appliedWords)}">${esc(ch.applied)}</small>` : ""}</button>`;
     });
     el.querySelector(".strip").innerHTML = html;
     el.querySelector(".left-line").textContent = left || "";
     el.querySelector(".left-line").hidden = !left;
     const strong = junctions.filter((j) => j.strong).length;
-    el.querySelector(".lead").textContent = `${counted(strong, "strong move")} and ${counted(junctions.length - strong, "weak one").toLowerCase()}.`;
+    el.querySelector(".lead").textContent = t("{strong} and {weak}.", { strong: counted(strong, t("{n} strong move"), t("{n} strong moves")),
+      weak: counted(junctions.length - strong, t("{n} weak one"), t("{n} weak ones")).toLowerCase() });
     const old = el.querySelector(".playbtn"), btn = old.cloneNode(true);   // a fresh button: no listener of the last key
     old.replaceWith(btn);
     playButton(btn, "strip-" + p, chords, [...el.querySelectorAll(".sc")]);
@@ -993,13 +1061,13 @@ function init() {
   // ---- another progression from one: the state (M.variations) kept while the key changes, made again for another
   // start or level; the strip (a tile sounds its chord and chooses it), the steps the chosen chord allows (each taken
   // by its button), the steps taken in words with Undo on the last
-  const HEADINGS = { adding: "Add in front of it", replacing: "Put in its place", rotating: "Start the loop on it" };
-  const MARKS = { adding: "added", replacing: "in place" };
+  const HEADINGS = { adding: t("Add in front of it"), replacing: t("Put in its place"), rotating: t("Start the loop on it") };
+  const MARKS = { adding: t("added"), replacing: t("in place") };
   let varState = null, typed = null;   // typed: the start typed by name, kept until another start is chosen
   // The menu's last line, "the chords typed", shows only while they are the start: every fixed start can then be
   // chosen again, the one that was there too
-  $("var-start").innerHTML = D.starts.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join("")
-    + `<option value="typed" hidden>the chords typed</option>`;
+  $("var-start").innerHTML = D.starts.map((st, i) => `<option value="${i}">${esc(t(st.name))}</option>`).join("")
+    + `<option value="typed" hidden>${t("the chords typed")}</option>`;
   function renderVariations() {
     if (!varState) varState = M.variations(typed || +$("var-start").value, level);
     const st = varState, minor = st.start.minor, round = st.start.loop;
@@ -1011,17 +1079,18 @@ function init() {
     chords.forEach((ch, i) => {
       if (i) {
         const j = junctions[i - 1];
-        html += `<div class="sj bare"><i class="dot${j.strong ? "" : " weak"}" title="${j.strong ? "strong" : "weak"}: ${esc(j.words)}"></i></div>`;
+        html += `<div class="sj bare"><i class="dot${j.strong ? "" : " weak"}" title="${esc(j.strong ? t("strong: {move}", { move: j.words }) : t("weak: {move}", { move: j.words }))}"></i></div>`;
       }
       const on = changed.includes(i) && mark;
       const ap = applied.tiles[i];
-      html += `<button type="button" class="sc${on ? " changed" : ""}" aria-pressed="${i === st.selected()}" aria-label="${esc(ch.name)}, ${esc(ch.num)}: ${esc(noteList(ch))}${ap.mark ? `; ${esc(ap.words)}` : ""}${on ? `; ${mark} by the last step` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ap.mark ? `<small class="ap" title="${esc(ap.words)}">${esc(ap.mark)}</small>` : ""}${on ? `<small class="new">${mark}</small>` : ""}</button>`;
+      html += `<button type="button" class="sc${on ? " changed" : ""}" aria-pressed="${i === st.selected()}" aria-label="${esc(t("{chord}, {numeral}: {notes}", { chord: ch.name, numeral: ch.num, notes: noteList(ch) }))}${ap.mark ? `; ${esc(ap.words)}` : ""}${on ? esc(t("; {mark} by the last step", { mark })) : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ap.mark ? `<small class="ap" title="${esc(ap.words)}">${esc(ap.mark)}</small>` : ""}${on ? `<small class="new">${mark}</small>` : ""}</button>`;
     });
     const now = $("var-now");
     now.querySelector(".strip").innerHTML = html;
     now.querySelector(".left-line").textContent = applied.left || "";
     now.querySelector(".left-line").hidden = !applied.left;
-    now.querySelector(".lead").textContent = `${pk().label}, ${round ? "played as a loop" : "played once through"}: ${counted(chords.length, "chord").toLowerCase()}. Pick one.`;
+    now.querySelector(".lead").textContent = t("{key}, {how}: {count}. Pick one.", { key: pk().label,
+      how: round ? t("played as a loop") : t("played once through"), count: counted(chords.length, t("{n} chord"), t("{n} chords")).toLowerCase() });
     const old = now.querySelector(".playbtn"), btn = old.cloneNode(true);   // a fresh button: no listener of the last chart
     old.replaceWith(btn);
     const tiles = [...now.querySelectorAll(".sc")];
@@ -1033,10 +1102,10 @@ function init() {
     }));
     renderActions();
     const words = st.steps(key);
-    $("var-steps").innerHTML = `<h3>The steps so far</h3>` + (words.length
+    $("var-steps").innerHTML = `<h3>${t("The steps so far")}</h3>` + (words.length
       ? `<ol>${words.map((w, i) => `<li><span>${esc(w)}</span>${i === words.length - 1
-        ? `<button type="button" class="minibtn" id="var-undo">Undo</button>` : ""}</li>`).join("")}</ol>`
-      : `<p class="none">None yet: pick a chord on the strip, then one of its steps.</p>`);
+        ? `<button type="button" class="minibtn" id="var-undo">${t("Undo")}</button>` : ""}</li>`).join("")}</ol>`
+      : `<p class="none">${t("None yet: pick a chord on the strip, then one of its steps.")}</p>`);
     if (words.length) $("var-undo").addEventListener("click", () => { stop(); st.undo(); renderVariations(); focusChosen(); });
     $("var-again").disabled = !words.length;
   }
@@ -1047,11 +1116,11 @@ function init() {
   function renderActions() {
     const st = varState, got = M.variationActions(key, st), ch = got.chord;
     const rows = got.groups.flatMap((g) => g.rows);
-    $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(ch.num)}, chord ${ch.at + 1} of ${got.count}</small></h3>`
+    $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(t("{numeral}, chord {at} of {count}", { numeral: ch.num, at: ch.at + 1, count: got.count }))}</small></h3>`
       + (rows.length ? got.groups.map((g) => `<h4>${HEADINGS[g.family]}</h4><ul class="var-acts">${g.rows.map((r) =>
         `<li><button type="button" class="var-act" data-option="${r.index}" title="${esc(r.words)}"><b>${esc(r.chords)}</b>
         <span class="what">${esc(r.rule.name)}${r.form ? `, ${esc(r.form)}` : ""}</span></button><small class="src">${esc(r.rule.says)} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
-        : `<p class="none">No step from ${esc(ch.name)} here: pick another chord.</p>`);
+        : `<p class="none">${esc(t("No step from {chord} here: pick another chord.", { chord: ch.name }))}</p>`);
     for (const b of $("var-actions").querySelectorAll(".var-act")) {
       const o = rows.find((r) => r.index === +b.dataset.option);
       b.addEventListener("click", () => { stop(); st.take(o.option); renderVariations(); focusChosen(); });
@@ -1064,7 +1133,7 @@ function init() {
   // Chords typed by name: read in the key shown (Theory.typedChart); a name not read is said, and nothing starts
   function startTyped() {
     const text = $("var-typed").value, got = Theory.typedChart(text, key), status = $("var-typed-status");
-    if (got.unread.length) { status.textContent = `Not read: ${got.unread.join(", ")}`; return; }
+    if (got.unread.length) { status.textContent = t("Not read: {names}", { names: got.unread.join(", ") }); return; }
     status.textContent = "";
     if (!got.chart.length) return;
     stop();
@@ -1081,7 +1150,7 @@ function init() {
   // that play their two chords, the tile of the chord sounding lit (M.cadence: the cards of The resolution and The amen)
   function renderCadence() {
     const cad = M.cadence(key);
-    $("cad-chords").innerHTML = cad.tiles.map((t) => `<button type="button" class="sc" aria-label="Play ${esc(t.chord.name)}: ${esc(noteList(t.chord))}"><b>${esc(t.chord.name)}</b><small>${t.label}</small></button>`).join("");
+    $("cad-chords").innerHTML = cad.tiles.map((tile) => `<button type="button" class="sc" aria-label="${esc(t("Play {chord}: {notes}", { chord: tile.chord.name, notes: noteList(tile.chord) }))}"><b>${esc(tile.chord.name)}</b><small>${tile.label}</small></button>`).join("");
     const tiles = [...$("cad-chords").querySelectorAll(".sc")];
     tiles.forEach((p, i) => p.addEventListener("click", () => play([cad.tiles[i].chord], (k) => p.classList.toggle("now", k === 0), "cad-one")));
     $("cad-moves").innerHTML = cad.moves.map((m) => `<button type="button" class="playbtn" aria-pressed="false">▶ ${m.label}</button>`).join("");
@@ -1111,7 +1180,7 @@ function init() {
 
   // ---- controls
   const sel = $("key");
-  sel.innerHTML = D.keys.map((k, i) => `<option value="${i}">${esc(k.name)} major</option>`).join("");
+  sel.innerHTML = D.keys.map((k, i) => `<option value="${i}">${esc(t("{key} major", { key: k.name }))}</option>`).join("");
   sel.addEventListener("change", () => { key = +sel.value; renderAll(); });
   // The keyboard's own key ("key from my Exquis" on the pads): the major key of its notes (A minor: C major)
   GuideExquis.onDeviceKey((k) => { sel.value = String(k.major); sel.dispatchEvent(new Event("change")); });
@@ -1135,8 +1204,8 @@ function init() {
     for (const m of D.moves) $("move-" + m.id).hidden = !on && !withTriads.has(m.id);
     for (const li of document.querySelectorAll("#jump [data-richer]")) li.hidden = !on;
     document.querySelector(".guide-bar .seg").hidden = !on;
-    $("richer-said").textContent = on ? "Pick how many notes each chord has in the bar at the top."
-      : "The moves below are played with major and minor triads only.";
+    $("richer-said").textContent = on ? t("Pick how many notes each chord has in the bar at the top.")
+      : t("The moves below are played with major and minor triads only.");
     if (!on && level !== "tri") { setLevel("tri"); renderAll(); }
   }
   $("richer").addEventListener("change", () => setRicher($("richer").checked));

@@ -267,6 +267,441 @@ fr: Plus bas sur cette page
 js: Its tab: {name}
 fr: Son onglet : {name}
 
+js: Electric piano
+fr: Piano électrique
+
+js: Piano
+fr: Piano
+
+js: Strings
+fr: Cordes
+
+js: Simple synth
+fr: Synthé simple
+
+js: Block chords
+fr: Accords plaqués
+
+js: Arpeggios
+fr: Arpèges
+
+js: The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.
+fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide reste muet.
+
+js: Loading the {label}…
+fr: Chargement du son « {label} »…
+
+js: The {label} could not be loaded: the simple synth plays.
+fr: Le son « {label} » n’a pas pu être chargé : le synthé simple joue à sa place.
+
+js: Sound
+fr: Son
+
+js: Chords
+fr: Accords
+
+js: pointing at {name}
+fr: sous le pointeur : {name}
+
+js: {w} by {h} pixels
+fr: {w} sur {h} pixels
+
+js: {n} pixels wide
+fr: {n} pixels de large
+
+js: {n} pixels tall
+fr: {n} pixels de haut
+
+js: {panel}: {how}
+fr: {panel} : {how}
+
+js: drag its edge, or the left and right arrow keys; double-click for the default width
+fr: faites glisser son bord, ou utilisez les flèches gauche et droite ; double-clic pour la largeur par défaut
+
+js: drag its corner, or the arrow keys; double-click for the default size
+fr: faites glisser son coin, ou utilisez les flèches ; double-clic pour la taille par défaut
+
+js: drag it up or down, or the up and down arrow keys; double-tap for the default height
+fr: faites-le glisser vers le haut ou le bas, ou utilisez les flèches haut et bas ; touchez deux fois pour la hauteur par défaut
+
+js: The chords on the Exquis pads
+fr: Les accords sur les pads de l’Exquis
+
+js: Close the Exquis
+fr: Fermer l’Exquis
+
+js: Resize the Exquis panel
+fr: Redimensionner le panneau de l’Exquis
+
+js: The chords on a piano's keys
+fr: Les accords sur les touches d’un piano
+
+js: Close the piano
+fr: Fermer le piano
+
+js: Resize the piano panel
+fr: Redimensionner le panneau du piano
+
+js: Instrument
+fr: Instrument
+
+js: The chords on an instrument: the Exquis pads or a piano's keys (the switch inside the panel)
+fr: Les accords sur un instrument : les pads de l’Exquis ou les touches d’un piano (le choix se fait dans le panneau)
+
+js: Close
+fr: Fermer
+
+js: Drag to resize; double-click: the default size
+fr: Faites glisser pour redimensionner ; double-clic : la taille par défaut
+
+js: {a} and {b}
+fr: {a} et {b}
+
+js: a half step
+fr: d’un demi-ton
+
+js: a whole step
+fr: d’un ton
+
+js: {n} half steps
+fr: de {n} demi-tons
+
+js: the root
+fr: la fondamentale
+
+js: the third
+fr: la tierce
+
+js: the fifth
+fr: la quinte
+
+js: keeps {notes}, {roles}
+fr: garde {notes}, {roles}
+
+js: keeps no note
+fr: ne garde aucune note
+
+js: {from} up {how} to {to}
+fr: {from} monte {how} vers {to}
+
+js: {from} down {how} to {to}
+fr: {from} descend {how} vers {to}
+
+js: {from} moves up {how} to {to}
+fr: {from} monte {how} vers {to}
+
+js: {from} moves down {how} to {to}
+fr: {from} descend {how} vers {to}
+
+js: {keeps}; {went}: 1 half step in all
+fr: {keeps} ; {went} : 1 demi-ton en tout
+
+js: {keeps}; {went}: {total} half steps in all
+fr: {keeps} ; {went} : {total} demi-tons en tout
+
+js: arrives on {chords}
+fr: arrive sur {chords}
+
+js: keeps moving
+fr: reste en mouvement
+
+js: The notes on the Exquis's hexagonal pads
+fr: Les notes sur les pads hexagonaux de l’Exquis
+
+js: The notes on a piano's keys: for a reader who plays a piano or a keyboard
+fr: Les notes sur les touches d’un piano : pour qui joue du piano ou d’un clavier
+
+js: Instrument shown
+fr: Instrument affiché
+
+js: Light the notes sounding on the keyboard itself, in green, on its own layout (on a song or live page, a chord pointed at: every note of it; in a guide, each chord played until the next). From this browser (Chrome or Edge, which ask once to use MIDI devices), or, in a guide the app serves, through the PC the keyboard is plugged into (from a phone too). The keyboard plays as usual and the Exquis app can stay connected
+fr: Allume sur le clavier lui-même, en vert et selon sa propre disposition, les notes qui sonnent (sur une page de morceau ou d’écoute en direct, un accord pointé : toutes ses notes ; dans un guide, chaque accord joué jusqu’au suivant). Depuis ce navigateur (Chrome ou Edge, qui demandent une fois l’accès aux appareils MIDI) ou, dans un guide servi par l’application, par le PC auquel le clavier est branché (depuis un téléphone aussi). Le clavier joue comme d’habitude et l’application Exquis peut rester connectée
+
+js: Show the page's key on the keyboard's own scale display: its tonic and scale light as a key set on the Exquis does, and follow the key the page shows. It uses the Exquis's Developer Mode on its other-buttons zone only, so the pads play as usual (velocity, pressure, MPE). The browser asks once to let the page send SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0, read from it (the Exquis layout or the tilted Tonnetz; your own settings come back when it is off). Switched off, or the page closed, the keyboard's own key is put back. It can't run alongside the Ableton Live script, which drives the same display
+fr: Affiche la tonalité de la page sur l’affichage de gamme du clavier lui-même : sa tonique et sa gamme s’allument comme pour une tonalité réglée sur l’Exquis, et suivent la tonalité que montre la page. Seule la zone des autres boutons de l’Exquis passe en Developer Mode, donc les pads jouent comme d’habitude (vélocité, pression, MPE). Le navigateur demande une fois d’autoriser la page à envoyer du SysEx (Chrome ou Edge). Tant que c’est activé, les pads ici prennent aussi la disposition des notes du clavier et son pad 0, lus sur lui (la disposition Exquis ou le Tonnetz incliné ; vos propres réglages reviennent quand c’est désactivé). Une fois désactivé, ou la page fermée, le clavier retrouve sa propre tonalité. Ne peut pas fonctionner en même temps que le script Ableton Live, qui pilote le même affichage
+
+js: Show the keyboard's own key on the pads here: the tonic and scale its pads light, read from it (with the Exquis app open, the app's key, as the keyboard shows it), named when the scale has a name, its degrees otherwise. A guide takes it as its key; a song or live page keeps the key it hears in its text. Nothing of the page's is sent to the keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone
+fr: Affiche ici, sur les pads, la tonalité propre du clavier : la tonique et la gamme qu’allument ses pads, lues sur lui (avec l’application Exquis ouverte, la tonalité de l’application, telle que le clavier la montre), nommée quand la gamme a un nom, sinon par ses degrés. Un guide la prend comme tonalité ; une page de morceau ou d’écoute en direct garde dans son texte la tonalité qu’elle entend. Rien de la page n’est envoyé au clavier : seule la zone des autres boutons de l’Exquis passe en Developer Mode, pour lire, donc les pads jouent comme d’habitude. Le navigateur demande une fois d’autoriser la page à utiliser le SysEx (Chrome ou Edge). Tant que c’est activé, les pads ici prennent aussi la disposition des notes du clavier et son pad 0. Ne peut pas fonctionner en même temps que le script Ableton Live, qui utilise la même zone
+
+js: The MIDI device that "light my Exquis" and the key's switches use. Automatic: the first whose name holds "Exquis". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes (a synth would sound them) and the key's SysEx, meant only for an Exquis. The list fills once a switch has asked for MIDI
+fr: L’appareil MIDI qu’utilisent « allumer mon Exquis » et les boutons de tonalité. Automatique : le premier dont le nom contient « Exquis ». Aucun : pas de clavier, rien n’est envoyé et le navigateur ne demande pas l’accès MIDI. Choisissez-en un quand plusieurs sont connectés, ou quand le vôtre porte un autre nom (un hub, un port renommé) : un appareil qui ne s’appelle pas Exquis recevrait les notes des lumières (un synthé les ferait sonner) et le SysEx de la tonalité, destiné à un Exquis seulement. La liste se remplit dès qu’un bouton a demandé l’accès MIDI
+
+js: allow MIDI with SysEx in the browser
+fr: autorisez le MIDI avec SysEx dans le navigateur
+
+js: light my Exquis
+fr: allumer mon Exquis
+
+js: allow MIDI in the browser
+fr: autorisez le MIDI dans le navigateur
+
+js: key on my Exquis
+fr: tonalité vers mon Exquis
+
+js: key from my Exquis
+fr: tonalité depuis mon Exquis
+
+js: Exquis not found
+fr: Exquis introuvable
+
+js: Keyboard
+fr: Clavier
+
+js: key from your Exquis: {key}
+fr: tonalité de votre Exquis : {key}
+
+js: Piano keys with the current chord and scale
+fr: Touches de piano avec l’accord et la gamme en cours
+
+js: Move the keys
+fr: Déplacer les touches
+
+js: The keys an octave lower
+fr: Les touches une octave plus bas
+
+js: octave {note}
+fr: octave {note}
+
+js: The keys an octave higher
+fr: Les touches une octave plus haut
+
+js: Key
+fr: Tonalité
+
+js: The key's home note (degree 1): a dot on its keys
+fr: La note maison de la tonalité (degré 1) : un point sur ses touches
+
+js: tonic
+fr: tonique
+
+js: The notes of the key's scale: tinted keys
+fr: Les notes de la gamme de la tonalité : touches teintées
+
+js: scale
+fr: gamme
+
+js: Scale notes that plain major or natural minor don't have (F♯ in A Dorian): a line inside the key
+fr: Notes de la gamme que n’ont ni le majeur ni le mineur naturel (F♯ en A dorien) : un trait à l’intérieur de la touche
+
+js: altered
+fr: altérées
+
+js: Notes used beside the key's scale (in a minor key the leading tone): the key's edge dashed
+fr: Notes employées à côté de la gamme (en mineur, la sensible) : le bord de la touche en tirets
+
+js: added
+fr: ajoutées
+
+js: Chord
+fr: Accord
+
+js: The chord's root, in every octave: a thick border
+fr: La fondamentale de l’accord, à chaque octave : un bord épais
+
+js: root
+fr: fondamentale
+
+js: The chord's other notes, in every octave: a thin border
+fr: Les autres notes de l’accord, à chaque octave : un bord fin
+
+js: other chord notes
+fr: autres notes de l’accord
+
+js: A chord note outside the key's scale: dotted
+fr: Une note de l’accord hors de la gamme : en pointillés
+
+js: chord note outside the scale
+fr: note de l’accord hors gamme
+
+js: A chord you point at: dashed in its own colour, the chord playing faint
+fr: Un accord que vous pointez : en tirets de sa propre couleur, l’accord joué en pâle
+
+js: chord pointed at
+fr: accord pointé
+
+js: Playing
+fr: Joué
+
+js: The exact notes sounding fill their key; an arrow at an end lights for a note beyond the keys shown
+fr: Les notes exactes qui sonnent remplissent leur touche ; une flèche au bout s’allume pour une note au-delà des touches affichées
+
+js: sounding
+fr: qui sonne
+
+js: Hatched
+fr: Hachuré
+
+js: sounding, outside the scale
+fr: qui sonne, hors gamme
+
+js: left hand
+fr: main gauche
+
+js: right hand
+fr: main droite
+
+js: More settings
+fr: Plus de réglages
+
+js: From
+fr: À partir de
+
+js: Octaves
+fr: Octaves
+
+js: Labels
+fr: Étiquettes
+
+js: names on the scale's keys
+fr: noms sur les touches de la gamme
+
+js: names on every key
+fr: noms sur toutes les touches
+
+js: degrees in the key
+fr: degrés dans la tonalité
+
+js: none
+fr: aucune
+
+js: {note}, degree {degree}
+fr: {note}, degré {degree}
+
+js: Notes below the keys shown: {n}
+fr: Notes plus graves que les touches affichées : {n}
+
+js: Notes above the keys shown: {n}
+fr: Notes plus aiguës que les touches affichées : {n}
+
+js: octave
+fr: octave
+
+js: 5th
+fr: quinte
+
+js: maj 3rd
+fr: tierce maj.
+
+js: min 3rd
+fr: tierce min.
+
+js: note
+fr: note
+
+js: Exquis pads with the current chord and scale
+fr: Pads de l’Exquis avec l’accord et la gamme en cours
+
+js: Move the pads
+fr: Déplacer les pads
+
+js: Turn the pads a quarter left
+fr: Tourner les pads d’un quart de tour vers la gauche
+
+js: turn
+fr: tourner
+
+js: Turn the pads a quarter right
+fr: Tourner les pads d’un quart de tour vers la droite
+
+js: Place the pads by the song (the tonic at the bottom left, the octave the notes sit in; for a whole song, the note that shows the most of it). Moving them by hand stops it
+fr: Placer les pads d’après le morceau (la tonique en bas à gauche, à l’octave où se trouvent les notes ; pour un morceau entier, la note qui en montre le plus). Les déplacer à la main arrête ce suivi
+
+js: follow the song
+fr: suivre le morceau
+
+js: The chord as a triangle through its three pads, and the three chords one flip away (P, L, R: two notes kept, one moved by a half or whole step) as dashed triangles beside it. Point at a letter for the move. Once the key is known, the key's own chords are shaded faintly around it, each with its numeral (I ii iii IV V vi in a major key): one copy of each, their roots kept within an octave so they sound close together, joined side by side where they can be (in C major two groups, such as Am C Em G beside Dm F). With nothing played, the chord playing goes to its place among them, so the key's chords stay put. A diminished or augmented chord (vii°, ♭III+) is three pads in a line, drawn as a dashed line
+fr: L’accord en triangle passant par ses trois pads, et les trois accords à une bascule de lui (P, L, R : deux notes gardées, une déplacée d’un demi-ton ou d’un ton) en triangles en tirets à côté. Pointez une lettre pour voir l’enchaînement. Une fois la tonalité connue, ses propres accords sont ombrés légèrement autour, chacun avec son degré (I ii iii IV V vi en majeur) : un exemplaire de chacun, leurs fondamentales dans une même octave pour qu’ils sonnent proches, accolés quand c’est possible (en C majeur, deux groupes, comme Am C Em G à côté de Dm F). Quand rien n’est joué, l’accord joué va à sa place parmi eux, si bien que les accords de la tonalité ne bougent pas. Un accord diminué ou augmenté (vii°, ♭III+) occupe trois pads alignés, dessinés en trait de tirets
+
+js: chord triangles
+fr: triangles d’accords
+
+js: Lay the notes out as the tilted Tonnetz: hold the keyboard turned 60° clockwise, so its long diagonal (pad 0 to pad 60) runs left to right, and set it in the Exquis app as an isomorphic layout with up-left (3st) = 4 and up-right (4st) = 7. A 5th from each pad to the next one on the right, a major 3rd up-right, a minor 3rd down-right; about 6 octaves, every note on one pad only, the lowest at the left end. Every major chord is then a triangle pointing up, every minor chord one pointing down. Off: the Exquis layout, held straight, a half step across
+fr: Disposer les notes en Tonnetz incliné : tenez le clavier tourné de 60° dans le sens horaire, pour que sa longue diagonale (du pad 0 au pad 60) aille de gauche à droite, et réglez-le dans l’application Exquis comme disposition isomorphe avec haut-gauche (3st) = 4 et haut-droite (4st) = 7. Une quinte d’un pad au suivant à sa droite, une tierce majeure en haut à droite, une tierce mineure en bas à droite ; environ 6 octaves, chaque note sur un seul pad, la plus grave au bout gauche. Chaque accord majeur est alors un triangle pointe en haut, chaque accord mineur un triangle pointe en bas. Désactivé : la disposition Exquis, tenue droite, un demi-ton d’un pad à l’autre en travers
+
+js: Tonnetz layout
+fr: disposition Tonnetz
+
+js: The key's home note (degree 1), filled on every pad as on the instrument
+fr: La note maison de la tonalité (degré 1), remplie sur chaque pad comme sur l’instrument
+
+js: The notes of the key's scale
+fr: Les notes de la gamme de la tonalité
+
+js: Scale notes that plain major or natural minor don't have: the notes that give the key its colour, like F♯ in A Dorian or G♯ in E Phrygian dominant. A line inside the pad, while the note is in the chord or sounding
+fr: Notes de la gamme que n’ont ni le majeur ni le mineur naturel : celles qui donnent sa couleur à la tonalité, comme F♯ en A dorien ou G♯ en E phrygien dominant. Un trait à l’intérieur du pad, quand la note est dans l’accord ou sonne
+
+js: Notes used beside the key's scale, with their role: in a minor key the leading tone (G♯ in A minor, the 3rd of the E chord that pulls home) and the raised 6th. Not scale notes: a plain pad, its edge dashed, with a line inside while the note is in the chord or sounding
+fr: Notes employées à côté de la gamme, avec leur rôle : en mineur, la sensible (G♯ en A mineur, la tierce de l’accord de E, qui tire vers la maison) et la sixte haussée. Ce ne sont pas des notes de la gamme : un pad ordinaire, son bord en tirets, avec un trait à l’intérieur quand la note est dans l’accord ou sonne
+
+js: The chord's root: a thick border, its pad tinted
+fr: La fondamentale de l’accord : un bord épais, son pad teinté
+
+js: The chord's other notes: a thin border
+fr: Les autres notes de l’accord : un bord fin
+
+js: A note of the chord that isn't in the key's scale (a borrowed or secondary chord): its border is dotted
+fr: Une note de l’accord absente de la gamme (un accord d’emprunt ou une dominante secondaire) : son bord est en pointillés
+
+js: A chord you point at (in the chord history, on the roll's lane while paused; in a song, under the roll and in its chords too): dashed in its own colour; the chord playing stays faint
+fr: Un accord que vous pointez (dans l’historique des accords, sur la piste du défilement à l’arrêt ; dans un morceau, sous le défilement et aussi dans ses accords) : en tirets de sa propre couleur ; l’accord joué reste pâle
+
+js: The notes sounding fill their pad
+fr: Les notes qui sonnent remplissent leur pad
+
+js: Hatched, in the note's colour (or its hand's)
+fr: Hachuré, de la couleur de la note (ou de sa main)
+
+js: Bottom-left pad
+fr: Pad en bas à gauche
+
+js: Bottom-left pad on the key's tonic, in the octave that puts the notes played in the middle of the pads. Untick to freeze it.
+fr: Le pad en bas à gauche sur la tonique, à l’octave qui place les notes jouées au milieu des pads. Décochez pour le figer.
+
+js: A note can sit on several pads: show the one closest to the other notes played, the others faint
+fr: Une note peut se trouver sur plusieurs pads : montrer celui qui est le plus proche des autres notes jouées, les autres en pâle
+
+js: Repeated notes
+fr: Notes répétées
+
+js: one pad, others faint
+fr: un pad, les autres pâles
+
+js: all pads
+fr: tous les pads
+
+js: Which note each pad plays. Exquis: the instrument's own, a half step from one pad to the next across, a 5th two rows up. Tilted Tonnetz: the keyboard held turned 60° clockwise (its long diagonal left to right), set in the Exquis app as an isomorphic layout with up-left (3st) = 4 and up-right (4st) = 7; a 5th across, a major 3rd up-right, a minor 3rd down-right, about 6 octaves with every note on one pad only, so each major or minor chord is a triangle of pads side by side
+fr: La note que joue chaque pad. Exquis : la disposition propre à l’instrument, un demi-ton d’un pad au suivant en travers, une quinte deux rangées plus haut. Tonnetz incliné : le clavier tenu tourné de 60° dans le sens horaire (sa longue diagonale de gauche à droite), réglé dans l’application Exquis comme disposition isomorphe avec haut-gauche (3st) = 4 et haut-droite (4st) = 7 ; une quinte en travers, une tierce majeure en haut à droite, une tierce mineure en bas à droite, environ 6 octaves avec chaque note sur un seul pad, si bien que chaque accord majeur ou mineur est un triangle de pads côte à côte
+
+js: Note layout
+fr: Disposition des notes
+
+js: Exquis (a half step across)
+fr: Exquis (un demi-ton en travers)
+
+js: Tilted Tonnetz (a 5th across, keyboard turned 60° clockwise)
+fr: Tonnetz incliné (une quinte en travers, clavier tourné de 60° dans le sens horaire)
+
+js: Bottom row
+fr: Rangée du bas
+
+js: 6 pads
+fr: 6 pads
+
+js: 5 pads
+fr: 5 pads
+
+js: Rotation
+fr: Rotation
+
+js: 90° (clockwise)
+fr: 90° (sens horaire)
+
+js: names and degrees
+fr: noms et degrés
+
+js: note names
+fr: noms des notes
+
 js: Start
 fr: Départ
 
@@ -275,9 +710,6 @@ fr: Notes
 
 js: notes, half steps
 fr: notes, demi-tons
-
-js: Chords
-fr: Accords
 
 js: triads
 fr: triades

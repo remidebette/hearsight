@@ -22,8 +22,8 @@
      rewrites every note and chord name the page shows (text, and the title and aria-label read aloud), as it is drawn
      and each time a figure redraws (a MutationObserver), in the page and in the shadow roots the instrument panel's
      elements hand it: C → Do, F♯m7 → Fa♯m7, F/G → Fa/Sol. A name is a capital A to G standing alone or followed only
-     by an accidental, a chord's quality or its numbers ("C", "B♭", "Am7", "Csus4", "G7"); a capital A followed by a
-     word in small letters is the English article and stays, as do the sources (details.src), code, the user's own
+     by an accidental, a chord's quality or its numbers ("C", "B♭", "Am7", "Csus4", "G7"); on an English page a capital
+     A followed by a word in small letters is the article and stays (a French page has none: « à »), as do the sources (details.src), code, the user's own
      input fields, and what is marked data-letters. Changing the menu reloads the page.
    Pure: GuideSite.target(page, hash) is the address an old one goes on to (null: it stays), run in Node by
    scripts/guide_site.test.mjs against every page's ids.
@@ -164,7 +164,8 @@ var GuideSite = (function () {
   const DO = { C: "Do", D: "Ré", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
   // A note or chord name in letters: the letter, an accidental, a quality, numbers (alterations: ♭5, ♯11), nothing else
   const NAME = /(?<![\p{L}\p{N}'’#_-])([A-G])(?=[♯♭𝄪𝄫]?(?:maj|min|dim|aug|sus|add|m|M|ø|°|\+)?(?:\d+)?(?:[♯♭]\d+)*(?![\p{L}\p{N}'’_]))/gu;
-  const ARTICLE = /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u;   // "A chord", not "A minor"
+  // On an English page "A chord" is the article, "A minor" a note; French has no article A (« à » takes its accent)
+  const ARTICLE = I18N.lang === "en" ? /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u : /(?!)/;
   const solfege = (text) => text.replace(NAME, (m, l, at, all) => (l === "A" && ARTICLE.test(all.slice(at, at + 12)) ? m : DO[l]));
   const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch";
   function convert(node) {

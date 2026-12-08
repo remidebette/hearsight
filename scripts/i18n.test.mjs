@@ -76,7 +76,9 @@ describe("Do Ré Mi names (GuideSite.solfege)", () => {
   it("names notes and chords, and leaves words, numerals and the article alone", () => {
     expect(G.solfege("C E G sounds bright, and D F A")).toBe("Do Mi Sol sounds bright, and Ré Fa La");
     expect(G.solfege("F♯m7 to B♭maj7, C/E, G7, Csus4, Bø7, C°7, E+")).toBe("Fa♯m7 to Si♭maj7, Do/Mi, Sol7, Dosus4, Siø7, Do°7, Mi+");
-    expect(G.solfege("A minor, A chord, Am, A♭ major")).toBe("La minor, A chord, Lam, La♭ major");
+    const en = new Function("window", src + "\nreturn GuideSite;")({});
+    expect(en.solfege("A minor, A chord, Am, A♭ major")).toBe("La minor, A chord, Lam, La♭ major");
+    expect(G.solfege("en A mineur, de A à F♯m")).toBe("en La mineur, de La à Fa♯m");
     expect(G.solfege("Chords, Dorian, ii–V–I, C’est, Do Ré Mi")).toBe("Chords, Dorian, ii–V–I, C’est, Do Ré Mi");
   });
 });

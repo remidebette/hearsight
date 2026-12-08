@@ -137,8 +137,12 @@ TheoryPages.run(function (g) {
   const keyName = (t, m) => Theory.NAMES[m ? "minor" : "major"][t][t] + (m ? "m" : "");
   // the relative minor of a major key: the tonic whose major key with the same notes it is (Theory.keyParent read back)
   const relMinor = (major) => Theory.up(major, Theory.between(Theory.keyParent(major, true), major));
-  const keyWords = (t, m) => Theory.NAMES[m ? "minor" : "major"][t][t] + (m ? " minor" : " major");
+  // a key in words, "C major" (GuideSite: docs/guide_site.js's, or nearFigure's stand-in in Node's tests)
+  const keyWords = (t, m, GuideSite = globalThis.GuideSite) => (m ? GuideSite.t("{key} minor", { key: Theory.NAMES.minor[t][t] }) : GuideSite.t("{key} major", { key: Theory.NAMES.major[t][t] }));
   function nearFigure(home, minor, pick) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
+    const wordsOf = (k, m) => keyWords(k, m, GuideSite);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : GuideSite.t("{items} and {last}", { items: xs.slice(0, -1).join(", "), last: xs[xs.length - 1] }));
     const parent = Theory.keyParent(home, minor), cells = [];
     for (let i = 0; i < KN.cols; i++) {
       const k = KN.lo + i, major = Theory.up(parent, FIFTH * k);
@@ -150,7 +154,7 @@ TheoryPages.run(function (g) {
           home: t === home && m === minor, picked: !!pick && pick[0] === t && pick[1] === m });
       });
     }
-    const measures = (t, m) => ({ key: keyWords(t, m), tonic: t, minor: m, move: Theory.keyMove(home, minor, t, m),
+    const measures = (t, m) => ({ key: wordsOf(t, m), tonic: t, minor: m, move: Theory.keyMove(home, minor, t, m),
       shared: Theory.sharedNotes(home, minor, t, m), lerdahl: Theory.lerdahlDistance(home, minor, t, m),
       kk: Theory.kkCorrelation(home, minor, t, m) });
     // Cohn's keys from the home key: those with a quoted correlation, in his order
@@ -159,25 +163,27 @@ TheoryPages.run(function (g) {
     const rows = [];
     if (pick && !(pick[0] === home && pick[1] === minor)) rows.push({ ...measures(pick[0], pick[1]), picked: true });
     for (const c of order) if (!rows.some((r) => r.tonic === c.tonic && r.minor === c.minor)) rows.push({ ...measures(c.tonic, c.minor), picked: false });
-    let say = "Tap a key to pick it: its home chord plays, and the table gives the three measures.";
+    let say = GuideSite.t("Tap a key to pick it: its home chord plays, and the table gives the three measures.");
     // The cadence I IV V I (i iv V i in a minor key) of home, then of the key picked (none when that is home): a row
     // each, each chord named in its key with its numeral small under it
     const cadence = (t, m) => [[t, m ? "m" : ""], [Theory.up(t, Theory.between(FIFTH, 0)), m ? "m" : ""], [Theory.up(t, FIFTH), ""], [t, m ? "m" : ""]];
-    const cadenceRow = (who, t, m) => ({ who, key: [t, m], words: keyWords(t, m), cells: cadence(t, m).map(([r, k], i) =>
+    const cadenceRow = (who, t, m) => ({ who, key: [t, m], words: wordsOf(t, m), cells: cadence(t, m).map(([r, k], i) =>
       ({ chord: [r, k], name: Theory.NAMES[m ? "minor" : "major"][t][r] + k, numeral: (m ? ["i", "iv", "V", "i"] : ["I", "IV", "V", "I"])[i] })) });
-    const cadences = [cadenceRow("Home key", home, minor)];
-    if (pick && !(pick[0] === home && pick[1] === minor)) cadences.push(cadenceRow("Key picked", pick[0], pick[1]));
-    const play = cadences.length > 1 ? `Play ${keyWords(home, minor)}, then ${cadences[1].words}` : `Play home (${keyWords(home, minor)})`;
+    const cadences = [cadenceRow(GuideSite.t("Home key"), home, minor)];
+    if (pick && !(pick[0] === home && pick[1] === minor)) cadences.push(cadenceRow(GuideSite.t("Key picked"), pick[0], pick[1]));
+    const play = cadences.length > 1 ? GuideSite.t("Play {home}, then {other}", { home: wordsOf(home, minor), other: cadences[1].words })
+      : GuideSite.t("Play home ({home})", { home: wordsOf(home, minor) });
     const seq = cadences.flatMap((c) => c.cells.map((x) => x.chord));
     if (pick) {
       const r = measures(pick[0], pick[1]), names = Theory.NAMES[pick[1] ? "minor" : "major"][pick[0]];
       const own = Theory.keyScale(home, minor), other = Theory.keyScale(pick[0], pick[1]);
       const fresh = other.filter((x) => !own.includes(x)).map((x) => names[x]);
-      const side = r.move > 0 ? "sharp" : "flat", places = Math.abs(r.move) === 1 ? "place" : "places";
+      const v = { key: r.key, n: Math.abs(r.move), shared: r.shared, fresh: list(fresh) };
+      const slides = r.move > 0 ? (v.n === 1 ? GuideSite.t("{key}: the window slides {n} place to the sharp side", v) : GuideSite.t("{key}: the window slides {n} places to the sharp side", v))
+        : v.n === 1 ? GuideSite.t("{key}: the window slides {n} place to the flat side", v) : GuideSite.t("{key}: the window slides {n} places to the flat side", v);
       say = r.move === 0 && r.shared === 7
-        ? (pick[0] === home && pick[1] === minor ? `${r.key}: home.` : `${r.key}: the same seven notes as home (the relative key); the window does not slide.`)
-        : `${r.key}: the window slides ${Math.abs(r.move)} ${places} to the ${side} side${Math.abs(r.move) === 6 ? ", the far side of the clock" : ""}; ` +
-          `${r.shared} of 7 notes shared, new: ${list(fresh)}.`;
+        ? (pick[0] === home && pick[1] === minor ? GuideSite.t("{key}: home.", v) : GuideSite.t("{key}: the same seven notes as home (the relative key); the window does not slide.", v))
+        : slides + (v.n === 6 ? GuideSite.t(", the far side of the clock") : "") + GuideSite.t("; {shared} of 7 notes shared, new: {fresh}.", v);
     }
     return { cells, rows, say, seq, cadences, play };
   }
@@ -189,13 +195,13 @@ TheoryPages.run(function (g) {
     }
     for (const c of f.cells) {
       out += `<polygon points="${c.points}" class="tr kn-key${c.picked ? " on" : ""}${c.minor ? " min" : ""}" data-chord="${c.chord}" role="button" tabindex="0" ` +
-        `aria-label="${Util.esc(keyWords(c.tonic, c.minor))}: hear its home chord"/>` +
+        `aria-label="${Util.esc(GuideSite.t("{key}: hear its home chord", { key: keyWords(c.tonic, c.minor) }))}"/>` +
         `<text x="${c.cx}" y="${c.cy}" text-anchor="middle" dominant-baseline="central" class="kn-name">${Util.esc(c.name)}</text>`;
     }
     const yb = KN.y0 + 2 * KN.ch + 4 + 14;
-    out += `<text x="${KN.x0}" y="${yb}" class="kn-small">← flat side</text><text x="${KN.x0 + KN.cols * KN.cw}" y="${yb}" text-anchor="end" class="kn-small">sharp side →</text>` +
-      `<text x="${KN.x0 + KN.cols * KN.cw / 2}" y="${yb}" text-anchor="middle" class="kn-small">places the window slides</text>`;
-    svgEl.innerHTML = `<title>The 24 keys by how far their window slides on the line of fifths; tap one to hear its home chord</title>` + out;
+    out += `<text x="${KN.x0}" y="${yb}" class="kn-small">${GuideSite.t("← flat side")}</text><text x="${KN.x0 + KN.cols * KN.cw}" y="${yb}" text-anchor="end" class="kn-small">${GuideSite.t("sharp side →")}</text>` +
+      `<text x="${KN.x0 + KN.cols * KN.cw / 2}" y="${yb}" text-anchor="middle" class="kn-small">${GuideSite.t("places the window slides")}</text>`;
+    svgEl.innerHTML = `<title>${GuideSite.t("The 24 keys by how far their window slides on the line of fifths; tap one to hear its home chord")}</title>` + out;
     homeMarks(svgEl);
   }
   const kn = { pick: null, fig: null };
@@ -214,8 +220,9 @@ TheoryPages.run(function (g) {
     knPlay.textContent = kn.fig.play;
     knCad.innerHTML = kn.fig.cadences.map((c, r) => `<div class="kn-row"><span class="kn-lab">${c.who}<small>${Util.esc(c.words)}</small></span>` +
       c.cells.map((x, i) => `<button type="button" class="kn-cell" data-cad="${4 * r + i}" data-chord="${x.chord[0]}${x.chord[1] ? "m" : "M"}" aria-pressed="false" ` +
-        `aria-label="${Util.esc(x.name)}, ${x.numeral} of ${Util.esc(c.words)}: hear it alone">${Util.esc(x.name)}<small>${x.numeral}</small></button>`).join("") + "</div>").join("");
-    const head = `<thead><tr><th>Key</th><th>Slides <small>line of fifths</small></th><th>Shared <small>notes of 7</small></th><th>Lerdahl <small>p. 69</small></th><th>K&amp;K <small>via Cohn p. 111</small></th></tr></thead>`;
+        `aria-label="${Util.esc(GuideSite.t("{chord}, {numeral} of {key}: hear it alone", { chord: x.name, numeral: x.numeral, key: c.words }))}">${Util.esc(x.name)}<small>${x.numeral}</small></button>`).join("") + "</div>").join("");
+    const head = `<thead><tr><th>${GuideSite.t("Key")}</th><th>${GuideSite.t("Slides")} <small>${GuideSite.t("line of fifths")}</small></th><th>${GuideSite.t("Shared")} <small>${GuideSite.t("notes of 7")}</small></th>` +
+      `<th>Lerdahl <small>p. 69</small></th><th>K&amp;K <small>${GuideSite.t("via Cohn p. 111")}</small></th></tr></thead>`;
     document.getElementById("kn-table").innerHTML = head + "<tbody>" + kn.fig.rows.map((r) =>
       `<tr class="${r.picked ? "on" : ""}"><td title="${Util.esc(r.key)}">${Util.esc(keyName(r.tonic, r.minor))}</td><td>${signed(r.move, 0)}</td><td>${r.shared}</td><td>${dash(r.lerdahl)}</td><td>${dash(r.kk, 3)}</td></tr>`).join("") + "</tbody>";
   }
@@ -243,7 +250,7 @@ TheoryPages.run(function (g) {
       const steps = kn.fig.seq.map((c, i) => { const [t, m] = kn.fig.cadences[Math.floor(i / 4)].key; return { i, chord: chordObj(c), key: modeKey(t, m ? "minor" : "major") }; });
       playSeq(steps, false, (s) => knLight(s.i), () => { knLight(-1); knPlay.textContent = kn.fig.play; });
       g.extra.near = true;
-      knPlay.textContent = "Stop";
+      knPlay.textContent = GuideSite.t("Stop");
     }
   });
   knFig.addEventListener("keydown", (e) => {

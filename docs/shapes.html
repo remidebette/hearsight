@@ -279,7 +279,7 @@ TheoryPages.run(function (g) {
   const keyOf = (ps) => ps.map((a) => a.join(",")).sort().join(" ");
   const inBox = (p) => p[0] >= SH_BOX.left && p[0] <= SH_BOX.right && p[1] >= SH_BOX.bottom && p[1] <= SH_BOX.top;
   const triadName = (t, nm) => nm[t[0]] + { maj: "", min: "m", dim: "°", aug: "+" }[t[1]];
-  const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  const list = (xs, and = (a, b) => `${a} and ${b}`) => (xs.length < 2 ? xs.join("") : and(xs.slice(0, -1).join(", "), xs[xs.length - 1]));
   const size = (n) => (n === 1 ? "½" : n % 2 ? `${(n - 1) / 2}½` : `${n / 2}`);   // half steps as steps: ½, 1, 1½
   // A chord for the shared sound: its root, shape and whether minor or diminished (theory.kind of the shape)
   const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
@@ -352,12 +352,21 @@ TheoryPages.run(function (g) {
   // place of the note it goes to in the second
   const voiceArrows = (from, to, moves) => moves.map((m) => [from.notes.find((n) => n.pc === m.from).at, to.notes.find((n) => n.pc === m.to).at]);
   const voicesText = (moves, nm) => moves.map((m) => `${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", ");
+  // The shapes' words (TABLES.shapeTables.words) in the page's language: the buttons' titles, and the figures' lines
+  // through Util.t, which finds them in the page's words
+  const SHAPE_WORDS = { "": GuideSite.t("major"), m: GuideSite.t("minor"), dim: GuideSite.t("diminished"), aug: GuideSite.t("augmented"),
+    sus2: GuideSite.t("sus2"), sus4: GuideSite.t("sus4"), maj7: GuideSite.t("major seventh"), 7: GuideSite.t("dominant seventh"),
+    m7: GuideSite.t("minor seventh"), "m7♭5": GuideSite.t("half-diminished seventh"), dim7: GuideSite.t("diminished seventh"),
+    "m(maj7)": GuideSite.t("minor-major seventh"), 6: GuideSite.t("sixth"), m6: GuideSite.t("minor sixth"), add9: GuideSite.t("added ninth"),
+    9: GuideSite.t("ninth"), maj9: GuideSite.t("major ninth"), m9: GuideSite.t("minor ninth"), 11: GuideSite.t("eleventh"), 13: GuideSite.t("thirteenth") };
+  const GROUP_WORDS = { "three notes": [GuideSite.t("three notes"), GuideSite.t("3 notes")], "four notes": [GuideSite.t("four notes"), GuideSite.t("4 notes")],
+    extensions: [GuideSite.t("extensions"), GuideSite.t("more")] };
   // The shape buttons of a figure: the groups of TABLES.shapeTables (three notes, four notes, extensions), each
   // named on the chord's root; `only`: one group
   function shapeButtons(el, root, chosen, only) {
     el.innerHTML = Object.entries(SH.groups).filter(([gname]) => !only || gname === only).map(([gname, ss]) =>
-      `<span class="sh-group" role="group" aria-label="${gname}"><small>${gname === "three notes" ? "3 notes" : gname === "four notes" ? "4 notes" : "more"}</small>` +
-      ss.map((s) => `<button type="button" data-shape="${Util.esc(s)}" aria-pressed="${s === chosen}" title="${Util.esc(SH.words[s])}">${Util.esc(Theory.shapeName([root, s], names))}</button>`).join("") +
+      `<span class="sh-group" role="group" aria-label="${GROUP_WORDS[gname][0]}"><small>${GROUP_WORDS[gname][1]}</small>` +
+      ss.map((s) => `<button type="button" data-shape="${Util.esc(s)}" aria-pressed="${s === chosen}" title="${Util.esc(SHAPE_WORDS[s])}">${Util.esc(Theory.shapeName([root, s], names))}</button>`).join("") +
       `</span>`).join("");
   }
 
@@ -367,23 +376,28 @@ TheoryPages.run(function (g) {
   // the root up (Theory.shapeNotes, shapeName), and the note the seventh adds with its half steps above the root.
   // Pure: scripts/guide_page_test.py runs it in Node (kind "first tabs") in the 24 keys against hearsight/shapes.py.
   function seventhPair(tonic, minor, names, shape) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const chord = (c) => { const notes = Theory.shapeNotes(c); return { chord: c, name: Theory.shapeName(c, names), notes, bass: c[0] }; };
     const a = chord([tonic, Theory.TABLES.shapeTables.kind[shape] === "min" ? "m" : ""]), b = chord([tonic, shape]);
     const added = b.notes.filter((p) => !a.notes.includes(p)), steps = Theory.between(tonic, added[0]);
     const spell = (x) => x.notes.map((p) => names[p]).join(" ");
     return { chords: [a, b], added,
-      say: `${a.name}: ${spell(a)}; ${b.name}: ${spell(b)}, ${names[added[0]]} added ${steps} half steps above ${names[tonic]}.` };
+      say: t("{a}: {aNotes}; {b}: {bNotes}, {added} added {steps} half steps above {root}.",
+        { a: a.name, aNotes: spell(a), b: b.name, bNotes: spell(b), added: names[added[0]], steps, root: names[tonic] }) };
   }
   // bassPair: the same four notes over two basses, the home note's sixth chord and the minor seventh on the note a
   // minor third below it (C6 and Am7 in C major; in a minor key the home's minor seventh first, Am7 and C6 in A minor:
   // a fact of the 12-note clock, shapes.same_notes), each its name, its notes from the bass up, and the second written
   // over the first's bass ("Am7/C"). Pure: run in Node (kind "first tabs") in the 24 keys against hearsight/shapes.py.
   function bassPair(tonic, minor, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const six = [minor ? Theory.up(tonic, 3) : tonic, "6"], m7 = [minor ? tonic : Theory.up(tonic, 9), "m7"];
     const chords = (minor ? [m7, six] : [six, m7]).map((c) => ({ chord: c, name: Theory.shapeName(c, names), notes: Theory.shapeNotes(c), bass: c[0] }));
     const [a, b] = chords, over = `${b.name}/${names[a.bass]}`;
-    const spell = (x) => `${names[x.bass]} lowest, ${x.notes.slice(1).map((p) => names[p]).join(" ")} above`;
-    return { chords, over, say: `${a.name}: ${spell(a)}; ${b.name}: ${spell(b)}. ${a.name} has the notes of ${over}.` };
+    const spell = (x) => t("{bass} lowest, {notes} above", { bass: names[x.bass], notes: x.notes.slice(1).map((p) => names[p]).join(" ") });
+    return { chords, over, say: t("{a}: {aNotes}; {b}: {bNotes}. {a} has the notes of {over}.", { a: a.name, aNotes: spell(a), b: b.name, bNotes: spell(b), over }) };
   }
   // The two figures: a chord tapped plays alone; "Play one, then the other" plays the two once, each lit as it
   // sounds; the clock (g.clock, drawn once, never moved) shows the chord tapped or sounding joined as a shape, its
@@ -413,7 +427,7 @@ TheoryPages.run(function (g) {
       if (g.extra && g.extra.pair === id) { stopExtra(); return; }
       playSeq(st.f.chords.map((x, i) => ({ chord: chordObj(x.chord), key: playKey(), i })), false, (s) => {
         st.snd = st.at = s.i;
-        run.textContent = "Stop";
+        run.textContent = GuideSite.t("Stop");
         paint();
       }, () => { st.snd = -1; run.textContent = run.dataset.label; paint(); });
       g.extra.pair = id;
@@ -442,6 +456,8 @@ TheoryPages.run(function (g) {
   // scripts/guide_page_test.py runs it in Node for every shape on every root in the 24 keys against shapes.py, and
   // checks that the patch is the same for every chord of a key and holds every drawing.
   function shapeFigure(c, at, tonic, minor, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.shapeNotes(c), foot = place(c, tonic, at);
     const same = Theory.sameNotes(c).slice(1).map((d) => Theory.shapeName(d, names));
     const inside = Theory.triadsIn(c).map((t) => triadName(t, names));
@@ -449,10 +465,12 @@ TheoryPages.run(function (g) {
     const turned = Theory.shapeMirror(c, tonic, fifth).map((x) => names[x]);
     return { chord: c, name: Theory.shapeName(c, names), words: SH.words[c[1]], notes, noteNames: notes.map((x) => names[x]),
       same, inside, twin, image: image && Theory.shapeName(image, names), turned, foot, patch: gridPatch(tonic),
-      facts: [["Notes", notes.map((x) => names[x]).join(" ")], ["Same notes as", same.length ? same.join(", ") : "no other shape here"],
-        ["Triads inside", inside.length ? inside.join(", ") : "none"],
-        ["Mirror", twin === null ? `none of these shapes (${turned.join(" ")})` : `${twin === c[1] ? "its own shape" : SH.words[twin]}: in the key's mirror (${names[tonic]} ↔ ${names[fifth]}) ${image ? Theory.shapeName(image, names) : ""}`]],
-      say: `${Theory.shapeName(c, names)}, ${SH.words[c[1]]}: ${notes.map((x) => names[x]).join(" ")}.` };
+      facts: [[t("Notes"), notes.map((x) => names[x]).join(" ")], [t("Same notes as"), same.length ? same.join(", ") : t("no other shape here")],
+        [t("Triads inside"), inside.length ? inside.join(", ") : t("none")],
+        [t("Mirror"), twin === null ? t("none of these shapes ({notes})", { notes: turned.join(" ") })
+          : t("{shape}: in the key's mirror ({home} ↔ {fifth}) {image}", { shape: twin === c[1] ? t("its own shape") : t(SH.words[twin]),
+            home: names[tonic], fifth: names[fifth], image: image ? Theory.shapeName(image, names) : "" })]],
+      say: t("{chord}, {words}: {notes}.", { chord: Theory.shapeName(c, names), words: t(SH.words[c[1]]), notes: notes.map((x) => names[x]).join(" ") }) };
   }
   const sa = { shape: "maj7", root: 0, at: CENTRE, fig: null };
   function renderShapes() {
@@ -460,7 +478,7 @@ TheoryPages.run(function (g) {
     sa.fig = f;
     sa.at = f.foot.at;
     shapeButtons(document.getElementById("sa-shapes"), sa.root, sa.shape);
-    drawGrid(document.getElementById("sa-svg"), f.patch, [{ foot: f.foot, cls: "on" }], [], [], `${f.say} Tap a note to put the root there.`);
+    drawGrid(document.getElementById("sa-svg"), f.patch, [{ foot: f.foot, cls: "on" }], [], [], GuideSite.t("{say} Tap a note to put the root there.", { say: f.say }));
     document.getElementById("sa-say").textContent = f.say;
     document.getElementById("sa-facts").innerHTML = f.facts.map(([k, v]) => `<dt>${Util.esc(k)}</dt><dd>${Util.esc(v)}</dd>`).join("");
   }
@@ -486,27 +504,30 @@ TheoryPages.run(function (g) {
   // voices that move ("B♭→A ↓½") and its drawing put near the chord's (place); the patch of the key. Pure: run in Node
   // for every chord of four notes, both measures and the 24 keys against shapes.ranked and theory.numeral.
   function seventhFigure(c, at, measure, tonic, minor, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const mode = minor ? "minor" : "major", foot = place(c, tonic, at);
     const others = (d) => Theory.sameNotes(d).slice(1).filter((e) => Theory.FOUR.includes(e[1])).map((e) => Theory.shapeName(e, names));
     const groups = Theory.shapeRanked(c, measure);
-    const unit = measure === "kept" ? (d) => `${4 - d} note${4 - d === 1 ? "" : "s"} kept`
-      : (d) => (d === 1 ? "no voice moves more than ½ step" : d === 2 ? "no voice moves more than a whole step" : `a voice moves ${size(d)} steps`);
+    const unit = measure === "kept" ? (d) => (4 - d === 1 ? t("1 note kept") : t("{n} notes kept", { n: 4 - d }))
+      : (d) => (d === 1 ? t("no voice moves more than ½ step") : d === 2 ? t("no voice moves more than a whole step") : t("a voice moves {size} steps", { size: size(d) }));
     const row = (x) => { const k = Theory.keyChord(x.chord, tonic, mode);
       return { chord: x.chord, name: Theory.shapeName(x.chord, names), also: others(x.chord), numeral: k.numeral, borrowed: k.borrowed,
         kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves, voices: voicesText(x.moves, names), foot: place(x.chord, tonic, foot.at) }; };
     const out = groups.map((gr) => ({ distance: Theory.shapeDistance(gr[0], measure), label: unit(Theory.shapeDistance(gr[0], measure)), rows: gr.map(row) }));
     const home = Theory.keyChord(c, tonic, mode), first = out[0].rows.filter((r) => r.halfSteps === out[0].rows[0].halfSteps);
     return { chord: c, name: Theory.shapeName(c, names), also: others(c), numeral: home.numeral, measure, groups: out, foot, patch: gridPatch(tonic),
-      say: `From ${Theory.shapeName(c, names)} (${home.numeral}), nearest by ${measure === "kept" ? "notes kept" : "half steps"}: ` +
-        `${first.map((r) => r.name).join(", ")} (${out[0].label}, ${first[0].halfSteps} half step${first[0].halfSteps === 1 ? "" : "s"} in all)` +
-        `${out[0].rows.length > first.length ? `, then ${out[0].rows.length - first.length} more in that group` : ""}.` };
+      say: t("From {chord} ({numeral}), nearest by {measure}: {chords} ({label}, {steps} in all){more}.", { chord: Theory.shapeName(c, names), numeral: home.numeral,
+        measure: measure === "kept" ? t("notes kept") : t("half steps"), chords: first.map((r) => r.name).join(", "), label: out[0].label,
+        steps: first[0].halfSteps === 1 ? t("1 half step") : t("{count} half steps", { count: first[0].halfSteps }),
+        more: out[0].rows.length > first.length ? t(", then {n} more in that group", { n: out[0].rows.length - first.length }) : "" }) };
   }
   const SB_TRAIL = 8;
   // the trail: the chords gone to, each with its place on the grid ({c, at}); `sounding`: the one of it playing (its index)
   const sb = { chord: null, at: CENTRE, measure: "halfSteps", more: false, trail: [], fig: null, preview: null, sounding: -1 };
-  const sbLegend = { halfSteps: "Grouped by the voice that moves most: ½ step, a whole step, more; in a group, by the half steps in all.",
-    kept: "Grouped by the notes the two chords share: 3, 2, 1 or none." };
-  const borrowWord = (n) => (n === null ? "no mode here" : n < 0 ? `darker ${-n}` : n > 0 ? `brighter ${n}` : "");
+  const sbLegend = { halfSteps: GuideSite.t("Grouped by the voice that moves most: ½ step, a whole step, more; in a group, by the half steps in all."),
+    kept: GuideSite.t("Grouped by the notes the two chords share: 3, 2, 1 or none.") };
+  const borrowWord = (n) => (n === null ? GuideSite.t("no mode here") : n < 0 ? GuideSite.t("darker {n}", { n: -n }) : n > 0 ? GuideSite.t("brighter {n}", { n }) : "");
   function renderSeventh() {
     const f = seventhFigure(sb.chord, sb.at, sb.measure, g.tonic, g.minor, names);
     sb.fig = f;
@@ -527,13 +548,14 @@ TheoryPages.run(function (g) {
       html += `<li class="cc-group"><p class="cc-head">${Util.esc(gr.label)} <span class="cc-count">(${gr.rows.length})</span></p><ul>` + gr.rows.map((r, j) =>
         `<li class="cc-row"><span class="cc-chord"><strong>${Util.esc(r.name)}</strong>${r.also.length ? ` <span class="cc-numeral">= ${Util.esc(r.also.join(" = "))}</span>` : ""} <span class="cc-numeral">${Util.esc(r.numeral)}</span>` +
         `${r.borrowed === 0 ? "" : ` <span class="cc-out">${Util.esc(borrowWord(r.borrowed))}</span>`}</span>` +
-        `<span class="cc-nums">kept ${r.kept.length} · ${r.halfSteps} half step${r.halfSteps === 1 ? "" : "s"}</span><span class="cc-voices">${Util.esc(r.voices || "no voice moves")}</span>` +
-        `<span class="cc-act"><button type="button" class="cc-play" data-g="${i}" data-r="${j}" aria-label="Play ${Util.esc(r.name)}">▶</button>` +
-        `<button type="button" class="cc-go" data-g="${i}" data-r="${j}" aria-label="Go to ${Util.esc(r.name)}">go</button></span></li>`).join("") + `</ul></li>`;
+        `<span class="cc-nums">${GuideSite.t("kept {n}", { n: r.kept.length })} · ${r.halfSteps === 1 ? GuideSite.t("1 half step") : GuideSite.t("{count} half steps", { count: r.halfSteps })}</span>` +
+        `<span class="cc-voices">${Util.esc(r.voices || GuideSite.t("no voice moves"))}</span>` +
+        `<span class="cc-act"><button type="button" class="cc-play" data-g="${i}" data-r="${j}" aria-label="${GuideSite.t("Play {chord}", { chord: Util.esc(r.name) })}">▶</button>` +
+        `<button type="button" class="cc-go" data-g="${i}" data-r="${j}" aria-label="${GuideSite.t("Go to {chord}", { chord: Util.esc(r.name) })}">${GuideSite.t("go")}</button></span></li>`).join("") + `</ul></li>`;
     });
     document.getElementById("sb-list").innerHTML = html;
     const total = f.groups.reduce((n, gr) => n + gr.rows.length, 0), moreEl = document.getElementById("sb-more");
-    moreEl.textContent = sb.more ? "Fewer" : `More: the ${total - shown} others`;
+    moreEl.textContent = sb.more ? GuideSite.t("Fewer") : GuideSite.t("More: the {n} others", { n: total - shown });
     moreEl.setAttribute("aria-expanded", String(sb.more));
     document.getElementById("sb-trail").innerHTML = sb.trail.map((t, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
       `<span class="cc-step${i === sb.sounding ? " now" : ""}">${Util.esc(Theory.shapeName(t.c, names))}</span>`).join("");
@@ -571,7 +593,7 @@ TheoryPages.run(function (g) {
       playSeq(sb.trail.map((t, i) => ({ chord: chordObj(t.c), key: playKey(), i })), false, (s) => { sb.sounding = s.i; renderSeventh(); },
         () => { sb.sounding = -1; renderSeventh(); sbPlay.textContent = sbPlay.dataset.label; });
       g.extra.trail = true;
-      sbPlay.textContent = "Stop";
+      sbPlay.textContent = GuideSite.t("Stop");
     }
   });
 
@@ -583,16 +605,20 @@ TheoryPages.run(function (g) {
   // seven sevenths of the key's own mode (Theory.keySevenths). Pure: run in Node for every preset in the 24 keys
   // against shapes.progression and steps.
   function progressionFigure(p, tonic, minor, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const cs = Theory.progression(p, tonic), feet = [];
     cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));
     const chords = cs.map((c, i) => { const k = Theory.keyChord(c, tonic, "major");
       return { chord: c, name: Theory.shapeName(c, names), numeral: k.numeral, borrowed: k.borrowed, foot: feet[i] }; });
     const moves = Theory.progressionSteps(p, tonic).map((x, i) => {
       const down = x.moves.filter((m) => !m.up).length, up = x.moves.length - down;
+      const said = { from: chords[i].name, to: chords[i + 1].name,
+        kept: x.kept.length ? t("keeps {notes}", { notes: list(x.kept.map((n) => names[n]), (a, b) => t("{a} and {b}", { a, b })) }) : t("keeps no note"),
+        voices: voicesText(x.moves, names), steps: x.halfSteps === 1 ? t("1 half step") : t("{count} half steps", { count: x.halfSteps }),
+        ways: [down ? t("{n} down", { n: down }) : "", up ? t("{n} up", { n: up }) : ""].filter(Boolean).join(", ") };
       return { from: chords[i].name, to: chords[i + 1].name, kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves,
-        words: `${chords[i].name} → ${chords[i + 1].name}: ${x.kept.length ? "keeps " + list(x.kept.map((n) => names[n])) : "keeps no note"}` +
-          `${x.moves.length ? "; " + voicesText(x.moves, names) : ""}: ${x.halfSteps} half step${x.halfSteps === 1 ? "" : "s"}` +
-          `${x.moves.length ? `, ${down ? down + " down" : ""}${down && up ? ", " : ""}${up ? up + " up" : ""}` : ""}` };
+        words: x.moves.length ? t("{from} → {to}: {kept}; {voices}: {steps}, {ways}", said) : t("{from} → {to}: {kept}: {steps}", said) };
     });
     const own = Theory.keySevenths(tonic, minor ? "minor" : "major").map((k) => ({ chord: k.chord, name: Theory.shapeName(k.chord, names), numeral: k.numeral }));
     return { name: p.name, chords, moves, own, patch: gridPatch(tonic) };
@@ -615,11 +641,12 @@ TheoryPages.run(function (g) {
     const marks = sc.own ? [] : f.chords.map((c, i) => [c.foot.at, String(i + 1)]);
     drawGrid(document.getElementById("sc-svg"), f.patch, lit, arrows, marks, `${f.name}: ${f.chords.map((c) => c.name).join(" ")}`);
     const now = f.chords[sc.step];
-    document.getElementById("sc-say").textContent = sc.own ? `${Theory.shapeName(sc.own, names)}: one of the key's seven.`
-      : `${sc.step + 1} of ${f.chords.length}: ${now.name} (${now.numeral}${now.borrowed ? ", " + borrowWord(now.borrowed) : ""}).` +
-        (sc.step ? ` ${f.moves[sc.step - 1].words}.` : "");
+    document.getElementById("sc-say").textContent = sc.own ? GuideSite.t("{chord}: one of the key's seven.", { chord: Theory.shapeName(sc.own, names) })
+      : GuideSite.t("{n} of {total}: {chord} ({numeral}).", { n: sc.step + 1, total: f.chords.length, chord: now.name,
+        numeral: now.numeral + (now.borrowed ? ", " + borrowWord(now.borrowed) : "") }) + (sc.step ? ` ${f.moves[sc.step - 1].words}.` : "");
     document.getElementById("sc-steps").innerHTML = f.moves.map((m, i) => `<li class="${i === sc.step - 1 && !sc.own ? "on" : ""}">${Util.esc(m.words)}</li>`).join("");
-    document.getElementById("sc-key-title").textContent = `The key's sevenths (${names[g.tonic]} ${g.minor ? "minor" : "major"}):`;
+    document.getElementById("sc-key-title").textContent = g.minor ? GuideSite.t("The key's sevenths ({key} minor):", { key: names[g.tonic] })
+      : GuideSite.t("The key's sevenths ({key} major):", { key: names[g.tonic] });
     document.getElementById("sc-key").innerHTML = f.own.map((k, i) => `<button type="button" data-own="${i}" aria-pressed="${!!sc.own && sc.own.join() === k.chord.join()}">` +
       `${Util.esc(k.numeral)} <small>${Util.esc(k.name)}</small></button>`).join("");
   }
@@ -642,7 +669,7 @@ TheoryPages.run(function (g) {
       playSeq(sc.fig.chords.map((c, i) => ({ chord: chordObj(c.chord), key: playKey(), i })), false, (s) => { sc.playing = true; scStep(s.i); },
         () => { sc.playing = false; renderProgression(); scPlay.textContent = scPlay.dataset.label; });
       g.extra.progression = true;
-      scPlay.textContent = "Stop";
+      scPlay.textContent = GuideSite.t("Stop");
     }
   });
 

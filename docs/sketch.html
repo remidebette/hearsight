@@ -255,6 +255,8 @@ function sketchMusic(T) {
   const START = "C Am F G";                                       // the made-up loop a first visit starts with
   const MODES = ["major", "minor"];
   const VOICE = { bass: 36, upper: 55, from: 7 };   // MIDI: the bass from C2; the other notes from G3 (pitch class 7) to F♯4
+  // the words in the page's language (Util.t); none where Node runs this function alone: the English
+  const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
 
   // ---- chords
   const chord = (root, q, bass = null, bars = 1) => ({ root, q, bass, bars });
@@ -297,7 +299,7 @@ function sketchMusic(T) {
 
   // ---- lengths, the line of text
   const barsText = (b) => (b < 1 ? "1/" + Math.round(1 / b) : String(b));
-  const barsWords = (b) => (b === 1 ? "1 bar" : b < 1 ? "½ bar" : b + " bars");
+  const barsWords = (b) => (b === 1 ? t("1 bar") : b < 1 ? t("½ bar") : t("{n} bars", { n: b }));
   function readBars(s) {
     const m = /^(\d+)(?:\/(\d+))?$/.exec(s.replace("½", "1/2"));
     if (!m) return null;
@@ -399,13 +401,13 @@ function sketchMusic(T) {
   // ---- the moves between successive chords, and back from the last to the first
   // The short name of a move between two major or minor triads (Theory.changeLabel: P, L, R, S, N, H, R′, +½, −½, or
   // the numeral of a mediant counted from the first chord's root), with its words; null when it has none
-  const MOVE_WORDS = { P: "parallel", L: "leading tone", R: "relative", S: "slide", N: "Nebenverwandt", H: "hexpole",
-    "R′": "one note kept", "+½": "a half step up", "−½": "a half step down" };
+  const MOVE_WORDS = { P: t("parallel"), L: t("leading tone"), R: t("relative"), S: t("slide"), N: t("Nebenverwandt"), H: t("hexpole"),
+    "R′": t("one note kept"), "+½": t("a half step up"), "−½": t("a half step down") };
   function moveName(key, a, b) {
     const fa = flipOf(a), fb = flipOf(b);
     if (!fa || !fb) return null;
     const label = T.changeLabel(fa, fb);
-    return !label ? null : label in MOVE_WORDS ? `${label} (${MOVE_WORDS[label]})` : `${label} of ${key.names[a.root]} (a mediant)`;
+    return !label ? null : label in MOVE_WORDS ? `${label} (${MOVE_WORDS[label]})` : t("{label} of {note} (a mediant)", { label, note: key.names[a.root] });
   }
   function junction(key, a, b) {
     const d = T.between(a.root, b.root), xs = notesOf(a), ys = notesOf(b);
@@ -416,8 +418,8 @@ function sketchMusic(T) {
   }
   // A junction's notes in words: "C E held; G up to A"
   function noteWords(j) {
-    const moved = j.voices.map((v) => `${v.from} ${v.up ? "up" : "down"} to ${v.to}`).join(", ");
-    return [j.held.length ? j.held.join(" ") + " held" : "no note held", moved].filter(Boolean).join("; ");
+    const moved = j.voices.map((v) => (v.up ? t("{from} up to {to}", v) : t("{from} down to {to}", v))).join(", ");
+    return [j.held.length ? t("{notes} held", { notes: j.held.join(" ") }) : t("no note held"), moved].filter(Boolean).join("; ");
   }
   function junctions(st) {
     const key = keyOf(st), n = st.chords.length;
@@ -518,11 +520,11 @@ function sketchMusic(T) {
   function suggestions(st) {
     const key = keyOf(st), i = st.sel, c = st.chords[i], n = st.chords.length, name = (x) => nameOf(key, x), groups = [];
     const replaced = (nc) => { const e = edits.replace(st, i, nc); return e && { chords: e.chords, sel: i }; };
-    const t = flipOf(c);
-    if (t) {
+    const tri = flipOf(c);
+    if (tri) {
       groups.push({ id: "flips", items: ["P", "L", "R"].map((letter) => {
-        const [root, kind] = T.flip(t[0], t[1], letter), nc = chord(root, T.TABLES.quality[kind]);
-        return { label: `${letter}: ${name(nc)}`, words: `${name(c)} becomes ${name(nc)}, ${numeralOf(key, nc)}`, ...replaced(nc) };
+        const [root, kind] = T.flip(tri[0], tri[1], letter), nc = chord(root, T.TABLES.quality[kind]);
+        return { label: `${letter}: ${name(nc)}`, words: t("{from} becomes {to}, {numeral}", { from: name(c), to: name(nc), numeral: numeralOf(key, nc) }), ...replaced(nc) };
       }) });
     }
     const raised = T.TABLES.raisedSeventh, added = st.minor ? [T.up(key.tonic, raised[raised.length - 1][0])] : [];
@@ -532,7 +534,7 @@ function sketchMusic(T) {
       const own = (o) => o.map((j) => st.chords[j].root);
       groups.push({ id: "orders", items: T.reorderings([0, 1, 2, 3]).slice(1).map((o) => {
         const sh = st.chords.every((x) => x.bars === c.bars) ? T.shape(own(o)) : null;
-        return { label: o.map((j) => name(st.chords[j])).join(" "), words: sh ? sh.label : "no shape read",
+        return { label: o.map((j) => name(st.chords[j])).join(" "), words: sh ? sh.label : t("no shape read"),
           chords: o.map((j) => ({ ...st.chords[j] })), sel: o.indexOf(i) };
       }) });
     }
@@ -560,26 +562,27 @@ function sketchMusic(T) {
 
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
-    const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], t = flipOf(c);
-    tips.push({ play: `Loop ${st.chords.map((x) => nameOf(key, x)).join(" ")} four times round.`,
-      listen: r.shape ? (r.arrives.length ? `Whether it comes to rest on ${[...new Set(r.arrives.map((i) => r.names[i]))].join(" and ")}, as its shape says.`
-        : "Whether it keeps moving without a place to rest, as its shape says.")
-        : `Where it seems to rest, and whether ${r.home} feels like home.` });
-    if (t) {
-      const [root, kind] = T.flip(t[0], t[1], "P"), p = chord(root, T.TABLES.quality[kind]);
+    const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], tri = flipOf(c);
+    tips.push({ play: t("Loop {chords} four times round.", { chords: st.chords.map((x) => nameOf(key, x)).join(" ") }),
+      listen: r.shape ? (r.arrives.length ? t("Whether it comes to rest on {chords}, as its shape says.", { chords: [...new Set(r.arrives.map((i) => r.names[i]))].join(" " + t("and") + " ") })
+        : t("Whether it keeps moving without a place to rest, as its shape says."))
+        : t("Where it seems to rest, and whether {home} feels like home.", { home: r.home }) });
+    if (tri) {
+      const [root, kind] = T.flip(tri[0], tri[1], "P"), p = chord(root, T.TABLES.quality[kind]);
       const j = junction(key, c, p), v = j.voices[0];
-      tips.push({ play: `Play ${nameOf(key, c)}, then ${nameOf(key, p)} (its P), then ${nameOf(key, c)} again.`,
-        listen: `Only ${v.from} moves, a half step ${v.up ? "up" : "down"} to ${v.to}: the colour turns while the root stays.` });
+      tips.push({ play: t("Play {chord}, then {other} (its P), then {chord} again.", { chord: nameOf(key, c), other: nameOf(key, p) }),
+        listen: v.up ? t("Only {from} moves, a half step up to {to}: the colour turns while the root stays.", v)
+          : t("Only {from} moves, a half step down to {to}: the colour turns while the root stays.", v) });
     }
     const js = junctions(st).filter((j) => j.held.length === 2 && !j.back);
     if (js.length) {
       const j = js[0];
-      tips.push({ play: `Play ${j.from} → ${j.to} slowly and sing ${j.held.join(" or ")} through the change.`,
-        listen: "The held notes glue the two chords: the sung note never has to move." });
+      tips.push({ play: t("Play {from} → {to} slowly and sing {notes} through the change.", { from: j.from, to: j.to, notes: j.held.join(" " + t("or") + " ") }),
+        listen: t("The held notes glue the two chords: the sung note never has to move.") });
     }
     if (st.chords.length === 4) {
-      tips.push({ play: "Hear the two other orders under What to try, each played as long as yours.",
-        listen: "Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not." });
+      tips.push({ play: t("Hear the two other orders under What to try, each played as long as yours."),
+        listen: t("Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.") });
     }
     return tips;
   }
@@ -761,21 +764,23 @@ TheoryPages.run(function (g) {
       const i = +el.dataset.i;
       end();
       el.addEventListener("click", (c) => c.stopImmediatePropagation(), { capture: true, once: true });
-      if (over) apply(S.edits.moveTo(st, i, +over.dataset.i), "a chord moved");
+      if (over) apply(S.edits.moveTo(st, i, +over.dataset.i), GuideSite.t("a chord moved"));
     });
     el.addEventListener("pointercancel", end);
   }
+  const strongWord = (j) => (j.strong ? GuideSite.t("strong") : GuideSite.t("weak"));
+  const moveTitle = (j) => `${strongWord(j)}, ${j.move}`;
   function renderStrip() {
     const k = key(), js = S.junctions(st), n = st.chords.length;
     let html = "";
     st.chords.forEach((c, i) => {
       const name = S.nameOf(k, c), num = S.numeralOf(k, c), j = js[i];
       html += `<button type="button" class="slot${i === st.sel ? " from" : ""}" data-i="${i}" data-chord="${esc(S.chordId(c))}" aria-pressed="${i === st.sel}"`
-        + ` style="min-width: ${(3.4 + 2.2 * c.bars).toFixed(1)}em" aria-label="Chord ${i + 1}: ${esc(name)}, ${esc(num)}, ${esc(S.barsWords(c.bars))}">`
+        + ` style="min-width: ${(3.4 + 2.2 * c.bars).toFixed(1)}em" aria-label="${esc(GuideSite.t("Chord {n}: {name}, {numeral}, {bars}", { n: i + 1, name, numeral: num, bars: S.barsWords(c.bars) }))}">`
         + `${esc(name)}<small>${esc(num)}</small><small>${esc(S.barsWords(c.bars))}</small></button>`
-        + `<i class="arr${j.strong ? "" : " weak"}${j.back ? " back" : ""}" title="${j.back ? "back to the first: " : ""}${j.strong ? "strong" : "weak"}, ${esc(j.move)}"></i>`;
+        + `<i class="arr${j.strong ? "" : " weak"}${j.back ? " back" : ""}" title="${esc(j.back ? GuideSite.t("back to the first: {move}", { move: moveTitle(j) }) : moveTitle(j))}"></i>`;
     });
-    html += `<button type="button" class="add" id="sk-dup" title="Add a copy of the chord chosen after it" aria-label="Add a copy of the chord chosen after it"${n >= S.MAX ? " disabled" : ""}>+</button>`;
+    html += `<button type="button" class="add" id="sk-dup" title="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}" aria-label="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}"${n >= S.MAX ? " disabled" : ""}>+</button>`;
     $("sk-strip").innerHTML = html;
     for (const el of $("sk-strip").querySelectorAll(".slot")) {
       el.addEventListener("click", () => {
@@ -787,29 +792,29 @@ TheoryPages.run(function (g) {
       });
       dragTile(el);
     }
-    $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), "a copy added"));
+    $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), GuideSite.t("a copy added")));
     $("sk-undo").disabled = !past.length;
-    $("sk-undo").title = past.length ? "Undo: " + past[past.length - 1].label : "Nothing to undo";
+    $("sk-undo").title = past.length ? GuideSite.t("Undo: {edit}", { edit: past[past.length - 1].label }) : GuideSite.t("Nothing to undo");
   }
   function renderTools() {
     const k = key(), i = st.sel, c = st.chords[i], n = st.chords.length;
     $("sk-tools").innerHTML = `<b>${i + 1}: ${esc(S.nameOf(k, c))}</b>
-      <span class="seg" role="group" aria-label="Length">${S.LENGTHS.map((b) => `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(S.barsWords(b))}</button>`).join("")}</span>
-      <button type="button" data-do="left" aria-label="Move left"${i ? "" : " disabled"}>◀</button>
-      <button type="button" data-do="right" aria-label="Move right"${i < n - 1 ? "" : " disabled"}>▶</button>
-      <button type="button" data-do="remove"${n > S.MIN ? "" : " disabled"}>Remove</button>`;
-    for (const b of $("sk-tools").querySelectorAll("[data-bars]")) b.addEventListener("click", () => apply(S.edits.bars(st, i, +b.dataset.bars), "a length changed"));
-    const act = { left: () => apply(S.edits.move(st, i, -1), "a chord moved"), right: () => apply(S.edits.move(st, i, 1), "a chord moved"),
-                  remove: () => apply(S.edits.remove(st, i), `${S.nameOf(k, c)} removed`) };
+      <span class="seg" role="group" aria-label="${esc(GuideSite.t("Length"))}">${S.LENGTHS.map((b) => `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(S.barsWords(b))}</button>`).join("")}</span>
+      <button type="button" data-do="left" aria-label="${esc(GuideSite.t("Move left"))}"${i ? "" : " disabled"}>◀</button>
+      <button type="button" data-do="right" aria-label="${esc(GuideSite.t("Move right"))}"${i < n - 1 ? "" : " disabled"}>▶</button>
+      <button type="button" data-do="remove"${n > S.MIN ? "" : " disabled"}>${esc(GuideSite.t("Remove"))}</button>`;
+    for (const b of $("sk-tools").querySelectorAll("[data-bars]")) b.addEventListener("click", () => apply(S.edits.bars(st, i, +b.dataset.bars), GuideSite.t("a length changed")));
+    const act = { left: () => apply(S.edits.move(st, i, -1), GuideSite.t("a chord moved")), right: () => apply(S.edits.move(st, i, 1), GuideSite.t("a chord moved")),
+                  remove: () => apply(S.edits.remove(st, i), GuideSite.t("{chord} removed", { chord: S.nameOf(k, c) })) };
     for (const b of $("sk-tools").querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
   }
   function renderJunctions() {
     $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b>`
-      + `${j.back ? "<span>(back to the first)</span>" : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? "strong" : "weak"}</span>`
+      + `${j.back ? `<span>${esc(GuideSite.t("(back to the first)"))}</span>` : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${esc(strongWord(j))}</span>`
       + `<span>${esc(j.move)}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
-    $("sk-juncs-src").innerHTML = "Where these come from " + src("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled."
-      + " The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read."
-      + " R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The map of chords counts it.");
+    $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled.")
+      + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")
+      + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The map of chords counts it."));
   }
 
   // ---- the map: drawn round the key's home note (it follows the key, never a tap); the loop over it as a numbered path
@@ -821,13 +826,12 @@ TheoryPages.run(function (g) {
     const near = new Map(nb.map((x) => [x.tri, x.letter]));
     const f = (v) => v.toFixed(1);
     const pts = (t) => t.pts.map((p) => p.map(f).join(",")).join(" ");
-    const kindWord = { maj: "major", min: "minor" };
     let tris = "", labels = "", nodes = "", over = "", moves = "", badges = "";
     for (const t of lattice.tris) {
       const c = S.chord(t.root, Theory.TABLES.quality[t.kind]), step = onPath.get(t.i);
       const cls = `tr ${t.kind}${step !== undefined ? " in" : ""}${near.has(t.i) ? " nb" : ""}${picked === t.i ? " on" : ""}`;
       tris += `<polygon points="${pts(t)}" class="${cls}" data-t="${t.i}" data-root="${t.root}" data-min="${t.kind === "min" ? 1 : 0}"`
-        + `${step !== undefined ? ` data-step="${step}"` : ""} role="button" tabindex="0" aria-label="${esc(k.names[t.root] + " " + kindWord[t.kind])}"/>`;
+        + `${step !== undefined ? ` data-step="${step}"` : ""} role="button" tabindex="0" aria-label="${esc(t.kind === "maj" ? GuideSite.t("{note} major", { note: k.names[t.root] }) : GuideSite.t("{note} minor", { note: k.names[t.root] }))}"/>`;
       labels += `<text class="tl${S.inKey(k, c) ? "" : " out"}" x="${f(t.mid[0])}" y="${f(t.mid[1] + 4)}" text-anchor="middle">${esc(S.nameOf(k, c))}</text>`;
       if (near.has(t.i)) labels += `<text class="tf" x="${f(t.mid[0])}" y="${f(t.mid[1] + 17)}" text-anchor="middle">${near.get(t.i)}</text>`;
     }
@@ -867,7 +871,7 @@ TheoryPages.run(function (g) {
     if (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join()) badges += badge(back.mid, 1, " back");
     const wrap = $("sk-wrap"), left = wrap.scrollLeft;
     wrap.innerHTML = `<svg id="sk-svg" viewBox="${f(V.x)} ${f(V.y)} ${f(V.w)} ${f(V.h)}" role="group" aria-labelledby="sk-svg-t">`
-      + `<title id="sk-svg-t">The loop on the map of chords: ${esc(st.chords.map((c) => S.nameOf(k, c)).join(", "))}; each triangle a chord to hear</title>`
+      + `<title id="sk-svg-t">${esc(GuideSite.t("The loop on the map of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }))}</title>`
       + `<g>${tris}</g><g>${over}</g><g aria-hidden="true">${nodes}</g><g aria-hidden="true">${labels}</g><g aria-hidden="true">${moves}</g><g aria-hidden="true">${badges}</g></svg>`;
     wrap.scrollLeft = left;
     const svg = $("sk-svg");
@@ -892,7 +896,7 @@ TheoryPages.run(function (g) {
   function tapTriangle(i) {
     const t = placed.lattice.tris[i], c = S.chord(t.root, Theory.TABLES.quality[t.kind]);
     // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
-    if (picked === i) apply(S.edits.replace(st, st.sel, c), `${S.nameOf(key(), c)} put in`);
+    if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
     else { picked = i; renderMap(); }
     if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); });
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
@@ -903,59 +907,68 @@ TheoryPages.run(function (g) {
     const k = key(), t = placed.lattice.tris[picked], c = S.chord(t.root, Theory.TABLES.quality[t.kind]), sel = st.chords[st.sel];
     const name = S.nameOf(k, c), i = st.sel, n = st.chords.length;
     box.hidden = false;
-    box.innerHTML = `<p><b>${esc(name)}</b> (${esc(S.numeralOf(k, c))}): tap it again to put it in place of chord ${i + 1}.</p>
-      <div><button type="button" data-do="replace"${S.edits.replace(st, i, c) ? "" : " disabled"}>In place of ${esc(S.nameOf(k, sel))}</button>
-      <button type="button" data-do="after"${n < S.MAX ? "" : " disabled"}>Add after it</button>
-      <button type="button" data-do="end"${n < S.MAX ? "" : " disabled"}>Add at the end</button>
-      <button type="button" data-do="drop">Unpick</button></div>`;
-    const act = { replace: () => apply(S.edits.replace(st, i, c), `${name} put in`), after: () => apply(S.edits.insert(st, i + 1, c), `${name} added`),
-                  end: () => apply(S.edits.insert(st, n, c), `${name} added`), drop: () => { picked = null; renderMap(); } };
+    box.innerHTML = `<p>${GuideSite.t("{name} ({numeral}): tap it again to put it in place of chord {n}.", { name: `<b>${esc(name)}</b>`, numeral: esc(S.numeralOf(k, c)), n: i + 1 })}</p>
+      <div><button type="button" data-do="replace"${S.edits.replace(st, i, c) ? "" : " disabled"}>${esc(GuideSite.t("In place of {chord}", { chord: S.nameOf(k, sel) }))}</button>
+      <button type="button" data-do="after"${n < S.MAX ? "" : " disabled"}>${esc(GuideSite.t("Add after it"))}</button>
+      <button type="button" data-do="end"${n < S.MAX ? "" : " disabled"}>${esc(GuideSite.t("Add at the end"))}</button>
+      <button type="button" data-do="drop">${esc(GuideSite.t("Unpick"))}</button></div>`;
+    const putIn = GuideSite.t("{chord} put in", { chord: name }), added = GuideSite.t("{chord} added", { chord: name });
+    const act = { replace: () => apply(S.edits.replace(st, i, c), putIn), after: () => apply(S.edits.insert(st, i + 1, c), added),
+                  end: () => apply(S.edits.insert(st, n, c), added), drop: () => { picked = null; renderMap(); } };
     for (const b of box.querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
   }
 
   // ---- what the loop does
   const SRC = {
-    numerals: "Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality.",
-    shape: "12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled; the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean).",
-    tagg: "Philip Tagg, Everyday Tonality II (2014): the positions pp. 414-415 and 424-425; the shuttles pp. 371-400, read.",
-    modes: "The seven modes and a loop read in one: the tab Bright and dark, \"Loops in a mode\"; the roles are 12tone's (2025).",
+    numerals: GuideSite.t("Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality."),
+    shape: GuideSite.t("12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled; the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean)."),
+    tagg: GuideSite.t("Philip Tagg, Everyday Tonality II (2014): the positions pp. 414-415 and 424-425; the shuttles pp. 371-400, read."),
+    modes: GuideSite.t("The seven modes and a loop read in one: the tab Bright and dark, \"Loops in a mode\"; the roles are 12tone's (2025)."),
   };
+  // A key in words: its tonic's name, then major or minor in the page's language (k.label, in English)
+  const keyWords = (k) => (k.mode === "minor" ? GuideSite.t("{note} minor", { note: k.names[k.tonic] }) : GuideSite.t("{note} major", { note: k.names[k.tonic] }));
+  const modeWord = (m) => (m === "minor" ? GuideSite.t("minor") : GuideSite.t("major"));
   function renderReadings() {
     const r = S.readings(st), k = r.key, items = [];
     const loop = st.chords.map((c) => ({ root: c.root, c }));
     const lines = g.loopLines(loop, { root: k.tonic, min: st.minor }, (x) => S.nameOf(k, x.c), (x) => S.numeralOf(k, x.c));
-    items.push(`<span class="what">In ${esc(k.label)}:</span> ${r.numerals.map(esc).join(" ")} ${src(SRC.numerals)}`);
+    items.push(`<span class="what">${esc(GuideSite.t("In {key}:", { key: keyWords(k) }))}</span> ${r.numerals.map(esc).join(" ")} ${src(SRC.numerals)}`);
     if (r.shape) {
       const roles = r.names.map((nm, i) => `${esc(nm)} ${esc(r.shape.roles[i])}`).join(" · ");
-      items.push(`<span class="what">Its shape: ${esc(r.shape.label)}</span> (${esc(r.shape.kind)}): ${roles}; ${esc(lines.arrives)}.`
-        + ` The three ways of pairing its chords (1-2 with 3-4, 1-3 with 2-4, 1-4 with 2-3) hold ${r.pairings.join(", ")} strong moves. ${src(SRC.shape)}`);
+      items.push(`<span class="what">${esc(GuideSite.t("Its shape: {shape}", { shape: r.shape.label }))}</span> (${esc(r.shape.kind)}): ${roles}; ${esc(lines.arrives)}.`
+        + ` ${esc(GuideSite.t("The three ways of pairing its chords (1-2 with 3-4, 1-3 with 2-4, 1-4 with 2-3) hold {counts} strong moves.", { counts: r.pairings.join(", ") }))} ${src(SRC.shape)}`);
     } else {
-      const why = { four: "The shape is read for loops of four chords.", lengths: "The shape is read here for four chords of the same length (one a slot).",
-                    still: "The root never moves: no shape." }[r.noShape];
-      items.push(`<span class="what">Its shape:</span> ${esc(why)} ${src(SRC.shape)}`);
+      const why = { four: GuideSite.t("The shape is read for loops of four chords."), lengths: GuideSite.t("The shape is read here for four chords of the same length (one a slot)."),
+                    still: GuideSite.t("The root never moves: no shape.") }[r.noShape];
+      items.push(`<span class="what">${esc(GuideSite.t("Its shape:"))}</span> ${esc(why)} ${src(SRC.shape)}`);
     }
-    items.push(`<span class="what">Home and the positions:</span> ${esc(lines.home || r.home + " is not in the loop: no positions")} ${src(SRC.tagg)}`);
-    let modes = `<span class="what">Modes on ${esc(r.home)} that hold all its notes:</span> ${esc(r.fits.length ? r.fits.join(", ") : "none of the seven")}.`;
+    items.push(`<span class="what">${esc(GuideSite.t("Home and the positions:"))}</span> ${esc(lines.home || GuideSite.t("{home} is not in the loop: no positions", { home: r.home }))} ${src(SRC.tagg)}`);
+    let modes = `<span class="what">${esc(GuideSite.t("Modes on {home} that hold all its notes:", { home: r.home }))}</span> ${esc(r.fits.length ? r.fits.join(", ") : GuideSite.t("none of the seven"))}.`;
     if (r.reading) {
-      const rd = r.reading, mode = r.mode;
-      const pinned = rd.pinned ? `pinned to ${mode}` : rd.fits.includes(mode) ? `open (fits ${mode} and ${rd.fits.filter((m) => m !== mode).join(", ")})` : `leaves ${mode}`;
-      modes += ` In ${esc(k.label)}: ${rd.home ? `the home chord is a ${esc(rd.home)}` : "the home chord is not in the loop"}`
-        + `${rd.way_home ? `, reached by a ${esc(rd.way_home)}` : ""}; the loop rests ${rd.rests_in_mode === null ? "nowhere" : rd.rests_in_mode ? "on chords of the mode" : "on a chord from outside"};`
-        + ` ${rd.outside} chord${rd.outside === 1 ? "" : "s"} from outside; ${esc(pinned)}.`;
+      const rd = r.reading, mode = r.mode, word = modeWord(mode);
+      const pinned = rd.pinned ? GuideSite.t("pinned to {mode}", { mode: word })
+        : rd.fits.includes(mode) ? GuideSite.t("open (fits {mode} and {others})", { mode: word, others: rd.fits.filter((m) => m !== mode).join(", ") })
+        : GuideSite.t("leaves {mode}", { mode: word });
+      const rests = rd.rests_in_mode === null ? GuideSite.t("the loop rests nowhere") : rd.rests_in_mode ? GuideSite.t("the loop rests on chords of the mode")
+        : GuideSite.t("the loop rests on a chord from outside");
+      const outside = rd.outside === 1 ? GuideSite.t("{n} chord from outside", { n: rd.outside }) : GuideSite.t("{n} chords from outside", { n: rd.outside });
+      modes += ` ${esc(GuideSite.t("In {key}:", { key: keyWords(k) }))} ${esc(rd.home ? GuideSite.t("the home chord is a {chord}", { chord: rd.home }) : GuideSite.t("the home chord is not in the loop"))}`
+        + `${rd.way_home ? esc(GuideSite.t(", reached by a {move}", { move: rd.way_home })) : ""}; ${esc(rests)};`
+        + ` ${esc(outside)}; ${esc(pinned)}.`;
     }
     items.push(modes + ` ${src(SRC.modes)}`);
     $("sk-reads").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
   }
 
   // ---- what to try
-  const HEADS = { flips: ["Its flips", "One note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read."],
-    key: ["The key's other chords", "The chords of the key in the bar (a minor key's nine, with the leading note), as the instrument panel lists them."],
-    orders: ["The two other orders", "Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean)."],
-    steps: ["Steps from Moves that work", "As in \"Another progression from one\" on the tab Moves that work: each step with its source."] };
+  const HEADS = { flips: [GuideSite.t("Its flips"), GuideSite.t("One note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")],
+    key: [GuideSite.t("The key's other chords"), GuideSite.t("The chords of the key in the bar (a minor key's nine, with the leading note), as the instrument panel lists them.")],
+    orders: [GuideSite.t("The two other orders"), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
+    steps: [GuideSite.t("Steps from Moves that work"), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")] };
   let shown = [];
   function renderTry() {
     const k = key(), c = st.chords[st.sel];
-    $("sk-try-from").textContent = `From ${S.nameOf(k, c)}, chord ${st.sel + 1} of your loop (tap another chord of the loop to try from it).`;
+    $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.nameOf(k, c), n: st.sel + 1 });
     const groups = S.suggestions(st);
     shown = groups.flatMap((gr) => gr.items);
     let n = 0;
@@ -964,8 +977,8 @@ TheoryPages.run(function (g) {
         const i = n++;
         return `<li data-item="${i}"><span class="txt"><b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}</span>`
           + `<span class="chips" aria-hidden="true">${it.chords.map((x, j) => `<span class="chip" data-chord="${esc(S.chordId(x))}" data-j="${j}">${esc(S.nameOf(k, x))}</span>`).join("")}</span>`
-          + `<button type="button" data-hear="${i}" data-seq aria-pressed="false">Hear</button><button type="button" data-keep="${i}">Keep</button></li>`;
-      }).join("")}</ul>` : `<p class="none">Nothing here for ${esc(S.nameOf(k, c))}.</p>`)).join("");
+          + `<button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button><button type="button" data-keep="${i}">${esc(GuideSite.t("Keep"))}</button></li>`;
+      }).join("")}</ul>` : `<p class="none">${esc(GuideSite.t("Nothing here for {chord}.", { chord: S.nameOf(k, c) }))}</p>`)).join("");
     for (const b of $("sk-tries").querySelectorAll("[data-hear]")) {
       b.addEventListener("click", () => {
         const i = +b.dataset.hear, it = shown[i], owner = "hear" + i, row = b.closest("li");
@@ -978,33 +991,33 @@ TheoryPages.run(function (g) {
       });
     }
     for (const b of $("sk-tries").querySelectorAll("[data-keep]")) {
-      b.addEventListener("click", () => { const it = shown[+b.dataset.keep]; apply(S.edits.chords(st, it.chords, it.sel), `kept ${it.label}`); });
+      b.addEventListener("click", () => { const it = shown[+b.dataset.keep]; apply(S.edits.chords(st, it.chords, it.sel), GuideSite.t("kept {change}", { change: it.label })); });
     }
   }
 
   // ---- by ear, keeping
   function renderEar() {
-    $("sk-ear").innerHTML = S.earTips(st).map((t) => `<li>Try: ${esc(t.play)} Listen for: ${esc(t.listen)} <span class="unheard">not yet heard</span></li>`).join("");
+    $("sk-ear").innerHTML = S.earTips(st).map((t) => `<li>${esc(GuideSite.t("Try: {play} Listen for: {listen}", t))} <span class="unheard">${esc(GuideSite.t("not yet heard"))}</span></li>`).join("");
   }
   function renderShelf() {
     const list = kept.list();
     $("sk-shelf").innerHTML = list.length ? list.map((x, i) => `<li><div class="sk-row" style="margin:0"><b>${esc(x.name)}</b>
-        <button type="button" data-load="${i}">Load</button>
-        <label class="tick"><input type="checkbox" data-heard="${i}"${x.heard ? " checked" : ""}> heard</label>
-        <button type="button" data-del="${i}">Delete</button></div>
-        <div class="line">${esc(S.line(x.sketch))}${x.heard ? "" : " · not yet heard"}</div>
-        <textarea data-note="${i}" aria-label="Your note on ${esc(x.name)}" placeholder="A note: what you heard, what to try next">${esc(x.note)}</textarea></li>`).join("")
-      : `<li class="line">No sketch kept yet${storage ? "" : " (this browser keeps nothing here)"}.</li>`;
+        <button type="button" data-load="${i}">${esc(GuideSite.t("Load"))}</button>
+        <label class="tick"><input type="checkbox" data-heard="${i}"${x.heard ? " checked" : ""}> ${esc(GuideSite.t("heard"))}</label>
+        <button type="button" data-del="${i}">${esc(GuideSite.t("Delete"))}</button></div>
+        <div class="line">${esc(S.line(x.sketch))}${x.heard ? "" : " · " + esc(GuideSite.t("not yet heard"))}</div>
+        <textarea data-note="${i}" aria-label="${esc(GuideSite.t("Your note on {name}", { name: x.name }))}" placeholder="${esc(GuideSite.t("A note: what you heard, what to try next"))}">${esc(x.note)}</textarea></li>`).join("")
+      : `<li class="line">${esc(storage ? GuideSite.t("No sketch kept yet.") : GuideSite.t("No sketch kept yet (this browser keeps nothing here)."))}</li>`;
     const say = (t) => { $("sk-keep-status").textContent = t; };
     for (const b of $("sk-shelf").querySelectorAll("[data-load]")) b.addEventListener("click", () => {
       const x = list[+b.dataset.load];
-      apply(x.sketch, `${x.name} loaded`);
+      apply(x.sketch, GuideSite.t("{name} loaded", { name: x.name }));
       $("sk-save-name").value = x.name;
       say("");
     });
     for (const b of $("sk-shelf").querySelectorAll("[data-del]")) b.addEventListener("click", () => {
       const x = list[+b.dataset.del];
-      say(kept.remove(x.name) ? `${x.name} deleted.` : "Could not delete: this browser keeps nothing here.");
+      say(kept.remove(x.name) ? GuideSite.t("{name} deleted.", { name: x.name }) : GuideSite.t("Could not delete: this browser keeps nothing here."));
       renderShelf();
     });
     for (const b of $("sk-shelf").querySelectorAll("[data-heard]")) b.addEventListener("change", () => { kept.mark(list[+b.dataset.heard].name, { heard: b.checked }); renderShelf(); });
@@ -1012,24 +1025,24 @@ TheoryPages.run(function (g) {
   }
   $("sk-save").addEventListener("click", () => {
     const name = $("sk-save-name").value.trim() || S.line(st);
-    $("sk-keep-status").textContent = kept.save(name, st, new Date().toISOString()) ? `Kept as "${name}" (not yet heard).` : "Could not keep it: this browser keeps nothing here.";
+    $("sk-keep-status").textContent = kept.save(name, st, new Date().toISOString()) ? GuideSite.t("Kept as \"{name}\" (not yet heard).", { name }) : GuideSite.t("Could not keep it: this browser keeps nothing here.");
     renderShelf();
   });
   $("sk-copy").addEventListener("click", async () => {
     $("sk-export").select();
-    try { await navigator.clipboard.writeText($("sk-export").value); $("sk-keep-status").textContent = "Copied."; } catch (e) { $("sk-keep-status").textContent = "Selected: copy it with your keyboard."; }
+    try { await navigator.clipboard.writeText($("sk-export").value); $("sk-keep-status").textContent = GuideSite.t("Copied."); } catch (e) { $("sk-keep-status").textContent = GuideSite.t("Selected: copy it with your keyboard."); }
   });
   // A line read: its chords (and key) become the loop; a name not read is said, and nothing changes
   function readLine(text, status, add) {
     const got = S.parse(text);
-    if (got.unread.length) { status.textContent = `Not read: ${got.unread.join(", ")}`; return; }
-    if (!got.chords.length) { status.textContent = "No chord to read."; return; }
+    if (got.unread.length) { status.textContent = GuideSite.t("Not read: {names}", { names: got.unread.join(", ") }); return; }
+    if (!got.chords.length) { status.textContent = GuideSite.t("No chord to read."); return; }
     let next = add ? got.chords.reduce((s, c, k) => s && S.edits.insert(s, st.sel + 1 + k, c), st)
       : S.edits.chords(got.key ? { ...st, ...got.key } : st, got.chords);
     if (next && add) next = { ...next, sel: st.sel + 1 };
-    if (!next) { status.textContent = `A loop holds ${S.MIN} to ${S.MAX} chords.`; return; }
+    if (!next) { status.textContent = GuideSite.t("A loop holds {min} to {max} chords.", { min: S.MIN, max: S.MAX }); return; }
     status.textContent = "";
-    apply(next, add ? "chords added" : "chords typed");
+    apply(next, add ? GuideSite.t("chords added") : GuideSite.t("chords typed"));
   }
   $("sk-typed-use").addEventListener("click", () => readLine($("sk-typed").value, $("sk-typed-status"), false));
   $("sk-typed-add").addEventListener("click", () => readLine($("sk-typed").value, $("sk-typed-status"), true));

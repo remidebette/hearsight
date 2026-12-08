@@ -144,8 +144,9 @@ TheoryPages.run(function (g) {
   // The key's seven notes from its home up, its home, and the line over figure 2 ("C major: C D E F G A B"), in the
   // key's own spelling `names`. Pure: scripts/guide_page_test.py runs it in Node against scales.py
   function keyClock(tonic, minor, names) {
-    const scale = Theory.keyScale(tonic, minor);
-    return { scale, home: tonic, words: names[tonic] + (minor ? " minor: " : " major: ") + scale.map((p) => names[p]).join(" ") };
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
+    const scale = Theory.keyScale(tonic, minor), say = { home: names[tonic], notes: scale.map((p) => names[p]).join(" ") };
+    return { scale, home: tonic, words: minor ? GuideSite.t("{home} minor: {notes}", say) : GuideSite.t("{home} major: {notes}", say) };
   }
   let lit = null, run = null;   // lit: [figure, note] tapped or sounding; run: the notes playing in turn
   const paints = svgs.map((s, i) => g.clock(s, (pc) => tap(i, pc), i === 2));
@@ -158,7 +159,7 @@ TheoryPages.run(function (g) {
   function stop() {
     if (!run) return;
     clearTimeout(run.timer);
-    run.button.textContent = run.button.dataset.label;
+    run.button.textContent = run.label;
     run = null;
     lit = null;
     paint();
@@ -174,8 +175,8 @@ TheoryPages.run(function (g) {
     const again = run && run.button === button;
     stop(); g.stopExtra();
     if (again) return;
-    run = { button, timer: null };
-    button.textContent = "Stop";
+    run = { button, label: button.textContent, timer: null };   // its words as the page shows them, put back at the end
+    button.textContent = GuideSite.t("Stop");
     const k = g.playKey();
     const next = (i) => {
       if (i >= notes.length) { stop(); return; }

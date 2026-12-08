@@ -1,121 +1,130 @@
 # notes.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
 
 en: Notes · Hearsight guides
-fr: 
+fr: Notes · Guides Hearsight
 
 en: <a href="#clock">Twelve notes round a clock</a>
-fr: 
+fr: <a href="#clock">Douze notes autour d’une horloge</a>
 
 en: <a href="#steps">Steps, sharps and flats</a>
-fr: 
+fr: <a href="#steps">Demi-tons, dièses et bémols</a>
 
 en: <a href="#key">A scale and a key</a>
-fr: 
+fr: <a href="#key">Une gamme et une tonalité</a>
 
 en: <a href="#fifths">Round by fifths</a>
-fr: 
+fr: <a href="#fifths">Le tour par quintes</a>
 
 en: <a href="#about">About these guides</a>
-fr: 
+fr: <a href="#about">À propos de ces guides</a>
 
 en: Music is made of twelve notes, and after the twelfth they start again. Tap a note on the clock to hear it.
-fr: 
+fr: La musique est faite de douze notes, et après la douzième, elles recommencent. Touchez une note de l’horloge pour l’entendre.
 
 en: Twelve notes round a clock
-fr: 
+fr: Douze notes autour d’une horloge
 
 en: The twelve notes round a clock, a half step apart; tap a note to hear it
-fr: 
+fr: Les douze notes autour d’une horloge, à un demi-ton l’une de l’autre ; touchez une note pour l’entendre
 
 en: Play all twelve
-fr: 
+fr: Jouer les douze
 
 en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> tap C, then the note next to it, and on round the clock; or play all twelve and back to C. On the keyboard: start anywhere and play every note, black and white, up to the next note with the same name.<br><b class="cap cap-ear">Listen for</b> does the last C sound like the first one, only higher?
-fr: 
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essayez</b> touchez C, puis la note d’à côté, et ainsi de suite autour de l’horloge ; ou jouez les douze, jusqu’à revenir à C. Au clavier : partez de n’importe où et jouez chaque note, noire et blanche, jusqu’à la prochaine note du même nom.<br><b class="cap cap-ear">Écoutez</b> le dernier C sonne-t-il comme le premier, seulement plus haut ?
 
 en: From one note to the very next is a <strong>half step</strong>: on a piano, to the very next note, black or white. Twelve half steps take you round the clock and back to the same note, higher: that distance is an <strong>octave</strong>.
-fr: 
+fr: D’une note à la toute suivante, il y a un <strong>demi-ton</strong> : sur un piano, c’est la touche juste à côté, noire ou blanche. Douze demi-tons font le tour de l’horloge et ramènent à la même note, plus haut : cette distance est une <strong>octave</strong>.
 
 en: Steps, sharps and flats
-fr: 
+fr: Demi-tons, dièses et bémols
 
 en: Two half steps make a <strong>whole step</strong>: C to D, or E to F♯. The distance between two notes is an <strong>interval</strong>, counted in half steps. The common ones have names: three or four half steps make a <strong>third</strong>, five a <strong>fourth</strong>, six a <strong>tritone</strong> and seven a <strong>fifth</strong>.
-fr: 
+fr: Deux demi-tons font un <strong>ton</strong> : de C à D, ou de E à F♯. La distance entre deux notes est un <strong>intervalle</strong>, compté en demi-tons. Les plus courants ont un nom : trois ou quatre demi-tons font une <strong>tierce</strong>, cinq une <strong>quarte</strong>, six un <strong>triton</strong> et sept une <strong>quinte</strong>.
 
 en: The black notes of a piano have two names each. ♯, <strong>sharp</strong>, means a half step up, and ♭, <strong>flat</strong>, a half step down: the black note between C and D is C♯ (C sharp), and it is also D♭ (D flat). Which name is written depends on the <a class="term" href="notes.html#key" data-term="key">key</a>.
-fr: 
+fr: Les notes noires du piano ont chacune deux noms. ♯, <strong>dièse</strong>, veut dire un demi-ton plus haut, et ♭, <strong>bémol</strong>, un demi-ton plus bas : la note noire entre C et D est C♯ (C dièse), et c’est aussi D♭ (D bémol). Le nom qu’on écrit dépend de la <a class="term" href="notes.html#key" data-term="key">tonalité</a>.
 
 en: Try on figure 1: C then D♭ (a half step), C then D (a whole step), C then E (a third), C then G (a fifth).
-fr: 
+fr: Essayez sur la figure 1 : C puis D♭ (un demi-ton), C puis D (un ton), C puis E (une tierce), C puis G (une quinte).
 
 en: A scale and a key
-fr: 
+fr: Une gamme et une tonalité
 
 en: Seven of the twelve notes make a <strong>scale</strong>. The note it rests on, where a tune sounds finished, is its home; the seven notes and their home together are the <strong>key</strong>. The Key menu in the bar at the top chooses the key for every tab: here its seven notes are lit and its home is ringed.
-fr: 
+fr: Sept des douze notes forment une <strong>gamme</strong>. La note sur laquelle elle se pose, là où un air sonne fini, est sa maison ; les sept notes et leur maison forment ensemble la <strong>tonalité</strong>. Le menu Tonalité, dans la barre du haut, choisit la tonalité pour tous les onglets : ici, ses sept notes sont allumées et sa maison est entourée.
 
 en: The key's seven notes on the clock, its home ringed
-fr: 
+fr: Les sept notes de la tonalité sur l’horloge, sa maison entourée
 
 en: Play the scale
-fr: 
+fr: Jouer la gamme
 
 en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the scale, then choose another key in the bar at the top and play it again: other notes, the same steps. In C the seven are the white notes.<br><b class="cap cap-ear">Listen for</b> does the scale sound finished when it comes back to its home, and unfinished if you stop one note before?
-fr: 
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essayez</b> jouez la gamme, puis choisissez une autre tonalité dans la barre du haut et rejouez-la : d’autres notes, les mêmes écarts. En C, les sept sont les notes blanches.<br><b class="cap cap-ear">Écoutez</b> la gamme sonne-t-elle finie quand elle revient à sa maison, et pas finie si vous vous arrêtez une note avant ?
 
 en: The Key menu has <a class="term" href="chords.html#three-notes" data-term="major">major</a> and <a class="term" href="chords.html#three-notes" data-term="minor">minor</a> keys: the next tab says what the two words mean.
-fr: 
+fr: Le menu Tonalité propose des tonalités <a class="term" href="chords.html#three-notes" data-term="major">majeures</a> et <a class="term" href="chords.html#three-notes" data-term="minor">mineures</a> : l’onglet suivant explique ces deux mots.
 
 en: Round by fifths
-fr: 
+fr: Le tour par quintes
 
 en: Going up a fifth at a time also visits all twelve notes before coming back: C, G, D, A and on. Drawn round a clock, that order is the <strong>circle of fifths</strong>, and on it the seven notes of a key sit side by side.
-fr: 
+fr: Monter d’une quinte à chaque fois visite aussi les douze notes avant de revenir au départ : C, G, D, A, et ainsi de suite. Dessiné autour d’une horloge, cet ordre est le <strong>cycle des quintes</strong>, et les sept notes d’une tonalité y sont côte à côte.
 
 en: The twelve notes round the circle of fifths; tap a note to hear it
-fr: 
+fr: Les douze notes autour du cycle des quintes ; touchez une note pour l’entendre
 
 en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap round the circle, C, G, D, A; the key's seven notes are lit, all in a row.<br><b class="cap cap-ear">Listen for</b> do two notes a fifth apart sound closer to each other than two a half step apart?
-fr: 
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essayez</b> faites le tour du cycle, C, G, D, A ; les sept notes de la tonalité sont allumées, toutes à la suite.<br><b class="cap cap-ear">Écoutez</b> deux notes à une quinte l’une de l’autre sonnent-elles plus proches que deux notes à un demi-ton ?
 
 en: More: how the code counts notes
-fr: 
+fr: Plus : comment le code compte les notes
 
 en: Forget the octave, and there are twelve notes: C, D♭, D ... B, then C again. Put them round a clock with C at the top. The code calls a position on that clock a <strong>pitch class</strong> and numbers it from 0 (C) to 11 (B).
-fr: 
+fr: Oubliez l’octave, et il reste douze notes : C, D♭, D ... B, puis de nouveau C. Placez-les autour d’une horloge, C en haut. Le code appelle une position sur cette horloge une <strong>classe de hauteur</strong> et la numérote de 0 (C) à 11 (B).
 
 en: A <strong>distance</strong> is how many half steps you go clockwise from one note to another: from C up to E is 4 (a major third), from C up to G is 7 (a fifth), from G up to C is 5 (a fourth). The code calls it an <strong>interval</strong>. Both are numbers from 0 to 11, and they are not the same kind of thing:
-fr: 
+fr: Une <strong>distance</strong>, c’est le nombre de demi-tons parcourus dans le sens des aiguilles d’une montre d’une note à une autre : de C à E en montant, 4 (une tierce majeure) ; de C à G, 7 (une quinte) ; de G à C, 5 (une quarte). Le code l’appelle un <strong>intervalle</strong>. Ce sont deux nombres de 0 à 11, mais pas la même sorte de chose :
 
 en: a note plus a distance is a note: a fifth above A is E (<code>up(A, 7)</code>);
-fr: 
+fr: une note plus une distance donne une note : une quinte au-dessus de A, c’est E (<code>up(A, 7)</code>) ;
 
 en: the way up from one note to another is a distance: from G up to C is 5 (<code>between(G, C)</code>);
-fr: 
+fr: le chemin qui monte d’une note à une autre est une distance : de G à C en montant, 5 (<code>between(G, C)</code>) ;
 
 en: adding two notes means nothing.
-fr: 
+fr: additionner deux notes n’a pas de sens.
 
 en: More: about these guides
-fr: 
+fr: Plus : à propos de ces guides
 
 en: Transcriptor names chords, reads them in a key and describes the shape of a chord loop. This page shows the small amount of arithmetic behind that on the Tonnetz and the Exquis pads, with the chords you play first (C, Am, F, G).
-fr: 
+fr: Transcriptor nomme les accords, les lit dans une tonalité et décrit la forme d’une boucle d’accords. Cette page montre le peu d’arithmétique qu’il y a derrière, sur le Tonnetz et les pads de l’Exquis, avec les accords qu’on joue en premier (C, Am, F, G).
 
 en: Click any triangle or chord to hear it. The key, the sound and how chords are played (Chords: block chords, or arpeggios, each note in turn from the bass up and ringing on, to pick out each note of a chord) are in the bar at the top. Each “More” holds the explanations, each <span class="i-mark" aria-hidden="true">i</span> the sources.
-fr: 
+fr: Cliquez sur un triangle ou un accord pour l’entendre. La tonalité, le son et la manière de jouer les accords (Accords : plaqués, ou en arpèges, chaque note à son tour depuis la basse, qui continue de sonner, pour entendre chaque note d’un accord) sont dans la barre du haut. Chaque « Plus » contient les explications, chaque <span class="i-mark" aria-hidden="true">i</span> les sources.
 
 en: More: what the page rests on
-fr: 
+fr: Plus : ce sur quoi la page repose
 
 en: Which of its statements are proved by machine, which are tested on every case, and which are neither is on a page of its own, <a href="proofs.html">What is proved</a>. It is the companion of the <a href="architecture.html">architecture guide</a> (how the audio becomes what the page shows) and of <a href="scoring.html">How the scoring works</a> (how the results are measured). The code it describes is in <code>hearsight/pitch.py</code>, <code>loop_shape.py</code>, <code>theory.py</code>, <code>scales.py</code> and <code>harmony.py</code>; the proofs are in <code>spec/lean/</code>.
-fr: 
+fr: Parmi ses affirmations, celles qui sont démontrées par la machine, celles qui sont testées sur tous les cas et celles qui ne sont ni l’un ni l’autre sont sur une page à part, <a href="proofs.html">Ce qui est démontré</a>. Elle accompagne le <a href="architecture.html">guide de l’architecture</a> (comment l’audio devient ce que la page montre) et <a href="scoring.html">Comment fonctionne la notation</a> (comment les résultats sont mesurés). Le code qu’elle décrit est dans <code>hearsight/pitch.py</code>, <code>loop_shape.py</code>, <code>theory.py</code>, <code>scales.py</code> et <code>harmony.py</code> ; les preuves sont dans <code>spec/lean/</code>.
 
 en: Every “Try” line says what to click and what to listen for. Nobody has listened to these yet: each is marked <span class="unheard">not yet heard</span> until it has been checked by ear.
-fr: 
+fr: Chaque ligne « Essayez » dit sur quoi cliquer et quoi écouter. Personne ne les a encore écoutées : chacune est marquée <span class="unheard">pas encore écouté</span> jusqu’à ce qu’on l’ait vérifiée à l’oreille.
 
 en: <small>Previous</small>Start
-fr: 
+fr: <small>Précédent</small>Départ
 
 en: <small>Next</small>Chords
-fr: 
+fr: <small>Suivant</small>Accords
+
+js: {home} minor: {notes}
+fr: {home} mineur : {notes}
+
+js: {home} major: {notes}
+fr: {home} majeur : {notes}
+
+js: Stop
+fr: Arrêter

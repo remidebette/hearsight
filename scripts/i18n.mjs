@@ -56,7 +56,8 @@ const INLINE = new Set(["a", "abbr", "b", "bdi", "br", "cite", "code", "data", "
   "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr", "tspan"]);
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 const RAW = new Set(["script", "style", "textarea"]);
-const ATTRS = ["title", "aria-label", "alt", "placeholder"];
+// (data-label, data-flat, data-round: a button's words its script puts back after playing or toggling)
+const ATTRS = ["title", "aria-label", "alt", "placeholder", "data-label", "data-flat", "data-round"];
 // Text that needs no translation: no word of two letters or more (note names, numbers, symbols, "C E G")
 const WORDLESS = (s) => !/\p{L}{2,}/u.test(s.replace(/&[a-z]+;|&#\d+;/g, " ")
   .replace(/(?<![\p{L}\p{N}])[♭♯]?(?:[A-G][♯♭#b]?(?:maj|min|m|dim|aug|sus|add)?|VII|VI|IV|III|II|V|I|vii|vi|iv|iii|ii|v|i)(?:maj|m|ø|°|\+|dim|sus|add)?\d*(?![\p{L}\p{N}])/gu, " "));
@@ -208,7 +209,9 @@ export function translateText(html, lang, page) {
   for (const p of [...all].reverse()) {
     const tr = text.get(p.key);
     if (tr === undefined || tr === p.key) continue;
-    out = out.slice(0, p.start) + (p.kind === "attr" ? tr.replace(/"/g, "&quot;") : tr) + out.slice(p.end);
+    // a piece's own white space round it stays (a bare text beside an <em> keeps its space)
+    const [, lead, , trail] = /^(\s*)([\s\S]*?)(\s*)$/.exec(out.slice(p.start, p.end));
+    out = out.slice(0, p.start) + (p.kind === "attr" ? tr.replace(/"/g, "&quot;") : lead + tr + trail) + out.slice(p.end);
     done++;
   }
   return { html: out, done, total: all.length };

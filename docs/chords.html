@@ -123,9 +123,13 @@ TheoryPages.run(function (g) {
   // A triad on `root`: its three notes from the root up, each named in `names` with its part and its distance above
   // the root in half steps, and the words under figure 1. Pure: scripts/guide_page_test.py runs it in Node.
   function triadFigure(root, minor, names) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
     const notes = Theory.chordNotes(root, minor ? "min" : "maj").map((pc, i) => ({ pc, name: names[pc],
       part: ["root", "third", "fifth"][i], steps: Theory.between(root, pc) }));
-    return { notes, words: notes.map((n) => n.name + " " + n.part + (n.steps ? ", " + n.steps + " half steps up" : "")).join(" · ") };
+    // the root is 0 half steps up, the third and the fifth more
+    const say = (n) => (n.part === "root" ? GuideSite.t("{name} root", n) : n.part === "third" ? GuideSite.t("{name} third, {steps} half steps up", n)
+      : GuideSite.t("{name} fifth, {steps} half steps up", n));
+    return { notes, words: notes.map(say).join(" · ") };
   }
   // The seven chords of the key on `tonic` (major, or natural minor), each its root, its kind and its name in the
   // key's spelling `names`. Pure: run in Node against modes.chords_on.
@@ -166,15 +170,15 @@ TheoryPages.run(function (g) {
     g.stopExtra();
     g.sound(kcChord(keyRow(g.tonic, g.minor, g.names)[+b.dataset.i]), g.playKey());
   });
-  const run = document.getElementById("kc-run");
+  const run = document.getElementById("kc-run"), runLabel = run.textContent;   // its words as the page shows them
   run.onclick = () => {
     if (g.extra && kc.on) { g.stopExtra(); return; }
     const k = g.playKey();
     g.playSeq(keyRow(g.tonic, g.minor, g.names).map((c, i) => ({ chord: kcChord(c), key: k, i })), false, (s) => {
       kc.on = s;
-      run.textContent = "Stop";
+      run.textContent = GuideSite.t("Stop");
       paint();
-    }, () => { kc.on = null; run.textContent = run.dataset.label; paint(); });
+    }, () => { kc.on = null; run.textContent = runLabel; paint(); });
   };
   g.homeMarks(fig);
   g.onKey(() => { g.homeMarks(fig); paint(); });

@@ -24,7 +24,7 @@ Limits: a piano has 12 notes to the octave (piano_keys.js). One document, as the
 import { LitElement, html, css } from "lit";
 import { pianoKeys, keyLooks, beyond, RANGE } from "./piano_keys.js";
 import { SHARPS, degree, noteName, addedWords } from "./theory.js";
-import { esc } from "./util.js";
+import { esc, t } from "./util.js";
 
 const memoryStore = () => { const kept = new Map(); return { get: (k, d) => (kept.has(k) ? kept.get(k) : d), set: (k, v) => { kept.set(k, v); } }; };
 // The drawing's units: a white key is W wide and H tall, a black key BH tall; room for the arrows at both ends
@@ -153,27 +153,27 @@ export class PianoView extends LitElement {
     const { from, octaves } = this._range(), labels = this._labels();
     const choose = (name, value) => (e) => { this.store.set(name, value(e.target.value)); this.requestUpdate(); this._later();
       this.dispatchEvent(new CustomEvent("settings-change", { detail: { settings: this.settings, place: false }, bubbles: true, composed: true })); };
-    return html`<h2 part="title">Piano</h2><slot name="caption"></slot><svg class="piano-keys" part="pads" role="img"
-      aria-label="Piano keys with the current chord and scale"></svg><div class="pad-bar" part="bar" role="toolbar"
-      aria-label="Move the keys"><span class="pb-group"><button data-move="octave" ?disabled=${from <= RANGE.from[0]}
-      title="The keys an octave lower" @click=${() => this._octave(-1)}>◀</button><small>octave ${noteName(from)}</small><button
-      data-move="octave" ?disabled=${from >= RANGE.from[RANGE.from.length - 1]} title="The keys an octave higher"
-      @click=${() => this._octave(1)}>▶</button></span></div><slot name="below-bar"></slot><div class="legend" part="legend"><div class="lg-row"><b>Key</b><span class="lg-tonic"
-      title="The key's home note (degree 1): a dot on its keys">tonic</span><span class="lg-scale" title="The notes of the key's scale: tinted keys">scale</span><span
-      class="lg-altered" title="Scale notes that plain major or natural minor don't have (F♯ in A Dorian): a line inside the key">altered</span><span
-      class="lg-added" title="Notes used beside the key's scale (in a minor key the leading tone): the key's edge dashed">added</span></div><div
-      class="lg-row"><b>Chord</b><span class="lg-root" title="The chord's root, in every octave: a thick border">root</span><span class="lg-tone"
-      title="The chord's other notes, in every octave: a thin border">other chord notes</span><span class="lg-outside"
-      title="A chord note outside the key's scale: dotted">chord note outside the scale</span><span class="lg-hover"
-      title="A chord you point at: dashed in its own colour, the chord playing faint">chord pointed at</span></div><div class="lg-row"><b>Playing</b><span
-      class="lg-held" title="The exact notes sounding fill their key; an arrow at an end lights for a note beyond the keys shown">sounding</span><span
-      class="lg-off" title="Hatched">sounding, outside the scale</span><span class="lg-left hands">left hand</span><span class="lg-right hands">right hand</span></div></div><button
-      class="gear" part="gear" style="margin-top:6px" @click=${() => { this._open = !this._open; this.requestUpdate(); }}>More settings</button><div
-      class="settings ${this._open ? "open" : ""}" part="settings"><label>From <select name="piano-start" @change=${choose("pianoFrom", Number)}>${RANGE.from.map((m) =>
-        html`<option value=${m} ?selected=${m === from}>${noteName(m)}</option>`)}</select></label><label>Octaves <select name="piano-octaves"
-      @change=${choose("pianoOctaves", Number)}>${RANGE.octaves.map((n) => html`<option value=${n} ?selected=${n === octaves}>${n}</option>`)}</select></label><label>Labels
-      <select name="piano-labels" @change=${choose("pianoLabels", String)}>${[["scale", "names on the scale's keys"], ["names", "names on every key"],
-        ["degrees", "degrees in the key"], ["none", "none"]].map(([v, t]) => html`<option value=${v} ?selected=${v === labels}>${t}</option>`)}</select></label></div>`;
+    return html`<h2 part="title">${t("Piano")}</h2><slot name="caption"></slot><svg class="piano-keys" part="pads" role="img"
+      aria-label=${t("Piano keys with the current chord and scale")}></svg><div class="pad-bar" part="bar" role="toolbar"
+      aria-label=${t("Move the keys")}><span class="pb-group"><button data-move="octave" ?disabled=${from <= RANGE.from[0]}
+      title=${t("The keys an octave lower")} @click=${() => this._octave(-1)}>◀</button><small>${t("octave {note}", { note: noteName(from) })}</small><button
+      data-move="octave" ?disabled=${from >= RANGE.from[RANGE.from.length - 1]} title=${t("The keys an octave higher")}
+      @click=${() => this._octave(1)}>▶</button></span></div><slot name="below-bar"></slot><div class="legend" part="legend"><div class="lg-row"><b>${t("Key")}</b><span class="lg-tonic"
+      title=${t("The key's home note (degree 1): a dot on its keys")} .textContent=${t("tonic")}></span><span class="lg-scale" title=${t("The notes of the key's scale: tinted keys")}>${t("scale")}</span><span
+      class="lg-altered" title=${t("Scale notes that plain major or natural minor don't have (F♯ in A Dorian): a line inside the key")} .textContent=${t("altered")}></span><span
+      class="lg-added" title=${t("Notes used beside the key's scale (in a minor key the leading tone): the key's edge dashed")} .textContent=${t("added")}></span></div><div
+      class="lg-row"><b>${t("Chord")}</b><span class="lg-root" title=${t("The chord's root, in every octave: a thick border")} .textContent=${t("root")}></span><span class="lg-tone"
+      title=${t("The chord's other notes, in every octave: a thin border")}>${t("other chord notes")}</span><span class="lg-outside"
+      title=${t("A chord note outside the key's scale: dotted")}>${t("chord note outside the scale")}</span><span class="lg-hover"
+      title=${t("A chord you point at: dashed in its own colour, the chord playing faint")}>${t("chord pointed at")}</span></div><div class="lg-row"><b>${t("Playing")}</b><span
+      class="lg-held" title=${t("The exact notes sounding fill their key; an arrow at an end lights for a note beyond the keys shown")}>${t("sounding")}</span><span
+      class="lg-off" title=${t("Hatched")}>${t("sounding, outside the scale")}</span><span class="lg-left hands">${t("left hand")}</span><span class="lg-right hands">${t("right hand")}</span></div></div><button
+      class="gear" part="gear" style="margin-top:6px" @click=${() => { this._open = !this._open; this.requestUpdate(); }}>${t("More settings")}</button><div
+      class="settings ${this._open ? "open" : ""}" part="settings"><label>${t("From")} <select name="piano-start" @change=${choose("pianoFrom", Number)}>${RANGE.from.map((m) =>
+        html`<option value=${m} ?selected=${m === from}>${noteName(m)}</option>`)}</select></label><label>${t("Octaves")} <select name="piano-octaves"
+      @change=${choose("pianoOctaves", Number)}>${RANGE.octaves.map((n) => html`<option value=${n} ?selected=${n === octaves}>${n}</option>`)}</select></label><label>${t("Labels")}
+      <select name="piano-labels" @change=${choose("pianoLabels", String)}>${[["scale", t("names on the scale's keys")], ["names", t("names on every key")],
+        ["degrees", t("degrees in the key")], ["none", t("none")]].map(([v, l]) => html`<option value=${v} ?selected=${v === labels}>${l}</option>`)}</select></label></div>`;
   }
 
   // The keys an octave lower or higher (by = -1 or 1), within the starts the settings offer; kept, as the setting is
@@ -238,7 +238,7 @@ export class PianoView extends LitElement {
     out.push(`<defs><pattern id="pk-off" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="off-a" width="4" height="6"/><rect class="off-b" x="4" width="2" height="6"/></pattern></defs>`);
     keys.forEach((key, i) => {
       const look = looks[i], x = at(key.x), w = key.w * W, h = key.black ? BH : H, cls = look.classes.join(" ");
-      const name = `${noteName(key.midi, names)}${look.degree ? `, degree ${look.degree}` : ""}`;
+      const name = look.degree ? t("{note}, degree {degree}", { note: noteName(key.midi, names), degree: look.degree }) : noteName(key.midi, names);
       out.push(`<g class="key"><title>${esc(name)}</title><rect class="k ${key.black ? "black" : "white"} ${cls}" x="${x}" y="0" width="${w}" height="${h}" rx="${key.black ? 2 : 3}"/>`);
       if (look.classes.includes("altered")) out.push(`<rect class="alt-line" x="${x + 3}" y="3" width="${w - 6}" height="${h - 6}" rx="2"/>`);
       if (look.fill) out.push(`<rect class="fill${look.fill.hand ? " " + look.fill.hand : ""}${look.fill.off ? " off" : ""}" x="${x + 1.5}" y="1.5" width="${w - 3}" height="${h - 3}" rx="2" style="opacity:${Math.min(1, look.fill.level)}"/>`);
@@ -256,8 +256,8 @@ export class PianoView extends LitElement {
     });
     // A note sounding beyond the keys shown lights the arrow at that end
     const far = beyond(keys, held.levels || new Map());
-    out.push(`<path class="beyond${far.below ? " on" : ""}" d="M2 ${H / 2}L${ARROW - 3} ${H / 2 - 9}V${H / 2 + 9}Z"><title>Notes below the keys shown: ${far.below}</title></path>`);
-    out.push(`<path class="beyond${far.above ? " on" : ""}" d="M${width - 2} ${H / 2}L${width - ARROW + 3} ${H / 2 - 9}V${H / 2 + 9}Z"><title>Notes above the keys shown: ${far.above}</title></path>`);
+    out.push(`<path class="beyond${far.below ? " on" : ""}" d="M2 ${H / 2}L${ARROW - 3} ${H / 2 - 9}V${H / 2 + 9}Z"><title>${t("Notes below the keys shown: {n}", { n: far.below })}</title></path>`);
+    out.push(`<path class="beyond${far.above ? " on" : ""}" d="M${width - 2} ${H / 2}L${width - ARROW + 3} ${H / 2 - 9}V${H / 2 + 9}Z"><title>${t("Notes above the keys shown: {n}", { n: far.above })}</title></path>`);
     // the black keys after the white ones: pianoKeys lists them in that order
     svg.setAttribute("viewBox", `0 0 ${width} ${H + 14}`);
     svg.innerHTML = out.join("");
@@ -270,12 +270,12 @@ export class PianoView extends LitElement {
     const q = (s) => /** @type {HTMLElement} */ (this.renderRoot.querySelector(s));
     const known = tonic !== null && scale.length > 0, altered = k.altered || [], added = k.added || [];
     q(".legend").classList.toggle("hands-on", this._hands);
-    q(".lg-tonic").innerHTML = known ? `tonic <i>${esc(names[tonic])}</i>` : "tonic";
+    q(".lg-tonic").innerHTML = known ? `${t("tonic")} <i>${esc(names[tonic])}</i>` : t("tonic");
     q(".lg-altered").hidden = !(known && altered.length);
-    q(".lg-altered").innerHTML = `altered <i>${altered.map((p) => esc(names[p])).join(" ")}</i>`;
+    q(".lg-altered").innerHTML = `${t("altered")} <i>${altered.map((p) => esc(names[p])).join(" ")}</i>`;
     q(".lg-added").hidden = !(known && added.length);
-    q(".lg-added").innerHTML = `added <i>${added.map(([p]) => esc(names[p])).join(" ")}</i> (${esc(added.length ? addedWords(added, k.leans || null) : "")})`;
-    q(".lg-root").innerHTML = this._chord ? `root <i>${esc(names[this._chord.root])}</i>` : "root";
+    q(".lg-added").innerHTML = `${t("added")} <i>${added.map(([p]) => esc(names[p])).join(" ")}</i> (${esc(added.length ? addedWords(added, k.leans || null) : "")})`;
+    q(".lg-root").innerHTML = this._chord ? `${t("root")} <i>${esc(names[this._chord.root])}</i>` : t("root");
   }
 }
 if (!customElements.get("piano-view")) customElements.define("piano-view", PianoView);

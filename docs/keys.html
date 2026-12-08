@@ -358,19 +358,26 @@ TheoryPages.run(function (g) {
   const mdEl = (id) => document.getElementById("md-" + id);
   const modeChords = (home, mode) => Theory.modeChords(home, mode.name).map(([root, kind]) => chord(root, kind));
   const reading = (loop, home, mode) => Theory.reading(loop.map((c) => [c.root, kindOf(c)]), home, mode.name);
-  const ROLE_WORDS = { destination: "the loop arrives on it", connector: "the loop passes through it",
-    signpost: "the loop sets off from it", island: "it floats" };
-  const WAY_WORDS = { "fourth or fifth": "by a fourth or fifth", step: "by a step", third: "by a third",
-    tritone: "by the tritone", "same root": "from a chord on the same root" };
+  const ROLE_WORDS = { destination: GuideSite.t("the loop arrives on it"), connector: GuideSite.t("the loop passes through it"),
+    signpost: GuideSite.t("the loop sets off from it"), island: GuideSite.t("it floats") };
+  const WAY_WORDS = { "fourth or fifth": GuideSite.t("by a fourth or fifth"), step: GuideSite.t("by a step"), third: GuideSite.t("by a third"),
+    tritone: GuideSite.t("by the tritone"), "same root": GuideSite.t("from a chord on the same root") };
+  // The kinds of loop (Theory.shape's labels, the keys of rule.mode_loops.kinds) in the page's words
+  const KIND_WORDS = { "Cascade loop": GuideSite.t("Cascade loop"), "Disc loop": GuideSite.t("Disc loop"),
+    "extreme loop (all connectors)": GuideSite.t("extreme loop (all connectors)"),
+    "extreme loop (signpost and destination)": GuideSite.t("extreme loop (signpost and destination)"), "subdued loop": GuideSite.t("subdued loop") };
+  const kindWords = (label) => KIND_WORDS[label] || label;
+  // A mode's name in the page's words (the names are catalogued from MODE_WORDS in the page's next script)
+  const modeWord = (name) => GuideSite.t(name);
   // The rows of choices: what is asked of a loop, the heading, the loop's answer, and the words for each answer
   const MD_ROWS = [
-    ["kind", "Kind", (r) => r.shape.label, null],
-    ["rest", "Arrives on", (r) => (r.rests.length ? (r.rests_in_mode ? "mode" : "outside") : "nowhere"),
-      { mode: "chords of the mode only", outside: "a chord from outside", nowhere: "no chord" }],
-    ["home", "The home chord", (r) => r.home, ROLE_WORDS],
-    ["way", "The way home", (r) => r.way_home, WAY_WORDS],
-    ["fit", "The mode", (r, mode) => (r.pinned ? "pinned" : r.fits.includes(mode.name) ? "open" : "outside"),
-      { pinned: "pinned: no other mode fits", open: "open: another mode fits too", outside: "a note from outside" }],
+    ["kind", GuideSite.t("Kind"), (r) => r.shape.label, null],
+    ["rest", GuideSite.t("Arrives on"), (r) => (r.rests.length ? (r.rests_in_mode ? "mode" : "outside") : "nowhere"),
+      { mode: GuideSite.t("chords of the mode only"), outside: GuideSite.t("a chord from outside"), nowhere: GuideSite.t("no chord") }],
+    ["home", GuideSite.t("The home chord"), (r) => r.home, ROLE_WORDS],
+    ["way", GuideSite.t("The way home"), (r) => r.way_home, WAY_WORDS],
+    ["fit", GuideSite.t("The mode"), (r, mode) => (r.pinned ? "pinned" : r.fits.includes(mode.name) ? "open" : "outside"),
+      { pinned: GuideSite.t("pinned: no other mode fits"), open: GuideSite.t("open: another mode fits too"), outside: GuideSite.t("a note from outside") }],
   ];
   const mdPasses = (r, pick, mode) => MD_ROWS.every(([k, , answer]) => pick[k] === "any" || answer(r, mode) === pick[k]);
 
@@ -401,8 +408,8 @@ TheoryPages.run(function (g) {
     const isOwn = (c) => own.some((o) => key(o) === key(c));
     const pass = (r, pick) => mdPasses(r, pick, mode), note = (d) => spelling[up(md.home, d)];
     [...mdEl("home").options].forEach((o, t) => { o.textContent = Theory.NAMES[mode.name][t][t]; });
-    mdEl("notes").textContent = spelling[md.home] + " " + mode.name + ": " + mode.steps.map(note).join(" ") +
-      ". Its tritone: " + mode.tritone.map(note).join(" and ") + ".";
+    mdEl("notes").textContent = GuideSite.t("{home} {mode}: {notes}. Its tritone: {low} and {high}.", { home: spelling[md.home], mode: modeWord(mode.name),
+      notes: mode.steps.map(note).join(" "), low: note(mode.tritone[0]), high: note(mode.tritone[1]) });
     mdEl("own").innerHTML = own.map((c, k) => {
       const off = md.off.includes(key(c));
       return '<button type="button" data-k="' + key(c) + '"' + (k ? "" : " disabled") + ' class="' + (off ? "off" : k ? "on" : "on home") +
@@ -424,28 +431,30 @@ TheoryPages.run(function (g) {
       const button = (o, text, n) => '<button type="button" data-row="' + k + '" data-o="' + o + '"' +
         (md.pick[k] === o ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + text + " <small>" + n + "</small></button>";
       return '<div class="fambar" role="group" aria-label="' + title + '"><span>' + title + "</span>" +
-        button("any", "any", others.length) + options.map((o) => button(o, words ? words[o] : o, counts[o] || 0)).join("") + "</div>";
+        button("any", GuideSite.t("any"), others.length) + options.map((o) => button(o, words ? words[o] : kindWords(o), counts[o] || 0)).join("") + "</div>";
     }).join("");
     const kinds = Object.keys(rule.mode_loops.kinds), roles = Object.keys(ROLE_WORDS);
     md.shown = all.filter((r) => pass(r, md.pick)).sort((p, q) => kinds.indexOf(p.shape.label) - kinds.indexOf(q.shape.label) ||
       roles.indexOf(p.home) - roles.indexOf(q.home));
     const cut = md.all ? md.shown : md.shown.slice(0, 48);
-    mdEl("list").innerHTML = cut.map((r, n) => {
+    mdEl("list").innerHTML = cut.map((found, n) => {
+      const r = { ...found, shape: { ...found.shape, label: kindWords(found.shape.label) } };   // its kind in the page's words
       const lines = loopLines(r.loop, own[0], num);
       const chips = r.loop.map((c, i) => '<b class="chip' + (isOwn(c) ? "" : " out") + (r.shape.roles[i] === "destination" ? " rest" : "") +
         '" data-i="' + i + '">' + nameIn(spelling, c) + '</b><i class="arr' + (strongMove(c, r.loop[(i + 1) % 4]) ? "" : " weak") + '"></i>').join("");
-      const others = r.fits.filter((m) => m !== mode.name);
-      const fit = r.pinned ? "pins " + mode.name : r.fits.length > others.length ? "also fits " + others.join(", ")
-        : others.length ? "leaves the mode: fits " + others.join(", ") : "leaves the mode: fits no mode on " + spelling[md.home];
+      const others = r.fits.filter((m) => m !== mode.name), v = { mode: modeWord(mode.name), modes: others.map(modeWord).join(", "), home: spelling[md.home] };
+      const fit = r.pinned ? GuideSite.t("pins {mode}", v) : r.fits.length > others.length ? GuideSite.t("also fits {modes}", v)
+        : others.length ? GuideSite.t("leaves the mode: fits {modes}", v) : GuideSite.t("leaves the mode: fits no mode on {home}", v);
       return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + r.loop.map((c) => nameIn(spelling, c)).join(" ") +
         '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +
-        lines.arrives + "</small><small>home chord: " +
-        ROLE_WORDS[r.home] + "</small><small>home " + WAY_WORDS[r.way_home] + "</small><small>" + fit + "</small></button>";
-    }).join("") || '<p class="hint">No loop fits these choices.</p>';
+        lines.arrives + "</small><small>" + GuideSite.t("home chord: {role}", { role: ROLE_WORDS[r.home] }) + "</small><small>" +
+        GuideSite.t("home {way}", { way: WAY_WORDS[r.way_home] }) + "</small><small>" + fit + "</small></button>";
+    }).join("") || '<p class="hint">' + GuideSite.t("No loop fits these choices.") + "</p>";
     mdEl("more").hidden = cut.length === md.shown.length;
-    mdEl("more").textContent = "Show all " + md.shown.length;
-    mdEl("count").textContent = md.shown.length + " of the " + all.length + " loops from " + nameIn(spelling, own[0]) +
-      " with these chords fit the choices" + (cut.length < md.shown.length ? "; the first " + cut.length + " are shown." : ".");
+    mdEl("more").textContent = GuideSite.t("Show all {n}", { n: md.shown.length });
+    const counted = { n: md.shown.length, all: all.length, home: nameIn(spelling, own[0]), cut: cut.length };
+    mdEl("count").textContent = cut.length < md.shown.length ? GuideSite.t("{n} of the {all} loops from {home} with these chords fit the choices; the first {cut} are shown.", counted)
+      : GuideSite.t("{n} of the {all} loops from {home} with these chords fit the choices.", counted);
   }
   function mdChanged(reset) {
     stopExtra();
@@ -454,7 +463,7 @@ TheoryPages.run(function (g) {
   }
   for (let t = 0; t < N; t++) mdEl("home").appendChild(document.createElement("option")).value = t;
   // the modes from the brightest to the darkest, as they are usually listed
-  mdEl("mode").innerHTML = Theory.MODES.map((m, i) => '<option value="' + i + '">' + m.name + "</option>").reverse().join("");
+  mdEl("mode").innerHTML = Theory.MODES.map((m, i) => '<option value="' + i + '">' + modeWord(m.name) + "</option>").reverse().join("");
   mdEl("home").value = md.home;
   mdEl("mode").value = md.mode;
   mdEl("home").onchange = mdEl("mode").onchange = () => {
@@ -527,14 +536,15 @@ TheoryPages.run(function (g) {
         if (c < b || c > b + 6) return marked && !holds(m, col.note) ? '<td class="miss">×</td>' : "<td></td>";
         return '<td class="in' + (c === b || c === b + 6 ? " end" : "") + (marked ? " held" : "") + '">' + col.text + "</td>";
       }).join("");
-      return '<tr class="' + (fitting.includes(m) ? (fitting.length === 1 ? "only" : "") : "no") + '"><th>' + m.name + "</th>" + cells + "</tr>";
+      return '<tr class="' + (fitting.includes(m) ? (fitting.length === 1 ? "only" : "") : "no") + '"><th>' + modeWord(m.name) + "</th>" + cells + "</tr>";
     });
     pinGrid.innerHTML = head + rows.reverse().join("");
-    const found = fitting.map((m) => homeName + " " + m.name), last = found.pop(), b = Theory.MODES.indexOf(fitting[0]);
-    pinSay.textContent = !fitting.length ? "No mode on " + homeName + " holds all these notes."
-      : fitting.length === 1 ? "Pinned: only " + last + " holds these notes. They reach both ends of its row, " + cols[b].text +
-        " and " + cols[b + 6].text + ": its tritone."
-        : fitting.length + " modes hold these notes: " + found.join(", ") + " and " + last + ". A note further out on the line would rule some out.";
+    const found = fitting.map((m) => homeName + " " + modeWord(m.name)), last = found.pop(), b = Theory.MODES.indexOf(fitting[0]);
+    pinSay.textContent = !fitting.length ? GuideSite.t("No mode on {home} holds all these notes.", { home: homeName })
+      : fitting.length === 1 ? GuideSite.t("Pinned: only {mode} holds these notes. They reach both ends of its row, {low} and {high}: its tritone.",
+        { mode: last, low: cols[b].text, high: cols[b + 6].text })
+        : GuideSite.t("{n} modes hold these notes: {modes} and {last}. A note further out on the line would rule some out.",
+          { n: fitting.length, modes: found.join(", "), last });
     pinLoopEl.hidden = !md.last;
   }
   for (let t = 0; t < N; t++) {
@@ -561,7 +571,7 @@ TheoryPages.run(function (g) {
   pinStart();
   renderPin();
   if (Theory.MODES.some((m, b) => m.fifths.some((d, j) => up(pin.home, d) !== fifthsUp(pin.home, b + j - 6)))) {
-    pinSay.textContent = "This page's rows are not the code's (hearsight/modes.py, fifths): do not trust the figure above.";
+    pinSay.textContent = GuideSite.t("This page's rows are not the code's (hearsight/modes.py, fifths): do not trust the figure above.");
   }
 
   const wrong = rule.samples.filter((s) => {
@@ -571,9 +581,8 @@ TheoryPages.run(function (g) {
   });
   if (wrong.length) {
     mdEl("check").hidden = false;
-    mdEl("check").textContent = "This page's copy of the rule disagrees with hearsight/modes.py on " + wrong.length + " of " +
-      rule.samples.length + " sample loops (the first: " + wrong[0].loop.join(" ") + " in " + wrong[0].mode +
-      "). Do not trust the labels above.";
+    mdEl("check").textContent = GuideSite.t("This page's copy of the rule disagrees with hearsight/modes.py on {n} of {all} sample loops (the first: {loop} in {mode}). Do not trust the labels above.",
+      { n: wrong.length, all: rule.samples.length, loop: wrong[0].loop.join(" "), mode: wrong[0].mode });
   }
 
   mdReset();
@@ -608,6 +617,19 @@ TheoryPages.run(function (g) {
   const CENTRE = [0, 0];
   const KIND_SHAPE = { maj: "", min: "m", dim: "dim" };   // a triad's kind as its shape (Theory.SHAPES)
   const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  // The page's words (docs/guide_site.js): the modes' names (the page's first script and the figures look them up by
+  // name, GuideSite.t(name)), a list "C, D and E", the chord shapes of the menu (Theory's words for them)
+  const MODE_WORDS = { Lydian: GuideSite.t("Lydian"), major: GuideSite.t("major"), Mixolydian: GuideSite.t("Mixolydian"), Dorian: GuideSite.t("Dorian"),
+    minor: GuideSite.t("minor"), Phrygian: GuideSite.t("Phrygian"), Locrian: GuideSite.t("Locrian") };
+  const listWords = (xs) => (xs.length < 2 ? xs.join("") : GuideSite.t("{items} and {last}", { items: xs.slice(0, -1).join(", "), last: xs[xs.length - 1] }));
+  const SHAPE_WORDS = { major: GuideSite.t("major"), minor: GuideSite.t("minor"), diminished: GuideSite.t("diminished"), "dominant seventh": GuideSite.t("dominant seventh"),
+    "major seventh": GuideSite.t("major seventh"), "minor seventh": GuideSite.t("minor seventh"), "half-diminished seventh": GuideSite.t("half-diminished seventh") };
+  // Theory's names of the pentatonic presets and of the verse and chorus pairs
+  const PRESET_WORDS = { "Pentatonic 1 (minor)": GuideSite.t("Pentatonic 1 (minor)"), "Pentatonic 2 (major)": GuideSite.t("Pentatonic 2 (major)"),
+    "Pentatonic 3": GuideSite.t("Pentatonic 3"), "Pentatonic 4": GuideSite.t("Pentatonic 4"), "Pentatonic 5": GuideSite.t("Pentatonic 5"),
+    "Mixolydian verse, major chorus": GuideSite.t("Mixolydian verse, major chorus"),
+    "rarer: major verse, flat-side chorus": GuideSite.t("rarer: major verse, flat-side chorus"), "minor verse, major chorus": GuideSite.t("minor verse, major chorus") };
+  const presetWords = (name) => PRESET_WORDS[name] || name;
   const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
   const signed = (x, digits) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(digits);
   // The name of the note at place k of the strip round `home`: spelled as in Locrian on the flat side, Lydian on the
@@ -710,6 +732,7 @@ TheoryPages.run(function (g) {
   // mode, every mode before it and every home note against modes.py and shapes.py, and checks that the patch is the
   // same for every pick on a home note.
   function modeFigure(home, name, prev, rel) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
     const at = MODE_ORDER.indexOf(name), nm = Theory.NAMES[name][home], steps = Theory.mode(name).steps;
     const notes = steps.map((d) => Theory.up(home, d)), win = Theory.modeWindow(name);
     const inWindow = [...Array(win[1] - win[0] + 1).keys()].map((j) => win[0] + j);
@@ -721,17 +744,18 @@ TheoryPages.run(function (g) {
       const nb = MODE_ORDER[at + Math.sign(pAt - at)], nbAt = MODE_ORDER.indexOf(nb), [[a, b]] = Theory.changed(name, nb);
       const lower = Math.min(at, nbAt), [leave, come] = Theory.chainStep(FIFTH, LAST + 1, lower - LAST);
       const raised = at > nbAt, k = steps.indexOf(a), other = Theory.NAMES[nb][home];
+      const step = { mode: GuideSite.t(nb), from: other[Theory.up(home, b)], to: nm[Theory.up(home, a)], was: degree(nb, k), now: degree(name, k) };
       change = { from: nb, left: Theory.up(home, b), came: Theory.up(home, a), raised,
         step: raised ? { leave: Theory.up(home, leave), come: Theory.up(home, come) } : { leave: Theory.up(home, come), come: Theory.up(home, leave) },
         cells: raised ? [lower - LAST, lower + 1] : [lower + 1, lower - LAST],
-        words: `From ${nb}: ${other[Theory.up(home, b)]} ${raised ? "raised" : "lowered"} to ${nm[Theory.up(home, a)]} (${degree(nb, k)} to ${degree(name, k)}), ` +
-          `${raised ? "the window one place to the sharp side" : "the window one place to the flat side"}.` };
+        words: (raised ? GuideSite.t("From {mode}: {from} raised to {to} ({was} to {now}), the window one place to the sharp side.", step)
+          : GuideSite.t("From {mode}: {from} lowered to {to} ({was} to {now}), the window one place to the flat side.", step)) };
     }
     const d = Theory.characteristic(name);
     const charChords = Theory.characteristicChords(home, name).map(([r, kd]) => [r, KIND_SHAPE[kd]]);
     const triads = Theory.modeChords(home, name).map(([r, kd]) => { const k = Theory.keyChord([r, KIND_SHAPE[kd]], home, name);
       return { chord: k.chord, name: Theory.shapeName(k.chord, nm), numeral: k.numeral }; });
-    const relatives = Theory.relatives(home, name).map(([r, m]) => ({ root: r, mode: m, name: `${Theory.NAMES[m][r][r]} ${m}` }));
+    const relatives = Theory.relatives(home, name).map(([r, m]) => ({ root: r, mode: m, name: `${Theory.NAMES[m][r][r]} ${GuideSite.t(m)}` }));
     const patch = gridPatch(home), look = { notes: {}, tris: [] };
     for (const pc of notes) look.notes[pc] = "in";
     const tag = (pc, c) => { look.notes[pc] = ((look.notes[pc] || "") + " " + c).trim(); };
@@ -745,16 +769,19 @@ TheoryPages.run(function (g) {
     return { home, name, notes, noteNames: notes.map((x) => nm[x]), names: nm, cells, window: win, centre, change,
       characteristic: d === null ? null : Theory.up(home, d), charChords, triads, relatives,
       darker: Theory.brighter(name, -1), brighter: Theory.brighter(name, 1), patch, look,
-      say: `${nm[home]} ${name}: ${row}, seven in a row; centre of gravity ${signed(centre, 0)}.${change ? " " + change.words : ""}` +
-        (d === null ? "" : ` It sets itself apart from ${Theory.REFERENCES.map((r) => MODE_ORDER.indexOf(r)).reduce((b, r) => (Math.abs(r - at) < Math.abs(b - at) ? r : b)) === MODE_ORDER.indexOf("minor") ? "minor" : "major"} by ${nm[Theory.up(home, d)]} (${degree(name, steps.indexOf(d))}).`) };
+      say: GuideSite.t("{home} {mode}: {row}, seven in a row; centre of gravity {centre}.", { home: nm[home], mode: GuideSite.t(name), row, centre: signed(centre, 0) }) +
+        (change ? " " + change.words : "") +
+        (d === null ? "" : " " + GuideSite.t("It sets itself apart from {other} by {note} ({degree}).", { other: GuideSite.t(Theory.REFERENCES.map((r) => MODE_ORDER.indexOf(r))
+          .reduce((b, r) => (Math.abs(r - at) < Math.abs(b - at) ? r : b)) === MODE_ORDER.indexOf("minor") ? "minor" : "major"), note: nm[Theory.up(home, d)], degree: degree(name, steps.indexOf(d)) })) };
   }
   // The strip of figure 1 drawn: the cells, the mode's window, the note changed, the centre of gravity's mark
   function drawModeStrip(svgEl, f) {
     const w = sx(STRIP.hi) + CW / 2 + 6;
     svgEl.setAttribute("viewBox", `0 0 ${w} 96`);
-    let out = `<title>${Util.esc(`The line of fifths: ${f.cells.map((c) => c.name).join(" ")}; ${f.name} is ${f.cells.filter((c) => c.inMode).map((c) => c.name).join(" ")}, centre of gravity ${signed(f.centre, 0)}`)}</title>`;
+    let out = `<title>${Util.esc(GuideSite.t("The line of fifths: {cells}; {mode} is {notes}, centre of gravity {centre}", { cells: f.cells.map((c) => c.name).join(" "),
+      mode: MODE_WORDS[f.name], notes: f.cells.filter((c) => c.inMode).map((c) => c.name).join(" "), centre: signed(f.centre, 0) }))}</title>`;
     out += `<rect x="${sx(f.window[0]) - CW / 2 + 1}" y="6" width="${(f.window[1] - f.window[0] + 1) * CW - 2}" height="52" rx="9" class="ks-win"/>`;
-    out += `<text x="${SX - 6}" y="27" text-anchor="end" class="ks-side">flat</text>`;
+    out += `<text x="${SX - 6}" y="27" text-anchor="end" class="ks-side">${GuideSite.t("flat")}</text>`;
     f.cells.forEach((c) => {
       const x = sx(c.k), cls = ["ks-cell", c.inMode ? "in" : "", c.edge ? "edge" : "", c.pc === f.home && c.k === 0 ? "home" : "",
         f.characteristic === c.pc && c.inMode ? "char" : "",
@@ -763,22 +790,23 @@ TheoryPages.run(function (g) {
         `<text x="${x}" y="48" text-anchor="middle" class="ks-deg">${Util.esc(c.degree)}</text></g>`;
     });
     const cx = SX + (f.centre - STRIP.lo) * CW + CW / 2;
-    out += `<path d="M${cx} 62 l-6 9 h12 z" class="ks-centre"/><text x="${cx}" y="86" text-anchor="middle" class="ks-clabel">centre ${signed(f.centre, 0)}</text>`;
+    out += `<path d="M${cx} 62 l-6 9 h12 z" class="ks-centre"/><text x="${cx}" y="86" text-anchor="middle" class="ks-clabel">${GuideSite.t("centre {centre}", { centre: signed(f.centre, 0) })}</text>`;
     svgEl.innerHTML = out;
   }
   const ka = { mode: "major", prev: null, chord: null, rel: null, fig: null, timer: null };
-  const kaStop = () => { clearTimeout(ka.timer); ka.timer = null; const b = document.getElementById("ka-scale"); b.textContent = b.dataset.label; };
+  const kaLabel = document.getElementById("ka-scale").textContent;   // the button's words as the page shows them
+  const kaStop = () => { clearTimeout(ka.timer); ka.timer = null; document.getElementById("ka-scale").textContent = kaLabel; };
   function renderModeFigure() {
     const f = modeFigure(g.tonic, ka.mode, ka.prev, ka.rel);
     ka.fig = f;
-    document.getElementById("ka-name").textContent = `${f.names[g.tonic]} ${f.name}`;
+    document.getElementById("ka-name").textContent = `${f.names[g.tonic]} ${MODE_WORDS[f.name]}`;
     document.getElementById("ka-darker").disabled = f.darker === null;
     document.getElementById("ka-brighter").disabled = f.brighter === null;
     drawModeStrip(document.getElementById("ka-strip"), f);
     const feet = ka.chord ? [{ foot: place(ka.chord, g.tonic, CENTRE), cls: "on" }] : [];
-    drawGrid(document.getElementById("ka-svg"), f.patch, f.names, f.look, feet, [], `${f.say} Tap a triangle to hear its chord.`);
+    drawGrid(document.getElementById("ka-svg"), f.patch, f.names, f.look, feet, [], GuideSite.t("{say} Tap a triangle to hear its chord.", { say: f.say }));
     const chosen = ka.chord && Theory.keyChord(ka.chord, g.tonic, ka.mode);
-    document.getElementById("ka-say").textContent = f.say + (chosen ? ` Sounding: ${Theory.shapeName(ka.chord, f.names)} (${chosen.numeral}).` : "");
+    document.getElementById("ka-say").textContent = f.say + (chosen ? " " + GuideSite.t("Sounding: {chord} ({numeral}).", { chord: Theory.shapeName(ka.chord, f.names), numeral: chosen.numeral }) : "");
     document.getElementById("ka-triads").innerHTML = f.triads.map((c, i) => `<button type="button" data-triad="${i}" aria-pressed="${!!ka.chord && ka.chord.join() === c.chord.join()}"` +
       `${f.charChords.some((x) => x.join() === c.chord.join()) ? ' class="ky-char"' : ""}>${Util.esc(c.numeral)} <small>${Util.esc(c.name)}</small></button>`).join("");
     document.getElementById("ka-relatives").innerHTML = f.relatives.map((r, i) =>
@@ -799,8 +827,7 @@ TheoryPages.run(function (g) {
     kaStop(); stopExtra();
     const base = 55 + g.between(7, g.tonic), run = [...Theory.mode(ka.mode).steps, Theory.N].map((d) => base + d);
     GuideExquis.show(null, kaKey());
-    const b = document.getElementById("ka-scale");
-    b.textContent = "Stop";
+    document.getElementById("ka-scale").textContent = GuideSite.t("Stop");
     const next = (i) => {
       if (i >= run.length) { kaStop(); return; }
       const shape = i ? { last: i === run.length - 1 } : { first: true };
@@ -842,11 +869,13 @@ TheoryPages.run(function (g) {
   // places: stripName); the words; what the grid lights (the mode's notes) and the patch. Pure: run in Node for every preset on
   // the 12 home notes with each key, and for made-up loops, against modes.line_reading and shapes.key_chord.
   function lineFigure(loop, home, prefer) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
+    const list = (xs) => (xs.length < 2 ? xs.join("") : GuideSite.t("{items} and {last}", { items: xs.slice(0, -1).join(", "), last: xs[xs.length - 1] }));
     const cs = loop.map(([d, s]) => [Theory.up(home, d), s]);
     const patch = gridPatch(home), look = { notes: {}, tris: patch.tris.map(() => "") };
     if (!cs.length) {
       look.notes[home] = "in home";
-      return { chords: [], mode: null, empty: true, words: ["Add a chord."], say: "Add a chord.", names: Theory.NAMES[prefer][home], patch, look };
+      return { chords: [], mode: null, empty: true, words: [GuideSite.t("Add a chord.")], say: GuideSite.t("Add a chord."), names: Theory.NAMES[prefer][home], patch, look };
     }
     const r = Theory.lineReading(cs.map((c) => Theory.shapeNotes(c)), home, prefer);
     const nm = Theory.NAMES[r.mode][home], win = Theory.modeWindow(r.mode), feet = [];
@@ -858,22 +887,25 @@ TheoryPages.run(function (g) {
     const outside = r.outside.map(([k, by]) => ({ k, by, name: nameAt(k), degree: Theory.lineDegree(k) }));
     const all = [...new Set([0, ...r.chords.flat()])].sort((a, b) => a - b);
     const beyond = all.filter((k) => k < Theory.SUPERMODE[0] || k > Theory.SUPERMODE[1]).map((k) => ({ k, name: nameAt(k), degree: Theory.lineDegree(k) }));
-    const stretch = `${width} place${width === 1 ? "" : "s"}, ${Theory.lineDegree(lo)} to ${Theory.lineDegree(hi)}`;
-    const side = (xs, which) => `${list(xs.map((o) => o.name))} from the ${which} side (${list(xs.map((o) => String(Math.abs(o.by))))} past its ${which} end)`;
+    const ends = { n: width, lo: Theory.lineDegree(lo), hi: Theory.lineDegree(hi) };
+    const stretch = width === 1 ? GuideSite.t("{n} place, {lo} to {hi}", ends) : GuideSite.t("{n} places, {lo} to {hi}", ends);
+    const side = (xs, which) => { const v = { notes: list(xs.map((o) => o.name)), by: list(xs.map((o) => String(Math.abs(o.by)))) };
+      return which === "flat" ? GuideSite.t("{notes} from the flat side ({by} past its flat end)", v) : GuideSite.t("{notes} from the sharp side ({by} past its sharp end)", v); };
+    const v = { home: nm[home], mode: GuideSite.t(r.mode), stretch };
     const flat = outside.filter((o) => o.by < 0), sharp = outside.filter((o) => o.by > 0);
     const words = [
-      r.fits.length === 1 ? `Fits ${nm[home]} ${r.fits[0]}: ${stretch}.`
-        : r.fits.length ? `Fits ${nm[home]} ${r.fits.join(" or ")}: ${stretch}; no note tells them apart.`
-        : `Wider than one mode: ${stretch}. Read in ${nm[home]} ${r.mode}, plus ${[flat.length ? side(flat, "flat") : "", sharp.length ? side(sharp, "sharp") : ""].filter(Boolean).join(" and ")}.`,
-      r.supermode ? "Inside major + minor (♭VI to VII)." : `Beyond major + minor: ${list(beyond.map((o) => `${o.name} (${o.degree})`))}.`,
-      `Centre of gravity ${signed(centre, 1)} (major's +2, minor's −1).`];
-    if (r.roots) words.push(`Its roots are ${r.roots[1] - r.roots[0] + 1} places in a row, ${Theory.lineDegree(r.roots[0])} to ${Theory.lineDegree(r.roots[1])}.`);
-    if (r.forms.length) words.push(`Cross-relations: ${list(r.forms.map(([a, b]) => `${Theory.lineDegree(a)}/${Theory.lineDegree(b)} (${nameAt(a)}, ${nameAt(b)})`))}, one degree in two forms.`);
+      r.fits.length === 1 ? GuideSite.t("Fits {home} {mode}: {stretch}.", { ...v, mode: GuideSite.t(r.fits[0]) })
+        : r.fits.length ? GuideSite.t("Fits {home} {modes}: {stretch}; no note tells them apart.", { ...v, modes: r.fits.map((m) => GuideSite.t(m)).reduce((a, b) => GuideSite.t("{a} or {b}", { a, b })) })
+        : GuideSite.t("Wider than one mode: {stretch}. Read in {home} {mode}, plus {sides}.", { ...v, sides: list([flat.length ? side(flat, "flat") : "", sharp.length ? side(sharp, "sharp") : ""].filter(Boolean)) }),
+      r.supermode ? GuideSite.t("Inside major + minor (♭VI to VII).") : GuideSite.t("Beyond major + minor: {notes}.", { notes: list(beyond.map((o) => `${o.name} (${o.degree})`)) }),
+      GuideSite.t("Centre of gravity {centre} (major's +2, minor's −1).", { centre: signed(centre, 1) })];
+    if (r.roots) words.push(GuideSite.t("Its roots are {n} places in a row, {lo} to {hi}.", { n: r.roots[1] - r.roots[0] + 1, lo: Theory.lineDegree(r.roots[0]), hi: Theory.lineDegree(r.roots[1]) }));
+    if (r.forms.length) words.push(GuideSite.t("Cross-relations: {pairs}, one degree in two forms.", { pairs: list(r.forms.map(([a, b]) => `${Theory.lineDegree(a)}/${Theory.lineDegree(b)} (${nameAt(a)}, ${nameAt(b)})`)) }));
     for (const d of Theory.mode(r.mode).steps) look.notes[Theory.up(home, d)] = "in";
     look.notes[home] = "in home";
     return { chords, mode: r.mode, low: r.low, span: r.span, width, centre, fits: r.fits, window: win, outside, beyond,
       supermode: r.supermode, roots: r.roots, forms: r.forms, words, names: nm, patch, look,
-      say: `${chords.map((c) => c.numeral).join(" ")} (${chords.map((c) => c.name).join(" ")}): ${words.join(" ")}` };
+      say: GuideSite.t("{numerals} ({names}): {words}", { numerals: chords.map((c) => c.numeral).join(" "), names: chords.map((c) => c.name).join(" "), words: words.join(" ") }) };
   }
   // The strip of figure 2 drawn: the cells, then for each loop (the loop, and the one compared with) its mode's window,
   // a row per chord (its places, the root ringed, those past the window marked), its stretch and centre; the chord
@@ -882,7 +914,7 @@ TheoryPages.run(function (g) {
     const RH = 22, top = 64, w = sx(STRIP.hi) + CW / 2 + 6;
     let y = top, out = "", rows = "";
     const sm = Theory.SUPERMODE;
-    out += `<path d="M${sx(sm[0]) - 10} 12 v-6 H${sx(sm[1]) + 10} v6" class="ks-super"/><text x="${(sx(sm[0]) + sx(sm[1])) / 2}" y="4" text-anchor="middle" dominant-baseline="hanging" class="ks-slabel">major + minor</text>`;
+    out += `<path d="M${sx(sm[0]) - 10} 12 v-6 H${sx(sm[1]) + 10} v6" class="ks-super"/><text x="${(sx(sm[0]) + sx(sm[1])) / 2}" y="4" text-anchor="middle" dominant-baseline="hanging" class="ks-slabel">${GuideSite.t("major + minor")}</text>`;
     stripCells(home).forEach((c) => {
       const x = sx(c.k), cls = ["ks-cell", c.edge ? "edge" : "", c.k === 0 ? "home" : ""].filter(Boolean).join(" ");
       out += `<g class="${cls}"><circle cx="${x}" cy="30" r="11.5"/><text x="${x}" y="30" text-anchor="middle" dominant-baseline="central">${Util.esc(c.name)}</text>` +
@@ -894,7 +926,8 @@ TheoryPages.run(function (g) {
       const y0 = y;
       f.chords.forEach((c, i) => {
         const ks = [...new Set(c.places)], a = Math.min(...ks), b = Math.max(...ks), on = now && now[0] === li && now[1] === i;
-        rows += `<g class="ks-row${on ? " now" : ""}${c.past.length ? " past" : ""}" data-loop="${li}" data-i="${i}" role="button" tabindex="0" aria-label="${Util.esc(`${c.numeral}, ${c.name}${c.past.length ? `, past the ${f.mode} window` : ""}: play it`)}">` +
+        rows += `<g class="ks-row${on ? " now" : ""}${c.past.length ? " past" : ""}" data-loop="${li}" data-i="${i}" role="button" tabindex="0" aria-label="${Util.esc(c.past.length ? GuideSite.t("{numeral}, {name}, past the {mode} window: play it", { numeral: c.numeral, name: c.name, mode: MODE_WORDS[f.mode] })
+          : GuideSite.t("{numeral}, {name}: play it", { numeral: c.numeral, name: c.name }))}">` +
           `<rect x="2" y="${y + 1}" width="${w - 4}" height="${RH - 2}" rx="5" class="ks-hit"/>` +
           `<text x="${SX - 6}" y="${y + RH / 2}" text-anchor="end" dominant-baseline="central" class="ks-num">${Util.esc(c.numeral)}</text>` +
           `<line x1="${sx(a)}" y1="${y + RH / 2}" x2="${sx(b)}" y2="${y + RH / 2}" class="ks-link"/>` +
@@ -903,7 +936,7 @@ TheoryPages.run(function (g) {
       });
       const cx = SX + (f.centre - STRIP.lo) * CW + CW / 2;
       rows += `<g class="ks-span"><line x1="${sx(f.span[0])}" y1="${y + 8}" x2="${sx(f.span[1])}" y2="${y + 8}"/>` +
-        `<path d="M${cx} ${y + 12} l-6 9 h12 z" class="ks-centre"/><text x="${SX - 6}" y="${y + 9}" text-anchor="end" dominant-baseline="central" class="ks-num">span</text>` +
+        `<path d="M${cx} ${y + 12} l-6 9 h12 z" class="ks-centre"/><text x="${SX - 6}" y="${y + 9}" text-anchor="end" dominant-baseline="central" class="ks-num">${GuideSite.t("span")}</text>` +
         `<text x="${cx + 9}" y="${y + 18}" class="ks-clabel">${signed(f.centre, 1)}</text></g>`;
       out += `<rect x="${sx(f.window[0]) - CW / 2 + 1}" y="${y0 - 2}" width="${(f.window[1] - f.window[0] + 1) * CW - 2}" height="${y - y0 + 4}" rx="6" class="ks-win"/>`;
       centres.push([cx, y + 16]);
@@ -915,7 +948,8 @@ TheoryPages.run(function (g) {
       y += 12;
     }
     svgEl.setAttribute("viewBox", `0 0 ${w} ${Math.max(y, top + 10)}`);
-    svgEl.innerHTML = `<title>${Util.esc(figs.filter((f) => f && !f.empty).map((f) => f.say).join(" Then: ") || "No chord yet")}</title>` +
+    const says = figs.filter((f) => f && !f.empty).map((f) => f.say);
+    svgEl.innerHTML = `<title>${Util.esc(says.length ? says.reduce((a, b) => GuideSite.t("{first} Then: {second}", { first: a, second: b })) : GuideSite.t("No chord yet"))}</title>` +
       `<defs><marker id="ks-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="ks-head"/></marker></defs>` +
       out + rows;
   }
@@ -924,34 +958,35 @@ TheoryPages.run(function (g) {
   const presetIndex = (numerals) => Theory.MIXTURE_LOOPS.findIndex((p) => p.name === numerals);
   const PENTA = Theory.PENTATONIC_TRIADS.map((p) => p[1]);   // their own row of buttons
   const kb = { preset: 0, loop: presetChords(0), compare: -1, now: null, fig: null, other: null, drag: null };
-  const kbPlay = document.getElementById("kb-play");
+  const kbPlay = document.getElementById("kb-play"), kbLabel = kbPlay.textContent;   // its words as the page shows them
   function renderLine() {
     const prefer = g.minor ? "minor" : "major";
     const f = lineFigure(kb.loop, g.tonic, prefer), o = kb.compare >= 0 ? lineFigure(presetChords(kb.compare), g.tonic, prefer) : null;
     kb.fig = f; kb.other = o;
     document.getElementById("kb-presets").innerHTML = Theory.MIXTURE_LOOPS.map((p, i) => (PENTA.includes(p.name) ? "" :
       `<button type="button" data-preset="${i}" aria-pressed="${i === kb.preset}">${Util.esc(p.name)}</button>`)).join("");
-    document.getElementById("kb-penta").innerHTML = `<span class="ky-label">Pentatonic triads</span>` + Theory.PENTATONIC_TRIADS.map((p, i) =>
-      `<button type="button" data-preset="${presetIndex(p[1])}" aria-pressed="${presetIndex(p[1]) === kb.preset}" title="${Util.esc(`${p[0]}: ${p[1]}`)}">${i + 1}${i < 2 ? ` <small>${Util.esc(p[0].slice(p[0].indexOf("(") + 1, -1))}</small>` : ""}</button>`).join("");
-    document.getElementById("kb-pairs").innerHTML = `<span class="ky-label">Verse, chorus</span>` + Theory.SECTION_PAIRS.map((p, i) =>
-      `<button type="button" data-pair="${i}" aria-pressed="${presetIndex(p[1]) === kb.preset && presetIndex(p[2]) === kb.compare}">${Util.esc(p[0])}</button>`).join("");
-    document.getElementById("kb-compare").innerHTML = `<option value="-1">nothing</option>` + Theory.MIXTURE_LOOPS.map((p, i) =>
+    document.getElementById("kb-penta").innerHTML = `<span class="ky-label">${GuideSite.t("Pentatonic triads")}</span>` + Theory.PENTATONIC_TRIADS.map((p, i) => { const w = presetWords(p[0]);
+      return `<button type="button" data-preset="${presetIndex(p[1])}" aria-pressed="${presetIndex(p[1]) === kb.preset}" title="${Util.esc(`${w}: ${p[1]}`)}">${i + 1}${i < 2 ? ` <small>${Util.esc(w.slice(w.indexOf("(") + 1, -1))}</small>` : ""}</button>`; }).join("");
+    document.getElementById("kb-pairs").innerHTML = `<span class="ky-label">${GuideSite.t("Verse, chorus")}</span>` + Theory.SECTION_PAIRS.map((p, i) =>
+      `<button type="button" data-pair="${i}" aria-pressed="${presetIndex(p[1]) === kb.preset && presetIndex(p[2]) === kb.compare}">${Util.esc(presetWords(p[0]))}</button>`).join("");
+    document.getElementById("kb-compare").innerHTML = `<option value="-1">${GuideSite.t("nothing")}</option>` + Theory.MIXTURE_LOOPS.map((p, i) =>
       `<option value="${i}"${i === kb.compare ? " selected" : ""}>${Util.esc(p.name)}</option>`).join("");
-    const tagOf = (c) => (c.past.length ? `<span class="ky-tag">${Util.esc(list(c.past.map((k) => stripName(g.tonic, k))))} past ${Util.esc(f.mode)}</span>` : "");
+    const tagOf = (c) => (c.past.length ? `<span class="ky-tag">${Util.esc(GuideSite.t("{notes} past {mode}", { notes: listWords(c.past.map((k) => stripName(g.tonic, k))), mode: MODE_WORDS[f.mode] }))}</span>` : "");
     document.getElementById("kb-loop").innerHTML = f.chords.map((c, i) =>
       `<li class="ky-chip ${c.past.length ? "borrow" : "own"}${kb.now && kb.now[0] === 0 && kb.now[1] === i ? " now" : ""}" data-i="${i}" tabindex="0" aria-label="${Util.esc(`${i + 1}: ${c.numeral}, ${c.name}`)}">` +
       `<span class="ky-grip" aria-hidden="true">⠿</span><strong>${Util.esc(c.numeral)}</strong> <small>${Util.esc(c.name)}</small> ${tagOf(c)}` +
-      `<button type="button" class="ky-x" data-x="${i}" aria-label="Remove ${Util.esc(c.numeral)}">×</button></li>`).join("");
+      `<button type="button" class="ky-x" data-x="${i}" aria-label="${Util.esc(GuideSite.t("Remove {numeral}", { numeral: c.numeral }))}">×</button></li>`).join("");
     drawLineStrip(document.getElementById("kb-strip"), [f, o], g.tonic, kb.now);
     const shown = kb.now && kb.now[0] === 1 && o ? o : f, at = kb.now ? kb.now[1] : -1;
     const lit = shown.chords.map((c, i) => ({ foot: c.foot, cls: i === at ? "on" : c.past.length ? "borrow" : "own" }));
     drawGrid(document.getElementById("kb-svg"), f.patch, shown.names, shown.look, lit, shown.chords.map((c, i) => [c.foot.at, String(i + 1)]),
-      `${shown.say} Tap a triangle to add its chord.`);
+      GuideSite.t("{say} Tap a triangle to add its chord.", { say: shown.say }));
     let say = f.say;
     if (o && !o.empty && !f.empty) {
       const move = o.centre - f.centre;
-      say += ` Then ${o.chords.map((c) => c.numeral).join(" ")}: ${o.words.join(" ")} ` + (Math.abs(move) < 0.05 ? "The centre stays."
-        : `The centre moves ${Math.abs(move).toFixed(1)} to the ${move > 0 ? "sharp" : "flat"} side.`);
+      const by = { d: Math.abs(move).toFixed(1) };
+      say += " " + GuideSite.t("Then {numerals}: {words}", { numerals: o.chords.map((c) => c.numeral).join(" "), words: o.words.join(" ") }) + " " +
+        (Math.abs(move) < 0.05 ? GuideSite.t("The centre stays.") : move > 0 ? GuideSite.t("The centre moves {d} to the sharp side.", by) : GuideSite.t("The centre moves {d} to the flat side.", by));
     }
     document.getElementById("kb-say").textContent = say;
     document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
@@ -960,7 +995,7 @@ TheoryPages.run(function (g) {
     const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];
     document.getElementById("kb-root").innerHTML = [...Array(Theory.N).keys()].map((d) =>
       `<option value="${d}">${Util.esc(Theory.keyChord([Theory.up(g.tonic, d), ""], g.tonic, "major").numeral)} (${Util.esc(nm[Theory.up(g.tonic, d)])})</option>`).join("");
-    document.getElementById("kb-shape").innerHTML = KB_SHAPES.map((s) => `<option value="${Util.esc(s)}">${Util.esc(SH.words[s])}</option>`).join("");
+    document.getElementById("kb-shape").innerHTML = KB_SHAPES.map((s) => `<option value="${Util.esc(s)}">${Util.esc(SHAPE_WORDS[SH.words[s]] || SH.words[s])}</option>`).join("");
   }
   const kbSet = (loop) => { stopExtra(); kb.loop = loop; kb.now = null; kb.preset = Theory.MIXTURE_LOOPS.findIndex((p) => JSON.stringify(p.chords) === JSON.stringify(loop)); renderLine(); };
   const kbKey = (f) => modeKey(g.tonic, f.mode || (g.minor ? "minor" : "major"));
@@ -998,9 +1033,9 @@ TheoryPages.run(function (g) {
       if (!kb.loop.length) return;
       // the loop, then the loop compared with (when there is one), round and round
       const steps = [kb.fig, kb.other].flatMap((f, li) => (f && !f.empty ? f.chords.map((c, i) => ({ chord: chordObj(c.chord), key: kbKey(f), at: [li, i] })) : []));
-      playSeq(steps, true, (s) => { kb.now = s.at; renderLine(); }, () => { kbPlay.textContent = kbPlay.dataset.label; kb.now = null; renderLine(); });
+      playSeq(steps, true, (s) => { kb.now = s.at; renderLine(); }, () => { kbPlay.textContent = kbLabel; kb.now = null; renderLine(); });
       g.extra.line = true;
-      kbPlay.textContent = "Stop";
+      kbPlay.textContent = GuideSite.t("Stop");
     }
   });
   document.getElementById("kb-compare").addEventListener("change", (e) => { stopExtra(); kb.compare = +e.target.value; kb.now = null; renderLine(); });

@@ -1,82 +1,94 @@
 # chords.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
 
 en: Chords · Hearsight guides
-fr: 
+fr: Accords · Guides Hearsight
 
 en: <a href="#three-notes">Three notes at once</a>
-fr: 
+fr: <a href="#three-notes">Trois notes à la fois</a>
 
 en: <a href="#key-chords">The seven chords of a key</a>
-fr: 
+fr: <a href="#key-chords">Les sept accords d’une tonalité</a>
 
 en: <a href="#all-24">All 24 chords on one map</a>
-fr: 
+fr: <a href="#all-24">Les 24 accords sur une seule carte</a>
 
 en: A chord is three notes or more played together. Pick a note and hear the two commonest chords built on it.
-fr: 
+fr: Un accord, c’est trois notes ou plus jouées ensemble. Choisissez une note et écoutez les deux accords les plus courants construits dessus.
 
 en: Three notes at once
-fr: 
+fr: Trois notes à la fois
 
 en: The note the chord is built on
-fr: 
+fr: La note sur laquelle l’accord est construit
 
 en: Major or minor
-fr: 
+fr: Majeur ou mineur
 
 en: The chord's three notes on the clock of the twelve notes, joined as a triangle
-fr: 
+fr: Les trois notes de l’accord sur l’horloge des douze notes, reliées en triangle
 
 en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> pick C, then major and minor in turn: one note moves, by a half step. Choose arpeggios in the Chords menu at the top and the three notes come one after another. On the keyboard: C E G, then C E♭ G.<br><b class="cap cap-ear">Listen for</b> which of the two sounds brighter to you, and which darker?
-fr: 
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essayez</b> choisissez C, puis majeur et mineur tour à tour : une note bouge, d’un demi-ton. Choisissez les arpèges dans le menu Accords en haut, et les trois notes viennent l’une après l’autre. Au clavier : C E G, puis C E♭ G.<br><b class="cap cap-ear">Écoutez</b> lequel des deux vous semble plus clair, et lequel plus sombre ?
 
 en: The note a chord is built on is its <strong>root</strong>. Four half steps above it is its <strong>third</strong>, seven above it its <strong>fifth</strong>: root, third and fifth make a <strong>major</strong> chord. With the third three half steps up instead of four, the chord is <strong>minor</strong>, written with an m: Cm. Three notes stacked this way are a <strong>triad</strong>. Played one after another instead of together, they are an <strong>arpeggio</strong>.
-fr: 
+fr: La note sur laquelle un accord est construit est sa <strong>fondamentale</strong>. Quatre demi-tons au-dessus, c’est sa <strong>tierce</strong> ; sept au-dessus, sa <strong>quinte</strong> : fondamentale, tierce et quinte forment un accord <strong>majeur</strong>. Avec la tierce à trois demi-tons au lieu de quatre, l’accord est <strong>mineur</strong>, et s’écrit avec un m : Cm. Trois notes empilées ainsi forment une <strong>triade</strong>. Jouées l’une après l’autre au lieu d’ensemble, elles forment un <strong>arpège</strong>.
 
 en: More: chords as numbers
-fr: 
+fr: Plus : les accords en nombres
 
 en: A chord's kind is a set of distances above its root, counted in half steps. A major triad is 0, 4, 7; a minor triad is 0, 3, 7. It becomes notes once you give it a root: major on C is C, E, G; major on F is F, A, C. A scale works the same way above its home note.
-fr: 
+fr: La sorte d’un accord est un ensemble de distances au-dessus de sa fondamentale, comptées en demi-tons. Une triade majeure, c’est 0, 4, 7 ; une triade mineure, 0, 3, 7. Elle devient des notes dès qu’on lui donne une fondamentale : majeur sur C, c’est C, E, G ; majeur sur F, c’est F, A, C. Une gamme fonctionne de la même façon au-dessus de sa note maison.
 
 en: The seven chords of a key
-fr: 
+fr: Les sept accords d’une tonalité
 
 en: Build a triad on each note of a scale, using only the scale's notes, and you get the seven chords of its key. In C they are C, Dm, Em, F, G, Am and B°: three major, three minor and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a>, B°, whose fifth is a half step short.
-fr: 
+fr: Construisez une triade sur chaque note d’une gamme, avec seulement les notes de la gamme, et vous obtenez les sept accords de sa tonalité. En C, ce sont C, Dm, Em, F, G, Am et B° : trois majeurs, trois mineurs et un <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, B°, dont la quinte est trop courte d’un demi-ton.
 
 en: The seven chords of the key: tap one to hear it
-fr: 
+fr: Les sept accords de la tonalité : touchez-en un pour l’entendre
 
 en: Play them in turn
-fr: 
+fr: Les jouer l’un après l’autre
 
 en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap each chord, then play them in turn; then choose another key in the bar at the top: the names change, the order of major and minor stays.<br><b class="cap cap-ear">Listen for</b> which of the seven sounds most like the place to stop?
-fr: 
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essayez</b> touchez chaque accord, puis jouez-les l’un après l’autre ; choisissez ensuite une autre tonalité dans la barre du haut : les noms changent, l’ordre des majeurs et des mineurs reste.<br><b class="cap cap-ear">Écoutez</b> lequel des sept sonne le plus comme l’endroit où s’arrêter ?
 
 en: All 24 chords on one map
-fr: 
+fr: Les 24 accords sur une seule carte
 
 en: Twelve roots, major and minor: 24 chords. On this <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> each triangle is one of them, its corners its three notes; two triangles side by side share two notes.
-fr: 
+fr: Douze fondamentales, majeur et mineur : 24 accords. Sur cette <a class="term" href="change.html#tonnetz" data-term="Tonnetz">carte des accords</a>, chaque triangle en est un, ses coins sont ses trois notes ; deux triangles côte à côte ont deux notes en commun.
 
 en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap a triangle to hear its chord; its three notes light up. The middle band holds the chords of C side by side: Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Listen for</b> tap two triangles side by side, then two far apart: which pair sounds closer?
-fr: 
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essayez</b> touchez un triangle pour entendre son accord ; ses trois notes s’allument. La bande du milieu contient les accords de C côte à côte : Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Écoutez</b> touchez deux triangles côte à côte, puis deux triangles éloignés : quelle paire sonne la plus proche ?
 
 en: More: why the map closes on itself, and the sound
-fr: 
+fr: Plus : pourquoi la carte se referme sur elle-même, et le son
 
 en: The middle band holds the chords of the key of C side by side (Dm, F, Am, C, Em, G). The bands above and below hold the chords with notes from outside it; the minor chords are shaded.
-fr: 
+fr: La bande du milieu contient les accords de la tonalité de C côte à côte (Dm, F, Am, C, Em, G). Les bandes au-dessus et au-dessous contiennent les accords qui ont des notes hors de la tonalité ; les accords mineurs sont ombrés.
 
 en: The map closes on itself. Its top row of notes is its bottom row again, because three major thirds make an octave. The note at the right end of a row is the note at the left end of the row above, because four fifths make a major third (B♭, F, C, G, D). So a chord on an edge finds its missing neighbours on the opposite edge: Bm, at the right end of the middle band, shares two notes with D, at the left end of the band above. Glued that way the map is a <a class="term" href="chains.html#torus" data-term="torus">torus</a>, the surface of a ring: <a href="chains.html#torus">figure 3b</a> of Math fun rolls it up. The moves from a triangle to its neighbours have names of their own, the <a class="term" href="change.html#flips" data-term="flip">flips</a>.
-fr: 
+fr: La carte se referme sur elle-même. Sa rangée de notes du haut est de nouveau sa rangée du bas, parce que trois tierces majeures font une octave. La note au bout droit d’une rangée est la note au bout gauche de la rangée du dessus, parce que quatre quintes font une tierce majeure (B♭, F, C, G, D). Un accord sur un bord trouve donc ses voisins manquants sur le bord opposé : Bm, au bout droit de la bande du milieu, a deux notes en commun avec D, au bout gauche de la bande du dessus. Collée ainsi, la carte est un <a class="term" href="chains.html#torus" data-term="torus">tore</a>, la surface d’un anneau : la <a href="chains.html#torus">figure 3b</a> de Maths pour le plaisir l’enroule. Les déplacements d’un triangle vers ses voisins ont leurs propres noms, les <a class="term" href="change.html#flips" data-term="flip">bascules</a>.
 
 en: The sound comes from the browser (a recorded electric piano, or the instrument chosen in the bar at the top), which needs JavaScript; the low note is the chord's root, and a note that two chords share stays at the same pitch, so you hear which note moves.
-fr: 
+fr: Le son vient du navigateur (un piano électrique enregistré, ou l’instrument choisi dans la barre du haut), qui a besoin de JavaScript ; la note grave est la fondamentale de l’accord, et une note commune à deux accords reste à la même hauteur, pour qu’on entende quelle note bouge.
 
 en: <small>Previous</small>Notes
-fr: 
+fr: <small>Précédent</small>Notes
 
 en: <small>Next</small>Loops
-fr: 
+fr: <small>Suivant</small>Boucles
+
+js: {name} root
+fr: {name} fondamentale
+
+js: {name} third, {steps} half steps up
+fr: {name} tierce, {steps} demi-tons au-dessus
+
+js: {name} fifth, {steps} half steps up
+fr: {name} quinte, {steps} demi-tons au-dessus
+
+js: Stop
+fr: Arrêter

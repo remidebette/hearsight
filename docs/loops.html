@@ -695,10 +695,39 @@ key.</p>
 // are docs/theory_pages.js's (g); this page's own rules are its drawings, the loops kept and the line of fifths.
 TheoryPages.run(function (g) {
   const { N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, modeKey, numeralIn, numeral,
-    playKey, stopExtra, playSeq, homeMarks, loopLines } = g;
+    playKey, stopExtra, playSeq, homeMarks } = g;
   let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
   const ruleEl = document.getElementById("loop-rule");
   if (!ruleEl) return;
+  // The words shown for the loop rule's names (Theory.shape's labels and roles), in the page's
+  // language (GuideSite.t); the names themselves stay the data compared
+  const KIND_WORDS = { "Cascade loop": GuideSite.t("Cascade loop"), "Disc loop": GuideSite.t("Disc loop"),
+    "extreme loop (all connectors)": GuideSite.t("extreme loop (all connectors)"),
+    "extreme loop (signpost and destination)": GuideSite.t("extreme loop (signpost and destination)"),
+    "subdued loop": GuideSite.t("subdued loop") };
+  const ROLE_WORDS = { destination: GuideSite.t("destination"), signpost: GuideSite.t("signpost"),
+    connector: GuideSite.t("connector"), island: GuideSite.t("island") };
+  const kindWord = (label) => KIND_WORDS[label] || label, roleWord = (role) => ROLE_WORDS[role] || role;
+  // Tagg's line (Theory.positionsLine: "C home · Am outgoing · F medial · G incoming", or a shuttle's name) in the
+  // page's language
+  const POSITION_WORDS = { home: GuideSite.t("home"), outgoing: GuideSite.t("outgoing"), medial: GuideSite.t("medial"),
+    incoming: GuideSite.t("incoming"), and: GuideSite.t("and") };
+  const SHUTTLE_WORDS = { phrygian: GuideSite.t("phrygian"), supertonic: GuideSite.t("supertonic"), mediantal: GuideSite.t("mediantal"),
+    plagal: GuideSite.t("plagal"), quintal: GuideSite.t("quintal"), submediantal: GuideSite.t("submediantal"),
+    aeolian: GuideSite.t("aeolian"), subtonic: GuideSite.t("subtonic") };
+  const positionsWord = (s) => {
+    if (!s) return s;
+    const m = /^(.+) home ↔ (.+): (?:(an?) (\w+) shuttle|a shuttle with no type name)$/.exec(s);
+    if (!m) return s.replace(/\b(home|outgoing|medial|incoming|and)\b/g, (w) => POSITION_WORDS[w]);
+    const v = { home: m[1], other: m[2], kind: SHUTTLE_WORDS[m[4]] || m[4] };
+    return !m[3] ? GuideSite.t("{home} home ↔ {other}: a shuttle with no type name", v)
+      : m[3] === "an" ? GuideSite.t("{home} home ↔ {other}: an {kind} shuttle", v) : GuideSite.t("{home} home ↔ {other}: a {kind} shuttle", v);
+  };
+  // g.loopLines with Tagg's line in the page's language
+  const loopLines = (...args) => {
+    const lines = g.loopLines(...args);
+    return { ...lines, home: positionsWord(lines.home) };
+  };
   const rule = JSON.parse(ruleEl.textContent);
 
   // "Play it": the drawing of the 24 chords (the playable Tonnetz of docs/chords.html, figure 3, copied into the
@@ -741,7 +770,7 @@ TheoryPages.run(function (g) {
       if (inKey) own.push(c);
       t.now = c;
       t.el.dataset.root = c.root;
-      t.el.setAttribute("aria-label", names[c.root] + (c.min ? " minor" : " major"));
+      t.el.setAttribute("aria-label", c.min ? GuideSite.t("{name} minor", { name: names[c.root] }) : GuideSite.t("{name} major", { name: names[c.root] }));
       t.tf.dataset.for = key(c);
       t.label.textContent = name(c);
       t.label.classList.toggle("out", !inKey);
@@ -777,7 +806,10 @@ TheoryPages.run(function (g) {
   const shapeOf = (four) => Theory.shape(four.map((c) => c.root));
 
   // The positions line, or what is missing: the home chord's name when it is not in the loop
-  const homeLine = (lines, homeName) => lines.home || homeName + " is not in the loop: no positions";
+  const homeLine = (lines, homeName) => lines.home || GuideSite.t("{name} is not in the loop: no positions", { name: homeName });
+
+  // "strong" or "weak", as the page says it
+  const moveWord = (strong) => (strong ? GuideSite.t("strong") : GuideSite.t("weak"));
 
   function drawLoop(slot) {
     const strong = (i) => strongMove(last[i], last[(i + 1) % 4]);
@@ -792,23 +824,24 @@ TheoryPages.run(function (g) {
       const c = last[i];
       const cls = "slot" + (c ? "" : " empty") + (i === slot ? " now" : "") + (i === here ? " from" : "") +
         (c && i === next ? " next" : "");
-      const text = (c ? name(c) + '<span class="num">' + numeral(c) + "</span>" : "slot " + (i + 1)) +
-        "<small>" + (shape ? shape.roles[i] : "&nbsp;") + "</small>";
-      html += c ? '<button type="button" class="' + cls + '" data-slot="' + i + '" title="Go back to this chord">' + text + "</button>"
+      const text = (c ? name(c) + '<span class="num">' + numeral(c) + "</span>" : GuideSite.t("slot {n}", { n: i + 1 })) +
+        "<small>" + (shape ? roleWord(shape.roles[i]) : "&nbsp;") + "</small>";
+      html += c ? '<button type="button" class="' + cls + '" data-slot="' + i + '" title="' + GuideSite.t("Go back to this chord") + '">' + text + "</button>"
         : '<span class="' + cls + '">' + text + "</span>";
       const known = i < 3 ? last[i + 1] : full;
       html += '<span class="mv ' + (known ? (strong(i) ? "strong" : "weak") : "none") + '"><small>' +
-        (known ? (strong(i) ? "strong" : "weak") + (i === 3 ? ", back to slot 1" : "") : "&nbsp;") + "</small></span>";
+        (known ? (i === 3 ? GuideSite.t("{move}, back to slot 1", { move: moveWord(strong(i)) }) : moveWord(strong(i))) : "&nbsp;") + "</small></span>";
     }
     html += "</div><p>";
     if (shape) {
       const lines = loopLines(last, { root: tonic, min: minor }, name, numeral);
-      html += homeLine(lines, name({ root: tonic, min: minor })) + ".</p><p><strong>" + shape.label + "</strong>" +
-        (shape.kind === "balanced" ? " (balanced)" : "") + ": it " + lines.arrives + ".";
+      html += homeLine(lines, name({ root: tonic, min: minor })) + ".</p><p><strong>" + kindWord(shape.label) + "</strong>" +
+        (shape.kind === "balanced" ? " " + GuideSite.t("(balanced)") : "") + GuideSite.t(": it {arrives}.", { arrives: lines.arrives });
     } else if (full) {
-      html += "One root all along: the loop has no shape.";
+      html += GuideSite.t("One root all along: the loop has no shape.");
     } else {
-      html += "Play " + (4 - last.length) + " more " + (last.length === 3 ? "chord" : "chords") + " to see the loop's shape.";
+      html += last.length === 3 ? GuideSite.t("Play {n} more chord to see the loop's shape.", { n: 4 - last.length })
+        : GuideSite.t("Play {n} more chords to see the loop's shape.", { n: 4 - last.length });
     }
     loopEl.innerHTML = html + "</p>";
   }
@@ -821,9 +854,12 @@ TheoryPages.run(function (g) {
     const c = last[i];
     sound(c, playKey());
     draw(c, -1);
-    say.textContent = "Back to " + name(c) + " (" + numeral(c) + ") in slot " + (i + 1) + ". The next chord you play " +
-      (i < last.length - 1 ? "replaces " + name(last[i + 1]) + " in slot " + (i + 2) + "."
-        : last.length < 4 ? "takes slot " + (i + 2) + "." : "replaces " + name(last[0]) + " in slot 1: the loop goes round.");
+    const was = { chord: name(c), numeral: numeral(c), n: i + 1, m: i + 2 };
+    say.textContent = i < last.length - 1
+      ? GuideSite.t("Back to {chord} ({numeral}) in slot {n}. The next chord you play replaces {next} in slot {m}.", { ...was, next: name(last[i + 1]) })
+      : last.length < 4 ? GuideSite.t("Back to {chord} ({numeral}) in slot {n}. The next chord you play takes slot {m}.", was)
+        : GuideSite.t("Back to {chord} ({numeral}) in slot {n}. The next chord you play replaces {next} in slot 1: the loop goes round.",
+          { ...was, next: name(last[0]) });
   }
   loopEl.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-slot]");
@@ -846,19 +882,23 @@ TheoryPages.run(function (g) {
     sound(c, playKey());
     draw(c, timer ? beat % last.length : -1);
     const notes = tones(c).map((p) => names[p]);
-    if (!prev) { say.textContent = name(c) + " (" + numeral(c) + "): " + notes.join(", ") + "."; return; }
+    if (!prev) { say.textContent = GuideSite.t("{chord} ({numeral}): {notes}.", { chord: name(c), numeral: numeral(c), notes: notes.join(", ") }); return; }
     const d = between(prev.root, c.root), flips = chain(prev, c);
     const held = notes.filter((n) => tones(prev).map((p) => names[p]).includes(n));
-    say.textContent = name(prev) + " to " + name(c) + " (" + numeral(prev) + " to " + numeral(c) + "): the root " + (d ? "moves " + moveText[d] : "stays") + ", a " +
-      (Theory.STRONG.includes(d) ? "strong" : "weak") + " move. " +
-      (flips ? flips.length + (flips.length > 1 ? " flips (" : " flip (") + flips.split("").join(", ") + ")" : "The same chord") +
-      ". Notes held: " + (held.join(", ") || "none") + ".";
+    const flipList = flips ? flips.split("").join(", ") : "";
+    say.textContent = GuideSite.t("{from} to {to} ({fromNumeral} to {toNumeral}): {root}, a {strength} move.", {
+      from: name(prev), to: name(c), fromNumeral: numeral(prev), toNumeral: numeral(c),
+      root: d ? GuideSite.t("the root moves {move}", { move: moveText[d] }) : GuideSite.t("the root stays"),
+      strength: moveWord(Theory.STRONG.includes(d)) }) + " " +
+      (flips ? (flips.length > 1 ? GuideSite.t("{n} flips ({list})", { n: flips.length, list: flipList })
+        : GuideSite.t("{n} flip ({list})", { n: flips.length, list: flipList })) : GuideSite.t("The same chord")) +
+      ". " + GuideSite.t("Notes held: {notes}.", { notes: held.join(", ") || GuideSite.t("none") });
   }
 
   function stop() {
     clearInterval(timer);
     timer = null;
-    run.textContent = "Play the loop";
+    run.textContent = GuideSite.t("Play the loop");
     clearFam();
     // the table goes back to the chord the next one follows, not the one that happened to sound last
     if (last.length) draw(last[from()], -1);
@@ -877,7 +917,7 @@ TheoryPages.run(function (g) {
     beat = 0;
     tick();
     timer = setInterval(tick, 1100);
-    run.textContent = "Stop";
+    run.textContent = GuideSite.t("Stop");
   }
   run.onclick = () => {
     if (timer) stop();
@@ -888,7 +928,7 @@ TheoryPages.run(function (g) {
     clearFam();
     last = [];
     at = null;
-    say.textContent = "Click a triangle, or a chord in the table, to hear it.";
+    say.textContent = GuideSite.t("Click a triangle, or a chord in the table, to hear it.");
     draw(cur, -1);
   };
   // The loops from the home chord: every loop of four different chords that starts on the key's home chord and
@@ -974,7 +1014,7 @@ TheoryPages.run(function (g) {
     }
     fams = (byKind[famKind] || []).sort((p, q) => place(p.shape) - place(q.shape));
     famBar.innerHTML = Object.keys(rule.home_loops).map((k) => '<button type="button" data-kind="' + k + '"' +
-      (k === famKind ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + k + " · " +
+      (k === famKind ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + kindWord(k) + " · " +
       (byKind[k] || []).length + "</button>").join("");
     const outside = triEls.map((t) => t.now).filter((c) => !inKey(c));
     outside.sort((a, b) => between(tonic, a.root) - between(tonic, b.root) || a.min - b.min);
@@ -994,8 +1034,8 @@ TheoryPages.run(function (g) {
       return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + words + ": " + chords + '">' +
         mini(loop, frame) + "<strong>" + words + "</strong><span>" + chords + "</span><small>" +
         homeLine(lines, name({ root: tonic, min: minor })) + "</small><small>" + lines.arrives + "</small>" +
-        twins.map((twin) => "<small>also " + twin.map(numeral).join(" ") + "</small>").join("") + "</button>";
-    }).join("") || '<p class="hint">No loop of this kind with these chords.</p>';
+        twins.map((twin) => "<small>" + GuideSite.t("also {loop}", { loop: twin.map(numeral).join(" ") }) + "</small>").join("") + "</button>";
+    }).join("") || '<p class="hint">' + GuideSite.t("No loop of this kind with these chords.") + "</p>";
   }
   famBar.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -1025,7 +1065,7 @@ TheoryPages.run(function (g) {
     if (again) return;
     last = fams[+b.dataset.n].loop.slice();
     at = null;
-    say.textContent = "From the loops below: " + last.map(name).join(", ") + ".";
+    say.textContent = GuideSite.t("From the loops below: {chords}.", { chords: last.map(name).join(", ") });
     b.classList.add("on");
     start();
   });
@@ -1076,16 +1116,14 @@ TheoryPages.run(function (g) {
     ordEl.innerHTML = WAYS.map((way, n) => {
       const loop = way.map((i) => four[i]), shape = shapeOf(loop), chords = loop.map(name).join(" ");
       const lines = loopLines(loop, { root: tonic, min: minor }, name);
-      labels.push(shape ? shape.label : "no shape");
+      labels.push(shape ? kindWord(shape.label) : GuideSite.t("no shape"));
       return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + chords + '">' + square(way, shape) +
-        "<strong>" + chords + "</strong><span>" + (shape ? shape.label : "one root all along: no shape") + "</span>" +
-        "<small>strong moves used: " + pairs[USED[n][0]] + " and " + pairs[USED[n][1]] + "</small><small>" +
+        "<strong>" + chords + "</strong><span>" + (shape ? kindWord(shape.label) : GuideSite.t("one root all along: no shape")) + "</span>" +
+        "<small>" + GuideSite.t("strong moves used: {a} and", { a: pairs[USED[n][0]] }) + " " + pairs[USED[n][1]] + "</small><small>" +
         (lines.arrives || "") + "</small></button>";
     }).join("");
-    ordSay.textContent = "Strong moves in the three pairings: " + n4[0] + " with " + n4[1] + " and " + n4[2] + " with " + n4[3] +
-      ", " + pairs[0] + "; " + n4[0] + " with " + n4[2] + " and " + n4[1] + " with " + n4[3] + ", " + pairs[1] + "; " +
-      n4[0] + " with " + n4[3] + " and " + n4[1] + " with " + n4[2] + ", " + pairs[2] + ". The three loops: " +
-      labels.join(", ") + ".";
+    ordSay.textContent = GuideSite.t("Strong moves in the three pairings: {a} with {b} and {c} with {d}, {p}; {a} with {c} and {b} with {d}, {q}; {a} with {d} and {b} with {c}, {r}. The three loops: {loops}.", { a: n4[0], b: n4[1], c: n4[2], d: n4[3], p: pairs[0], q: pairs[1],
+      r: pairs[2], loops: labels.join(", ") });
   }
   // Plays the loops numbered in `which`: one of them round and round, or each of them twice and then stops
   function playOrders(which, round) {
@@ -1123,7 +1161,7 @@ TheoryPages.run(function (g) {
   };
   document.getElementById("ord-last").onclick = () => {
     stopExtra();
-    if (last.length < 4) { ordSay.textContent = 'Play four chords in "Play it" below first.'; return; }
+    if (last.length < 4) { ordSay.textContent = GuideSite.t("Play four chords in \"Play it\" below first."); return; }
     four = last.map((c) => chord(c.root, kindOf(c)));
     renderOrders();
   };
@@ -1143,8 +1181,8 @@ TheoryPages.run(function (g) {
       const lines = loopLines(loop, home, nm), mark = (c) => numeralIn(home.root, c);
       const chips = loop.map((c, i) => '<b class="chip' + (c.root === home.root ? " rest" : "") + '" data-i="' + i + '">' +
         nm(c) + "</b>").join(" ");
-      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + loop.map(nm).join(" ") + ", home " +
-        nm(home) + '"><span class="chips">' + chips + "</span><strong>" + loop.map(mark).join(" ") + "</strong><small>" +
+      return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + GuideSite.t("{loop}, home {home}", { loop: loop.map(nm).join(" "), home: nm(home) }) +
+        '"><span class="chips">' + chips + "</span><strong>" + loop.map(mark).join(" ") + "</strong><small>" +
         lines.home + "</small></button>";
     }).join("");
   }
@@ -1169,6 +1207,9 @@ TheoryPages.run(function (g) {
   // Rule 1 of the rules of thumb: the clock of half steps from a note, with its augmented triad and its
   // diminished seventh chord. Their corners are the weak moves (Theory.STRONG says so of each note).
   const wkRoot = document.getElementById("wk-root"), wkClock = document.getElementById("wk-clock");
+  // the clock's words for each move (Theory.MOVES, the fourth and the fifth apart), in the page's language
+  const MOVE_WORDS = { step: GuideSite.t("step"), third: GuideSite.t("third"), fourth: GuideSite.t("fourth"),
+    fifth: GuideSite.t("fifth"), tritone: GuideSite.t("tritone") };
   function renderWeak() {
     const root = +wkRoot.value, spelling = Theory.NAMES.major[root];
     const at = (k, r) => [190 + r * Math.sin(k * Math.PI / 6), 170 - r * Math.cos(k * Math.PI / 6)];
@@ -1179,10 +1220,10 @@ TheoryPages.run(function (g) {
       nodes += '<g class="' + cls + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19"/><text x="' + x.toFixed(1) +
         '" y="' + y.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" class="nt">' + spelling[up(root, k)] + "</text></g>" +
         (k ? '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" class="t-s">' +
-          Theory.MOVES[k].replace("fourth or fifth", k === 5 ? "fourth" : "fifth") + "</text>" : "");
+          (MOVE_WORDS[Theory.MOVES[k].replace("fourth or fifth", k === 5 ? "fourth" : "fifth")] || Theory.MOVES[k]) + "</text>" : "");
     }
-    wkClock.innerHTML = '<svg viewBox="0 0 380 340" role="img" aria-label="The twelve notes from ' + spelling[root] +
-      ', the weak moves at the corners of a triangle and of a square">' + shape([0, 4, 8]) + shape([0, 3, 6, 9]) + nodes + "</svg>";
+    wkClock.innerHTML = '<svg viewBox="0 0 380 340" role="img" aria-label="' +
+      GuideSite.t("The twelve notes from {note}, the weak moves at the corners of a triangle and of a square", { note: spelling[root] }) + '">' + shape([0, 4, 8]) + shape([0, 3, 6, 9]) + nodes + "</svg>";
   }
   for (let t = 0; t < N; t++) {
     const o = wkRoot.appendChild(document.createElement("option"));
@@ -1208,8 +1249,9 @@ TheoryPages.run(function (g) {
     renderFams();
     renderOrders();
     if (!last.length) cur = { root: tonic, min: minor };
-    say.textContent = "Key of " + names[tonic] + (minor ? " minor" : " major") + ". Its chords: " +
-      own.map((c) => name(c) + " (" + numeral(c) + ")").join(", ") + ".";
+    const its = own.map((c) => name(c) + " (" + numeral(c) + ")").join(", ");
+    say.textContent = minor ? GuideSite.t("Key of {note} minor. Its chords: {chords}.", { note: names[tonic], chords: its })
+      : GuideSite.t("Key of {note} major. Its chords: {chords}.", { note: names[tonic], chords: its });
     draw(cur, timer ? (beat + last.length - 1) % last.length : -1);
   });
   setBoard();
@@ -1257,10 +1299,10 @@ TheoryPages.run(function (g) {
       `${d === mk.loop[mk.at] ? ' class="on"' : ""}>${esc(c.name)}</button>`).join("");
     const nk = numKey(), ns = loopIn(nk.tonic, nk.minor, nk.names, mk.loop);
     const cell = (c, i, text) => `<td data-chord="${id(c)}"${i === mk.now && !mk.playing ? ' class="snd"' : ""}>${esc(text)}</td>`;
-    tableEl.innerHTML = '<tr><th scope="row">Names</th>' + ns.map((c, i) => cell(c, i, c.name)).join("") + "</tr>" +
-      '<tr><th scope="row">Numbers</th>' + ns.map((c, i) => cell(c, i, c.numeral)).join("") + "</tr>";
-    keysEl.innerHTML = KEYS.map((t) => `<button type="button" data-tonic="${t}" aria-pressed="${t === mk.in}">Play it in ` +
-      `${esc(Theory.NAMES.major[t][t])}</button>`).join("");
+    tableEl.innerHTML = '<tr><th scope="row">' + GuideSite.t("Names") + "</th>" + ns.map((c, i) => cell(c, i, c.name)).join("") + "</tr>" +
+      '<tr><th scope="row">' + GuideSite.t("Numbers") + "</th>" + ns.map((c, i) => cell(c, i, c.numeral)).join("") + "</tr>";
+    keysEl.innerHTML = KEYS.map((t) => `<button type="button" data-tonic="${t}" aria-pressed="${t === mk.in}">` +
+      `${GuideSite.t("Play it in {key}", { key: esc(Theory.NAMES.major[t][t]) })}</button>`).join("");
   }
   // The loop played: round and round in the bar's key (figure 1), or once in figure 2's key, each chord lit in both
   // figures as it sounds
@@ -1271,8 +1313,8 @@ TheoryPages.run(function (g) {
     mk.playing = round;   // which figure lights the chord sounding: figure 1 round and round, figure 2 once
     g.playSeq(loopIn(nk.tonic, nk.minor, nk.names, mk.loop).map((c, i) => ({ chord: g.chord(c.root, c.kind), key: k, i })), round,
       (s) => { mk.now = s.i; paint(); },
-      () => { mk.now = -1; mk.playing = false; runEl.textContent = runEl.dataset.label; paint(); });
-    if (round) runEl.textContent = "Stop";
+      () => { mk.now = -1; mk.playing = false; runEl.textContent = GuideSite.t(runEl.dataset.label); paint(); });
+    if (round) runEl.textContent = GuideSite.t("Stop");
   }
   runEl.onclick = () => {
     if (mk.playing) { g.stopExtra(); return; }
