@@ -1604,7 +1604,7 @@ process.stdin.on("end", () => {
     const G = require(path);
     const got = G.controls(element("span"), {});
     return { tags, returned: Object.keys(got).sort(), shown: got.select.value, first: G.SOUNDS[0][0], chords: got.chords.value,
-             firstChords: G.CHORDS[0][0], tonnetz: got.tonnetz.value, firstTonnetz: G.TONNETZ[0][0], read: G.tonnetz() };
+             firstChords: G.CHORDS[0][0], tonnetz: got.tonnetz.value, firstTonnetz: G.TONNETZ.map((c) => c[0]).join(","), read: G.tonnetz() };
   });
   process.stdout.write(JSON.stringify(runs));
 });
@@ -2436,8 +2436,8 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
             if run["tonnetz"] != want or run["read"] != want:
                 bad.append(f"the Tonnetz menu shows {run['tonnetz']} (read {run['read']}) with {store or 'nothing'} stored, "
                            f"where it is {want}")
-        if made["firstTonnetz"] != "sevenths":
-            bad.append(f"the Tonnetz menu lists {made['firstTonnetz']} first, not the default (sevenths)")
+        if made["firstTonnetz"] != "triads,sevenths,extensions,all":
+            bad.append(f"the Tonnetz menu lists {made['firstTonnetz']}, not triads to all, smallest first")
         if made["firstChords"] != "block":
             bad.append(f"the Chords menu lists {made['firstChords']} first, not the default (block chords)")
         if made["first"] != "epiano":

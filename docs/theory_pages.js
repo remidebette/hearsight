@@ -229,14 +229,17 @@ GuideTheory.run(function () {
   // note touched, named from the left note of the first thing touched (Theory.builtChord: C triangle then the side
   // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse the sweep starts at
   // once; on a touch screen after a hold (HOLD ms without moving), so that a finger moving at once still scrolls the
-  // page. Each note added sounds alone as it comes; on release the drawing's own onBuilt(b) runs, with b: {tonic,
+  // page. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
+  // once: the drawing's own onBuilt(b) runs, with b: {tonic,
   // notes, items, chord: builtChord's answer or null, name} (set by onBuilt(svg, f)), or, without one, the chord plays and its name shows.
   // The touched parts are drawn over the triangles (.tz-built) until the next tap. Pure geometry: tzGeometry, tzHit.
   // The bar's Tonnetz menu (GuideSound.tonnetz(), read at each press) narrows this, so that a slip does not play
-  // something else: "triads", the triangles' own taps alone; "sevenths" (the default), a sweep that names a chord of
-  // up to four notes, a lone note or side doing nothing; "extensions", the same at any size; "all", everything.
-  // Under "sevenths" and "extensions" a sweep keeps the longest start of it that names a chord (tzNamed).
-  const HOLD = 260, TZ = { node: 0.17, band: 0.12 }, TZ_MOST = { sevenths: 4, extensions: Infinity, all: Infinity };
+  // something else: "triads", a sweep that names a chord of three notes (°, +, sus2, sus4 besides the triangles);
+  // "sevenths" (the default), of up to four notes; "extensions", of any size; "all", everything, a lone note or side
+  // and notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed)
+  // and a lone note or side is a tap on the triangle it lies on.
+  const HOLD = 260, TZ = { node: 0.17, band: 0.12 };
+  const TZ_MOST = { triads: 3, sevenths: 4, extensions: Infinity, all: Infinity };
   const tzMode = () => (typeof GuideSound !== "undefined" && GuideSound.tonnetz ? GuideSound.tonnetz() : "sevenths");
   // The corners of a triangle and their notes: a major triangle points up, a minor one down; of its two corners on a
   // level, the left one is the root and the right one the fifth, the third the corner alone
@@ -409,16 +412,12 @@ GuideTheory.run(function () {
       if (items.length && !fresh.length) return;
       if (before.size + fresh.length > TZ_MOST[mode]) return;   // past the menu's size
       items.push(h);
-      if (items.length > 1) {
-        for (const p of fresh) GuideSound.strike([55 + between(7, p)], 0.5);
-        draw(label());
-      }
+      if (items.length > 1) draw(label());
     }
     // the name shown while sweeping: the chord that a release would play now
     function label() { const kept = tzNamed(items, mode); return kept.length ? tzBuilt(kept, names).name : ""; }
     function begin(x, y) {
       mode = tzMode();
-      if (mode === "triads") return false;   // the triangles' own taps alone
       geo = tzGeometry(svg); clear(); first = [x, y]; add(x, y); return items.length > 0;
     }
     // the end of a press: a lone triangle is the drawing's own tap (its click, sent here when the press held it back);
@@ -435,9 +434,10 @@ GuideTheory.run(function () {
       if (lone && svg.contains(lone)) {
         clear();
         // a mouse's own click lands on what is under it, maybe a note or a side drawn over the triangle: sent here
+        // (and a click the browser still makes of a long touch is not a second tap)
         if (sendClick || (under && lone === under.el)) {
-          if (!sendClick) swallowUntil = performance.now() + 500;
           lone.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          swallowUntil = performance.now() + 500;
         }
         return;
       }
@@ -477,7 +477,12 @@ GuideTheory.run(function () {
       start = { x: t.clientX, y: t.clientY };
       held = false;
       if (!begin(t.clientX, t.clientY)) { start = null; return; }
-      timer = setTimeout(() => { held = true; draw(items.length > 1 ? label() : ""); }, HOLD);
+      timer = setTimeout(() => {
+        held = true;
+        // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
+        if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
+        draw(items.length > 1 ? label() : "");
+      }, HOLD);
     }, { passive: true });
     svg.addEventListener("touchmove", (e) => {
       if (!start) return;
@@ -498,8 +503,15 @@ GuideTheory.run(function () {
       held = false;
       end(true);
     });
-    svg.addEventListener("touchcancel", () => { clearTimeout(timer); start = null; held = false; clear(); });
-    svg.addEventListener("contextmenu", (e) => { if (held || start) e.preventDefault(); });
+    // a browser that takes a long touch for itself cancels it: a press already held still ends as one
+    svg.addEventListener("touchcancel", () => {
+      clearTimeout(timer);
+      const was = held && start;
+      start = null; held = false;
+      if (was) end(true); else clear();
+    });
+    // no menu nor selection from a long touch on the drawing
+    svg.addEventListener("contextmenu", (e) => e.preventDefault());
     svg.classList.add("tz-touch");
     return { clear };
   }
