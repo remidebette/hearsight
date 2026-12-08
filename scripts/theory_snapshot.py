@@ -81,8 +81,8 @@ says how many cases each function got):
               notes)
   shapes      chords of any shape (hearsight/shapes.py): tones, notes, name, same_notes, triads_in (every chord of
               every shape), named (every set of 3 and 4 notes holding C), built (every set of 2 to 4 notes holding C, from
-              each of its notes), grid_steps, spread, footprint, triangles,
-              lines, ringed, turned and twin (every shape), mirror and mirror_chord (every shape on 3 roots, every
+              each of its notes), grid_steps, spread, footprint, triangles, lines, ringed, turned and twin (every
+              shape), drawn (every named quality, both layouts), mirror and mirror_chord (every shape on 3 roots, every
               mirror), added and flip_union (every triad, each flip), canonical, changes and neighbours (every chord
               of four notes), change (every 5th pair of them), distance and ranked (every 3rd chord, each measure),
               sevenths, key_chord and key_sevenths (every mode on 3 home notes), progression and steps (every
@@ -1320,6 +1320,7 @@ def snap_shapes():
                                  for ks in itertools.combinations(range(1, 12), n)], shapes.named)
     out["shapes.built"] = table([(notes12[t], [notes12[0], *(notes12[k] for k in ks)]) for n in (1, 2, 3)
                                  for ks in itertools.combinations(range(1, 12), n) for t in (0, *ks)], shapes.built)
+    out["shapes.drawn"] = table([(layout, q) for layout in pads.LAYOUTS for q in moves.NAMED_QUALITIES], shapes.drawn)
     out["shapes.grid_steps"] = table([((a, b), (c, d)) for a in (-1, 0, 2) for b in (-2, 0, 1) for c in (-1, 1) for d in (-3, 0, 2)],
                                      shapes.grid_steps)
     out["shapes.spread"] = table([(shapes.footprint(s),) for s in shapes.SHAPES], shapes.spread)

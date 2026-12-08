@@ -3730,7 +3730,8 @@ def layouts_block():
     same_roots = {layout: [pads.note(layout, 0, p) for p in same] for layout in pads.LAYOUTS}
     block = {"neighbours": pads.NEIGHBOURS, "times7": [pads.circle_of_fifths(Interval(d)) for d in range(12)],
              "groups": [{"name": group, "qualities": [{"q": q, "tones": TONES[q], **{
-                 layout: pads.shape(layout, q) for layout in pads.LAYOUTS}} for q in qualities]}
+                 layout: shapes.drawn(layout, q) for layout in pads.LAYOUTS},
+                 "heard": [pads.pitch(pads.LAYOUTS[0], p) for p in shapes.drawn(pads.LAYOUTS[0], q)]} for q in qualities]}
                  for group, qualities in PAD_GROUPS],
              "progressions": [progression_data(*p) for p in PROGRESSIONS],
              "same_pads": {"pads": same, "roots": same_roots,
