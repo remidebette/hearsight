@@ -53,8 +53,8 @@
    - GuideSound.controls(element, {status, notes, onChange}): builds into `element` the Tonnetz picker (which chords a
      press on a Tonnetz builds), the Chords picker (block or arpeggio), the Sound picker and its
      status line (role="status", hidden while empty; into `status` instead when given: the guides give the one
-     that floats under their sticky bar). `notes`: the MIDI notes the page plays, fetched and decoded at once so
-     that the first tap is sampled. `onChange`: called when another sound is chosen (a page stops its loop there).
+     that floats under their sticky bar). `notes`: MIDI notes the page plays beyond KEPT (MIDI 36 to 79, decoded on
+     every page), fetched and decoded at once so that the first tap is sampled. `onChange`: called when another sound is chosen (a page stops its loop there).
    The choice of sound is kept in localStorage under transcriptor.guideSound, one for all the guides (the
    chord moves guide's earlier key, moves.sound, is read when that one is not set); with neither, the electric
    piano. A reader who chose a sound keeps it. The Chords choice likewise, under transcriptor.guideChords ("block",
@@ -78,6 +78,10 @@ var GuideSound = (function () {
   // The menu's list, the default first
   const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["synth", "Simple synth"]];
   const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
+  // The notes the cut files beside the pages hold (scripts/guide_sounds.py's default, --low 36 --high 79), all decoded
+  // when a page loads: the instrument file comes from the browser's cache after the first visit, but decoded notes do
+  // not outlive the page, and a note not yet decoded plays its chord on the synth
+  const KEPT = Array.from({ length: 79 - 36 + 1 }, (_, i) => 36 + i);
   // Bass, the other notes. These samples peak near -20 dB: set so that a chord is about as loud as the synth's
   // (measured on rendered chords: -22 to -24 dB RMS, peaks under -7 dB); to tune by ear.
   const LEVEL = { piano: [1.55, 1.05], epiano: [0.75, 0.52], strings: [0.9, 0.6] }, SYNTH_LEVEL = [0.22, 0.13];
@@ -295,12 +299,10 @@ var GuideSound = (function () {
     status.setAttribute("role", "status");
     views.push({ select, status, chords: arp.select, tonnetz: tz.select });
     render();
-    shared.then((p) => {   // fetched and decoded now: the first chord is sampled
+    shared.then((p) => {   // fetched and decoded now, every note the cut files hold: no first tap on the synth
       if (!p || current() === "synth") return;
-      if (opt.notes && opt.notes.length) {
-        cleanNotes(opt.notes).forEach((m) => asked.add(m));
-        samples([...asked], true);
-      } else instrumentOf(current());
+      cleanNotes([...KEPT, ...(opt.notes || [])]).forEach((m) => asked.add(m));
+      samples([...asked], true);
     });
     return { select, status, chords: arp.select, tonnetz: tz.select };
   }

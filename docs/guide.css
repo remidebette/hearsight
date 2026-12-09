@@ -178,15 +178,15 @@ a.term:focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
 /* One look for the whole site, light and dark (the Start page's): the block at the top in the page's own paper, not
    the app's bar colours (the guide's values are taken on .guide-top, before .appbar sets the app's palette on itself,
    and inherited resolved); the current tab marked in the major chords' amber, as on Start */
-.guide-top { --g-bg: var(--bg); --g-ink: var(--ink); --g-dim: var(--muted); --g-line: var(--line); --g-mark: var(--major);
+:is(.guide-top, .gt-peek) { --g-bg: var(--bg); --g-ink: var(--ink); --g-dim: var(--muted); --g-line: var(--line); --g-mark: var(--major);
   background: var(--g-bg); }
 .guide-top .appbar { background: var(--g-bg); color: var(--g-ink); border-bottom-color: var(--g-line); }
 .guide-top .appbar h1 { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: 0.01em; }
 html .guide-top .appbar button, html .guide-top .guide-tools > summary { background: transparent; color: var(--g-ink); border-color: var(--g-line); }
-.guide-top .guide-row { border-bottom-color: var(--g-line); }
-.guide-top .guide-row nav.guides a { color: var(--g-dim); }
-.guide-top .guide-row nav.guides a:hover { color: var(--g-ink); }
-.guide-top .guide-row nav.guides a[aria-current="page"] { color: var(--g-ink); border-bottom-color: var(--g-mark); }
+:is(.guide-top, .gt-peek) .guide-row { border-bottom-color: var(--g-line); }
+:is(.guide-top, .gt-peek) .guide-row nav.guides a { color: var(--g-dim); }
+:is(.guide-top, .gt-peek) .guide-row nav.guides a:hover { color: var(--g-ink); }
+:is(.guide-top, .gt-peek) .guide-row nav.guides a[aria-current="page"] { color: var(--g-ink); border-bottom-color: var(--g-mark); }
 .guide-bar { border-bottom-color: var(--line); }
 .guide-bar select { border-radius: 999px; padding: 3px 12px; background: var(--panel); }
 
@@ -217,11 +217,11 @@ main h3 { font-size: 1.3rem; }
   .guide-bar.gs-open .gs-place { margin-left: 0; width: 100%; justify-content: flex-end; }
 }
 @media (max-width: 700px) {
-  .guide-top .guide-row { flex-wrap: nowrap; }
-  .guide-top .guide-row nav.guides { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 18px;
+  :is(.guide-top, .gt-peek) .guide-row { flex-wrap: nowrap; }
+  :is(.guide-top, .gt-peek) .guide-row nav.guides { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 18px;
     -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
     padding-right: 24px; }
-  .guide-top .guide-row nav.guides::-webkit-scrollbar { display: none; }
+  :is(.guide-top, .gt-peek) .guide-row nav.guides::-webkit-scrollbar { display: none; }
 }
 
 /* A figure's caption: its number quiet, then what to try and what to listen for, each led by a small label (Try in the
@@ -231,3 +231,16 @@ figcaption .fig-n { display: block; font-size: 0.75rem; font-weight: 600; letter
 figcaption b.cap { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   padding: 1px 8px; margin-right: 4px; border-radius: 999px; color: var(--band); background: var(--band-soft); vertical-align: 1px; }
 figcaption b.cap-ear { color: var(--minor); background: var(--minor-soft); margin-top: 6px; }
+
+/* The tabs again on the way up (docs/guide_site.js): once the top block has scrolled away, scrolling up slides a copy
+   of its row of tabs down from the top, and the sticky bar (key, sound) moves down under it; scrolling down puts it
+   away */
+:root { --gt-peek: 0px; }   /* the copy's height, set when it shows */
+.gt-peek { position: fixed; top: 0; left: 0; right: 0; z-index: 6; padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg); box-shadow: 0 2px 12px rgb(0 0 0 / .12); transform: translateY(-100%); visibility: hidden;
+  transition: transform 0.2s, visibility 0.2s; }
+html.gx-column .gt-peek { right: var(--gx-w, 360px); }
+html.gt-peeking .gt-peek { transform: none; visibility: visible; }
+.guide-bar { transition: top 0.2s; }
+html.gt-peeking .guide-bar { top: calc(env(safe-area-inset-top, 0px) + var(--gt-peek, 0px)); }
+@media (prefers-reduced-motion: reduce) { .gt-peek, .guide-bar { transition: none; } }

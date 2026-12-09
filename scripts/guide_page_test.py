@@ -4461,7 +4461,7 @@ def check_taps(node: str, docs: Path) -> tuple[list[str], int, str]:
                 bad.append(f"{where}: a tap moves the chord you are on (only \"go\" does)")
     for need in (("change.html", "cc-fig"), ("change.html", "mv-flips"), ("chains.html", "mi-fig"), ("chains.html", "tr-fig"), ("shapes.html", "sb-fig"),
                  ("keys.html", "ka-fig"), ("keys.html", "kb-fig"), ("otherkeys.html", "kn-fig"), ("loops.html", "playground"),
-                 ("chords.html", "all-chords"), ("start.html", "st-fig"),
+                 ("chords.html", "all-chords"),
                  ("notes.html", "clock-fig"), ("notes.html", "key-fig"), ("notes.html", "fifths-fig"),
                  ("chords.html", "tri-fig"), ("chords.html", "key-chords-fig"), ("loops.html", "make-fig"),
                  ("loops.html", "num-fig"), ("keys.html", "pin-fig"), ("keys.html", "modes-fig"), ("sketch.html", "sk-fig"),

@@ -124,6 +124,8 @@ describe("the first screen", () => {
     it(p, () => {
       const d = docs[p], main = d.querySelector("main");
       expect(d.querySelector("nav.toc > details:not([open]) > summary"), `${p}: its contents not folded`).toBeTruthy();
+      // Start's first screen is its story, above <main>, a playable drawing from the top; <main> holds the journey's list
+      if (p === "start.html") { expect(d.querySelector("#st-story svg"), p).toBeTruthy(); return; }
       const end = main.querySelector(p === "proofs.html" ? "h2" : "figure");
       expect(end, p).toBeTruthy();
       const before = [];
