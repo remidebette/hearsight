@@ -66,8 +66,8 @@ fr: E mineur <small>E G B</small>
 en: E major <small>E G♯ B</small>
 fr: E majeur <small>E G♯ B</small>
 
-en: <a class="term" href="chords.html#three-notes" data-term="major">C major</a> sounds bright, <a class="term" href="chords.html#three-notes" data-term="minor">E minor</a> darker, <a class="term" href="chords.html#three-notes" data-term="major">E major</a> needs a black key. On a piano, nothing hints at why.
-fr: <a class="term" href="chords.html#three-notes" data-term="major">C majeur</a> sonne clair, <a class="term" href="chords.html#three-notes" data-term="minor">E mineur</a> plus sombre, <a class="term" href="chords.html#three-notes" data-term="major">E majeur</a> demande une touche noire. Au piano, rien ne laisse deviner pourquoi.
+en: <a class="term" href="chords.html#three-notes" data-term="major">C major</a> sounds bright, <a class="term" href="chords.html#three-notes" data-term="minor">E minor</a> darker, <a class="term" href="chords.html#three-notes" data-term="major">E major</a> needs a black key. On a piano, the same type of <a class="term" href="chords.html" data-term="chord">chord</a> can change hand shape.
+fr: <a class="term" href="chords.html#three-notes" data-term="major">C majeur</a> sonne clair, <a class="term" href="chords.html#three-notes" data-term="minor">E mineur</a> plus sombre, <a class="term" href="chords.html#three-notes" data-term="major">E majeur</a> demande une touche noire. Au piano, le même type d’<a class="term" href="chords.html" data-term="chord">accord</a> peut changer de position.
 
 en: Explore: <a href="chords.html">Chords</a>
 fr: Explorer : <a href="chords.html">Accords</a>
@@ -78,14 +78,11 @@ fr: 3 · Une boucle
 en: Now, a <em>loop</em>
 fr: Puis une <em>boucle</em>
 
-en: Most songs spin on a few <a class="term" href="chords.html" data-term="chord">chords</a>. Pick one, let it play, and keep scrolling:
-fr: Beaucoup de morceaux tournent sur quelques <a class="term" href="chords.html" data-term="chord">accords</a>. Choisis-en une, laisse-la tourner et continue de défiler :
+en: Most songs rely on a loop of a few <a class="term" href="chords.html" data-term="chord">chords</a>. Pick one, let it play, and keep scrolling:
+fr: Beaucoup de morceaux reposent sur une boucle de quelques <a class="term" href="chords.html" data-term="chord">accords</a>. Choisis-en une, laisse-la tourner et continue de défiler :
 
 en: Four loops, each a button that plays it round
 fr: Quatre boucles : chaque bouton fait tourner la sienne
-
-en: On a piano, each type of <a class="term" href="chords.html" data-term="chord">chord</a> can ask for a different hand shape.
-fr: Au piano, chaque type d’<a class="term" href="chords.html" data-term="chord">accord</a> peut demander une autre position de la main.
 
 en: Explore: <a href="loops.html">Loops</a>
 fr: Explorer : <a href="loops.html">Boucles</a>
@@ -105,8 +102,8 @@ fr: 4 · La grille
 en: The same notes, <em>on a grid</em>
 fr: Les mêmes notes, <em>sur une grille</em>
 
-en: Right is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a>, up-right a <a class="term" href="notes.html#steps" data-term="third">major third</a>, down-right a <a class="term" href="notes.html#steps" data-term="third">minor third</a>. Now C, E and G form one tight triangle: the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
-fr: À droite : une <a class="term" href="notes.html#steps" data-term="fifth">quinte</a>. En haut à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce majeure</a>. En bas à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce mineure</a>. C, E et G forment maintenant un triangle serré : le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
+en: Right is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a>, up-right a <a class="term" href="notes.html#steps" data-term="third">major third</a>, down-right a <a class="term" href="notes.html#steps" data-term="third">minor third</a>. The notes now form a grid: the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
+fr: À droite : une <a class="term" href="notes.html#steps" data-term="fifth">quinte</a>. En haut à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce majeure</a>. En bas à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce mineure</a>. Les notes forment maintenant une grille : le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
 
 en: Explore: <a href="change.html">The grid</a>
 fr: Explorer : <a href="change.html">La grille</a>
@@ -118,7 +115,7 @@ en: Two chords, two <em>triangles</em>
 fr: Deux accords, deux <em>triangles</em>
 
 en: <a class="term" href="chords.html#three-notes" data-term="major">Major</a> points up, <a class="term" href="chords.html#three-notes" data-term="minor">minor</a> down. You can also play by clicking on the grid.
-fr: <a class="term" href="chords.html#three-notes" data-term="major">Majeur</a> pointe en haut, <a class="term" href="chords.html#three-notes" data-term="minor">mineur</a> en bas. Tu peux aussi jouer en cliquant sur la grille.
+fr: Les <a class="term" href="chords.html#three-notes" data-term="major">majeurs</a> pointent vers le haut, les <a class="term" href="chords.html#three-notes" data-term="minor">mineurs</a> vers le bas. Tu peux aussi jouer en cliquant sur la grille.
 
 en: 6 · Your turn
 fr: 6 · À toi
@@ -126,8 +123,8 @@ fr: 6 · À toi
 en: Tap, listen, <em>play</em>
 fr: Touche, écoute, <em>joue</em>
 
-en: Across the whole site, you can play with the elements and hear the result. To keep seeing the notes play on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.
-fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes qui jouent sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.
+en: Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.
+fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.
 
 en: Open Instrument
 fr: Ouvrir l’instrument
