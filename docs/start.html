@@ -390,6 +390,85 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // the drawing's box changes without the window too: the Instrument's column opening or closing beside it
   if (window.ResizeObserver) new ResizeObserver(() => { s = -1; later(); }).observe(svg);
   read();
+
+  // The steps are slides. Inside the story a wheel turn, a swipe or a key (arrows, Page Up and Down, space) goes one
+  // step on or back, and the page itself moves there at a set pace, the drawing following: a step of the journey to
+  // the map (steps 3 to 8) takes MORPH ms, any other STEP ms, so that the morph can be watched however hard the wheel
+  // is turned. Turns that come while a move plays, and a trackpad's glide after it (until GAP ms with none), are
+  // taken as the same turn. Below the story the page scrolls as any page; a scroll that ends between two steps (the
+  // scroll bar, scrolling up out of the page below) is carried to the nearer one.
+  const STEP = 900, MORPH = 1800, GAP = 220;
+  const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
+  const last = steps.length - 1;
+  let moving = null, quietAt = 0;
+  function playTo(i, from) {
+    i = Math.max(0, Math.min(last, i));
+    const y0 = scrollY, y1 = Math.round(topOf(i));
+    if (Math.abs(y1 - y0) < 2) return;
+    const morph = Math.max(i, from) >= 4 && Math.min(i, from) >= 3 && Math.max(i, from) <= 8;
+    const ms = still.matches ? 1 : (morph ? MORPH : STEP) * Math.min(2, Math.max(1, Math.abs(i - from)));
+    const t0 = performance.now(), go = { i };
+    moving = go;
+    const frame = (now) => {
+      if (moving !== go) return;
+      const k = clamp((now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+      scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
+      if (k < 1) requestAnimationFrame(frame); else { moving = null; quietAt = performance.now() + GAP; }
+    };
+    requestAnimationFrame(frame);
+  }
+  // the step the page is on (or the last one above it) and whether a move from here stays in the story
+  const here = () => { let i = 0; for (let k = 0; k <= last; k++) if (topOf(k) <= scrollY + 2) i = k; return i; };
+  const inStory = (dir) => (dir > 0 ? scrollY < topOf(last) - 2 : scrollY > 2 && scrollY <= topOf(last) + 2);
+  function turn(dir) {
+    if (moving) return true;
+    if (!inStory(dir)) return false;
+    if (performance.now() < quietAt) { quietAt = performance.now() + GAP; return true; }
+    const i = here(), at = Math.abs(topOf(i) - scrollY) < 3;
+    playTo(dir > 0 ? i + 1 : at ? i - 1 : i, i);
+    return true;
+  }
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
+    if (turn(Math.sign(e.deltaY))) { e.preventDefault(); if (moving) quietAt = performance.now() + GAP; }
+  }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
+    const dir = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (dir && (e.key !== " " || !e.target.closest("button, a, summary")) && turn(dir)) e.preventDefault();
+  });
+  // a finger: a swipe is one step; a finger held still first (the piano's chords, a sweep over the map) is not
+  let touch = null;
+  addEventListener("touchstart", (e) => {
+    moving = null;
+    touch = e.touches.length === 1 ? { y: e.touches[0].clientY, t: performance.now(), still: true, story: inStory(1) || inStory(-1) } : null;
+  }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (!touch || !touch.story) return;
+    const dy = e.touches[0].clientY - touch.y;
+    if (touch.still && Math.abs(dy) > 10) touch.still = performance.now() - touch.t < 180 ? false : "held";
+    if (touch.still === "held") return;
+    // past the last step going down, or above the story's end going up from the page below: the page's own scroll
+    if (inStory(dy < 0 ? 1 : -1)) e.preventDefault();
+  }, { passive: false });
+  addEventListener("touchend", (e) => {
+    const t = touch;
+    touch = null;
+    if (!t || !t.story || t.still !== false) return;
+    const dy = e.changedTouches[0].clientY - t.y;
+    if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1);
+  });
+  // a scroll that stops between two steps (the scroll bar, the page below scrolled up into the story) is carried on
+  let settle = 0;
+  addEventListener("scroll", () => {
+    clearTimeout(settle);
+    if (moving || touch) return;
+    settle = setTimeout(() => {
+      if (moving || touch || scrollY >= topOf(last) - 2) return;
+      const i = here(), next = Math.min(last, i + 1);
+      playTo(scrollY - topOf(i) < topOf(next) - scrollY ? i : next, i);
+    }, 160);
+  }, { passive: true });
   document.getElementById("st-open").addEventListener("click", () => { const b = document.querySelector(".gx-open-btn"); if (b) b.click(); });
 
   TheoryPages.run(function (g) {
