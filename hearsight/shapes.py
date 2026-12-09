@@ -56,11 +56,14 @@ scale steps up: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i
 the left hand: from chord to chord of a two-five-one they hold or slide a half step (Dm7 G7 Cmaj7: C B B and F F E).
 Where there is no third the suspended note stands in, where there is no seventh the sixth or the diminished seventh.
 
+**Tensions** (`tensions`, `key_tensions`). The notes of the key a chord does not hold, named above its root (9, ♯11,
+♭13); an avoid note among them sits a half step above a note of the chord (F over Cmaj7, C over G7).
+
 The spec is spec/lean/MusicSpec/Shapes.lean (shapes.tsv, shapechange.tsv, compared by scripts/spec_test.py): what
 holds for every clock (a voice's step and a pairing's half steps unchanged by transposing and by a mirror; a shape
 mirrored is its distances turned round) and, on 12 notes by `decide`, the footprints, twins, same notes, triads
 inside, the flips' unions, the diminished sevenths' neighbours, the sevenths of the major and minor keys and the
-guide tones (guidetones.tsv). The voices that move (`voices`), the progressions' moves and the guide tones' steps
+guide tones (guidetones.tsv), the tensions and avoid notes (tensions.tsv; their names are the Python's only). The voices that move (`voices`), the progressions' moves and the guide tones' steps
 through them are tested only.
 
 Limits: the shapes' distances and the grid's steps are the 12-note clock's (on 24 notes the same rules apply to
@@ -484,3 +487,41 @@ def guide_steps(p: Progression, tonic: PitchClass) -> list[list[triads.VoiceMove
     F stays; then to Cmaj7 E B, F→E down a half step, B stays: the two lines C B B and F F E."""
     cs = progression(p, tonic)
     return [triads.voices(guide_tones(a), guide_tones(b)) for a, b in itertools.pairwise(cs)]
+
+
+# ---------- tensions and avoid notes ----------
+
+# A chord's tensions in a key: the notes of the key's scale that the chord does not hold, the colour a player may add
+# above it (the 9th, 11th and 13th, sharp or flat as the scale has them). An **avoid note** is one of them a half step
+# above a note of the chord: it rubs against the note under it and pulls to resolve onto it (F over Cmaj7, a half step
+# above E; C over G7, above B). The rule: D. Tymoczko, A Geometry of Music, 2011, §10.1, p. 354, after M. Levine,
+# The Jazz Piano Book, 1989. The scale of a chord here is the key's own (the chord's mode on its root, for a chord
+# of the key); a chord with a note outside the key gets none. The names of the distances above the root are for the
+# 12-note clock (TENSION_NAMES); the half step that makes an avoid note is a step on any clock.
+TENSION_NAMES: dict[int, str] = {1: "♭9", 2: "9", 3: "♯9", 4: "3", 5: "11", 6: "♯11", 7: "5", 8: "♭13", 9: "13", 10: "♭7",
+                                 11: "7"}
+
+
+class Tension(NamedTuple):
+    """A note of the scale the chord does not hold: the note, its name above the root (TENSION_NAMES) and whether it
+    is an avoid note (a half step above a note of the chord)."""
+    note: PitchClass
+    name: str
+    avoid: bool
+
+
+def tensions(c: Chord, scale: Sequence[PitchClass]) -> list[Tension] | None:
+    """The chord's tensions in the scale `scale`, by their distance above the root; None when the chord holds a note
+    outside the scale. In C major: Cmaj7 9, 11 (avoid), 13; Dm7 9, 11, 13; G7 9, 11 (avoid), 13; Em7 ♭9 (avoid),
+    11, ♭13 (avoid); Fmaj7 9, ♯11, 13; Am7 9, 11, ♭13 (avoid); Bø7 ♭9 (avoid), 11, ♭13."""
+    held = notes(c)
+    if not all(x in scale for x in held):
+        return None
+    out = [Tension(x, TENSION_NAMES[int(between(c.root, x))], any(between(h, x) == Interval(1) for h in held))
+           for x in scale if x not in held]
+    return sorted(out, key=lambda t: int(between(c.root, t.note)))
+
+
+def key_tensions(c: Chord, tonic: PitchClass, mode: ScaleName) -> list[Tension] | None:
+    """The chord's tensions in the mode on `tonic` (tensions over the mode's notes)."""
+    return tensions(c, [up(tonic, d) for d in scales.steps(mode)])

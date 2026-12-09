@@ -104,6 +104,7 @@ runs its `tables` executable, and compares each table with the Python on every r
   shapetriads  shapes.added and flip_union (L, R, P) on the 24 triads
   modesevenths  shapes.sevenths on the 7 modes
   guidetones  shapes.guide_tones on the 20 shapes on the 12 roots
+  tensions   shapes.key_tensions on the 20 shapes on the 12 roots in the 7 modes on C
   torus      triads.torus_note on the 12 places of the torus, torus_cell of the major triad there and torus_position
              of the notes of its major and minor triad (spec/lean/MusicSpec/Torus.lean: the Tonnetz on a torus)
   octaveregions  regions.regions, groups, swaps, width and triangles: the count and the groups of the one-octave
@@ -1432,6 +1433,18 @@ def check_guide_tones():
     return report("guidetones", len(rows), diffs, len(shapes.SHAPES) * 12)
 
 
+def check_tensions():
+    """Lean's `tensions` against shapes.key_tensions in the mode on C, every shape on every root in the 7 modes."""
+    rows, diffs = read("tensions.tsv"), []
+    for chord, brightness, tones in rows:
+        root, shape = chord.split(":", 1)
+        ts = shapes.key_tensions(shapes.Chord(pc(int(root)), shape), pc(0), modes.BRIGHTNESS[int(brightness)])
+        py = "none" if ts is None else ",".join(f"{int(t.note)}:{'true' if t.avoid else 'false'}" for t in ts)
+        if tones != py:
+            diffs.append(f"{chord} in {modes.BRIGHTNESS[int(brightness)]}: Lean {tones}, Python {py}")
+    return report("tensions", len(rows), diffs, len(shapes.SHAPES) * 12 * len(modes.BRIGHTNESS))
+
+
 def check_bands():
     """Lean's `Pads.bands` against pads.bands on the eight settings, in pads.SETTINGS' order."""
     rows, diffs = read("bands.tsv"), []
@@ -1784,7 +1797,7 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones()
+    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions()
     stated = check_statements(statements(lake), args.accept)
     print(f"\n{93 - fails}/93 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)

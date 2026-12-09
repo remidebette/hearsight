@@ -1780,7 +1780,9 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     `guideSteps`; a suspended note or a sixth stands in where there is none, our rule). Source: Tymoczko, *A Geometry
     of Music*, §10.1, p. 353. The guide tones in `Shapes.lean` (`guideTones`, compared on every shape on every root;
     the two-five-one and the falling fifths on them proved), their steps through a progression tested only.
-    **Left:** not heard by anyone; tensions and avoid notes, a ladder from a loop to its reharmonisations, forms (turnarounds,
+    Figure J2, tensions and avoid notes: the key's seven sevenths, each tension added on top, an avoid note a half
+    step above a note of the chord (`shapes.tensions`, `key_tensions`; `Shapes.lean` `tensions`, `major_avoid_notes`;
+    Tymoczko p. 354 after Levine, *The Jazz Piano Book*). **Left:** not heard by anyone; upper-structure triads, a ladder from a loop to its reharmonisations, forms (turnarounds,
     blues, rhythm changes), Coltrane's major-third cycles: the plan's later pull requests.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step

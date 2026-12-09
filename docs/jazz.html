@@ -33,6 +33,7 @@ try {
   <ol>
     <li><a href="#progressions">Progressions of sevenths</a></li>
     <li><a href="#guide-tone-lines">Guide-tone lines</a></li>
+    <li><a href="#tensions">Tensions and avoid notes</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html#proved-shapes">What is proved ↗</a></li>
   </ol>
@@ -96,6 +97,29 @@ the guide tones are the same two notes, B and F (C♭ and F): that is why one ca
 diminished seventh chords and the augmented triads that sit between whole families of chords are in
 <a href="chains.html#dim7">Math fun</a>; every seventh chord's shape on the map is in
 <a href="shapes.html#shapes">Sevenths</a>.</p>
+</details>
+
+<h2 id="tensions">Tensions and avoid notes</h2>
+<figure id="tn-fig">
+<p class="keybar" id="tn-chords" role="group" aria-label="A seventh chord of the key"></p>
+<div class="sh-wrap"><svg id="tn-svg" viewBox="0 0 356 314" role="group" aria-labelledby="tn-t"><title id="tn-t">The Tonnetz of the key, the chord lit and the key's other notes ringed round it</title></svg></div>
+<p class="keybar" id="tn-tensions" role="group" aria-label="Add a tension on top"></p>
+<p class="say" id="tn-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure J2</strong> <b class="cap">Try</b> Pick Cmaj7, then add the 9
+and the 13 on top: richer, still at rest. Now the 11, marked avoid: F a half step above E rubs and wants to fall back.
+On G7 the 11 is C, a half step above B: it sounds like the chord has already moved on to C.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>A chord's tensions as the notes of
+its scale it does not hold, and an avoid note as one of them a half step above a note of the chord: D. Tymoczko,
+<em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354, after M. Levine, <em>The Jazz Piano
+Book</em>, 1989. The scale of each chord here is the key's own (<a href="keys.html">Bright and dark</a>: the mode on
+the chord's root), stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the seven chords of a major key</summary>
+<p>Each seventh chord of a key holds four of its seven notes; the three others are its tensions, named by how far they
+sit above the root: the 9th (a step above), the 11th (a fourth) and the 13th (a sixth), flat or sharp as the key has
+them. In a major key: Imaj7 avoids the 11; ii7 avoids nothing; iii7 avoids the ♭9 and the ♭13; IVmaj7 avoids nothing
+(its ♯11 is the bright note of <a href="keys.html">Lydian</a>); V7 avoids the 11; vi7 avoids the ♭13; viiø7 avoids the
+♭9. An avoid note is not forbidden: played as a passing note it is fine, held over the chord it changes its sound.</p>
 </details>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
 </main>
@@ -287,11 +311,63 @@ TheoryPages.run(function (g) {
     }
   });
 
-  // A new key: the figure starts again from the key's home note
+  // ---------------------------------------------------------------- figure J2: tensions and avoid notes
+  // tensionFigure: the chord c ([root, shape]) in the key `tonic`, minor (natural minor) or major, named with `names`:
+  // its notes, its drawing near the middle (place), and its tensions in the key (Theory.keyTensions), each its note,
+  // name, whether an avoid note, and the copy of its note on the patch nearest the chord's root (rows weighing as in
+  // place; the first from the top left on a tie); null tensions for a chord outside the key. Pure:
+  // scripts/guide_page_test.py runs it in Node for the key's seven sevenths in the 24 keys against shapes.key_tensions.
+  function tensionFigure(c, tonic, minor, names) {
+    const foot = place(c, tonic, CENTRE), mode = minor ? "minor" : "major", ts = Theory.keyTensions(c, tonic, mode);
+    const near = (pc) => { let at = null, best = Infinity;
+      for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+        if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== pc) continue;
+        const d = (x - foot.at[0]) ** 2 + 3 * (y - foot.at[1]) ** 2;
+        if (d < best) { best = d; at = [x, y]; }
+      }
+      return at; };
+    const tensions = ts && ts.map((t) => ({ note: t.note, name: t.name, avoid: t.avoid, at: near(t.note) }));
+    const name = Theory.shapeName(c, names), avoid = tensions ? tensions.filter((t) => t.avoid) : [];
+    return { chord: c, name, notes: Theory.shapeNotes(c), foot, patch: gridPatch(tonic), tensions,
+      say: tensions === null ? `${name} holds a note outside the key: no tensions here.`
+        : `${name}: tensions ${tensions.map((t) => `${t.name} (${names[t.note]})`).join(", ")}` +
+          (avoid.length ? `; avoid ${list(avoid.map((t) => `${t.name} (${names[t.note]})`))}, a half step above a note of the chord.` : "; no avoid note.") };
+  }
+  const tn = { at: 0, fig: null, own: [] };
+  function renderTensions() {
+    tn.own = Theory.keySevenths(g.tonic, g.minor ? "minor" : "major");
+    const k = tn.own[tn.at], f = tensionFigure(k.chord, g.tonic, g.minor, names);
+    tn.fig = f;
+    document.getElementById("tn-chords").innerHTML = tn.own.map((x, i) => `<button type="button" data-tn-chord="${i}" aria-pressed="${i === tn.at}">` +
+      `${Util.esc(x.numeral)} <small>${Util.esc(Theory.shapeName(x.chord, names))}</small></button>`).join("");
+    const svg = document.getElementById("tn-svg");
+    drawGrid(svg, f.patch, [{ foot: f.foot, cls: "on" }], [], [], f.say);
+    for (const t of f.tensions || []) {
+      const dot = svg.querySelector(`.nd[data-at="${t.at.join(",")}"]`);
+      if (dot) dot.classList.add("tension", ...(t.avoid ? ["avoid"] : []));
+    }
+    document.getElementById("tn-tensions").innerHTML = (f.tensions || []).map((t, i) => `<button type="button" data-tn="${i}" class="${t.avoid ? "avoid" : ""}">` +
+      `add ${Util.esc(t.name)} <small>${Util.esc(names[t.note])}${t.avoid ? " · avoid" : ""}</small></button>`).join("");
+    document.getElementById("tn-say").textContent = f.say;
+  }
+  document.getElementById("tn-fig").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    stopExtra();
+    if (b.dataset.tnChord !== undefined) { tn.at = +b.dataset.tnChord; renderTensions(); sound(chordObj(tn.fig.chord), playKey()); return; }
+    if (b.dataset.tn !== undefined) {
+      // the chord with that tension on top, its root low
+      const f = tn.fig, t = f.tensions[+b.dataset.tn];
+      g.soundBuilt({ notes: [...f.notes, t.note], chord: { chord: f.chord, bass: null }, tonic: f.chord[0], name: `${f.name} + ${t.name}` }, playKey());
+    }
+  });
+
+  // A new key: the figures start again from the key's home note
   function keyChanged() {
     names = g.names;
     sc.own = null; sc.step = 0;
-    renderProgression();
+    tn.at = 0;
+    renderProgression(); renderTensions();
   }
   g.onKey(keyChanged);
   keyChanged();

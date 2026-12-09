@@ -45,7 +45,7 @@ its functions are ports of the Python's. This runs the file in Node, without a b
               ringed notes, twin, same notes and triads inside; every chord's names and notes; the mirrors; the 75
               chords of four notes, the 5,625 changes between them, the 74 others from each, ranked and the
               neighbours; the notes added to each triad and its flips' unions; the sevenths of the 7 modes on the 12
-              home notes with numerals and borrowing; the Jazz tab's progressions and their guide tones; step, pairings, steps_apart,
+              home notes with numerals and borrowing; the Jazz tab's progressions and their guide tones; every chord's tensions and avoid notes in the 7 modes; step, pairings, steps_apart,
               largest_apart and voices from each three- and four-note shape (shapes.tsv, shapechange.tsv,
               shapetriads.tsv, modesevenths.tsv)
   towers      the diminished seventh chords between the P and R cycles: each triad's chord, the eight notes of its P
@@ -433,6 +433,9 @@ process.stdin.on("end", () => {
     T.progressionSteps(p, h).map((x) => [sh(x.chord), x.kept.join("."), x.halfSteps, x.largest, vs(x.moves)].join("/")).join(" ")));
   out.guideTones = T.ALL_SHAPED.map((c) => T.guideTones(c).join(","));
   out.guideSteps = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.guideSteps(p, h).map(vs).join(" ")));
+  out.tensionNames = JSON.stringify(T.TENSION_NAMES);
+  out.tensions = T.ALL_SHAPED.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => {
+    const ts = T.keyTensions(c, h, m.name); return ts === null ? "none" : ts.map((t) => t.note + ":" + t.name + (t.avoid ? "!" : "")).join(","); })));
   const small = [...T.SHAPE_GROUPS["three notes"], ...T.FOUR];
   out.voices = small.flatMap((a) => T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).map((b) => { const xs = T.shapeNotes([0, a]), ys = T.shapeNotes(b);
     return [T.stepsApart(xs, ys), T.largestApart(xs, ys), vs(T.voices(xs, ys)), T.pairings(xs, ys).length].join("\t"); }));
@@ -643,6 +646,11 @@ def shape_checks(report, got, item, vl):
            [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL])
     report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
            got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+    report("the names of the tensions above a root (shapes.TENSION_NAMES)", [got["tensionNames"]],
+           [json.dumps({str(k): v for k, v in shapes.TENSION_NAMES.items()}, ensure_ascii=False, separators=(",", ":"))])
+    tn = lambda ts: "none" if ts is None else ",".join(f"{t.note}:{t.name}{'!' if t.avoid else ''}" for t in ts)  # noqa: E731
+    report("every chord's tensions and avoid notes in the 7 modes on C, D and F♯ (shapes.key_tensions)", got["tensions"],
+           [tn(shapes.key_tensions(c, pitch.PitchClass(h), n)) for c in shapes.ALL for h in (0, 2, 6) for n in modes.BRIGHTNESS])
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:

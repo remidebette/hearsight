@@ -183,6 +183,9 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
                                                 for the 7 modes (Shapes.lean)
   guidetones.tsv  a chord `root:shape`, its guide tones, third then seventh (`guideTones`)
                                                 for the 20 shapes on the 12 roots (Shapes.lean)
+  tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
+              "none" when the chord holds a note outside it)
+                                                for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
   torus.tsv   a place on the torus (a, b), the note there (`Torus.noteAt`), the square of the major triad on it
               (`Torus.cell`), the places of the notes of the major and of the minor triad on it (`Torus.pos`)
                                                 for the 12 places (Torus.lean)
@@ -1378,6 +1381,13 @@ def modeSeventhsTable : String := String.join <| (List.range 7).map fun m =>
 def guideTonesTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.map fun r =>
   s!"{shapedItem (r, s)}\t{",".intercalate ((Shapes.guideTones (r, s)).map toString)}\n"
 
+/-- Each shape on each root in each mode on C: its tensions. -/
+def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
+  let ts := match Shapes.tensions (r, s) (modeSteps m) with
+    | none => "none"
+    | some ts => ",".intercalate (ts.map fun (x, a) => s!"{x}:{boolText a}")
+  s!"{shapedItem (r, s)}\t{m}\t{ts}\n"
+
 /-- For each setting, the most sides in a row with both triangles on the device, per direction. -/
 def bandsTable : String := String.join <|
   [((4 : Int), (3 : Int), (0 : Int)), (7, 4, 1), (4, -3, 0), (-3, -7, -1), (1, 4, 1), (5, -4, 1), (6, 5, 0), (3, -1, -1)].map
@@ -1470,6 +1480,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "shapetriads.tsv") shapeTriadsTable
     IO.FS.writeFile (dir / "modesevenths.tsv") modeSeventhsTable
     IO.FS.writeFile (dir / "guidetones.tsv") guideTonesTable
+    IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
     IO.FS.writeFile (dir / "torus.tsv") torusTable
     IO.FS.writeFile (dir / "octaveregions.tsv") octaveRegionsTable
     IO.FS.writeFile (dir / "bands.tsv") bandsTable

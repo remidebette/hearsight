@@ -604,6 +604,10 @@ details.more[open] > summary { margin-bottom: 6px; }
 .sc-steps li.on { color: var(--ink); font-weight: 600; }
 .sc-key { margin: 8px 0 0; font-size: 0.9rem; }
 .sc-chips button small { color: var(--muted); }
+/* Jazz's tensions (figure J2): the key's other notes round the chord, ringed blue; an avoid note dashed, in the warning colour */
+.sh-wrap svg .nd.tension circle { stroke: var(--minor); stroke-width: 2.6; }
+.sh-wrap svg .nd.tension.avoid circle { stroke: var(--warn); stroke-dasharray: 3 2; }
+#tn-tensions button.avoid small { color: var(--warn); }
 /* Keys and modes (docs/keys.html: #ka-fig, #kb-fig): the strip of fifths .ks-wrap (a cell per place .ks-cell, .in the
    mode's, .edge the second places of ♭V/♯IV and ♭II/♯I, the mode's window .ks-win, the centre of gravity .ks-centre,
    major and minor's ten places .ks-super, figure 2's rows .ks-row, one per chord, .now the one sounding, .past one

@@ -149,6 +149,9 @@
      GUIDE_THIRDS, GUIDE_SEVENTHS, guideTones(c), guideSteps(p, tonic)    shapes.GUIDE_THIRDS, GUIDE_SEVENTHS,
                     guide_tones and guide_steps: a chord's third and seventh (Dm7: F C), and the voices that move
                     between the guide tones of a progression's chords (C→B, then F→E in ii7 V7 Imaj7)
+     TENSION_NAMES, tensions(c, scale), keyTensions(c, tonic, name)    shapes.TENSION_NAMES, tensions and
+                    key_tensions: the notes of the key a chord does not hold, named above its root (9, ♯11, ♭13),
+                    each an avoid note when a half step above a note of the chord (F over Cmaj7)
    Kinds are pitch.Kind's: "maj", "min", "dim", "aug".
 
    Limits: an ES module (no build step), its API the named exports above (`import * as Theory from "./theory.js"`
@@ -935,6 +938,22 @@ export function guideTones(c) {
 // the next's, a tone both hold staying
 /** @param {Progression} p  @param {number} tonic  @returns {VoiceMove[][]} */
 export const guideSteps = (p, tonic) => { const cs = progression(p, tonic); return cs.slice(1).map((b, i) => voices(guideTones(cs[i]), guideTones(b))); };
+// A chord's tensions in a scale (shapes.tensions): the scale's notes it does not hold, by their distance above the root,
+// each named (TENSION_NAMES, the 12-note clock's names) and an avoid note when a half step above a note of the chord;
+// null when the chord holds a note outside the scale. In C major: Cmaj7 9, 11 (avoid), 13; G7 9, 11 (avoid), 13
+/** @type {Record<number, string>} */
+export const TENSION_NAMES = { 1: "♭9", 2: "9", 3: "♯9", 4: "3", 5: "11", 6: "♯11", 7: "5", 8: "♭13", 9: "13", 10: "♭7", 11: "7" };
+/** @typedef {{note: number, name: string, avoid: boolean}} Tension  a note of the scale a chord does not hold (shapes.Tension) */
+/** @param {Shaped} c  @param {number[]} scale  @returns {Tension[] | null} */
+export function tensions(c, scale) {
+  const held = shapeNotes(c);
+  if (!held.every((x) => scale.includes(x))) return null;
+  return scale.filter((x) => !held.includes(x)).map((x) => ({ note: x, name: TENSION_NAMES[between(c[0], x)], avoid: held.some((h) => between(h, x) === 1) }))
+    .sort((a, b) => between(c[0], a.note) - between(c[0], b.note));
+}
+// The chord's tensions in the mode on `tonic` (shapes.key_tensions)
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @returns {Tension[] | null} */
+export const keyTensions = (c, tonic, name) => tensions(c, mode(name).steps.map((d) => up(tonic, d)));
 
 // The Tonnetz on a torus (triads.torus_position, torus_note, torus_cell; proved in spec/lean/MusicSpec/Torus.lean). On
 // 12 notes three major thirds make the octave and four minor thirds, so the Tonnetz is a sheet of 3 by 4 places with

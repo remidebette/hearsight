@@ -4478,15 +4478,16 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, shapes, sevenths, paths } = JSON.parse(input);
+  const { code, theory, names, shapes, sevenths, paths, tensions } = JSON.parse(input);
   const Theory = require(theory);
   // the page's own figures (docs/shapes.html: A and B; docs/jazz.html: J1), each list run on the page that holds its figure
-  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure"].map((n) =>
+  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure"].map((n) =>
     `${n}: typeof ${n} === "undefined" ? null : ${n}`).join(", ") + " };")(Theory);
   process.stdout.write(JSON.stringify({
     shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
     sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
-    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)) }));
+    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)),
+    tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
@@ -4494,7 +4495,7 @@ SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "size"
 SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure")
 # The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): the same drawing helpers, its own figure
 JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText")
-JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure")
+JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure")
 SHAPE_MEASURES = {"halfSteps": "half_steps", "kept": "kept"}
 
 
@@ -4538,8 +4539,10 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     seventh_cases += [((t, "m7" if minor else "maj7"), [0, 0], m, t, minor) for t, minor in keys for m in SHAPE_MEASURES]
     path_cases = [(p, t, minor) for t, minor in keys for p in range(len(shapes.PROGRESSIONS))]
     got: dict = {}
-    for name, runs in (("shapes.html", {"shapes": shape_cases, "sevenths": seventh_cases, "paths": []}),
-                       ("jazz.html", {"shapes": [], "sevenths": [], "paths": path_cases})):
+    tension_cases = [([int(k.chord.root), k.chord.shape], t, minor) for t, minor in keys
+                     for k in shapes.key_sevenths(PitchClass(t), "minor" if minor else "major")]
+    for name, runs in (("shapes.html", {"shapes": shape_cases, "sevenths": seventh_cases, "paths": [], "tensions": []}),
+                       ("jazz.html", {"shapes": [], "sevenths": [], "paths": path_cases, "tensions": tension_cases})):
         done = subprocess.run([node, "-e", SHAPES_RUNNER], input=json.dumps({
             "code": cut[name], "theory": shared_files(docs)["theory"], "names": names, **runs}),
             capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
@@ -4695,6 +4698,27 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             bad.append(f"{where}: the key's sevenths {fig['own']}")
         bad += patch_bad(where, fig["patch"], t)
     more, m = one_grid("progressionFigure", path_cases, got["paths"], lambda x: (x[1], x[2]))
+    # Figure J2 (Jazz): each of the key's sevenths, its tensions and their places
+    for fig, (c, t, minor) in zip(got["tensions"], tension_cases, strict=True):
+        n += 1
+        chord, mode = shapes.Chord(PitchClass(c[0]), c[1]), "minor" if minor else "major"
+        where = f"docs/jazz.html, tensionFigure {shapes.name(chord)} in {names[t]} {mode}"
+        want = shapes.key_tensions(chord, PitchClass(t), mode)
+        got_ts = fig["tensions"]
+        if want is None or got_ts is None or [(x["note"], x["name"], x["avoid"]) for x in got_ts] != \
+                [(int(w.note), w.name, w.avoid) for w in want]:
+            bad.append(f"{where}: tensions {got_ts}, not shapes.key_tensions' {want}")
+            continue
+        bad += foot_bad(where, fig["foot"], chord, t, [0, 0])
+        root = fig["foot"]["at"]
+        for x in got_ts:
+            d = lambda q: (q[0] - root[0]) ** 2 + 3 * (q[1] - root[1]) ** 2  # noqa: E731
+            fits = [[a, b] for b in range(box[3], box[2] - 1, -1) for a in range(box[0], box[1] + 1)
+                    if inside([a, b]) and grid(t, [a, b]) == x["note"]]
+            if x["at"] not in fits or d(x["at"]) != min(map(d, fits)):
+                bad.append(f"{where}: the tension {x['name']} drawn at {x['at']}, not the nearest copy of its note")
+        if all(not x["avoid"] for x in got_ts) != ("no avoid note" in fig["say"]):
+            bad.append(f"{where}: the words {fig['say']!r} do not say its avoid notes")
     if len(re.findall(r'class="unheard"', page)) < 2 or 'class="unheard"' not in jazz:
         bad.append("docs/shapes.html or jazz.html: a figure without its mark not yet heard")
     if ".sh-wrap svg .mv-dots { pointer-events: auto; }" not in page:   # the other figures' dots let clicks through
@@ -7463,7 +7487,8 @@ def main():
                        ("sevenths", "the others of shapes.ranked under each measure, with notes kept, half steps, largest voice, "
                         "voices, numeral and borrowing (shapes.key_chord)"),
                        ("shape paths", "the Jazz tab's presets: chords, numerals, guide tones, drawings and moves "
-                        "(shapes.progression, steps, guide_tones, guide_steps), the key's sevenths")):
+                        "(shapes.progression, steps, guide_tones, guide_steps), the key's sevenths; its tensions "
+                        "(shapes.key_tensions), each at the nearest copy of its note")):
         bad_, n_, size_ = shapes_runs[kind]
         passed.append(report(kind, bad_, n_, f" (docs/shapes.html on {size_}: {what}; one grid per key)", args.verbose))
     keys_runs = check_keys_page(node, page.parent)
