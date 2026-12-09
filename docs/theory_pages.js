@@ -396,8 +396,10 @@ GuideTheory.run(function () {
     }
     function clear() { items = []; layer.replaceChildren(); }
     // the name of the last chord played by a press on the drawing, a triangle's tap too, in a line under it; set
-    // once the page's own handlers have run, under the drawing then in place (a page may draw it again on a tap)
-    function say(text) {
+    // once the page's own handlers have run, under the drawing then in place (a page may draw it again on a tap).
+    // The name is a button that plays the chord again, `again()`, so that a chord found by a sweep can be heard
+    // again without another sweep (only its sound: the page's own use of a tap, a sketch's pick, is not repeated)
+    function say(text, again) {
       const host = svg.parentNode;
       setTimeout(() => {
         const now = svg.isConnected ? svg : host && host.querySelector("svg");
@@ -409,7 +411,13 @@ GuideTheory.run(function () {
           line.setAttribute("aria-live", "polite");
           now.after(line);
         }
-        line.textContent = text;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tz-again";
+        button.title = "Play it again";
+        button.textContent = "▶ " + text;
+        button.addEventListener("click", again);
+        line.replaceChildren(button);
       });
     }
     function add(x, y) {
@@ -456,7 +464,7 @@ GuideTheory.run(function () {
       items = kept;
       const b = tzBuilt(kept, names);
       draw(b.name);
-      say(b.name);
+      say(b.name, () => soundBuilt(b));
       const own = builtBy.get(svg);
       // a drawing that lights the chord itself (its f answers true) keeps only the sides drawn, which it cannot light
       if (own) { if (own(b) === true) for (const e of layer.querySelectorAll(":not(.tz-side)")) e.remove(); }
@@ -468,7 +476,7 @@ GuideTheory.run(function () {
       else if (e.target.closest && e.target.closest(".tr")) {
         layer.replaceChildren();
         const c = tzChord(e.target.closest(".tr"));
-        if (c) say(name(c));
+        if (c) say(name(c), () => sound(c));
       }
     }, true);
     // mouse and pen: the sweep starts at once
