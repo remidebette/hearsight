@@ -69,8 +69,8 @@ fr: Une gamme <strong>pentatonique</strong> n’a que cinq notes (C D E G A ou C
 en: <small>Previous</small>Richer chords
 fr: <small>Précédent</small>Accords enrichis
 
-en: <small>Next</small>Math fun
-fr: <small>Suivant</small>Côté maths
+en: <small>Next</small>Jazz
+fr: <small>Suivant</small>Jazz
 
 js: {key} minor
 fr: {key} mineur

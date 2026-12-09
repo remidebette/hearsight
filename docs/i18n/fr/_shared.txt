@@ -63,6 +63,12 @@ fr: Autres tonalités : modulation
 en: Keys
 fr: Tonalités
 
+en: Jazz: guide tones, two-five-one
+fr: Jazz : notes guides, deux-cinq-un
+
+en: Jazz
+fr: Jazz
+
 en: Math fun: cycles, tours, the mirror
 fr: Côté maths : cycles, tours, miroir
 
@@ -170,6 +176,9 @@ fr: Mesurer
 
 en: Half steps
 fr: Demi-tons
+
+en: Play
+fr: Jouer
 
 js: Hearsight, guides to learn to write music by ear and by shape.
 fr: Hearsight, des guides pour apprendre à composer à l’oreille et par les formes.
@@ -774,6 +783,12 @@ fr: modulation
 js: Keys
 fr: Tonalités
 
+js: Jazz
+fr: Jazz
+
+js: guide tones, two-five-one
+fr: notes guides, deux-cinq-un
+
 js: Math fun
 fr: Côté maths
 
@@ -1017,6 +1032,15 @@ fr: Monter ou descendre toutes les notes du même écart, pour jouer la même bo
 js: A scale of five notes, such as C D E G A.
 fr: Une gamme de cinq notes, comme C D E G A.
 
+js: The third and the seventh of a chord, the two notes that say what kind of chord it is; from one seventh chord to the next they mostly stay or move a half step.
+fr: La tierce et la septième d’un accord, les deux notes qui disent quel accord c’est ; d’une septième à la suivante, elles restent ou glissent d’un demi-ton.
+
+js: A note of the key added above a seventh chord for colour, named by its distance above the root: the 9th, the 11th or the 13th.
+fr: Une note de la tonalité ajoutée au-dessus d’un accord de septième pour le colorer, nommée par sa distance à la fondamentale : la 9e, la 11e ou la 13e.
+
+js: A tension a half step above a note of the chord: held over the chord it rubs and pulls back down, like F over Cmaj7.
+fr: Une tension un demi-ton au-dessus d’une note de l’accord : tenue, elle frotte et veut redescendre, comme F sur Cmaj7.
+
 js: A chain of flips that comes back to the chord it started from.
 fr: Une chaîne de bascules qui revient à l’accord de départ.
 
@@ -1041,8 +1065,8 @@ fr: Un langage de programmation dans lequel un ordinateur vérifie des preuves m
 js: A statement proved true from definitions; here each one is checked by a computer.
 fr: Un énoncé démontré à partir de définitions ; ici, chacun est vérifié par un ordinateur.
 
-js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.
-fr: Vois l’harmonie autrement : les notes du piano se déplient en grille d’accords jouable, avec des boucles et dix guides interactifs.
+js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore eleven interactive guides.
+fr: Visualise l’harmonie : regarde les notes du piano se déplier en une grille d’accords jouable, essaie des boucles et explore onze guides interactifs.
 
 js: Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.
 fr: Douze notes sur une horloge jouable : demi-tons et tons, dièses et bémols, gammes, tonalités et cycle des quintes.
@@ -1067,6 +1091,9 @@ fr: Au-delà des triades : accords de septième, formes enrichies sur la grille
 
 js: Hear nearby keys, test cadences across keys, and see modulation and transposition.
 fr: Écoute les tonalités voisines, compare des cadences d’une tonalité à l’autre et découvre modulation et transposition.
+
+js: Play seventh chords in a row: the two-five-one, its tritone sub, and the guide tones that lead each chord to the next.
+fr: Enchaîne des accords de septième : le deux-cinq-un, sa substitution tritonique et les notes guides qui mènent chaque accord au suivant.
 
 js: Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.
 fr: Joue avec la géométrie harmonique : cycles de bascules, tours des 24 accords, tore et harmonie négative.

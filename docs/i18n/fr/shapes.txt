@@ -15,8 +15,8 @@ fr: <a href="#bass">Mêmes notes, autre basse</a>
 en: <a href="#change-seventh">Change a seventh chord</a>
 fr: <a href="#change-seventh">Changer un accord de septième</a>
 
-en: <a href="#progressions">Progressions with shapes</a>
-fr: <a href="#progressions">Des grilles avec des formes</a>
+en: <a href="jazz.html">Progressions: Jazz ↗</a>
+fr: <a href="jazz.html">Grilles : Jazz ↗</a>
 
 en: <a href="proofs.html#proved-shapes">What is proved ↗</a>
 fr: <a href="proofs.html#proved-shapes">Ce qui est démontré ↗</a>
@@ -74,9 +74,6 @@ fr: La forme
 
 en: The Tonnetz of the key, the chord chosen lit; tap a note to put the root there
 fr: Le Tonnetz de la tonalité, accord choisi éclairé ; touche une note pour y placer la fondamentale
-
-en: Play
-fr: Jouer
 
 en: <strong class="fig-n">Figure A</strong> <b class="cap">Try</b> click maj7, 7, ø7, °7 and watch the shapes shift. Tap any note to move the root; try <em>Arpeggios</em> up top.
 fr: <strong class="fig-n">Figure A</strong> <b class="cap">Essaie</b> clique sur maj7, 7, ø7, °7 et regarde la forme se transformer. Touche une note pour déplacer la fondamentale ; teste <em>Arpèges</em> en haut.
@@ -279,41 +276,8 @@ fr: Les 75 accords sont tous les ensembles de quatre notes des formes maj7, 7, m
 en: <strong>Listen for</strong> (not yet heard by anyone): from C°7, lower each note in turn and hear four dominant sevenths (B7, D7, F7, A♭7); raise each and hear four half-diminished. From G7 play Cmaj7, then D♭7 then Cmaj7: in the second, every voice that moves slides a half step down. Does the tritone substitute sound closer to Cmaj7 than G7?
 fr: <strong>Écoute</strong> (à écouter) : depuis C°7, baisse chaque note tour à tour pour entendre quatre septièmes de dominante (B7, D7, F7, A♭7), ou monte-les pour quatre demi-diminuées. Compare G7 → Cmaj7 et D♭7 → Cmaj7 : la substitution tritonique te paraît-elle plus douce ?
 
-en: Progressions with shapes
-fr: Des grilles avec des formes
-
-en: The progression
-fr: La grille
-
-en: The Tonnetz of the key, the progression drawn chord after chord
-fr: Le Tonnetz de la tonalité, la grille dessinée accord après accord
-
-en: The chord before
-fr: L’accord précédent
-
-en: The next chord
-fr: L’accord suivant
-
-en: The moves
-fr: Les enchaînements
-
-en: <strong class="fig-n">Figure C</strong> <b class="cap">Try</b> step through ii7 V7 Imaj7, then ii7 ♭II7 Imaj7 (tritone sub), then the falling fifths, and watch the shape slide across the grid.
-fr: <strong class="fig-n">Figure C</strong> <b class="cap">Essaie</b> parcours ii7 V7 Imaj7, puis ii7 ♭II7 Imaj7 (substitution tritonique) et la marche de quintes, et regarde la forme glisser sur la grille.
-
-en: The moves' notes kept and half steps, and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of figure B. Which chord is borrowed is read as in <a href="chains.html#mirror">figure 3c</a>.
-fr: Les notes gardées et les demi-tons des enchaînements, et les sept septièmes de la tonalité, sont nos propres calculs, démontrés dans la spécification pour ces grilles en C et transposés dans chaque tonalité (<a href="proofs.html#proved-shapes">preuves</a>) ; les mesures sont celles de la figure B. L’accord d’emprunt se lit comme dans la <a href="chains.html#mirror">figure 3c</a>.
-
-en: More: the presets, and the sevenths of a key
-fr: Pour aller plus loin : les grilles proposées, et les septièmes d’une tonalité
-
-en: The presets are written in a major key on the key's home note: ii7 V7 Imaj7 (the two-five-one); ii7 ♭II7 Imaj7 (the same with the tritone substitute, the dominant seventh a half step above I sharing V7's tritone); the seven sevenths of the key one after another by falling fifths, back to I; I ♯i°7 ii7 (a diminished seventh passing up between I and ii); Vsus4 V I (the suspended fourth falling to the third). Each move says the notes kept and how far each other voice goes; a chord outside the key's seven notes is marked by the nearest mode on the same home note that holds it, darker or brighter by steps (none: no mode of the home note holds it).
-fr: Les grilles proposées sont écrites dans une tonalité majeure, sur sa tonique : ii7 V7 Imaj7 (le deux-cinq-un) ; ii7 ♭II7 Imaj7 (le même avec la substitution tritonique, la septième de dominante un demi-ton au-dessus de I qui partage le triton de V7) ; les sept septièmes de la tonalité l’une après l’autre par quintes descendantes, jusqu’à revenir à I ; I ♯i°7 ii7 (une septième diminuée de passage qui monte entre I et ii) ; Vsus4 V I (la quarte suspendue qui descend vers la tierce). Chaque enchaînement dit les notes gardées et le chemin de chaque autre voix ; un accord hors des sept notes de la tonalité est marqué par le mode le plus proche qui le contient, sur la même tonique, plus sombre ou plus clair de tant de degrés (aucun : aucun mode sur cette tonique ne le contient).
-
-en: <strong>The sevenths of a key</strong> stack every other note of the scale four times: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it and see it on the grid.
-fr: <strong>Les septièmes d’une tonalité</strong> empilent une note sur deux de la gamme : en majeur Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, en mineur naturel i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Touche-en une pour l’entendre et la voir sur la grille.
-
-en: <strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I, the fourth falls a half step to the third: where does the tension go?
-fr: <strong>Écoute</strong> (à écouter) : dans les quintes descendantes, suis la voix du haut. Descend-elle par degrés ? Dans I ♯i°7 ii7, le °7 sonne-t-il comme un passage ? Dans Vsus4 V I, où part la tension quand la quarte redescend sur la tierce ?
+en: Sevenths in a row, the two-five-one and the <a class="term" data-term="guide tone" href="jazz.html#guide-tones">guide tones</a>: <a href="jazz.html">Jazz</a>, after <a href="otherkeys.html">Other keys</a>.
+fr: Des septièmes à la suite, le deux-cinq-un et les <a class="term" data-term="guide tone" href="jazz.html#guide-tones">notes guides</a> : <a href="jazz.html">Jazz</a>, après <a href="otherkeys.html">Autres tonalités</a>.
 
 en: <small>Previous</small>The grid of chords
 fr: <small>Précédent</small>La grille des accords
@@ -452,30 +416,3 @@ fr: Moins
 
 js: More: the {n} others
 fr: En détail : les {n} autres
-
-js: keeps {notes}
-fr: garde {notes}
-
-js: {n} down
-fr: {n} vers le bas
-
-js: {n} up
-fr: {n} vers le haut
-
-js: {from} → {to}: {kept}; {voices}: {steps}, {ways}
-fr: {from} → {to} : {kept} ; {voices} : {steps}, {ways}
-
-js: {from} → {to}: {kept}: {steps}
-fr: {from} → {to} : {kept} : {steps}
-
-js: {chord}: one of the key's seven.
-fr: {chord} : l’une des sept de la tonalité.
-
-js: {n} of {total}: {chord} ({numeral}).
-fr: {n} sur {total} : {chord} ({numeral}).
-
-js: The key's sevenths ({key} minor):
-fr: Les septièmes de la tonalité ({key} mineur) :
-
-js: The key's sevenths ({key} major):
-fr: Les septièmes de la tonalité ({key} majeur) :

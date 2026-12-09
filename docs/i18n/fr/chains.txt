@@ -117,9 +117,6 @@ fr: P et R
 en: L and R
 fr: L et R
 
-en: Play
-fr: Jouer
-
 en: The cycle of the two flips chosen, from the home chord of the key, as a strip of triangles on the Tonnetz
 fr: Le cycle des deux bascules choisies, depuis l’accord de tonique, en bande de triangles sur le Tonnetz
 
@@ -633,8 +630,8 @@ fr: <strong>Écoute</strong> (à écouter) : dans PRLR depuis C, Cm E♭ Gm B�
 en: The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two flips: <a href="#cycles">above</a>.
 fr: Les mêmes enchaînements, un par un, chacun avec sa sonorité : <a href="change.html">Changer un accord</a> ; les cycles de deux bascules : <a href="#cycles">plus haut</a>.
 
-en: <small>Previous</small>Other keys
-fr: <small>Précédent</small>Autres tonalités
+en: <small>Previous</small>Jazz
+fr: <small>Précédent</small>Jazz
 
 en: <small>Next</small>What is proved
 fr: <small>Suivant</small>Ce qui est démontré
