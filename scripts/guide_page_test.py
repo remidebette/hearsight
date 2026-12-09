@@ -4486,7 +4486,7 @@ process.stdin.on("end", () => {
   process.stdout.write(JSON.stringify({
     shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
     sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
-    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)),
+    paths: paths.map(([p, tonic, minor]) => f.progressionFigure([...Theory.PROGRESSIONS, ...Theory.FORMS][p], tonic, minor, names)),
     tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)),
     ladders: ladders.map(([i, tonic, minor]) => f.ladderFigure(Theory.TABLES.variations.starts[i], tonic, minor, names)) }));
 });
@@ -4538,7 +4538,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                    for at in ([0, 0], corner) if at != corner or t in (0, 9)]
     seventh_cases = [((r, s), [0, 0], m, 0, False) for s in shapes.FOUR for r in range(12) for m in SHAPE_MEASURES]
     seventh_cases += [((t, "m7" if minor else "maj7"), [0, 0], m, t, minor) for t, minor in keys for m in SHAPE_MEASURES]
-    path_cases = [(p, t, minor) for t, minor in keys for p in range(len(shapes.PROGRESSIONS))]
+    path_cases = [(p, t, minor) for t, minor in keys for p in range(len(shapes.PROGRESSIONS + shapes.FORMS))]
     got: dict = {}
     tension_cases = [([int(k.chord.root), k.chord.shape], t, minor) for t, minor in keys
                      for k in shapes.key_sevenths(PitchClass(t), "minor" if minor else "major")]
@@ -4672,7 +4672,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     # Figure J1 (Jazz)
     bad, n = [], 0
     for fig, (p, t, minor) in zip(got["paths"], path_cases, strict=True):
-        pr, tonic = shapes.PROGRESSIONS[p], PitchClass(t)
+        pr, tonic = (shapes.PROGRESSIONS + shapes.FORMS)[p], PitchClass(t)
         where = f"docs/jazz.html, progressionFigure {pr.name} in {names[t]} {'minor' if minor else 'major'}"
         n += 1
         cs = shapes.progression(pr, tonic)

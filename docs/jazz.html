@@ -35,6 +35,7 @@ try {
     <li><a href="#guide-tone-lines">Guide-tone lines</a></li>
     <li><a href="#tensions">Tensions and avoid notes</a></li>
     <li><a href="#ladder">Jazz up a loop</a></li>
+    <li><a href="#forms">Forms: turnarounds, blues, Coltrane changes</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html#proved-shapes">What is proved ↗</a></li>
   </ol>
@@ -156,6 +157,42 @@ that slides down a half step instead.</p>
 <p><strong>Ninths.</strong> A maj7, m7 or dominant chord takes its ninth where that note is in the key: never an avoid
 note (<a href="#tensions">Tensions</a>). E7 and the substitutes keep their plain seventh, their ninth being outside the key.</p>
 </details>
+<h2 id="forms">Forms: turnarounds, blues, Coltrane changes</h2>
+<p>Jazz tunes are built from a few stock forms. A <strong>turnaround</strong> leads back home at the end of a chorus,
+by I vi ii V or one of its substitutes. The <strong>jazz blues</strong> fills the twelve bars of the blues with
+two-fives. A <strong>chain of dominants</strong>, each falling a fifth to the next, is the bridge of many standards. The
+<strong>Coltrane changes</strong> reach home through two other keys, each a major third below the last.</p>
+<figure id="fm-fig">
+<p class="keybar" id="fm-presets" role="group" aria-label="The form"></p>
+<div class="sh-wrap"><svg id="fm-svg" viewBox="0 0 356 314" role="group" aria-labelledby="fm-t"><title id="fm-t">The Tonnetz of the key, the chord playing lit and the one before it dimmed</title></svg></div>
+<p class="keybar ld-chips" id="fm-chords" role="group" aria-label="The chords of the form"></p>
+<p class="keybar"><button type="button" id="fm-play" data-seq data-label="Play">Play</button></p>
+<p class="say" id="fm-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure J4</strong> <b class="cap">Try</b> Play the four turnarounds
+one after the other: the same road home, coloured four ways. Then the Coltrane changes: three homes in turn, each a
+major third below the last, and the third is home again.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The turnaround I–vi–ii–V and
+the applied dominant on vi: Open Music Theory, version 2, “ii-V-I”, pp. 546–547; the tritone substitute:
+“Substitutions”, p. 558. The jazz blues and the chain of dominants as the stock forms a grammar of jazz chords derives
+by its rules: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984,
+rules 0–3, pp. 61–64, and rule 6, p. 68. The Coltrane changes: D. Terefenko, “Jazz Transformations of the
+ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, Example 10; its three homes as one augmented triad:
+M. Rohrmeier and F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. That the homes come
+round after three steps is stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the forms, bar by bar</summary>
+<p><strong>Turnarounds.</strong> I vi ii V, then the vi made a dominant (VI7, the applied V of ii), then ♭III7 for
+vi and ♭II7 for V, both tritone substitutes. III7 VI7 II7 V7 is the chain of dominants: each falls a fifth to the
+next, and only the last lands on a chord of the key.</p>
+<p><strong>The jazz blues</strong>, one chord a bar unless two share it: I7, IV7, I7, then a two-five to IV (v7 I7);
+IV7, ♯IV°7 passing up, I7, VI7 (the applied V of ii); ii7, V7; I7 VI7, ii7 V7 (a turnaround back to the top). Its
+dominants on I and IV are not the key's own sevenths: in the blues every chord can be a dominant.</p>
+<p><strong>The Coltrane changes</strong> on C: Dm7, then E♭7 to A♭maj7, B7 to Emaj7, G7 to Cmaj7. Each new key is a
+major third below the last; three such steps make twelve half steps, back home. The three homes C, A♭, E are the
+augmented triad of <a href="chains.html#hubs">Math fun</a>, the hub between the <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> of major and minor chords.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): in the blues, the ♯IV°7 in bar 6: a passing chord, or a
+surprise? In the Coltrane changes, does each maj7 sound like a home, or only the last?</p>
+</details>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
 </main>
 </div>
@@ -163,7 +200,7 @@ note (<a href="#tensions">Tensions</a>). E7 and the substitutes keep their plain
 <script src="theory_pages.js"></script>
 <script>
 // The figures of the Jazz tab: progressions of seventh chords (J1), whole chords or their guide tones only; tensions
-// (J2); a loop jazzed up a rung at a time (J3, Theory.jazzLadder). The music
+// (J2); a loop jazzed up a rung at a time (J3, Theory.jazzLadder); the forms (J4, Theory.FORMS). The music
 // theory is hearsight/webui/theory.js's (Theory: PROGRESSIONS, progression, progressionSteps, guideTones, guideSteps,
 // keyChord, keySevenths, footprint, shapeTriangles, shapeLines, ringed); the key, the sound and the grid's notes are
 // docs/theory_pages.js's (g); this page's own rules are its drawings, the same as those of docs/shapes.html: the patch
@@ -463,13 +500,54 @@ TheoryPages.run(function (g) {
     if (b.dataset.ldChord !== undefined) { ld.at = +b.dataset.ldChord; renderLadder(); sound(chordObj(ld.fig.rungs[ld.rung].chords[ld.at].chord), playKey()); }
   });
 
+  // ---------------------------------------------------------------- figure J4: forms
+  // The forms reuse figure J1's progressionFigure on Theory.FORMS; the grid shows the chord playing and the one before
+  const fm = { preset: 0, at: 0, fig: null, playing: false };
+  function renderForms() {
+    const f = progressionFigure(Theory.FORMS[fm.preset], g.tonic, g.minor, names);
+    fm.fig = f;
+    fm.at = Math.min(fm.at, f.chords.length - 1);
+    document.getElementById("fm-presets").innerHTML = Theory.FORMS.map((p, i) =>
+      `<button type="button" data-fm-preset="${i}" aria-pressed="${i === fm.preset}">${Util.esc(p.name)}</button>`).join("");
+    document.getElementById("fm-chords").innerHTML = f.chords.map((c, i) =>
+      `<button type="button" data-fm-chord="${i}" class="${fm.playing && i === fm.at ? "snd" : ""}" aria-pressed="${i === fm.at}">` +
+      `${Util.esc(c.name)} <small>${Util.esc(c.numeral)}</small></button>`).join("");
+    const lit = [], arrows = [];
+    if (fm.at > 0) lit.push({ foot: f.chords[fm.at - 1].foot, cls: "past" });
+    lit.push({ foot: f.chords[fm.at].foot, cls: "on" });
+    if (fm.playing) lit.push({ foot: f.chords[fm.at].foot, cls: "snd" });
+    if (fm.at > 0) arrows.push(...voiceArrows(f.chords[fm.at - 1].foot, f.chords[fm.at].foot, f.moves[fm.at - 1].moves));
+    drawGrid(document.getElementById("fm-svg"), f.patch, lit, arrows, [], `${f.name}: ${f.chords.map((c) => c.name).join(" ")}`);
+    const now = f.chords[fm.at];
+    document.getElementById("fm-say").textContent = `${fm.at + 1} of ${f.chords.length}: ${now.name} (${now.numeral}).` +
+      (fm.at ? ` ${f.moves[fm.at - 1].words}.` : "");
+  }
+  const fmPlay = document.getElementById("fm-play");
+  document.getElementById("fm-fig").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b === fmPlay) {
+      if (g.extra && g.extra.forms) { stopExtra(); return; }
+      playSeq(fm.fig.chords.map((c, i) => ({ chord: chordObj(c.chord), key: playKey(), i })), false,
+        (s) => { fm.playing = true; fm.at = s.i; renderForms(); },
+        () => { fm.playing = false; renderForms(); fmPlay.textContent = fmPlay.dataset.label; });
+      g.extra.forms = true;
+      fmPlay.textContent = "Stop";
+      return;
+    }
+    stopExtra();
+    if (b.dataset.fmPreset !== undefined) { fm.preset = +b.dataset.fmPreset; fm.at = 0; renderForms(); return; }
+    if (b.dataset.fmChord !== undefined) { fm.at = +b.dataset.fmChord; renderForms(); sound(chordObj(fm.fig.chords[fm.at].chord), playKey()); }
+  });
+
   // A new key: the figures start again from the key's home note
   function keyChanged() {
     names = g.names;
     sc.own = null; sc.step = 0;
     tn.at = 0;
     ld.at = 0;
-    renderProgression(); renderTensions(); renderLadder();
+    fm.at = 0;
+    renderProgression(); renderTensions(); renderLadder(); renderForms();
   }
   g.onKey(keyChanged);
   keyChanged();

@@ -2172,6 +2172,11 @@ MUTANTS = [
      "an avoid note taken a half step below a note of the chord, not above"),
     ("hearsight/shapes.py", "    if not all(x in scale for x in held):\n        return None\n", "",
      "a chord with a note outside the key given tensions all the same"),
+    # The forms (hearsight/shapes.py: coltrane_cycle, FORMS)
+    ("hearsight/shapes.py", "        home = up(tonic, Interval(-4 * k))", "        home = up(tonic, Interval(4 * k))",
+     "the major-third cycle's keys a major third above the last, not below"),
+    ("hearsight/shapes.py", '(5, "7"), (6, "dim7"), (0, "7"),', '(5, "7"), (5, "dim7"), (0, "7"),',
+     "the jazz blues' passing diminished seventh on IV, not ♯IV"),
     # The ladder (hearsight/variations.py: key_seventh, ninth_of, ladder; theory.js's port)
     ("hearsight/variations.py", '        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"',
      '        q = "7" if after is not None and _dist(c.root, after.root) == FIFTH else "maj7"',

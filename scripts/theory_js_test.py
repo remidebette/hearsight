@@ -217,13 +217,14 @@ def tables():
 def shape_tables():
     """What the port of hearsight/shapes.py needs: the groups the guide shows (GROUPS), how a shape is written after
     the root and in words (SHOWN, WORDS), its numeral's suffix and kind (theory.SUFFIX and kind), the pads searched for
-    a footprint (REACH) and the Jazz tab's progressions (PROGRESSIONS). The shapes' distances are TABLES.qualities."""
+    a footprint (REACH) and the Jazz tab's progressions and forms (PROGRESSIONS, FORMS). The shapes' distances are TABLES.qualities."""
     every = shapes.SHAPES
     return {
         "groups": {g: list(ss) for g, ss in shapes.GROUPS.items()}, "shown": dict(shapes.SHOWN), "words": dict(shapes.WORDS),
         "suffix": {s: theory.SUFFIX.get(s, s) for s in every}, "kind": {s: theory.kind(s) for s in every},
         "reach": shapes.REACH,
         "progressions": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.PROGRESSIONS],
+        "forms": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.FORMS],
     }
 
 
@@ -431,10 +432,10 @@ process.stdin.on("end", () => {
   out.modeSevenths = T.MODES.map((m) => T.sevenths(m.name).map(([d, s]) => d + ":" + s).join(","));
   out.keySevenths = R.flatMap((h) => T.MODES.map((m) => T.keySevenths(h, m.name).map((k) => sh(k.chord) + "/" + k.numeral + "/" + k.borrowed).join(",")));
   out.keyChord = T.SEVENTHS.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => { const k = T.keyChord(c, h, m.name); return k.numeral + "/" + k.borrowed; })));
-  out.progressions = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
+  out.progressions = [...T.PROGRESSIONS, ...T.FORMS].flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
     T.progressionSteps(p, h).map((x) => [sh(x.chord), x.kept.join("."), x.halfSteps, x.largest, vs(x.moves)].join("/")).join(" ")));
   out.guideTones = T.ALL_SHAPED.map((c) => T.guideTones(c).join(","));
-  out.guideSteps = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.guideSteps(p, h).map(vs).join(" ")));
+  out.guideSteps = [...T.PROGRESSIONS, ...T.FORMS].flatMap((p) => R.map((h) => T.guideSteps(p, h).map(vs).join(" ")));
   out.tensionNames = JSON.stringify(T.TENSION_NAMES);
   out.tensions = T.ALL_SHAPED.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => {
     const ts = T.keyTensions(c, h, m.name); return ts === null ? "none" : ts.map((t) => t.note + ":" + t.name + (t.avoid ? "!" : "")).join(","); })));
@@ -641,15 +642,15 @@ def shape_checks(report, got, item, vl):
            "modes.borrowing_notes)", got["keyChord"],
            [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
             for n in modes.BRIGHTNESS])
-    report("the progressions of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
+    report("the progressions and forms of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
            "(shapes.progression, steps)", got["progressions"],
            [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
                "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
-               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
     report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"],
            [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL])
     report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
-           got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+           got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
     report("the names of the tensions above a root (shapes.TENSION_NAMES)", [got["tensionNames"]],
            [json.dumps({str(k): v for k, v in shapes.TENSION_NAMES.items()}, ensure_ascii=False, separators=(",", ":"))])
     tn = lambda ts: "none" if ts is None else ",".join(f"{t.note}:{t.name}{'!' if t.avoid else ''}" for t in ts)  # noqa: E731

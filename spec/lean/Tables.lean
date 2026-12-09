@@ -183,6 +183,7 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
                                                 for the 7 modes (Shapes.lean)
   guidetones.tsv  a chord `root:shape`, its guide tones, third then seventh (`guideTones`)
                                                 for the 20 shapes on the 12 roots (Shapes.lean)
+  coltrane.tsv  a home note, the major-third cycle on it, each chord `root:shape` (`coltraneCycle`)
   tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
               "none" when the chord holds a note outside it)
                                                 for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
@@ -1398,6 +1399,10 @@ def modeSeventhsTable : String := String.join <| (List.range 7).map fun m =>
 def guideTonesTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.map fun r =>
   s!"{shapedItem (r, s)}\t{",".intercalate ((Shapes.guideTones (r, s)).map toString)}\n"
 
+/-- The major-third cycle on each home note. -/
+def coltraneTable : String := String.join <| allPCs.map fun r =>
+  s!"{r}\t{" ".intercalate ((Shapes.coltraneCycle r).map shapedItem)}\n"
+
 /-- Each shape on each root in each mode on C: its tensions. -/
 def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
   let ts := match Shapes.tensions (r, s) (modeSteps m) with
@@ -1498,6 +1503,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "modesevenths.tsv") modeSeventhsTable
     IO.FS.writeFile (dir / "guidetones.tsv") guideTonesTable
     IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
+    IO.FS.writeFile (dir / "coltrane.tsv") coltraneTable
     IO.FS.writeFile (dir / "torus.tsv") torusTable
     IO.FS.writeFile (dir / "octaveregions.tsv") octaveRegionsTable
     IO.FS.writeFile (dir / "bands.tsv") bandsTable

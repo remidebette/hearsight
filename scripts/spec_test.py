@@ -104,6 +104,7 @@ runs its `tables` executable, and compares each table with the Python on every r
   shapetriads  shapes.added and flip_union (L, R, P) on the 24 triads
   modesevenths  shapes.sevenths on the 7 modes
   guidetones  shapes.guide_tones on the 20 shapes on the 12 roots
+  coltrane   shapes.coltrane_cycle on the 12 home notes
   tensions   shapes.key_tensions on the 20 shapes on the 12 roots in the 7 modes on C
   torus      triads.torus_note on the 12 places of the torus, torus_cell of the major triad there and torus_position
              of the notes of its major and minor triad (spec/lean/MusicSpec/Torus.lean: the Tonnetz on a torus)
@@ -1436,6 +1437,16 @@ def check_guide_tones():
     return report("guidetones", len(rows), diffs, len(shapes.SHAPES) * 12)
 
 
+def check_coltrane():
+    """Lean's `coltraneCycle` against shapes.coltrane_cycle on every home note."""
+    rows, diffs = read("coltrane.tsv"), []
+    for home, lean in rows:
+        py = " ".join(f"{int(c.root)}:{c.shape}" for c in shapes.coltrane_cycle(pc(int(home))))
+        if lean != py:
+            diffs.append(f"{home}: Lean {lean}, Python {py}")
+    return report("coltrane", len(rows), diffs, 12)
+
+
 def check_tensions():
     """Lean's `tensions` against shapes.key_tensions in the mode on C, every shape on every root in the 7 modes."""
     rows, diffs = read("tensions.tsv"), []
@@ -1812,7 +1823,7 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions()
+    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane()
     stated = check_statements(statements(lake), args.accept)
     print(f"\n{93 - fails}/93 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)

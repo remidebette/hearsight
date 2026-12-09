@@ -508,4 +508,24 @@ theorem major_avoid_notes :
 /-- A chord holding a note outside the scale has no tensions in it: D♭7 in C major. -/
 theorem tensions_outside : tensions (1, "7") (modeSteps 5) = none := by decide
 
+
+/-! ## The major-third cycle (the Jazz tab's figure J4) -/
+
+/-- On 12 notes: the ii-V-I of the home `r` with the home reached through two other keys, each a major third below the
+    last: ii7, then for ♭VI, III and I the dominant seventh a fifth above and the maj7 (in C: Dm7 E♭7 A♭maj7 B7 Emaj7
+    G7 Cmaj7). -/
+def coltraneCycle (r : PC) : List Shaped :=
+  (r + 2, "m7") :: [r + 8, r + 4, r].flatMap fun t => [(t + 7, "7"), (t, "maj7")]
+
+/-- The cycle's three homes are three equal steps of a major third down, and a fourth step would come back to the first:
+    an augmented triad (on every note clock, `Clock.equal_steps_come_round`). -/
+theorem coltrane_homes : ∀ r : PC,
+    ((coltraneCycle r).filter (·.2 == "maj7")).map (·.1) = [r + 8, r + 8 + 8, r + 8 + 8 + 8] ∧ r + 8 + 8 + 8 = r := by
+  decide
+
+/-- Every dominant seventh of the cycle is the V of the chord after it: each new home is reached by its own V7. -/
+theorem coltrane_dominants : ∀ r : PC,
+    ((coltraneCycle r).zip (coltraneCycle r).tail).all (fun (a, b) => a.2 != "7" || a.1 == b.1 + 7) = true := by
+  decide
+
 end Shapes

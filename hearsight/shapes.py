@@ -450,6 +450,46 @@ PROGRESSIONS: tuple[Progression, ...] = (
     _p("Vsus4 V I", (7, "sus4"), (7, ""), (0, "")))
 
 
+
+def coltrane_cycle(tonic: PitchClass) -> list[Chord]:
+    """The ii-V-I of `tonic` with the home reached through two other keys, each a major third below the last: ii7, then
+    for ♭VI, III and I in turn the dominant seventh a fifth above it and its maj7 (in C: Dm7 E♭7 A♭maj7 B7 Emaj7 G7
+    Cmaj7). The three homes, A♭ E C, are an augmented triad: three equal steps of a major third close the octave
+    (`equal_steps_come_round` in spec/lean/MusicSpec/Clock.lean, on every note clock where three steps do). On 12 notes:
+    the distances (a major third, a fifth, the ii). The substitution of a ii-V-I by this cycle: D. Terefenko, "Jazz
+    Transformations of the ii7-V7-I Progression", Current Research in Jazz 1, 2009, Ex. 10; the cycle of keys a major
+    third apart as a hexatonic level above ii-Vs: M. Rohrmeier and F. C. Moss, "A Formal Model of Extended Tonal
+    Harmony", Proc. ISMIR 2021, p. 574."""
+    out = [Chord(up(tonic, Interval(2)), "m7")]
+    for k in (1, 2, 3):
+        home = up(tonic, Interval(-4 * k))
+        out += [Chord(up(home, Interval(7)), "7"), Chord(home, "maj7")]
+    return out
+
+
+def _from_home(name: str, cs: Sequence[Chord], tonic: PitchClass) -> Progression:
+    return Progression(name, tuple((between(tonic, c.root), c.shape) for c in cs))
+
+
+# The forms of the Jazz tab's figure J4, in a major key (on 12 notes). The turnaround I vi ii V and two of its
+# substitutes, the applied VI7 and the tritone substitutes of both dominants (Open Music Theory, version 2, "ii-V-I"
+# and "Substitutions", pp. 546-547, 558); a chain of dominants, each the V of the next, back to I (M. J. Steedman, "A
+# Generative Grammar for Jazz Chord Sequences", Music Perception 2(1), 1984, Rule 3 applied again and again, pp.
+# 63-64); a twelve-bar blues made from Steedman's skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61),
+# the ii-V before IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar
+# 6 (Rule 6, p. 68), sevenths throughout (the optional rules, p. 69), one chord per bar but two in bars 4, 11 and 12; the cycle of keys a major third apart
+# (`coltrane_cycle`)
+FORMS: tuple[Progression, ...] = (
+    _p("Imaj7 vi7 ii7 V7", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")),
+    _p("Imaj7 VI7 ii7 V7", (0, "maj7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),
+    _p("Imaj7 ♭III7 ii7 ♭II7", (0, "maj7"), (3, "7"), (2, "m7"), (1, "7"), (0, "maj7")),
+    _p("III7 VI7 II7 V7 Imaj7", (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
+    _p("Jazz blues, twelve bars", (0, "7"), (5, "7"), (0, "7"), (7, "m7"), (0, "7"), (5, "7"), (6, "dim7"), (0, "7"),
+       (9, "7"), (2, "m7"), (7, "7"), (0, "7"), (9, "7"), (2, "m7"), (7, "7")),
+    _from_home("Coltrane changes", coltrane_cycle(PitchClass(0)), PitchClass(0)),
+)
+
+
 def progression(p: Progression, tonic: PitchClass) -> list[Chord]:
     """The progression's chords on a home note."""
     return [Chord(up(tonic, d), s) for d, s in p.chords]
