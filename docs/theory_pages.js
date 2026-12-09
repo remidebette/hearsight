@@ -220,6 +220,301 @@ GuideTheory.run(function () {
     return { root: c[0], min: c[1] === "min" };
   }
 
+  // Building a chord by hand on a drawing of the Tonnetz (every drawing whose triangles are .tr polygons with
+  // data-root and data-min, a fifth to the right and a major third up to the right). What a finger or the mouse can
+  // touch: a note (round each corner), a side (a band along it: two notes, a fifth or a third) or a triangle (its
+  // middle, away from its sides: a major or minor chord). A quick tap on a triangle is left to the drawing's own
+  // click, as before; a tap on a note or a side, or a press held and swept over more of them, builds a chord of every
+  // note touched, named from the left note of the first thing touched (Theory.builtChord: C triangle then the side
+  // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse the sweep starts at
+  // once; on a touch screen after a hold (HOLD ms without moving), so that a finger moving at once still scrolls the
+  // page. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
+  // once: the drawing's own onBuilt(b) runs, with b: {tonic,
+  // notes, items, chord: builtChord's answer or null, name} (set by onBuilt(svg, f)), or, without one, the chord plays and its name shows.
+  // The touched parts are drawn over the triangles (.tz-built) until the next tap. Pure geometry: tzGeometry, tzHit.
+  // The bar's Tonnetz menu (GuideSound.tonnetz(), read at each press) narrows this, so that a slip does not play
+  // something else: "triads", a sweep that names a chord of three notes (°, +, sus2, sus4 besides the triangles);
+  // "sevenths" (the default), of up to four notes; "extensions", of any size; "all", everything, a lone note or side
+  // and notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed)
+  // and a lone note or side is a tap on the triangle it lies on.
+  const HOLD = 260, TZ = { node: 0.17, band: 0.12 };
+  const TZ_MOST = { triads: 3, sevenths: 4, extensions: Infinity, all: Infinity };
+  const tzMode = () => (typeof GuideSound !== "undefined" && GuideSound.tonnetz ? GuideSound.tonnetz() : "sevenths");
+  // The corners of a triangle and their notes: a major triangle points up, a minor one down; of its two corners on a
+  // level, the left one is the root and the right one the fifth, the third the corner alone
+  function tzCorners(pts, root, min) {
+    const lone = min ? pts.reduce((a, b) => (b[1] > a[1] ? b : a)) : pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const [l, r] = pts.filter((p) => p !== lone).sort((a, b) => a[0] - b[0]);
+    const notes = Theory.chordNotes(root, min ? "min" : "maj");
+    return [{ at: l, pc: notes[0] }, { at: lone, pc: notes[1] }, { at: r, pc: notes[2] }];
+  }
+  // The triad a triangle stands for, as the drawings write it: data-root and data-min (Start, Chords, Loops, the
+  // sketchpad), data-chord "2m" (Modes, Map, Sevenths, Keys) or data-c "9min" (Math fun); null for none
+  function tzChord(el) {
+    const d = el.dataset;
+    if (d.root !== undefined && d.min !== undefined) return { root: +d.root, min: d.min === "1" };
+    const m = /^(\d+)(M|m|maj|min)$/.exec(d.chord || d.c || "");
+    return m ? { root: +m[1], min: m[2] === "m" || m[2] === "min" } : null;
+  }
+  // Whether a drawing is a flat Tonnetz the touch can read: six triangles or more, each with its triad, a major one
+  // pointing up and a minor one down, two of its corners level (not a drawing in perspective, a strip turned)
+  function tzFlat(svg) {
+    const tris = [...svg.querySelectorAll(".tr")];
+    return tris.length >= 6 && tris.every((el) => {
+      const c = tzChord(el), raw = el.getAttribute("points");
+      if (!c || !raw) return false;
+      const ys = raw.trim().split(/\s+/).map((q) => +q.split(",")[1]).sort((a, b) => a - b);
+      return ys.length === 3 && (c.min ? Math.abs(ys[0] - ys[1]) < 0.5 && ys[2] - ys[1] > 1 : Math.abs(ys[1] - ys[2]) < 0.5 && ys[1] - ys[0] > 1);
+    });
+  }
+  // Every part of the drawing that can be touched, in screen pixels: notes, sides (each once, its left note first) and
+  // triangles, from the polygons' points as drawn now (their place on the screen: getScreenCTM)
+  function tzGeometry(svg) {
+    const nodes = new Map(), sides = new Map(), tris = [];
+    const at = (p) => Math.round(p[0]) + "," + Math.round(p[1]);
+    let size = 0;
+    for (const el of svg.querySelectorAll(".tr")) {
+      const c = tzChord(el);
+      if (!c || el.getClientRects().length === 0) continue;
+      const m = el.getScreenCTM();
+      if (!m) continue;
+      const pts = el.getAttribute("points").trim().split(/\s+/).map((q) => q.split(",").map(Number))
+        .map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+      const cs = tzCorners(pts, c.root, c.min);
+      size = Math.max(size, Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]));
+      for (const c of cs) nodes.set(at(c.at), c);
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+        const [a, b] = [cs[i], cs[j]].sort((u, v) => u.at[0] - v.at[0] || v.at[1] - u.at[1]);
+        sides.set(at(a.at) + "|" + at(b.at), { a, b });
+      }
+      tris.push({ el, pts, cs, chord: c });
+    }
+    return { size, nodes: [...nodes.values()], sides: [...sides.entries()].map(([id, s]) => ({ id, ...s })), tris };
+  }
+  // The triangle the point [x, y] (screen pixels) is in, sides and corners included, or undefined
+  function tzTri(geo, x, y) {
+    const inside = (p) => p.every((_, i) => {
+      const [a, b] = [p[i], p[(i + 1) % 3]], c = p[(i + 2) % 3];
+      const s = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+      return s([x, y]) * s(c) >= 0;
+    });
+    return geo.tris.find((t) => inside(t.pts));
+  }
+  // What is under the point [x, y] (screen pixels): a note, else a side, else a triangle, else null
+  function tzHit(geo, x, y) {
+    const near = (p) => Math.hypot(p[0] - x, p[1] - y);
+    const node = geo.nodes.find((n) => near(n.at) < TZ.node * geo.size);
+    if (node) return { kind: "note", id: "n" + node.at.join(","), notes: [node.pc], left: node.pc, at: [node.at] };
+    const off = (s) => {
+      const [ax, ay] = s.a.at, [bx, by] = s.b.at, dx = bx - ax, dy = by - ay, t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+      return t < 0 || t > 1 ? Infinity : Math.abs((x - ax) * dy - (y - ay) * dx) / Math.hypot(dx, dy);
+    };
+    const side = geo.sides.find((s) => off(s) < TZ.band * geo.size);
+    if (side) return { kind: "side", id: "s" + side.id, notes: [side.a.pc, side.b.pc], left: side.a.pc, at: [side.a.at, side.b.at] };
+    const tri = tzTri(geo, x, y);
+    return tri ? { kind: "triangle", id: "t" + tri.chord.root + (tri.chord.min ? "m" : "M"), notes: tri.cs.map((c) => c.pc),
+      left: tri.cs[0].pc, at: tri.cs.map((c) => c.at), tri } : null;
+  }
+  // The chord of the parts touched: every note once, in the order touched, named from the left note of the first
+  function tzBuilt(items, names) {
+    const notes = [...new Set(items.flatMap((h) => h.notes))], tonic = items[0].left, b = Theory.builtChord(tonic, notes);
+    const name = b ? Theory.shapeName(b.chord, names) + (b.bass === null ? "" : "/" + names[b.bass])
+      : notes.map((p) => names[p]).join(" ");
+    return { tonic, notes, items, chord: b, name };
+  }
+  // The parts kept under a menu choice that wants a named chord ("sevenths", "extensions"): the longest start of
+  // `items` whose notes name one; none ([]) when no start does. Under "all" every part.
+  function tzNamed(items, mode) {
+    if (mode === "all") return items;
+    for (let n = items.length; n > 0; n--) {
+      const notes = [...new Set(items.slice(0, n).flatMap((h) => h.notes))];
+      if (n === 1 ? items[0].kind === "triangle" : Theory.builtChord(items[0].left, notes)) return items.slice(0, n);
+    }
+    return [];
+  }
+  // Sound: a built chord, its root low (the tonic's when its name is on another root) and every note at its one pitch
+  // between G3 and F♯4, as `sound` plays a triad; shown on the on-screen Exquis with its name
+  function soundBuilt(b, k) {
+    if (b.notes.length === 1) { soundNote(b.notes[0], k); return; }
+    const root = b.chord && b.chord.bass === null ? b.chord.chord[0] : b.tonic;
+    const notes = [36 + root, ...b.notes.map((p) => 55 + between(7, p))], inside = pads.for({ root, min: false }, k);
+    const onsets = GuideSound.strike(notes, 1.1);
+    GuideExquis.show({ name: b.name, root, pcs: b.notes, notes }, inside, { onsets });
+  }
+  // The drawings' own use of a chord built on them (onBuilt(svg, f)): f(b) in place of playing it
+  const builtBy = new WeakMap(), touched = new WeakSet();
+  const onBuilt = (svg, f) => { builtBy.set(svg, f); };
+  // Every flat Tonnetz of the page takes the touch, from its first press (the drawings are made by the pages' own
+  // scripts, some after a key or a choice)
+  for (const type of ["pointerdown", "touchstart"]) {
+    document.addEventListener(type, (e) => {
+      const svg = e.target instanceof Element ? e.target.closest("svg") : null;
+      if (svg && !touched.has(svg) && tzFlat(svg)) { touched.add(svg); touch(svg); }
+    }, { capture: true, passive: true });
+  }
+  function touch(svg) {
+    const ns = "http://www.w3.org/2000/svg";
+    const layer = document.createElementNS(ns, "g");
+    layer.setAttribute("class", "tz-built");
+    layer.setAttribute("aria-hidden", "true");
+    let geo = null, items = [], first = null, mode = "sevenths", swallowUntil = 0, start = null, timer = 0, held = false;
+    const toSvg = (p) => { const m = svg.getScreenCTM().inverse(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]; };
+    const mk = (tag, attrs) => { const e = layer.appendChild(document.createElementNS(ns, tag)); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    function draw(label) {
+      layer.replaceChildren();
+      for (const h of items.filter((x) => x.kind === "triangle")) mk("polygon", { points: h.at.map((p) => toSvg(p).join(",")).join(" "), class: "tz-tri" });
+      for (const h of items.filter((x) => x.kind === "side")) {
+        const [a, b] = h.at.map(toSvg);
+        mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "tz-side" });
+      }
+      const seen = new Set();
+      for (const p of items.flatMap((h) => h.at)) {
+        const k = p.join(",");
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const q = toSvg(p);
+        mk("circle", { cx: q[0], cy: q[1], r: (TZ.node * geo.size) / svg.getScreenCTM().a, class: "tz-note" });
+      }
+      if (label) {
+        const top = items[0].at.map(toSvg).reduce((a, b) => (b[1] < a[1] ? b : a));
+        const vb = svg.viewBox.baseVal, y = Math.max(vb.y + 14, top[1] - (0.45 * geo.size) / svg.getScreenCTM().a);
+        const t = mk("text", { x: top[0], y, "text-anchor": "middle", "dominant-baseline": "central", class: "tz-name" });
+        t.textContent = label;
+      }
+      // over the triangles, under the notes and names
+      const all = svg.querySelectorAll(".tr"), last = all[all.length - 1], group = last.parentNode === svg ? last : last.parentNode;
+      if (layer.previousSibling !== group) group.parentNode.insertBefore(layer, group.nextSibling);
+    }
+    function clear() { items = []; layer.replaceChildren(); }
+    // the name of the last chord played by a press on the drawing, a triangle's tap too, in a line under it; set
+    // once the page's own handlers have run, under the drawing then in place (a page may draw it again on a tap)
+    function say(text) {
+      const host = svg.parentNode;
+      setTimeout(() => {
+        const now = svg.isConnected ? svg : host && host.querySelector("svg");
+        if (!now) return;
+        const next = now.nextElementSibling;
+        const line = next && next.classList.contains("tz-played") ? next : document.createElement("p");
+        if (line !== next) {
+          line.className = "tz-played";
+          line.setAttribute("aria-live", "polite");
+          now.after(line);
+        }
+        line.textContent = text;
+      });
+    }
+    function add(x, y) {
+      const h = tzHit(geo, x, y);
+      if (!h || items.some((i) => i.id === h.id)) return;
+      // a part that brings no new note is passed over (the way from a triangle to one of its corners)
+      const before = new Set(items.flatMap((i) => i.notes)), fresh = h.notes.filter((p) => !before.has(p));
+      if (items.length && !fresh.length) return;
+      if (before.size + fresh.length > TZ_MOST[mode]) return;   // past the menu's size
+      items.push(h);
+      if (items.length > 1) draw(label());
+    }
+    // the name shown while sweeping: the chord that a release would play now
+    function label() { const kept = tzNamed(items, mode); return kept.length ? tzBuilt(kept, names).name : ""; }
+    function begin(x, y) {
+      mode = tzMode();
+      geo = tzGeometry(svg); clear(); first = [x, y]; add(x, y); return items.length > 0;
+    }
+    // the end of a press: a lone triangle is the drawing's own tap (its click, sent here when the press held it back);
+    // anything else is a chord built
+    function end(sendClick) {
+      const got = items;
+      if (!got.length) return;
+      // a lone triangle, or a lone note drawn as a button of its own, keeps the drawing's own tap; unless the menu
+      // says "all", a lone note or side is a tap on the triangle it lies on (a slip near a triangle's edge)
+      const button = got.length === 1 && got[0].kind === "note"
+        ? document.elementFromPoint(...got[0].at[0])?.closest('[data-pc][role="button"]') : null;
+      const under = got.length === 1 && mode !== "all" && got[0].kind !== "triangle" ? tzTri(geo, ...first) : null;
+      const lone = got.length > 1 ? null : got[0].kind === "triangle" ? got[0].tri.el : button || (under && under.el);
+      if (lone && svg.contains(lone)) {
+        clear();
+        // a mouse's own click lands on what is under it, maybe a note or a side drawn over the triangle: sent here
+        // (and a click the browser still makes of a long touch is not a second tap)
+        if (sendClick || (under && lone === under.el)) {
+          lone.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          swallowUntil = performance.now() + 500;
+        }
+        return;
+      }
+      swallowUntil = performance.now() + 500;
+      // a lone note or side, or a sweep that names nothing, plays nothing unless the menu says "all"
+      const kept = got.length > 1 ? tzNamed(got, mode) : mode === "all" ? got : [];
+      if (!kept.length) { clear(); return; }
+      items = kept;
+      const b = tzBuilt(kept, names);
+      draw(b.name);
+      say(b.name);
+      const own = builtBy.get(svg);
+      if (own) own(b); else soundBuilt(b);
+    }
+    // a click right after a press that built a chord is not the triangle's tap
+    svg.addEventListener("click", (e) => {
+      if (e.isTrusted && performance.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; }
+      else if (e.target.closest && e.target.closest(".tr")) {
+        layer.replaceChildren();
+        const c = tzChord(e.target.closest(".tr"));
+        if (c) say(name(c));
+      }
+    }, true);
+    // mouse and pen: the sweep starts at once
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" || e.button !== 0 || !begin(e.clientX, e.clientY)) return;
+      held = true;
+      const move = (ev) => add(ev.clientX, ev.clientY);
+      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); held = false; end(false); };
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", up);
+    });
+    // touch: a hold starts the sweep; a finger that moves first scrolls
+    svg.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) { start = null; clearTimeout(timer); return; }
+      const t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY };
+      held = false;
+      if (!begin(t.clientX, t.clientY)) { start = null; return; }
+      timer = setTimeout(() => {
+        held = true;
+        // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
+        if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
+        draw(items.length > 1 ? label() : "");
+      }, HOLD);
+    }, { passive: true });
+    svg.addEventListener("touchmove", (e) => {
+      if (!start) return;
+      const t = e.touches[0];
+      if (!held) {
+        if (Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) { clearTimeout(timer); start = null; clear(); }
+        return;
+      }
+      e.preventDefault();
+      add(t.clientX, t.clientY);
+    }, { passive: false });
+    svg.addEventListener("touchend", (e) => {
+      clearTimeout(timer);
+      if (!start) return;
+      start = null;
+      // the press is ours: no click is made of it (a lone triangle gets its own, sent by `end`)
+      e.preventDefault();
+      held = false;
+      end(true);
+    });
+    // a browser that takes a long touch for itself cancels it: a press already held still ends as one
+    svg.addEventListener("touchcancel", () => {
+      clearTimeout(timer);
+      const was = held && start;
+      start = null; held = false;
+      if (was) end(true); else clear();
+    });
+    // no menu nor selection from a long touch on the drawing
+    svg.addEventListener("contextmenu", (e) => e.preventDefault());
+    svg.classList.add("tz-touch");
+    return { clear };
+  }
+
   // One drawing of the 24 triangles (the playable Tonnetz: figure 3 of docs/chords.html, its copy in loops.html's
   // "Play it"): calls onPick(chord) on a click, returns show(chord) to light it with the three chords one flip away;
   // with `flips` false (docs/chords.html, before the flips are met) the chord alone, with its notes
@@ -364,7 +659,7 @@ GuideTheory.run(function () {
   TheoryPages.start({
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
-    isHome, homeMarks, board, loopLines, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
+    isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
     onKey: (f) => { keyed.push(f); }, beforePlay: (f) => { beforePlay.push(f); },
   });
 });

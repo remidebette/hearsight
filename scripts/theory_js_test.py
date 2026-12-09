@@ -410,6 +410,13 @@ process.stdin.on("end", () => {
     T.sameNotes(c).map(sh).join(","), T.triadsIn(c).map(item).join(","), T.turned(c[1]).join(",")].join("\t"));
   out.shapeMirror = T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).flatMap((c) => R.map((q) =>
     T.shapeMirror(c, 0, q).join(",") + "\t" + ((x) => (x ? sh(x) : "-"))(T.mirrorChord(c, 0, q))));
+  // every set of up to six notes holding C, named from each of its notes (shapes.built)
+  out.built = [];
+  for (let m = 0; m < 1 << 11; m++) {
+    const xs = [0, ...[...Array(11).keys()].filter((i) => m & (1 << i)).map((i) => i + 1)];
+    if (xs.length > 6) continue;
+    for (const t of xs) { const b = T.builtChord(t, xs); out.built.push(xs.join(",") + "\t" + t + "\t" + (b ? sh(b.chord) + "/" + (b.bass ?? "-") : "-")); }
+  }
   out.sevenths = T.SEVENTHS.map(sh).join(",");
   out.shapeChange = T.SEVENTHS.flatMap((a) => T.SEVENTHS.map((b) => { const x = T.shapeChange(a, b);
     return [sh(a), sh(b), x.kept.length, x.halfSteps, x.largest].join("\t"); }));
@@ -576,6 +583,15 @@ def shape_checks(report, got, item, vl):
            [",".join(map(str, shapes.mirror(c, pitch.PitchClass(0), q))) + "\t"
             + ((lambda x: "-" if x is None else sh(x))(shapes.mirror_chord(c, pitch.PitchClass(0), q)))
             for c in shapes.ALL if c.root % 5 == 0 for q in NOTES])
+    py_built = []
+    for m in range(1 << 11):
+        xs = [0, *(i + 1 for i in range(11) if m & (1 << i))]
+        if len(xs) > 6:
+            continue
+        for t in xs:
+            b = shapes.built(pitch.PitchClass(t), [pitch.PitchClass(x) for x in xs])
+            py_built.append(f"{','.join(map(str, xs))}\t{t}\t" + ("-" if b is None else f"{sh(b.chord)}/{'-' if b.bass is None else b.bass}"))
+    report("every set of up to six notes holding C, named from each of its notes (shapes.built)", got["built"], py_built)
     report("the 75 chords of four notes, each set of notes once (shapes.SEVENTHS)", [got["sevenths"]],
            [",".join(map(sh, shapes.SEVENTHS))])
     py_change = [f"{sh(a)}\t{sh(b)}\t{len(shapes.change(a, b).kept)}\t{triads.steps_apart(shapes.notes(a), shapes.notes(b))}\t"

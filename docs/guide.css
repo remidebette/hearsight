@@ -147,8 +147,8 @@ h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }
 /* On a phone the words "Chords" and "Sound" give their room to the menus (they say "Block chords", "Electric piano";
    the labels still name them for a screen reader), so that the bar holds on two lines */
 @media (max-width: 480px) {
-  .guide-bar .gs-sound, .guide-bar .gs-chords { font-size: 0; }
-  .guide-bar .gs-sound select, .guide-bar .gs-chords select { margin-left: 0; }
+  .guide-bar .gs-sound, .guide-bar .gs-chords, .guide-bar .gs-tonnetz { font-size: 0; }
+  .guide-bar .gs-sound select, .guide-bar .gs-chords select, .guide-bar .gs-tonnetz select { margin-left: 0; }
   .guide-bar .gs-place { gap: 6px 8px; }
 }
 /* The sound's status (samples loading, an error): under the bar's right end, over the page, never in its flow */
