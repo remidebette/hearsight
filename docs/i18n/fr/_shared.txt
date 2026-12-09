@@ -1091,8 +1091,3 @@ fr: L’écoute en direct nomme ce que joue votre ordinateur, au moment où il l
 
 js: The theory guide's old address: it goes on to the page that holds each part now.
 fr: L’ancienne adresse du guide de théorie : elle renvoie chaque partie vers la page qui l’accueille aujourd’hui.
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)
-fr: Ce que joue un appui sur un Tonnetz : triades (un triangle, ou un balayage de trois notes : dim, aug, sus), septièmes (maintenez et balayez un accord nommé de quatre notes au plus), extensions (un accord nommé de toute taille), ou tout (notes, côtés, toutes les notes balayées)

@@ -60,7 +60,7 @@ nav.toc a { display: block; padding: 2px 8px; border-left: 2px solid transparent
 nav.toc a.on { color: var(--ink); border-left-color: var(--keys); }
 nav.toc .title { font-weight: 600; color: var(--ink); margin: 0 0 8px 8px; }
 .credit { font-size: 0.75rem; color: var(--muted); margin: 18px 0 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; color: var(--muted); margin: 8px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; color: var(--muted); margin: 24px 0 0; }
 .legend > span { display: inline-flex; align-items: center; gap: 4px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .sw.root { background: var(--keys); } .sw.tone { background: var(--shared); }
@@ -103,6 +103,16 @@ svg .bk { fill: var(--bkey); }
 svg .root { fill: var(--keys); } svg .tone { fill: var(--shared); }
 svg .col { fill: var(--band); } svg .bass { fill: var(--page); }
 svg .out { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+/* The same chords on the Tonnetz (the bar's switch Piano | Tonnetz): the card's window of the grid, alike under every
+   chord, the key's home note ringed; the chord's triangles filled as on the other tabs' grids, its other sides drawn */
+svg .tz-grid { stroke: var(--line); stroke-width: 1; }
+svg .tz-pad { fill: var(--muted); opacity: 0.55; }
+svg .tz-tri { fill: color-mix(in srgb, var(--major-soft) 55%, var(--panel)); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+svg .tz-tri.min { fill: color-mix(in srgb, var(--minor-soft) 70%, var(--panel)); }
+svg .tz-side { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+svg .tz-home { fill: none; stroke: var(--keys); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.sw.home { border: 1.5px dashed var(--keys); border-radius: 50%; width: 12px; height: 12px; }
+body:not(.on-tonnetz) .tz-only { display: none; }
 /* One block per junction: the root move, then which notes move */
 .junc { margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); font-size: 0.88rem; }
 .junc .head { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; }
@@ -208,12 +218,8 @@ details.more > summary { cursor: pointer; width: fit-content; color: var(--share
 details.more[open] { border-left: 2px solid var(--line); padding-left: 12px; }
 .cad-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .cad-row .sc { min-width: 4.6em; }
-/* With richer chords (#richer): off, the moves that need more than triads, the level in the bar and the parts after
-   the cards (#richer-part, which the order check reads as folded: data-switch) are hidden */
-.richer-row { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; margin: 24px 0 0; }
-.richer-row label.tick { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-weight: 600; }
-.richer-row input { width: 20px; height: 20px; margin: 0; }
-.richer-row .var-hint { margin: 0; }
+/* Richer chords, the level in the bar past Triads (body.richer): at Triads the moves that need more than triads and the
+   parts after the cards (#richer-part, which the order check reads as folded: data-switch) are hidden */
 body:not(.richer) .richer-only, .seg[hidden], .card[hidden] { display: none; }
 .richer-more { margin: 20px 0 0; }
 body.richer .richer-more { display: none; }
@@ -225,7 +231,7 @@ body.richer .richer-more { display: none; }
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
 <div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
-<div class="guide-bar" data-gx-clear><label>Key<select id="key"></select></label><div class="seg" role="group" aria-label="Notes in each chord"><button type="button" data-level="tri" aria-pressed="true">Triads</button><button type="button" data-level="sev" aria-pressed="false">Sevenths</button><button type="button" data-level="col" aria-pressed="false">Colour</button></div><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="guide-bar" data-gx-clear><label>Key<select id="key"></select></label><div class="seg" role="group" aria-label="Notes in each chord"><button type="button" data-level="tri" aria-pressed="true">Triads</button><button type="button" data-level="sev" aria-pressed="false">Sevenths</button><button type="button" data-level="col" aria-pressed="false">Colour</button></div><div class="seg" id="view-seg" role="group" aria-label="Chords drawn on"><button type="button" data-view="piano" aria-pressed="true">Piano</button><button type="button" data-view="tonnetz" aria-pressed="false">Tonnetz</button></div><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
 <nav class="toc" aria-label="Contents"><details>
   <summary class="title">Contents</summary>
@@ -257,20 +263,19 @@ body.richer .richer-more { display: none; }
       <strong>leading note</strong>. The cards below call these two The resolution and The amen.</p>
   </section>
 
-  <p class="richer-row"><label class="tick"><input type="checkbox" id="richer"> With
-    <a class="term" href="shapes.html" data-term="richer chord">richer chords</a></label>
-    <span class="var-hint" id="richer-said">The moves below are played with major and minor triads only.</span></p>
   <div class="legend" aria-label="What the colours mean">
     <span><i class="sw root"></i>root</span><span><i class="sw tone"></i>chord note</span>
     <span class="richer-only"><i class="sw col"></i>added colour</span><span class="richer-only"><i class="sw bass"></i>other bass</span>
-    <span><i class="sw out"></i>outside the key</span>
+    <span><i class="sw out"></i>outside the key</span><span class="tz-only"><i class="sw home"></i>home note</span>
     <span><span class="tag strong">strong</span> step, 4th, 5th</span><span><span class="tag weak">weak</span> 3rd, tritone, none</span>
     <span><span class="mc res">↗</span> the half step to listen for</span>
   </div>
 
   <div id="groups"></div>
-  <p class="richer-more" id="richer-more">With <a class="term" href="shapes.html" data-term="richer chord">richer chords</a> on, this page also shows more moves, long progressions
-    read move by move, a way to make another progression from one, how to read a chart and a minor key.
+  <p class="richer-more" id="richer-more">The moves above are played with major and minor triads. Pick more notes in
+    each chord in the bar at the top, <a class="term" href="shapes.html" data-term="richer chord">richer chords</a>, and
+    this page also shows more moves, long progressions read move by move, a way to make another progression from one,
+    how to read a chart and a minor key.
     <button type="button" class="minibtn" id="richer-show">Show them</button></p>
 
   <div id="richer-part" data-switch hidden>
@@ -804,7 +809,7 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
     return { tiles: [{ label: "I", chord: back[1] }, { label: "IV", chord: amen[0] }, { label: "V", chord: back[0] }],
       moves: [{ label: "V → I", chords: back, tiles: [2, 0] }, { label: "IV → I", chords: amen, tiles: [1, 0] }] };
   }
-  // The moves shown before "With richer chords" is turned on, in the catalogue's order: those whose chords at the triad
+  // The moves shown at Triads, before a richer level is picked, in the catalogue's order: those whose chords at the triad
   // level are all major or minor triads on their own root, and whose name and words name no notion of the tab Richer
   // chords (a term of the guides' glossary, GuideSite.GLOSSARY, whose home is shapes.html: Two-five into IV's "Home
   // borrows a seventh"), a whole word as the order check finds it (scripts/term_order.mjs)
@@ -814,8 +819,69 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
     const plain = ([, q, bass]) => (q === "" || q === "m") && bass === null;
     return data.moves.filter((m) => m.tri.every(plain) && !words.some((w) => w.test(m.name + " " + m.say))).map((m) => m.id);
   }
+  // ---- the chords on the Tonnetz (the bar's switch Piano | Tonnetz): where each note of each chord of a card lies on
+  // one window of the grid. A pad [a, b] is theory.js's: a steps up-right (a major third), b up-left (a minor third
+  // down), so a step right, [1, -1], is a fifth; the key's tonic on [0, 0]. Each chord is drawn as its shape's footprint
+  // (Theory.footprint, shapes.footprint: the placement with the least spread, the one shapes.html draws), its root on
+  // the pad nearest the tonic (fewest grid steps, then nearest the tonic's row, the line of fifths, then further right,
+  // then higher), so that V sits right of I, IV left of it, ii right of V (D G C in a row) and ♭VII left of IV; a bass
+  // outside the chord on the pad nearest the chord's notes (fewest grid steps in all, then further right, then higher).
+  // The window is the smallest holding every chord of the card and the tonic, the same for all of them: from chord to chord
+  // only the lit notes move (the fixed-grid rule), and the move's shape is seen. Our rule, for drawing only
+  const SQ = Math.sqrt(3) / 2;
+  const padXY = ([a, b]) => [(a - b) / 2, -(a + b) * SQ];   // a fifth is 1 wide, a row of thirds √3/2 high
+  const padPc = (tonic, p) => mod(tonic + Theory.padNote("tonnetz", p[0], p[1]));
+  const REACH = 7;   // pads searched around the tonic: every note lies within 2 steps of it, a shape within 3 more
+  // The pad of `pc` with the least cost (a number, or numbers compared in turn), on a tie the one further right, then higher
+  function closest(pc, tonic, cost) {
+    let best = null, bestKey = null;
+    for (let a = -REACH; a <= REACH; a++) for (let b = -REACH; b <= REACH; b++) {
+      const p = [a, b];
+      if (padPc(tonic, p) !== pc) continue;
+      const [x, y] = padXY(p), k = [...[cost(p)].flat(), -x, y];
+      const i = bestKey ? k.findIndex((v, j) => Math.abs(v - bestKey[j]) > 1e-9) : 0;
+      if (!bestKey || (i >= 0 && k[i] < bestKey[i])) { best = p; bestKey = k; }
+    }
+    return best;
+  }
+  const sideOf = (p, q) => Theory.gridSteps(p, q) === 1;
+  const samePad = (p, q) => p[0] === q[0] && p[1] === q[1];
+  // One chord (a chord of card, strip or minorCard) on the grid: its notes [{pad, pc, name, role, out}], the
+  // triangles all of whose corners are its notes [{pads, minor}] and its other sides between two of its notes
+  function onTonnetz(ch, tonic) {
+    const r = closest(ch.root, tonic, (p) => { const y = padXY(p)[1]; return [Theory.gridSteps([0, 0], p), Math.abs(y)]; });
+    const notes = [];
+    const add = (p, n) => { if (!notes.some((m) => m.pc === n.pc)) notes.push({ pad: p, pc: n.pc, name: n.name, role: n.role, out: n.out }); };
+    for (const f of Theory.footprint(ch.chord.q)) {
+      const p = [r[0] + f[0], r[1] + f[1]], t = ch.tones.find((n) => n.pc === padPc(tonic, p));
+      if (t) add(p, t);
+    }
+    const rest = [...ch.tones, ch.bass].filter((n) => !notes.some((m) => m.pc === n.pc));   // a bass of its own
+    for (const n of rest) add(closest(n.pc, tonic, (p) => notes.reduce((s, m) => s + Theory.gridSteps(p, m.pad), 0)), n);
+    const has = (p) => notes.some((m) => samePad(m.pad, p));
+    const tris = notes.flatMap(({ pad: [a, b] }) => [
+      { pads: [[a, b], [a + 1, b], [a + 1, b - 1]], minor: false }, { pads: [[a, b], [a, b - 1], [a + 1, b - 1]], minor: true }])
+      .filter((t) => t.pads.every(has));
+    const sides = notes.flatMap((m, i) => notes.slice(i + 1).map((n) => [m.pad, n.pad]))
+      .filter(([p, q]) => sideOf(p, q) && !tris.some((t) => t.pads.some((c) => samePad(c, p)) && t.pads.some((c) => samePad(c, q))));
+    return { notes, tris, sides };
+  }
+  // A card's chords on one window: each chord's drawing, the window's corners in drawn units (a margin round the
+  // notes and the tonic) and the pads inside it with their notes, the grid drawn under every chord alike
+  function tonnetzCard(chords, tonic) {
+    const drawn = chords.map((ch) => onTonnetz(ch, tonic));
+    const xys = [[0, 0], ...drawn.flatMap((d) => d.notes.map((n) => padXY(n.pad)))];
+    const box = { x0: Math.min(...xys.map((p) => p[0])) - 0.7, x1: Math.max(...xys.map((p) => p[0])) + 0.7,
+      y0: Math.min(...xys.map((p) => p[1])) - 0.45, y1: Math.max(...xys.map((p) => p[1])) + 0.45 };
+    const pads = [];
+    for (let a = -2 * REACH; a <= 2 * REACH; a++) for (let b = -2 * REACH; b <= 2 * REACH; b++) {
+      const [x, y] = padXY([a, b]);
+      if (x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) pads.push({ pad: [a, b], pc: padPc(tonic, [a, b]) });
+    }
+    return { box, pads, chords: drawn };
+  }
   return { N, LO, HI, data, t, card, strip, minorCard, keyOf, panelKey, panelMinorKey, panelChord, variationStrip, nameIn,
-    variationApplied, typedStart, variations, variationActions, cadence, triadMoves };
+    variationApplied, typedStart, variations, variationActions, cadence, triadMoves, tonnetzCard, padXY };
 }
 if (typeof module !== "undefined") module.exports = guideMusic;
 </script>
@@ -884,7 +950,8 @@ function init() {
     t("the tritone substitute of the dominant of"), t("the backdoor dominant of"), t("the ii of"),
     t("Left without the applied chords"), t("across"), t("Home, then IV"), t("I vi IV V, as a loop"), t("ii V I"),
     t("I V vi IV, as a loop"), t("i iv V in a minor key, as a loop")];
-  let key = 0, level = "tri";
+  let key = 0, level = "tri", view = "piano";
+  const VIEW_KEY = "transcriptor.chordView";
 
   // The ◐ button: one light / dark choice for the whole app (transcriptor.theme, kept as JSON as the app's pages keep
   // it), set when the page loads by the script in <head>
@@ -913,6 +980,29 @@ function init() {
       }
     }
     return `<svg viewBox="-0.5 -0.5 ${x + 1} 43" aria-hidden="true">${whites}${blacks}</svg>`;
+  }
+  // The same chord on the card's window of the Tonnetz (M.tonnetzCard): the grid's sides and pads drawn alike under
+  // every chord of the card, the key's tonic ringed; the chord's triangles filled, its other sides drawn, its notes lit
+  // in their role's colour (a ring round a note outside the key, as on the piano)
+  const TZ = 26;   // drawn units of a fifth
+  function tonnetzFigure(T, i) {
+    const xy = (p) => M.padXY(p).map((v) => +(v * TZ).toFixed(2));
+    const pt = (p) => xy(p).join(",");
+    const { x0, x1, y0, y1 } = T.box, d = T.chords[i];
+    let grid = "";
+    for (const { pad: [a, b] } of T.pads) for (const q of [[a + 1, b], [a, b + 1], [a + 1, b - 1]])
+      if (T.pads.some((o) => o.pad[0] === q[0] && o.pad[1] === q[1])) {
+        const [p1, p2] = [xy([a, b]), xy(q)];
+        grid += `<line class="tz-grid" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"/>`;
+      }
+    const tris = d.tris.map((t) => `<polygon class="tz-tri${t.minor ? " min" : ""}" points="${t.pads.map(pt).join(" ")}"/>`).join("");
+    const sides = d.sides.map(([p, q]) => { const [a, b] = [xy(p), xy(q)]; return `<line class="tz-side" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }).join("");
+    const dots = T.pads.map(({ pad }) => { const [x, y] = xy(pad); return `<circle class="tz-pad" cx="${x}" cy="${y}" r="2.2"/>`; }).join("");
+    const lit = d.notes.map((n) => { const [x, y] = xy(n.pad);
+      return `${n.out ? `<circle class="out" cx="${x}" cy="${y}" r="10"/>` : ""}<circle class="${n.role}" cx="${x}" cy="${y}" r="6.5"/>`; }).join("");
+    const home = `<circle class="tz-home" cx="0" cy="0" r="11"/>`;
+    const vb = [x0 * TZ, y0 * TZ, (x1 - x0) * TZ, (y1 - y0) * TZ].map((v) => +v.toFixed(2)).join(" ");
+    return `<svg class="tz" viewBox="${vb}" aria-hidden="true">${grid}${tris}${sides}${dots}${home}${lit}</svg>`;
   }
   const noteList = (ch) => [ch.bass.name, ...ch.voicing.map((n) => n.name)].join(" ");
 
@@ -1000,6 +1090,7 @@ function init() {
   function renderCard(move, minor = false) {
     const { chords, junctions } = minor ? M.minorCard(key, move.id, level) : M.card(key, move.id, level);
     const four = chords.length === 4;
+    const T = view === "tonnetz" ? M.tonnetzCard(chords, (minor ? M.panelMinorKey(key) : M.panelKey(key)).tonic) : null;
     let pianos = four ? `<span class="lead-in" aria-hidden="true"></span>` : "", juncs = "";
     chords.forEach((ch, i) => {
       if (i) {
@@ -1012,7 +1103,7 @@ function init() {
           ${j.tendencies.length ? `<p class="tt">${esc(j.tendencies.join("; "))}</p>` : ""}</div>`;
       }
       pianos += `<button type="button" class="pk" aria-label="${esc(t("Play {chord}: {notes}", { chord: ch.name, notes: noteList(ch) }))}">
-        <span class="cn">${esc(ch.name)}</span>${piano(ch)}<span class="rn">${esc(ch.num)}</span></button>`;
+        <span class="cn">${esc(ch.name)}</span>${T ? tonnetzFigure(T, i) : piano(ch)}<span class="rn">${esc(ch.num)}</span></button>`;
     });
     const cols = chords.map(() => "minmax(0, 1fr)").join(" 12px ");
     const el = $((minor ? "minor-" : "move-") + move.id), owner = (minor ? "minor-" : "card-") + move.id;
@@ -1190,31 +1281,40 @@ function init() {
   const setLevel = (l) => {
     level = l;
     varState = null;   // the start again, at the new level (a typed start unchanged: its chords are as typed)
-    for (const o of document.querySelectorAll(".seg button")) o.setAttribute("aria-pressed", String(o.dataset.level === l));
+    for (const o of document.querySelectorAll(".seg [data-level]")) o.setAttribute("aria-pressed", String(o.dataset.level === l));
+    setRicher(l !== "tri");
   };
-  for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => { setLevel(b.dataset.level); renderAll(); });
-  // With richer chords: off (the default), the moves that need more than triads (M.triadMoves), the parts after the
-  // cards and the level in the bar are hidden, and the level is triads; on, all are there
-  let richer = false;
+  for (const b of document.querySelectorAll(".seg [data-level]")) b.addEventListener("click", () => { setLevel(b.dataset.level); renderAll(); });
+  // Piano or Tonnetz: how the cards draw their chords (the bar's second switch), kept for the next visit
+  // (transcriptor.chordView); the piano first, as the guides' instrument panel starts on it
+  const setView = (v) => {
+    view = v === "tonnetz" ? "tonnetz" : "piano";
+    for (const o of document.querySelectorAll("#view-seg [data-view]")) o.setAttribute("aria-pressed", String(o.dataset.view === view));
+    document.body.classList.toggle("on-tonnetz", view === "tonnetz");
+  };
+  try { setView(localStorage.getItem(VIEW_KEY)); } catch (e) { setView("piano"); }
+  for (const b of document.querySelectorAll("#view-seg [data-view]")) b.addEventListener("click", () => {
+    setView(b.dataset.view);
+    try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* no storage */ }
+    renderAll();
+  });
+  // Richer chords, the level in the bar past Triads: at Triads (the default) the moves that need more than triads
+  // (M.triadMoves) and the parts after the cards are hidden; at Sevenths or Colour, all are there
   function setRicher(on) {
-    richer = on;
-    $("richer").checked = on;
     document.body.classList.toggle("richer", on);
     $("richer-part").hidden = !on;
     for (const m of D.moves) $("move-" + m.id).hidden = !on && !withTriads.has(m.id);
     for (const li of document.querySelectorAll("#jump [data-richer]")) li.hidden = !on;
-    document.querySelector(".guide-bar .seg").hidden = !on;
-    $("richer-said").textContent = on ? t("Pick how many notes each chord has in the bar at the top.")
-      : t("The moves below are played with major and minor triads only.");
-    if (!on && level !== "tri") { setLevel("tri"); renderAll(); }
   }
-  $("richer").addEventListener("change", () => setRicher($("richer").checked));
-  $("richer-show").addEventListener("click", () => { setRicher(true); $("richer").focus(); });
-  // A link to a part shown only with richer chords (proofs.html links to moves.html#reading) turns them on
+  // "Show them", under the cards at Triads: the level Sevenths
+  $("richer-show").addEventListener("click", () => {
+    setLevel("sev"); renderAll(); document.querySelector('.guide-bar [data-level="sev"]').focus();
+  });
+  // A link to a part shown only with richer chords (proofs.html links to moves.html#reading) turns them on (Sevenths)
   function follow() {
     const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (!target) return;
-    if (!richer && target.closest("[hidden], [data-switch]")) setRicher(true);
+    if (level === "tri" && target.closest("[hidden], [data-switch]")) { setLevel("sev"); renderAll(); }
     target.scrollIntoView();
   }
   renderAll();

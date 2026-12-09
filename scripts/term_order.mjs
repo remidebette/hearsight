@@ -12,7 +12,7 @@
 // stylesheets hide outright, or marked hidden, left out), at two levels:
 //   - first glance: outside a closed <details> (its <summary> is seen: "More: ..."), outside any other .more;
 //   - folded: inside a closed <details> or .more, or inside what a switch on the page shows (data-switch: moves.html's
-//     "With richer chords"), read even while hidden.
+//     richer chords, shown past Triads), read even while hidden.
 // Never counted: the top block (.guide-top: the tabs and the Tools menu), Previous / Next (nav.guide-pager), the
 // contents (nav.toc), the app's bar and the sticky bar of the key and sound menus (.appbar, .guide-bar: controls, as the
 // tabs are), the sources behind "i" (details.src, and the "i" mark itself), chips (a.term), a link whose text is a tab's

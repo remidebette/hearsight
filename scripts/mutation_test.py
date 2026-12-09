@@ -2589,7 +2589,7 @@ MUTANTS = [
     ("docs/moves.html", 'chords: back, tiles: [2, 0] }', 'chords: back, tiles: [1, 0] }',
      "Moves that work's V → I lights the tile of IV as V sounds"),
     ("scripts/term_order.mjs", "const fold = folded || switched ||", "const fold = folded ||",
-     "the order check reads what a switch shows (With richer chords) as first glance"),
+     "the order check reads what a switch shows (richer chords) as first glance"),
     ("scripts/term_order.mjs", "export const readPage = (page) => drawCards(parse(", "export const readPage = (page) => (parse(",
      "the order check does not read the cards Moves that work draws from its data"),
     ("scripts/term_order.mjs", ' || (node.tagName === "A" && TAB_NAMES.has(node.textContent.trim()))', "",
@@ -2700,6 +2700,13 @@ MUTANTS = [
      "the sketchpad: the map lights the next chord of the loop, not the one sounding"),
     ("docs/sketch.html", "    GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });\n", "",
      "the sketchpad: the instrument panel not shown what the loop plays"),
+    ("docs/moves.html", "return [Theory.gridSteps([0, 0], p), Math.abs(y)]; });", "return [Math.abs(y)]; });",
+     "the moves guide on the Tonnetz: a chord's root put on the tonic's row however far, not on the nearest pad"),
+    ("docs/moves.html", "{ pads: [[a, b], [a, b - 1], [a + 1, b - 1]], minor: true }",
+     "{ pads: [[a, b], [a + 1, b], [a + 1, b - 1]], minor: true }",
+     "the moves guide on the Tonnetz: a minor triad's triangle drawn as a major one's"),
+    ("docs/moves.html", "try { setView(localStorage.getItem(VIEW_KEY)); }", "try { setView(\"piano\"); }",
+     "the moves guide: the choice of piano or Tonnetz not kept for the next visit"),
 ]
 
 

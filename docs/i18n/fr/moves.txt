@@ -12,6 +12,15 @@ fr: Triades
 en: Colour
 fr: Couleur
 
+en: Chords drawn on
+fr: Accords dessinés sur
+
+en: Piano
+fr: Piano
+
+en: Tonnetz
+fr: Tonnetz
+
 en: Moves that work
 fr: Les enchaînements qui marchent
 
@@ -36,15 +45,6 @@ fr: V → I, la cadence parfaite (« authentic cadence ») : Open Music Theor
 en: In a key, three chords have names of their own: home, the <strong>tonic</strong> (I); the chord on the key's fourth note, the <strong>subdominant</strong> (IV); and the chord on its fifth note, the <strong>dominant</strong> (V). A move of two or three chords that ends a phrase is a <strong>cadence</strong>: V → I is the authentic cadence, IV → I the plagal one. In V → I, the dominant's third (B in C) rises a half step to home: it is the <strong>leading note</strong>. The cards below call these two The resolution and The amen.
 fr: Dans une tonalité, trois accords ont leur propre nom : l’accord de repos, la <strong>tonique</strong> (I) ; l’accord bâti sur la quatrième note de la tonalité, la <strong>sous-dominante</strong> (IV) ; et celui bâti sur la cinquième, la <strong>dominante</strong> (V). Deux ou trois accords qui terminent une phrase forment une <strong>cadence</strong> : V → I est la cadence parfaite, IV → I la cadence plagale. Dans V → I, la tierce de la dominante (B en C) monte d’un demi-ton vers la tonique : c’est la <strong>sensible</strong>. Plus bas, les cartes appellent ces deux cadences La résolution et L’amen.
 
-en: With
-fr: Avec les
-
-en: richer chords
-fr: accords enrichis
-
-en: The moves below are played with major and minor triads only.
-fr: Les enchaînements ci-dessous ne sont joués qu’avec des triades majeures et mineures.
-
 en: What the colours mean
 fr: Ce que disent les couleurs
 
@@ -63,6 +63,9 @@ fr: <i class="sw bass"></i>autre basse
 en: <i class="sw out"></i>outside the key
 fr: <i class="sw out"></i>hors de la tonalité
 
+en: <i class="sw home"></i>home note
+fr: <i class="sw home"></i>tonique
+
 en: <span class="tag strong">strong</span> step, 4th, 5th
 fr: <span class="tag strong">fort</span> ton, quarte, quinte
 
@@ -72,8 +75,14 @@ fr: <span class="tag weak">faible</span> tierce, triton, aucun
 en: <span class="mc res">↗</span> the half step to listen for
 fr: <span class="mc res">↗</span> le demi-ton à écouter
 
-en: on, this page also shows more moves, long progressions read move by move, a way to make another progression from one, how to read a chart and a minor key.
-fr: activés, la page montre aussi d’autres enchaînements, de longues grilles lues enchaînement par enchaînement, une façon de tirer une grille d’une autre, et comment lire une grille écrite et une tonalité mineure.
+en: The moves above are played with major and minor triads. Pick more notes in each chord in the bar at the top,
+fr: Les enchaînements ci-dessus sont joués en triades majeures et mineures. Choisissez plus de notes par accord dans la barre du haut,
+
+en: richer chords
+fr: accords enrichis
+
+en: , and this page also shows more moves, long progressions read move by move, a way to make another progression from one, how to read a chart and a minor key.
+fr: , et la page montre aussi d’autres enchaînements, de longues grilles lues pas à pas, une façon de tirer une grille d’une autre, comment lire une grille écrite et une tonalité mineure.
 
 en: Show them
 fr: Les afficher
@@ -740,6 +749,17 @@ fr: Aucune étape depuis {chord} ici : choisissez un autre accord.
 
 js: Not read: {names}
 fr: Non reconnu : {names}
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+en: With
+fr: Avec les
+
+en: The moves below are played with major and minor triads only.
+fr: Les enchaînements ci-dessous ne sont joués qu’avec des triades majeures et mineures.
+
+en: on, this page also shows more moves, long progressions read move by move, a way to make another progression from one, how to read a chart and a minor key.
+fr: activés, la page montre aussi d’autres enchaînements, de longues grilles lues enchaînement par enchaînement, une façon de tirer une grille d’une autre, et comment lire une grille écrite et une tonalité mineure.
 
 js: Pick how many notes each chord has in the bar at the top.
 fr: Choisissez dans la barre du haut combien de notes compte chaque accord.

@@ -373,28 +373,31 @@ describe("making another progression from one (moves.html #variations)", () => {
   });
 });
 
-// The page at the triad level: "With richer chords" off as it opens (the moves that need more than triads, the parts
-// after the cards and the level in the bar hidden, Home and two ways back drawn and played), on by its switch or by a
-// link to a part it shows
-describe("with richer chords (moves.html #richer)", () => {
+// The page at the triad level: richer chords off as it opens (the moves that need more than triads and the parts after
+// the cards hidden, Home and two ways back drawn and played), on at any level past Triads in the bar, by "Show them"
+// under the cards or by a link to a part it shows; no checkbox of its own
+describe("richer chords by the level in the bar (moves.html #richer-part)", () => {
   beforeEach(async () => { await new Promise((r) => setTimeout(r, 30)); location.hash = ""; load(); });
   const shown = (sel) => !$(sel).hidden;
-  it("opens off: triads only, the richer moves, the parts and the level hidden", () => {
-    expect($("#richer").checked).toBe(false);
+  it("opens at Triads: triads only, the richer moves and the parts hidden, the level shown", () => {
+    expect($("#richer")).toBeNull();
     expect([shown("#move-resolution"), shown("#move-tritone-sub"), shown("#move-two-five-iv"), shown("#richer-part"),
-      shown(".guide-bar .seg")]).toEqual([true, false, false, false, false]);
+      shown(".guide-bar .seg"), document.body.classList.contains("richer")]).toEqual([true, false, false, false, true, false]);
     expect(all("#cad-chords .sc b").map((b) => b.textContent)).toEqual(["C", "F", "G"]);
   });
-  it("shows them all when turned on, and back to triads when turned off", () => {
-    $("#richer").click();
-    expect([shown("#move-tritone-sub"), shown("#richer-part"), shown(".guide-bar .seg"), document.body.classList.contains("richer")])
-      .toEqual([true, true, true, true]);
+  it("shows them all at Sevenths and Colour, and hides them back at Triads", () => {
     $('.seg button[data-level="sev"]').click();
+    expect([shown("#move-tritone-sub"), shown("#richer-part"), document.body.classList.contains("richer")]).toEqual([true, true, true]);
     expect($("#move-resolution .nums").textContent).toBe("V7 → Imaj7");
-    $("#richer").click();
-    expect([shown("#move-tritone-sub"), shown("#richer-part"), $('.seg button[data-level="tri"]').getAttribute("aria-pressed")])
-      .toEqual([false, false, "true"]);
+    $('.seg button[data-level="col"]').click();
+    expect([shown("#move-tritone-sub"), shown("#richer-part")]).toEqual([true, true]);
+    $('.seg button[data-level="tri"]').click();
+    expect([shown("#move-tritone-sub"), shown("#richer-part"), document.body.classList.contains("richer")]).toEqual([false, false, false]);
     expect($("#move-resolution .nums").textContent).toBe("V → I");
+  });
+  it("Show them picks Sevenths", () => {
+    $("#richer-show").click();
+    expect([$('.seg button[data-level="sev"]').getAttribute("aria-pressed"), shown("#richer-part")]).toEqual(["true", true]);
   });
   it("plays V → I with the tiles of V then I lit", async () => {
     $("#cad-moves .playbtn").click();
@@ -404,6 +407,40 @@ describe("with richer chords (moves.html #richer)", () => {
   it("turns on for a link to a part it shows", () => {
     location.hash = "#reading";
     load();
-    expect([$("#richer").checked, shown("#richer-part")]).toEqual([true, true]);
+    expect([$('.seg button[data-level="sev"]').getAttribute("aria-pressed"), shown("#richer-part")]).toEqual(["true", true]);
+  });
+});
+
+// Piano or Tonnetz (the bar's second switch): the piano first; the Tonnetz draws every card's chords on one window of
+// the grid (the same pads under each chord, the triangles of the chord filled), kept for the next visit and read back;
+// the level switch untouched. Where each note lies is checked against the Python by scripts/guide_page_test.py
+// ("tonnetz"); this checks that the switch draws it
+describe("piano or Tonnetz (moves.html #view-seg)", () => {
+  beforeEach(async () => { await new Promise((r) => setTimeout(r, 30)); location.hash = ""; localStorage.clear(); load(); });
+  const pressed = () => all("#view-seg button").map((b) => b.getAttribute("aria-pressed"));
+  const grids = (card) => all(`${card} .pk svg`).map((s) => s.querySelectorAll(".tz-pad").length);
+  it("starts on the piano, and draws the cards on the Tonnetz when asked, kept for the next visit", () => {
+    expect(pressed()).toEqual(["true", "false"]);
+    expect(all("#move-resolution .pk svg.tz")).toHaveLength(0);
+    $('#view-seg [data-view="tonnetz"]').click();
+    expect(pressed()).toEqual(["false", "true"]);
+    expect(document.body.classList.contains("on-tonnetz")).toBe(true);
+    expect(all("#move-resolution .pk svg.tz")).toHaveLength(2);
+    const [g, c] = grids("#move-resolution");
+    expect(g).toBe(c);                                                      // one window under both chords
+    expect(all("#move-resolution .pk svg").map((s) => s.querySelectorAll(".tz-tri").length)).toEqual([1, 1]);
+    expect($('.seg [data-level="tri"]').getAttribute("aria-pressed")).toBe("true");
+    expect(localStorage.getItem("transcriptor.chordView")).toBe("tonnetz");
+    load();
+    expect([pressed(), all("#move-resolution .pk svg.tz").length]).toEqual([["false", "true"], 2]);
+    $('#view-seg [data-view="piano"]').click();
+    expect([all("#move-resolution .pk svg.tz").length, all("#move-resolution .pk svg .wk").length > 0]).toEqual([0, true]);
+  });
+  it("keeps the grid when a chord is tapped: only the sound and its highlight move", () => {
+    $('#view-seg [data-view="tonnetz"]').click();
+    const before = $("#move-resolution .pianos").innerHTML;
+    all("#move-resolution .pk")[0].click();
+    expect(all("#move-resolution .pk svg").map((s) => s.outerHTML).join("")).toBe(
+      before.match(/<svg[\s\S]*?<\/svg>/g).join(""));
   });
 });

@@ -81,8 +81,14 @@ fr: Au piano, chacune demande une nouvelle position de la main, et d’une chans
 en: Further: <a href="loops.html">Loops</a>, make your own.
 fr: Pour aller plus loin : <a href="loops.html">Boucles</a>, faites la vôtre.
 
-en: The notes leave the piano for the map
-fr: Les notes quittent le piano pour la carte
+en: The notes leave the piano and line up
+fr: Les notes quittent le piano et se mettent en ligne
+
+en: The line of notes, cut in four, stands up
+fr: La ligne de notes, coupée en quatre, se dresse
+
+en: The four runs land on the map
+fr: Les quatre morceaux se posent sur la carte
 
 en: 4 · The map
 fr: 4 · La carte
@@ -153,44 +159,23 @@ fr: Construire les deux <a class="term" href="chords.html" data-term="chord">acc
 en: Make a loop of your own and change it one place at a time.
 fr: Créer votre propre boucle et la modifier un accord à la fois.
 
-en: Bright and dark
-fr: Clair et sombre
-
 en: Make a loop brighter or darker by choosing which note feels like home.
 fr: Rendre une boucle plus claire ou plus sombre en choisissant la note sur laquelle elle se pose.
-
-en: Moves that work
-fr: Les enchaînements qui marchent
 
 en: Use the moves that come home, lift or add tension, and know their names.
 fr: Utiliser les enchaînements qui ramènent à la tonique, qui donnent de l’élan ou de la tension, et savoir les nommer.
 
-en: The map of chords
-fr: La carte des accords
-
 en: See on one map where you can go next, and which notes stay.
 fr: Voir sur une seule carte où aller ensuite, et quelles notes restent.
-
-en: Richer chords
-fr: Accords enrichis
 
 en: Add one more note, or a colour, to a plain three-note sound.
 fr: Ajouter une note de plus, ou une couleur, à un simple accord de trois notes.
 
-en: Other keys
-fr: Autres tonalités
-
 en: Move a loop to another home, and tell which homes are near.
 fr: Faire passer une boucle dans une autre tonalité, et savoir quelles tonalités sont proches.
 
-en: Math fun
-fr: Maths pour le plaisir
-
 en: Follow chains round the map that come back where they started, and turn music upside down.
 fr: Suivre sur la carte des chaînes qui reviennent à leur point de départ, et mettre la musique la tête en bas.
-
-en: What is proved
-fr: Ce qui est démontré
 
 en: See which of these rules a computer has checked, and where they come from.
 fr: Voir lesquelles de ces règles un ordinateur a vérifiées, et d’où elles viennent.
@@ -227,3 +212,29 @@ fr: La descente andalouse
 
 js: Royal road
 fr: La voie royale
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+en: The notes leave the piano for the map
+fr: Les notes quittent le piano pour la carte
+
+en: Bright and dark
+fr: Clair et sombre
+
+en: Moves that work
+fr: Les enchaînements qui marchent
+
+en: The map of chords
+fr: La carte des accords
+
+en: Richer chords
+fr: Accords enrichis
+
+en: Other keys
+fr: Autres tonalités
+
+en: Math fun
+fr: Maths pour le plaisir
+
+en: What is proved
+fr: Ce qui est démontré
