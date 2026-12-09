@@ -260,6 +260,9 @@ three for the variations (Variations.lean), a chord `root:quality:bass` (`-` for
                                                 their third, then eight qualities at each root move: 26,496 rows
   variationcharts.tsv  the chords, minor, loop, the options, then for each the chart it gives and the places
                   changed (`varApply`)          2,000 charts of moves and chords (`drawnVariation`)
+  ladder.tsv      the chords, minor, loop, then each rung's chart and the places added or changed (`ladder`)
+                                                the 2,000 drawn charts, and every pair of major, minor and
+                                                diminished triads in both keys, as a line and a loop: 7,184 rows
 
 one for a loop read as a mode or a mixture (ModeChain.lean), on loops of two chords and the guide's:
 
@@ -1001,6 +1004,20 @@ def variationChartsTable : String := String.join <| (List.range 2000).map fun i 
   s!"{moveChordsText cs}	{boolText minor}	{boolText loop}	{varOptionsText os}	{applied}
 "
 
+/-- A ladder as ladder.tsv writes it: each rung's chart and places, `chords/places`, ` | ` between two. -/
+def ladderText (rs : List (List Moves.MoveChord × List Nat)) : String :=
+  " | ".intercalate (rs.map fun (cs, ch) => s!"{moveChordsText cs}/{",".intercalate (ch.map toString)}")
+
+/-- `ladder` on the 2,000 drawn charts (`drawnVariation`, with their key and loop), then on every pair of major, minor
+    and diminished triads in a major and a minor key, as a line and as a loop: the chords, minor, loop, the rungs. -/
+def ladderTable : String :=
+  let triads : List Moves.MoveChord := [Moves.Quality.maj, .min, .dim].flatMap fun q => allPCs.map fun r => ⟨r, q, none⟩
+  let pairs : List (List Moves.MoveChord × Bool × Bool) := triads.flatMap fun a => triads.flatMap fun b =>
+    [false, true].flatMap fun minor => [false, true].map fun loop => ([a, b], minor, loop)
+  String.join <| ((List.range 2000).map drawnVariation ++ pairs).map fun (cs, minor, loop) =>
+    s!"{moveChordsText cs}	{boolText minor}	{boolText loop}	{ladderText (Variations.ladder minor loop cs)}
+"
+
 /-- `appliedIn true` and `appliedLoopIn true` (the key told minor) on the 2,000 lists drawn for a minor key
     (`drawnMinor`): the chords, the kinds without and with the loop. -/
 def appliedMinorTable : String := String.join <| (List.range 2000).map fun i =>
@@ -1486,6 +1503,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "bands.tsv") bandsTable
     IO.FS.writeFile (dir / "variations.tsv") variationsTable
     IO.FS.writeFile (dir / "variationcharts.tsv") variationChartsTable
+    IO.FS.writeFile (dir / "ladder.tsv") ladderTable
     IO.FS.writeFile (dir / "appliedminor.tsv") appliedMinorTable
     IO.FS.writeFile (dir / "line.tsv") lineTable
     IO.FS.writeFile (dir / "lineset.tsv") lineSetTable

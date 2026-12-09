@@ -128,7 +128,7 @@ says how many cases each function got):
               major and a minor key, as a line and as a loop), apply, words and read_back on every option, and
               rotations, on the catalogue's moves and the minor forms at three levels, the progressions and 300
               seeded charts of the catalogue's chords and of every quality on every root, some over one of
-              their notes
+              their notes; the ladder (ladder on the same and four loops of triads, key_seventh, ninth_of)
   chord_prior harte_degree, read_harte (Harte labels: shorthands, degree lists, omissions, a bass, odd ones),
               kind_of (every set of intervals), numeral (every root, kind, tonic), name and unname, motion
               (every pair of roots), roots_making; a ChordPrior counted from seeded made-up songs (loops of
@@ -3047,7 +3047,8 @@ def snap_variations():
     """variations: RULES; options, apply, rotations, words and read_back on the catalogue's moves and the minor forms
     at the three levels, the progressions, and seeded charts of the catalogue's chords and of every quality on every
     root (some over one of their notes), each in a major and a minor key, as a line and as a loop; `_played_twice` on the
-    first catalogue chords in each family; the guide's starts, as data, and the qualities they reach."""
+    first catalogue chords in each family; the guide's starts, as data, and the qualities they reach; the ladder on the
+    same charts and four loops of triads, key_seventh and ninth_of on every quality on every root."""
     rng = random.Random(53)
     home = moves._note(moves.MINOR_HOME)
     minor_form = [[moves.Chord(pitch.between(moves.HOME, pitch.up(home, c.root)), c.quality,
@@ -3088,6 +3089,14 @@ def snap_variations():
                                         for minor in (False, True)], variations._other),
             "variations._forms": table([(rule, c, None, None, minor) for rule in variations.RULE_IDS[:9]
                                         for c in every[::5] for minor in (False, True)], variations._forms),
+            "variations.ladder": table(flagged + [([moves.Chord(pitch.Interval(r), q) for r, q in rq], minor, loop)
+                                                  for rq in (((0, ""), (9, "m"), (5, ""), (7, "")), ((2, "m"), (7, ""), (0, "")),
+                                                             ((9, "m"), (2, "m"), (4, "")), ((11, "dim"), (4, ""), (9, "m")))
+                                                  for minor in (False, True) for loop in (False, True)], variations.ladder),
+            "variations.key_seventh": table([(c, a) for c in every for a in (None, every[(int(c.root) * 7 + 5) % len(every)],
+                                                                          moves.Chord(pitch.up(c.root, pitch.Interval(5)), ""))],
+                                            variations.key_seventh),
+            "variations.ninth_of": table([(c,) for c in every], variations.ninth_of),
             "variations._first_only": table([(o,) for o in
                                              ([variations.Option(r, 0, g) for r, g in
                                                (("applied-v7", (pool[0],)), ("diatonic-fifth", (pool[0],)),

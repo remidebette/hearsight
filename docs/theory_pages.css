@@ -887,3 +887,5 @@ html.st-onstage :is(.guide-bar, .guide-top .guide-row, .gt-peek) { opacity: 0; p
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
 
 .st-rail a[hidden] { display: none; }
+/* The Jazz tab's ladder (figure J3): the chords a rung adds or changes, underlined */
+#ld-chords button.new { text-decoration: underline 2px var(--major); text-underline-offset: 4px; }

@@ -198,6 +198,9 @@ for them the tables are a comparison on many inputs, not on all:
                         minor key as a loop (Variations.lean)
   variationcharts       variations.options and apply on 2,000 drawn charts of the catalogue's moves, the minor
                         forms and chords of every quality, some over one of their notes, the key and the loop drawn
+  ladder                variations.ladder (a chart jazzed up a rung at a time: sevenths, ii-Vs, tritone
+                        substitutes, ninths) on the 2,000 drawn charts and every pair of major, minor and diminished
+                        triads, in both keys, as a line and a loop (7,184)
   positions             loop_shape.positions (Tagg's home, outgoing, medial, incoming) on every cycle of 2 to 4
                         chords over C, E♭, F, G, A with each of the five as home (3,875; Positions.lean, where
                         more is proved by `decide` on cycles of up to five chords)
@@ -1672,6 +1675,18 @@ def check_variations():
     return report("variations", len(rows), diffs, firsts * 12 * 8)
 
 
+def check_ladder():
+    """Lean's `ladder` against variations.ladder: each rung's chart and the places added or changed, with the key and
+    the loop each row says."""
+    rows, diffs = read("ladder.tsv"), []
+    for given, minor, loop, lean in rows:
+        rungs = variations.ladder(variation_chart(given), home_minor=minor == "true", loop=loop == "true")
+        py = " | ".join(f"{move_chords_text(r.chart)}/{','.join(map(str, r.changed))}" for r in rungs)
+        if lean != py:
+            diffs.append(f"{given} (minor {minor}, loop {loop}): Lean {lean}, Python {py}")
+    return report("ladder", len(rows), diffs, 2000 + 36 * 36 * 4)
+
+
 def check_variation_charts():
     """Lean's `varOptions` and `varApply` against variations.options and apply on the drawn charts, with the key and
     the loop each row says: the same options, and each gives the same chart and changes the same places."""
@@ -1786,7 +1801,7 @@ def main():
     fails += check_minor_forms() + check_moves_minor() + check_bass_runs()
     fails += check_tendencies() + check_tendency_junctions()
     fails += check_applied() + check_applied_charts() + check_applied_minor() + check_across()
-    fails += check_variations() + check_variation_charts()
+    fails += check_variations() + check_variation_charts() + check_ladder()
     fails += check_positions() + check_shuttles()
     fails += check_more() + check_half_steps() + check_regions() + check_ring() + check_dance() + check_walks()
     fails += check_tours() + check_utt()

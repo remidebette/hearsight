@@ -280,7 +280,8 @@ TYPED_CHARTS = (("CMaj7 => FMaj7", 0), ("Cmaj7 Fmaj7", 0), ("Am, Dm, E7", 0), ("
 def variation_tables():
     """What the port of variations.py needs: the rules (RULES), their distances and degrees, the tables of qualities
     (MIXTURE, MINOR_OF, MAJOR_OF), the key's chords (DIATONIC, in the scale's order) and a diatonic fifth in scale steps,
-    the words (WHAT, BEFORE_V, OTHER_FORM); for a start typed by name, the letters' notes (pitch.NATURAL), the qualities
+    the words (WHAT, BEFORE_V, OTHER_FORM), the ladder's rungs and ninths (RUNG_IDS, NINTH_OF) and the
+    progressions it starts from (STARTS); for a start typed by name, the letters' notes (pitch.NATURAL), the qualities
     a name can have and the spellings read (moves.NAMED_QUALITIES, QUALITY_SPELLINGS, QUALITY_PREFIXES)."""
     v = variations
     return {
@@ -297,6 +298,7 @@ def variation_tables():
         "spellings": dict(chord_moves.QUALITY_SPELLINGS), "prefixes": [list(p) for p in chord_moves.QUALITY_PREFIXES],
         "mixture": {str(int(d)): dict(t) for d, t in v.MIXTURE.items()},
         "minorOf": dict(v.MINOR_OF), "majorOf": dict(v.MAJOR_OF), "what": dict(v.WHAT),
+        "rungs": list(v.RUNG_IDS), "ninthOf": dict(v.NINTH_OF), "starts": v.starts_data(),
     }
 
 
@@ -534,6 +536,8 @@ process.stdin.on("end", () => {
       return v.chart.map(chordText).join(" ") + "/" + v.changed.join(","); }).join(" | "),
       T.rotations(chart).map((r) => r.map(chordText).join(" ")).join(" | ")];
   });
+  out.ladder = varied.charts.map(([chart, minor, loop]) => T.jazzLadder(chart, minor, loop)
+    .map((r) => r.id + ":" + r.chart.map(chordText).join(" ") + "/" + r.changed.join(",")).join(" | "));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -1683,6 +1687,10 @@ def main():
     where = lambda i: f"{chart_text(var_cases[i][0])} (minor {var_cases[i][1]}, loop {var_cases[i][2]})"  # noqa: E731
     report(f"options, the chart each gives and the rotations on {len(var_cases)} charts: the catalogue, the minor forms, "
            "the progressions, the guide's starts, 2,000 drawn (variations.options, apply, rotations)", got["varied"], want, where)
+    want_ladder = [" | ".join(f"{r.id}:{chart_text(r.chart)}/{','.join(map(str, r.changed))}"
+                              for r in variations.ladder(chart, minor, loop)) for chart, minor, loop in var_cases]
+    report(f"the ladder (sevenths, ii-Vs, tritone substitutes, ninths) on the same {len(var_cases)} charts "
+           "(variations.ladder)", got["ladder"], want_ladder, where)
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")

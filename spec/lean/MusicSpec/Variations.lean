@@ -43,7 +43,10 @@ above each degree of the key is a degree of the key, 7 half steps up but from th
 (`diatonic_fifth_degrees`), and the chord it puts in front of a dominant on a degree of the key is that dominant's
 applied ii or V (`diatonic_fifth_before_dominant`); (k) the leading-tone diminished chord in front of a major, minor
 or dominant chord on any root reads back as an applied dominant (`leading_tone_before_reads_back`); (l) the IV put in
-front of a chord holds its root (`plagal_holds_root`). And for every chart: no option offered plays a chord twice (a
+front of a chord holds its root (`plagal_holds_root`); (m) the ladder, a chart
+jazzed up one rung at a time (`ladder`, the Jazz tab's figure J3): C Am F G as a loop up its five rungs
+(`pop_loop_ladder`), and the seventh chords and ninths it writes hold the chords they came from (`key_seventh_holds`,
+`ninth_holds`). And for every chart: no option offered plays a chord twice (a
 replacement equal to the chord before or after it, chords added whose first is the chord already before:
 `options_never_twice`; `playedTwice` leaves it out). On 12 notes: the distances and degrees of the rules, the tables of
 qualities; the order of the options, the places and the rotations are not. The words, the read-back to the finder
@@ -628,6 +631,113 @@ theorem plagal_holds_root : ∀ x : PC,
     (iiVTargets.all fun q => match gives .plagal false ⟨x, q, none⟩ none none with
       | some [g] => (notesOf g).contains x && g.root == x + 5
       | _ => false) = true := by
+  decide
+
+/-! ## The ladder: a chart jazzed up a rung at a time (the Jazz tab's figure J3) -/
+
+/-- On 12 notes: a triad as the seventh chord on its root: on a degree of the key holding the key's triad there, the
+    key's seventh chord (`diatonic`); off the key, a major triad a fifth above the chord after it a dominant seventh,
+    another major triad a maj7, a minor triad a m7, a diminished triad a diminished seventh. Any other chord is kept;
+    the bass is kept where the new chord holds it. -/
+def keySeventh (c : MoveChord) (after : Option MoveChord) : MoveChord :=
+  let onKey : Option Quality := match diatonic.find? (·.1 == c.root) with
+    | some (_, t, s) => if t == c.quality then some s else none
+    | none => none
+  let q : Option Quality := match c.quality with
+    | .maj => some (onKey.getD (if (after.map fun a => a.root - c.root == 5).getD false then .dom7 else .maj7))
+    | .min => some (onKey.getD .m7)
+    | .dim => some (onKey.getD .dim7)
+    | _ => none
+  match q with
+  | some q => ⟨c.root, q, heldBass c q⟩
+  | none => c
+
+/-- On 12 notes: a maj7, m7 or dominant seventh chord with its ninth added where the key holds it (Cmaj9, Dm9, G9; Em7
+    and E7 are kept, their ninth F♯ is off the key). Any other chord is kept. -/
+def ninthOf (c : MoveChord) : MoveChord :=
+  let q : Option Quality := match c.quality with
+    | .maj7 => some .maj9 | .m7 => some .m9 | .dom7 => some .dom9 | _ => none
+  match q with
+  | some q => if diatonic.any (·.1 == c.root + 2) then ⟨c.root, q, heldBass c q⟩ else c
+  | none => c
+
+/-- The places where two charts of the same length differ. -/
+def changedPlaces (cs new : List MoveChord) : List Nat :=
+  (List.range cs.length).filter fun i => cs[i]? != new[i]?
+
+/-- The ladder's second rung: each chord as `keySeventh`, with the chord after it. -/
+def rungSevenths (loop : Bool) (cs : List MoveChord) : List MoveChord :=
+  (List.range cs.length).filterMap fun i => cs[i]?.map fun c => keySeventh c (around cs i loop).2
+
+/-- The ii-V put in front of chord i where the rule offers one (its first form) and it plays no chord twice. -/
+def iiVAdds (minor loop : Bool) (cs : List MoveChord) (i : Nat) : List MoveChord :=
+  match cs[i]? with
+  | none => []
+  | some c =>
+    let (b, a) := around cs i loop
+    match gives .iiV minor c b a with
+    | some g => if playedTwice .iiV g b a then [] else g
+    | none => []
+
+/-- The ladder's third rung, each chord marked added or not: the ii-Vs in front of their chords; in a loop the first
+    chord's at the end, in the time of the last. -/
+def rungIiVs (minor loop : Bool) (cs : List MoveChord) : List (MoveChord × Bool) :=
+  let items := (List.range cs.length).flatMap fun i =>
+    (if loop && i == 0 then [] else (iiVAdds minor loop cs i).map (·, true)) ++ cs[i]?.toList.map (·, false)
+  items ++ (if loop then (iiVAdds minor loop cs 0).map (·, true) else [])
+
+/-- Chord i, replaced by its tritone substitute when it is a dominant a fifth above the chord after it and the
+    substitute plays no chord twice. -/
+def tritoneSub (minor loop : Bool) (cs : List MoveChord) (i : Nat) (c : MoveChord) : MoveChord :=
+  let (b, a) := around cs i loop
+  match gives .tritone minor c b a, a with
+  | some g, some x => if x.root - c.root == 5 && !playedTwice .tritone g b a then g.headD c else c
+  | _, _ => c
+
+/-- The ladder's fourth rung: every such dominant replaced at once, each against the rung below. -/
+def rungTritone (minor loop : Bool) (cs : List MoveChord) : List MoveChord :=
+  (List.range cs.length).filterMap fun i => cs[i]?.map (tritoneSub minor loop cs i)
+
+/-- The ladder: the chart, then four rungs, each made from the one below (sevenths, ii-Vs in front, tritone
+    substitutes, ninths), with the places added or changed. -/
+def ladder (minor loop : Bool) (cs : List MoveChord) : List (List MoveChord × List Nat) :=
+  let one := rungSevenths loop cs
+  let items := rungIiVs minor loop one
+  let two := items.map (·.1)
+  let three := rungTritone minor loop two
+  let four := three.map ninthOf
+  [(cs, []), (one, changedPlaces cs one),
+   (two, (List.range items.length).filter fun k => (items[k]?.map (·.2)).getD false),
+   (three, changedPlaces two three), (four, changedPlaces three four)]
+
+/-- A chord of the ladder's worked example, in root position. -/
+def lc (r : PC) (q : Quality) : MoveChord := ⟨r, q, none⟩
+
+/-- C Am F G as a loop, up the ladder: Cmaj7 Am7 Fmaj7 G7; the ii-Vs Bø7 E7, Gm7 C7, Am7 D7 in front of Am7, Fmaj7
+    and G7 (none before Cmaj7: G7 is its V); E7, C7, D7 and G7 by their substitutes B♭7, G♭7, A♭7 and D♭7, a bass
+    falling by half steps; then the ninths the key holds. -/
+theorem pop_loop_ladder :
+    (ladder false true [lc 0 .maj, lc 9 .min, lc 5 .maj, lc 7 .maj]).map (·.1) =
+      [[lc 0 .maj, lc 9 .min, lc 5 .maj, lc 7 .maj],
+       [lc 0 .maj7, lc 9 .m7, lc 5 .maj7, lc 7 .dom7],
+       [lc 0 .maj7, lc 11 .m7b5, lc 4 .dom7, lc 9 .m7, lc 7 .m7, lc 0 .dom7, lc 5 .maj7, lc 9 .m7, lc 2 .dom7,
+        lc 7 .dom7],
+       [lc 0 .maj7, lc 11 .m7b5, lc 10 .dom7, lc 9 .m7, lc 7 .m7, lc 6 .dom7, lc 5 .maj7, lc 9 .m7, lc 8 .dom7,
+        lc 1 .dom7],
+       [lc 0 .maj9, lc 11 .m7b5, lc 10 .dom9, lc 9 .m9, lc 7 .m9, lc 6 .dom7, lc 5 .maj9, lc 9 .m9, lc 8 .dom7,
+        lc 1 .dom7]] := by
+  decide
+
+/-- Every chord the second rung writes holds the chord it came from, on every root, whatever the chord after it. -/
+theorem key_seventh_holds : ∀ x d : PC,
+    (Quality.every.all fun q => (notesOf (lc x q)).all
+      ((notesOf (keySeventh (lc x q) (some (lc (x + d) .maj)))).contains)) = true := by
+  decide +kernel
+
+/-- Every chord the top rung writes holds the chord it came from, and a ninth is added only where the key holds it. -/
+theorem ninth_holds : ∀ x : PC,
+    (Quality.every.all fun q => (notesOf (lc x q)).all ((notesOf (ninthOf (lc x q))).contains) &&
+      (ninthOf (lc x q) == lc x q || diatonic.any (·.1 == x + 2))) = true := by
   decide
 
 end Variations

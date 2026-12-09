@@ -34,6 +34,7 @@ try {
     <li><a href="#progressions">Progressions of sevenths</a></li>
     <li><a href="#guide-tone-lines">Guide-tone lines</a></li>
     <li><a href="#tensions">Tensions and avoid notes</a></li>
+    <li><a href="#ladder">Jazz up a loop</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html#proved-shapes">What is proved ↗</a></li>
   </ol>
@@ -121,13 +122,48 @@ them. In a major key: Imaj7 avoids the 11; ii7 avoids nothing; iii7 avoids the �
 (its ♯11 is the bright note of <a href="keys.html">Lydian</a>); V7 avoids the 11; vi7 avoids the ♭13; viiø7 avoids the
 ♭9. An avoid note is not forbidden: played as a passing note it is fine, held over the chord it changes its sound.</p>
 </details>
+<h2 id="ladder">Jazz up a loop</h2>
+<p>A pop loop becomes a jazz one in four steps, each adding one idea to the step below: the chords take their
+sevenths; each chord gets its own two-five in front, as if it were home for a moment; each dominant gives way to the
+one a tritone away; the chords take the ninths the key holds. Climb one rung at a time and play each twice.</p>
+<figure id="ld-fig">
+<p class="keybar" id="ld-starts" role="group" aria-label="The loop to start from"></p>
+<p class="loopbar" id="ld-rungs" role="group" aria-label="The rung"></p>
+<div class="sh-wrap"><svg id="ld-svg" viewBox="0 0 356 314" role="group" aria-labelledby="ld-t"><title id="ld-t">The Tonnetz of the key, the chord playing lit and the one before it dimmed</title></svg></div>
+<p class="keybar ld-chips" id="ld-chords" role="group" aria-label="The chords of this rung"></p>
+<p class="keybar"><button type="button" id="ld-play" data-seq data-label="Play">Play</button></p>
+<p class="say" id="ld-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure J3</strong> <b class="cap">Try</b> I vi IV V: play the triads,
+then each rung in turn. The new chords of a rung are underlined. On the two-fives rung the loop doubles in length; on
+the next, listen to the bass: it now falls by half steps. Then go back down to the triads.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Each rung is a rule of
+<a href="moves.html">Moves</a>, applied wherever it fits: the key's seventh chords; the applied ii-V, as a ii-V-I in
+the chord's own key (Open Music Theory, version 2, “ii-V-I”, pp. 546–547, and “Embellishing Chords”, pp. 551–552);
+the tritone substitution (“Substitutions”, p. 558; M. Rohrmeier, “The Syntax of Jazz Harmony”, <em>Music Theory and
+Analysis</em> 7(1), 2020, rule (18), p. 22); a ninth as one of the chord's tensions in the key (D. Tymoczko, <em>A
+Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354). The order of the rungs is ours. Stated and
+checked in the spec (<a href="proofs.html#proved-loops">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: what each rung does, exactly</summary>
+<p><strong>Sevenths.</strong> A chord of the key takes the key's seventh (I: maj7, ii and vi: m7, V: 7, vii: ø7). A
+major chord from outside the key that falls a fifth to the next chord becomes a dominant seventh; another a maj7.</p>
+<p><strong>Two-fives.</strong> In front of each chord goes the m7 and the dominant seventh that lead to it (the ø7 for
+a minor chord), unless the chord before already is its V or its ii. In a loop, the first chord's two-five goes at the
+end, in the time of the last chord.</p>
+<p><strong>Tritone subs.</strong> Each dominant seventh that falls a fifth to the next chord is replaced by the
+dominant a tritone away: the same two <a href="#guide-tones">guide tones</a>, a bass
+that slides down a half step instead.</p>
+<p><strong>Ninths.</strong> A maj7, m7 or dominant chord takes its ninth where that note is in the key: never an avoid
+note (<a href="#tensions">Tensions</a>). E7 and the substitutes keep their plain seventh, their ninth being outside the key.</p>
+</details>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
 </main>
 </div>
 
 <script src="theory_pages.js"></script>
 <script>
-// The figure of the Jazz tab: progressions of seventh chords (J1), whole chords or their guide tones only. The music
+// The figures of the Jazz tab: progressions of seventh chords (J1), whole chords or their guide tones only; tensions
+// (J2); a loop jazzed up a rung at a time (J3, Theory.jazzLadder). The music
 // theory is hearsight/webui/theory.js's (Theory: PROGRESSIONS, progression, progressionSteps, guideTones, guideSteps,
 // keyChord, keySevenths, footprint, shapeTriangles, shapeLines, ringed); the key, the sound and the grid's notes are
 // docs/theory_pages.js's (g); this page's own rules are its drawings, the same as those of docs/shapes.html: the patch
@@ -362,12 +398,78 @@ TheoryPages.run(function (g) {
     }
   });
 
+  // ---------------------------------------------------------------- figure J3: jazz up a loop
+  const VT = Theory.TABLES.variations;
+  const RUNG_LABELS = { triads: "Triads", sevenths: "Sevenths", "ii-v": "Two-fives", tritone: "Tritone subs", ninths: "Ninths" };
+  // ladderFigure: the start `st` (variations.STARTS, its triads) in the key `tonic`, minor or major, named with
+  // `names`: its chords written up from the key's major home (the home note, or a minor third above it in a minor
+  // key), each rung of Theory.jazzLadder with its chords as [root, shape], names, whether added or changed, their
+  // drawings (the first near the middle, each next near the one before: place) and the words of what changed. Pure:
+  // scripts/guide_page_test.py runs it in Node for every start in the 24 keys against variations.ladder.
+  function ladderFigure(st, tonic, minor, names) {
+    const home = minor ? Theory.up(tonic, -VT.degrees.minorHome) : tonic;
+    const rungs = Theory.jazzLadder(st.tri, st.minor, st.loop).map((r, k, all) => {
+      const feet = [];
+      const chords = r.chart.map((c, i) => {
+        const chord = [Theory.up(home, c[0]), c[1]];
+        feet.push(place(chord, tonic, i ? feet[i - 1].at : CENTRE));
+        return { chord, name: Theory.shapeName(chord, names), added: r.changed.includes(i), foot: feet[i] };
+      });
+      const nm = (i) => chords[i].name, was = k ? all[k - 1].chart : [];
+      const before = (i) => Theory.shapeName([Theory.up(home, was[i][0]), was[i][1]], names);
+      const pairs = () => r.changed.map((i) => `${before(i)} → ${nm(i)}`).join(", ");
+      const say = r.id === "triads" ? `The loop as written: ${chords.map((c) => c.name).join(" ")}.`
+        : r.id === "ii-v" ? (r.changed.length ? `Two-fives put in front: ${r.changed.map(nm).join(" ")}.` : "No chord takes a two-five here.")
+        : r.changed.length ? `${RUNG_LABELS[r.id]}: ${pairs()}.` : `${RUNG_LABELS[r.id]}: nothing changes here.`;
+      return { id: r.id, label: RUNG_LABELS[r.id], chords, say };
+    });
+    return { name: st.name, loop: st.loop, rungs, patch: gridPatch(tonic) };
+  }
+  const ld = { start: 1, rung: 0, at: 0, fig: null, playing: false };
+  function renderLadder() {
+    const f = ladderFigure(VT.starts[ld.start], g.tonic, g.minor, names), r = f.rungs[ld.rung];
+    ld.fig = f;
+    ld.at = Math.min(ld.at, r.chords.length - 1);
+    document.getElementById("ld-starts").innerHTML = VT.starts.map((st, i) =>
+      `<button type="button" data-ld-start="${i}" aria-pressed="${i === ld.start}">${Util.esc(st.name)}</button>`).join("");
+    document.getElementById("ld-rungs").innerHTML = f.rungs.map((x, i) =>
+      `<button type="button" data-ld-rung="${i}" aria-pressed="${i === ld.rung}">${i + 1} ${Util.esc(x.label)}</button>`).join("");
+    document.getElementById("ld-chords").innerHTML = r.chords.map((c, i) =>
+      `<button type="button" data-ld-chord="${i}" class="${c.added ? "new" : ""}${ld.playing && i === ld.at ? " snd" : ""}" aria-pressed="${i === ld.at}">${Util.esc(c.name)}</button>`).join("");
+    const lit = [];
+    if (ld.at > 0) lit.push({ foot: r.chords[ld.at - 1].foot, cls: "past" });
+    lit.push({ foot: r.chords[ld.at].foot, cls: "on" });
+    if (ld.playing) lit.push({ foot: r.chords[ld.at].foot, cls: "snd" });
+    drawGrid(document.getElementById("ld-svg"), f.patch, lit, [], [], `${f.name}, ${r.label}: ${r.chords.map((c) => c.name).join(" ")}`);
+    document.getElementById("ld-say").textContent = r.say;
+  }
+  const ldPlay = document.getElementById("ld-play");
+  document.getElementById("ld-fig").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b === ldPlay) {
+      if (g.extra && g.extra.ladder) { stopExtra(); return; }
+      const r = ld.fig.rungs[ld.rung];
+      playSeq(r.chords.map((c, i) => ({ chord: chordObj(c.chord), key: playKey(), i })), ld.fig.loop,
+        (s) => { ld.playing = true; ld.at = s.i; renderLadder(); },
+        () => { ld.playing = false; renderLadder(); ldPlay.textContent = ldPlay.dataset.label; });
+      g.extra.ladder = true;
+      ldPlay.textContent = "Stop";
+      return;
+    }
+    stopExtra();
+    if (b.dataset.ldStart !== undefined) { ld.start = +b.dataset.ldStart; ld.at = 0; renderLadder(); return; }
+    if (b.dataset.ldRung !== undefined) { ld.rung = +b.dataset.ldRung; ld.at = 0; renderLadder(); return; }
+    if (b.dataset.ldChord !== undefined) { ld.at = +b.dataset.ldChord; renderLadder(); sound(chordObj(ld.fig.rungs[ld.rung].chords[ld.at].chord), playKey()); }
+  });
+
   // A new key: the figures start again from the key's home note
   function keyChanged() {
     names = g.names;
     sc.own = null; sc.step = 0;
     tn.at = 0;
-    renderProgression(); renderTensions();
+    ld.at = 0;
+    renderProgression(); renderTensions(); renderLadder();
   }
   g.onKey(keyChanged);
   keyChanged();

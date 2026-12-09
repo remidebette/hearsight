@@ -4478,24 +4478,25 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, shapes, sevenths, paths, tensions } = JSON.parse(input);
+  const { code, theory, names, shapes, sevenths, paths, tensions, ladders } = JSON.parse(input);
   const Theory = require(theory);
   // the page's own figures (docs/shapes.html: A and B; docs/jazz.html: J1), each list run on the page that holds its figure
-  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure"].map((n) =>
+  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure", "ladderFigure"].map((n) =>
     `${n}: typeof ${n} === "undefined" ? null : ${n}`).join(", ") + " };")(Theory);
   process.stdout.write(JSON.stringify({
     shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
     sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
     paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)),
-    tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)) }));
+    tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)),
+    ladders: ladders.map(([i, tonic, minor]) => f.ladderFigure(Theory.TABLES.variations.starts[i], tonic, minor, names)) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
 SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "size", "CENTRE", "voicesText")
 SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure")
 # The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): the same drawing helpers, its own figure
-JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText")
-JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure")
+JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText", "VT", "RUNG_LABELS")
+JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure", "ladderFigure")
 SHAPE_MEASURES = {"halfSteps": "half_steps", "kept": "kept"}
 
 
@@ -4541,8 +4542,11 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     got: dict = {}
     tension_cases = [([int(k.chord.root), k.chord.shape], t, minor) for t, minor in keys
                      for k in shapes.key_sevenths(PitchClass(t), "minor" if minor else "major")]
-    for name, runs in (("shapes.html", {"shapes": shape_cases, "sevenths": seventh_cases, "paths": [], "tensions": []}),
-                       ("jazz.html", {"shapes": [], "sevenths": [], "paths": path_cases, "tensions": tension_cases})):
+    ladder_cases = [(i, t, minor) for t, minor in keys for i in range(len(variations.STARTS))]
+    for name, runs in (("shapes.html", {"shapes": shape_cases, "sevenths": seventh_cases, "paths": [], "tensions": [],
+                                        "ladders": []}),
+                       ("jazz.html", {"shapes": [], "sevenths": [], "paths": path_cases, "tensions": tension_cases,
+                                      "ladders": ladder_cases})):
         done = subprocess.run([node, "-e", SHAPES_RUNNER], input=json.dumps({
             "code": cut[name], "theory": shared_files(docs)["theory"], "names": names, **runs}),
             capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
@@ -4719,6 +4723,25 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                 bad.append(f"{where}: the tension {x['name']} drawn at {x['at']}, not the nearest copy of its note")
         if all(not x["avoid"] for x in got_ts) != ("no avoid note" in fig["say"]):
             bad.append(f"{where}: the words {fig['say']!r} do not say its avoid notes")
+    # Figure J3 (Jazz): each start up the ladder in the 24 keys, against variations.ladder written from the major home
+    for fig, (i, t, minor) in zip(got["ladders"], ladder_cases, strict=True):
+        n += 1
+        st = variations.STARTS[i]
+        home = next(PitchClass(h) for h in range(12) if up(PitchClass(h), moves.MINOR_HOME) == t) if minor else PitchClass(t)
+        where = f"docs/jazz.html, ladderFigure {st.name} in {names[t]} {'minor' if minor else 'major'}"
+        want = variations.ladder(st.tri, st.minor, st.loop)
+        if [r["id"] for r in fig["rungs"]] != [r.id for r in want]:
+            bad.append(f"{where}: rungs {[r['id'] for r in fig['rungs']]}")
+            continue
+        for r, w in zip(fig["rungs"], want, strict=True):
+            chords = [[int(up(home, c.root)), c.quality] for c in w.chart]
+            if [c["chord"] for c in r["chords"]] != chords or [k for k, c in enumerate(r["chords"]) if c["added"]] != list(w.changed):
+                bad.append(f"{where}, {r['id']}: {[c['chord'] for c in r['chords']]}, not variations.ladder's {chords} {w.changed}")
+                continue
+            for k, c in enumerate(r["chords"]):
+                bad += foot_bad(f"{where}, {r['id']} chord {k + 1}", c["foot"], shapes.Chord(PitchClass(c["chord"][0]), c["chord"][1]), t,
+                                r["chords"][k - 1]["foot"]["at"] if k else [0, 0])
+        bad += patch_bad(where, fig["patch"], t)
     if len(re.findall(r'class="unheard"', page)) < 2 or 'class="unheard"' not in jazz:
         bad.append("docs/shapes.html or jazz.html: a figure without its mark not yet heard")
     if ".sh-wrap svg .mv-dots { pointer-events: auto; }" not in page:   # the other figures' dots let clicks through
