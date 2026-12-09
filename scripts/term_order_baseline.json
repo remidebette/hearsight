@@ -1,6 +1,10 @@
 {
  "start.html": {
-  "first": {},
+  "first": {
+   "chord": 1,
+   "major": 2,
+   "minor": 1
+  },
   "folded": {}
  },
  "notes.html": {
@@ -37,12 +41,12 @@
  "moves.html": {
   "first": {},
   "folded": {
-   "colour note": 8,
-   "diminished": 10,
+   "colour note": 4,
+   "diminished": 8,
    "half-diminished": 3,
-   "seventh": 23,
+   "seventh": 15,
    "slash chord": 1,
-   "suspended": 6,
+   "suspended": 3,
    "tritone substitution": 1,
    "voice leading": 1
   }

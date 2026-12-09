@@ -16,7 +16,7 @@ en: Start
 fr: Départ
 
 en: Notes: notes, half steps
-fr: Notes : notes, demi-tons
+fr: Notes : notes, demi-tons
 
 en: Notes
 fr: Notes
@@ -40,16 +40,16 @@ en: Modes
 fr: Modes
 
 en: Moves that work: chord moves, cadences
-fr: Les enchaînements qui marchent : enchaînements d’accords, cadences
+fr: Enchaînements clés : accords, cadences
 
 en: Moves
 fr: Enchaînements
 
-en: The map of chords: Tonnetz
-fr: La carte des accords : Tonnetz
+en: The grid of chords: Tonnetz
+fr: La grille des accords : Tonnetz
 
-en: Map
-fr: Carte
+en: Grid
+fr: Grille
 
 en: Richer chords: sevenths
 fr: Accords enrichis : septièmes
@@ -64,7 +64,7 @@ en: Keys
 fr: Tonalités
 
 en: Math fun: cycles, tours, the mirror
-fr: Maths pour le plaisir : cycles, tours, le miroir
+fr: Côté maths : cycles, tours, miroir
 
 en: Math
 fr: Maths
@@ -85,10 +85,10 @@ en: The live listener and study mode need the program on a computer: <a href="..
 fr: L’écoute en direct et le mode étude demandent le programme sur un ordinateur : <a href="../README.md#setup">comment l’installer</a>.
 
 en: Sketchpad
-fr: Carnet de croquis
+fr: Atelier
 
 en: Exquis layouts
-fr: Dispositions de l’Exquis
+fr: Grilles Exquis
 
 en: How the code fits together
 fr: Comment le code s’articule
@@ -121,7 +121,7 @@ en: Previous and next
 fr: Précédent et suivant
 
 en: not yet heard
-fr: pas encore écouté
+fr: à écouter
 
 en: B♭ minor
 fr: B♭ mineur
@@ -181,10 +181,10 @@ js: Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleit
 fr: Échantillons des instruments : soundfont Fluid R3 GM (CC BY 3.0), pré-rendue par gleitz/midi-js-soundfonts.
 
 js: It runs on your own computer, not on this site.
-fr: Elle fonctionne sur votre propre ordinateur, pas sur ce site.
+fr: Elle tourne sur ton ordinateur, pas sur ce site.
 
 js: port {port} of your computer
-fr: le port {port} de votre ordinateur
+fr: le port {port} de ton ordinateur
 
 js: Names
 fr: Noms
@@ -214,16 +214,16 @@ js: Arpeggios
 fr: Arpèges
 
 js: Tonnetz: triads
-fr: Tonnetz : triades
+fr: Tonnetz : triades
 
 js: Tonnetz: sevenths
-fr: Tonnetz : septièmes
+fr: Tonnetz : septièmes
 
 js: Tonnetz: extensions
-fr: Tonnetz : extensions
+fr: Tonnetz : extensions
 
 js: Tonnetz: all
-fr: Tonnetz : tout
+fr: Tonnetz : tout
 
 js: The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.
 fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide reste muet.
@@ -241,7 +241,7 @@ js: Chords
 fr: Accords
 
 js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes
-fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (maintenez et balayez un accord connu, jusqu’à quatre notes), extensions (un accord connu de toute taille), ou tout (une note seule aussi, toutes les notes balayées). Toucher un côté joue ses deux notes
+fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (maintiens et balaie un accord connu, jusqu’à quatre notes), extensions (tout accord connu), ou tout (note seule ou n’importe quelles notes balayées). Toucher un côté joue ses deux notes
 
 js: major
 fr: majeur
@@ -313,13 +313,13 @@ js: {panel}: {how}
 fr: {panel} : {how}
 
 js: drag its edge, or the left and right arrow keys; double-click for the default width
-fr: faites glisser son bord, ou utilisez les flèches gauche et droite ; double-clic pour la largeur par défaut
+fr: glisse le bord ou utilise les flèches gauche/droite ; double-clic pour la largeur par défaut
 
 js: drag its corner, or the arrow keys; double-click for the default size
-fr: faites glisser son coin, ou utilisez les flèches ; double-clic pour la taille par défaut
+fr: glisse le coin ou utilise les flèches ; double-clic pour la taille par défaut
 
 js: drag it up or down, or the up and down arrow keys; double-tap for the default height
-fr: faites-le glisser vers le haut ou le bas, ou utilisez les flèches haut et bas ; touchez deux fois pour la hauteur par défaut
+fr: glisse vers le haut ou le bas, ou utilise les flèches ; double-tap pour la hauteur par défaut
 
 js: The chords on the Exquis pads
 fr: Les accords sur les pads de l’Exquis
@@ -349,7 +349,7 @@ js: Close
 fr: Fermer
 
 js: Drag to resize; double-click: the default size
-fr: Faites glisser pour redimensionner ; double-clic : la taille par défaut
+fr: Glisser pour redimensionner ; double-clic : taille par défaut
 
 js: {a} and {b}
 fr: {a} et {b}
@@ -418,25 +418,25 @@ js: Light the notes sounding on the keyboard itself, in green, on its own layout
 fr: Allume sur le clavier lui-même, en vert et selon sa propre disposition, les notes qui sonnent (sur une page de morceau ou d’écoute en direct, un accord pointé : toutes ses notes ; dans un guide, chaque accord joué jusqu’au suivant). Depuis ce navigateur (Chrome ou Edge, qui demandent une fois l’accès aux appareils MIDI) ou, dans un guide servi par l’application, par le PC auquel le clavier est branché (depuis un téléphone aussi). Le clavier joue comme d’habitude et l’application Exquis peut rester connectée
 
 js: Show the page's key on the keyboard's own scale display: its tonic and scale light as a key set on the Exquis does, and follow the key the page shows. It uses the Exquis's Developer Mode on its other-buttons zone only, so the pads play as usual (velocity, pressure, MPE). The browser asks once to let the page send SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0, read from it (the Exquis layout or the tilted Tonnetz; your own settings come back when it is off). Switched off, or the page closed, the keyboard's own key is put back. It can't run alongside the Ableton Live script, which drives the same display
-fr: Affiche la tonalité de la page sur l’affichage de gamme du clavier lui-même : sa tonique et sa gamme s’allument comme pour une tonalité réglée sur l’Exquis, et suivent la tonalité que montre la page. Seule la zone des autres boutons de l’Exquis passe en Developer Mode, donc les pads jouent comme d’habitude (vélocité, pression, MPE). Le navigateur demande une fois d’autoriser la page à envoyer du SysEx (Chrome ou Edge). Tant que c’est activé, les pads ici prennent aussi la disposition des notes du clavier et son pad 0, lus sur lui (la disposition Exquis ou le Tonnetz incliné ; vos propres réglages reviennent quand c’est désactivé). Une fois désactivé, ou la page fermée, le clavier retrouve sa propre tonalité. Ne peut pas fonctionner en même temps que le script Ableton Live, qui pilote le même affichage
+fr: Affiche la tonalité de la page sur la gamme de l’Exquis : tonique et gamme s’allument et suivent la page. Seuls les boutons secondaires passent en Developer Mode, les pads jouent normalement (vélocité, pression, MPE). Chrome ou Edge demande une fois l’accès SysEx. Tant que c’est actif, les pads ici reprennent aussi la grille et le pad 0 du clavier (tes réglages reviennent dès que tu coupes). Incompatible avec le script Ableton Live, qui pilote le même affichage
 
 js: Show the keyboard's own key on the pads here: the tonic and scale its pads light, read from it (with the Exquis app open, the app's key, as the keyboard shows it), named when the scale has a name, its degrees otherwise. A guide takes it as its key; a song or live page keeps the key it hears in its text. Nothing of the page's is sent to the keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone
 fr: Affiche ici, sur les pads, la tonalité propre du clavier : la tonique et la gamme qu’allument ses pads, lues sur lui (avec l’application Exquis ouverte, la tonalité de l’application, telle que le clavier la montre), nommée quand la gamme a un nom, sinon par ses degrés. Un guide la prend comme tonalité ; une page de morceau ou d’écoute en direct garde dans son texte la tonalité qu’elle entend. Rien de la page n’est envoyé au clavier : seule la zone des autres boutons de l’Exquis passe en Developer Mode, pour lire, donc les pads jouent comme d’habitude. Le navigateur demande une fois d’autoriser la page à utiliser le SysEx (Chrome ou Edge). Tant que c’est activé, les pads ici prennent aussi la disposition des notes du clavier et son pad 0. Ne peut pas fonctionner en même temps que le script Ableton Live, qui utilise la même zone
 
 js: Play here from a MIDI keyboard plugged into this computer or phone (by USB, or Bluetooth where the system pairs it): any keyboard, an Exquis or another, whatever the Keyboard setting. The page shows the notes you hold, names their chord and plays them. Chrome or Edge, which ask once to use MIDI devices; not Safari, so not on an iPhone
-fr: Jouez ici depuis un clavier MIDI branché sur cet ordinateur ou ce téléphone (en USB, ou en Bluetooth quand le système l’appaire) : n’importe quel clavier, un Exquis ou un autre, quel que soit le réglage Clavier. La page montre les notes que vous tenez, nomme leur accord et les joue. Chrome ou Edge, qui demandent une fois l’accès aux appareils MIDI ; pas Safari, donc pas sur un iPhone
+fr: Joue ici depuis un clavier MIDI branché en USB ou Bluetooth (Exquis ou autre). La page affiche les notes que tu tiens, nomme l’accord et le fait sonner. Fonctionne sur Chrome ou Edge (pas sur Safari / iPhone)
 
 js: The MIDI device that "light my Exquis" and the key's switches use. Automatic: the first whose name holds "Exquis". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes (a synth would sound them) and the key's SysEx, meant only for an Exquis. The list fills once a switch has asked for MIDI
-fr: L’appareil MIDI qu’utilisent « allumer mon Exquis » et les boutons de tonalité. Automatique : le premier dont le nom contient « Exquis ». Aucun : pas de clavier, rien n’est envoyé et le navigateur ne demande pas l’accès MIDI. Choisissez-en un quand plusieurs sont connectés, ou quand le vôtre porte un autre nom (un hub, un port renommé) : un appareil qui ne s’appelle pas Exquis recevrait les notes des lumières (un synthé les ferait sonner) et le SysEx de la tonalité, destiné à un Exquis seulement. La liste se remplit dès qu’un bouton a demandé l’accès MIDI
+fr: L’appareil MIDI utilisé pour « allumer mon Exquis » et la tonalité. Automatique : le premier port contenant « Exquis ». Aucun : rien n’est envoyé. Choisis-en un si plusieurs claviers sont branchés ou si ton port porte un autre nom (un synthé non-Exquis jouerait les notes de lumière). La liste se remplit dès qu’une option demande l’accès MIDI
 
 js: allow MIDI with SysEx in the browser
-fr: autorisez le MIDI avec SysEx dans le navigateur
+fr: autorise le MIDI avec SysEx dans le navigateur
 
 js: light my Exquis
 fr: allumer mon Exquis
 
 js: allow MIDI in the browser
-fr: autorisez le MIDI dans le navigateur
+fr: autorise le MIDI dans le navigateur
 
 js: key on my Exquis
 fr: tonalité vers mon Exquis
@@ -457,7 +457,7 @@ js: Keyboard
 fr: Clavier
 
 js: key from your Exquis: {key}
-fr: tonalité de votre Exquis : {key}
+fr: tonalité de ton Exquis : {key}
 
 js: Piano keys with the current chord and scale
 fr: Touches de piano avec l’accord et la gamme en cours
@@ -523,7 +523,7 @@ js: chord note outside the scale
 fr: note de l’accord hors gamme
 
 js: A chord you point at: dashed in its own colour, the chord playing faint
-fr: Un accord que vous pointez : en tirets de sa propre couleur, l’accord joué en pâle
+fr: Accord survolé : en tirets de sa couleur, l’accord en cours plus pâle
 
 js: chord pointed at
 fr: accord pointé
@@ -619,13 +619,13 @@ js: follow the song
 fr: suivre le morceau
 
 js: The chord as a triangle through its three pads, and the three chords one flip away (P, L, R: two notes kept, one moved by a half or whole step) as dashed triangles beside it. Point at a letter for the move. Once the key is known, the key's own chords are shaded faintly around it, each with its numeral (I ii iii IV V vi in a major key): one copy of each, their roots kept within an octave so they sound close together, joined side by side where they can be (in C major two groups, such as Am C Em G beside Dm F). With nothing played, the chord playing goes to its place among them, so the key's chords stay put. A diminished or augmented chord (vii°, ♭III+) is three pads in a line, drawn as a dashed line
-fr: L’accord en triangle passant par ses trois pads, et les trois accords à une bascule de lui (P, L, R : deux notes gardées, une déplacée d’un demi-ton ou d’un ton) en triangles en tirets à côté. Pointez une lettre pour voir l’enchaînement. Une fois la tonalité connue, ses propres accords sont ombrés légèrement autour, chacun avec son degré (I ii iii IV V vi en majeur) : un exemplaire de chacun, leurs fondamentales dans une même octave pour qu’ils sonnent proches, accolés quand c’est possible (en C majeur, deux groupes, comme Am C Em G à côté de Dm F). Quand rien n’est joué, l’accord joué va à sa place parmi eux, si bien que les accords de la tonalité ne bougent pas. Un accord diminué ou augmenté (vii°, ♭III+) occupe trois pads alignés, dessinés en trait de tirets
+fr: L’accord en triangle sur ses trois pads, et ses trois voisins à une bascule (P, L, R) en tirets. Survole une lettre pour voir l’enchaînement. Une fois la tonalité connue, ses accords sont légèrement ombrés autour avec leurs degrés (I ii iii IV V vi). Un accord diminué ou augmenté (vii°, ♭III+) s’aligne en trait pointillé
 
 js: chord triangles
 fr: triangles d’accords
 
 js: Lay the notes out as the tilted Tonnetz: hold the keyboard turned 60° clockwise, so its long diagonal (pad 0 to pad 60) runs left to right, and set it in the Exquis app as an isomorphic layout with up-left (3st) = 4 and up-right (4st) = 7. A 5th from each pad to the next one on the right, a major 3rd up-right, a minor 3rd down-right; about 6 octaves, every note on one pad only, the lowest at the left end. Every major chord is then a triangle pointing up, every minor chord one pointing down. Off: the Exquis layout, held straight, a half step across
-fr: Disposer les notes en Tonnetz incliné : tenez le clavier tourné de 60° dans le sens horaire, pour que sa longue diagonale (du pad 0 au pad 60) aille de gauche à droite, et réglez-le dans l’application Exquis comme disposition isomorphe avec haut-gauche (3st) = 4 et haut-droite (4st) = 7. Une quinte d’un pad au suivant à sa droite, une tierce majeure en haut à droite, une tierce mineure en bas à droite ; environ 6 octaves, chaque note sur un seul pad, la plus grave au bout gauche. Chaque accord majeur est alors un triangle pointe en haut, chaque accord mineur un triangle pointe en bas. Désactivé : la disposition Exquis, tenue droite, un demi-ton d’un pad à l’autre en travers
+fr: Grille Tonnetz inclinée : tourne le clavier de 60° dans le sens horaire (diagonale pad 0 → pad 60 de gauche à droite) et règle dans l’app Exquis une grille isomorphe avec 3st = 4 et 4st = 7. Quinte à droite, tierce majeure en haut à droite, tierce mineure en bas à droite : ~6 octaves sans doublon, majeur pointe en haut, mineur pointe en bas. Désactivé : grille Exquis droite (un demi-ton vers la droite)
 
 js: Tonnetz layout
 fr: disposition Tonnetz
@@ -652,7 +652,7 @@ js: A note of the chord that isn't in the key's scale (a borrowed or secondary c
 fr: Une note de l’accord absente de la gamme (un accord d’emprunt ou une dominante secondaire) : son bord est en pointillés
 
 js: A chord you point at (in the chord history, on the roll's lane while paused; in a song, under the roll and in its chords too): dashed in its own colour; the chord playing stays faint
-fr: Un accord que vous pointez (dans l’historique des accords, sur la piste du défilement à l’arrêt ; dans un morceau, sous le défilement et aussi dans ses accords) : en tirets de sa propre couleur ; l’accord joué reste pâle
+fr: Accord survolé (dans l’historique, sur le défilement en pause ou dans un morceau) : en tirets de sa couleur, l’accord joué reste pâle
 
 js: The notes sounding fill their pad
 fr: Les notes qui sonnent remplissent leur pad
@@ -664,7 +664,7 @@ js: Bottom-left pad
 fr: Pad en bas à gauche
 
 js: Bottom-left pad on the key's tonic, in the octave that puts the notes played in the middle of the pads. Untick to freeze it.
-fr: Le pad en bas à gauche sur la tonique, à l’octave qui place les notes jouées au milieu des pads. Décochez pour le figer.
+fr: Pad en bas à gauche sur la tonique, centré sur l’octave jouée. Décoche pour le figer.
 
 js: A note can sit on several pads: show the one closest to the other notes played, the others faint
 fr: Une note peut se trouver sur plusieurs pads : montrer celui qui est le plus proche des autres notes jouées, les autres en pâle
@@ -739,7 +739,7 @@ js: Modes
 fr: Modes
 
 js: Moves that work
-fr: Les enchaînements qui marchent
+fr: Enchaînements clés
 
 js: chord moves, cadences
 fr: enchaînements d’accords, cadences
@@ -747,14 +747,14 @@ fr: enchaînements d’accords, cadences
 js: Moves
 fr: Enchaînements
 
-js: The map of chords
-fr: La carte des accords
+js: The grid of chords
+fr: La grille des accords
 
 js: Tonnetz
 fr: Tonnetz
 
-js: Map
-fr: Carte
+js: Grid
+fr: Grille
 
 js: Richer chords
 fr: Accords enrichis
@@ -775,7 +775,7 @@ js: Keys
 fr: Tonalités
 
 js: Math fun
-fr: Maths pour le plaisir
+fr: Côté maths
 
 js: cycles, tours, the mirror
 fr: cycles, tours, le miroir
@@ -793,10 +793,10 @@ js: Proofs
 fr: Preuves
 
 js: Sketchpad
-fr: Carnet de croquis
+fr: Atelier
 
 js: Exquis layouts
-fr: Dispositions de l’Exquis
+fr: Grilles Exquis
 
 js: How the code fits together
 fr: Comment le code s’articule
@@ -1029,8 +1029,8 @@ fr: Une gamme de huit notes, demi-tons et tons en alternance ; le cycle des bas
 js: The six chords around an augmented triad, each one half step from it in one note.
 fr: Les six accords autour d’une triade augmentée, chacun à un demi-ton d’elle sur une seule note.
 
-js: The surface of a ring: the map of chords, whose opposite edges join, rolls up into one.
-fr: La surface d’un anneau : la carte des accords, dont les bords opposés se rejoignent, s’y enroule.
+js: The surface of a ring: the grid of chords, whose opposite edges join, rolls up into one.
+fr: La surface d’un anneau : la grille des accords, dont les bords opposés se rejoignent, s’y enroule.
 
 js: Every note turned upside down about a fixed point, which turns major chords into minor ones; songwriters call it negative harmony.
 fr: Chaque note retournée autour d’un point fixe, ce qui change les accords majeurs en mineurs ; les compositeurs parlent d’harmonie négative.
@@ -1041,53 +1041,53 @@ fr: Un langage de programmation dans lequel un ordinateur vérifie des preuves m
 js: A statement proved true from definitions; here each one is checked by a computer.
 fr: Un énoncé démontré à partir de définitions ; ici, chacun est vérifié par un ordinateur.
 
-js: Learn to write music by ear and by shape: a piano's notes moved onto the map of chords, loops to play at once, then a journey of ten tabs from the notes to the maths.
-fr: Apprendre à composer à l’oreille et par les formes : les notes d’un piano posées sur la carte des accords, des boucles à jouer tout de suite, puis un parcours de dix onglets, des notes jusqu’aux maths.
+js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.
+fr: Vois l’harmonie autrement : les notes du piano se déplient en grille d’accords jouable, avec des boucles et dix guides interactifs.
 
-js: The twelve notes on a clock to play: half and whole steps, sharps and flats, a scale, a key and the circle of fifths.
-fr: Les douze notes à jouer sur une horloge : demi-tons et tons, dièses et bémols, une gamme, une tonalité et le cycle des quintes.
+js: Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.
+fr: Douze notes sur une horloge jouable : demi-tons et tons, dièses et bémols, gammes, tonalités et cycle des quintes.
 
-js: Build a chord on any note and hear it: major and minor triads, the seven chords of a key, all 24 on one map.
-fr: Construire un accord sur n’importe quelle note et l’entendre : triades majeures et mineures, les sept accords d’une tonalité, les 24 sur une seule carte.
+js: Build and hear major and minor triads on any note, the seven chords of a key, and all 24 triads on one grid.
+fr: Construis et écoute les triades majeures et mineures sur chaque note, les sept accords d’une tonalité et les 24 sur une seule grille.
 
-js: Make a loop of your own and change it one place at a time; the same loop as Roman numerals in any key.
-fr: Créer votre propre boucle et la modifier un accord à la fois ; la même boucle en chiffres romains, dans n’importe quelle tonalité.
+js: Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.
+fr: Crée ta boucle d’accords, échange les accords en direct et écoute-la en chiffres romains dans toutes les tonalités.
 
-js: Bright and dark: the seven modes of a key from the brightest to the darkest, and the loops that stay in one.
-fr: Clair et sombre : les sept modes d’une tonalité du plus clair au plus sombre, et les boucles qui restent dans l’un d’eux.
+js: Slide between the seven modes from brightest to darkest and hear loops that live in each.
+fr: Glisse entre les sept modes, du plus clair au plus sombre, et écoute les boucles qui vivent dans chacun.
 
-js: Moves that work: home and two ways back to it, then chord moves with names, each to play in any key.
-fr: Les enchaînements qui marchent : la tonique et deux façons d’y revenir, puis des enchaînements qui portent un nom, chacun à jouer dans n’importe quelle tonalité.
+js: Hear cadences and classic chord moves in any key, on piano or Tonnetz.
+fr: Écoute cadences et enchaînements clés dans chaque tonalité, au piano ou sur le Tonnetz.
 
-js: The map of chords: every triangle a chord, the three flips between neighbours, and where a chord can go next.
-fr: La carte des accords : chaque triangle un accord, les trois bascules entre voisins, et où un accord peut aller ensuite.
+js: Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.
+fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois bascules d’une note mènent aux voisins.
 
-js: Richer chords: a triad and its seventh, the other chord shapes on the map, and the same notes over another bass.
-fr: Accords enrichis : une triade et sa septième, les autres formes d’accords sur la carte, et les mêmes notes sur une autre basse.
+js: Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.
+fr: Au-delà des triades : accords de septième, formes enrichies sur la grille et accords sur basse.
 
-js: Other keys: how near another key is, a cadence at home and in a key you tap, modulation and transposition.
-fr: Autres tonalités : à quelle distance est une autre tonalité, une cadence dans la tonalité de départ puis dans celle que vous touchez, modulation et transposition.
+js: Hear nearby keys, test cadences across keys, and see modulation and transposition.
+fr: Écoute les tonalités voisines, compare des cadences d’une tonalité à l’autre et découvre modulation et transposition.
 
-js: Math fun: chains of chord moves that come back where they started, tours of all 24 chords, music turned upside down.
-fr: Maths pour le plaisir : des chaînes d’enchaînements qui reviennent à leur point de départ, des tours des 24 accords, la musique mise la tête en bas.
+js: Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.
+fr: Joue avec la géométrie harmonique : cycles de bascules, tours des 24 accords, tore et harmonie négative.
 
-js: What is proved: which rules of these guides a computer has checked in Lean, and the books and papers they come from.
-fr: Ce qui est démontré : quelles règles de ces guides un ordinateur a vérifiées en Lean, et les livres et articles d’où elles viennent.
+js: Which music-theory rules are machine-checked in Lean, and the sources behind these guides.
+fr: Quelles règles de théorie musicale sont vérifiées par ordinateur en Lean, et leurs sources.
 
-js: Sketchpad: write a chord loop of your own, hear it, see its path on the map of chords and try what each chord could become.
-fr: Carnet de croquis : écrivez votre propre boucle d’accords, écoutez-la, voyez son chemin sur la carte des accords et essayez ce que chaque accord pourrait devenir.
+js: Write a chord loop on the Tonnetz or by name, hear it, and try variations.
+fr: Écris ta boucle sur le Tonnetz ou au clavier, écoute-la tourner et teste des variations.
 
-js: Exquis layouts: which pad layout of the Exquis keyboard keeps what you play under your hand.
-fr: Dispositions de l’Exquis : quelle disposition des pads du clavier Exquis garde ce que vous jouez sous la main.
+js: Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.
+fr: Compare les grilles Exquis droite et Tonnetz inclinée, leurs formes d’accords et leurs progressions.
 
-js: How the code of the app behind these guides (Transcriptor) fits together: the live listener, its models, the guides and the checks.
-fr: Comment s’articule le code de l’application derrière ces guides (Transcriptor) : l’écoute en direct, ses modèles, les guides et les vérifications.
+js: How Transcriptor fits together: the live listener, models, guides, and checks.
+fr: Comment s’articule Transcriptor : écoute en direct, modèles, guides et tests.
 
-js: How the app (Transcriptor) scores what it hears against known answers.
-fr: Comment l’application (Transcriptor) évalue ce qu’elle entend en le comparant à des réponses connues.
+js: How Transcriptor scores what it hears against known answers.
+fr: Comment Transcriptor évalue ce qu’il entend face aux réponses attendues.
 
-js: The live listener names what your computer plays as it plays; it runs on your own computer, not on this site.
-fr: L’écoute en direct nomme ce que joue votre ordinateur, au moment où il le joue ; elle fonctionne sur votre propre ordinateur, pas sur ce site.
+js: The live listener names chords as your computer plays; it runs locally on your machine.
+fr: L’écoute en direct nomme les accords joués sur ton ordinateur ; elle tourne en local.
 
-js: The theory guide's old address: it goes on to the page that holds each part now.
-fr: L’ancienne adresse du guide de théorie : elle renvoie chaque partie vers la page qui l’accueille aujourd’hui.
+js: Redirects old theory-guide addresses to their current pages.
+fr: Redirige les anciennes adresses du guide de théorie vers leurs pages actuelles.

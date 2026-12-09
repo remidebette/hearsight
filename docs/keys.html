@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -45,8 +45,7 @@ try {
 <main>
 <header>
   <h1>Bright and dark</h1>
-  <p class="sub">On the tab Notes, a key was seven notes with one of them as home. Keep the seven notes, rest on another
-  of them, and you have a mode: seven modes, from bright to dark.</p>
+  <p class="sub">Seven notes, seven modes: slide from brightest to darkest by shifting one note at a time.</p>
 </header>
 
 
@@ -60,12 +59,7 @@ try {
 <div class="sh-wrap ky-wrap"><svg id="ka-svg" viewBox="0 0 356 314" role="group" aria-labelledby="ka-t"><title id="ka-t">The Tonnetz of the home note, the mode's notes lit; tap a triangle to hear its chord</title></svg></div>
 <p class="ky-row"><span class="ky-label">Its triads</span><span class="ky-chips" id="ka-triads" role="group" aria-label="The mode's triads: tap one to hear it"></span></p>
 <p class="ky-row"><span class="ky-label">Same notes</span><span class="ky-chips" id="ka-relatives" role="group" aria-label="The same notes on another home note (the relative modes)"></span></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> start on major (the key in the bar at the top) and press
-Darker: the window slides one place left, B leaves at its sharp end and B♭ comes in at its flat end (Mixolydian, the
-♭7), and the centre mark moves one place left; on the grid the band of lit triangles moves a fifth. Again: E becomes E♭
-(Dorian); again: A becomes A♭ (minor). Each press changes one note. Tap a triad to hear it; the outlined ones hold the
-note that sets the mode apart from major or minor. On the keyboard: hold the home note in the bass and play the
-scale after each press.</span> <span class="heard-mark">heard: the modes sound darker step by step, Lydian to Locrian</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> press <strong>Darker</strong> or <strong>Brighter</strong> (one note changes per step) and play the scale or tap any outlined triad.<br><b class="cap cap-ear">Listen for</b> each step shifting a shade darker, Lydian to Locrian.</span> <span class="heard-mark">heard: darker step by step</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The line of fifths measured from the
 home note, a section's notes as a stretch of it, and its mean position, the "center of gravity": D. Temperley, "Scalar
 Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.2]-[3.3] and [3.5] (pp. 5-6 of 19; read). A
@@ -118,19 +112,14 @@ loop sits. The grid under each strip shows the same notes, and never moves.</p>
 </details>
 
 <h2 id="mode-names">Seven modes, and keys side by side</h2>
-<p>A <strong>mode</strong> is a scale read from one of its notes as home. From the brightest, the seven are Lydian,
-major (also called <strong>Ionian</strong>), Mixolydian, Dorian, minor (also called <strong>Aeolian</strong>), Phrygian
-and Locrian. Darker and Brighter in figure 1 step through them on one home note.</p>
-<p>Two keys with the same seven notes and different homes are <strong>relative keys</strong>: C major and A minor, both
-the white notes. Two keys on the same home with different notes are <strong>parallel keys</strong>: C major and C minor.
-In figure 1 the row "Same notes" lists the relatives, and each press of Darker or Brighter keeps the home.</p>
+<p>From brightest to darkest: <strong>Lydian</strong>, major (<strong>Ionian</strong>), <strong>Mixolydian</strong>,
+<strong>Dorian</strong>, minor (<strong>Aeolian</strong>), <strong>Phrygian</strong>, <strong>Locrian</strong>.</p>
+<p><strong>Relative keys</strong> share the same seven notes on different homes (C major &amp; A minor, see "Same notes" above).
+<strong>Parallel keys</strong> share the same home with different notes (C major &amp; C minor).</p>
 
 <!-- ============================================================ 2 -->
 <h2 id="loop-line">A loop on the line of fifths</h2>
-<p>Each chord of a loop is a few places on the line. Together they cover a stretch: seven places or fewer and the loop
-fits one mode; wider, and it mixes, with notes past the ends of the mode it is read in. A chord that reaches out alone
-for a moment is a momentary shift; a whole section moving is a sectional shift. Major and minor together cover ten
-places, ♭VI to VII, the usual outer limit in rock; ♭II and ♯IV lie outside it.</p>
+<p>A loop spanning seven places or fewer fits one mode; wider, and it borrows notes from outside.</p>
 <figure id="kb-fig">
 <p class="keybar" id="kb-presets" role="group" aria-label="The loop"></p>
 <ol class="ky-loop" id="kb-loop" aria-label="The loop's chords: tap one to hear it, drag one to move it, or focus it and press the arrow keys"></ol>
@@ -142,18 +131,9 @@ places, ♭VI to VII, the usual outer limit in rock; ♭II and ♯IV lie outside
 <p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button></p>
 <p class="say" id="kb-say" aria-live="polite"></p>
 <div class="sh-wrap ky-wrap"><svg id="kb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="kb-t"><title id="kb-t">The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord</title></svg></div>
-<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> I ♭VII IV fits one mode, Mixolydian. I V IV ♭VII is major,
-but its last chord reaches one place past the flat end: B♭, on the ♭VII alone, a momentary shift (its row sits further
-left). I ♭VI ♭VII is wider than any mode: Mixolydian plus A♭ and E♭ from the flat side. Then the verse and chorus
-pairs: the rows under the verse's show the chorus, and the arrow how far its centre moves (the first and last pairs
-go the usual way, the chorus sharper; the middle one the rarer way round). Build your own: add a
-chord, tap a triangle to add it, drag the chords to reorder them. On the keyboard, play C F G C, then C B♭ F C.
-Then the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads, 1 to 5: a major chord on each note of a five-note scale. Their roots are five places in
-a row (a window of five that slides as 4, 1, 3, 5, 2 go from flat to sharp), and each holds two notes in two forms,
-the cross-relations: 1 is C E♭ F G B♭ as chords, with E♭ and E, B♭ and B. Bass: the minor <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> on the home note
-(C E♭ F G B♭), one note a bar; hands: the major chord on each.</span>
-<span class="heard-mark">heard: loops that stay inside the window sound closer to home than those that span wider</span>
-<span class="unheard">the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads: not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> compare presets (like I ♭VII IV vs. I ♭VI ♭VII), verse/chorus pairs, or the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads. Tap triangles to add chords, drag to reorder.<br><b class="cap cap-ear">Listen for</b> tighter stretches feel closer to home; wider ones pull darker or sharper.</span>
+<span class="heard-mark">heard: tighter windows sound closer to home</span>
+<span class="unheard"><a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads: not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>A section's notes as a stretch of
 the line, sections one under another, shifts momentary (a brief move out and back) or sectional (a whole section): D.
 Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.1]-[3.3] (p. 5 of 19; read).
@@ -209,15 +189,13 @@ touch 1, 4 or 5) is hers, not tested here.</p>
 </details>
 
 <h2 id="mode-loops">Loops in a mode</h2>
-<p>Choose a home note and a mode, D Dorian say. A loop pins the mode when it plays both notes of the mode's
-tritone.</p>
+<p>A loop locks into a single mode once it plays both notes of that mode's tritone.</p>
 <figure id="pin-fig">
 <p class="keybar"><label for="pin-home">Home note</label><select id="pin-home"></select></p>
 <div class="tablewrap"><table class="grid pin" id="pin-grid"></table></div>
 <div class="loopbar"><button type="button" id="pin-clear">Clear the notes</button><button type="button" id="pin-loop" hidden>Take the notes of the loop playing below</button></div>
 <p class="say" id="pin-say" aria-live="polite"></p>
-<figcaption class="try"><span><b class="cap">Try</b> click the notes the music uses. A mode that lacks one turns pale: the rows left are the
-modes that fit.</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> toggle notes to narrow down which modes still fit.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 <details class="more"><summary>More: seven modes from one formula, and what pins one</summary>
 <p>The columns are thirteen notes a fifth apart, the home note in the middle; the first and the last are the same note
@@ -260,22 +238,20 @@ the line rules out one more mode, and only one row can cover a stretch that is s
 two ends of the row in it: the tritone.</p>
 </details>
 
-<p>Every loop of the mode's chords from its home chord, with the roles that say how it sits in the mode.</p>
+<p>Explore every loop in a mode, and mix in chords from outside.</p>
 <figure id="modes-fig">
 <p class="keybar"><label for="md-home">Home note</label><select id="md-home"></select><select id="md-mode" aria-label="Mode"></select></p>
 <p class="hint" id="md-notes"></p>
-<p class="hint">The mode's chords: click one to leave it out, or to bring it back.</p>
+<p class="hint">Mode chords (tap to toggle):</p>
 <div class="fambar" id="md-own" role="group" aria-label="Chords of the mode"></div>
-<p class="hint">Chords from outside the mode: choose up to three, and every loop shown holds them all. The number after
-a chord is how many loops it would give with the choices below.</p>
+<p class="hint">Outside chords (up to three):</p>
 <div class="fambar guests" id="md-guests" role="group" aria-label="Chords from outside the mode"></div>
 <div class="filters" id="md-filters"></div>
 <p class="say" id="md-count" aria-live="polite"></p>
 <div class="fams modes" id="md-list" data-seq></div>
 <div class="loopbar"><button type="button" id="md-more" hidden>Show them all</button></div>
 <p class="note warn" id="md-check" hidden></p>
-<figcaption class="try"><span><b class="cap">Try</b> switch a chord off or bring one in from outside; click a loop to hear it, and again
-to stop it.</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> toggle chords or add an outside chord, then tap any loop to hear it.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 <details class="more"><summary>More: the labels, how many loops, and three more rules of thumb</summary>
 <p>Every loop starts on the home chord and takes three other chords from those switched on. Solid orange after a

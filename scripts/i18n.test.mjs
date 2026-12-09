@@ -52,8 +52,8 @@ describe("a translated page", () => {
     const { html } = translatePage(readFileSync(join(ROOT, "docs", "start.html"), "utf-8"), "fr", "start.html");
     expect(html).toContain('<html lang="fr"');
     expect(html).toMatch(/<head>\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
-    expect(html).toContain("La musique a une <em>forme</em>.");
-    expect(html).not.toContain("Music has a <em>shape</em>.");
+    expect(html).toContain("Voir l’<em>Harmonie</em> autrement");
+    expect(html).not.toContain("Visualize <em>Harmony</em>");
   });
   it("GuideSite.t gives the translation with its names filled in, and the English without one", () => {
     const src = readFileSync(join(ROOT, "docs", "guide_site.js"), "utf-8");

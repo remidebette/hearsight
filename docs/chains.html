@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -51,7 +51,7 @@ try {
 <main>
 <header>
   <h1>Chains and cycles</h1>
-  <p class="sub">Moves one after the other: chains of flips, the cycles of two flips, the Cube Dance, the diminished sevenths, the torus, the one-octave shapes of the pads, the mirror and the tours of all 24 chords.</p>
+  <p class="sub">Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.</p>
 </header>
 
 <h3 id="chains">Chains of flips</h3>
@@ -411,11 +411,7 @@ stays among six notes and comes back after three major thirds, the second among 
 </details>
 
 <h3 id="regions">One octave under the hand</h3>
-<p>The torus cut open is a block of 3 by 4 pads holding every note once. It is one shape among many: any 12 pads in one
-piece with every note once cover the keyboard with their copies, as the block does. The Tonnetz has 3,487 such shapes
-(747 when pads must touch by a third), and moving one note at a time leads from any of them to any other.
-Pavement shows the copies: they cover the keyboard with no gap and no overlap, and any pad is the shape's pad with
-the same note, one copy away.</p>
+<p>Any 12 connected pads holding all 12 notes once tile the keyboard: 3,487 shapes on the Tonnetz, all linked one swap at a time.</p>
 
 <figure id="rg-fig">
 <p class="keybar" role="group" aria-label="The shape"><span><label for="rg-preset">Shape</label><select id="rg-preset"></select></span><span class="rg-touch" role="group" aria-label="Which pads touch"><button type="button" data-touch="pads" aria-pressed="true">Thirds and fifths</button><button type="button" data-touch="thirds" aria-pressed="false">Thirds only</button></span></p>
@@ -423,9 +419,7 @@ the same note, one copy away.</p>
 <div class="rg-wrap"><svg id="rg-svg" viewBox="0 0 334 300" role="group" aria-labelledby="rg-t"><title id="rg-t">The 61 pads of the Tonnetz layout, twelve of them lit: every note once, in one piece</title></svg></div>
 <p class="rg-chords" id="rg-chords" role="group" aria-label="The chords whole in the shape"></p>
 <p class="say" id="rg-say" aria-live="polite"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 3e</strong> <b class="cap">Try</b> tap a dashed pad: its note leaves its old pad and comes
-there. Watch the chords that stay whole; make a shape with none. Wander, then find the way back to the
-block. In Pavement, swap and watch every copy change at once.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 3e</strong> <b class="cap">Try</b> tap any dashed pad to pull its note over, press Wander, or switch to Pavement to see the tiling.<br><b class="cap cap-ear">Listen for</b> compare Block with Two rows of fifths: same 12 notes, very different span.</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The question, how many connected
 groups of cells hold each class of a repeating grid once and how to list them, asked as coming from music theory:
 D. Feldman, MathOverflow, question 92966 (2012; read). Moving one cell at a time between two such groups: R. Bacher's
@@ -440,10 +434,6 @@ pp. 23-24 (<a href="proofs.html#sources">sources</a>). The two counts and the pa
 proved there as well (<code>count_twelve</code>, <code>count_twelve_hex</code>, <code>allLinked_hex</code>); the chords held whole and the counts on
 the keyboard's 61 pads are this guide's own, computed (<a href="proofs.html#proved-regions">proofs</a>).</div></details></figcaption>
 </figure>
-<p><strong>Listen for</strong> (not yet heard by anyone): choose Block and Play, then Two rows of fifths and Play. The
-same twelve notes: the block within an octave and a half, the rows over more than four octaves. After a swap, tap the
-pad that came and a pad beside it: the note kept its name and changed its octave, so its thirds and fifths now sit
-elsewhere under the hand.</p>
 <details class="more"><summary>More: why a shape covers the keyboard, the counts, and why one pad at a time is enough</summary>
 <p><strong>A tile.</strong> On the pads a note comes back three pads up-right and four pads up-left, and so on across
 the whole grid. Move a shape by any of those jumps and it lands on the same notes again, on fresh pads: its copies
@@ -465,10 +455,7 @@ only the counts change. On 24 notes the two thirds reach half the notes: no shap
 </details>
 
 <h3 id="mirror">The mirror: a loop turned upside down</h3>
-<p>Swap two notes, say C and G, and every note goes as far the other way: E to E♭, D to F, A to B♭. Every chord turns
-upside down, major to minor, and a loop turns into its twin. On the Tonnetz it is a half turn about one point. With the
-home chord's root and fifth it is what videos call negative harmony. Under the figure: the mode the twin lands in, the
-chords each loop borrows, and Slide, the other move that reaches the modes.</p>
+<p>Swap two notes (like C and G) and every chord flips upside down, major to minor: what songwriters call <strong>negative harmony</strong>.</p>
 
 <figure id="mi-fig">
 <p class="keybar" role="group" aria-label="The loop"><span class="mi-presets" role="group" aria-label="Loops"></span><span class="mi-slots" role="group" aria-label="The chord a tap changes"></span></p>
@@ -480,9 +467,7 @@ chords each loop borrows, and Slide, the other move that reaches the modes.</p>
 <p class="say" id="mi-say"></p>
 <div class="tablewrap"><table id="mi-table"></table></div>
 <p class="mi-sum" id="mi-sum"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> the loop I v ii iv, then Play and Play mirror: its two
-borrowed chords, darker, come back brighter by as many steps. Then I V ii IV and scale step +: ii vi iii V, the same
-notes, read from Dm in D Dorian. Change the axis: each one is named by the mode it gives on the home note.</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> pick a loop, press Play then Play mirror, or shift the axis and slide along the scale.</span>
 <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The mirrors as the inversions
 I<sub>n</sub>, x to n − x, their axis at n/2: J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, on a clock of any
@@ -542,9 +527,7 @@ chord has no step on the scale) and do not step onto the diminished chord, which
 </details>
 
 <h3 id="tours">Play all 24 chords once</h3>
-<p>The L and R cycle (<a href="#cycles">Cycles of two flips</a>) visits every major and minor chord once and comes
-home, one flip at a time. Other words of P, L and R do the same when said over and over: tours of all 24 chords. A
-tour is an exercise for the hands and the ear, not a song: it never stays in one key for long.</p>
+<p>Five repeating flip patterns that visit all 24 triads once and return home.</p>
 
 <figure id="tr-fig">
 <p class="keybar" role="group" aria-label="Which tour"><span class="tr-tours"><button type="button" data-tour="LR" aria-pressed="true">LR</button><button type="button" data-tour="PRLR" aria-pressed="false">PRLR</button><button type="button" data-tour="PLPLRL" aria-pressed="false">PLPLRL</button><button type="button" data-tour="PRPRPRLR" aria-pressed="false">PRPRPRLR</button><button type="button" data-tour="PRPRLRLR" aria-pressed="false">PRPRLRLR</button></span></p>

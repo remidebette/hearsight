@@ -287,7 +287,7 @@ export function check(lang) {
 // translation when each of its words begins a word of it (so « demi-ton » finds « demi-tons », « tierce majeure »
 // « tierces majeures »). Case is ignored, tags too.
 export function readTerms(file = join(I18N, "terms.tsv")) {
-  const lines = readFileSync(file, "utf-8").split("\n").filter((l) => l.trim() && !l.startsWith("#"));
+  const lines = readFileSync(file, "utf-8").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"));
   const head = lines[0].split("\t");
   return lines.slice(1).map((l) => Object.fromEntries(l.split("\t").map((c, i) => [head[i], c.split("|").map((f) => f.trim()).filter(Boolean)])));
 }

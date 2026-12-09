@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" aria-current="page" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" aria-current="page" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -47,8 +47,7 @@ try {
 <main>
 <header>
   <h1>Richer chords</h1>
-  <p class="sub">A triad has three notes; stack one more on top, a seventh above the root, and you have a seventh
-  chord. Play the triad, then the same chord with its seventh.</p>
+  <p class="sub">Stack a fourth note on a triad to get a seventh chord, and compare them side by side.</p>
 </header>
 
 <h2 id="sevenths">A fourth note: the seventh</h2>
@@ -59,22 +58,15 @@ try {
 <p class="clock-name" id="sv-name" aria-live="polite"></p>
 <div class="clocks"><svg id="sv-svg" viewBox="0 0 280 280" role="group" aria-labelledby="sv-t"><title id="sv-t">The chord's notes on the clock of the twelve notes, joined as a shape; the note the seventh adds ringed</title></svg></div>
 <p class="say" id="sv-say" aria-live="polite"></p>
-<figcaption class="try"><span><b class="cap">Try</b> press Play one, then the other: the triad, then the seventh chord, its fourth note
-ringed on the clock. Then pick dominant seventh and minor seventh, and tap each chord alone. On the keyboard, in C:
-C E G, then C E G B.<br><b class="cap cap-ear">Listen for</b> does the fourth note make the chord sound more settled or less, and which of the
-three sevenths seems to want to move on?</span>
+<figcaption class="try"><span><b class="cap">Try</b> hit Play to compare the triad and seventh, then switch between major, dominant and minor sevenths.<br><b class="cap cap-ear">Listen for</b> which seventh feels settled, and which wants to resolve?</span>
 <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<p>A <strong>seventh chord</strong> is a triad with a fourth note a seventh above its root. Three are met most: the
-<strong>major seventh</strong> (Cmaj7: C E G B, the seventh 11 half steps above the root), the <strong>dominant
-seventh</strong> (C7: C E G B♭, 10 half steps; named after the dominant, G7 in C, where it is met most) and the
-<strong>minor seventh</strong> (Cm7: C E♭ G B♭, a minor triad with the same 10 half steps on top).</p>
+<p>Three essential <strong>seventh chords</strong>: <strong>major seventh</strong> (Cmaj7: C E G B, +11 half steps),
+<strong>dominant seventh</strong> (C7: C E G B♭, +10), and <strong>minor seventh</strong> (Cm7: C E♭ G B♭, +10 on a minor triad).</p>
 
 <!-- ============================================================ A -->
 <h2 id="shapes">The shapes</h2>
-<p>A chord is a root and a <strong>shape</strong>: the distances of its notes above the root. The major and minor
-triads are the triangles of the Tonnetz; the other shapes are drawn on the same grid, as triangles sharing a side,
-a triangle with a note beside it, or notes in a row.</p>
+<p>Every chord is a root plus a <strong>shape</strong> on the Tonnetz. Tap any shape below, or tap a note to move its root.</p>
 <details class="more"><summary>More: the grid never moves</summary>
 <p>The grid never moves: the key in the bar at the top places it, and only the light moves when you choose a chord.</p>
 </details>
@@ -85,10 +77,7 @@ a triangle with a note beside it, or notes in a row.</p>
 <p class="keybar"><button type="button" id="sa-play">Play</button></p>
 <p class="say" id="sa-say" aria-live="polite"></p>
 <dl class="sh-facts" id="sa-facts"></dl>
-<figcaption class="try"><span><strong class="fig-n">Figure A</strong> <b class="cap">Try</b> press maj7, then 7, then ø7, then °7: the triangle
-C with B (two triangles sharing a side), with B♭ (a note a minor third past G), then the minor triangle E♭m with C
-below it, then four notes in a row of minor thirds. Tap another note: the root moves there, the grid stays. To hear the notes one by one, choose Arpeggios
-under Chords in the bar at the top.</span>
+<figcaption class="try"><span><strong class="fig-n">Figure A</strong> <b class="cap">Try</b> click maj7, 7, ø7, °7 and watch the shapes shift. Tap any note to move the root; try <em>Arpeggios</em> up top.</span>
 <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Seventh chords drawn as solids of a
 Tonnetz in three dimensions: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music
@@ -104,13 +93,7 @@ compactness is not given there). The mirror twins and the triads inside are our 
 proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>); the mirror is that of <a
 href="chains.html#mirror">figure 3c</a>.</div></details></figcaption>
 </figure>
-<p>The buttons hold the other shapes. With three notes: the <strong>diminished</strong> triad (C°: C E♭ G♭, two minor
-thirds stacked), the <strong>augmented</strong> triad (C+: C E G♯, two major thirds) and the <strong>suspended</strong>
-chords, whose third gives way to the second or the fourth note above the root (Csus2: C D G; Csus4: C F G). With four:
-the <strong>half-diminished</strong> seventh (Cø7: a diminished triad with a minor seventh on top, C E♭ G♭ B♭) and the
-<strong>diminished seventh</strong> (C°7: three minor thirds stacked, C E♭ G♭ A). Under “more”, the
-<strong>colour notes</strong>: a ninth, an eleventh or a thirteenth added above the seventh (C9 is C7 with D on
-top).</p>
+<p>Three-note shapes: <strong>diminished</strong> (C°: two minor thirds), <strong>augmented</strong> (C+: two major thirds), and <strong>suspended</strong> (Csus2 / Csus4: 2nd or 4th in place of the 3rd). Four-note shapes: <strong>half-diminished</strong> (Cø7: C E♭ G♭ B♭) and <strong>diminished seventh</strong> (C°7: three minor thirds). Under “more”: <strong>colour notes</strong> (9th, 11th, 13th).</p>
 <details class="more"><summary>More: how each shape lies, and each shape upside down</summary>
 <p><strong>On the grid.</strong> Right is a fifth, up-right a major third, down-right a minor third. A filled triangle
 is a major or minor triad inside the chord; a thick side joins two of its notes that are on no triangle of it; a
@@ -147,16 +130,10 @@ without its C. Then Am7 against C6: the same notes; does the lowest note decide 
 <p class="clock-name" id="bs-name" aria-live="polite"></p>
 <div class="clocks"><svg id="bs-svg" viewBox="0 0 280 280" role="group" aria-labelledby="bs-t"><title id="bs-t">The chord's notes on the clock of the twelve notes, its bass underlined</title></svg></div>
 <p class="say" id="bs-say" aria-live="polite"></p>
-<figcaption class="try"><span><b class="cap">Try</b> tap the two chords in turn: the same four notes on the clock, only the underlined
-one, the lowest, changes. On the keyboard, in C: C low with E G A above, then A low with C E G above.<br><b class="cap cap-ear">Listen for</b> with
-the notes the same, does the lowest one change what you hear the chord to be?</span>
+<figcaption class="try"><span><b class="cap">Try</b> alternate the two chords: same four notes, different bass (underlined).<br><b class="cap cap-ear">Listen for</b> does the bass note change which chord you hear?</span>
 <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<p>The figures here play every chord with its root lowest, in the bass, and the other notes close above it. Put another
-of its notes in the bass and the chord is in <strong>inversion</strong>; written with its bass after a slash, as
-Am7/C (Am7 with C lowest) or F/G, it is a <strong>slash chord</strong>. Am7/C is C6 by its notes: which name fits
-depends on what the music around it does. Which octave each note is played in, and which notes are doubled or left
-out, is the chord's <strong>voicing</strong>: on the keyboard, C E G and E G C are two voicings of one chord.</p>
+<p>Put another chord note in the bass and you get an <strong>inversion</strong>; written with a slash (Am7/C, F/G), it's a <strong>slash chord</strong>. How notes are spread across octaves is the chord's <strong>voicing</strong>.</p>
 <details class="more"><summary>More: chords with the same notes</summary>
 <p><strong>Same notes.</strong> C6 and Am7 are the same four notes (C E G A), Cm6 and Aø7 too (C E♭ G A), and Csus2 is
 Gsus4 (C D G): which one you hear depends on the bass. An augmented triad has three names and a diminished seventh
@@ -165,8 +142,7 @@ four, one from each of its notes. These hold from every root, and on the twelve-
 
 <!-- ============================================================ B -->
 <h2 id="change-seventh">Change a seventh chord</h2>
-<p>As <a href="change.html#change">figure 2i</a> does for the triads, from a chord of four notes to the 74 others: the
-notes kept, and the half steps the voices move, grouped by the voice that moves most.</p>
+<p>Like <a href="change.html#change">figure 2i</a>, now for all 75 four-note chords: pick a shape and explore its closest neighbours.</p>
 <figure id="sb-fig">
 <p class="keybar sh-shapes" id="sb-shapes" role="group" aria-label="The chord's shape"></p>
 <p class="keybar" role="group" aria-label="How to measure"><span role="group" aria-label="Measure"><button type="button" data-measure="halfSteps" aria-pressed="true">Half steps</button><button type="button" data-measure="kept" aria-pressed="false">Notes kept</button></span></p>
@@ -176,10 +152,7 @@ notes kept, and the half steps the voices move, grouped by the voice that moves 
 <div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="sb-trail"></span><button type="button" id="sb-trail-play" data-seq data-label="Play the trail">Play the trail</button><button type="button" id="sb-trail-clear">Clear</button></div>
 <ol class="cc-list" id="sb-list" aria-label="The other chords of four notes, nearest first"></ol>
 <p class="cc-more-row"><button type="button" id="sb-more" aria-expanded="false">More</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure B</strong> <b class="cap">Try</b> on °7, the nearest group is eight chords, each one voice
-a half step away: four dominant sevenths (one note of the °7 lowered) and four half-diminished (one raised). Go to a
-7, then back: each dominant seventh has exactly one °7 a half step away. On G7, Cmaj7 keeps two notes and moves two
-by 3 half steps; D♭7 keeps B and F, the tritone, and slides the other two a half step.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure B</strong> <b class="cap">Try</b> pick °7 to see its eight single-half-step neighbours (four 7ths, four ø7s), or compare G7 → Cmaj7 with G7 → D♭7.</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The seventh chords drawn round the
 diminished sevenths, each a half step from one: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 150-158; the half
 steps in all as the size of a move, his “voice-leading work”, p. 6, and the “taxicab distance” of D. Tymoczko,
@@ -234,10 +207,7 @@ second, every voice that moves slides a half step down. Does the tritone substit
 <p class="say" id="sc-say" aria-live="polite"></p>
 <ol class="sc-steps" id="sc-steps" aria-label="The moves"></ol>
 <p class="sc-key"><span id="sc-key-title"></span> <span id="sc-key" class="sc-chips"></span></p>
-<figcaption class="try"><span><strong class="fig-n">Figure C</strong> <b class="cap">Try</b> ii7 V7 Imaj7, step by step: each move keeps two notes and
-moves two down, one a half step, one a whole step. Then ii7 ♭II7 Imaj7: one note kept at each move, every other voice a
-half step down. Then the seven sevenths of the key by falling fifths: the shape walks left along the grid, two notes
-kept each time.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure C</strong> <b class="cap">Try</b> step through ii7 V7 Imaj7, then ii7 ♭II7 Imaj7 (tritone sub), then the falling fifths, and watch the shape slide across the grid.</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The moves' notes kept and half steps,
 and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and
 transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of figure B. Which
@@ -256,7 +226,7 @@ V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Ta
 down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I,
 the fourth falls a half step to the third: where does the tension go?</p>
 </details>
-<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="change.html"><small>Previous</small>The map of chords</a><a rel="next" href="otherkeys.html"><small>Next</small>Other keys</a></nav>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="change.html"><small>Previous</small>The grid of chords</a><a rel="next" href="otherkeys.html"><small>Next</small>Other keys</a></nav>
 </main>
 </div>
 

@@ -807,6 +807,7 @@ html:has(body.st-page) { scroll-snap-type: y mandatory; }
   border-radius: 999px; border: 1px solid var(--st-edge); background: var(--st-wash);
   color: var(--st-ink) !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 0; }
 .st-btn:hover, .st-card .st-try button:hover { background: color-mix(in srgb, var(--major) 24%, transparent); }
+.st-card .st-try button small { font-weight: 400; font-size: 0.85em; color: var(--st-dim); }
 .st-btn.st-quiet { border-color: var(--st-line); background: transparent; }
 .st-arrow { color: var(--st-major); font-weight: 700; }
 .st-card details.src > summary { color: var(--st-dim); border-color: var(--st-dim); }

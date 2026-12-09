@@ -36,7 +36,7 @@ var GuideSite = (function () {
   // pages of the Tools menu at the row's right end, after the app's two (the live listener and study mode)
   const JOURNEY = [["start.html", "Start", "", "Start"], ["notes.html", "Notes", "notes, half steps", "Notes"], ["chords.html", "Chords", "triads", "Chords"],
     ["loops.html", "Loops", "progressions", "Loops"], ["keys.html", "Bright and dark", "keys and modes", "Modes"],
-    ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The map of chords", "Tonnetz", "Map"],
+    ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The grid of chords", "Tonnetz", "Grid"],
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
   const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
@@ -47,23 +47,23 @@ var GuideSite = (function () {
   const SITE_REPO = "https://github.com/remidebette/hearsight";
   // Each page of the public site in one sentence, its description for search engines (the journey's tabs, then the others)
   const ABOUT = {
-    "start.html": "Learn to write music by ear and by shape: a piano's notes moved onto the map of chords, loops to play at once, then a journey of ten tabs from the notes to the maths.",
-    "notes.html": "The twelve notes on a clock to play: half and whole steps, sharps and flats, a scale, a key and the circle of fifths.",
-    "chords.html": "Build a chord on any note and hear it: major and minor triads, the seven chords of a key, all 24 on one map.",
-    "loops.html": "Make a loop of your own and change it one place at a time; the same loop as Roman numerals in any key.",
-    "keys.html": "Bright and dark: the seven modes of a key from the brightest to the darkest, and the loops that stay in one.",
-    "moves.html": "Moves that work: home and two ways back to it, then chord moves with names, each to play in any key.",
-    "change.html": "The map of chords: every triangle a chord, the three flips between neighbours, and where a chord can go next.",
-    "shapes.html": "Richer chords: a triad and its seventh, the other chord shapes on the map, and the same notes over another bass.",
-    "otherkeys.html": "Other keys: how near another key is, a cadence at home and in a key you tap, modulation and transposition.",
-    "chains.html": "Math fun: chains of chord moves that come back where they started, tours of all 24 chords, music turned upside down.",
-    "proofs.html": "What is proved: which rules of these guides a computer has checked in Lean, and the books and papers they come from.",
-    "sketch.html": "Sketchpad: write a chord loop of your own, hear it, see its path on the map of chords and try what each chord could become.",
-    "layouts.html": "Exquis layouts: which pad layout of the Exquis keyboard keeps what you play under your hand.",
-    "architecture.html": "How the code of the app behind these guides (Transcriptor) fits together: the live listener, its models, the guides and the checks.",
-    "scoring.html": "How the app (Transcriptor) scores what it hears against known answers.",
-    "live.html": "The live listener names what your computer plays as it plays; it runs on your own computer, not on this site.",
-    "theory.html": "The theory guide's old address: it goes on to the page that holds each part now."};
+    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.",
+    "notes.html": "Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.",
+    "chords.html": "Build and hear major and minor triads on any note, the seven chords of a key, and all 24 triads on one grid.",
+    "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
+    "keys.html": "Slide between the seven modes from brightest to darkest and hear loops that live in each.",
+    "moves.html": "Hear cadences and classic chord moves in any key, on piano or Tonnetz.",
+    "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
+    "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
+    "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
+    "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
+    "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
+    "sketch.html": "Write a chord loop on the Tonnetz or by name, hear it, and try variations.",
+    "layouts.html": "Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.",
+    "architecture.html": "How Transcriptor fits together: the live listener, models, guides, and checks.",
+    "scoring.html": "How Transcriptor scores what it hears against known answers.",
+    "live.html": "The live listener names chords as your computer plays; it runs locally on your machine.",
+    "theory.html": "Redirects old theory-guide addresses to their current pages."};
   const MOVED = {"theory.html":{"ids":{"start.html":["guide-pages"],"notes.html":["clock","f1-t"],"chords.html":["all-24","all-chords","all-chords-t"],"change.html":["best-layout","best-table","exquis","f5-t","f6-t","flips","loop-rule","mv-flips","mv-more","near","shared","tonnetz"],"chains.html":["ap-fig","ap-flat","ap-flat-t","ap-play","ap-say","ap-solid","ap-solid-t","ap-strip","ap-strip-t","chains","cy-fig","cy-notes","cy-play","cy-say","cy-svg","cy-t","cycles","dc-fig","dc-grid","dc-grid-t","dc-play","dc-say","dc-svg","dc-t","dim7","hp-fig","hp-oct","hp-oct-t","hp-play","hp-say","hp-solid","hp-solid-t","hp-strip","hp-strip-t","hubs","mi-axis","mi-clock","mi-clock-t","mi-fig","mi-play","mi-play-twin","mi-say","mi-scale","mi-svg","mi-t","mi-table","mi-turn","mirror","pole","to-fig","to-glue","to-play","to-roll","to-say","to-svg","to-t","torus","tw-fig","tw-grid","tw-grid-t","tw-play","tw-say","tw-svg","tw-t"],"loops.html":["ah-ink","ah-strong","ah-weak","both","both-loops","f3-t","f4-t","fam-guests","fam-kinds","fam-list","fam-once","fam-rule","families","families-fig","home","home-fig","home-list","loops","meet","model","model-limits","ord-0","ord-1","ord-2","ord-3","ord-all","ord-last","ord-list","ord-say","orders","orders-fig","pages","pl-clear","pl-from","pl-grid","pl-loop","pl-run","pl-say","play","play-board","playground","rest","roles","shuttles","strong","tagg","tagg-claims","tagg-limits","thumb","two-loops","weak-fig","wk-clock","wk-root"],"proofs.html":["sources"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]},"rest":"start.html"},"loops.html":{"ids":{"chords.html":["all-24","all-chords","all-chords-t"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]}},"keys.html":{"ids":{"otherkeys.html":["near","kn-fig","kn-svg","kn-t","kn-say","kn-play","kn-cad","kn-table"]}}};
   // The glossary: each notion of the journey, its words as the pages write them (variants; `patterns`: regular
   // expressions for symbols, the numerals and the flips' letters), its home (the tab that introduces it, and the id of
@@ -147,7 +147,7 @@ var GuideSite = (function () {
     {"term": "hexatonic", "variants": ["hexatonic"], "home": "chains.html", "id": "cycles", "def": "Of six notes: the cycle of P and L flips uses six notes only, two augmented triads."},
     {"term": "octatonic", "variants": ["octatonic"], "home": "chains.html", "id": "dim7", "def": "A scale of eight notes, half and whole steps in turn; the cycle of P and R flips stays inside one."},
     {"term": "Weitzmann region", "variants": ["Weitzmann region", "Weitzmann regions", "Weitzmann"], "home": "chains.html", "id": "hubs", "def": "The six chords around an augmented triad, each one half step from it in one note."},
-    {"term": "torus", "variants": ["torus"], "home": "chains.html", "id": "torus", "def": "The surface of a ring: the map of chords, whose opposite edges join, rolls up into one."},
+    {"term": "torus", "variants": ["torus"], "home": "chains.html", "id": "torus", "def": "The surface of a ring: the grid of chords, whose opposite edges join, rolls up into one."},
     {"term": "mirror", "variants": ["mirror", "mirrors", "negative harmony"], "home": "chains.html", "id": "mirror", "def": "Every note turned upside down about a fixed point, which turns major chords into minor ones; songwriters call it negative harmony."},
     {"term": "Lean", "variants": ["Lean"], "home": "proofs.html", "def": "A programming language in which a computer checks mathematical proofs; the guides' rules are stated and proved in it."},
     {"term": "theorem", "variants": ["theorem", "theorems"], "home": "proofs.html", "def": "A statement proved true from definitions; here each one is checked by a computer."}];

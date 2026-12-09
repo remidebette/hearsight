@@ -122,7 +122,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html" aria-current="page">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html" aria-current="page">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -143,9 +143,7 @@ try {
 <main>
 <header>
   <h1>Sketchpad</h1>
-  <p class="sub">Write a <a class="term" href="start.html" data-term="loop">loop</a> of your own and play it round:
-  tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map</a> or type their names. The
-  page says what the chords do; your ear decides.</p>
+  <p class="sub">Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or by name, hear it spin, and test variations.</p>
 </header>
 
 <figure id="sk-fig">
@@ -159,14 +157,11 @@ try {
 <div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
 <div class="sk-tools" id="sk-tools"></div>
 <div class="sk-wrap" id="sk-wrap"></div>
-<p class="legend" aria-label="What the map shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
+<p class="legend" aria-label="What the grid shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
   <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R</span><span><i class="sw sounding"></i>sounding</span><span><i class="sw home"></i>the key's
   home chord</span><span><i class="sw dt"></i>notes of another chord</span></p>
 <div class="sk-picked" id="sk-picked" hidden></div>
-<figcaption class="try"><span><b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in
-place of the chord chosen; hold a triangle and slide on to a note or a side to make it richer (C, then G to B♭:
-C7); drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord
-sounds like home?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> press Loop. Tap a triangle to preview, tap again to swap it in; press and slide to enrich it (C → B♭ = C7); drag slots to reorder.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="type">Type chords</h2>
@@ -174,14 +169,12 @@ sounds like home?</span> <span class="unheard">not yet heard</span></figcaption>
     spellcheck="false" aria-label="Chords by name" aria-describedby="sk-typed-hint">
   <button type="button" id="sk-typed-use">Use as the loop</button>
   <button type="button" id="sk-typed-add">Add after the chord chosen</button></div>
-<p class="howto" id="sk-typed-hint">Names as on a chart (Cmaj7, G7/B, F♯m7♭5, B♭sus4). A chord lasts one bar; write
-<code>*2</code> or <code>*1/2</code> after it for two bars or half a bar. A key before a colon sets the key.</p>
+<p class="howto" id="sk-typed-hint">Use chart names (Cmaj7, G7/B, F♯m7♭5, B♭sus4). Add <code>*2</code> or
+<code>*1/2</code> for duration; prefix a key with a colon.</p>
 <p class="status" id="sk-typed-status" role="status"></p>
 
 <h2 id="moves">Between the chords</h2>
-<p>How each chord goes to the next, and the last back to the first: the root's move, <a class="term"
-href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>; the move's short name when it has one;
-the notes held and those that move.</p>
+<p>Each move round the loop: root motion (<a class="term" href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>), move name, and moving voices.</p>
 <ol class="juncs" id="sk-juncs" aria-label="The moves between the chords"></ol>
 <p class="howto" id="sk-juncs-src"></p>
 
@@ -192,17 +185,15 @@ the notes held and those that move.</p>
 <figure id="try-fig">
 <p id="sk-try-from"></p>
 <div class="sk-tries" id="sk-tries"></div>
-<figcaption class="try"><span><b class="cap">Try</b> Hear plays the loop with the change, Keep puts it in (Undo takes it back). Listen
-for: does the change make the loop come home more, or less?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> previews a variation, <strong>Keep</strong> applies it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> stronger pull home, or less?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="ear">By ear</h2>
-<p>This page cannot listen: what it says about how a loop sounds is what the theory claims. Check it on the keyboard.</p>
+<p>Theory suggests; your ear decides. Check these on your instrument:</p>
 <ol class="ear" id="sk-ear"></ol>
 
 <h2 id="keep">Keeping sketches</h2>
-<p>Kept in this browser only. Tick heard once you have played a sketch and checked what you wanted to hear; the note
-is yours.</p>
+<p>Saved locally in this browser. Tick <em>heard</em> once you've checked a sketch by ear.</p>
 <div class="sk-row"><input type="text" id="sk-save-name" placeholder="my_song verse" autocomplete="off" aria-label="Name of the sketch">
   <button type="button" id="sk-save">Keep this sketch</button></div>
 <p class="status" id="sk-keep-status" role="status"></p>
@@ -218,7 +209,7 @@ is yours.</p>
 <ul>
   <li>The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named
   chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2,
-  pp. 512-522 (read); <a href="change.html#flips">The map of chords</a>.</li>
+  pp. 512-522 (read); <a href="change.html#flips">The grid of chords</a>.</li>
   <li>Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened
   To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three
   orders proved in Lean: <a href="proofs.html">What is proved</a>).</li>
@@ -817,7 +808,7 @@ TheoryPages.run(function (g) {
       + `<span>${esc(j.move)}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
     $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled.")
       + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")
-      + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The map of chords counts it."));
+      + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it."));
   }
 
   // ---- the map: drawn round the key's home note (it follows the key, never a tap); the loop over it as a numbered path
@@ -874,7 +865,7 @@ TheoryPages.run(function (g) {
     if (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join()) badges += badge(back.mid, 1, " back");
     const wrap = $("sk-wrap"), left = wrap.scrollLeft;
     wrap.innerHTML = `<svg id="sk-svg" viewBox="${f(V.x)} ${f(V.y)} ${f(V.w)} ${f(V.h)}" role="group" aria-labelledby="sk-svg-t">`
-      + `<title id="sk-svg-t">${esc(GuideSite.t("The loop on the map of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }))}</title>`
+      + `<title id="sk-svg-t">${esc(GuideSite.t("The loop on the grid of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }))}</title>`
       + `<g>${tris}</g><g>${over}</g><g aria-hidden="true">${nodes}</g><g aria-hidden="true">${labels}</g><g aria-hidden="true">${moves}</g><g aria-hidden="true">${badges}</g></svg>`;
     wrap.scrollLeft = left;
     const svg = $("sk-svg");

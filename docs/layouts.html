@@ -210,12 +210,15 @@ article.prog > h3 { margin-top: 14px; }
 .minis .mini.on { border-color: var(--band); box-shadow: 0 0 0 1px var(--band); background: var(--band-soft); }
 .say { min-height: 1.6em; }
 .credit { font-size: 0.75rem; color: var(--muted); margin: 24px 0 0; }
+details.more { margin: 14px 0 18px; }
+details.more > summary { cursor: pointer; width: fit-content; color: var(--shared); font-size: 0.92rem; font-weight: 600; }
+details.more[open] { border-left: 2px solid var(--line); padding-left: 12px; }
 </style>
 </head>
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html" aria-current="page">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html" aria-current="page">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><label>Home note<select id="home-sel"></select></label><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -232,7 +235,7 @@ article.prog > h3 { margin-top: 14px; }
     <li><a href="#tilted">2. Setting up the tilted Tonnetz</a></li>
     <li><a href="#mirror">3. The mirror</a></li>
     <li><a href="#seven">4. Times seven</a></li>
-    <li><a href="#shapes">5. The map of chord shapes</a></li>
+    <li><a href="#shapes">5. Chord shapes on the grid</a></li>
     <li><a href="#progressions">6. Progressions on each layout</a></li>
     <li><a href="#proved">7. Proved, checked, or a choice</a></li>
     <li><a href="start.html">The theory guide ↗</a></li>
@@ -242,44 +245,15 @@ article.prog > h3 { margin-top: 14px; }
 <main>
 <header>
   <h1>Two pad layouts</h1>
-  <p class="sub">The Exquis layout, the device held straight, and the Tonnetz layout, the device held turned: one is
-  the other in a slanted mirror. Every chord's shape on each, and common progressions played on both.</p>
+  <p class="sub">Exquis upright vs. Tonnetz turned 60°: compare the pads, every chord shape, and live progressions.</p>
 </header>
 
-<p class="lead">The Exquis can be played in two ways, and the live page draws both. The <strong>Exquis layout</strong>
-is the instrument's own, with the device held straight. The <strong>Tonnetz layout</strong> puts the Tonnetz of the
-<a href="change.html#tonnetz">theory guide</a> under your fingers: it is set on the device as a slanted grid of notes,
-and the device is held turned 60° clockwise. Seen from where you sit, the two are close relatives: the major thirds run
-the same way in both, and everything else is a mirror image. This page shows the whole device in each layout, how to
-set up the turned one, that mirror, then every chord shape the app knows on both layouts, then common progressions
-played on both. The <strong>Home note</strong> at the top of the page, which stays in view as you scroll, names the
-pads of every drawing, is the root of the chord shapes and the key of the progressions.</p>
-<p>Every drawing shows the pads as the player sees them: the Exquis layout upright, the Tonnetz layout turned, its
-longest row of pads running left to right. The data the figures draw from (the two layouts, the device's pads as each
-is held, the settings, each chord's notes and shape, the progressions and what the loop model says about them) is
-written into the page from the code, <code>hearsight/pads.py</code>, <code>loop_shape.py</code> and
-<code>theory.py</code>, and a test checks that it still agrees.</p>
+<p class="lead">Hold the Exquis straight for its native layout, or turn it 60° clockwise for the
+<a href="change.html#tonnetz">Tonnetz</a>. Change the <strong>Home note</strong> up top to transpose every figure below.</p>
 
 <!-- ============================================================ 1 -->
 <h2 id="grid">1. Two layouts, one grid</h2>
-<p>The pads sit on a grid of hexagons. Each pad touches six others: left and right in its own row, and two above and
-two below, half a pad to each side. Take two of those directions as the axes: the pad <strong>up-right</strong> and the
-pad <strong>up-left</strong>. Every other pad is reached by some steps along each. The pad to the right is one step
-up-right and one step down-left; the pad two rows straight up is one step up-right and one up-left.</p>
-<p>A layout says how many half steps each axis goes up. Then every pad's note follows, and so does every distance
-between two pads:</p>
-<div class="tablewrap"><table id="steps-table">
-  <tr><th>Move to the pad</th><th>Exquis layout</th><th>Tonnetz layout</th></tr>
-</table></div>
-<p>Both layouts go up a major third to the pad up-right. They differ in one sign: up-left is a minor third
-<em>up</em> on the Exquis layout and a minor third <em>down</em> on the Tonnetz layout. That one sign swaps the half
-step and the fifth: on the Exquis layout the half step is the pad to the right and the fifth is two rows up; on the
-Tonnetz layout it is the other way round. That is what you notice first when you go from one to the other: half steps
-run two rows straight up where fifths did.</p>
-<p>Here is the whole device in each layout, all 61 pads, as you see it. For the Exquis layout the device is held
-straight: 11 rows of 6 and 5 pads, pad 0 at the bottom left, pad 60 at the top right. For the Tonnetz layout it is
-held turned 60° clockwise, so that the diagonal of 11 pads from pad 0 to pad 60 runs left to right. The pads then
-make rows of 1, 3, 5, 7, 9, 11, 9, 7, 5, 3 and 1, and the device's edges lean. <span class="tag lean">proved</span></p>
+<p>Both layouts share the same major-third diagonal (up-right), and flip the minor-third axis (up-left), swapping half steps and fifths. <span class="tag lean">proved</span></p>
 
 <div class="pair device">
   <figure><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></svg>
@@ -289,15 +263,17 @@ make rows of 1, 3, 5, 7, 9, 11, 9, 7, 5, 3 and 1, and the device's edges lean. <
     <p class="figtitle">Tonnetz layout<small>the device held turned 60° clockwise</small></p></div>
     <svg id="board-tonnetz" role="img" aria-label="The whole device in the Tonnetz layout, held turned"></svg></figure>
 </div>
-<p class="hint">The orange dot in each small sketch is pad 0. The pads with a heavy outline are pad 0, the lowest note,
-and pad 60, the highest. The home note is on the dark pad, the middle one of the device (pad 30). The orange pads, on
-the dotted line, are the major-third diagonal through it: counted from the home pad, the same notes in the same places
-in both layouts. Held straight, that diagonal is the device's long one, from pad 0 to pad 60; held turned, it is the
-lean of the device, and pad 0 to pad 60 is the long row of fifths across the middle.</p>
+<p class="hint">Orange dot: pad 0. Dark centre pad: home note. Orange dotted line: the shared major-third diagonal.</p>
+<details class="more"><summary>More: axes, steps table, and device rows</summary>
+<p>Each hexagon touches six neighbours. Taking <strong>up-right</strong> and <strong>up-left</strong> as axes defines every interval on the grid:</p>
+<div class="tablewrap"><table id="steps-table">
+  <tr><th>Move to the pad</th><th>Exquis layout</th><th>Tonnetz layout</th></tr>
+</table></div>
+<p>Flipping the sign of up-left (+3 vs. −3) swaps the horizontal step (half step vs. fifth) with two rows up (fifth vs. half step). Held straight, the 61 pads form 11 rows of 6 and 5; turned 60°, they form rows of 1, 3, 5, 7, 9, 11, 9, 7, 5, 3, 1 with pad 0 to pad 60 running left to right along the fifths.</p>
+</details>
 
 <h3>The six neighbours</h3>
-<p>From any pad, the six pads around it are always the same distances away: the layout is the same everywhere. These
-compasses give them, with the pads two rows up and down (dashed).</p>
+<p>Every pad sees the same six neighbours (plus two rows up/down, dashed):</p>
 <div class="compasses">
   <figure><p class="figtitle">Exquis layout</p><svg id="compass-exquis" role="img" aria-label="The six neighbours on the Exquis layout"></svg></figure>
   <figure><p class="figtitle">Tonnetz layout</p><svg id="compass-tonnetz" role="img" aria-label="The six neighbours on the Tonnetz layout"></svg></figure>
@@ -305,137 +281,55 @@ compasses give them, with the pads two rows up and down (dashed).</p>
 
 <!-- ============================================================ 2 -->
 <h2 id="tilted">2. Setting up the tilted Tonnetz</h2>
-<p><strong>On the device.</strong> In the Exquis app, choose the isomorphic layout and set the step up-left
-("3st") to 4 and the step up-right ("4st") to 7. Held straight, the device now goes up a minor third from each pad to
-the one on its right: not the Tonnetz yet. <strong>Turn it 60° clockwise</strong>, so that pad 0 (the bottom-left pad)
-is at your left and pad 60 (the top-right pad) at your right, level with it.</p>
-<p><strong>What you see.</strong> The Tonnetz layout: right is up a fifth (+7), up-right a major third (+4), down-right
-a minor third (+3). A major triad is a small triangle pointing up, a minor triad one pointing down. Turning the device
-turns its steps: its up-right becomes your right, its up-left your up-right, its right your down-right. So on every pad
-it plays the note the Tonnetz layout puts there. <span class="tag lean">proved</span></p>
-<p><strong>The range.</strong> Pad 0 is the lowest note and pad 60 the highest, 70 half steps up: almost six octaves.
-In between, every pad plays a note of its own: 61 different notes, none of them on two pads. The bass is under the
-left hand and the high octaves under the right. <span class="tag lean">proved</span></p>
-<p>The turned Tonnetz replaces the Tonnetz layout set on the device held straight (up-right +4, up-left −3): that one
-reaches only 40 half steps, and some notes are on two pads. The Exquis layout, held straight, also covers 40. Three
-other ways to get a Tonnetz or an Exquis layout by turning the device were tried and left aside (the counter-tilted
-Exquis is the table's last row):</p>
-<div class="tablewrap"><table id="settings-table">
-  <tr><th>Setting</th><th>3st, 4st</th><th>Held</th><th>You see</th><th>Range</th><th>Different notes</th><th>Complete range</th><th>Notes under the hand</th><th></th></tr>
-</table></div>
-<p class="hint">3st, 4st: the steps up-left and up-right set in the Exquis app, in half steps, the device held
-straight. Range: half steps from the lowest pad to the highest. Different notes: on the 61 pads; fewer than 61
-means some notes are on two pads. Complete range: the longest stretch of half steps in a row that are all on some
-pad. Notes under the hand: of the 12 notes, how many are on the pads at most two steps from a pad, on average over the
-61 pads. <span class="tag lean">proved</span> for every row.</p>
+<p>In the Exquis app, pick <strong>Isomorphic</strong>, set <strong>3st = 4</strong> and <strong>4st = 7</strong>, then <strong>turn the device 60° clockwise</strong> (pad 0 on the left). Result: 61 unique notes across nearly six octaves, with every major triad pointing up and every minor triad pointing down. <span class="tag lean">proved</span></p>
 <figure id="range-fig"><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><path d="M-3,-19 A19,19 0 0 1 16,-9" class="turn-arrow" marker-end="url(#ah-sketch)"/><g transform="rotate(60)"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></g></svg>
   <p class="figtitle">The complete range of the tilted Tonnetz<small>the device held turned 60° clockwise; tap a pad to hear it</small></p></div>
   <svg id="range-board" role="img" aria-label="The tilted Tonnetz's pads, green inside its complete range, red outside it"></svg>
   <svg id="range-strip" class="strip" role="img" aria-label="Every half step from pad 0's note to pad 60's: on a pad inside the complete range, on a pad outside it, or on no pad"></svg>
   <ul class="legend">
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw in"/></svg>on a pad, in the complete range</li>
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>on a pad, outside it (dashed)</li>
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw gap"/></svg>on no pad: a gap</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw in"/></svg>in the complete range</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>outside it (dashed)</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw gap"/></svg>gap (no pad)</li>
   </ul>
   <figcaption id="range-say"></figcaption>
 </figure>
-<p><strong>What the range is good for: the seven modes in one sweep.</strong> In C major: start on a low F and play
-F Lydian up to the next F. From the C just above that low F, play C major (Ionian); from the G above that C,
-G Mixolydian; then D Dorian, A Aeolian, E Phrygian and B Locrian, each mode starting on the fifth note of the one
-before, always upward. The same seven note names all along, the modes from the brightest, Lydian, to the darkest,
-Locrian. On the tilted Tonnetz the fifth is the next pad to your right, so the seven tonics sit side by side in a row.
-Is there a place where every note of the sweep is on a pad? One, and it is the complete range above, up to its last
-note. The figure follows the Home note as the major key.</p>
 <figure id="modes-fig"><div class="held"><svg class="sketch" viewBox="-23 -23 46 46" aria-hidden="true"><path d="M-3,-19 A19,19 0 0 1 16,-9" class="turn-arrow" marker-end="url(#ah-sketch)"/><g transform="rotate(60)"><rect x="-8" y="-13" width="16" height="26" rx="2" class="outline"/><circle cx="-5" cy="10" r="2.2" class="outline-dot"/></g></svg>
-  <p class="figtitle">The seven modes in one sweep<small>the device held turned 60° clockwise; tap a mode to hear it, or a pad</small></p></div>
+  <p class="figtitle">The seven modes in one sweep<small>tap a mode to hear it, or hit Play the sweep</small></p></div>
   <div class="chips" id="modes-chips" role="group" aria-label="Play one mode"></div>
   <div class="bar"><button class="ctl" type="button" id="modes-all">▶ Play the sweep</button></div>
   <svg id="modes-board" role="img" aria-label="The tilted Tonnetz's pads: the sweep's notes lit, the modes' tonics numbered in order, the pads outside the complete range dashed red"></svg>
   <ul class="legend">
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-tonic"/></svg>a mode's tonic, numbered from the brightest</li>
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-note"/></svg>another note of the sweep</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-tonic"/></svg>mode tonic (brightest → darkest)</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw mode-note"/></svg>sweep note</li>
     <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw pale"/></svg>not played</li>
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>outside the complete range (dashed red, as above)</li>
-    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw playing"/></svg>the mode playing, <svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw now"/></svg>its note sounding</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw out"/></svg>outside complete range</li>
+    <li><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw playing"/></svg>playing, <svg viewBox="0 0 22 16" aria-hidden="true"><rect x="2" y="2" width="18" height="12" rx="2" class="sw now"/></svg>sounding</li>
   </ul>
   <figcaption id="modes-say"></figcaption>
 </figure>
-<p>Two more rows show the other ends of a trade. The 4th-across Tonnetz (right a fourth up) is a Tonnetz too, every
-direction reversed, with every half step of its range present. The most chromatic layout has every half step of 61
-notes, but fewer notes under the hand. Over every pair of steps, the tilted Tonnetz has the most notes under the hand
-and, among those, the longest complete range: the best balance, proved for all steps in the theory guide's
-<a href="change.html#best-layout">Which layout is best</a>.</p>
-<p>The wider range also helps when pad 0 stays on one note. Left on C, the turned Tonnetz has, in every one of the 12
-keys, a pad with the home note from which every progression of section 6 stays on the device. The Exquis layout held
-straight has one in 7 keys. <span class="tag all">every case</span></p>
-
-<h3 id="room">Room for chord moves</h3>
-<p>A walk of chords on a Tonnetz goes along three lines: right, up-right and up-left. How far it can go along one of
-them before the edge of the device depends on how the device is held. Held straight, a row of the device has 6 pads
-and each diagonal 11 (pad 0 to pad 60 up-right, the bottom-right pad to the top-left one up-left). Turning the device
-turns which of these you see as right, up-right and up-left. <span class="tag lean">proved</span></p>
+<details class="more" id="room"><summary>More: comparing all settings, ranges, and room for chord moves</summary>
+<p>Turning the device rotates its steps so right = +7 (fifth), up-right = +4 (major third), down-right = +3 (minor third), giving a 70-semitone span with 61 distinct notes and the widest complete range among high-variety layouts (see <a href="change.html#best-layout">Which layout is best</a>). Leaving pad 0 on C still fits every progression below in all 12 keys (vs. 7 on upright Exquis). <span class="tag all">every case</span></p>
+<div class="tablewrap"><table id="settings-table">
+  <tr><th>Setting</th><th>3st, 4st</th><th>Held</th><th>You see</th><th>Range</th><th>Different notes</th><th>Complete range</th><th>Notes under the hand</th><th></th></tr>
+</table></div>
+<p class="hint">3st, 4st: up-left and up-right steps in the Exquis app. Complete range: longest gapless chromatic run. Notes under the hand: average distinct pitch classes within 2 steps. <span class="tag lean">proved</span></p>
+<p><strong>Room along each axis.</strong> Upright rows have 6 pads and diagonals 11; turning shifts which intervals get 11 pads (fifths and major thirds on tilted Tonnetz, minor thirds on counter-tilted). <span class="tag lean">proved</span></p>
 <div class="tablewrap"><table id="room-table">
   <tr><th>Setting</th><th>Right</th><th>Up-right</th><th>Up-left</th></tr>
 </table></div>
-<p class="hint">Each cell: the step a pad makes that way, in half steps, the longest straight line of pads that way,
-and after how many pads of that step the same note name comes back. <span class="tag lean">proved</span> for every
-row.</p>
-<p>On a Tonnetz layout the three lines are the fifths, the major thirds and the minor thirds. Walk along one, and the
-same note name comes back after 12 pads for a fifth, 3 for a major third and 4 for a minor third (2 for the tritone,
-12 for a half step): 12 divided by the largest number that divides both 12 and the step. <span class="tag lean">proved</span>
-for a clock of any size, not only 12 notes.</p>
-<p>The tilted Tonnetz has its short lines, 6 pads, along the minor thirds. After 4 pads their names
-repeat, so a line of 6 already holds the whole cycle, C, E♭, F♯, A and C again. Its two lines of 11 are the fifths, 11 of the 12 names in one line, and the major thirds, whose names come
-round after 3.</p>
-<p>A walk of chords goes along a row of triangles more than along a line of pads: two lines side by side, each
-triangle between them a chord, each sharing a side with the next. On the Tonnetz layout such a row is a chain of
-flips that alternates two of them, so it walks one of the three cycles of the
-<a href="chains.html#cycles">theory guide</a>: along the fifths L and R (24 chords), along the major thirds P and L
-(6), along the minor thirds P and R (8). <span class="tag lean">proved</span></p>
+<p><strong>Flip cycles in a row.</strong> Tilted Tonnetz fits all 8 chords of P–R (9 in a row), nearly three P–L cycles (17), and 17 of the 24 L–R chords:</p>
 <div class="tablewrap"><table id="strips-table">
   <tr><th>Setting</th><th>L and R: the fifths</th><th>P and L: the major thirds</th><th>P and R: the minor thirds</th></tr>
 </table></div>
-<p class="hint">Each cell: the most chords in a row along that line on the device, against the length of the cycle
-it walks. <span class="tag lean">proved</span> for every row.</p>
-<p>On the tilted Tonnetz the short lines, the minor thirds, still hold 9 chords in a row: the 8 of the P and R cycle
-and the first again. A walk that drifts along the minor thirds never runs out of room before it has met every chord
-of its cycle. The major thirds hold 17, the 6 of the P and L cycle almost three times. Only the fifths fall short:
-17 of the 24 chords of the L and R cycle, so a walk all the way round the circle of fifths comes off the device
-before it is home. Held straight, the fifths get 9 chords; counter-tilted, the major thirds get 9, still more than
-their cycle's 6.</p>
-<p>The counter-tilted Tonnetz swaps the room of the thirds: its minor thirds get lines of 11, its major thirds 6.
-The price is in the table above: 57 different notes, so some on two pads, and a complete range of 43 notes
-against 53. The Tonnetz held straight gives both thirds lines of 11 and the fifths only 6, over 40 half steps. To
-trace a picture of chord moves that drifts along the minor thirds as it is drawn, the counter-tilted Tonnetz has
-the room; to play, the tilted one stays the choice, for its range.</p>
-<p>The four augmented triads join the P and L cycles into a ring (<a href="chains.html#hubs">theory guide</a>). On the
-Tonnetz layout an augmented triad is a line of pads along the major thirds, C, E, G♯ and C again, and its region is
-the six triangles on the three sides of that line, three major chords on one side and three minor ones on the other.
-To see a whole region, both triangles of each side have to be on the device. <span class="tag lean">proved</span></p>
+<p><strong>Weitzmann regions</strong> (both triangles on each side of an augmented-triad line):</p>
 <div class="tablewrap"><table id="bands-table">
   <tr><th>Setting</th><th>Right</th><th>Up-right</th><th>Up-left</th></tr>
 </table></div>
-<p class="hint">Each cell: the most sides in a row along that line with both their triangles on the device, and,
-along the major thirds, how many times a whole region of three sides fits: one line of pads holds one augmented
-triad, so 2 is the same region twice, an octave apart. <span class="tag lean">proved</span> for
-every row.</p>
-<p>A picture of the endless Tonnetz writes G♯ and A♭ in different places: going far along a line, it never meets a
-note it has drawn. The pads do not: the same note name is three pads up-right an octave up, and four pads up-left
-an octave down. So a chord such a picture reaches by a long walk is also on a nearer triangle, in another octave. On
-the Tonnetz layout, from E: the G♯ major triangle one pad up-right, G♯ 4 half steps above E, is the same chord as the
-one with its root 2 pads down-left and 4 up-left, pad (−2, 4), 20 half steps below, two octaves lower.
-<span class="tag lean">proved</span></p>
+</details>
 
 <!-- ============================================================ 3 -->
 <h2 id="mirror">3. The mirror</h2>
-<p>Take a note on the Exquis layout. To find it on the Tonnetz layout, keep its steps up-right and turn its steps
-up-left round: two steps up-left become two steps down-right, the way back along the same axis. So the note slides
-along its minor-third diagonal, crosses the major-third diagonal, and goes as far again on the other side. Notes on
-the major-third diagonal do not move at all. The same slide, back, turns the Tonnetz layout into the Exquis
-layout. <span class="tag lean">proved</span></p>
-<p>The steps are counted from the home pad as you see the pads. The two layouts are played with the device held in
-two ways, so a note's place here is a place for the hand, not one pad of the device: the boards of section 1 show
-where the device's pads are in each.</p>
+<p>Drag the slider to slide every note along its minor-third diagonal into the other layout; notes on the major-third diagonal stay put. <span class="tag lean">proved</span></p>
 <div class="side">
   <figure>
     <svg id="mirror-fig" role="img" aria-label="The notes sliding from the Exquis layout to the Tonnetz layout"></svg>
@@ -445,124 +339,64 @@ where the device's pads are in each.</p>
       <button class="ctl" id="to-tonnetz" type="button">Tonnetz layout</button>
     </div>
     <p class="say" id="mirror-say" aria-live="polite"></p>
-    <figcaption>Drag the slider, or tap a layout. Tap a note to follow it. The orange dotted line is the major-third
-    diagonal; the faint blue lines are the minor-third diagonals the notes slide along.</figcaption>
+    <figcaption>Drag the slider or tap a layout; tap any note to trace it.</figcaption>
   </figure>
   <div>
-    <h3 style="margin-top:0">Why the half step and the fifth trade places</h3>
-    <p>The pad to the right is one step up-right and one step <em>down-left</em>, so its distance is the up-right step
-    minus the up-left step. The pad two rows up is the two steps added:</p>
+    <h3 style="margin-top:0">Why half steps and fifths swap</h3>
+    <p>Flipping up-left turns difference into sum, swapping right and two-rows-up:</p>
     <div class="tablewrap"><table id="why-table">
       <tr><th></th><th>Exquis layout</th><th>Tonnetz layout</th></tr>
     </table></div>
-    <p>Turning the up-left step round turns the difference into the sum and the sum into the difference. The major
-    third (up-right) is untouched; the minor third goes the other way.</p>
-    <h3>A slanted mirror, not a rigid one</h3>
-    <p>An ordinary mirror laid along the major-third diagonal would flip the picture over: it would also keep the
-    diagonal, but it would send the up-left direction to the right, not to down-right. The layout it gives is a third
-    one, neither of the two:</p>
+    <details class="more"><summary>More: slanted mirror vs. rigid mirror</summary>
+    <p>An ordinary rigid mirror across the major-third diagonal yields a third, non-Tonnetz layout whose triangles still contain a half step. The layout switch is a shear (slanted mirror). <span class="tag lean">proved</span></p>
     <div class="compasses"><figure><p class="figtitle">The rigid mirror of the Exquis layout</p><svg id="compass-rigid" role="img" aria-label="The six neighbours on the rigid mirror of the Exquis layout"></svg></figure></div>
-    <p>In it the three pads of a triangle hold a half step, as on the Exquis layout: it is not a Tonnetz. The mirror
-    that turns one layout into the other keeps every pad's row-to-row slant and only flips one axis: a shear, as
-    <code>Lattice.lean</code> calls it, or a slanted mirror. <span class="tag lean">proved</span></p>
+    </details>
   </div>
 </div>
 
 <!-- ============================================================ 4 -->
 <h2 id="seven">4. Times seven</h2>
-<p>There is a second way to say the same thing, with the two clocks of the <a href="notes.html#clock">theory
-guide</a>. Count every note by its distance up from the home note. Then, place for place as you see the pads, the
-Tonnetz layout's distance is seven times the Exquis layout's, wrapped round the clock. Seven half steps is a fifth, so multiplying by seven is
-reading the chromatic clock as the circle of fifths: each note goes to the place the circle of fifths gives it.</p>
+<p>Multiply every Exquis note offset by 7 (mod 12) and you get the Tonnetz, reading the chromatic clock as the circle of fifths. Since 7 × 7 = 49 ≡ 1, doing it twice returns home. <span class="tag lean">proved</span></p>
 <figure><svg id="clocks" role="img" aria-label="The chromatic clock and the circle of fifths"></svg>
-<figcaption>Left: the notes in half steps. Right: the same places read as the circle of fifths. The orange notes keep
-their place.</figcaption></figure>
+<figcaption>Left: half steps. Right: circle of fifths. Orange notes stay in place.</figcaption></figure>
+<details class="more"><summary>More: every interval times seven</summary>
 <div class="tablewrap"><table id="seven-table">
   <tr><th>A distance on the Exquis layout</th><th>Seven times it: the same pads on the Tonnetz layout</th></tr>
 </table></div>
-<p>The half step and the fifth trade places. The major third, the whole step and the tritone stay. The minor third
-turns round (3 becomes 9: a minor third up becomes a minor third down). Doing it twice changes nothing: seven
-times seven is 49, four octaves and one half step, so on the clock it is 1, and the swap undoes itself. That is
-why the slide of section 3 goes both ways. <span class="tag lean">proved</span></p>
-<h3>What it means for the loop model</h3>
-<p>The <a href="loops.html#strong">loop model</a> calls a root move strong when it is a step (a half or whole step) or a
-fourth or fifth, and weak when it is a third, the tritone, or no move. Times seven swaps the half step with the fifth
-and the whole step with itself, and keeps thirds and the tritone weak. So strong stays strong and weak stays weak, and
-the kind of a loop is unchanged. On the pads: <strong>the same path of the hand for the roots gives a loop of the same
-kind on both layouts</strong>, with other chords. <span class="tag lean">proved</span></p>
+</details>
+<h3>Same hand path, same loop kind</h3>
+<p>Times seven keeps strong root moves strong and weak moves weak, so <strong>the same root path makes the same kind of loop on both layouts</strong>. <span class="tag lean">proved</span></p>
 <div class="pair">
   <figure><p class="figtitle">Exquis layout<small class="hint"> held straight</small></p><svg id="same-exquis" role="img" aria-label="Four root pads on the Exquis layout"></svg><p class="say" id="same-exquis-say"></p></figure>
   <figure><p class="figtitle">Tonnetz layout<small class="hint"> held turned</small></p><svg id="same-tonnetz" role="img" aria-label="The same path on the Tonnetz layout"></svg><p class="say" id="same-tonnetz-say"></p></figure>
 </div>
-<p class="hint">Solid orange: a strong move. Dashed blue: a weak one. The numbers are the order of the roots. Each
-drawing is the part of the device round its middle pad, as it is held: upright for the Exquis layout, leaning for the
-Tonnetz one.</p>
-<p>So a hand that has learned the motion of a loop on one layout plays a loop of the same kind with the same motion on
-the other: the same moves from the home pad, up-right, right or two rows up, as you see them. These are not the same
-pads of the device, which is held another way. What changes is the chords, and whether they belong to one key: the
-four-chord loop above becomes four roots that are mostly half steps apart.</p>
+<p class="hint">Solid orange: strong move. Dashed blue: weak move.</p>
 
 <!-- ============================================================ 5 -->
-<h2 id="shapes">5. The map of chord shapes</h2>
-<p>Each layout is the same from every pad, so a chord has one shape wherever its root is: learn it once, and it works
-from every pad, as long as the shape fits on the device. Below is that shape for every chord quality the app names, on
-both layouts, as you see the pads (the Tonnetz layout with the device turned). The root's pad is filled,
-the other chord tones are outlined, and the pads in between are pale. Lines join chord tones on touching pads. Each
-drawing shows the shape alone, with half a pad round it. The cards are built on the home note; changing it only
-changes the names: the shapes are the same from every root. Tap or click a card to hear its chord and see it on the
-on-screen Exquis. It sounds on the pads of its shape, in the layout the on-screen Exquis shows (the one chosen in its
-settings), so the pads lit there are the shape drawn here. The progressions of section 6 play these shapes too, by
-default; a switch there plays them as a smooth voicing instead.</p>
-<p>The shape is one choice among several: the notes on pads that touch, as tight as they go (the same rule as the
-<a href="shapes.html#shapes">shapes of the Sevenths page</a>: the fewest steps between every two notes). So a note may
-sound an octave from where a close chord puts it: C13's A sits a minor third below C, a ninth is played a ninth up.
-The card plays the pads drawn. Another copy of a note, further away or an octave off, also plays the chord; the live
-page lights all of them. The progressions below keep the close shapes, each tone just above the root.</p>
-<div class="note">On the Tonnetz layout, a major triad is three pads that all touch, pointing up, and a minor triad
-three that touch, pointing down. A major or minor seventh chord is two such triangles sharing a side. On the Exquis
-layout no three touching pads make a triad: any three that touch hold a half step. There a major triad is the root,
-the third up-right and the fifth two rows up; a minor triad has its third up-left instead. <span class="tag lean">proved</span></div>
+<h2 id="shapes">5. Chord shapes on the grid</h2>
+<p>Every chord keeps one hand shape from any root. Tap any card to hear it and light it on the Instrument panel.</p>
+<div class="note">On the Tonnetz, major triads are up-triangles and minor triads down-triangles. On upright Exquis, no three touching pads form a triad: every touching triangle contains a half step. <span class="tag lean">proved</span></div>
+<details class="more"><summary>More: how shapes are picked and voiced</summary>
+<p>Filled pad = root, outlined = chord tones, lines = touching pads. Shapes pick the tightest cluster of touching pads (as on <a href="shapes.html#shapes">Sevenths</a>); other octaves or voicings play the same chord.</p>
+</details>
 <div id="shape-map"></div>
 
 <!-- ============================================================ 6 -->
 <h2 id="progressions">6. Progressions on each layout</h2>
-<p>Here are common progressions, each drawn on both layouts. The large drawing is the part of the device round the
-home note's pad, the middle pad, as the device is held: upright for the Exquis layout, leaning for the Tonnetz one,
-with the device's edge where it comes near. It shows where the roots go from the home pad (each on the nearest pad
-with that note), numbered in order, with the move from each to the next: solid orange for a strong move, dashed blue
-for a weak one. From the middle pad, every root and chord of every progression is on the device, in both layouts and
-in every key. <span class="tag all">every case</span> The small drawings are the chords' shapes, in order. Tap a
-chord or its shape to hear it and light it on both layouts at once, or play the whole loop. The home note is the
-key: a major key for the major progressions, a minor key for the minor ones, Dorian for the vamp.</p>
-<p><strong>What you see and what you hear.</strong> By default a loop plays each chord as its shape on the map of
-chord shapes: the root lowest, the other notes above it as the shape's pads play them, as a card of section 5 plays
-the same chord. The on-screen Exquis lights those shapes. The roots stay in one register, so no root moves by more
-than a fifth. The drawings still show each layout's own path for the hand, and that path can put a root an octave
-away from where it sounds (in the four-chord loop, the IV is a fourth above the I on the Exquis layout, a fifth below
-it on the Tonnetz one). The register is picked for each progression: of the twelve octaves of roots that hold the home
-note, those where every note is on a pad of both layouts; of these, the one whose largest root move round the loop is
-smallest; then the one nearest to running from a fourth below the home note to a tritone above it. The notes are the
-same in both layouts.</p>
-<p><strong>Another voicing.</strong> A voicing is the way a chord's notes are placed: the same notes, in another
-order or another octave. A chord with a note other than its root lowest is an inversion. The switch below plays the
-same chords as a smooth voicing. Every chord of the loop is inside one octave round the home note. A note two chords
-share stays where it is, and the other notes move by a step or two, so many chords sound as inversions. There is no
-separate bass note. The on-screen Exquis then lights the notes that sound, which are not always the shape drawn.
-Changing the switch while a loop plays changes the next chord: the loop goes on in the new voicing. The page keeps
-your choice in this browser.</p>
+<p>Tap any chord, mini-shape, or Play button to hear common progressions on both layouts at once.</p>
 <div class="bar" id="voicing" role="group" aria-label="How the progressions' chords are played"><span>Chords played
 as</span><button class="ctl" type="button" data-voicing="shapes">Shapes</button><button class="ctl" type="button"
 data-voicing="smooth">Smooth voicing</button></div>
-<p>Under the chords is what the loop model reads, one slot a chord (a chord held for two slots counts twice): each
-slot's role, the move to the next slot, and where the loop arrives (heavy outline). The line in grey is the one the app
-itself shows for the loop, with numerals for names.</p>
+<details class="more"><summary>More: shapes vs. smooth voicing, and loop readings</summary>
+<p><strong>Shapes</strong> plays each chord with its root lowest in one compact register; <strong>Smooth voicing</strong> keeps shared notes fixed inside one octave (using inversions). Under each progression, slots show the loop model's roles and arrival (heavy outline); every progression fits on both devices in all 12 keys. <span class="tag all">every case</span></p>
+</details>
 <div id="progs"></div>
 
 <!-- ============================================================ 7 -->
 <h2 id="proved">7. Proved, checked, or a choice</h2>
-<p>The levels are those of the <a href="proofs.html#tested">page of proofs</a>: <span class="tag lean">proved</span> in
-the Lean spec (<code>spec/lean/MusicSpec/Pads.lean</code>) and the Python compared with it,
-<span class="tag all">every case</span> checked in Python on a large patch of pads or every chord quality.</p>
+<details class="more"><summary>More: full verification table (Lean proofs, Python checks, and design choices)</summary>
+<p>Levels match <a href="proofs.html#tested">What is proved</a>: <span class="tag lean">proved</span> in
+<code>spec/lean/MusicSpec/Pads.lean</code>, <span class="tag all">every case</span> checked in Python.</p>
 <div class="tablewrap"><table>
   <tr><th>Statement</th><th>Level</th></tr>
   <tr><td>The table of steps: up-right a major third in both, up-left a minor third up or down, right a half step or a
@@ -721,6 +555,7 @@ the Lean spec (<code>spec/lean/MusicSpec/Pads.lean</code>) and the Python compar
   <tr><td>The Dorian vamp's reading: a loop of two chords</td><td>our extension of the loop model: its author says
   nothing of loops of two chords</td></tr>
 </table></div>
+</details>
 <p class="credit">Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.</p>
 </main>
 </div>
