@@ -534,14 +534,8 @@ fr: septième
 js: falls to
 fr: descend vers
 
-js: ninth
-fr: neuvième
-
 js: fourth
 fr: quarte
-
-js: thirteenth
-fr: treizième
 
 js: leaps down to
 fr: saute en descendant vers
@@ -752,8 +746,3 @@ fr: Choisissez le nombre de notes de chaque accord dans la barre du haut.
 
 js: The moves below are played with major and minor triads only.
 fr: Les enchaînements ci-dessous sont joués avec des triades majeures et mineures seulement.
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-js: added
-fr: ajouté

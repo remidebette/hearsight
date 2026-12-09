@@ -750,12 +750,6 @@ fr: De {from} à {to} : {n} demi-tons, le moins de traits entre les deux : {pa
 js: The four augmented triads and the four cycles of P and L as a ring, each chord a button that plays it
 fr: Les quatre triades augmentées et les quatre cycles de P et L en anneau, chaque accord un bouton qui le joue
 
-js: minor
-fr: mineur
-
-js: major
-fr: majeur
-
 js: The 24 major and minor chords on the Tonnetz and the four augmented triads as lines, each a button that plays it
 fr: Les 24 accords majeurs et mineurs sur le Tonnetz et les quatre triades augmentées en lignes, chacun un bouton qui le joue
 

@@ -1,6 +1,6 @@
 /* The link to a physical Exquis: the one piece of code that talks to the keyboard, for every page that shows the
 instrument panel (hearsight/webui/instrument_panel.js: the song page and the two live pages, hearsight/webui/index.html,
-and the guides, docs/guide_exquis.js). The panel owns the switches and the choice of keyboard, and hands the link
+and the guides, docs/guide_exquis.js), and to any MIDI keyboard for the notes played. The panel owns the switches and the choice of keyboard, and hands the link
 what its page shows; the pages never call the link themselves.
 
 What it does, each part measured on the device (PLAN.md, section D):
@@ -20,6 +20,8 @@ What it does, each part measured on the device (PLAN.md, section D):
   back, as the manufacturer's Ableton script does (Developer Mode keeps a key of its own, below); leaving is mask 00;
 - the layout read: while the key is on, either way, the keyboard's note on each pad (its Snapshot), handed to the
   panel, whose view takes the keyboard's layout.
+- the notes played ("play from my keyboard", on a page that takes them): the notes held on any MIDI keyboard
+  connected, an Exquis or another, handed to the page as they are pressed and let go; nothing is sent back.
 
 Two ways to the keyboard. This browser's Web MIDI, for all of it: Chrome or Edge on the PC the keyboard is plugged
 into, at a real address (the browser asks once per address; the key asks apart, for SysEx). And, for the lights only,
@@ -43,17 +45,21 @@ built (PLAN.md, section D: later).
                     key is on; null when they stop coming (switched off, unplugged, another keyboard chosen, None)
     onKey(key)      the keyboard's own key, {tonic, scale} as pitch classes of its 12, read while the key goes
                     Exquis → page, each time it changes; null when it stops (switched off or the other way, unplugged)
+    onNotes(notes, struck)   the MIDI notes held on any keyboard, the note just struck (null on a release), while
+                    "play from my keyboard" is on (kept as keyboardNotes); without it, no such switch
   link.choose(name)          the keyboard: "" automatic, null None, else an output's name (kept)
   link.choices()             the Keyboard menu: {value (ExquisLink.NONE for None), options [[value, text, disabled]],
                              warning (a device chosen that isn't named Exquis)}
   link.lights(on)            the lights' switch; link.key(way): the key's, true or "page" (page → Exquis), "exquis"
                              (Exquis → page), false (off) (promises: the browser may ask first)
+  link.hear(on)              the notes played's switch (a promise: the browser may ask first)
   link.light(notes)          the MIDI notes to light now; only what changes is sent
   link.showKey(tonic, scale) the page's key (pitch classes); a key without tonic or scale keeps the last one
   link.state()               {none, lights: {on, ready, via, out, lit, asking, reachable, error, text, warning},
                               key: {on, dir ("page", "exquis" or null), read (the keyboard's key or null), ready, out,
                                     in, asking, reachable, error, text, warning, note (switched off by another
-                                    page, or "")}}
+                                    page, or "")},
+                              hear: {on, ready, asking, reachable, held, error, text, warning}}
   ExquisLink.lightMessages(lit, want)   the messages from the notes lit to the notes wanted, offs first, each sorted;
                              hearsight/exquis_lights.messages is a copy (scripts/guide_page_test.py compares the two)
 
@@ -77,9 +83,10 @@ set as those globals. Facts of 12 notes to the octave are marked where they are 
 */
 /** @param {{store: any, relay?: boolean, darkWhenHidden?: boolean, onChange?: () => void,
  *   onLayout?: (notes: number[] | null) => void,
- *   onKey?: (key: {tonic: number, scale: number[]} | null) => void}} options */
+ *   onKey?: (key: {tonic: number, scale: number[]} | null) => void,
+ *   onNotes?: (notes: number[], struck: number | null) => void}} options */
 export function ExquisLink({ store, relay = false, darkWhenHidden = false, onChange = () => {}, onLayout = () => {},
-                             onKey = () => {} }) {
+                             onKey = () => {}, onNotes = null }) {
   const NO_MIDI = "this browser has no Web MIDI: use Chrome or Edge";
   const hasMidi = () => typeof navigator !== "undefined" && !!navigator && typeof navigator.requestMIDIAccess === "function";
   const MIDI_NOTES = 128;   // MIDI's notes, 0 to 127
@@ -612,6 +619,57 @@ export function ExquisLink({ store, relay = false, darkWhenHidden = false, onCha
     keyDevPush(false);
   }
 
+  // ---------- the notes played on a keyboard ----------
+  // "play from my keyboard": the notes held on any MIDI keyboard connected (every input, the Exquis's too, whatever the
+  // Keyboard menu says: it chooses where the lights and the key go), handed to the page (onNotes) on each Note On and
+  // Note Off, as the MIDI notes held, and the note just struck (null on a release). Only a page that takes them
+  // (onNotes given) has the switch. Its own MIDI access, without SysEx, asked on its click; a listener added beside
+  // the key's (addEventListener, not onmidimessage), on each input connected now and plugged in later. A Note On at
+  // velocity 0 is a Note Off, as MIDI says; the channel is not read. Limits: no sustain pedal (a note let go is gone),
+  // and Web MIDI only (Chrome or Edge; not Safari, so no iPhone)
+  const hear = { on: false, access: null, asking: false, error: "", held: new Set(), ins: new Set() };
+  function hearMessage(e) {
+    const d = e.data;
+    if (!hear.on || !d || d.length < 3) return;
+    const kind = d[0] & 0xF0, note = d[1];
+    if (kind === 0x90 && d[2] > 0) hear.held.add(note);
+    else if (kind === 0x80 || kind === 0x90) hear.held.delete(note);
+    else return;
+    if (onNotes) onNotes(sorted(hear.held), kind === 0x90 && d[2] > 0 ? note : null);
+  }
+  function hearFind() {   // a listener on each input connected, once
+    if (!hear.access) return;
+    for (const i of connectedPorts(hear.access.inputs)) {
+      if (hear.ins.has(i)) continue;
+      hear.ins.add(i);
+      i.addEventListener("midimessage", hearMessage);
+    }
+    changed();
+  }
+  async function hearSwitch(on) {
+    hear.on = !!on;
+    hear.error = "";
+    store.set("keyboardNotes", hear.on);
+    if (!hear.on) { hear.held.clear(); if (onNotes) onNotes([], null); return changed(); }
+    if (!hasMidi()) { Object.assign(hear, { on: false, error: NO_MIDI }); store.set("keyboardNotes", false); return changed(); }
+    if (!hear.access) {
+      hear.asking = true; changed();
+      try {
+        hear.access = await navigator.requestMIDIAccess({ sysex: false });
+        hear.access.addEventListener("statechange", hearFind);
+      } catch (e) { Object.assign(hear, { on: false, error: refusal(e, "MIDI") }); store.set("keyboardNotes", false); }
+      hear.asking = false;
+    }
+    hearFind();
+  }
+  function hearText() {
+    if (hear.error) return hear.error;
+    if (!hear.on) return "";
+    if (hear.asking) return "The browser asks to use MIDI devices: allow it to hear your keyboard.";
+    const names = hear.access ? portNames(hear.access.inputs) : [];
+    return names.length ? `Now hearing ${names.join(", ")}.` : "No MIDI keyboard found: plug one in (on a phone, by USB).";
+  }
+
   // ---------- what the panel reads ----------
   function state() {
     const lightsReady = lights.on && pick.name !== null && (lights.via === "relay" || !!lights.out);
@@ -625,6 +683,8 @@ export function ExquisLink({ store, relay = false, darkWhenHidden = false, onCha
              in: keyDev.in ? keyDev.in.name : null, asking: keyDev.asking, reachable: hasMidi(), error: keyDev.error, text: keyText(),
              note: keyDev.yielded ? YIELDED : "",
              warning: pickWarning("the key's SysEx is meant only for an Exquis") },
+      hear: { on: hear.on, ready: hear.on && !!hear.access && portNames(hear.access.inputs).length > 0, asking: hear.asking,
+              reachable: !!onNotes && hasMidi(), held: sorted(hear.held), error: hear.error, text: hearText(), warning: "" },
     };
   }
 
@@ -641,6 +701,8 @@ export function ExquisLink({ store, relay = false, darkWhenHidden = false, onCha
   }
   async function comeBack() {
     const lightsKept = !!store.get("exquisLights", store.get("guideLights", false)), keyKept = keyWay(store.get("exquisKey", false));
+    // the notes played: any keyboard, whatever the Keyboard menu says
+    if (onNotes && store.get("keyboardNotes", false) && hasMidi() && await granted(false)) hearSwitch(true);
     if (pick.name === null) { lights.on = lightsKept; keyDev.on = !!keyKept; keyDev.dir = keyKept; return changed(); }   // inert until another choice
     if (lightsKept) {
       if (relay && throughPC(await askApp())) lightsSwitch(true);
@@ -662,7 +724,7 @@ export function ExquisLink({ store, relay = false, darkWhenHidden = false, onCha
   }
   setInterval(keyDevAskPads, PADS_ASK_MS);
   comeBack();
-  return { choose, choices, lights: lightsSwitch, key: keyDevSwitch, light, showKey, state };
+  return { choose, choices, lights: lightsSwitch, key: keyDevSwitch, hear: hearSwitch, light, showKey, state };
 }
 ExquisLink.NONE = "∅";   // the Keyboard menu's value for None (no output is named so)
 // From the notes lit to the notes wanted: Note Off for those to go out, then Note On for those to light, each in

@@ -705,6 +705,11 @@ parts), `guide_page_test.py`, the Vitest tests under `npm_test.py`.
 
 Code: `exquis_link.js` (key from my Exquis, the menu, the hand-over), tests `page_test.py` keyread and handover.
 
+"play from my keyboard" (guides only): the notes held on any MIDI input, to the page (`exquis_link.js` hear,
+`panel_host.js` pb-hear, `guide_exquis.js` played: sounded, shown, named, the event "guide-keyboard"; the Start
+page lights them). Test: `scripts/keyboard_notes.test.mjs` (stand-in Web MIDI). Not yet tried on a device; open:
+the sustain pedal, the live page.
+
 *Tests the user still has to do on the keyboard* (Chrome, the app's pages at one address,
 `http://localhost:…`):
 1. The menu **with the Exquis app open**: key from my Exquis on, the root then the scale changed in the

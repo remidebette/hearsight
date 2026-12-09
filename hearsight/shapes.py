@@ -43,6 +43,11 @@ E°; Am7: Am and C); a major or minor triad with one note added gives the sevent
 triads of a flip L or R, taken together, are a seventh chord (L: C and Em make Cmaj7; R: C and Am make Am7, C6),
 while those of P are both thirds on one root (C E♭ E G), no shape here.
 
+**Built by hand** (`built`). On the guides' Tonnetz a chord can be built by touching notes, sides and triangles one
+after another; its notes are named from a tonic chosen by the builder (the left note of the first thing touched):
+the first shape of `BUILT` (the shapes here, then every other quality the tables name: C5, 7sus4, 7♯5...) on that
+tonic, else another chord of those notes over the tonic (F7/C), else none (a third alone).
+
 **In a key** (`sevenths`, `key_sevenths`). On each note of a seven-note mode, the chord of the notes 0, 2, 4 and 6
 scale steps up: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7
 ♭VII7; their numerals are theory.numeral's, their borrowing modes.borrowing_notes'.
@@ -130,6 +135,33 @@ def named(xs: Sequence[PitchClass], among: Sequence[Shape] = SHAPES) -> Chord | 
                  if same_set(notes(Chord(PitchClass(r), s)), xs)), None)
 
 
+# ---------- a chord built by hand on the Tonnetz ----------
+
+# The shapes a chord built on the Tonnetz is named with: the guide's (SHAPES) first, then every other quality our
+# tables name (moves.NAMED_QUALITIES): the power chord C5, 7sus4, 7♯5, 6/9...
+BUILT: tuple[Shape, ...] = (*SHAPES, *(q for q in moves.NAMED_QUALITIES if q not in SHAPES))
+
+
+class Built(NamedTuple):
+    """A chord built by hand: its name's chord, and the tonic under it when that chord is on another root (Am7 over
+    C, written Am7/C), else None."""
+    chord: Chord
+    bass: PitchClass | None
+
+
+def built(tonic: PitchClass, xs: Sequence[PitchClass]) -> Built | None:
+    """The chord the notes `xs` make with `tonic` as its root: the first shape of BUILT on `tonic` holding exactly
+    these notes (C E G B♭ on C: C7; C G: C5; C D G: Csus2, on G: Gsus4). When no shape on `tonic` holds them, the first
+    chord of BUILT that does, over the tonic (C E♭ F A on C: F7/C); None when no chord does (a third alone, C E).
+    The tonic is chosen by whoever builds the chord (the guide: the left note of the first triangle, side or note
+    touched on the Tonnetz; our rule)."""
+    on = next((Chord(tonic, s) for s in BUILT if same_set(notes(Chord(tonic, s)), xs)), None)
+    if on is not None:
+        return Built(on, None)
+    other = named(xs, BUILT)
+    return None if other is None else Built(other, tonic)
+
+
 # ---------- on the Tonnetz ----------
 
 LAYOUT: pads.Layout = "tonnetz"
@@ -161,6 +193,14 @@ def footprint(shape: Shape) -> list[Pad]:
         return spread(placed), -sum(a - b for a, b in placed), -sum(a + b for a, b in placed)
 
     return min(([(0, 0), *rest] for rest in itertools.product(*places)), key=key)
+
+
+def drawn(layout: pads.Layout, shape: Shape) -> list[Pad]:
+    """The footprint on the pads of `layout`, the root on (0, 0): the Tonnetz layout's own; on the Exquis layout the
+    same notes at the same pitches, pad for pad (pads.mirror: the major thirds' steps kept, the minor thirds' turned
+    round), so the shape keeps its touching pads. The map of chord shapes of docs/layouts.html draws and plays it: a
+    note may sit below the root (C13's A, a minor third down from C), a voicing of the chord, not its close position."""
+    return [pads.mirror(p) if layout != LAYOUT else p for p in footprint(shape)]
 
 
 class Triangle(NamedTuple):

@@ -80,8 +80,9 @@ says how many cases each function got):
               every three- and four-note shape on C to every 7th chord of those shapes, and seeded lists of 2 to 6
               notes)
   shapes      chords of any shape (hearsight/shapes.py): tones, notes, name, same_notes, triads_in (every chord of
-              every shape), named (every set of 3 and 4 notes holding C), grid_steps, spread, footprint, triangles,
-              lines, ringed, turned and twin (every shape), mirror and mirror_chord (every shape on 3 roots, every
+              every shape), named (every set of 3 and 4 notes holding C), built (every set of 2 to 4 notes holding C, from
+              each of its notes), grid_steps, spread, footprint, triangles, lines, ringed, turned and twin (every
+              shape), drawn (every named quality, both layouts), mirror and mirror_chord (every shape on 3 roots, every
               mirror), added and flip_union (every triad, each flip), canonical, changes and neighbours (every chord
               of four notes), change (every 5th pair of them), distance and ranked (every 3rd chord, each measure),
               sevenths, key_chord and key_sevenths (every mode on 3 home notes), progression and steps (every
@@ -1063,14 +1064,19 @@ def study_song(song, rng):
 def summary(x):
     """A long float array as its length, dtype, sum, a hash of its values and a few sampled values.
 
-    The hash is of the values rounded to 9 decimals, not of their bytes: the last bits differ between machines
-    (study.onset_train's convolution, under 1e-15 from the exact sums; rounded to 12 decimals, one of its values
-    already lands on the other side), and a change of behaviour moves them far more than 1e-9."""
+    Everything but the length and dtype is taken from the values rounded to 9 decimals, not from their bytes:
+    the last bits differ between machines, and a change of behaviour moves the values far more than 1e-9.
+    study.onset_train's convolution, run by numpy with AVX-512 (cloud containers) or without (a usual PC),
+    differs by up to 1.3e-15 on one value in ten; the nearest of its values to a 9-decimal rounding edge is
+    1.3e-13 away. The sum is math.fsum of the rounded values, exact and so the same in any order: numpy's own
+    sum adds in an order that depends on the SIMD width, and its 16th digit (the 12th decimal of 5691.77)
+    differed between the two. Seen by running the check with NPY_DISABLE_CPU_FEATURES="AVX512_SPR AVX512_ICL
+    X86_V4", which turns AVX-512 off."""
     x = np.asarray(x)
     step = max(len(x) // 8, 1)
     rounded = np.round(x.astype(np.float64), 9) + 0.0  # + 0.0: no -0.0
-    return {"len": len(x), "dtype": str(x.dtype), "sum": plain(x.sum()),
-            "sha": hashlib.sha256(rounded.tobytes()).hexdigest()[:16], "sample": plain(x[::step][:9])}
+    return {"len": len(x), "dtype": str(x.dtype), "sum": plain(math.fsum(rounded.tolist())),
+            "sha": hashlib.sha256(rounded.tobytes()).hexdigest()[:16], "sample": plain(rounded[::step][:9])}
 
 
 def kinds(x):
@@ -1312,6 +1318,9 @@ def snap_shapes():
     out |= {f"shapes.{f.__name__}": table(every, f) for f in (shapes.notes, shapes.name, shapes.same_notes, shapes.triads_in)}
     out["shapes.named"] = table([([notes12[0], *(notes12[k] for k in ks)],) for n in (2, 3)
                                  for ks in itertools.combinations(range(1, 12), n)], shapes.named)
+    out["shapes.built"] = table([(notes12[t], [notes12[0], *(notes12[k] for k in ks)]) for n in (1, 2, 3)
+                                 for ks in itertools.combinations(range(1, 12), n) for t in (0, *ks)], shapes.built)
+    out["shapes.drawn"] = table([(layout, q) for layout in pads.LAYOUTS for q in moves.NAMED_QUALITIES], shapes.drawn)
     out["shapes.grid_steps"] = table([((a, b), (c, d)) for a in (-1, 0, 2) for b in (-2, 0, 1) for c in (-1, 1) for d in (-3, 0, 2)],
                                      shapes.grid_steps)
     out["shapes.spread"] = table([(shapes.footprint(s),) for s in shapes.SHAPES], shapes.spread)

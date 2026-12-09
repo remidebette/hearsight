@@ -117,41 +117,14 @@ fr: Sources
 en: Contents
 fr: Sommaire
 
-en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
-fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton qui la joue
+en: Previous and next
+fr: Précédent et suivant
 
-en: F♯ major
-fr: F♯ majeur
+en: not yet heard
+fr: pas encore écouté
 
 en: B♭ minor
 fr: B♭ mineur
-
-en: D♭ major
-fr: D♭ majeur
-
-en: F minor
-fr: F mineur
-
-en: A♭ major
-fr: A♭ majeur
-
-en: C minor
-fr: C mineur
-
-en: E♭ major
-fr: E♭ majeur
-
-en: G minor
-fr: G mineur
-
-en: B♭ major
-fr: B♭ majeur
-
-en: D minor
-fr: D mineur
-
-en: F major
-fr: F majeur
 
 en: A minor
 fr: A mineur
@@ -159,53 +132,8 @@ fr: A mineur
 en: C major
 fr: C majeur
 
-en: E minor
-fr: E mineur
-
-en: G major
-fr: G majeur
-
-en: B minor
-fr: B mineur
-
 en: D major
 fr: D majeur
-
-en: F♯ minor
-fr: F♯ mineur
-
-en: A major
-fr: A majeur
-
-en: D♭ minor
-fr: D♭ mineur
-
-en: E major
-fr: E majeur
-
-en: A♭ minor
-fr: A♭ mineur
-
-en: B major
-fr: B majeur
-
-en: E♭ minor
-fr: E♭ mineur
-
-en: 5th
-fr: quinte
-
-en: major 3rd
-fr: tierce maj.
-
-en: minor 3rd
-fr: tierce min.
-
-en: not yet heard
-fr: pas encore écouté
-
-en: Previous and next
-fr: Précédent et suivant
 
 en: <a href="proofs.html#sources">Sources ↗</a>
 fr: <a href="proofs.html#sources">Sources ↗</a>
@@ -285,6 +213,18 @@ fr: Accords plaqués
 js: Arpeggios
 fr: Arpèges
 
+js: Tonnetz: triads
+fr: Tonnetz : triades
+
+js: Tonnetz: sevenths
+fr: Tonnetz : septièmes
+
+js: Tonnetz: extensions
+fr: Tonnetz : extensions
+
+js: Tonnetz: all
+fr: Tonnetz : tout
+
 js: The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.
 fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide reste muet.
 
@@ -299,6 +239,63 @@ fr: Son
 
 js: Chords
 fr: Accords
+
+js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)
+fr: Ce que joue un appui sur un Tonnetz : triades (un triangle, ou un balayage de trois notes : dim, aug, sus), septièmes (maintenez et balayez un accord nommé de quatre notes au plus), extensions (un accord nommé de toute taille), ou tout (notes, côtés, toutes les notes balayées)
+
+js: major
+fr: majeur
+
+js: minor
+fr: mineur
+
+js: diminished
+fr: diminué
+
+js: augmented
+fr: augmenté
+
+js: major seventh
+fr: septième majeure
+
+js: dominant seventh
+fr: septième de dominante
+
+js: minor seventh
+fr: septième mineure
+
+js: half-diminished seventh
+fr: septième semi-diminuée
+
+js: diminished seventh
+fr: septième diminuée
+
+js: minor-major seventh
+fr: mineur septième majeure
+
+js: sixth
+fr: sixte
+
+js: minor sixth
+fr: mineur sixte
+
+js: added ninth
+fr: neuvième ajoutée
+
+js: ninth
+fr: neuvième
+
+js: major ninth
+fr: neuvième majeure
+
+js: minor ninth
+fr: mineur neuvième
+
+js: eleventh
+fr: onzième
+
+js: thirteenth
+fr: treizième
 
 js: pointing at {name}
 fr: sous le pointeur : {name}
@@ -423,6 +420,9 @@ fr: Affiche la tonalité de la page sur l’affichage de gamme du clavier lui-m�
 js: Show the keyboard's own key on the pads here: the tonic and scale its pads light, read from it (with the Exquis app open, the app's key, as the keyboard shows it), named when the scale has a name, its degrees otherwise. A guide takes it as its key; a song or live page keeps the key it hears in its text. Nothing of the page's is sent to the keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone
 fr: Affiche ici, sur les pads, la tonalité propre du clavier : la tonique et la gamme qu’allument ses pads, lues sur lui (avec l’application Exquis ouverte, la tonalité de l’application, telle que le clavier la montre), nommée quand la gamme a un nom, sinon par ses degrés. Un guide la prend comme tonalité ; une page de morceau ou d’écoute en direct garde dans son texte la tonalité qu’elle entend. Rien de la page n’est envoyé au clavier : seule la zone des autres boutons de l’Exquis passe en Developer Mode, pour lire, donc les pads jouent comme d’habitude. Le navigateur demande une fois d’autoriser la page à utiliser le SysEx (Chrome ou Edge). Tant que c’est activé, les pads ici prennent aussi la disposition des notes du clavier et son pad 0. Ne peut pas fonctionner en même temps que le script Ableton Live, qui utilise la même zone
 
+js: Play here from a MIDI keyboard plugged into this computer or phone (by USB, or Bluetooth where the system pairs it): any keyboard, an Exquis or another, whatever the Keyboard setting. The page shows the notes you hold, names their chord and plays them. Chrome or Edge, which ask once to use MIDI devices; not Safari, so not on an iPhone
+fr: Jouez ici depuis un clavier MIDI branché sur cet ordinateur ou ce téléphone (en USB, ou en Bluetooth quand le système l’appaire) : n’importe quel clavier, un Exquis ou un autre, quel que soit le réglage Clavier. La page montre les notes que vous tenez, nomme leur accord et les joue. Chrome ou Edge, qui demandent une fois l’accès aux appareils MIDI ; pas Safari, donc pas sur un iPhone
+
 js: The MIDI device that "light my Exquis" and the key's switches use. Automatic: the first whose name holds "Exquis". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes (a synth would sound them) and the key's SysEx, meant only for an Exquis. The list fills once a switch has asked for MIDI
 fr: L’appareil MIDI qu’utilisent « allumer mon Exquis » et les boutons de tonalité. Automatique : le premier dont le nom contient « Exquis ». Aucun : pas de clavier, rien n’est envoyé et le navigateur ne demande pas l’accès MIDI. Choisissez-en un quand plusieurs sont connectés, ou quand le vôtre porte un autre nom (un hub, un port renommé) : un appareil qui ne s’appelle pas Exquis recevrait les notes des lumières (un synthé les ferait sonner) et le SysEx de la tonalité, destiné à un Exquis seulement. La liste se remplit dès qu’un bouton a demandé l’accès MIDI
 
@@ -443,6 +443,12 @@ fr: tonalité depuis mon Exquis
 
 js: Exquis not found
 fr: Exquis introuvable
+
+js: play from my keyboard
+fr: jouer depuis mon clavier
+
+js: no keyboard found
+fr: aucun clavier trouvé
 
 js: Keyboard
 fr: Clavier

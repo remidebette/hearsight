@@ -113,6 +113,18 @@ td small, .slot small, .mv small { display: block; color: var(--muted); font-siz
 svg .tr { fill: color-mix(in srgb, var(--major-soft) 55%, var(--panel)); stroke: var(--line); stroke-width: 1.3; cursor: pointer; }
 svg .tr.min { fill: color-mix(in srgb, var(--minor-soft) 70%, var(--panel)); }
 svg .tr:hover, svg .tr:focus-visible { stroke: var(--ink); outline: none; }
+/* No focus box round a triangle or note once tapped (the browser's outline of a focused SVG part): a keyboard still
+   sees its stroke (:focus-visible above) */
+svg .tr:focus, svg [data-pc]:focus, svg [role="button"]:focus { outline: none; }
+/* A chord built by hand on the Tonnetz (theory_pages.js, touch): the notes, sides and triangles touched, and its name */
+svg.tz-touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+svg .tz-built { pointer-events: none; }
+/* the last chord played on a Tonnetz, under it */
+.tz-played { margin: 4px 0 0; text-align: center; font-weight: 700; font-size: 1.05rem; color: var(--ink); min-height: 1.4em; }
+svg .tz-built .tz-tri { fill: var(--band-soft); fill-opacity: 0.75; stroke: var(--band); stroke-width: 2.6; stroke-linejoin: round; }
+svg .tz-built .tz-side { stroke: var(--band); stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+svg .tz-built .tz-note { fill: none; stroke: var(--band); stroke-width: 3; }
+svg .tz-built .tz-name { fill: var(--ink); font-size: 20px; font-weight: 700; paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
 svg .tr.nb { fill: var(--page-soft); stroke: var(--page); stroke-width: 1.6; }
 svg .tr.on { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.6; }
 svg .tl { pointer-events: none; font-size: 16px; font-weight: 600; }
@@ -706,12 +718,10 @@ details.more[open] > summary { margin-bottom: 6px; }
 #kb-fig .ky-x { min-height: 26px; padding: 0 6px; margin: 0; border-color: transparent; background: transparent; color: var(--muted); }
 .ky-add select { max-width: 9.5em; }
 
-/* The Start page (docs/start.html): four loops as buttons over the map of chords (figure 3's drawing, without its
-   numerals and its axes' names: no word of theory there yet), then three cards for the next tabs */
-.st-loops { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.st-loops button { min-height: 44px; padding: 4px 12px; margin: 0; font-weight: 600; }
+/* The Start page's loops (docs/start.html, the story's third step): each one's chords, its name under them, the one
+   playing marked */
+.st-loops button small { font-weight: 400; font-size: 0.8em; color: var(--muted); }
 .st-loops button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); }
-#st-svg .tn, #st-svg .axis, #st-svg .t-s { display: none; }
 /* Start's journey: each tab a link and one line on what you can do after it; the tools a small block under it */
 .st-journey { list-style: none; counter-reset: tab; padding: 0; margin: 12px 0 0; display: grid; gap: 2px; }
 .st-journey li { counter-increment: tab; display: grid; grid-template-columns: 1.8em minmax(0, 1fr); column-gap: 4px;
@@ -764,6 +774,8 @@ html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-
 /* The drawing's box: a block of a fixed size on the stage, the drawing filling it (an svg sized by itself was drawn at
    its own height on a phone, the piano jumping to the top) */
 .st-view { position: absolute; left: 36vw; top: 6vh; width: 60vw; height: 88vh; }
+/* the Instrument's column (html.gx-column, guide.css) takes the window's right side: the drawing narrows beside it */
+html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
 #st-story-svg { display: block; width: 100%; height: 100%; }
 .st-steps { position: relative; margin-top: -100vh; margin-top: -100svh; z-index: 1; pointer-events: none; }
 .st-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 0 max(4vw, 16px);
@@ -795,6 +807,11 @@ html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-
   align-items: center; gap: 2px; min-width: 44px; min-height: 44px; color: var(--st-dim); text-decoration: none;
   font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .st-cue:hover { color: var(--st-ink); }
+/* the story's loop button, in the cue's place once the story has started: a loop plays on while the story scrolls */
+.st-loop { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 3; white-space: nowrap; }
+.st-loop[hidden] { display: none; }
+@media (max-width: 899px) { .st-loop { top: max(14px, env(safe-area-inset-top, 0px)); bottom: auto; } }   /* the cards fill the bottom of a phone */
 .st-cue svg { width: 26px; height: 26px; fill: none; stroke: var(--st-major); stroke-width: 2; stroke-linecap: round;
   stroke-linejoin: round; animation: st-bob 1.8s ease-in-out infinite; }
 @keyframes st-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
@@ -832,9 +849,10 @@ html body.st-page .guide-top { position: absolute; top: 0; left: 0; right: 0; z-
 #st-story-svg.ring .st-dot.anchor .core { stroke: var(--st-major); stroke-width: 3; }
 #st-story-svg .st-dot:focus-visible { outline: none; }
 #st-story-svg .st-dot:focus-visible .core { stroke: var(--st-ink); stroke-width: 3; }
-/* While the stage fills the window, the bar of the key and the sound steps aside (it comes back with the loops) */
-html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
-.guide-bar { transition: opacity 0.3s; }
+/* While the stage fills the window, the bar of the key and the sound steps aside (it comes back with the loops), and
+   so do the tabs: they show with that bar, at the end of the story */
+html.st-onstage :is(.guide-bar, .guide-top .guide-row, .gt-peek) { opacity: 0; pointer-events: none; visibility: hidden; }
+.guide-bar, .st-page .guide-top .guide-row { transition: opacity 0.3s, visibility 0.3s; }
 @keyframes st-call { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--major) 35%, transparent); } }
 .gx-open-btn.st-call { animation: st-call 1.4s ease-in-out 4; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
@@ -853,3 +871,12 @@ html.st-onstage .guide-bar { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .gx-open-btn.st-call, .st-cue svg { animation: none; }
 }
+/* The story's loops: compact, so that the card fits under the piano on a phone */
+.st-card .st-try.st-loops { margin: 10px 0 4px; gap: 6px; }
+.st-card .st-try.st-loops button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
+/* The Start piano takes several fingers (docs/start.html): no pinch zoom on it, the page still scrolls; the chord held
+   named above the keys */
+#st-story-svg .st-piano, #st-story-svg .st-dot { touch-action: pan-y; }
+#st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
+
+.st-rail a[hidden] { display: none; }

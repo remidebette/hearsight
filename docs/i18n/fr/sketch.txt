@@ -69,8 +69,8 @@ fr: <i class="sw home"></i>l’accord maison de la tonalité
 en: <i class="sw dt"></i>notes of another chord
 fr: <i class="sw dt"></i>les notes d’un autre accord
 
-en: <b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in place of the chord chosen; drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord sounds like home?
-fr: <b class="cap">Essayez</b> appuyez sur En boucle et laissez-la tourner. Touchez un triangle pour l’entendre, touchez-le encore pour le mettre à la place de l’accord choisi ; faites glisser un accord de la boucle pour le déplacer. Au clavier : un accord par mesure.<br><b class="cap cap-ear">Écoutez</b> quel accord sonne comme la maison ?
+en: <b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in place of the chord chosen; hold a triangle and slide on to a note or a side to make it richer (C, then G to B♭: C7); drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord sounds like home?
+fr: <b class="cap">Essayez</b> appuyez sur En boucle et laissez-la tourner. Touchez un triangle pour l’entendre, touchez-le encore pour le mettre à la place de l’accord choisi ; maintenez un triangle et glissez jusqu’à une note ou un côté pour l’enrichir (C, puis G jusqu’à B♭ : C7) ; faites glisser un accord de la boucle pour le déplacer. Au clavier : un accord par mesure.<br><b class="cap cap-ear">Écoutez</b> quel accord sonne comme la maison ?
 
 en: Type chords
 fr: Taper des accords
@@ -336,6 +336,9 @@ fr: {chord} mis à la place
 js: {name} ({numeral}): tap it again to put it in place of chord {n}.
 fr: {name} ({numeral}) : touchez-le encore pour le mettre à la place de l’accord {n}.
 
+js: {name} ({numeral}).
+fr: {name} ({numeral}).
+
 js: In place of {chord}
 fr: À la place de {chord}
 
@@ -362,12 +365,6 @@ fr: Philip Tagg, Everyday Tonality II (2014) : les positions p. 414-415 et 424-
 
 js: The seven modes and a loop read in one: the tab Bright and dark, "Loops in a mode"; the roles are 12tone's (2025).
 fr: Les sept modes et une boucle lue dans l’un d’eux : l’onglet Clair et sombre, « Des boucles dans un mode » ; les rôles sont ceux de 12tone (2025).
-
-js: minor
-fr: mineur
-
-js: major
-fr: majeur
 
 js: In {key}:
 fr: En {key} :

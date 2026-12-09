@@ -457,6 +457,10 @@ fits the window: the Exquis view on the right at full height, the chord above th
   on) switches it off in the other pages open at the same address, with a note under their buttons saying so;
   the keyboard's own key is handed over, so it still comes back at the end. A page left on "key on my Exquis"
   would otherwise send its key over every change made in the keyboard's menu.
+- **play from my keyboard** (in the guides only): the notes you hold on any MIDI keyboard plugged into the
+  computer or phone (an Exquis or another, whatever **Keyboard** says) sound, show on the panel as one chord,
+  named ("C major"), and light up on the page where it shows notes (the Start page's story). Chrome or Edge,
+  which ask once to use MIDI devices; not Safari, so not on an iPhone. No sustain pedal yet.
 - **Which keyboard**: all the switches use the device chosen in **More settings**, **Keyboard**. Automatic (the
   default) takes the first one whose name holds "Exquis"; choose yours when several are connected or when its
   name differs (a hub, a port renamed). The list fills once a switch has asked for MIDI, and keeps your choice

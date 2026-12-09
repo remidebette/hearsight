@@ -321,65 +321,11 @@ fr: <small>Précédent</small>La carte des accords
 en: <small>Next</small>Other keys
 fr: <small>Suivant</small>Autres tonalités
 
-js: major
-fr: majeur
-
-js: minor
-fr: mineur
-
-js: diminished
-fr: diminué
-
-js: augmented
-fr: augmenté
-
 js: sus2
 fr: sus2
 
 js: sus4
 fr: sus4
-
-js: major seventh
-fr: septième majeure
-
-js: dominant seventh
-fr: septième de dominante
-
-js: minor seventh
-fr: septième mineure
-
-js: half-diminished seventh
-fr: septième demi-diminuée
-
-js: diminished seventh
-fr: septième diminuée
-
-js: minor-major seventh
-fr: septième mineure-majeure
-
-js: sixth
-fr: sixte
-
-js: minor sixth
-fr: sixte mineure
-
-js: added ninth
-fr: neuvième ajoutée
-
-js: ninth
-fr: neuvième
-
-js: major ninth
-fr: neuvième majeure
-
-js: minor ninth
-fr: neuvième mineure
-
-js: eleventh
-fr: onzième
-
-js: thirteenth
-fr: treizième
 
 js: three notes
 fr: trois notes

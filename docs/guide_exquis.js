@@ -38,6 +38,9 @@
      MIDI note on several pads) at once; each note out again when it ends (its onset's seconds), as on the live
      page, its fill dimming while held and fading out at the end by the live page's rule (Util.noteLevel); the next chord, or a stop of the sound, drops the lights still to come and puts out what is lit.
      A block: the whole chord at once, out at its end. No onsets: the whole chord until the next, as before.
+   - The notes played on a MIDI keyboard ("play from my keyboard" under the pads, Chrome or Edge): each sounds, the
+     notes held show as a chord, named, and the page gets the event "guide-keyboard" (played).
+     GuideExquis.nameNotes(midis, names): {name, root, shape, pcs}, a chord's name from MIDI notes ("C major").
    - GuideExquis.hand(panel, key, chord, pointed, lit): what show hands the panel, its messages (for the tests);
      lit: the chord's notes filled now (all of them when left out).
    - GuideExquis.lightSteps(onsets): [{at, notes}], the notes lit from each start or end on; null for notes
@@ -94,8 +97,9 @@ var GuideExquis = (function () {
                      "piano_view.js", "piano_keys.js"];
   const MODULES = ["instrument_panel.js"];   // of COMPONENT, imported: it imports the others
   // The panel's link: the lights through the PC where the app has the keyboard, out while the page is hidden, the chord
-  // struck only (the relay takes at most 32 notes, and a pointer moving over the figures would flicker the keyboard)
-  const LINK = { relay: true, darkWhenHidden: true, pointedLit: false };
+  // struck only (the relay takes at most 32 notes, and a pointer moving over the figures would flicker the keyboard);
+  // and the notes played on a MIDI keyboard, heard (hear: "play from my keyboard", played)
+  const LINK = { relay: true, darkWhenHidden: true, pointedLit: false, hear: true };
   const WIDE = 1400, PHONE = 700;               // px: a column from WIDE, a card from PHONE, else a sheet
   const OCTAVE = 12, LOWEST = 12, HIGHEST = 83; // MIDI: 12 notes to the octave; pad 0 from C0 to B5, the menus'
   // px: the panel's sizes. The column at least COLUMN_MIN wide, leaving TEXT_MIN to the text; the card at least
@@ -223,6 +227,37 @@ var GuideExquis = (function () {
     if (steps) pending = steps.filter((st) => !(together && st.at === onsets[0].at))
       .map((st) => setTimeout(() => { shown.lit = st.notes; render(); }, st.at * 1000));
     render();
+  }
+  // A chord's name from the MIDI notes held: the first shape holding exactly their notes (theory.js namedShape), as
+  // "C major", "G dominant seventh" where the shape has words, else as the guide writes it ("C6/9"); with no shape,
+  // the notes ("C D"). {name, root (the shape's, else the lowest note's), shape (or null), pcs}; names: the 12 note
+  // names to spell with (default: C major's, flats)
+  // The shapes' words (Theory.TABLES.shapeTables.words) in the page's language
+  const WORDS = () => ({ major: t("major"), minor: t("minor"), diminished: t("diminished"), augmented: t("augmented"),
+    "major seventh": t("major seventh"), "dominant seventh": t("dominant seventh"), "minor seventh": t("minor seventh"),
+    "half-diminished seventh": t("half-diminished seventh"), "diminished seventh": t("diminished seventh"),
+    "minor-major seventh": t("minor-major seventh"), sixth: t("sixth"), "minor sixth": t("minor sixth"),
+    "added ninth": t("added ninth"), ninth: t("ninth"), "major ninth": t("major ninth"), "minor ninth": t("minor ninth"),
+    eleventh: t("eleventh"), thirteenth: t("thirteenth") });
+  function nameNotes(midis, names) {
+    const T = typeof Theory !== "undefined" ? Theory : null;
+    const pcs = [...new Set([...midis].sort((a, b) => a - b).map((m) => ((m % OCTAVE) + OCTAVE) % OCTAVE))];
+    if (!T || !pcs.length) return { name: "", root: null, shape: null, pcs };
+    const N = names || T.TABLES.flats, c = pcs.length > 1 ? T.namedShape(pcs) : null;
+    const word = c && T.TABLES.shapeTables.words[c[1]];
+    const name = c ? (word ? `${N[c[0]]} ${WORDS()[word] || word}` : T.shapeName(c, N)) : pcs.map((p) => N[p]).join(" ");
+    return { name, root: c ? c[0] : pcs[0], shape: c ? c[1] : null, pcs };
+  }
+  // The notes played on a MIDI keyboard ("play from my keyboard", panel_host.js): the note struck sounds (the
+  // keyboard may make none of its own: an Exquis doesn't), the notes held are shown as one chord, named, until the
+  // next; and the page hears them (the event "guide-keyboard" on the document, detail {notes, struck, name, root,
+  // shape, pcs}: the Start page lights them on its drawing)
+  function played(notes, struck) {
+    if (struck !== null && typeof GuideSound !== "undefined") GuideSound.strike([struck], 1.6);
+    const said = nameNotes(notes);
+    if (notes.length) show({ name: said.name, root: said.root, pcs: said.pcs, notes }, null, {});
+    if (typeof CustomEvent === "function")
+      document.dispatchEvent(new CustomEvent("guide-keyboard", { detail: { notes, struck, ...said } }));
   }
   // The notes of the chord struck filled on the pads now (and lit on the keyboard), for the tests
   function lit() { return shown.chord ? shown.lit || shown.chord.notes : []; }
@@ -491,6 +526,7 @@ var GuideExquis = (function () {
     what.slot = "caption";   // under the view's heading
     pads.append(what);
     sayKeyboard();
+    pads.onNotes(played);
     pads.onDeviceKey((k) => { if (k) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
     panel.querySelector(".gx-close").onclick = () => { setOpen(false, true); button.focus(); };
     button.onclick = () => { setOpen(true, true); panel.querySelector(".gx-close").focus(); };
@@ -516,7 +552,7 @@ var GuideExquis = (function () {
     said.slot = "below-bar";   // under the view's buttons
     pads.append(said);
     pads.onKeyboard((s) => {
-      said.textContent = said.title = [s.lights.text, s.key.text].filter((t, i, all) => t && all.indexOf(t) === i).join(" ");
+      said.textContent = said.title = [s.lights.text, s.key.text, s.hear ? s.hear.text : ""].filter((t, i, all) => t && all.indexOf(t) === i).join(" ");
       said.hidden = !said.textContent;
     });
   }
@@ -543,6 +579,6 @@ var GuideExquis = (function () {
     else start();
   }
 
-  return { show, hand, lightSteps, lit, onDeviceKey, chooserKey, LINK, COMPONENT, baseFor, padLayout, placeOf, limits, fitSize, keptSizes };
+  return { show, hand, lightSteps, lit, nameNotes, onDeviceKey, chooserKey, LINK, COMPONENT, baseFor, padLayout, placeOf, limits, fitSize, keptSizes };
 })();
 if (typeof module !== "undefined") module.exports = GuideExquis;

@@ -339,8 +339,8 @@ fr: 5. La carte des formes d’accords
 en: Each layout is the same from every pad, so a chord has one shape wherever its root is: learn it once, and it works from every pad, as long as the shape fits on the device. Below is that shape for every chord quality the app names, on both layouts, as you see the pads (the Tonnetz layout with the device turned). The root's pad is filled, the other chord tones are outlined, and the pads in between are pale. Lines join chord tones on touching pads. Each drawing shows the shape alone, with half a pad round it. The cards are built on the home note; changing it only changes the names: the shapes are the same from every root. Tap or click a card to hear its chord and see it on the on-screen Exquis. It sounds on the pads of its shape, in the layout the on-screen Exquis shows (the one chosen in its settings), so the pads lit there are the shape drawn here. The progressions of section 6 play these shapes too, by default; a switch there plays them as a smooth voicing instead.
 fr: Chaque disposition est la même depuis chaque pad, donc un accord a une seule forme où que soit sa fondamentale : apprenez-la une fois, et elle marche depuis chaque pad, tant que la forme tient sur l’instrument. Ci-dessous, cette forme pour chaque qualité d’accord que nomme l’appli, sur les deux dispositions, telles que vous voyez les pads (la disposition Tonnetz avec l’instrument tourné). Le pad de la fondamentale est plein, les autres notes de l’accord sont entourées, et les pads entre elles sont pâles. Des traits relient les notes de l’accord sur des pads qui se touchent. Chaque dessin montre la forme seule, avec un demi-pad autour. Les cartes sont construites sur la note maison ; la changer ne change que les noms : les formes sont les mêmes depuis chaque fondamentale. Touchez ou cliquez une carte pour entendre son accord et le voir sur l’Exquis à l’écran. Il sonne sur les pads de sa forme, dans la disposition que montre l’Exquis à l’écran (celle choisie dans ses réglages), donc les pads allumés là-bas sont la forme dessinée ici. Les grilles de la section 6 jouent aussi ces formes, par défaut ; un interrupteur les y joue plutôt en disposition fluide.
 
-en: The shape is one choice among several: each chord tone at its exact pitch above the root (a close voicing, with a ninth played as a second), on the pad nearest the root that has it. Another copy of a note, further away or an octave off, also plays the chord; the live page lights all of them.
-fr: La forme est un choix parmi plusieurs : chaque note de l’accord à sa hauteur exacte au-dessus de la fondamentale (une disposition serrée, la neuvième jouée comme une seconde), sur le pad le plus proche de la fondamentale qui la porte. Un autre exemplaire d’une note, plus loin ou à une autre octave, joue aussi l’accord ; la page en direct les allume tous.
+en: The shape is one choice among several: the notes on pads that touch, as tight as they go (the same rule as the <a href="shapes.html#shapes">shapes of the Sevenths page</a>: the fewest steps between every two notes). So a note may sound an octave from where a close chord puts it: C13's A sits a minor third below C, a ninth is played a ninth up. The card plays the pads drawn. Another copy of a note, further away or an octave off, also plays the chord; the live page lights all of them. The progressions below keep the close shapes, each tone just above the root.
+fr: La forme est un choix parmi plusieurs : les notes sur des pads qui se touchent, aussi serrés que possible (la même règle que les <a href="shapes.html#shapes">formes de la page Septièmes</a> : le moins de pas entre chaque paire de notes). Une note peut donc sonner à une octave de là où la met un accord serré : le A de C13 est une tierce mineure sous C, une neuvième se joue une neuvième plus haut. La carte joue les pads dessinés. Un autre exemplaire d’une note, plus loin ou à une autre octave, joue aussi l’accord ; la page en direct les allume tous. Les grilles ci-dessous gardent les formes serrées, chaque note juste au-dessus de la fondamentale.
 
 en: On the Tonnetz layout, a major triad is three pads that all touch, pointing up, and a minor triad three that touch, pointing down. A major or minor seventh chord is two such triangles sharing a side. On the Exquis layout no three touching pads make a triad: any three that touch hold a half step. There a major triad is the root, the third up-right and the fifth two rows up; a minor triad has its third up-left instead. <span class="tag lean">proved</span>
 fr: Sur la disposition Tonnetz, un accord majeur, ce sont trois pads qui se touchent tous, pointe en haut, et un accord mineur trois qui se touchent, pointe en bas. Un accord de septième majeure ou mineure, ce sont deux de ces triangles qui partagent un côté. Sur la disposition Exquis, aucun trio de pads qui se touchent ne forme une triade : trois pads qui se touchent contiennent toujours un demi-ton. Là, un accord majeur, c’est la fondamentale, la tierce en haut à droite et la quinte deux rangées plus haut ; un accord mineur a sa tierce en haut à gauche à la place. <span class="tag lean">démontré</span>
@@ -609,17 +609,8 @@ fr: quarte
 js: fifth
 fr: quinte
 
-js: minor sixth
-fr: sixte mineure
-
 js: major sixth
 fr: sixte majeure
-
-js: minor seventh
-fr: septième mineure
-
-js: major seventh
-fr: septième majeure
 
 js: Exquis layout
 fr: disposition Exquis

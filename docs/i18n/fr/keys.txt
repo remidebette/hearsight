@@ -456,17 +456,11 @@ fr: La copie de la règle dans cette page ne s’accorde pas avec hearsight/mode
 js: Lydian
 fr: lydien
 
-js: major
-fr: majeur
-
 js: Mixolydian
 fr: mixolydien
 
 js: Dorian
 fr: dorien
-
-js: minor
-fr: mineur
 
 js: Phrygian
 fr: phrygien
@@ -476,21 +470,6 @@ fr: locrien
 
 js: {items} and {last}
 fr: {items} et {last}
-
-js: diminished
-fr: diminué
-
-js: dominant seventh
-fr: septième de dominante
-
-js: major seventh
-fr: septième majeure
-
-js: minor seventh
-fr: septième mineure
-
-js: half-diminished seventh
-fr: septième demi-diminuée
 
 js: Pentatonic 1 (minor)
 fr: Pentatonique 1 (mineure)

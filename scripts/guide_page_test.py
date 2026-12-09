@@ -1604,7 +1604,7 @@ process.stdin.on("end", () => {
     const G = require(path);
     const got = G.controls(element("span"), {});
     return { tags, returned: Object.keys(got).sort(), shown: got.select.value, first: G.SOUNDS[0][0], chords: got.chords.value,
-             firstChords: G.CHORDS[0][0] };
+             firstChords: G.CHORDS[0][0], tonnetz: got.tonnetz.value, firstTonnetz: G.TONNETZ.map((c) => c[0]).join(","), read: G.tonnetz() };
   });
   process.stdout.write(JSON.stringify(runs));
 });
@@ -1615,6 +1615,10 @@ SOUND_STORES = [({}, "epiano"), ({"transcriptor.guideSound": "piano"}, "piano"),
                 ({"transcriptor.guideSound": "harp"}, "epiano")]
 CHORDS_STORES = [({}, "block"), ({"transcriptor.guideChords": "arpeggio"}, "arpeggio"),
                  ({"transcriptor.guideChords": "block"}, "block"), ({"transcriptor.guideChords": "strum"}, "block")]
+# The Tonnetz menu's: sevenths unless another choice was kept (docs/theory_pages.js reads it at each press)
+TONNETZ_STORES = [({}, "sevenths"), ({"transcriptor.tonnetzChords": "triads"}, "triads"),
+                  ({"transcriptor.tonnetzChords": "extensions"}, "extensions"), ({"transcriptor.tonnetzChords": "all"}, "all"),
+                  ({"transcriptor.tonnetzChords": "every"}, "sevenths")]
 # Loads the on-screen Exquis's drawing (a module, after the theory and helpers it imports) and the guides' script in
 # Node, with no document, and asks GuideExquis.baseFor for every tonic and pad 0, GuideExquis.padLayout with each
 # of the stores given, set after the script is loaded, and GuideExquis.chooserKey for each scale on each tonic
@@ -2409,7 +2413,7 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
         held = [w for w in ("requestMIDIAccess", "/api/lights", "0x7E") if w in (docs / name).read_text(encoding="utf-8")]
         if held:
             bad.append(f"{name} talks to the keyboard itself ({', '.join(held)}): only the panel's link does")
-    request = {"path": str(docs / "guide_sound.js"), "stores": [s for s, _ in SOUND_STORES + CHORDS_STORES]}
+    request = {"path": str(docs / "guide_sound.js"), "stores": [s for s, _ in SOUND_STORES + CHORDS_STORES + TONNETZ_STORES]}
     done = subprocess.run([node, "-e", CONTROLS_RUNNER], input=json.dumps(request),
                           capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
@@ -2417,15 +2421,23 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
     else:
         runs = json.loads(done.stdout)
         made = runs[0]
-        if made["tags"] != ["label", "select", "label", "select", "p"] or made["returned"] != ["chords", "select", "status"]:
+        if (made["tags"] != ["label", "select", "label", "select", "label", "select", "p"]
+                or made["returned"] != ["chords", "select", "status", "tonnetz"]):
             bad.append(f"GuideSound.controls builds {made['tags']} and returns {made['returned']}: a button besides the "
-                       "panel's, or not the Chords and Sound menus and the status")
+                       "panel's, or not the Tonnetz, Chords and Sound menus and the status")
         for (store, want), run in zip(SOUND_STORES, runs[:len(SOUND_STORES)], strict=True):
             if run["shown"] != want:
                 bad.append(f"the Sound menu shows {run['shown']} with {store or 'nothing'} stored, where it is {want}")
-        for (store, want), run in zip(CHORDS_STORES, runs[len(SOUND_STORES):], strict=True):
+        n = len(SOUND_STORES) + len(CHORDS_STORES)
+        for (store, want), run in zip(CHORDS_STORES, runs[len(SOUND_STORES):n], strict=True):
             if run["chords"] != want:
                 bad.append(f"the Chords menu shows {run['chords']} with {store or 'nothing'} stored, where it is {want}")
+        for (store, want), run in zip(TONNETZ_STORES, runs[n:], strict=True):
+            if run["tonnetz"] != want or run["read"] != want:
+                bad.append(f"the Tonnetz menu shows {run['tonnetz']} (read {run['read']}) with {store or 'nothing'} stored, "
+                           f"where it is {want}")
+        if made["firstTonnetz"] != "triads,sevenths,extensions,all":
+            bad.append(f"the Tonnetz menu lists {made['firstTonnetz']}, not triads to all, smallest first")
         if made["firstChords"] != "block":
             bad.append(f"the Chords menu lists {made['firstChords']} first, not the default (block chords)")
         if made["first"] != "epiano":
@@ -2435,7 +2447,7 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
                    "pointedLit: false"):
         if needed not in view:
             bad.append(f"guide_exquis.js does not build the panel with the guides' link ({needed} missing)")
-    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + 2
+    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + len(TONNETZ_STORES) + 3
 
 
 def check_panel(node: str, docs: Path, cases, answer) -> tuple[list[str], int]:
@@ -4449,7 +4461,7 @@ def check_taps(node: str, docs: Path) -> tuple[list[str], int, str]:
                 bad.append(f"{where}: a tap moves the chord you are on (only \"go\" does)")
     for need in (("change.html", "cc-fig"), ("change.html", "mv-flips"), ("chains.html", "mi-fig"), ("chains.html", "tr-fig"), ("shapes.html", "sb-fig"),
                  ("keys.html", "ka-fig"), ("keys.html", "kb-fig"), ("otherkeys.html", "kn-fig"), ("loops.html", "playground"),
-                 ("chords.html", "all-chords"), ("start.html", "st-fig"),
+                 ("chords.html", "all-chords"),
                  ("notes.html", "clock-fig"), ("notes.html", "key-fig"), ("notes.html", "fifths-fig"),
                  ("chords.html", "tri-fig"), ("chords.html", "key-chords-fig"), ("loops.html", "make-fig"),
                  ("loops.html", "num-fig"), ("keys.html", "pin-fig"), ("keys.html", "modes-fig"), ("sketch.html", "sk-fig"),
@@ -5466,13 +5478,13 @@ def base_for(tonic: int, low: int) -> int:
     return max(under) if under else min(fits)
 
 
-def card_on_pads(h: int, layout: str, quality: str, low: int) -> tuple[int, list[int]]:
-    """What a card of the layouts guide plays on home note `h`, the on-screen Exquis showing `layout`: the quality's
-    tones (pitch.chord_tones) above its root, the home note; pad 0 where baseFor puts it under `low`; the root `k`
-    octaves above pad 0, 2 when every note then has a pad of the device in that layout (pads.window_notes), else 1.
-    Returns k and the MIDI notes."""
+def card_on_pads(h: int, layout: str, heard: list[int], low: int) -> tuple[int, list[int]]:
+    """What a card of the layouts guide plays on home note `h`, the on-screen Exquis showing `layout`: its drawn
+    shape's pads (`heard`: each one's half steps above the root's, shapes.drawn) from its root, the home note; pad 0
+    where baseFor puts it under `low`; the root `k` octaves above pad 0, 2 when every note then has a pad of the device
+    in that layout (pads.window_notes), else 1. Returns k and the MIDI notes."""
     octave, on = len(moves.KEYS), set(pads.window_notes(layout))
-    offsets = [int(d) for d in chord_tones(quality)]
+    offsets = [int(d) for d in heard]
     k = 2 if all(2 * octave + d in on for d in offsets) else 1
     return k, [base_for(h, low) + k * octave + d for d in offsets]
 
@@ -5599,8 +5611,8 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
     """docs/layouts.html's chords as the sound and the on-screen Exquis get them, in Node (its own shapeChord,
     progChord, panelChord, homeNote, layoutPlayed and modeKey, cut from the page, with the real GuideExquis.baseFor and
     a stand-in for GuideExquis.padLayout). First the facts the drawings rest on, from the data block and
-    hearsight/pads.py: in both layouts every shape's pads play its quality's tones (pitch.chord_tones, close above the
-    root), and every root of a progression's path is the chord's root above the home note, modulo the octave. Then on
+    hearsight/shapes.py: in both layouts every card's shape is shapes.drawn's and its pads play its quality's notes
+    (pitch.chord_tones, each in some octave), and every root of a progression's path is the chord's root above the home note, modulo the octave. Then on
     each of the 12 home notes, the on-screen Exquis showing each layout: every card hands its chord on the home note
     (name, root, pitch classes) and the home note's major key, and every chord of every progression its own. A card's
     notes as card_on_pads works them out (pad 0 on baseFor(home, data-gx-low), the home root two octaves up unless a
@@ -5618,6 +5630,7 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
     highest. Every mode's key has the home note as tonic, so pad 0 moves only with the home note; the page hands the
     panel a key only from the home note (the cards, the menu's redraw, the progressions with their mode), and the
     chips and the loop play their chords through progChord."""
+    from hearsight import shapes  # noqa: PLC0415
     text, data, code, missing = layouts_parts(docs)
     low = page_low(text)
     if missing or low is None:
@@ -5640,9 +5653,10 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
         for q in qualities:
             n += 1
             heard = [pads.pitch(layout, (a, b)) for a, b in q[layout]]
-            if heard != [int(d) for d in chord_tones(q["q"])] or heard != q["tones"]:
-                bad.append(f"layouts.html, the {q['q'] or 'major'} shape on the {layout} layout plays {heard} above its "
-                           f"root, not its tones {q['tones']}: its pads would not sound the chord")
+            if (q[layout] != [list(p) for p in shapes.drawn(layout, q["q"])] or heard != q["heard"]
+                    or sorted(d % len(moves.KEYS) for d in heard) != sorted(int(d) for d in chord_tones(q["q"]))):
+                bad.append(f"layouts.html, the {q['q'] or 'major'} shape on the {layout} layout is {q[layout]}, playing "
+                           f"{heard} above its root: not shapes.drawn's, or not its tones {q['tones']}")
         for pr in data["progressions"]:
             n += 1
             roots = [int(up(PitchClass(0), pads.pitch(layout, (a, b)))) for a, b in pr["pads"][layout]["roots"]]
@@ -5666,11 +5680,11 @@ def check_layouts_panel(node: str, docs: Path) -> tuple[list[str], int, dict]:
             for card, q in zip(run["cards"], qualities, strict=True):
                 n += 1
                 c = card["chord"]
-                k, want = card_on_pads(h, played, q["q"], lowest)
+                k, want = card_on_pads(h, played, q["heard"], lowest)
                 shape = [want[0] + pads.pitch(played, (a, b)) for a, b in q[played]]
                 notes_played |= set(c["notes"])
                 if (c["name"] != names[h][h] + q["q"] or c["root"] != h
-                        or c["pcs"] != [int(up(home, d)) for d in chord_tones(q["q"])] or c["notes"] != want
+                        or c["pcs"] != [int(up(home, d)) for d in q["heard"]] or c["notes"] != want
                         or c["notes"] != shape or not all(m - pad0 in on for m in c["notes"]) or card["key"] != want_key):
                     bad.append(f"{where}, card {q['q'] or 'major'}: hands {c} in {card['key']['label']}, where it is "
                                f"{names[h][h] + q['q']} on {h}, the notes {want} (the home root {k} octaves above pad 0 "

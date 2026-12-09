@@ -993,6 +993,78 @@ fr: À vous de jouer
 en: Play chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> or in the table of root moves. The last four make a loop, read both ways under the slots.
 fr: Jouez des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">carte des accords</a> ou dans le tableau des mouvements de fondamentale. Les quatre derniers forment une boucle, lue des deux façons sous les cases.
 
+en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
+fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton qui la joue
+
+en: F♯ major
+fr: F♯ majeur
+
+en: D♭ major
+fr: D♭ majeur
+
+en: F minor
+fr: F mineur
+
+en: A♭ major
+fr: A♭ majeur
+
+en: C minor
+fr: C mineur
+
+en: E♭ major
+fr: E♭ majeur
+
+en: G minor
+fr: G mineur
+
+en: B♭ major
+fr: B♭ majeur
+
+en: D minor
+fr: D mineur
+
+en: F major
+fr: F majeur
+
+en: E minor
+fr: E mineur
+
+en: G major
+fr: G majeur
+
+en: B minor
+fr: B mineur
+
+en: F♯ minor
+fr: F♯ mineur
+
+en: A major
+fr: A majeur
+
+en: D♭ minor
+fr: D♭ mineur
+
+en: E major
+fr: E majeur
+
+en: A♭ minor
+fr: A♭ mineur
+
+en: B major
+fr: B majeur
+
+en: E♭ minor
+fr: E♭ mineur
+
+en: 5th
+fr: 5te
+
+en: major 3rd
+fr: 3ce majeure
+
+en: minor 3rd
+fr: 3ce mineure
+
 en: Root moves from <span id="pl-from">C</span>
 fr: Mouvements de fondamentale depuis <span id="pl-from">C</span>
 

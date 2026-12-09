@@ -60,6 +60,78 @@ fr: Les 24 accords sur une seule carte
 en: Twelve roots, major and minor: 24 chords. On this <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map of chords</a> each triangle is one of them, its corners its three notes; two triangles side by side share two notes.
 fr: Douze fondamentales, majeur et mineur : 24 accords. Sur cette <a class="term" href="change.html#tonnetz" data-term="Tonnetz">carte des accords</a>, chaque triangle en est un, ses coins sont ses trois notes ; deux triangles côte à côte ont deux notes en commun.
 
+en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
+fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton qui la joue
+
+en: F♯ major
+fr: F♯ majeur
+
+en: D♭ major
+fr: D♭ majeur
+
+en: F minor
+fr: F mineur
+
+en: A♭ major
+fr: A♭ majeur
+
+en: C minor
+fr: C mineur
+
+en: E♭ major
+fr: E♭ majeur
+
+en: G minor
+fr: G mineur
+
+en: B♭ major
+fr: B♭ majeur
+
+en: D minor
+fr: D mineur
+
+en: F major
+fr: F majeur
+
+en: E minor
+fr: E mineur
+
+en: G major
+fr: G majeur
+
+en: B minor
+fr: B mineur
+
+en: F♯ minor
+fr: F♯ mineur
+
+en: A major
+fr: A majeur
+
+en: D♭ minor
+fr: D♭ mineur
+
+en: E major
+fr: E majeur
+
+en: A♭ minor
+fr: A♭ mineur
+
+en: B major
+fr: B majeur
+
+en: E♭ minor
+fr: E♭ mineur
+
+en: 5th
+fr: 5te
+
+en: major 3rd
+fr: 3ce majeure
+
+en: minor 3rd
+fr: 3ce mineure
+
 en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap a triangle to hear its chord; its three notes light up. The middle band holds the chords of C side by side: Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Listen for</b> tap two triangles side by side, then two far apart: which pair sounds closer?
 fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essayez</b> touchez un triangle pour entendre son accord ; ses trois notes s’allument. La bande du milieu contient les accords de C côte à côte : Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Écoutez</b> touchez deux triangles côte à côte, puis deux triangles éloignés : quelle paire sonne la plus proche ?
 
