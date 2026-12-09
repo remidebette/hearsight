@@ -59,8 +59,9 @@ Where there is no third the suspended note stands in, where there is no seventh 
 The spec is spec/lean/MusicSpec/Shapes.lean (shapes.tsv, shapechange.tsv, compared by scripts/spec_test.py): what
 holds for every clock (a voice's step and a pairing's half steps unchanged by transposing and by a mirror; a shape
 mirrored is its distances turned round) and, on 12 notes by `decide`, the footprints, twins, same notes, triads
-inside, the flips' unions, the diminished sevenths' neighbours and the sevenths of the major and minor keys. The
-voices that move (`voices`), the progressions' moves and the guide tones are tested only.
+inside, the flips' unions, the diminished sevenths' neighbours, the sevenths of the major and minor keys and the
+guide tones (guidetones.tsv). The voices that move (`voices`), the progressions' moves and the guide tones' steps
+through them are tested only.
 
 Limits: the shapes' distances and the grid's steps are the 12-note clock's (on 24 notes the same rules apply to
 other tables). Chords are sets of notes: no inversion, no voicing, no octave.

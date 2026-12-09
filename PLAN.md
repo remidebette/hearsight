@@ -1778,8 +1778,9 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     chords (`shapes.html#progressions` forwards), with a switch "Whole chords | Guide tones only": each chord's third
     and seventh drawn and played over its root (`shapes.guide_tones`, `guide_steps`; `theory.js`'s `guideTones`,
     `guideSteps`; a suspended note or a sixth stands in where there is none, our rule). Source: Tymoczko, *A Geometry
-    of Music*, §10.1, p. 353. Tested, not in the spec. **Left:** not heard by anyone; the guide tones in Lean
-    (`GuideTones.lean`), tensions and avoid notes, a ladder from a loop to its reharmonisations, forms (turnarounds,
+    of Music*, §10.1, p. 353. The guide tones in `Shapes.lean` (`guideTones`, compared on every shape on every root;
+    the two-five-one and the falling fifths on them proved), their steps through a progression tested only.
+    **Left:** not heard by anyone; tensions and avoid notes, a ladder from a loop to its reharmonisations, forms (turnarounds,
     blues, rhythm changes), Coltrane's major-third cycles: the plan's later pull requests.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step

@@ -377,6 +377,56 @@ theorem falling_fifths :
     (kept (1, "7") (0, "maj7"), stepsApart (notesOf (1, "7")) (notesOf (0, "maj7")), largestApart (notesOf (1, "7")) (notesOf (0, "maj7"))) = (1, 3, 1) := by
   decide +kernel
 
+/-! ## Guide tones -/
+
+/-- Where a chord's third is looked for, in order: the major and the minor third, then the suspended fourth and second
+    standing in where there is no third (the Python's `shapes.GUIDE_THIRDS`). On 12 notes. -/
+def guideThirds : List PC := [4, 3, 5, 2]
+
+/-- Where its seventh is looked for: the minor and the major seventh, then the sixth (the diminished seventh's own
+    seventh, and the sixth chord's) (`shapes.GUIDE_SEVENTHS`). On 12 notes. -/
+def guideSevenths : List PC := [10, 11, 9]
+
+/-- A chord's guide tones, its third then its seventh, those it has: the first of each list that its shape holds,
+    above the root (`shapes.guide_tones`). The voicing of a ii-V-I on its guide tones: D. Tymoczko, *A Geometry of
+    Music*, 2011, §10.1, p. 353; the stand-ins where there is no third or no seventh are ours. -/
+def guideTones (c : Shaped) : List PC :=
+  [guideThirds, guideSevenths].filterMap (fun ds => ds.find? (tonesOf c.2).contains) |>.map (c.1 + ·)
+
+/-- From C, the guide tones of every shape: E B♭ for C7, E B for Cmaj7, E♭ B♭ for Cm7 and Cø7, E♭ A for C°7, E A for
+    C6, F for Csus4, D for Csus2, E alone where there is no seventh (C, Caug, Cadd9). -/
+theorem guide_tones_from_C : names.map (fun s => guideTones (0, s)) =
+    [[4], [3], [3], [4], [2], [5], [4, 11], [4, 10], [3, 10], [3, 10], [3, 9], [3, 11], [4, 9], [3, 9], [4],
+     [4, 10], [4, 11], [3, 10], [4, 10], [4, 10]] := by
+  decide
+
+/-- The guide tones move with the root: on any root, those from C moved up to it. -/
+theorem guide_tones_shift : ∀ r : PC, ∀ s ∈ names, guideTones (r, s) = (guideTones (0, s)).map (r + ·) := by
+  decide
+
+/-- A chord's guide tones are among its own notes. -/
+theorem guide_tones_held : ∀ r : PC, ∀ s ∈ names, (guideTones (r, s)).all (notesOf (r, s)).contains := by
+  decide
+
+/-- In C: the two-five-one Dm7 G7 Cmaj7 on its guide tones, F C, B F, E B: at each move one tone stays and the other
+    falls a half step (C to B, then F to E); G7 and its tritone substitute D♭7 hold the same two, B and F (C♭ and F). -/
+theorem guide_two_five_one :
+    (guideTones (2, "m7"), guideTones (7, "7"), guideTones (0, "maj7")) = ([5, 0], [11, 5], [4, 11]) ∧
+      stepsApart (guideTones (2, "m7")) (guideTones (7, "7")) = 1 ∧
+      stepsApart (guideTones (7, "7")) (guideTones (0, "maj7")) = 1 ∧
+      samePCs (guideTones (7, "7")) (guideTones (1, "7")) = true := by
+  decide
+
+/-- Along the seven sevenths of C major by falling fifths, Cmaj7 Fmaj7 Bø7 Em7 Am7 Dm7 G7 and back to Cmaj7, one guide
+    tone stays at each move and the other moves a step down: a whole step (B to A, E to D, A to G, D to C, G to F), then
+    a half step from Dm7 to G7 to Cmaj7 (C to B, F to E). -/
+theorem guide_falling_fifths :
+    ([((0 : PC), "maj7"), (5, "maj7"), (11, "m7♭5"), (4, "m7"), (9, "m7"), (2, "m7"), (7, "7")].zip
+        [((5 : PC), "maj7"), (11, "m7♭5"), (4, "m7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")]).map
+        (fun (a, b) => (((guideTones a).filter (guideTones b).contains).length, stepsApart (guideTones a) (guideTones b))) =
+      [(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 1), (1, 1)] := by
+  decide
+
 /-! ## Triads inside -/
 
 /-- The four kinds of triad as shapes. -/
