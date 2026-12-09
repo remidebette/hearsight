@@ -234,6 +234,30 @@ svg .dc-line.tw-r { stroke-dasharray: 5 4; }
 svg .tr.aug { fill: var(--shared-soft); stroke: var(--shared); }
 svg .tr.again { fill-opacity: 0.5; stroke-dasharray: 4 3; }
 svg .hp-axis { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+/* Gollin's lattice (chains.html, figure 3f): the lattice's lines pale, the 7s' edges in the major colour and the ø7s'
+   in the minor one, the tetrahedra round the chord chosen filled (amber the chord, green three notes kept, pale green
+   two), each chord's name a button */
+#gl-svg { touch-action: none; }
+#gl-svg .gl-grid { stroke: var(--line); stroke-width: 1; opacity: 0.45; }
+#gl-svg .gl-edge { stroke-width: 1.4; opacity: 0.55; fill: none; }
+#gl-svg .gl-edge.up { stroke: var(--major); }
+#gl-svg .gl-edge.down { stroke: var(--minor); stroke-dasharray: 5 3; }
+#gl-svg .gl-edge.on, #gl-svg .gl-edge.three { stroke-width: 2.4; opacity: 1; }
+#gl-svg .gl-face { pointer-events: none; fill-opacity: 0.22; stroke: none; }
+#gl-svg .gl-face.on { fill: var(--band); fill-opacity: 0.3; }
+#gl-svg .gl-face.three { fill: var(--page); fill-opacity: 0.3; }
+#gl-svg .gl-face.two { fill: var(--page-soft); }
+#gl-svg .gl-face.snd { fill-opacity: 0.5; }
+#gl-svg .nd.back { opacity: 0.6; }
+#gl-svg .gl-chip { cursor: pointer; outline: none; }
+#gl-svg .gl-chip rect { fill: var(--panel); stroke-width: 1.4; }
+#gl-svg .gl-chip.up rect { stroke: var(--major); }
+#gl-svg .gl-chip.down rect { stroke: var(--minor); stroke-dasharray: 3 2; }
+#gl-svg .gl-chip text { font-size: 11px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+#gl-svg .gl-chip.two rect { fill: var(--page-soft); }
+#gl-svg .gl-chip.three rect { fill: var(--page-soft); stroke: var(--page); stroke-width: 2.4; stroke-dasharray: none; }
+#gl-svg .gl-chip.on rect { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.4; stroke-dasharray: none; }
+#gl-svg .gl-chip.snd rect, #gl-svg .gl-chip:focus-visible rect { stroke: var(--ink); stroke-width: 3; }
 svg .hp-rim, svg .hp-again { fill: var(--muted); }
 #hp-fig .mv-words text { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 #hp-fig .keybar > span { margin-right: 10px; display: inline-block; }

@@ -185,6 +185,10 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
                                                 for the 20 shapes on the 12 roots (Shapes.lean)
   coltrane.tsv  a home note, the major-third cycle on it, each chord `root:shape` (`coltraneCycle`)
   upper.tsv     a root, an upper structure's label, its triad `root:shape` and its tensions (`upperTensions`)
+  gollin.tsv    "cell", a note, a first corner `i,j,k` of the block, its note and its tetrahedra up and down
+              `root:shape` (`gollinNote`, `gollinChord`), for the 12 notes and the 8 corners; "flips", a 7 or ø7
+              `root:shape` and the 7 and ø7 sharing three or two notes `root:shape:kept` (`seventhFlips`), for the 24
+                                                chords (Shapes.lean)
   tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
               "none" when the chord holds a note outside it)
                                                 for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
@@ -1409,6 +1413,18 @@ def upperTable : String := String.join <| allPCs.flatMap fun r => Shapes.upperSt
   s!"{r}	{u.1}	{shapedItem (r + u.2.1, u.2.2)}	{",".intercalate ((Shapes.upperTensions r (r + u.2.1, u.2.2)).map toString)}
 "
 
+/-- Gollin's lattice: each block's first corners from each note, their notes and tetrahedra; then the 7 and ø7 sharing
+    three or two notes with each 7 and ø7. -/
+def gollinTable : String :=
+  let corner := fun (q : Nat × Nat × Nat) => s!"{q.1},{q.2.1},{q.2.2}"
+  let cells := allPCs.flatMap fun o => Shapes.gollinCorners.map fun q =>
+    s!"cell	{o}	{corner q}	{Shapes.gollinNote o q}	{shapedItem (Shapes.gollinChord o q false)}	{shapedItem (Shapes.gollinChord o q true)}
+"
+  let flips := Shapes.gollinShapes.flatMap fun s => allPCs.map fun r =>
+    s!"flips	{shapedItem (r, s)}	{",".intercalate ((Shapes.seventhFlips (r, s)).map fun e => s!"{shapedItem e}:{Shapes.kept (r, s) e}")}
+"
+  String.join (cells ++ flips)
+
 /-- Each shape on each root in each mode on C: its tensions. -/
 def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
   let ts := match Shapes.tensions (r, s) (modeSteps m) with
@@ -1511,6 +1527,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
     IO.FS.writeFile (dir / "coltrane.tsv") coltraneTable
     IO.FS.writeFile (dir / "upper.tsv") upperTable
+    IO.FS.writeFile (dir / "gollin.tsv") gollinTable
     IO.FS.writeFile (dir / "torus.tsv") torusTable
     IO.FS.writeFile (dir / "octaveregions.tsv") octaveRegionsTable
     IO.FS.writeFile (dir / "bands.tsv") bandsTable

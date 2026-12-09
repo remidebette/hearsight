@@ -77,8 +77,8 @@ from collections.abc import Sequence
 from typing import NamedTuple
 
 from hearsight import modes, moves, pads, scales, theory, triads
-from hearsight.pitch import (SHARP_NAMES, TRIAD_QUALITY, Interval, Kind, PitchClass, ScaleName, between, reflect, up,
-                             upward)
+from hearsight.pitch import (SHARP_NAMES, TRIAD_QUALITY, Interval, Kind, PitchClass, ScaleName, between, interval, reflect,
+                             up, upward)
 
 Shape = str  # a chord quality as the repository spells it: "", "m", "maj7", "m7♭5", "m(maj7)", "9"
 Pad = pads.Pad  # (a, b): a steps up-right (a major third), b up-left (a minor third down)
@@ -478,10 +478,10 @@ def _from_home(name: str, cs: Sequence[Chord], tonic: PitchClass) -> Progression
 # 63-64); a twelve-bar blues made from Steedman's skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61),
 # the ii-V before IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar
 # 6 (Rule 6, p. 68), sevenths throughout (the optional rules, p. 69), one chord per bar but two in bars 4, 11 and 12; the cycle of keys a major third apart
-# (`coltrane_cycle`); rhythm changes, an A section and the bridge of the 32-bar AABA form: I vi ii V twice, then I I7
-# IV iv I V I, and the bridge's chain of dominants III7 VI7 II7 V7, two bars each, back to I (Wikipedia, "Rhythm
-# changes", section "Chords", revision of 27 September 2026, which cites M. Spitzer, Jazz Theory Handbook, 2001, pp. 67-68,
-# 81, not read here; sevenths ours: maj7 on I and IV, m7 on vi, ii and iv)
+# (`coltrane_cycle`); rhythm changes, an A section and the bridge of the 32-bar AABA form, after the blues the most
+# common changes (M. Levine, The Jazz Theory Book, Sher Music, 1995, ch. 11, p. 237): the A section I vi ii V, I vi ii V,
+# I I7 IV iv, I vi ii V (Fig. 11-1, p. 238), and the bridge, four dominants two bars each round the cycle of fifths
+# (p. 243; its numerals III7 VI7 II7 V7 ours), back to I; sevenths ours: maj7 on I and IV, m7 on vi, ii and iv
 FORMS: tuple[Progression, ...] = (
     _p("Imaj7 vi7 ii7 V7", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")),
     _p("Imaj7 VI7 ii7 V7", (0, "maj7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),
@@ -491,7 +491,7 @@ FORMS: tuple[Progression, ...] = (
        (9, "7"), (2, "m7"), (7, "7"), (0, "7"), (9, "7"), (2, "m7"), (7, "7")),
     _from_home("Coltrane changes", coltrane_cycle(PitchClass(0)), PitchClass(0)),
     _p("Rhythm changes, A and bridge", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
-       (0, "maj7"), (0, "7"), (5, "maj7"), (5, "m7"), (0, "maj7"), (7, "7"), (0, "maj7"),
+       (0, "maj7"), (0, "7"), (5, "maj7"), (5, "m7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
        (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
 )
 
@@ -580,8 +580,10 @@ def key_tensions(c: Chord, tonic: PitchClass, mode: ScaleName) -> list[Tension] 
 # notation, each named by the triad's root above the dominant's (capitals major, small letters minor) with the triad's
 # distance above the root and its shape: over C7, USII is D (9, ♯11, 13), US♭III E♭ (♯9), US♭V G♭ (♭9, ♯11), US♭VI A♭
 # (♯9, ♭13), USVI A (♭9, 13), USi Cm (♯9), US♭ii D♭m (♭9, ♭13), US♭iii E♭m (♯9, ♯11), US♯iv F♯m (♭9, ♯11, 13).
-# Source: Wikipedia, "Upper structure", section "Shorthand notation" (revision of 22 February 2026), which cites
-# M. Levine, The Jazz Piano Book, 1989, ch. 14, pp. 109-124 (not read here); the tensions are computed, not copied.
+# Source: M. Levine, The Jazz Piano Book, Sher Music, 1989, ch. 14 "Upper Structures", pp. 109-124: a triad over the
+# dominant's tritone, named by its distance from the root, p. 109; the basic four II, ♭VI, VI, ♯iv, Fig. 14-2, p. 109
+# (II, ♭VI and VI the most played, p. 110); five more, ♭III, ♭V, i, ♭ii, ♭iii, Fig. 14-12, pp. 117-118 (♭V, ♭ii and ♭iii
+# want the root, p. 117); the chart Fig. 14-14, p. 119. The tensions are computed, not copied; they agree with his.
 # Distances on the 12-note clock.
 UPPER_STRUCTURES: tuple[tuple[str, Interval, Shape], ...] = (
     ("II", Interval(2), ""), ("♭III", Interval(3), ""), ("♭V", Interval(6), ""), ("♭VI", Interval(8), ""),
@@ -607,4 +609,66 @@ def upper_structures(root: PitchClass) -> list[Upper]:
         triad = Chord(up(root, d), shape)
         extra = sorted((x for x in notes(triad) if x not in dom), key=lambda x: int(between(root, x)))
         out.append(Upper(label, triad, extra, [TENSION_NAMES[int(between(root, x))] for x in extra]))
+    return out
+
+
+# ---------- Gollin's sevenths in three dimensions ----------
+
+# E. Gollin's three-dimensional Tonnetz ("Some Aspects of Three-Dimensional Tonnetze", Journal of Music Theory 42/2,
+# 1998, pp. 196-198): a lattice of points, each a note, three axes of a major third, a fifth and a minor seventh (4, 7
+# and 10 half steps), so that the point (i, j, k) from `origin` is the note 4i + 7j + 10k half steps above it. Each
+# point and its three neighbours up the axes make a tetrahedron "up", a dominant seventh (from C: C E G B♭, C7); in each
+# unit cube the four corners away from its first corner q, q + x + y, q + x + z, q + y + z and q + x + y + z, make one
+# "down", a half-diminished seventh on the note of q + x + y (from C: B D F A, Bø7). Gollin's moves between them are
+# flips across an edge or a corner (pp. 199-200); C7 to Eø7 keeps three notes, C up a whole step to D (S. Cannas, S.
+# Antonini, L. Pernazza, MCM 2017, Remark 3, p. 21, which calls it Gollin's flip that keeps three notes). The
+# axes are distances on the 12-note clock; in this lattice two tetrahedra share at most an edge
+# (two points), never a face, even where their chords share three notes (the figure's block, docs/chains.html).
+GOLLIN_AXES: tuple[Interval, Interval, Interval] = (Interval(4), Interval(7), Interval(10))
+GOLLIN_SHAPES: tuple[Shape, Shape] = ("7", "m7♭5")   # the tetrahedra up and down
+Point = tuple[int, int, int]
+
+
+def gollin_note(point: Point, origin: PitchClass) -> PitchClass:
+    """The note at `point` of Gollin's lattice from `origin` at (0, 0, 0): (1, 0, 0) E, (0, 1, 0) G, (0, 0, 1) B♭ from C,
+    (1, 1, 0) B; negative steps go down the axes."""
+    note = origin
+    for n, d in zip(point, GOLLIN_AXES, strict=True):
+        note = up(note, interval(int(d) * n))
+    return note
+
+
+def gollin_chord(corner: Point, down: bool, origin: PitchClass) -> Chord:
+    """The chord of a tetrahedron of the unit cube whose first corner is `corner`: up, the dominant seventh on the
+    corner's note (C7 at the origin from C); down, the half-diminished seventh on the note of corner + x + y (Bø7)."""
+    i, j, k = corner
+    if down:
+        return Chord(gollin_note((i + 1, j + 1, k), origin), GOLLIN_SHAPES[1])
+    return Chord(gollin_note(corner, origin), GOLLIN_SHAPES[0])
+
+
+class Flip7(NamedTuple):
+    """A dominant or half-diminished seventh reached from another of these: the chord, the notes kept (in the first
+    chord's order) and the voices that move (triads.voices: each by the shorter way round)."""
+    chord: Chord
+    kept: list[PitchClass]
+    moves: list[triads.VoiceMove]
+
+
+def seventh_flips(c: Chord) -> list[Flip7] | None:
+    """The dominant and half-diminished sevenths sharing three notes with `c`, then those sharing two, each group by
+    root counted up from c's, then 7 before ø7; None when `c` is neither a 7 nor a ø7. From C7: Eø7 keeps C's E G B♭,
+    C up a whole step to D; then E♭7, F♯7, A7, Cø7, C♯ø7, F♯ø7, Gø7, Aø7, B♭ø7 keep two. From Eø7: C7 alone keeps three
+    (D down a whole step to C), nine keep two."""
+    if c.shape not in GOLLIN_SHAPES:
+        return None
+    own = notes(c)
+    others = sorted((d for d in ALL if d.shape in GOLLIN_SHAPES and d != c),
+                    key=lambda d: (int(between(c.root, d.root)), GOLLIN_SHAPES.index(d.shape)))
+    out = []
+    for keep in (3, 2):
+        for d in others:
+            kept = [x for x in own if x in notes(d)]
+            if len(kept) == keep:
+                out.append(Flip7(d, kept, triads.voices(own, notes(d))))
     return out

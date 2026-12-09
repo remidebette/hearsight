@@ -1345,6 +1345,10 @@ def snap_shapes():
     out["shapes.guide_tones"] = table([(c,) for c, in four], shapes.guide_tones)
     out["shapes.coltrane_cycle"] = table([(h,) for h in notes12], shapes.coltrane_cycle)
     out["shapes.upper_structures"] = table([(h,) for h in notes12], shapes.upper_structures)
+    out["shapes.seventh_flips"] = table([(c,) for c in shapes.ALL], shapes.seventh_flips)
+    box = [(i, j, k) for i in range(-1, 3) for j in range(-1, 3) for k in range(-1, 3)]
+    out["shapes.gollin_note"] = table([(q, h) for q in box for h in notes12], shapes.gollin_note)
+    out["shapes.gollin_chord"] = table([(q, down, h) for q in box for down in (False, True) for h in notes12], shapes.gollin_chord)
     out["shapes.key_tensions"] = table([(c, h, m) for c, in four for h in homes for m in modes.BRIGHTNESS], shapes.key_tensions)
     out["modes.borrowing_notes"] = table([(shapes.notes(c), h, m) for c, in four for h in homes for m in modes.BRIGHTNESS],
                                          modes.borrowing_notes)

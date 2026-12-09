@@ -1411,6 +1411,19 @@ def	Shapes.upperStructures	propext	List (String × PC × String)	177736968433048
 def	Shapes.upperTensions	propext, Classical.choice, Quot.sound	PC → Shapes.Shaped → List PC	12054846876898249418
 theorem	Shapes.upper_from_C	propext, Classical.choice, Quot.sound	List.map (fun u => Shapes.upperTensions 0 (u.snd.fst, u.snd.snd)) Shapes.upperStructures = [[2, 6, 9], [3], [1, 6], [3, 8], [1, 9], [3], [1, 8], [3, 6], [1, 6, 9]]
 theorem	Shapes.upper_shift	propext, Classical.choice, Quot.sound	∀ (r : PC), (Shapes.upperStructures.all fun u => Shapes.upperTensions r (r + u.snd.fst, u.snd.snd) == List.map (fun x => r + x) (Shapes.upperTensions 0 (u.snd.fst, u.snd.snd))) = true
+def	Shapes.gollinShapes		List String	8504175206245602412
+def	Shapes.gollinNote	propext	PC → Nat × Nat × Nat → PC	16289980232801901221
+def	Shapes.gollinUp		Nat × Nat × Nat → List (Nat × Nat × Nat)	15395170001560065973
+def	Shapes.gollinDown		Nat × Nat × Nat → List (Nat × Nat × Nat)	6040314777046975582
+def	Shapes.gollinChord	propext	PC → Nat × Nat × Nat → Bool → Shapes.Shaped	14846060571783819459
+def	Shapes.gollinCorners		List (Nat × Nat × Nat)	5918785238569840677
+theorem	Shapes.gollin_tetrahedra	propext, Classical.choice, Quot.sound	∀ (o : PC), (Shapes.gollinCorners.all fun q => Pads.samePCs (List.map (Shapes.gollinNote o) (Shapes.gollinUp q)) (Shapes.notesOf (Shapes.gollinChord o q false)) && Pads.samePCs (List.map (Shapes.gollinNote o) (Shapes.gollinDown q)) (Shapes.notesOf (Shapes.gollinChord o q true))) = true
+theorem	Shapes.gollin_edges		((List.flatMap (fun q => [Shapes.gollinUp q, Shapes.gollinDown q]) Shapes.gollinCorners).all fun a => (List.flatMap (fun q => [Shapes.gollinUp q, Shapes.gollinDown q]) Shapes.gollinCorners).all fun b => a == b || decide ((List.filter b.contains a).length ≤ 2)) = true
+def	Shapes.flipsSharing	propext, Classical.choice, Quot.sound	Nat → Shapes.Shaped → List Shapes.Shaped	6365405213420260659
+def	Shapes.seventhFlips	propext, Classical.choice, Quot.sound	Shapes.Shaped → List Shapes.Shaped	9641863589122666282
+theorem	Shapes.seventh_flips_from_C	propext, Classical.choice, Quot.sound	Shapes.seventhFlips (0, "7") = [(4, "m7♭5"), (0, "m7♭5"), (1, "m7♭5"), (3, "7"), (6, "7"), (6, "m7♭5"), (7, "m7♭5"), (9, "7"), (9, "m7♭5"), (10, "m7♭5")] ∧ Shapes.seventhFlips (4, "m7♭5") = [(0, "7"), (4, "7"), (6, "7"), (7, "7"), (7, "m7♭5"), (9, "7"), (10, "7"), (10, "m7♭5"), (1, "m7♭5"), (3, "7")]
+theorem	Shapes.seventh_flips_shift	propext, Classical.choice, Quot.sound	∀ (r : PC), (Shapes.gollinShapes.all fun s => Shapes.seventhFlips (r, s) == List.map (fun e => (r + e.fst, e.snd)) (Shapes.seventhFlips (0, s))) = true
+theorem	Shapes.one_three_note_flip	propext, Classical.choice, Quot.sound	∀ (r : PC), Shapes.flipsSharing 3 (r, "7") = [(r + 4, "m7♭5")] ∧ Shapes.flipsSharing 3 (r + 4, "m7♭5") = [(r, "7")] ∧ List.filter (fun x => !(Shapes.notesOf (r + 4, "m7♭5")).contains x) (Shapes.notesOf (r, "7")) = [r] ∧ List.filter (fun x => !(Shapes.notesOf (r, "7")).contains x) (Shapes.notesOf (r + 4, "m7♭5")) = [r + 2]
 def	ModeChain.chainNote		{n : Nat} → [NeZero n] → Fin n → Nat → Fin n	6268655432083919258
 def	ModeChain.window		{n : Nat} → [NeZero n] → Fin n → Nat → Nat → List (Fin n)	9625397331552685280
 theorem	ModeChain.chainNote_add	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (a b : Nat), ModeChain.chainNote g (a + b) = ModeChain.chainNote g a + ModeChain.chainNote g b

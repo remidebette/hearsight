@@ -40,10 +40,15 @@ spells them).
 - the sevenths of the major and the natural minor scale (`key_sevenths`);
 - for the Jazz tab: the guide tones (`guide_tones_from_C`), tensions and avoid notes (`major_avoid_notes`), the
   major-third cycle (`coltrane_homes`) and the nine upper structures over a dominant seventh (`upper_from_C`,
-  `upper_shift`).
+  `upper_shift`);
+- for Math fun: E. Gollin's lattice of sevenths in three dimensions (`gollinNote`, `gollinChord`): in a block of two
+  cubes each way its tetrahedra up are dominant sevenths and those down half-diminished ones (`gollin_tetrahedra`),
+  two of them sharing at most an edge (`gollin_edges`); the 7 and ø7 sharing three or two notes with one
+  (`seventhFlips`: `seventh_flips_from_C`, `seventh_flips_shift`), exactly one sharing three, its note that goes
+  moving a whole step (`one_three_note_flip`).
 
 Compared with the Python by scripts/spec_test.py (shapes.tsv, shapechange.tsv, shapetriads.tsv,
-modesevenths.tsv). The seventh chords round the diminished sevenths are drawn by R. Cohn, *Audacious Euphony*
+modesevenths.tsv, gollin.tsv). The seventh chords round the diminished sevenths are drawn by R. Cohn, *Audacious Euphony*
 (2012), pp. 150-158; the counts and footprints here are ours.
 -/
 
@@ -537,8 +542,8 @@ theorem coltrane_dominants : ∀ r : PC,
 
 /-- The nine upper structures of the shorthand notation: a triad above a dominant seventh, named by its root above the
     dominant's (capitals major, small letters minor), its distance above the root and its shape (the Python's
-    `shapes.UPPER_STRUCTURES`). On 12 notes. Source: Wikipedia, "Upper structure", section "Shorthand notation",
-    after M. Levine, *The Jazz Piano Book*, 1989, ch. 14. -/
+    `shapes.UPPER_STRUCTURES`). On 12 notes. Source: M. Levine, *The Jazz Piano Book*, 1989, ch. 14,
+    pp. 109-124 (Fig. 14-2, p. 109; Fig. 14-12, pp. 117-118; the chart Fig. 14-14, p. 119). -/
 def upperStructures : List (String × PC × String) :=
   [("II", 2, ""), ("♭III", 3, ""), ("♭V", 6, ""), ("♭VI", 8, ""), ("VI", 9, ""),
    ("i", 0, "m"), ("♭ii", 1, "m"), ("♭iii", 3, "m"), ("♯iv", 6, "m")]
@@ -557,6 +562,79 @@ theorem upper_from_C : upperStructures.map (fun u => upperTensions 0 (u.2.1, u.2
 /-- The tensions move with the root: over any dominant, those over C7 moved up to it. -/
 theorem upper_shift : ∀ r : PC, upperStructures.all
     (fun u => upperTensions r (r + u.2.1, u.2.2) == (upperTensions 0 (u.2.1, u.2.2)).map (r + ·)) = true := by
+  decide
+
+/-! ## Gollin's sevenths in three dimensions (Math fun, figure 3f) -/
+
+/-- The two shapes of E. Gollin's lattice ("Some Aspects of Three-Dimensional Tonnetze", *Journal of Music Theory* 42/2,
+    1998, pp. 196-198): the tetrahedra pointing up are dominant sevenths, those pointing down half-diminished ones
+    (the Python's `shapes.GOLLIN_SHAPES`). -/
+def gollinShapes : List String := ["7", "m7♭5"]
+
+/-- The note at the point `(i, j, k)` of the lattice from `o`: its three axes a major third, a fifth and a minor
+    seventh, 4, 7 and 10 half steps (`shapes.gollin_note`, on 12 notes). -/
+def gollinNote (o : PC) (p : Nat × Nat × Nat) : PC :=
+  o + Fin.ofNat 12 (4 * p.1) + Fin.ofNat 12 (7 * p.2.1) + Fin.ofNat 12 (10 * p.2.2)
+
+/-- The corners of the tetrahedron up from `q`: `q` and its three neighbours up the axes. -/
+def gollinUp (q : Nat × Nat × Nat) : List (Nat × Nat × Nat) :=
+  [q, (q.1 + 1, q.2.1, q.2.2), (q.1, q.2.1 + 1, q.2.2), (q.1, q.2.1, q.2.2 + 1)]
+
+/-- The corners of the tetrahedron down in the unit cube from `q`: the four corners away from `q`. -/
+def gollinDown (q : Nat × Nat × Nat) : List (Nat × Nat × Nat) :=
+  [(q.1 + 1, q.2.1 + 1, q.2.2), (q.1 + 1, q.2.1, q.2.2 + 1), (q.1, q.2.1 + 1, q.2.2 + 1), (q.1 + 1, q.2.1 + 1, q.2.2 + 1)]
+
+/-- The chord of a tetrahedron of the unit cube from `q`: up, the dominant seventh on `q`'s note; down, the
+    half-diminished seventh on the note of `q + x + y` (`shapes.gollin_chord`). -/
+def gollinChord (o : PC) (q : Nat × Nat × Nat) (down : Bool) : Shaped :=
+  if down then (gollinNote o (q.1 + 1, q.2.1 + 1, q.2.2), "m7♭5") else (gollinNote o q, "7")
+
+/-- The eight first corners of a block of two cubes each way (the figure's). -/
+def gollinCorners : List (Nat × Nat × Nat) :=
+  [0, 1].flatMap fun i => [0, 1].flatMap fun j => [0, 1].map fun k => (i, j, k)
+
+/-- In the block, from any note: each tetrahedron's four notes are its chord's, up a dominant seventh (C E G B♭ from
+    C), down a half-diminished one (B D F A). -/
+theorem gollin_tetrahedra : ∀ o : PC, gollinCorners.all (fun q =>
+    samePCs ((gollinUp q).map (gollinNote o)) (notesOf (gollinChord o q false)) &&
+    samePCs ((gollinDown q).map (gollinNote o)) (notesOf (gollinChord o q true))) = true := by
+  decide
+
+/-- In the block two tetrahedra share at most two corners, an edge: never a face. -/
+theorem gollin_edges : (gollinCorners.flatMap fun q => [gollinUp q, gollinDown q]).all (fun a =>
+    (gollinCorners.flatMap fun q => [gollinUp q, gollinDown q]).all fun b =>
+      a == b || (a.filter b.contains).length ≤ 2) = true := by
+  decide
+
+/-- The dominant and half-diminished sevenths sharing `k` notes with `c`, by root counted up from `c`'s, 7 before ø7. -/
+def flipsSharing (k : Nat) (c : Shaped) : List Shaped :=
+  (allPCs.flatMap fun d => gollinShapes.map fun s => (c.1 + d, s)).filter fun e => kept c e == k
+
+/-- From a 7 or a ø7, those sharing three notes, then those sharing two (`shapes.seventh_flips`); none from another
+    shape. -/
+def seventhFlips (c : Shaped) : List Shaped :=
+  if gollinShapes.contains c.2 then flipsSharing 3 c ++ flipsSharing 2 c else []
+
+/-- From C7: Eø7 keeps three notes; E♭7, F♯7, A7, Cø7, C♯ø7, F♯ø7, Gø7, Aø7 and B♭ø7 two. From Eø7: C7 three, and nine
+    two. -/
+theorem seventh_flips_from_C :
+    seventhFlips (0, "7") = [(4, "m7♭5"), (0, "m7♭5"), (1, "m7♭5"), (3, "7"), (6, "7"), (6, "m7♭5"), (7, "m7♭5"),
+      (9, "7"), (9, "m7♭5"), (10, "m7♭5")] ∧
+    seventhFlips (4, "m7♭5") = [(0, "7"), (4, "7"), (6, "7"), (7, "7"), (7, "m7♭5"), (9, "7"), (10, "7"),
+      (10, "m7♭5"), (1, "m7♭5"), (3, "7")] := by
+  decide
+
+/-- The same from every root: the flips from C moved up to it. -/
+theorem seventh_flips_shift : ∀ r : PC, gollinShapes.all (fun s =>
+    seventhFlips (r, s) == (seventhFlips (0, s)).map fun e => (r + e.1, e.2)) = true := by
+  decide
+
+/-- Every dominant seventh has exactly one 7 or ø7 sharing three notes, the ø7 a major third up, and every ø7 one, the
+    7 a major third down; the note that goes moves a whole step: the root up to the ninth (C to D, from C7 to Eø7). -/
+theorem one_three_note_flip : ∀ r : PC,
+    flipsSharing 3 (r, "7") = [(r + 4, "m7♭5")] ∧ flipsSharing 3 (r + 4, "m7♭5") = [(r, "7")] ∧
+    (notesOf (r, "7")).filter (!(notesOf (r + 4, "m7♭5")).contains ·) = [r] ∧
+    (notesOf (r + 4, "m7♭5")).filter (!(notesOf (r, "7")).contains ·) = [r + 2] := by
   decide
 
 end Shapes

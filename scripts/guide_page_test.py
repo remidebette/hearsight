@@ -200,6 +200,12 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                of the 24 chords: the chords (triads.tour), the words of each step with its key stretch
                (triads.key_stretch) and numerals, the 24 chords once on a patch the tours share, each arrow across
                the side of the notes kept (whole, or in two halves at the patch's opposite edges)
+  gollin       the theory guide's figure of Gollin's sevenths in three dimensions (figure 3f): its own gollinFigure
+               (cut from the page with GOLLIN_EYE and run in Node with theory.js) from each of the 12 notes with
+               nothing and each chord of the block chosen: the 27 notes (shapes.gollin_note), the 16 tetrahedra and
+               their chords (gollin_chord), each tetrahedron's four notes its chord's, two sharing at most an edge, the
+               same block whatever is chosen; the chords lit (shapes.seventh_flips: three notes kept, then two), the
+               three-note flip a whole step, the chain Play walks and the words
   dance        the theory guide's figure of the ring of augmented triads: its own danceFigure (cut from the page and
                run in Node with theory.js) with no chord, each of the 28 chords and every pair: the ring
                (triads.ring), the 48 lines (triads.neighbours), the chords one half step away and the words, the way
@@ -2723,6 +2729,147 @@ def check_cycle_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
     return bad, n, f"{at} cycles"
+
+
+# The theory guide's gollinFigure (sent as text, with GOLLIN_EYE) with theory.js: from each of the 12 notes, nothing
+# chosen and then each of the 16 chords of the block, at one angle, and nothing chosen straight on (turn and tilt 0)
+GOLLIN_RUNNER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { code, theory, names } = JSON.parse(input);
+  const Theory = require(theory);
+  const gollinFigure = new Function("Theory", code + "\nreturn gollinFigure;")(Theory);
+  const out = [];
+  for (let o = 0; o < Theory.N; o++) {
+    const plain = gollinFigure(o, null, names, -0.55, 0.4);
+    out.push({ o, chosen: null, f: plain, flat: gollinFigure(o, null, names, 0, 0) });
+    for (const x of plain.tets) out.push({ o, chosen: x.chord, f: gollinFigure(o, x.chord, names, -0.55, 0.4) });
+  }
+  process.stdout.write(JSON.stringify(out));
+});
+"""
+
+
+def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
+    """The theory guide's figure of Gollin's sevenths in three dimensions (figure 3f): its own gollinFigure (cut from the
+    page with GOLLIN_EYE and run in Node with theory.js) from each of the 12 notes, with nothing and each chord of the
+    block chosen, against hearsight/shapes.py. The block: the 27 points' notes (gollin_note), the 16 tetrahedra up
+    and down in its 8 cubes with their chords (gollin_chord), each tetrahedron's four notes its chord's notes, the 16
+    chords different, two tetrahedra sharing at most two corners (an edge, never a face), and the same block (places
+    and chords) whatever is chosen; straight on, each point where the perspective puts it. The lights: the chord
+    chosen (none: the 7 on the home note), the 7 and ø7 of seventh_flips sharing three notes and those sharing two
+    among the block's; the three-note flip first of seventh_flips, one note moving a whole step. The chain: from the
+    chord chosen, inside the block, each chord once, the flips keeping three and two notes in turn (two first only
+    where the three-note flip is outside the block), stopping only where the block holds no next flip. The words."""
+    text = theory_text(docs)
+    found = re.search(FUNCTION.format("gollinFigure"), text, re.M | re.S)
+    eye = re.search(r"^  const GOLLIN_EYE = ([\d.]+);$", text, re.M)
+    if not found or not eye:
+        return ["the theory guide: no function gollinFigure or no GOLLIN_EYE in its main script"], 1, ""
+    names = list(SHARP_NAMES)
+    done = subprocess.run([node, "-e", GOLLIN_RUNNER], input=json.dumps({"code": eye.group(0) + "\n" + found.group(0),
+                          "theory": shared_files(docs)["theory"], "names": names}), capture_output=True, text=True,
+                          encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        return [f"the theory guide's gollinFigure failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
+    got = json.loads(done.stdout)
+    from hearsight import shapes  # noqa: PLC0415
+    E = float(eye.group(1))
+    bad: list[str] = []
+    n = 0
+    item = lambda c: [int(c.root), c.shape]  # noqa: E731
+    chord = lambda c: shapes.Chord(PitchClass(c[0]), c[1])  # noqa: E731
+    blocks: dict[int, list] = {}
+    for case in got:
+        o, f = PitchClass(case["o"]), case["f"]
+        on = chord(case["chosen"]) if case["chosen"] else shapes.gollin_chord((0, 0, 0), False, o)
+        where = f"the theory guide, gollinFigure from {names[o]} with {shapes.name(on)} chosen"
+        n += 1
+        # the block: its notes, tetrahedra and chords
+        if len(f["points"]) != 27 or any(PitchClass(p["pc"]) != shapes.gollin_note(tuple(p["at"]), o) for p in f["points"]):
+            bad.append(f"{where}: the 27 notes are not shapes.gollin_note's")
+            continue
+        notes_at = {tuple(p["at"]): PitchClass(p["pc"]) for p in f["points"]}
+        wrong = ""
+        for x in f["tets"]:
+            i, j, k = x["corner"]
+            want = ([(i + 1, j + 1, k), (i + 1, j, k + 1), (i, j + 1, k + 1), (i + 1, j + 1, k + 1)] if x["down"]
+                    else [(i, j, k), (i + 1, j, k), (i, j + 1, k), (i, j, k + 1)])
+            c = shapes.gollin_chord((i, j, k), x["down"], o)
+            if [tuple(q) for q in x["corners"]] != want or x["chord"] != item(c) or x["name"] != shapes.name(c):
+                wrong = f"the tetrahedron {x['id']} is {x['name']} on {x['corners']}, not {shapes.name(c)} on {want}"
+            elif {notes_at[q] for q in want} != set(shapes.notes(c)):
+                wrong = f"the notes of {x['id']} are not those of {shapes.name(c)}"
+            if wrong:
+                break
+        sets = [{tuple(q) for q in x["corners"]} for x in f["tets"]]
+        if not wrong and (len(f["tets"]) != 16 or len({tuple(x["chord"]) for x in f["tets"]}) != 16
+                          or {(i, j, k) for x in f["tets"] for i, j, k in [x["corner"]]} != {(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)}):
+            wrong = "not the 16 tetrahedra of the 8 cubes, each a different chord"
+        if not wrong and any(len(a & b) > 2 for a, b in itertools.combinations(sets, 2)):
+            wrong = "two tetrahedra share a face"
+        if wrong:
+            bad.append(f"{where}: {wrong}")
+            continue
+        fixed = ([[p["at"], p["pc"], p["xy"], p["z"]] for p in f["points"]],
+                 [{k: v for k, v in x.items() if k != "role"} for x in f["tets"]])
+        if blocks.setdefault(int(o), fixed) != fixed:
+            bad.append(f"{where}: the block differs from the one with another chord chosen (a tap moves the grid)")
+        if "flat" in case:
+            for p in case["flat"]["points"]:
+                i, j, k = p["at"]
+                x, y, z = i - 1, k - 1, j - 1
+                if any(abs(a - b) > 1e-3 for a, b in zip(p["xy"], (x * E / (E - z), y * E / (E - z)), strict=True)):
+                    bad.append(f"{where}: straight on, the point {p['at']} drawn at {p['xy']}, not where the perspective puts it")
+                    break
+        # the lights
+        flips = shapes.seventh_flips(on) or []
+        block = {shapes.Chord(PitchClass(x["chord"][0]), x["chord"][1]): x for x in f["tets"]}
+        roles = {x["id"]: x["role"] for x in f["tets"]}
+        want_roles = {x["id"]: "" for x in f["tets"]}
+        want_roles[block[on]["id"]] = "on"
+        for fl in flips:
+            if fl.chord in block:
+                want_roles[block[fl.chord]["id"]] = "three" if len(fl.kept) == 3 else "two"
+        if f["chord"] != item(on) or roles != want_roles:
+            bad.append(f"{where}: lit {sorted((r, i) for i, r in roles.items() if r)}, where shapes.seventh_flips lights "
+                       f"{sorted((r, i) for i, r in want_roles.items() if r)}")
+            continue
+        by3 = flips[0]
+        mv = by3.moves[0]
+        if (len(by3.kept) != 3 or f["three"]["chord"] != item(by3.chord) or f["three"]["here"] != (by3.chord in block)
+                or (f["three"]["move"]["from"], f["three"]["move"]["to"], f["three"]["move"]["steps"], f["three"]["move"]["up"]) != (int(mv.start), int(mv.to), 2, mv.up)):
+            bad.append(f"{where}: the flip keeping three notes is {f['three']}, not {shapes.name(by3.chord)} with {mv}")
+            continue
+        # the chain
+        n += 1
+        ch = [chord(c["chord"]) for c in f["chain"]]
+        kept = [len([x for x in shapes.notes(a) if x in shapes.notes(b)]) for a, b in itertools.pairwise(ch)]
+        first = 3 if by3.chord in block else 2
+        if (ch[0] != on or len(set(ch)) != len(ch) or any(c not in block for c in ch)
+                or kept != [first if k % 2 == 0 else 5 - first for k in range(len(kept))]
+                or [c["id"] for c in f["chain"]] != [block[c]["id"] for c in ch]):
+            bad.append(f"{where}: the chain {[shapes.name(c) for c in ch]} keeps {kept} notes in turn")
+        elif any(len(fl.kept) == (first if len(kept) % 2 == 0 else 5 - first) and fl.chord in block and fl.chord not in ch
+                 for fl in shapes.seventh_flips(ch[-1]) or []):
+            bad.append(f"{where}: the chain {[shapes.name(c) for c in ch]} stops where the block holds its next flip")
+        # the words
+        twos = [x["name"] for x in f["tets"] if want_roles[x["id"]] == "two"]
+        listed = twos[0] if len(twos) == 1 else f"{', '.join(twos[:-1])} and {twos[-1]}"
+        goes = f"{names[mv.start]} goes {'up' if mv.up else 'down'} a whole step to {names[mv.to]}"
+        said = (f"{shapes.name(on)}: {shapes.name(by3.chord)} keeps three of its notes, {goes}"
+                + ("." if by3.chord in block else "; it lies outside this block.")
+                + f" Lit pale, the {len(twos)} chords of the block that keep two: {listed}.")
+        if f["say"] != said:
+            bad.append(f"{where}: says {f['say']!r}, where {said!r}")
+    page = guide_page(docs, "chains.html")
+    for line in ('<figure id="gl-fig">', 'id="gl-play"', 'id="gl-centre"', 'aria-live="polite"></p>', "f = gollinFigure(tonic, gl.chosen, names, gl.turn, gl.tilt);"):
+        n += 1
+        if line not in page:
+            bad.append(f"docs/chains.html: no {line!r} (figure 3f's drawing, Play, Re-centre, words)")
+    return bad, n, f"{len(got)} cases"
 
 
 def check_tour_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
@@ -7526,6 +7673,11 @@ def main():
                          f"{tours_size}: the chords of triads.tour from every chord, what each step says with the key "
                          "stretch of triads.key_stretch and its numerals, the 24 chords once on a patch that no tour "
                          "moves, each arrow across the side of the notes kept; drawn as buttons, Play once)", args.verbose))
+    gollin_bad, gollin_n, gollin_size = check_gollin_figure(node, page.parent)
+    passed.append(report("gollin", gollin_bad, gollin_n, f" (the theory guide's gollinFigure on {gollin_size}: the block's "
+                         "notes and tetrahedra (shapes.gollin_note, gollin_chord), its chords lit round the one chosen "
+                         "(shapes.seventh_flips), the same block for every choice, two tetrahedra at most an edge apart, "
+                         "the chain three and two notes kept in turn, the words)", args.verbose))
     dance_bad, dance_n, dance_size = check_dance_figure(node, page.parent)
     passed.append(report("dance", dance_bad, dance_n, f" (the theory guide's danceFigure on {dance_size}: the ring of "
                          "triads.ring, the 48 lines of triads.neighbours, the chords one half step from the one clicked, "

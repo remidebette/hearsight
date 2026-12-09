@@ -2187,6 +2187,16 @@ MUTANTS = [
     ("hearsight/shapes.py", "        extra = sorted((x for x in notes(triad) if x not in dom),",
      "        extra = sorted((x for x in notes(triad)),",
      "an upper structure's tensions counting the notes the dominant already holds"),
+    # Gollin's sevenths in three dimensions (hearsight/shapes.py: gollin_chord, seventh_flips; chains.html's gollinFigure)
+    ("hearsight/shapes.py", "        return Chord(gollin_note((i + 1, j + 1, k), origin), GOLLIN_SHAPES[1])",
+     "        return Chord(gollin_note((i + 1, j, k + 1), origin), GOLLIN_SHAPES[1])",
+     "Gollin's tetrahedron down named from the corner q + x + z, not q + x + y"),
+    ("hearsight/shapes.py", "    for keep in (3, 2):", "    for keep in (2, 3):",
+     "the sevenths keeping two notes put before the one keeping three"),
+    ("docs/chains.html", 'role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 3 ? "three" : "two"',
+     'role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 2 ? "three" : "two"',
+     "figure 3f lights the chords keeping two notes as the one keeping three"),
+    ("docs/chains.html", "      keep = keep === 3 ? 2 : 3;", "", "figure 3f's chain keeps three notes, or two, at every step"),
     # The ladder (hearsight/variations.py: key_seventh, ninth_of, ladder; theory.js's port)
     ("hearsight/variations.py", '        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"',
      '        q = "7" if after is not None and _dist(c.root, after.root) == FIFTH else "maj7"',

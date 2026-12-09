@@ -30,6 +30,9 @@ fr: <a href="#mirror">Le miroir : une boucle à l’envers</a>
 en: <a href="#tours">Play all 24 chords once</a>
 fr: <a href="#tours">Jouer les 24 accords une fois chacun</a>
 
+en: <a href="#gollin">Gollin's sevenths in three dimensions</a>
+fr: <a href="#gollin">Les septièmes de Gollin en trois dimensions</a>
+
 en: Chains and cycles
 fr: Chaînes et cycles
 
@@ -630,6 +633,45 @@ fr: <strong>Écoute</strong> (à écouter) : dans PRLR depuis C, Cm E♭ Gm B�
 en: The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two flips: <a href="#cycles">above</a>.
 fr: Les mêmes enchaînements, un par un, chacun avec sa sonorité : <a href="change.html">Changer un accord</a> ; les cycles de deux bascules : <a href="#cycles">plus haut</a>.
 
+en: Gollin's sevenths in three dimensions
+fr: Les septièmes de Gollin en trois dimensions
+
+en: Add a third axis to the Tonnetz, a minor seventh, and the seventh chords become solids: each dominant seventh a tetrahedron pointing up (C E G B♭), each half-diminished seventh one pointing down (B D F A). C7 and Eø7 share three notes: only C moves, a whole step up to D.
+fr: Ajoute au Tonnetz un troisième axe, une septième mineure, et les accords de septième deviennent des solides : chaque septième de dominante un tétraèdre pointe en haut (C E G B♭), chaque septième demi-diminuée un tétraèdre pointe en bas (B D F A). C7 et Eø7 partagent trois notes : seul C bouge, d’un ton vers le haut, jusqu’à D.
+
+en: The block
+fr: Le bloc
+
+en: Re-centre
+fr: Recentrer
+
+en: Gollin's lattice: dominant and half-diminished sevenths as tetrahedra, drag to turn it, each chord's name a button that plays it
+fr: Le réseau de Gollin : septièmes de dominante et demi-diminuées en tétraèdres, fais-le tourner en le glissant, le nom de chaque accord est un bouton qui le joue
+
+en: <strong class="fig-n">Figure 3f</strong> <b class="cap">Try</b> tap a name to hear its chord and light its neighbours, drag to turn the block, then Play the chain.<br><b class="cap cap-ear">Listen for</b> C7 to Eø7: does one note moving a whole step sound as close as the three notes kept say?
+fr: <strong class="fig-n">Figure 3f</strong> <b class="cap">Essaie</b> touche un nom pour entendre son accord et allumer ses voisins, fais glisser pour tourner le bloc, puis joue la chaîne.<br><b class="cap cap-ear">Écoute</b> de C7 à Eø7 : une seule note qui bouge d’un ton sonne-t-elle aussi proche que le disent les trois notes gardées ?
+
+en: The lattice: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and 10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the moves between them as flips across an edge or a corner (pp. 199-200). C7 to Eø7, the flip that keeps three notes: S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of Seventh Chords”, <em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, Remark 3, p. 21 (read). The dominant and the half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009, p. 33 (<a href="proofs.html#sources">sources</a>). The block, its drawing and the chain Play walks are this guide's own reading; the chords of the tetrahedra and the flips are proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Le réseau : E. Gollin, « Some Aspects of Three-Dimensional Tonnetze », <em>Journal of Music Theory</em> 42/2 (1998), p. 196-198 (lu) : trois axes de 4, 7 et 10 demi-tons, les septièmes de dominante comme tétraèdres pointe en haut, les septièmes demi-diminuées pointe en bas, les mouvements entre eux comme des bascules à travers une arête ou un sommet (p. 199-200). De C7 à Eø7, la bascule qui garde trois notes : S. Cannas, S. Antonini et L. Pernazza, « On the Group of Transformations of Classical Types of Seventh Chords », <em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, remarque 3, p. 21 (lu). La septième de dominante et la septième demi-diminuée qui partagent une arête : D. Tymoczko, « Three Conceptions of Musical Distance », <em>Bridges</em> 2009, p. 33 (<a href="proofs.html#sources">sources</a>). Le bloc, son dessin et la chaîne que joue le bouton sont une lecture propre à ce guide ; les accords des tétraèdres et les bascules sont démontrés dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>).
+
+en: More: the block, what the lights mean, and edges against faces
+fr: Pour aller plus loin : le bloc, ce que veulent dire les lumières, arêtes contre faces
+
+en: The block is two cubes each way from the key's home note at one corner: along one axis a major third, along another a fifth, up a minor seventh. Its 27 points hold the notes, its 16 tetrahedra 8 dominant sevenths (the major colour) and 8 half-diminished ones (the minor colour), each chord once. It stays put when you choose a chord: only the lights move. Drag it or use the arrow keys to turn it; Re-centre puts it back.
+fr: Le bloc fait deux cubes dans chaque sens depuis la tonique de la tonalité, à un coin : le long d’un axe une tierce majeure, le long d’un autre une quinte, vers le haut une septième mineure. Ses 27 points portent les notes, ses 16 tétraèdres 8 septièmes de dominante (la couleur du majeur) et 8 demi-diminuées (la couleur du mineur), chaque accord une fois. Il ne bouge pas quand tu choisis un accord : seules les lumières changent. Fais-le glisser ou utilise les flèches du clavier pour le tourner ; Recentrer le remet en place.
+
+en: <strong>The lights.</strong> The chord chosen is amber. The one 7 or ø7 that keeps three of its notes is green: from a dominant seventh, the half-diminished seventh a major third up (C7 to Eø7: the root goes up a whole step to the ninth), and back. Pale green, the chords of the block that keep two notes: of the 23 other sevenths of these two shapes, nine keep two.
+fr: <strong>Les lumières.</strong> L’accord choisi est ambre. Le seul 7 ou ø7 qui garde trois de ses notes est vert : depuis une septième de dominante, la septième demi-diminuée une tierce majeure plus haut (de C7 à Eø7 : la fondamentale monte d’un ton jusqu’à la neuvième), et retour. En vert pâle, les accords du bloc qui gardent deux notes : des 23 autres septièmes de ces deux formes, neuf en gardent deux.
+
+en: <strong>Edges, not faces.</strong> In this lattice two tetrahedra meet at most along an edge, two points, never a whole face: the code checks it for every pair in the block, and it is proved in the spec. Each note sits at many points, so two chords that share three notes need not meet in three points. C7 and Eø7 do not touch in the block at all; G7 and Bø7, which also share three notes (B, D, F), meet along one edge, B to F, while their D sits at two different points. The green light shows what the notes share, not what the drawing touches.
+fr: <strong>Des arêtes, pas des faces.</strong> Dans ce réseau, deux tétraèdres se touchent au plus le long d’une arête, deux points, jamais une face entière : le code le vérifie pour chaque paire du bloc, et c’est démontré dans la spécification. Chaque note se trouve en plusieurs points, donc deux accords qui partagent trois notes ne se touchent pas forcément en trois points. C7 et Eø7 ne se touchent pas du tout dans le bloc ; G7 et Bø7, qui partagent eux aussi trois notes (B, D, F), se touchent le long d’une arête, de B à F, tandis que leur D est en deux points différents. La lumière verte montre ce que partagent les notes, pas ce que touche le dessin.
+
+en: <strong>The chain.</strong> Play walks from the chord chosen: the flip that keeps three notes, then one that keeps two, and so on in turn, each chord once, inside the block. From C7 it passes all 14 chords whose three-note partner is also here; B♭7's partner, Dø7, and B♭ø7's, F♯7, lie outside the block, so from those it starts with a two-note flip.
+fr: <strong>La chaîne.</strong> Jouer part de l’accord choisi : la bascule qui garde trois notes, puis une qui en garde deux, et ainsi de suite à tour de rôle, chaque accord une fois, dans le bloc. Depuis C7 elle passe par les 14 accords dont le partenaire à trois notes est aussi ici ; celui de B♭7, Dø7, et celui de B♭ø7, F♯7, sont hors du bloc, donc depuis ces deux-là elle commence par une bascule à deux notes.
+
+en: <strong>On the keys.</strong> C7 to Eø7 is C E G B♭ to D E G B♭: leave E, G and B♭ under the fingers and move the thumb from C up to D. E G B♭ D is C9 without its root.
+fr: <strong>Au clavier.</strong> De C7 à Eø7, c’est C E G B♭ vers D E G B♭ : laisse E, G et B♭ sous les doigts et monte le pouce de C à D. E G B♭ D, c’est C9 sans sa fondamentale.
+
 en: <small>Previous</small>Jazz
 fr: <small>Précédent</small>Jazz
 
@@ -980,3 +1022,27 @@ fr: {n} sur {all}, retour au départ
 
 js: {n} of {all}
 fr: {n} sur {all}
+
+js: {from} goes up a whole step to {to}
+fr: {from} monte d’un ton jusqu’à {to}
+
+js: {from} goes down a whole step to {to}
+fr: {from} descend d’un ton jusqu’à {to}
+
+js: {chord}: {other} keeps three of its notes, {goes}.
+fr: {chord} : {other} garde trois de ses notes, {goes}.
+
+js: {chord}: {other} keeps three of its notes, {goes}; it lies outside this block.
+fr: {chord} : {other} garde trois de ses notes, {goes} ; il est hors de ce bloc.
+
+js: Lit pale, the {n} chords of the block that keep two: {twos}.
+fr: Allumés en pâle, les {n} accords du bloc qui en gardent deux : {twos}.
+
+js: {name}, half-diminished seventh
+fr: {name}, septième demi-diminuée
+
+js: {name}, dominant seventh
+fr: {name}, septième de dominante
+
+js: Gollin's lattice from {note}: 27 notes, 8 dominant sevenths and 8 half-diminished sevenths as tetrahedra; {chord} chosen. Drag to turn it; each chord's name a button that plays it
+fr: Le réseau de Gollin depuis {note} : 27 notes, 8 septièmes de dominante et 8 septièmes demi-diminuées en tétraèdres ; {chord} choisi. Fais-le glisser pour le tourner ; le nom de chaque accord est un bouton qui le joue

@@ -217,8 +217,8 @@ def tables():
 def shape_tables():
     """What the port of hearsight/shapes.py needs: the groups the guide shows (GROUPS), how a shape is written after
     the root and in words (SHOWN, WORDS), its numeral's suffix and kind (theory.SUFFIX and kind), the pads searched for
-    a footprint (REACH), the Jazz tab's progressions and forms (PROGRESSIONS, FORMS) and upper structures
-    (UPPER_STRUCTURES). The shapes' distances are TABLES.qualities."""
+    a footprint (REACH), the Jazz tab's progressions and forms (PROGRESSIONS, FORMS), upper structures
+    (UPPER_STRUCTURES) and Gollin's lattice (GOLLIN_AXES, GOLLIN_SHAPES). The shapes' distances are TABLES.qualities."""
     every = shapes.SHAPES
     return {
         "groups": {g: list(ss) for g, ss in shapes.GROUPS.items()}, "shown": dict(shapes.SHOWN), "words": dict(shapes.WORDS),
@@ -227,6 +227,7 @@ def shape_tables():
         "progressions": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.PROGRESSIONS],
         "forms": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.FORMS],
         "upper": [[label, int(d), s] for label, d, s in shapes.UPPER_STRUCTURES],
+        "gollin": {"axes": [int(d) for d in shapes.GOLLIN_AXES], "shapes": list(shapes.GOLLIN_SHAPES)},
     }
 
 
@@ -442,6 +443,9 @@ process.stdin.on("end", () => {
   out.tensions = T.ALL_SHAPED.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => {
     const ts = T.keyTensions(c, h, m.name); return ts === null ? "none" : ts.map((t) => t.note + ":" + t.name + (t.avoid ? "!" : "")).join(","); })));
   out.upper = R.flatMap((r) => T.upperStructures(r).map((u) => [u.label, sh(u.triad), u.tensions.join(","), u.names.join(",")].join("/")));
+  const box = [-1, 0, 1, 2].flatMap((i) => [-1, 0, 1, 2].flatMap((j) => [-1, 0, 1, 2].map((k) => [i, j, k])));
+  out.gollin = R.flatMap((o) => box.map((q) => [T.gollinNote(q, o), sh(T.gollinChord(q, false, o)), sh(T.gollinChord(q, true, o))].join("/")));
+  out.seventhFlips = T.ALL_SHAPED.map((c) => { const fs = T.seventhFlips(c); return fs === null ? "none" : fs.map((f) => sh(f.chord) + ":" + f.kept.join(".") + ":" + vs(f.moves)).join(","); });
   const small = [...T.SHAPE_GROUPS["three notes"], ...T.FOUR];
   out.voices = small.flatMap((a) => T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).map((b) => { const xs = T.shapeNotes([0, a]), ys = T.shapeNotes(b);
     return [T.stepsApart(xs, ys), T.largestApart(xs, ys), vs(T.voices(xs, ys)), T.pairings(xs, ys).length].join("\t"); }));
@@ -662,6 +666,13 @@ def shape_checks(report, got, item, vl):
     report("the nine upper structures over the dominant seventh on the 12 roots (shapes.upper_structures)", got["upper"],
            ["/".join([u.label, sh(u.triad), ",".join(str(int(x)) for x in u.tensions), ",".join(u.names)])
             for h in NOTES for u in shapes.upper_structures(pitch.PitchClass(h))])
+    box = [(i, j, k) for i in range(-1, 3) for j in range(-1, 3) for k in range(-1, 3)]
+    report("Gollin's lattice: the note and the two tetrahedra at 64 points from the 12 notes (shapes.gollin_note, gollin_chord)",
+           got["gollin"], [f"{int(shapes.gollin_note(q, pitch.PitchClass(o)))}/{sh(shapes.gollin_chord(q, False, pitch.PitchClass(o)))}/"
+                           f"{sh(shapes.gollin_chord(q, True, pitch.PitchClass(o)))}" for o in NOTES for q in box])
+    fl = lambda fs: "none" if fs is None else ",".join(f"{sh(f.chord)}:{'.'.join(str(int(x)) for x in f.kept)}:{vl(f.moves)}" for f in fs)  # noqa: E731
+    report("the 7 and ø7 sharing three, then two notes with every chord (shapes.seventh_flips)", got["seventhFlips"],
+           [fl(shapes.seventh_flips(c)) for c in shapes.ALL])
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:

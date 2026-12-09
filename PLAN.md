@@ -1787,12 +1787,18 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     (`variations.ladder`, `theory.js`'s `jazzLadder`; stated and checked in the spec). Figure J4, forms
     (`shapes.FORMS`): four turnarounds, the chain of dominants, a twelve-bar jazz blues after Steedman (1984), the
     Coltrane changes (`coltrane_cycle`, `Shapes.lean` `coltraneCycle`, its three homes an augmented triad, proved) and
-    rhythm changes, an A section and the bridge (Wikipedia, "Rhythm changes"; the sevenths ours). Figure J5, upper
+    rhythm changes, an A section and the bridge (Levine, *The Jazz Theory Book*, ch. 11, pp. 237-243; the sevenths ours). Figure J5, upper
     structures: the nine triads of the shorthand notation over the key's V7, each with the tensions it adds
     (`shapes.UPPER_STRUCTURES`, `upper_structures`; `Shapes.lean` `upperStructures`, `upperTensions`, `upper_from_C`,
-    `upper_shift`; compared by `spec_test.py` on every root, `upper.tsv`; source Wikipedia, "Upper structure", after
-    Levine ch. 14, the tensions computed). The tab is in French (`docs/i18n/fr/jazz.txt`).
-    **Left:** not heard by anyone (J1-J5); Levine's chapter itself not read; voicings (drop 2, shells) and the
+    `upper_shift`; compared by `spec_test.py` on every root, `upper.tsv`; source Levine, *The Jazz Piano Book*,
+    ch. 14, pp. 109-124, the tensions computed and agreeing with his chart). The tab is in French (`docs/i18n/fr/jazz.txt`).
+    Math fun, figure 3f: Gollin's sevenths in three dimensions (Gollin 1998, pp. 196-200): a 2×2×2 block of his
+    lattice (axes 4, 7, 10), dominant sevenths up, half-diminished down, a tap plays one and lights the sevenths
+    sharing three notes (one, a whole step away: C7 and Eø7) and two; Play walks a chain of such flips
+    (`shapes.seventh_flips`, `gollin_note`, `gollin_chord`; `Shapes.lean` `seventhFlips`, `gollin_edges`,
+    `one_three_note_flip`, `seventh_flips_shift`; `gollin.tsv`, 95 tables). In the lattice two tetrahedra share at
+    most an edge, never a face, even where their chords share three notes. Not yet heard.
+    **Left:** not heard by anyone (J1-J5); voicings (drop 2, shells) and the
     blues' variants not built; rhythm changes' A section only once, not the whole AABA.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step

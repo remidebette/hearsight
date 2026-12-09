@@ -40,6 +40,7 @@ try {
     <li><a href="#regions">One octave under the hand</a></li>
     <li><a href="#mirror">The mirror: a loop turned upside down</a></li>
     <li><a href="#tours">Play all 24 chords once</a></li>
+    <li><a href="#gollin">Gollin's sevenths in three dimensions</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html">What is proved ↗</a></li>
     <li><a href="layouts.html">Pad layouts ↗</a></li>
@@ -574,6 +575,48 @@ which one sounds like it is going somewhere?</p>
 <p>The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two
 flips: <a href="#cycles">above</a>.</p>
 </details>
+<h3 id="gollin">Gollin's sevenths in three dimensions</h3>
+<p>Add a third axis to the Tonnetz, a minor seventh, and the seventh chords become solids: each dominant seventh a
+tetrahedron pointing up (C E G B♭), each half-diminished seventh one pointing down (B D F A). C7 and Eø7 share three
+notes: only C moves, a whole step up to D.</p>
+
+<figure id="gl-fig">
+<p class="keybar" role="group" aria-label="The block"><button type="button" id="gl-play" data-seq data-label="Play">Play</button><button type="button" id="gl-centre">Re-centre</button></p>
+<div class="hp-wrap"><svg id="gl-svg" viewBox="0 0 300 300" role="group" aria-labelledby="gl-t"><title id="gl-t">Gollin's lattice: dominant and half-diminished sevenths as tetrahedra, drag to turn it, each chord's name a button that plays it</title></svg></div>
+<p class="say" id="gl-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure 3f</strong> <b class="cap">Try</b> tap a name to hear its chord and light its
+neighbours, drag to turn the block, then Play the chain.<br><b class="cap cap-ear">Listen for</b> C7 to Eø7: does one note
+moving a whole step sound as close as the three notes kept say?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The lattice: E. Gollin, “Some Aspects of
+Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and
+10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the
+moves between them as flips across an edge or a corner (pp. 199-200). C7 to Eø7, the flip that keeps three notes:
+S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of Seventh Chords”,
+<em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, Remark 3, p. 21 (read). The dominant and the
+half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009,
+p. 33 (<a href="proofs.html#sources">sources</a>). The block, its drawing and the chain Play walks are this guide's own
+reading; the chords of the tetrahedra and the flips are proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the block, what the lights mean, and edges against faces</summary>
+<p>The block is two cubes each way from the key's home note at one corner: along one axis a major third, along
+another a fifth, up a minor seventh. Its 27 points hold the notes, its 16 tetrahedra 8 dominant sevenths (the major colour) and 8
+half-diminished ones (the minor colour), each chord once. It stays put when you choose a chord: only the lights move.
+Drag it or use the arrow keys to turn it; Re-centre puts it back.</p>
+<p><strong>The lights.</strong> The chord chosen is amber. The one 7 or ø7 that keeps three of its notes is green: from a
+dominant seventh, the half-diminished seventh a major third up (C7 to Eø7: the root goes up a whole step to the ninth),
+and back. Pale green, the chords of the block that keep two notes: of the 23 other sevenths of these two shapes, nine
+keep two.</p>
+<p><strong>Edges, not faces.</strong> In this lattice two tetrahedra meet at most along an edge, two points, never a whole
+face: the code checks it for every pair in the block, and it is proved in the spec. Each note sits at many points, so
+two chords that share three notes need not meet in three points. C7 and Eø7 do not touch in the block at all; G7 and
+Bø7, which also share three notes (B, D, F), meet along one edge, B to F, while their D sits at two different points.
+The green light shows what the notes share, not what the drawing touches.</p>
+<p><strong>The chain.</strong> Play walks from the chord chosen: the flip that keeps three notes, then one that keeps two,
+and so on in turn, each chord once, inside the block. From C7 it passes all 14 chords whose three-note partner is also
+here; B♭7's partner, Dø7, and B♭ø7's, F♯7, lie outside the block, so from those it starts with a two-note flip.</p>
+<p><strong>On the keys.</strong> C7 to Eø7 is C E G B♭ to D E G B♭: leave E, G and B♭ under the fingers and move the thumb
+from C up to D. E G B♭ D is C9 without its root.</p>
+</details>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="jazz.html"><small>Previous</small>Jazz</a><a rel="next" href="proofs.html"><small>Next</small>What is proved</a></nav>
 </main>
 </div>
@@ -581,7 +624,8 @@ flips: <a href="#cycles">above</a>.</p>
 <script src="theory_pages.js"></script>
 <script>
 // The figures of chains and cycles (section 2): the cycles of two flips, the Cube Dance (figure 2c), H's octahedron
-// (2e), the diminished seventh chords (2g, 2h), the torus (3b), the one-octave shapes (3e), the mirror (3c) and the tours of all 24 chords (3d). The music theory is
+// (2e), the diminished seventh chords (2g, 2h), the torus (3b), the one-octave shapes (3e), the mirror (3c), the tours of all 24 chords (3d)
+// and Gollin's sevenths in three dimensions (3f). The music theory is
 // hearsight/webui/theory.js's (Theory, loaded by docs/guide_theory.js); the key, the sound and what the pages share
 // are docs/theory_pages.js's (g); this page's own rules are its drawings and the words of a cycle's steps.
 TheoryPages.run(function (g) {
@@ -2807,6 +2851,188 @@ TheoryPages.run(function (g) {
     });
   }
 
+  // "Gollin's sevenths in three dimensions" (figure 3f). gollinFigure: E. Gollin's lattice (theory.js's gollinNote,
+  // gollinChord and seventhFlips: three axes of a major third, a fifth and a minor seventh; each tetrahedron up a
+  // dominant seventh, each down a half-diminished one), a block of two cubes each way from the note `origin` at its
+  // corner [0, 0, 0], the chord `chosen` ([root, shape], a 7 or ø7 of the block; null: the 7 on `origin`) and the
+  // chords lit round it, with the note names `names`. The block is drawing, this guide's own: the 27 points [i, j, k]
+  // (0 to 2), placed in space as [i - 1, k - 1, j - 1] (the major thirds to the right, the minor sevenths up, the
+  // fifths towards the eye), turned by `turn` round the vertical axis and `tilt` round the horizontal one and seen
+  // from [0, 0, GOLLIN_EYE], as poleSolid: each at [x, y] (y up) with its depth z. Its 16 tetrahedra, up and down in
+  // each of the 8 cubes, hold 16 different chords (each once), each with its corners, the middle where its name and
+  // button go, and its role: "on" the chord chosen, "three" the 7 or ø7 sharing three notes with it (Theory.seventhFlips'
+  // first, which may lie elsewhere in the lattice, not touching it), "two" those sharing two. Nothing placed depends on
+  // the chord chosen: only the roles move. The chain Play walks, this guide's own: from the chord chosen, the flip
+  // keeping three notes, then one keeping two (the first of seventhFlips' order whose own three-note flip is still in
+  // the block and not yet played, else the first not yet played), and so on in turn, every chord once, inside the
+  // block; from a chord whose three-note flip is outside the block it starts with one keeping two. Pure:
+  // scripts/guide_page_test.py runs it in Node from the 12 notes, each chord of the block chosen, against
+  // shapes.gollin_note, gollin_chord and seventh_flips.
+  const GOLLIN_EYE = 6;
+  function gollinFigure(origin, chosen, names, turn, tilt) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+    const round = (v) => Math.round(v * 1e4) / 1e4 + 0, same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const label = (c) => Theory.shapeName(c, names);
+    const [ct, st, cl, sl] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
+    const turned = ([x, y, z]) => {
+      const x1 = x * ct + z * st, z1 = z * ct - x * st;
+      return [x1, y * cl - z1 * sl, y * sl + z1 * cl];
+    };
+    const space = (q) => [q[0] - 1, q[2] - 1, q[1] - 1];
+    const seen = (p) => { const k = GOLLIN_EYE / (GOLLIN_EYE - p[2]); return [round(p[0] * k), round(p[1] * k)]; };
+    const three = [0, 1, 2], points = [];
+    for (const i of three) for (const j of three) for (const k of three) {
+      const p = turned(space([i, j, k]));
+      points.push({ at: [i, j, k], pc: Theory.gollinNote([i, j, k], origin), xy: seen(p), z: round(p[2]) });
+    }
+    const on = chosen || Theory.gollinChord([0, 0, 0], false, origin);
+    const flips = Theory.seventhFlips(on) || [];
+    const tets = [];
+    for (const down of [false, true]) for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) {
+      const corners = down ? [[i + 1, j + 1, k], [i + 1, j, k + 1], [i, j + 1, k + 1], [i + 1, j + 1, k + 1]]
+        : [[i, j, k], [i + 1, j, k], [i, j + 1, k], [i, j, k + 1]];
+      const chord = Theory.gollinChord([i, j, k], down, origin), f = flips.find((x) => same(x.chord, chord));
+      const mid = turned([0, 1, 2].map((d) => corners.reduce((s, q) => s + space(q)[d], 0) / 4));
+      tets.push({ id: `${down ? "d" : "u"}${i}${j}${k}`, corner: [i, j, k], down, chord, name: label(chord), corners,
+        role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 3 ? "three" : "two", mid: seen(mid), z: round(mid[2]) });
+    }
+    const inBlock = (c) => tets.find((x) => same(x.chord, c));
+    // The chain: three notes kept, then two, in turn
+    const chain = [on];
+    const played = (c) => chain.some((x) => same(x, c));
+    const next = (c, keep) => (Theory.seventhFlips(c) || []).filter((x) => x.kept.length === keep && inBlock(x.chord) && !played(x.chord));
+    let keep = next(on, 3).length ? 3 : 2;
+    for (;;) {
+      let ways = next(chain[chain.length - 1], keep);
+      if (keep === 2) {
+        const onward = ways.filter((x) => next(x.chord, 3).length);
+        if (onward.length) ways = onward;
+      }
+      if (!ways.length) break;
+      chain.push(ways[0].chord);
+      keep = keep === 3 ? 2 : 3;
+    }
+    const by3 = flips[0], move = by3.moves[0], twos = tets.filter((x) => x.role === "two").map((x) => x.name);
+    const words = { chord: label(on), other: label(by3.chord), from: names[move.from], to: names[move.to],
+      n: twos.length, twos: twos.length < 2 ? twos.join("") : t("{a} and {b}", { a: twos.slice(0, -1).join(", "), b: twos[twos.length - 1] }) };
+    const goes = move.up ? t("{from} goes up a whole step to {to}", words) : t("{from} goes down a whole step to {to}", words);
+    const say = (inBlock(by3.chord)
+      ? t("{chord}: {other} keeps three of its notes, {goes}.", { ...words, goes })
+      : t("{chord}: {other} keeps three of its notes, {goes}; it lies outside this block.", { ...words, goes })) + " " +
+      t("Lit pale, the {n} chords of the block that keep two: {twos}.", words);
+    return { origin, chord: on, name: label(on), points, tets, three: { chord: by3.chord, name: label(by3.chord), here: !!inBlock(by3.chord), move },
+      chain: chain.map((c) => ({ chord: c, name: label(c), id: inBlock(c).id })), say };
+  }
+  // The figure: the block drawn from gollinFigure at the angles gl.turn and gl.tilt, the lattice's lines pale, the
+  // tetrahedra lit round the chord chosen filled (back to front), every tetrahedron's six edges (the 7s in the major
+  // colour, the ø7s in the minor one), the notes, and a button with each chord's name at its middle. A tap plays that
+  // chord and lights the chords round it; the grid never moves for it. Drag (or the arrow keys) turns the block,
+  // Re-centre puts it back; Play walks the chain.
+  const glFig = document.getElementById("gl-fig");
+  const GL_TURN = -0.55, GL_TILT = 0.4;
+  const gl = { chosen: null, now: null, turn: GL_TURN, tilt: GL_TILT, lit: null };
+  const glSound = (c) => ({ root: c[0], shape: c[1], min: false, dim: c[1] === Theory.GOLLIN_SHAPES[1] });
+  function renderGollin() {
+    if (!glFig) return;
+    const f = gollinFigure(tonic, gl.chosen, names, gl.turn, gl.tilt);
+    gl.now = f;
+    const el = document.getElementById("gl-svg");
+    const R = 54, C0 = 150, xy = (a) => [Math.round(C0 + R * a[0]), Math.round(C0 - R * a[1])];
+    const at = new Map(f.points.map((p) => [p.at.join(), p]));
+    const pt = (q) => xy(at.get(q.join()).xy);
+    const focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
+    let grid = "", faces = "", edges = "", dots = "", chips = "";
+    for (const p of f.points) for (let d = 0; d < 3; d++) {
+      const q = [...p.at];
+      q[d] += 1;
+      if (q[d] > 2) continue;
+      const [x1, y1] = xy(p.xy), [x2, y2] = pt(q);
+      grid += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="gl-grid"/>`;
+    }
+    const lit = f.tets.filter((x) => x.role).sort((a, b) => a.z - b.z);
+    for (const x of lit) for (let skip = 0; skip < 4; skip++) {
+      const d = "M" + x.corners.filter((q, i) => i !== skip).map((q) => pt(q).join(" ")).join("L") + "Z";
+      faces += `<path d="${d}" class="gl-face ${x.role}${x.id === gl.lit ? " snd" : ""}"/>`;
+    }
+    for (const x of f.tets) for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
+      const [x1, y1] = pt(x.corners[a]), [x2, y2] = pt(x.corners[b]);
+      edges += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="gl-edge ${x.down ? "down" : "up"}${x.role ? " " + x.role : ""}"/>`;
+    }
+    for (const p of [...f.points].sort((a, b) => a.z - b.z)) {
+      const [x, y] = xy(p.xy);
+      dots += `<g class="nd${p.z < 0 ? " back" : ""}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y}" text-anchor="middle" ` +
+        `dominant-baseline="central" class="ns">${names[p.pc]}</text></g>`;
+    }
+    for (const x of [...f.tets].sort((a, b) => a.z - b.z)) {
+      const [cx, cy] = xy(x.mid), w = 10 + 7 * x.name.length;
+      const words = x.down ? GuideSite.t("{name}, half-diminished seventh", { name: x.name }) : GuideSite.t("{name}, dominant seventh", { name: x.name });
+      chips += `<g class="gl-chip ${x.down ? "down" : "up"}${x.role ? " " + x.role : ""}${x.id === gl.lit ? " snd" : ""}" data-c="${x.id}" ` +
+        `role="button" tabindex="0" aria-label="${words}"><rect x="${cx - w / 2}" y="${cy - 9}" width="${w}" height="18" rx="9"/>` +
+        `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${x.name}</text></g>`;
+    }
+    el.innerHTML = `<title id="gl-t">${GuideSite.t("Gollin's lattice from {note}: 27 notes, 8 dominant sevenths and 8 half-diminished sevenths as tetrahedra; {chord} chosen. Drag to turn it; each chord's name a button that plays it",
+      { note: names[f.origin], chord: f.name })}</title><g>${grid}</g><g>${faces}</g><g>${edges}</g><g class="mv-dots">${dots}</g><g>${chips}</g>`;
+    homeMarks(el);
+    document.getElementById("gl-say").textContent = f.say;
+    if (focused) { const again = el.querySelector(`[data-c="${focused}"]`); if (again) again.focus(); }
+  }
+  if (glFig) {
+    const el = document.getElementById("gl-svg"), playEl = document.getElementById("gl-play");
+    const tap = (chip) => {
+      stopExtra();
+      const x = gl.now.tets.find((y) => y.id === chip.dataset.c);
+      gl.chosen = x.chord;
+      gl.lit = null;
+      renderGollin();
+      sound(glSound(x.chord), playKey());
+    };
+    const drag = { id: null, x: 0, y: 0, x0: 0, y0: 0, moved: false };
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false });
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (drag.id !== e.pointerId) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      if (!drag.moved) { drag.moved = true; el.setPointerCapture(e.pointerId); }
+      const k = 3 / Math.max(el.getBoundingClientRect().width, 1);
+      gl.turn += (e.clientX - drag.x) * k;
+      gl.tilt = Math.max(-1.4, Math.min(1.4, gl.tilt + (e.clientY - drag.y) * k));
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      renderGollin();
+    });
+    for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, (e) => { if (drag.id === e.pointerId) drag.id = null; });
+    el.addEventListener("click", (e) => {
+      if (drag.moved) return;   // the end of a drag, not a tap
+      const chip = e.target.closest("[data-c]");
+      if (chip) tap(chip);
+    });
+    el.addEventListener("keydown", (e) => {
+      const chip = e.target.closest("[data-c]");
+      if (chip && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tap(chip); return; }
+      const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!turn) return;
+      e.preventDefault();
+      gl.turn += turn[0] * 0.26;
+      gl.tilt = Math.max(-1.4, Math.min(1.4, gl.tilt + turn[1] * 0.26));
+      renderGollin();
+    });
+    document.getElementById("gl-centre").addEventListener("click", () => {
+      gl.turn = GL_TURN;
+      gl.tilt = GL_TILT;
+      renderGollin();
+    });
+    playEl.addEventListener("click", () => {
+      if (g.extra && g.extra.gollin) { stopExtra(); return; }
+      const steps = gl.now.chain.map((c) => ({ chord: glSound(c.chord), key: playKey(), id: c.id }));
+      playSeq(steps, false, (s) => { gl.lit = s.id; renderGollin(); }, () => { gl.lit = null; renderGollin(); playEl.textContent = GuideSite.t("Play"); });
+      g.extra.gollin = true;
+      playEl.textContent = GuideSite.t("Stop");
+    });
+  }
+
   // A new key: each figure starts again from the key's home chord
   g.onKey(function keyChanged() {
     ({ names, tonic, minor } = g);
@@ -2829,6 +3055,10 @@ TheoryPages.run(function (g) {
     tr.tapped = null;
     renderTour();
     document.getElementById("tr-play").textContent = GuideSite.t("Play");
+    gl.chosen = null;
+    gl.lit = null;
+    renderGollin();
+    if (glFig) document.getElementById("gl-play").textContent = GuideSite.t("Play");
   });
   renderPole();
   renderCycle();
@@ -2839,6 +3069,7 @@ TheoryPages.run(function (g) {
   renderTower();
   renderPrism();
   renderTour();
+  renderGollin();
 });
 </script>
 </body>
