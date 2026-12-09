@@ -7,7 +7,8 @@ a copy of the code gets the mistake and the quick checks are run on the copy. A 
 check lets through marks code that nothing holds: the place for a new test.
 
 The working tree is never changed: the copies live in out/mutation/tree1, tree2, ... (the Python, the
-scripts, the guides, the Exquis files, pyproject.toml and the npm tools' settings; spec/ and node_modules/ are
+scripts, the guides and their translations (docs/i18n), the Exquis files, pyproject.toml, vercel.json and the npm tools'
+settings; spec/ and node_modules/ are
 linked, not copied: no mistake is planted there). The checks are
 first run on one copy as it is, alone, and must all pass; then --jobs copies (default 8) each take the
 next mistake, plant it, run the checks and take it out again. The report keeps the list's order. The
@@ -767,8 +768,8 @@ MUTANTS = [
      "a card always one octave above pad 0: an octave lower than its pads two octaves up"),
     ("docs/layouts.html", "pcs = tonesOf(q).map((t) => mod(h + d + t));", "pcs = tonesOf(q).map((t) => h + d + t);",
      "a progression's note names not folded into the octave: the on-screen Exquis handed pitch classes above B"),
-    ("docs/layouts.html", "return panelChord(homeNote(layoutPlayed(), h, q.tones), q.tones,",
-     "return panelChord(GuideExquis.baseFor(h, +document.body.dataset.gxLow), q.tones,",
+    ("docs/layouts.html", "return panelChord(homeNote(layoutPlayed(), h, q.heard), q.heard,",
+     "return panelChord(GuideExquis.baseFor(h, +document.body.dataset.gxLow), q.heard,",
      "a card's chord played from pad 0 itself: on the Tonnetz layout its third on a note no pad plays"),
     ("docs/layouts.html", "(worst === best.worst && off <= best.off)", "(worst === best.worst && off < best.off)",
      "the last tie-break reversed, the higher window: the minor loop by thirds on C from A3, not F3"),
@@ -777,7 +778,7 @@ MUTANTS = [
      "a separate bass added back: each chord's root again an octave below its window"),
     ("docs/layouts.html", 'return LAYOUTS.includes(l) ? l : "exquis";', "return l;",
      "a layout the page does not draw taken as played by a card: no such board, no chord"),
-    ("docs/layouts.html", "for (let m = 39; m <= 74; m++) played.push(m);", "for (let m = 39; m <= 73; m++) played.push(m);",
+    ("docs/layouts.html", "for (let m = 37; m <= 78; m++) played.push(m);", "for (let m = 37; m <= 77; m++) played.push(m);",
      "the notes decoded ahead stop a half step short: the highest chord note is not ready for the first tap"),
     ("docs/layouts.html", "sound(progChord(card.pr, i, keyHome), beats * BEAT + 0.3,", "sound(progChord(card.pr, 0, keyHome), beats * BEAT + 0.3,",
      "the loop plays its first chord over and over"),
@@ -2177,6 +2178,15 @@ MUTANTS = [
      "the major-third cycle's keys a major third above the last, not below"),
     ("hearsight/shapes.py", '(5, "7"), (6, "dim7"), (0, "7"),', '(5, "7"), (5, "dim7"), (0, "7"),',
      "the jazz blues' passing diminished seventh on IV, not ♯IV"),
+    ("hearsight/shapes.py", '       (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),',
+     '       (4, "7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),',
+     "rhythm changes' bridge with a minor ii7, not the dominant II7"),
+    # The upper structures (hearsight/shapes.py: UPPER_STRUCTURES, upper_structures)
+    ("hearsight/shapes.py", '("♭VI", Interval(8), "")', '("♭VI", Interval(9), "")',
+     "the upper structure ♭VI put on VI"),
+    ("hearsight/shapes.py", "        extra = sorted((x for x in notes(triad) if x not in dom),",
+     "        extra = sorted((x for x in notes(triad)),",
+     "an upper structure's tensions counting the notes the dominant already holds"),
     # The ladder (hearsight/variations.py: key_seventh, ninth_of, ladder; theory.js's port)
     ("hearsight/variations.py", '        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"',
      '        q = "7" if after is not None and _dist(c.root, after.root) == FIFTH else "maj7"',
@@ -2774,10 +2784,10 @@ GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.ht
 def make_copy(copy):
     """A copy of what the quick checks read, with spec/ and node_modules/ linked to the real ones."""
     remove_copy(copy)
-    for folder in ("hearsight", "scripts", "exquis"):
+    for folder in ("hearsight", "scripts", "exquis", "docs/i18n"):
         shutil.copytree(ROOT / folder, copy / folder, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     band = [f"models/band/{f.name}" for f in (ROOT / "models" / "band").glob("*.py")]  # live.py and what it imports
-    for file in ("pyproject.toml", "package.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
+    for file in ("pyproject.toml", "package.json", "vercel.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
                  "custom-elements.json", "custom-elements-manifest.config.mjs", *(f"docs/{p}" for p in GUIDE_PAGES),
                  "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js",
                  "docs/guide.css", "docs/guide_site.js", "docs/guide_sound.js", "docs/guide_exquis.js", "docs/guide_theory.js", "docs/guide_modules.js", *band):
