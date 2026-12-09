@@ -427,33 +427,6 @@ theorem guide_falling_fifths :
       [(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 1), (1, 1)] := by
   decide
 
-/-! ## Tensions and avoid notes -/
-
-/-- A chord's tensions in a scale (`shapes.tensions`): the scale's notes the chord does not hold, by their distance
-    above the root, each with whether it is an avoid note, a half step above a note of the chord; none when the chord
-    holds a note outside the scale. The rule: D. Tymoczko, *A Geometry of Music*, 2011, §10.1, p. 354, after
-    M. Levine, *The Jazz Piano Book*, 1989. -/
-def tensions (c : Shaped) (scale : List PC) : Option (List (PC × Bool)) :=
-  if (notesOf c).all scale.contains then
-    some <| (allPCs.map (c.1 + ·)).filterMap fun x =>
-      if scale.contains x && !(notesOf c).contains x then some (x, (notesOf c).any (x - · == 1)) else none
-  else none
-
-/-- The avoid notes of a chord in a scale, from its tensions. -/
-def avoidNotes (c : Shaped) (scale : List PC) : Option (List PC) :=
-  (tensions c scale).map fun ts => (ts.filter (·.2)).map (·.1)
-
-/-- The seven sevenths of C major and their avoid notes: Cmaj7 F (above E), Dm7 none, Em7 F and C (above E and B),
-    Fmaj7 none, G7 C (above B), Am7 F (above E), Bø7 C (above B); each has three tensions. -/
-theorem major_avoid_notes :
-    (List.range 7).map (fun k => (seventhOn 5 k).bind fun c => avoidNotes c (modeSteps 5)) =
-      [some [5], some [], some [5, 0], some [], some [0], some [5], some [0]] ∧
-    (List.range 7).all (fun k => ((seventhOn 5 k).bind fun c => tensions c (modeSteps 5)).map List.length == some 3) = true := by
-  decide +kernel
-
-/-- A chord holding a note outside the scale has no tensions in it: D♭7 in C major. -/
-theorem tensions_outside : tensions (1, "7") (modeSteps 5) = none := by decide
-
 /-! ## Triads inside -/
 
 /-- The four kinds of triad as shapes. -/
@@ -507,5 +480,32 @@ theorem key_sevenths :
     modeSevenths 5 = [some (0, "maj7"), some (2, "m7"), some (4, "m7"), some (5, "maj7"), some (7, "7"), some (9, "m7"), some (11, "m7♭5")] ∧
       modeSevenths 2 = [some (0, "m7"), some (2, "m7♭5"), some (3, "maj7"), some (5, "m7"), some (7, "m7"), some (8, "maj7"), some (10, "7")] := by
   decide +kernel
+
+/-! ## Tensions and avoid notes -/
+
+/-- A chord's tensions in a scale (`shapes.tensions`): the scale's notes the chord does not hold, by their distance
+    above the root, each with whether it is an avoid note, a half step above a note of the chord; none when the chord
+    holds a note outside the scale. The rule: D. Tymoczko, *A Geometry of Music*, 2011, §10.1, p. 354, after
+    M. Levine, *The Jazz Piano Book*, 1989. -/
+def tensions (c : Shaped) (scale : List PC) : Option (List (PC × Bool)) :=
+  if (notesOf c).all scale.contains then
+    some <| (allPCs.map (c.1 + ·)).filterMap fun x =>
+      if scale.contains x && !(notesOf c).contains x then some (x, (notesOf c).any (x - · == 1)) else none
+  else none
+
+/-- The avoid notes of a chord in a scale, from its tensions. -/
+def avoidNotes (c : Shaped) (scale : List PC) : Option (List PC) :=
+  (tensions c scale).map fun ts => (ts.filter (·.2)).map (·.1)
+
+/-- The seven sevenths of C major and their avoid notes: Cmaj7 F (above E), Dm7 none, Em7 F and C (above E and B),
+    Fmaj7 none, G7 C (above B), Am7 F (above E), Bø7 C (above B); each has three tensions. -/
+theorem major_avoid_notes :
+    (List.range 7).map (fun k => (seventhOn 5 k).bind fun c => avoidNotes c (modeSteps 5)) =
+      [some [5], some [], some [5, 0], some [], some [0], some [5], some [0]] ∧
+    (List.range 7).all (fun k => ((seventhOn 5 k).bind fun c => tensions c (modeSteps 5)).map List.length == some 3) = true := by
+  decide +kernel
+
+/-- A chord holding a note outside the scale has no tensions in it: D♭7 in C major. -/
+theorem tensions_outside : tensions (1, "7") (modeSteps 5) = none := by decide
 
 end Shapes

@@ -1387,6 +1387,10 @@ theorem	Shapes.flip_unions	propext, Classical.choice, Quot.sound	∀ (t : Triad)
 def	Shapes.seventhOn	propext, Classical.choice, Quot.sound	Nat → Nat → Option Shapes.Shaped	3719518948258938178
 def	Shapes.modeSevenths	propext, Classical.choice, Quot.sound	Nat → List (Option Shapes.Shaped)	14448843192984429599
 theorem	Shapes.key_sevenths	propext, Classical.choice, Quot.sound	Shapes.modeSevenths 5 = [some (0, "maj7"), some (2, "m7"), some (4, "m7"), some (5, "maj7"), some (7, "7"), some (9, "m7"), some (11, "m7♭5")] ∧ Shapes.modeSevenths 2 = [some (0, "m7"), some (2, "m7♭5"), some (3, "maj7"), some (5, "m7"), some (7, "m7"), some (8, "maj7"), some (10, "7")]
+def	Shapes.tensions	propext, Classical.choice, Quot.sound	Shapes.Shaped → List PC → Option (List (PC × Bool))	15236167244522955075
+def	Shapes.avoidNotes	propext, Classical.choice, Quot.sound	Shapes.Shaped → List PC → Option (List PC)	4661789102005308039
+theorem	Shapes.major_avoid_notes	propext, Classical.choice, Quot.sound	List.map (fun k => (Shapes.seventhOn 5 k).bind fun c => Shapes.avoidNotes c (modeSteps 5)) (List.range 7) = [some [5], some [], some [5, 0], some [], some [0], some [5], some [0]] ∧ ((List.range 7).all fun k => Option.map List.length ((Shapes.seventhOn 5 k).bind fun c => Shapes.tensions c (modeSteps 5)) == some 3) = true
+theorem	Shapes.tensions_outside	propext, Classical.choice, Quot.sound	Shapes.tensions (1, "7") (modeSteps 5) = none
 def	ModeChain.chainNote		{n : Nat} → [NeZero n] → Fin n → Nat → Fin n	6268655432083919258
 def	ModeChain.window		{n : Nat} → [NeZero n] → Fin n → Nat → Nat → List (Fin n)	9625397331552685280
 theorem	ModeChain.chainNote_add	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (a b : Nat), ModeChain.chainNote g (a + b) = ModeChain.chainNote g a + ModeChain.chainNote g b

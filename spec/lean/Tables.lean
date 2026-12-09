@@ -1385,7 +1385,7 @@ def guideTonesTable : String := String.join <| Shapes.names.flatMap fun s => all
 def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
   let ts := match Shapes.tensions (r, s) (modeSteps m) with
     | none => "none"
-    | some ts => ",".intercalate (ts.map fun (x, a) => s!"{x}:{boolText a}")
+    | some ts => ",".intercalate (ts.map fun (xa : PC × Bool) => s!"{xa.1}:{boolText xa.2}")
   s!"{shapedItem (r, s)}\t{m}\t{ts}\n"
 
 /-- For each setting, the most sides in a row with both triangles on the device, per direction. -/
