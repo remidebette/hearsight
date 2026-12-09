@@ -120,7 +120,10 @@ svg .tr:focus, svg [data-pc]:focus, svg [role="button"]:focus { outline: none; }
 svg.tz-touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 svg .tz-built { pointer-events: none; }
 /* the last chord played on a Tonnetz, under it */
-.tz-played { margin: 4px 0 0; text-align: center; font-weight: 700; font-size: 1.05rem; color: var(--ink); min-height: 1.4em; }
+.tz-played { margin: 4px 0 0; text-align: center; min-height: 2.2em; }
+.tz-played .tz-again { font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink); background: none; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 14px; min-height: 36px; cursor: pointer; }
+.tz-played .tz-again:hover { border-color: var(--ink); }
 svg .tz-built .tz-tri { fill: var(--band-soft); fill-opacity: 0.75; stroke: var(--band); stroke-width: 2.6; stroke-linejoin: round; }
 svg .tz-built .tz-side { stroke: var(--band); stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
 svg .tz-built .tz-note { fill: none; stroke: var(--band); stroke-width: 3; }

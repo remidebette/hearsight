@@ -32,6 +32,8 @@
 //   node scripts/i18n.mjs status fr                    per page: pieces translated, left, gone
 //   node scripts/i18n.mjs check fr                     a translation's tags and links differ from its English: exit 1
 //   node scripts/i18n.mjs missing fr page.html         the English pieces of a page still without translation
+//   node scripts/i18n.mjs terms fr [page.html ...]     the pieces whose English uses a notion of docs/i18n/terms.tsv and
+//                                                      whose translation none of the words chosen for it (a report)
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -280,9 +282,42 @@ export function check(lang) {
   return problems;
 }
 
+// The words chosen for each notion (docs/i18n/terms.tsv): [{en: [forms], <lang>: [forms]}], the first form of a
+// language the one to write. An English form is found as a whole word or words, a plural "s" allowed; a form of the
+// translation when each of its words begins a word of it (so « demi-ton » finds « demi-tons », « tierce majeure »
+// « tierces majeures »). Case is ignored, tags too.
+export function readTerms(file = join(I18N, "terms.tsv")) {
+  const lines = readFileSync(file, "utf-8").split("\n").filter((l) => l.trim() && !l.startsWith("#"));
+  const head = lines[0].split("\t");
+  return lines.slice(1).map((l) => Object.fromEntries(l.split("\t").map((c, i) => [head[i], c.split("|").map((f) => f.trim()).filter(Boolean)])));
+}
+const plain = (s) => s.replace(/<[^>]*>/g, " ").replace(/\{\w+\}/g, " ").toLowerCase();
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const hasEnglish = (text, form) => new RegExp(`(^|[^\\p{L}-])${esc(form.toLowerCase())}s?(?![\\p{L}-])`, "u").test(text);
+const hasForm = (text, form) => form.toLowerCase().split(/\s+/).every((w) => new RegExp(`(^|[^\\p{L}])${esc(w)}`, "u").test(text));
+// The translated entries ({en, tr}) whose English uses a term and whose translation none of its forms: [{en, tr, term,
+// want}], want the form to write
+export function gapsIn(entries, lang, terms = readTerms()) {
+  const out = [];
+  for (const e of entries) {
+    if (!e.tr || e.gone) continue;
+    const en = plain(e.en), tr = plain(e.tr);
+    for (const term of terms) {
+      if (!term[lang] || !term[lang].length) continue;
+      if (term.en.some((f) => hasEnglish(en, f)) && !term[lang].some((f) => hasForm(tr, f)))
+        out.push({ en: e.en, tr: e.tr, term: term.en[0], want: term[lang][0] });
+    }
+  }
+  return out;
+}
+// The same over the catalogues of a language: [{page, en, tr, term, want}]
+export function termGaps(lang, pages = [SHARED, ...SITE_PAGES], terms = readTerms()) {
+  return pages.flatMap((page) => gapsIn(readCatalogue(catFile(lang, page)), lang, terms).map((g) => ({ page, ...g })));
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, lang, ...rest] = process.argv.slice(2);
-  if (!LANGS[lang]) { console.error(`usage: node scripts/i18n.mjs update|status|check|missing <${Object.keys(LANGS).join("|")}> [page.html ...]`); process.exit(2); }
+  if (!LANGS[lang]) { console.error(`usage: node scripts/i18n.mjs update|status|check|missing|terms <${Object.keys(LANGS).join("|")}> [page.html ...]`); process.exit(2); }
   if (cmd === "update" || cmd === "status") {
     const before = cmd === "status";
     const report = before ? Object.fromEntries([SHARED, ...SITE_PAGES].map((p) => {
@@ -302,5 +337,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(problems.length ? 1 : 0);
   } else if (cmd === "missing") {
     for (const page of rest) for (const e of readCatalogue(catFile(lang, page))) if (!e.tr && !e.gone) console.log(`${e.kind}: ${e.en}`);
+  } else if (cmd === "terms") {
+    const gaps = termGaps(lang, rest.length ? rest : undefined);
+    for (const g of gaps) console.log(`${g.page}: "${g.term}" → « ${g.want} »\n  en: ${g.en}\n  ${lang}: ${g.tr}`);
+    console.log(`${gaps.length} piece(s) without the word chosen (docs/i18n/terms.tsv): read them, some say it otherwise`);
   } else { console.error(`unknown command ${cmd}`); process.exit(2); }
 }

@@ -10,7 +10,7 @@ en: Guides
 fr: Guides
 
 en: Switch light / dark
-fr: Passer en clair / sombre
+fr: Thème clair / sombre
 
 en: Start
 fr: Départ
@@ -94,7 +94,7 @@ en: How the code fits together
 fr: Comment le code s’articule
 
 en: How the scoring works
-fr: Comment fonctionne la notation
+fr: Comment fonctionne l’évaluation
 
 en: Key
 fr: Tonalité
@@ -148,7 +148,7 @@ en: <a href="architecture.html">Architecture guide ↗</a>
 fr: <a href="architecture.html">Guide de l’architecture ↗</a>
 
 en: <a href="scoring.html">How the scoring works ↗</a>
-fr: <a href="scoring.html">Comment fonctionne la notation ↗</a>
+fr: <a href="scoring.html">Comment fonctionne l’évaluation ↗</a>
 
 en: Play the loop
 fr: Jouer la boucle
@@ -172,7 +172,7 @@ en: Half steps
 fr: Demi-tons
 
 js: Hearsight, guides to learn to write music by ear and by shape.
-fr: Hearsight, des guides pour apprendre à écrire de la musique à l’oreille et par les formes.
+fr: Hearsight, des guides pour apprendre à composer à l’oreille et par les formes.
 
 js: Source and licence: the repository on GitHub
 fr: Code source et licence : le dépôt sur GitHub
@@ -240,8 +240,8 @@ fr: Son
 js: Chords
 fr: Accords
 
-js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)
-fr: Ce que joue un appui sur un Tonnetz : triades (un triangle, ou un balayage de trois notes : dim, aug, sus), septièmes (maintenez et balayez un accord nommé de quatre notes au plus), extensions (un accord nommé de toute taille), ou tout (notes, côtés, toutes les notes balayées)
+js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes
+fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (maintenez et balayez un accord connu, jusqu’à quatre notes), extensions (un accord connu de toute taille), ou tout (une note seule aussi, toutes les notes balayées). Toucher un côté joue ses deux notes
 
 js: major
 fr: majeur
@@ -265,7 +265,7 @@ js: minor seventh
 fr: septième mineure
 
 js: half-diminished seventh
-fr: septième semi-diminuée
+fr: septième demi-diminuée
 
 js: diminished seventh
 fr: septième diminuée
@@ -396,6 +396,9 @@ fr: {keeps} ; {went} : 1 demi-ton en tout
 js: {keeps}; {went}: {total} half steps in all
 fr: {keeps} ; {went} : {total} demi-tons en tout
 
+js: Play it again
+fr: Rejouer
+
 js: arrives on {chords}
 fr: arrive sur {chords}
 
@@ -475,7 +478,7 @@ js: Key
 fr: Tonalité
 
 js: The key's home note (degree 1): a dot on its keys
-fr: La note maison de la tonalité (degré 1) : un point sur ses touches
+fr: La tonique (degré 1) : un point sur ses touches
 
 js: tonic
 fr: tonique
@@ -628,7 +631,7 @@ js: Tonnetz layout
 fr: disposition Tonnetz
 
 js: The key's home note (degree 1), filled on every pad as on the instrument
-fr: La note maison de la tonalité (degré 1), remplie sur chaque pad comme sur l’instrument
+fr: La tonique (degré 1), remplie sur chaque pad comme sur l’instrument
 
 js: The notes of the key's scale
 fr: Les notes de la gamme de la tonalité
@@ -637,7 +640,7 @@ js: Scale notes that plain major or natural minor don't have: the notes that giv
 fr: Notes de la gamme que n’ont ni le majeur ni le mineur naturel : celles qui donnent sa couleur à la tonalité, comme F♯ en A dorien ou G♯ en E phrygien dominant. Un trait à l’intérieur du pad, quand la note est dans l’accord ou sonne
 
 js: Notes used beside the key's scale, with their role: in a minor key the leading tone (G♯ in A minor, the 3rd of the E chord that pulls home) and the raised 6th. Not scale notes: a plain pad, its edge dashed, with a line inside while the note is in the chord or sounding
-fr: Notes employées à côté de la gamme, avec leur rôle : en mineur, la sensible (G♯ en A mineur, la tierce de l’accord de E, qui tire vers la maison) et la sixte haussée. Ce ne sont pas des notes de la gamme : un pad ordinaire, son bord en tirets, avec un trait à l’intérieur quand la note est dans l’accord ou sonne
+fr: Notes employées à côté de la gamme, avec leur rôle : en mineur, la sensible (G♯ en A mineur, la tierce de l’accord de E, qui tire vers la tonique) et la sixte haussée. Ce ne sont pas des notes de la gamme : un pad ordinaire, son bord en tirets, avec un trait à l’intérieur quand la note est dans l’accord ou sonne
 
 js: The chord's root: a thick border, its pad tinted
 fr: La fondamentale de l’accord : un bord épais, son pad teinté
@@ -799,10 +802,10 @@ js: How the code fits together
 fr: Comment le code s’articule
 
 js: How the scoring works
-fr: Comment fonctionne la notation
+fr: Comment fonctionne l’évaluation
 
 js: The smallest distance between two notes here: from one key of a piano to the very next, black or white.
-fr: La plus petite distance entre deux notes ici : d’une touche du piano à la toute suivante, noire ou blanche.
+fr: Le plus petit écart entre deux notes ici : d’une touche du piano à sa voisine immédiate, noire ou blanche.
 
 js: Two half steps: from C to D, or from E to F♯.
 fr: Deux demi-tons : de C à D, ou de E à F♯.
@@ -811,31 +814,31 @@ js: The distance between two notes, counted in half steps or named (a third, a f
 fr: La distance entre deux notes, comptée en demi-tons ou nommée (une tierce, une quinte).
 
 js: The distance from a note to the next note of the same name, twelve half steps up: once round the clock.
-fr: La distance d’une note à la suivante du même nom, douze demi-tons plus haut : un tour d’horloge.
+fr: L’écart entre une note et la prochaine du même nom, douze demi-tons plus haut : un tour complet de l’horloge.
 
 js: A note whatever its octave: every C on the keyboard is the one pitch class C.
-fr: Une note quelle que soit son octave : tous les C du clavier sont la même classe de hauteur C.
+fr: Une note, quelle que soit son octave : tous les C du clavier sont une seule et même classe de hauteur, C.
 
 js: The twelve notes drawn round a circle like the hours, so that going past the last brings you back to the first.
-fr: Les douze notes dessinées en cercle comme les heures, si bien que dépasser la dernière ramène à la première.
+fr: Les douze notes disposées en cercle comme les heures : après la dernière, on retombe sur la première.
 
 js: ♯ (sharp) raises a note by a half step and ♭ (flat) lowers it: F♯ is the key just above F, B♭ the key just below B.
-fr: ♯ (dièse) monte une note d’un demi-ton et ♭ (bémol) la baisse : F♯ est la touche juste au-dessus de F, B♭ celle juste en dessous de B.
+fr: ♯ (dièse) monte une note d’un demi-ton et ♭ (bémol) la descend d’autant : F♯ est la touche juste au-dessus de F, B♭ celle juste en dessous de B.
 
 js: The twelve notes in the order met by going up a fifth each time: C, G, D, A and on, back to C.
-fr: Les douze notes dans l’ordre où on les rencontre en montant d’une quinte à chaque fois : C, G, D, A et ainsi de suite, jusqu’à revenir à C.
+fr: Les douze notes dans l’ordre où on les rencontre en montant de quinte en quinte : C, G, D, A, et ainsi de suite, jusqu’à revenir à C.
 
 js: A distance of three half steps (a minor third, C to E♭) or four (a major third, C to E); chords are built by stacking them.
-fr: Une distance de trois demi-tons (une tierce mineure, de C à E♭) ou de quatre (une tierce majeure, de C à E) ; on construit les accords en les empilant.
+fr: Un écart de trois demi-tons (une tierce mineure, de C à E♭) ou de quatre (une tierce majeure, de C à E) ; on construit les accords en les empilant.
 
 js: A distance of five half steps, from C up to F.
-fr: Une distance de cinq demi-tons, de C à F au-dessus.
+fr: Un écart de cinq demi-tons, de C au F du dessus.
 
 js: A distance of seven half steps, from C up to G.
-fr: Une distance de sept demi-tons, de C à G au-dessus.
+fr: Un écart de sept demi-tons, de C au G du dessus.
 
 js: A distance of six half steps, half the octave, from C to F♯.
-fr: Une distance de six demi-tons, la moitié de l’octave, de C à F♯.
+fr: Un écart de six demi-tons, la moitié de l’octave, de C à F♯.
 
 js: Three or more notes played together.
 fr: Trois notes ou plus jouées ensemble.
@@ -847,49 +850,49 @@ js: The note a chord is named after and built up from: C is the root of C major 
 fr: La note qui donne son nom à l’accord et sur laquelle on le construit : C est la fondamentale de C majeur et de C mineur.
 
 js: A major chord stacks a major third and then a minor third on its root (C E G); a major key has a major chord as its home.
-fr: Un accord majeur empile une tierce majeure puis une tierce mineure sur sa fondamentale (C E G) ; une tonalité majeure a un accord majeur pour maison.
+fr: Un accord majeur empile une tierce majeure puis une tierce mineure sur sa fondamentale (C E G) ; une tonalité majeure repose sur un accord majeur.
 
 js: A minor chord stacks a minor third and then a major third on its root (A C E); a minor key has a minor chord as its home.
-fr: Un accord mineur empile une tierce mineure puis une tierce majeure sur sa fondamentale (A C E) ; une tonalité mineure a un accord mineur pour maison.
+fr: Un accord mineur empile une tierce mineure puis une tierce majeure sur sa fondamentale (A C E) ; une tonalité mineure repose sur un accord mineur.
 
 js: A chord's notes played one after another instead of all at once.
 fr: Les notes d’un accord jouées l’une après l’autre au lieu de toutes ensemble.
 
 js: One of the keys of a piano's keyboard, each playing one note (not the key of a song).
-fr: Une des touches du clavier d’un piano, chacune jouant une note (rien à voir avec la tonalité d’un morceau).
+fr: Une touche du clavier d’un piano, qui joue une note (rien à voir avec la tonalité d’un morceau).
 
 js: A few chords played in turn and repeated, round and round.
-fr: Quelques accords joués tour à tour et répétés, encore et encore.
+fr: Quelques accords joués l’un après l’autre, qui tournent encore et encore.
 
 js: A series of chords, one after another; a loop is a progression that repeats.
-fr: Une suite d’accords, l’un après l’autre ; une boucle est une grille qui se répète.
+fr: Une suite d’accords enchaînés ; une boucle est une grille qui se répète.
 
 js: The chord, or the note, that a piece treats as home: where its loops start and come back to.
-fr: L’accord, ou la note, qu’un morceau traite comme sa maison : là où ses boucles partent et reviennent.
+fr: L’accord, ou la note, où un morceau se sent chez lui : d’où partent ses boucles et où elles reviennent.
 
 js: A chord written by its place above home instead of its name: in C, I is C, IV is F and vi is A minor (capitals for major, small letters for minor).
-fr: Un accord écrit par sa place au-dessus de la maison plutôt que par son nom : en C, I est C, IV est F et vi est A mineur (majuscules pour majeur, minuscules pour mineur).
+fr: Un accord désigné par sa place au-dessus de la tonique plutôt que par son nom : en C, I est C, IV est F et vi est A mineur (majuscules pour majeur, minuscules pour mineur).
 
 js: How a chord's root goes to the next one: by a step, a fourth or a fifth is called strong here; by a third, a tritone or not at all, weak.
-fr: Comment la fondamentale d’un accord va à la suivante : par un degré, une quarte ou une quinte, on dit fort ici ; par une tierce, un triton ou pas du tout, faible.
+fr: Le mouvement de la fondamentale d’un accord au suivant : ici, on le dit fort quand elle avance d’un degré, d’une quarte ou d’une quinte ; faible quand elle avance d’une tierce, d’un triton ou ne bouge pas.
 
 js: This guide's way of reading a loop from how its roots move, with no key: where a run of strong moves starts and where it arrives.
-fr: La façon dont ce guide lit une boucle d’après le mouvement de ses fondamentales, sans tonalité : où commence une suite de mouvements forts et où elle arrive.
+fr: La façon dont ce guide lit une boucle d’après le mouvement de ses fondamentales, sans tenir compte de la tonalité : où commence une suite de mouvements forts et où elle arrive.
 
 js: The part a chord plays in a loop, from the moves into and out of it: a signpost starts a run of strong moves, a destination ends it, a connector passes it on.
-fr: Le rôle d’un accord dans une boucle, d’après les mouvements qui y mènent et en partent : un panneau ouvre une suite de mouvements forts, une destination la termine, un relais la transmet.
+fr: Le rôle d’un accord dans une boucle, d’après les mouvements qui y mènent et en partent : un panneau ouvre une suite de mouvements forts, une destination la termine, un relais la prolonge.
 
 js: A loop of only two chords, going back and forth.
-fr: Une boucle de deux accords seulement, en aller-retour.
+fr: Une boucle de deux accords seulement, qui font l’aller-retour.
 
 js: A scale's seven notes and their home note together: the key of C major is the white keys, with C as home.
-fr: Les sept notes d’une gamme avec leur note maison : la tonalité de C majeur, ce sont les touches blanches, avec C pour maison.
+fr: Les sept notes d’une gamme et leur tonique : la tonalité de C majeur, ce sont les touches blanches, avec C pour tonique.
 
 js: Notes played in order, one after another, from the home note up to the next one of the same name; a key's scale has seven.
-fr: Des notes jouées dans l’ordre, l’une après l’autre, de la note maison jusqu’à la suivante du même nom ; la gamme d’une tonalité en a sept.
+fr: Des notes jouées dans l’ordre, l’une après l’autre, de la tonique jusqu’à la suivante du même nom ; la gamme d’une tonalité en a sept.
 
 js: One of seven ways to use the same seven notes with a different one as home, each with its own name (Ionian, Dorian and so on).
-fr: Une des sept façons d’utiliser les mêmes sept notes avec une autre pour maison, chacune avec son nom (ionien, dorien, etc.).
+fr: Une des sept façons d’utiliser les sept mêmes notes en prenant une autre note comme tonique, chacune avec son nom (ionien, dorien, etc.).
 
 js: The mode of the white keys from C to C: the major scale.
 fr: Le mode des touches blanches de C à C : la gamme majeure.
@@ -910,10 +913,10 @@ js: The mode of the white keys from A to A: the natural minor scale.
 fr: Le mode des touches blanches de A à A : la gamme mineure naturelle.
 
 js: The mode of the white keys from B to B, the only one whose home chord is diminished.
-fr: Le mode des touches blanches de B à B, le seul dont l’accord maison est diminué.
+fr: Le mode des touches blanches de B à B, le seul dont l’accord de tonique est diminué.
 
 js: The notes in a row a fifth apart (… F C G D A E B …) that never comes back round, so that F♯ and G♭ have places of their own.
-fr: Les notes en rang, à une quinte l’une de l’autre (… F C G D A E B …), sans jamais boucler, si bien que F♯ et G♭ ont chacun leur place.
+fr: Les notes alignées de quinte en quinte (… F C G D A E B …) sur une ligne qui ne se referme jamais : F♯ et G♭ y ont chacun leur place.
 
 js: One place on the line of fifths that sums up where a mode's notes, or a loop's chords, sit on it.
 fr: Un point de la ligne des quintes qui résume où se trouvent les notes d’un mode, ou les accords d’une boucle.
@@ -925,43 +928,43 @@ js: Using notes from outside the key, or moving by half steps.
 fr: Qui utilise des notes hors de la tonalité, ou avance par demi-tons.
 
 js: A chord taken from another mode on the same home note, such as B♭ (♭VII) in C major, taken from C minor.
-fr: Un accord pris à un autre mode sur la même note maison, comme B♭ (♭VII) en C majeur, emprunté à C mineur.
+fr: Un accord emprunté à un autre mode de même tonique, comme B♭ (♭VII) en C majeur, pris à C mineur.
 
 js: The minor key with the same notes as a major key, its home a minor third lower: A minor is the relative minor of C major.
-fr: La tonalité mineure qui a les mêmes notes qu’une tonalité majeure, sa maison une tierce mineure plus bas : A mineur est le relatif mineur de C majeur.
+fr: La tonalité mineure qui a les mêmes notes qu’une tonalité majeure, avec sa tonique une tierce mineure plus bas : A mineur est le relatif mineur de C majeur.
 
 js: The major and the minor key on the same home note: C minor is the parallel minor of C major.
-fr: Les tonalités majeure et mineure sur la même note maison : C mineur est l’homonyme mineur de C majeur.
+fr: Les tonalités majeure et mineure de même tonique : C mineur est l’homonyme mineur de C majeur.
 
 js: A move of two or three chords that ends a phrase, such as V to I (authentic) or IV to I (plagal).
-fr: Un enchaînement de deux ou trois accords qui termine une phrase, comme V vers I (parfaite) ou IV vers I (plagale).
+fr: Un enchaînement de deux ou trois accords qui conclut une phrase, comme V vers I (parfaite) ou IV vers I (plagale).
 
 js: The chord on the fifth note of a key (V: G in C), often with a seventh added (G7); it leads back to home.
-fr: L’accord sur la cinquième note d’une tonalité (V : G en C), souvent avec une septième ajoutée (G7) ; il ramène à la maison.
+fr: L’accord sur la cinquième note d’une tonalité (V : G en C), souvent avec une septième ajoutée (G7) ; il ramène à la tonique.
 
 js: The chord on the fourth note of a key (IV: F in C).
 fr: L’accord sur la quatrième note d’une tonalité (IV : F en C).
 
 js: The chord on the key's second note, then the dominant (Dm7 G7 in C), usually going on to home.
-fr: L’accord sur la deuxième note de la tonalité, puis la dominante (Dm7 G7 en C), qui va en général à la maison.
+fr: L’accord sur la deuxième note de la tonalité, puis la dominante (Dm7 G7 en C), qui mène en général à la tonique.
 
 js: The note a half step below home (B in C), which tends to rise to it.
-fr: La note un demi-ton sous la maison (B en C), qui tend à y monter.
+fr: La note un demi-ton sous la tonique (B en C), qui tend à monter vers elle.
 
 js: A note of a chord that leans towards a nearby note of the next chord, such as the leading note rising or a seventh falling.
-fr: Une note d’un accord qui penche vers une note proche de l’accord suivant, comme la sensible qui monte ou une septième qui descend.
+fr: Une note d’un accord qui tire vers une note voisine de l’accord suivant, comme la sensible qui monte ou une septième qui descend.
 
 js: A chord put in front of another to lead into it as if that chord were home: D7 before G in C is the V of G.
-fr: Un accord placé devant un autre pour y mener comme si cet accord était la maison : D7 avant G en C est le V de G.
+fr: Un accord placé devant un autre pour y mener comme si c’était la tonique : D7 avant G en C est le V de G.
 
 js: A dominant seventh chord replaced by the one a tritone away, which holds the same two notes a tritone apart: D♭7 for G7.
-fr: Un accord de septième de dominante remplacé par celui à un triton de distance, qui contient les deux mêmes notes à un triton l’une de l’autre : D♭7 pour G7.
+fr: Un accord de septième de dominante remplacé par celui qui est à un triton, et qui garde les deux mêmes notes à un triton d’écart : D♭7 pour G7.
 
 js: Putting one chord in the place of another that does the same job.
-fr: Mettre un accord à la place d’un autre qui fait le même travail.
+fr: Mettre un accord à la place d’un autre qui joue le même rôle.
 
 js: Treating a chord other than home as home for a moment, by leading into it with its own dominant.
-fr: Traiter un instant comme maison un autre accord que la maison, en y menant par sa propre dominante.
+fr: Faire entendre un instant un autre accord comme la tonique, en y menant par sa propre dominante.
 
 js: A grid of notes, a fifth apart one way and a third apart the others, where every triangle is a major or minor chord and two triangles side by side share two notes.
 fr: Une grille de notes, à une quinte dans un sens et à une tierce dans les autres, où chaque triangle est un accord majeur ou mineur et où deux triangles côte à côte partagent deux notes.
@@ -1009,7 +1012,7 @@ js: Moving from one key to another inside a piece.
 fr: Passer d’une tonalité à une autre au cours d’un morceau.
 
 js: Moving every note up or down by the same distance, which plays the same loop in another key.
-fr: Déplacer toutes les notes vers le haut ou le bas de la même distance, ce qui joue la même boucle dans une autre tonalité.
+fr: Monter ou descendre toutes les notes du même écart, pour jouer la même boucle dans une autre tonalité.
 
 js: A scale of five notes, such as C D E G A.
 fr: Une gamme de cinq notes, comme C D E G A.
@@ -1039,22 +1042,22 @@ js: A statement proved true from definitions; here each one is checked by a comp
 fr: Un énoncé démontré à partir de définitions ; ici, chacun est vérifié par un ordinateur.
 
 js: Learn to write music by ear and by shape: a piano's notes moved onto the map of chords, loops to play at once, then a journey of ten tabs from the notes to the maths.
-fr: Apprendre à écrire de la musique à l’oreille et par les formes : les notes d’un piano posées sur la carte des accords, des boucles à jouer tout de suite, puis un parcours de dix onglets, des notes jusqu’aux maths.
+fr: Apprendre à composer à l’oreille et par les formes : les notes d’un piano posées sur la carte des accords, des boucles à jouer tout de suite, puis un parcours de dix onglets, des notes jusqu’aux maths.
 
 js: The twelve notes on a clock to play: half and whole steps, sharps and flats, a scale, a key and the circle of fifths.
-fr: Les douze notes sur une horloge à jouer : demi-tons et tons, dièses et bémols, une gamme, une tonalité et le cycle des quintes.
+fr: Les douze notes à jouer sur une horloge : demi-tons et tons, dièses et bémols, une gamme, une tonalité et le cycle des quintes.
 
 js: Build a chord on any note and hear it: major and minor triads, the seven chords of a key, all 24 on one map.
 fr: Construire un accord sur n’importe quelle note et l’entendre : triades majeures et mineures, les sept accords d’une tonalité, les 24 sur une seule carte.
 
 js: Make a loop of your own and change it one place at a time; the same loop as Roman numerals in any key.
-fr: Faire votre propre boucle et la changer un accord à la fois ; la même boucle en chiffres romains, dans n’importe quelle tonalité.
+fr: Créer votre propre boucle et la modifier un accord à la fois ; la même boucle en chiffres romains, dans n’importe quelle tonalité.
 
 js: Bright and dark: the seven modes of a key from the brightest to the darkest, and the loops that stay in one.
 fr: Clair et sombre : les sept modes d’une tonalité du plus clair au plus sombre, et les boucles qui restent dans l’un d’eux.
 
 js: Moves that work: home and two ways back to it, then chord moves with names, each to play in any key.
-fr: Les enchaînements qui marchent : la maison et deux façons d’y revenir, puis des enchaînements qui ont un nom, chacun à jouer dans n’importe quelle tonalité.
+fr: Les enchaînements qui marchent : la tonique et deux façons d’y revenir, puis des enchaînements qui portent un nom, chacun à jouer dans n’importe quelle tonalité.
 
 js: The map of chords: every triangle a chord, the three flips between neighbours, and where a chord can go next.
 fr: La carte des accords : chaque triangle un accord, les trois bascules entre voisins, et où un accord peut aller ensuite.
@@ -1063,10 +1066,10 @@ js: Richer chords: a triad and its seventh, the other chord shapes on the map, a
 fr: Accords enrichis : une triade et sa septième, les autres formes d’accords sur la carte, et les mêmes notes sur une autre basse.
 
 js: Other keys: how near another key is, a cadence at home and in a key you tap, modulation and transposition.
-fr: Autres tonalités : à quelle distance est une autre tonalité, une cadence à la maison et dans une tonalité que vous touchez, modulation et transposition.
+fr: Autres tonalités : à quelle distance est une autre tonalité, une cadence dans la tonalité de départ puis dans celle que vous touchez, modulation et transposition.
 
 js: Math fun: chains of chord moves that come back where they started, tours of all 24 chords, music turned upside down.
-fr: Maths pour le plaisir : des chaînes d’enchaînements qui reviennent à leur point de départ, des tours des 24 accords, la musique retournée.
+fr: Maths pour le plaisir : des chaînes d’enchaînements qui reviennent à leur point de départ, des tours des 24 accords, la musique mise la tête en bas.
 
 js: What is proved: which rules of these guides a computer has checked in Lean, and the books and papers they come from.
 fr: Ce qui est démontré : quelles règles de ces guides un ordinateur a vérifiées en Lean, et les livres et articles d’où elles viennent.
@@ -1081,10 +1084,15 @@ js: How the code of the app behind these guides (Transcriptor) fits together: th
 fr: Comment s’articule le code de l’application derrière ces guides (Transcriptor) : l’écoute en direct, ses modèles, les guides et les vérifications.
 
 js: How the app (Transcriptor) scores what it hears against known answers.
-fr: Comment l’application (Transcriptor) note ce qu’elle entend par rapport à des réponses connues.
+fr: Comment l’application (Transcriptor) évalue ce qu’elle entend en le comparant à des réponses connues.
 
 js: The live listener names what your computer plays as it plays; it runs on your own computer, not on this site.
 fr: L’écoute en direct nomme ce que joue votre ordinateur, au moment où il le joue ; elle fonctionne sur votre propre ordinateur, pas sur ce site.
 
 js: The theory guide's old address: it goes on to the page that holds each part now.
-fr: L’ancienne adresse du guide de théorie : elle renvoie vers la page qui contient chaque partie aujourd’hui.
+fr: L’ancienne adresse du guide de théorie : elle renvoie chaque partie vers la page qui l’accueille aujourd’hui.
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)
+fr: Ce que joue un appui sur un Tonnetz : triades (un triangle, ou un balayage de trois notes : dim, aug, sus), septièmes (maintenez et balayez un accord nommé de quatre notes au plus), extensions (un accord nommé de toute taille), ou tout (notes, côtés, toutes les notes balayées)

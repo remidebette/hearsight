@@ -471,6 +471,16 @@ on a computer).</li>
       e.preventDefault();
       t.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
+    // A chord built by a press held and swept (docs/theory_pages.js): lit as a tapped chord is, its notes and the
+    // triangles passed over, and named
+    g.onBuilt(svg, (b) => {
+      g.stopExtra();
+      light(b.notes, null);
+      for (const h of b.items) if (h.kind === "triangle") h.tri.el.classList.add("on");
+      played.textContent = b.name;
+      g.soundBuilt(b);
+      return true;   // lit here: the press's own drawing keeps only the sides
+    });
     for (const b of story.querySelectorAll("#st-together [data-notes]")) {
       b.addEventListener("click", () => notes(b.dataset.notes.split(" ").map(Number), b.dataset.name));
     }

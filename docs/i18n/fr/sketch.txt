@@ -28,7 +28,7 @@ en: <a href="#sources">Where the readings come from</a>
 fr: <a href="#sources">D’où viennent les lectures</a>
 
 en: Write a <a class="term" href="start.html" data-term="loop">loop</a> of your own and play it round: tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map</a> or type their names. The page says what the chords do; your ear decides.
-fr: Écrivez votre propre <a class="term" href="start.html" data-term="loop">boucle</a> et faites-la tourner : touchez des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">carte</a> ou tapez leurs noms. La page dit ce que font les accords ; votre oreille décide.
+fr: Écrivez une <a class="term" href="start.html" data-term="loop">boucle</a> à vous et faites-la tourner : touchez des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">carte</a> ou tapez leurs noms. La page vous dit ce que font les accords ; c’est votre oreille qui tranche.
 
 en: ▶ Play once
 fr: ▶ Jouer une fois
@@ -61,16 +61,16 @@ en: <i class="sw nb"></i>its <a class="term" href="change.html#flips" data-term=
 fr: <i class="sw nb"></i>ses <a class="term" href="change.html#flips" data-term="flip">bascules</a> P, L, R
 
 en: <i class="sw sounding"></i>sounding
-fr: <i class="sw sounding"></i>en train de sonner
+fr: <i class="sw sounding"></i>qui sonne
 
 en: <i class="sw home"></i>the key's home chord
-fr: <i class="sw home"></i>l’accord maison de la tonalité
+fr: <i class="sw home"></i>l’accord de tonique
 
 en: <i class="sw dt"></i>notes of another chord
 fr: <i class="sw dt"></i>les notes d’un autre accord
 
 en: <b class="cap">Try</b> press Loop and let it go round. Tap a triangle to hear it, tap it again to put it in place of the chord chosen; hold a triangle and slide on to a note or a side to make it richer (C, then G to B♭: C7); drag a chord of the loop to move it. On the keyboard: one chord a bar.<br><b class="cap cap-ear">Listen for</b> which chord sounds like home?
-fr: <b class="cap">Essayez</b> appuyez sur En boucle et laissez-la tourner. Touchez un triangle pour l’entendre, touchez-le encore pour le mettre à la place de l’accord choisi ; maintenez un triangle et glissez jusqu’à une note ou un côté pour l’enrichir (C, puis G jusqu’à B♭ : C7) ; faites glisser un accord de la boucle pour le déplacer. Au clavier : un accord par mesure.<br><b class="cap cap-ear">Écoutez</b> quel accord sonne comme la maison ?
+fr: <b class="cap">Essayez</b> appuyez sur En boucle et laissez tourner. Touchez un triangle pour l’entendre, touchez-le une deuxième fois pour qu’il remplace l’accord choisi ; gardez le doigt sur un triangle et glissez jusqu’à une note ou un côté pour l’enrichir (C, puis de G vers B♭ : C7) ; faites glisser un accord de la boucle pour le changer de place. Au clavier : un accord par mesure.<br><b class="cap cap-ear">Écoutez</b> quel accord sonne comme le point de repos ?
 
 en: Type chords
 fr: Taper des accords
@@ -88,13 +88,13 @@ en: Add after the chord chosen
 fr: Ajouter après l’accord choisi
 
 en: Names as on a chart (Cmaj7, G7/B, F♯m7♭5, B♭sus4). A chord lasts one bar; write <code>*2</code> or <code>*1/2</code> after it for two bars or half a bar. A key before a colon sets the key.
-fr: Des noms comme sur une grille (Cmaj7, G7/B, F♯m7♭5, B♭sus4). Un accord dure une mesure ; écrivez <code>*2</code> ou <code>*1/2</code> après lui pour deux mesures ou une demi-mesure. Une tonalité avant un deux-points fixe la tonalité ; elle s’écrit à l’anglaise, la note puis major ou minor.
+fr: Écrivez les noms comme sur une grille (Cmaj7, G7/B, F♯m7♭5, B♭sus4). Un accord dure une mesure ; ajoutez <code>*2</code> ou <code>*1/2</code> derrière pour deux mesures ou une demi-mesure. Une tonalité suivie de deux-points fixe la tonalité ; elle s’écrit à l’anglaise, la note puis major ou minor.
 
 en: Between the chords
 fr: Entre les accords
 
 en: How each chord goes to the next, and the last back to the first: the root's move, <a class="term" href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>; the move's short name when it has one; the notes held and those that move.
-fr: Comment chaque accord va au suivant, et le dernier revient au premier : le mouvement de la fondamentale, <a class="term" href="loops.html#strong" data-term="strong and weak moves">fort ou faible</a> ; le nom court de l’enchaînement quand il en a un ; les notes tenues et celles qui bougent.
+fr: Comment chaque accord passe au suivant, et le dernier au premier : le mouvement de la fondamentale, <a class="term" href="loops.html#strong" data-term="strong and weak moves">fort ou faible</a> ; le nom court de l’enchaînement s’il en a un ; les notes tenues et celles qui bougent.
 
 en: The moves between the chords
 fr: Les enchaînements entre les accords
@@ -106,19 +106,19 @@ en: What to try
 fr: À essayer
 
 en: <b class="cap">Try</b> Hear plays the loop with the change, Keep puts it in (Undo takes it back). Listen for: does the change make the loop come home more, or less?
-fr: <b class="cap">Essayez</b> Écouter joue la boucle avec le changement, Garder l’adopte (Annuler le retire). Écoutez : le changement fait-il davantage revenir la boucle à la maison, ou moins ?
+fr: <b class="cap">Essayez</b> Écouter fait entendre la boucle avec le changement, Garder l’adopte (Annuler revient en arrière). Écoutez : avec le changement, la boucle revient-elle plus nettement à son point de repos, ou moins ?
 
 en: By ear
 fr: À l’oreille
 
 en: This page cannot listen: what it says about how a loop sounds is what the theory claims. Check it on the keyboard.
-fr: Cette page ne peut pas écouter : ce qu’elle dit du son d’une boucle, c’est ce qu’affirme la théorie. Vérifiez-le au clavier.
+fr: Cette page n’a pas d’oreilles : ce qu’elle dit du son d’une boucle, c’est ce que dit la théorie. Vérifiez au clavier.
 
 en: Keeping sketches
 fr: Garder ses croquis
 
 en: Kept in this browser only. Tick heard once you have played a sketch and checked what you wanted to hear; the note is yours.
-fr: Gardés dans ce navigateur seulement. Cochez « écouté » une fois que vous avez joué un croquis et vérifié ce que vous vouliez entendre ; la note est à vous.
+fr: Les croquis restent dans ce navigateur, et nulle part ailleurs. Cochez « écouté » quand vous avez joué un croquis et vérifié ce que vous vouliez entendre ; la note, c’est la vôtre.
 
 en: my_song verse
 fr: my_song couplet
@@ -157,13 +157,13 @@ en: Strong and weak root moves, the roles, the loop's shape and the three orders
 fr: Les mouvements forts et faibles de la fondamentale, les rôles, la forme de la boucle et les trois ordres de quatre accords : 12tone, « I Listened To 500 Songs To Prove A Point » (2025, de mémoire : une vidéo, pas un texte) ; <a href="loops.html#model">Boucles</a> (les trois ordres démontrés en Lean : <a href="proofs.html">Ce qui est démontré</a>).
 
 en: Home and the positions: Philip Tagg, <em>Everyday Tonality II</em> (2014), the positions pp. 414-415 and 424-425, the shuttles pp. 371-400 (read); <a href="loops.html#tagg">Loops</a>.
-fr: La maison et les positions : Philip Tagg, <em>Everyday Tonality II</em> (2014), les positions p. 414-415 et 424-425, les navettes p. 371-400 (lu) ; <a href="loops.html#tagg">Boucles</a>.
+fr: La tonique et les positions : Philip Tagg, <em>Everyday Tonality II</em> (2014), les positions p. 414-415 et 424-425, les navettes p. 371-400 (lu) ; <a href="loops.html#tagg">Boucles</a>.
 
 en: The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.
 fr: Les sept modes et une boucle lue dans l’un d’eux : <a href="keys.html#mode-loops">Clair et sombre, « Des boucles dans un mode »</a>.
 
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
-fr: Les étapes qui tirent une autre grille d’une première, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Les enchaînements qui marchent</a>.
+fr: Les étapes pour tirer une nouvelle grille d’une autre, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Les enchaînements qui marchent</a>.
 
 js: 1 bar
 fr: 1 mesure
@@ -211,7 +211,7 @@ js: {from} down to {to}
 fr: {from} descend à {to}
 
 js: {notes} held
-fr: {notes} tenues
+fr: notes tenues : {notes}
 
 js: no note held
 fr: aucune note tenue
@@ -223,43 +223,43 @@ js: no shape read
 fr: pas de forme lue
 
 js: Loop {chords} four times round.
-fr: Faites tourner {chords} quatre fois.
+fr: faites tourner {chords} quatre fois.
 
 js: Whether it comes to rest on {chords}, as its shape says.
-fr: Si elle se pose sur {chords}, comme le dit sa forme.
+fr: si elle se pose bien sur {chords}, comme l’annonce sa forme.
 
 js: and
 fr: et
 
 js: Whether it keeps moving without a place to rest, as its shape says.
-fr: Si elle continue d’avancer sans endroit où se poser, comme le dit sa forme.
+fr: si elle continue d’avancer sans jamais se poser, comme l’annonce sa forme.
 
 js: Where it seems to rest, and whether {home} feels like home.
-fr: Où elle semble se poser, et si {home} sonne comme la maison.
+fr: où elle semble se poser, et si {home} donne l’impression d’être arrivé.
 
 js: Play {chord}, then {other} (its P), then {chord} again.
-fr: Jouez {chord}, puis {other} (sa bascule P), puis de nouveau {chord}.
+fr: jouez {chord}, puis {other} (sa bascule P), puis de nouveau {chord}.
 
 js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
-fr: Seul {from} bouge, d’un demi-ton vers le haut jusqu’à {to} : la couleur change, la fondamentale reste.
+fr: seul {from} bouge, il monte d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
 
 js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
-fr: Seul {from} bouge, d’un demi-ton vers le bas jusqu’à {to} : la couleur change, la fondamentale reste.
+fr: seul {from} bouge, il descend d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
 
 js: Play {from} → {to} slowly and sing {notes} through the change.
-fr: Jouez {from} → {to} lentement et chantez {notes} pendant le changement.
+fr: jouez {from} → {to} lentement en chantant {notes} pendant le changement.
 
 js: or
 fr: ou
 
 js: The held notes glue the two chords: the sung note never has to move.
-fr: Les notes tenues collent les deux accords : la note chantée n’a jamais à bouger.
+fr: les notes tenues soudent les deux accords : la note chantée n’a jamais besoin de bouger.
 
 js: Hear the two other orders under What to try, each played as long as yours.
-fr: Écoutez les deux autres ordres sous À essayer, chacun joué aussi longtemps que le vôtre.
+fr: écoutez les deux autres ordres dans À essayer, chacun joué aussi longtemps que le vôtre.
 
 js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
-fr: Si la boucle se pose encore au même endroit : la forme change avec l’ordre, les accords non.
+fr: si la boucle se pose toujours au même endroit : l’ordre change la forme, pas les accords.
 
 js: a chord moved
 fr: un accord déplacé
@@ -277,7 +277,7 @@ js: back to the first: {move}
 fr: retour au premier : {move}
 
 js: Add a copy of the chord chosen after it
-fr: Ajouter une copie de l’accord choisi après lui
+fr: Ajouter une copie de l’accord choisi juste après
 
 js: a copy added
 fr: une copie ajoutée
@@ -355,7 +355,7 @@ js: {chord} added
 fr: {chord} ajouté
 
 js: Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality.
-fr: Les degrés se comptent depuis la note maison de la tonalité, comme dans l’onglet Boucles ; un accord de plus de trois notes montre le sien (V7, ii7), et un accord que les formes ne listent pas, celui de sa triade puis sa qualité.
+fr: Les degrés se comptent depuis la tonique, comme dans l’onglet Boucles ; un accord de plus de trois notes affiche le sien (V7, ii7), et un accord que les formes ne listent pas, celui de sa triade, puis sa qualité.
 
 js: 12tone, "I Listened To 500 Songs To Prove A Point" (2025), recalled; the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean).
 fr: 12tone, « I Listened To 500 Songs To Prove A Point » (2025), de mémoire ; l’onglet Boucles, le modèle des boucles. Les trois appariements et les trois boucles de quatre accords : démontrés en Lean (Orders.lean).
@@ -388,7 +388,7 @@ js: Its shape:
 fr: Sa forme :
 
 js: Home and the positions:
-fr: La maison et les positions :
+fr: La tonique et les positions :
 
 js: {home} is not in the loop: no positions
 fr: {home} n’est pas dans la boucle : pas de positions
@@ -424,10 +424,10 @@ js: {n} chords from outside
 fr: {n} accords venus d’ailleurs
 
 js: the home chord is a {chord}
-fr: l’accord maison a le rôle {chord}
+fr: l’accord de tonique a le rôle de {chord}
 
 js: the home chord is not in the loop
-fr: l’accord maison n’est pas dans la boucle
+fr: l’accord de tonique n’est pas dans la boucle
 
 js: , reached by a {move}
 fr: , atteint par {move}
@@ -454,10 +454,10 @@ js: Steps from Moves that work
 fr: Des étapes tirées des Enchaînements
 
 js: As in "Another progression from one" on the tab Moves that work: each step with its source.
-fr: Comme dans « Une autre grille à partir d’une première », dans l’onglet Les enchaînements qui marchent : chaque étape avec sa source.
+fr: Comme dans « Tirer une nouvelle grille d’une autre », dans l’onglet Les enchaînements qui marchent : chaque étape avec sa source.
 
 js: From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).
-fr: Depuis {chord}, l’accord {n} de votre boucle (touchez un autre accord de la boucle pour essayer depuis lui).
+fr: À partir de {chord}, l’accord {n} de votre boucle (touchez un autre accord de la boucle pour partir de celui-là).
 
 js: Hear
 fr: Écouter
@@ -490,7 +490,7 @@ js: Your note on {name}
 fr: Votre note sur {name}
 
 js: A note: what you heard, what to try next
-fr: Une note : ce que vous avez entendu, ce qu’il faut essayer ensuite
+fr: Une note : ce que vous avez entendu, quoi essayer ensuite
 
 js: No sketch kept yet.
 fr: Aucun croquis gardé pour l’instant.
@@ -508,7 +508,7 @@ js: Could not delete: this browser keeps nothing here.
 fr: Impossible de supprimer : ce navigateur ne garde rien ici.
 
 js: Kept as "{name}" (not yet heard).
-fr: Gardé sous « {name} » (pas encore écouté).
+fr: Gardé sous le nom « {name} » (pas encore écouté).
 
 js: Could not keep it: this browser keeps nothing here.
 fr: Impossible de le garder : ce navigateur ne garde rien ici.
@@ -517,7 +517,7 @@ js: Copied.
 fr: Copié.
 
 js: Selected: copy it with your keyboard.
-fr: Sélectionné : copiez-le avec votre clavier.
+fr: Sélectionné : copiez-le au clavier.
 
 js: Not read: {names}
 fr: Non lu : {names}

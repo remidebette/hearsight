@@ -7,7 +7,7 @@ en: From the piano to the map of chords
 fr: Du piano à la carte des accords
 
 en: The twelve notes of one octave of a piano, then the same notes on the map of chords; every note and every triangle is a button that plays it
-fr: Les douze notes d’une octave de piano, puis les mêmes notes sur la carte des accords ; chaque note et chaque triangle est un bouton qui la joue
+fr: Les douze notes d’une octave de piano, puis les mêmes notes sur la carte des accords ; chaque note, chaque triangle est un bouton qui le fait entendre
 
 en: Steps of the story
 fr: Étapes de l’histoire
@@ -19,7 +19,7 @@ en: Scroll
 fr: Défiler
 
 en: Hearsight · learn to write music by ear and by shape
-fr: Hearsight · apprendre à écrire de la musique à l’oreille et par les formes
+fr: Hearsight · apprendre à composer à l’oreille et par les formes
 
 en: Music has a <em>shape</em>.
 fr: La musique a une <em>forme</em>.
@@ -43,7 +43,7 @@ en: Each piano key plays one note: seven white ones, C D E F G A B, and five bla
 fr: Chaque touche du piano joue une note : sept blanches, C D E F G A B, et cinq noires entre elles. Après B, on repart de C, une <a class="term" href="notes.html#clock" data-term="octave">octave</a> plus haut. Touchez-en une, ou appuyez sur plusieurs à la fois.
 
 en: Further: <a href="notes.html">Notes</a>, the twelve notes and how far apart they are.
-fr: Pour aller plus loin : <a href="notes.html">Notes</a>, les douze notes et leurs distances.
+fr: Pour aller plus loin : <a href="notes.html">Notes</a>, les douze notes et les écarts entre elles.
 
 en: 2 · Together
 fr: 2 · Ensemble
@@ -58,7 +58,7 @@ en: Three chords of three notes
 fr: Trois accords de trois notes
 
 en: They are <a class="term" href="chords.html#three-notes" data-term="major">C major</a>, bright; <a class="term" href="chords.html#three-notes" data-term="minor">D minor</a>, the same shape on the white keys, darker; and <a class="term" href="chords.html#three-notes" data-term="major">D major</a>, which needs a black one, F♯. On the piano, nothing shows which is which.
-fr: Ce sont <a class="term" href="chords.html#three-notes" data-term="major">C majeur</a>, clair ; <a class="term" href="chords.html#three-notes" data-term="minor">D mineur</a>, la même forme sur les touches blanches, plus sombre ; et <a class="term" href="chords.html#three-notes" data-term="major">D majeur</a>, qui demande une touche noire, F♯. Sur le piano, rien ne montre lequel est lequel.
+fr: Ce sont <a class="term" href="chords.html#three-notes" data-term="major">C majeur</a>, clair ; <a class="term" href="chords.html#three-notes" data-term="minor">D mineur</a>, la même forme sur les touches blanches, en plus sombre ; et <a class="term" href="chords.html#three-notes" data-term="major">D majeur</a>, qui demande une touche noire, F♯. Au piano, rien ne dit lequel est lequel.
 
 en: Further: <a href="chords.html">Chords</a>, how they are built on any note.
 fr: Pour aller plus loin : <a href="chords.html">Accords</a>, comment on les construit sur n’importe quelle note.
@@ -67,16 +67,16 @@ en: 3 · A loop
 fr: 3 · Une boucle
 
 en: Then, a <em>loop</em>
-fr: Puis, une <em>boucle</em>
+fr: Ensuite, une <em>boucle</em>
 
 en: A song often starts from a loop: a few <a class="term" href="chords.html" data-term="chord">chords</a> coming round. The Axis of Awesome sang dozens of hits over one, C G Am F. Pick one:
-fr: Une chanson part souvent d’une boucle : quelques <a class="term" href="chords.html" data-term="chord">accords</a> qui reviennent. The Axis of Awesome a chanté des dizaines de tubes sur une seule, C G Am F. Choisissez-en une :
+fr: Une chanson part souvent d’une boucle : quelques <a class="term" href="chords.html" data-term="chord">accords</a> qui tournent. The Axis of Awesome a chanté des dizaines de tubes sur une seule, C G Am F. Choisissez-en une :
 
 en: Four loops, each a button that plays it round
-fr: Quatre boucles, chacune un bouton qui la joue en boucle
+fr: Quatre boucles : chaque bouton fait tourner la sienne
 
 en: Each one is a new hand shape on the piano, and songs finger the same loop differently. Let it play and scroll on.
-fr: Chacune demande une nouvelle position de la main au piano, et les chansons ne doigtent pas toutes la même boucle de la même façon. Laissez-la jouer et continuez de faire défiler.
+fr: Au piano, chacune demande une nouvelle position de la main, et d’une chanson à l’autre, la même boucle ne se joue pas avec les mêmes doigts. Laissez tourner et continuez à faire défiler.
 
 en: Further: <a href="loops.html">Loops</a>, make your own.
 fr: Pour aller plus loin : <a href="loops.html">Boucles</a>, faites la vôtre.
@@ -91,7 +91,7 @@ en: The same notes, <em>on a map</em>
 fr: Les mêmes notes, <em>sur une carte</em>
 
 en: Cut the line into four runs of three and stand them up: here a <a class="term" href="notes.html#clock" data-term="half step">half step</a> up is straight up. The other notes come round them. Going right, each note is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a> up: C, G, D. Up to the right, a <a class="term" href="notes.html#steps" data-term="third">major third</a>: C to E. Down to the right, a <a class="term" href="notes.html#steps" data-term="third">minor third</a>: E to G.
-fr: Coupez la ligne en quatre suites de trois et dressez-les debout : ici, monter d’un <a class="term" href="notes.html#clock" data-term="half step">demi-ton</a>, c’est monter tout droit. Les autres notes viennent autour. Vers la droite, chaque note est une <a class="term" href="notes.html#steps" data-term="fifth">quinte</a> plus haut : C, G, D. En haut à droite, une <a class="term" href="notes.html#steps" data-term="third">tierce majeure</a> : de C à E. En bas à droite, une <a class="term" href="notes.html#steps" data-term="third">tierce mineure</a> : de E à G.
+fr: Coupez la ligne en quatre tronçons de trois notes et mettez-les debout : ici, monter tout droit, c’est monter d’un <a class="term" href="notes.html#clock" data-term="half step">demi-ton</a>. Les autres notes se placent autour. Vers la droite, chaque note est une <a class="term" href="notes.html#steps" data-term="fifth">quinte</a> plus haut : C, G, D. En haut à droite, une <a class="term" href="notes.html#steps" data-term="third">tierce majeure</a> : de C à E. En bas à droite, une <a class="term" href="notes.html#steps" data-term="third">tierce mineure</a> : de E à G.
 
 en: C, E and G now make one small triangle. This map is the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
 fr: C, E et G forment maintenant un petit triangle. Cette carte, c’est le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
@@ -103,13 +103,13 @@ en: 5 · Two shapes
 fr: 5 · Deux formes
 
 en: Bright points <em>up</em>, dark points <em>down</em>
-fr: Le clair pointe <em>en haut</em>, le sombre <em>en bas</em>
+fr: Le clair pointe <em>vers le haut</em>, le sombre <em>vers le bas</em>
 
 en: Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a>. Pointing up, a <a class="term" href="chords.html#three-notes" data-term="major">major chord</a>, bright: C E G. Pointing down, a <a class="term" href="chords.html#three-notes" data-term="minor">minor chord</a>, darker: A C E. One shape on every note: learn one, know them all.
-fr: Chaque petit triangle est un <a class="term" href="chords.html" data-term="chord">accord</a>. Pointe en haut, un <a class="term" href="chords.html#three-notes" data-term="major">accord majeur</a>, clair : C E G. Pointe en bas, un <a class="term" href="chords.html#three-notes" data-term="minor">accord mineur</a>, plus sombre : A C E. Une seule forme sur chaque note : apprenez-en une, vous les connaissez toutes.
+fr: Chaque petit triangle est un <a class="term" href="chords.html" data-term="chord">accord</a>. Pointe en haut : un <a class="term" href="chords.html#three-notes" data-term="major">accord majeur</a>, clair (C E G). Pointe en bas : un <a class="term" href="chords.html#three-notes" data-term="minor">accord mineur</a>, plus sombre (A C E). La même forme sur chaque note : apprenez-en une, et vous les connaissez toutes.
 
 en: Tap two triangles that share a side: only one note changes.
-fr: Touchez deux triangles qui partagent un côté : une seule note change.
+fr: Touchez deux triangles qui ont un côté commun : une seule note change.
 
 en: Further: <a href="chords.html">Chords</a>, the two kinds on any note.
 fr: Pour aller plus loin : <a href="chords.html">Accords</a>, les deux sortes, sur n’importe quelle note.
@@ -121,7 +121,7 @@ en: Tap, listen, <em>look</em>
 fr: Touchez, écoutez, <em>regardez</em>
 
 en: On every page, what you tap plays. The <strong>Instrument</strong> button, bottom right <span class="st-arrow" aria-hidden="true">↘</span>, shows it on a piano or the pads of an Exquis, to find it under your fingers. You can even plug a MIDI keyboard into your phone or computer: turn on "play from my keyboard" there, and what you play lights up here.
-fr: Sur chaque page, ce que vous touchez se joue. Le bouton <strong>Instrument</strong>, en bas à droite <span class="st-arrow" aria-hidden="true">↘</span>, le montre sur un piano ou sur les pads d’un Exquis, pour le retrouver sous vos doigts. Vous pouvez même brancher un clavier MIDI sur votre téléphone ou votre ordinateur : activez-y « jouer depuis mon clavier », et ce que vous jouez s’allume ici.
+fr: Sur chaque page, tout ce que vous touchez sonne. Le bouton <strong>Instrument</strong>, en bas à droite <span class="st-arrow" aria-hidden="true">↘</span>, l’affiche sur un piano ou sur les pads d’un Exquis, pour que vous le retrouviez sous vos doigts. Vous pouvez même brancher un clavier MIDI sur votre téléphone ou votre ordinateur : activez-y « jouer depuis mon clavier », et ce que vous jouez s’allume ici.
 
 en: Open the Instrument
 fr: Ouvrir l’Instrument
@@ -130,7 +130,7 @@ en: Start the journey <span aria-hidden="true">→</span>
 fr: Commencer le parcours <span aria-hidden="true">→</span>
 
 en: The map turned this way (fifths to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis give the fingers (<a href="proofs.html#sources">sources</a>).
-fr: La carte orientée ainsi (les quintes vers la droite, les tierces majeures en haut à droite) est celle de R. Cohn, <em>Audacious Euphony</em> (2012), p. 28 ; une seule forme pour tous les accords majeurs et une pour tous les mineurs, c’est ce que donne toute grille de ce genre, et ce que les pads hexagonaux d’un Exquis donnent aux doigts (<a href="proofs.html#sources">sources</a>).
+fr: La carte orientée ainsi (les quintes vers la droite, les tierces majeures en haut à droite) est celle de R. Cohn, <em>Audacious Euphony</em> (2012), p. 28 ; une seule forme pour tous les accords majeurs et une pour tous les mineurs, toute grille de ce genre le permet, et c’est ce que les pads hexagonaux d’un Exquis mettent sous les doigts (<a href="proofs.html#sources">sources</a>).
 
 en: <a href="#st-story">From the piano to the map</a>
 fr: <a href="#st-story">Du piano à la carte</a>
@@ -145,25 +145,25 @@ en: The journey, tab by tab
 fr: Le parcours, onglet par onglet
 
 en: Find the twelve notes and say how far apart two of them are.
-fr: Trouver les douze notes et dire à quelle distance deux d’entre elles se trouvent.
+fr: Trouver les douze notes et mesurer l’écart entre deux d’entre elles.
 
 en: Build the two commonest <a class="term" href="chords.html" data-term="chord">chords</a> on any note, one bright, one sad.
 fr: Construire les deux <a class="term" href="chords.html" data-term="chord">accords</a> les plus courants sur n’importe quelle note, l’un clair, l’autre triste.
 
 en: Make a loop of your own and change it one place at a time.
-fr: Faire votre propre boucle et la changer un accord à la fois.
+fr: Créer votre propre boucle et la modifier un accord à la fois.
 
 en: Bright and dark
 fr: Clair et sombre
 
 en: Make a loop brighter or darker by choosing which note feels like home.
-fr: Rendre une boucle plus claire ou plus sombre en choisissant la note qui sonne comme la maison.
+fr: Rendre une boucle plus claire ou plus sombre en choisissant la note sur laquelle elle se pose.
 
 en: Moves that work
 fr: Les enchaînements qui marchent
 
 en: Use the moves that come home, lift or add tension, and know their names.
-fr: Utiliser les enchaînements qui ramènent à la maison, qui élèvent ou ajoutent de la tension, et connaître leurs noms.
+fr: Utiliser les enchaînements qui ramènent à la tonique, qui donnent de l’élan ou de la tension, et savoir les nommer.
 
 en: The map of chords
 fr: La carte des accords
@@ -175,19 +175,19 @@ en: Richer chords
 fr: Accords enrichis
 
 en: Add one more note, or a colour, to a plain three-note sound.
-fr: Ajouter une note de plus, ou une couleur, à un simple son de trois notes.
+fr: Ajouter une note de plus, ou une couleur, à un simple accord de trois notes.
 
 en: Other keys
 fr: Autres tonalités
 
 en: Move a loop to another home, and tell which homes are near.
-fr: Déplacer une boucle vers une autre maison, et savoir quelles maisons sont proches.
+fr: Faire passer une boucle dans une autre tonalité, et savoir quelles tonalités sont proches.
 
 en: Math fun
 fr: Maths pour le plaisir
 
 en: Follow chains round the map that come back where they started, and turn music upside down.
-fr: Suivre sur la carte des chaînes qui reviennent à leur point de départ, et retourner la musique la tête en bas.
+fr: Suivre sur la carte des chaînes qui reviennent à leur point de départ, et mettre la musique la tête en bas.
 
 en: What is proved
 fr: Ce qui est démontré
@@ -196,7 +196,7 @@ en: See which of these rules a computer has checked, and where they come from.
 fr: Voir lesquelles de ces règles un ordinateur a vérifiées, et d’où elles viennent.
 
 en: <a href="../README.md#setup">The live listener</a>: it names what your computer plays, live (it needs the program on a computer).
-fr: <a href="../README.md#setup">L’écoute en direct</a> : elle nomme ce que joue votre ordinateur, en direct (il faut le programme sur un ordinateur).
+fr: <a href="../README.md#setup">L’écoute en direct</a> : elle nomme en direct ce que joue votre ordinateur (le programme doit être installé sur un ordinateur).
 
 en: <a href="layouts.html">Exquis layouts</a>: which pad layout keeps what you play under your hand.
 fr: <a href="layouts.html">Dispositions de l’Exquis</a> : quelle disposition des pads garde ce que vous jouez sous la main.

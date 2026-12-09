@@ -1,0 +1,86 @@
+# The words the site uses for each notion, one column per language: forms apart by " | ", the first the one to
+# write; the others are accepted. `node scripts/i18n.mjs terms fr` lists the pieces whose English uses a term and
+# whose translation uses none of its forms (a report to read, not a failure: a sentence may say it otherwise).
+en	fr
+half step | half-step | semitone	demi-ton
+whole step | whole tone	ton
+interval	intervalle
+octave	octave
+pitch class	classe de hauteur
+sharp	dièse
+flat	bémol
+circle of fifths	cycle des quintes
+line of fifths	ligne des quintes
+major third | major 3rd	tierce majeure | 3ce majeure
+minor third | minor 3rd	tierce mineure | 3ce mineure
+fourth	quarte
+fifth	quinte | 5te
+tritone	triton
+chord	accord
+triad	triade
+root	fondamentale
+arpeggio	arpège
+block chords	accords plaqués
+piano key | white key | black key	touche
+loop	boucle
+progression | chord progression	grille | enchaînement
+home chord	accord de tonique | tonique | accord de repos | accord maison
+home note	tonique | note de départ | note maison
+tonic	tonique
+numeral | Roman numeral	degré | chiffre romain
+strong move	mouvement fort
+weak move	mouvement faible
+signpost	panneau
+connector	relais
+shuttle	navette
+scale	gamme
+mode	mode
+Ionian	ionien
+Dorian	dorien
+Phrygian	phrygien
+Lydian	lydien
+Mixolydian	mixolydien
+Aeolian | natural minor	éolien | mineur naturel
+Locrian	locrien
+centre of gravity	centre de gravité
+diatonic	diatonique
+chromatic	chromatique
+borrowed chord	accord d’emprunt | accords d’emprunt | emprunt
+mode mixture	emprunt modal
+relative minor | relative major | relative key	relatif | relative
+parallel minor | parallel major | parallel key	homonyme
+cadence	cadence
+plagal	plagal
+deceptive cadence	cadence rompue
+dominant	dominante
+subdominant	sous-dominante
+leading note | leading tone | leading-tone	sensible
+tendency tone	note attractive
+applied chord | applied dominant | secondary dominant	dominante secondaire | accord secondaire | accord appliqué
+tritone substitution | tritone substitute	substitution tritonique | substitut tritonique
+substitution	substitution
+Tonnetz	Tonnetz
+flip	bascule
+voice leading | voice-leading	conduite des voix
+mediant	médiante
+richer chord	accord enrichi
+seventh	septième | 7e
+diminished	diminué
+half-diminished	demi-diminué
+augmented	augmenté
+suspended	suspendu
+colour note	note de couleur
+slash chord	accord sur basse | accord renversé
+inversion	renversement
+voicing	disposition
+modulation	modulation
+transposition	transposition
+pentatonic	pentatonique
+hexatonic	hexatonique
+octatonic	octatonique
+torus	tore
+mirror	miroir
+negative harmony	harmonie négative
+theorem	théorème
+not yet heard	pas encore écouté
+sketchpad	carnet de croquis

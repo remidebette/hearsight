@@ -6,8 +6,8 @@ every page reads as one site.
 
 ## Voice
 
-- *Vous*, short sentences, the same plain and friendly tone as the English, for a beginner. No literal calque: say it
-  as a French musician would, keeping the meaning and every link.
+- *Vous*, short sentences, the same plain and friendly tone as the English, for a beginner. Not a translation: say it
+  as a French music teacher would, keeping the meaning, every fact and every link.
 - French typography: a no-break space (U+00A0) before `:` `;` `?` `!`, the typographic apostrophe `’`, « guillemets »
   with no-break spaces inside when quoting words. Numbers as in French text (`1 000`, `0,5`) only in prose, never in
   code or figures' data.
@@ -28,45 +28,12 @@ Roman numerals (I, IV, vi, ♭VII) stay as written.
 
 ## Words
 
-| English | Français |
-|---|---|
-| note, half step, whole step | note, demi-ton, ton |
-| interval, third (major / minor), fourth, fifth, tritone, octave | intervalle, tierce (majeure / mineure), quarte, quinte, triton, octave |
-| sharp, flat | dièse, bémol |
-| pitch class | classe de hauteur |
-| clock (the twelve notes in a circle) | horloge |
-| circle of fifths, line of fifths | cycle des quintes, ligne des quintes |
-| chord, triad, root | accord, triade, fondamentale |
-| major chord, minor chord | accord majeur, accord mineur |
-| arpeggio, block chords | arpège, accords plaqués |
-| loop, progression | boucle, grille (d’accords) |
-| home, home chord, home note | maison, accord maison, note maison (*tonique* when the English says tonic) |
-| key (of a song), piano key | tonalité, touche |
-| scale, mode, the modes' names | gamme, mode, ionien, dorien, phrygien, lydien, mixolydien, éolien, locrien |
-| bright, dark | clair, sombre |
-| borrowed chord, mode mixture | accord d’emprunt, emprunt modal |
-| relative key, parallel key | tonalité relative, tonalité homonyme |
-| numeral, Roman numerals | degré, chiffres romains |
-| strong move, weak move | mouvement fort, mouvement faible |
-| signpost, destination, connector (roles in a loop) | panneau, destination, relais |
-| shuttle | navette |
-| move (chord change), moves that work | enchaînement, les enchaînements qui marchent |
-| cadence (authentic, plagal, deceptive) | cadence (parfaite, plagale, rompue) |
-| dominant, subdominant, leading note, tendency tone | dominante, sous-dominante, sensible, note attractive |
-| applied chord / secondary dominant, tritone substitution | accord de passage vers…, dominante secondaire, substitution tritonique |
-| map of chords, Tonnetz | carte des accords, Tonnetz |
-| flip (P, L, R) | bascule (P, L, R) |
-| voice leading, voice | conduite des voix, voix |
-| mediant, chromatic mediant | médiante, médiante chromatique |
-| richer chords, seventh, colour note | accords enrichis, septième, note de couleur |
-| diminished, half-diminished, augmented, suspended | diminué, demi-diminué, augmenté, suspendu |
-| slash chord, inversion, voicing, bass | accord sur basse, renversement, disposition, basse |
-| modulation, transposition, pentatonic | modulation, transposition, pentatonique |
-| cycle, tour, torus, mirror, negative harmony | cycle, tour, tore, miroir, harmonie négative |
-| figure, tap, play, listen for, try | figure, touchez, jouer, écoutez, essayez |
-| Instrument (the panel), pads, Exquis | Instrument, pads, Exquis |
-| not yet heard | pas encore écouté |
-| Sketchpad | Carnet de croquis |
+The word for each notion is in [`../terms.tsv`](../terms.tsv), one column per language (the first form the one to
+write, the others accepted); `node scripts/i18n.mjs terms fr` lists the pieces whose English uses a notion and whose
+French none of its words. Two choices to keep in mind:
+- "home", "home chord", "home note": « tonique », « accord de tonique », or a natural turn (« revenir au point de
+  départ », « se poser »); « la maison » only now and then, as an image.
+- "applied chord": « dominante secondaire » (« le II de… » for an applied ii).
 
 The tabs: Départ, Notes, Accords, Boucles, Modes (Clair et sombre), Enchaînements (Les enchaînements qui marchent),
 Carte (La carte des accords), Septièmes (Accords enrichis), Tonalités (Autres tonalités), Maths (Maths pour le

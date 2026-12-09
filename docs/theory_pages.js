@@ -236,17 +236,17 @@ GuideTheory.run(function () {
   // click, as before; a tap on a note or a side, or a press held and swept over more of them, builds a chord of every
   // note touched, named from the left note of the first thing touched (Theory.builtChord: C triangle then the side
   // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse the sweep starts at
-  // once; on a touch screen after a hold (HOLD ms without moving), so that a finger moving at once still scrolls the
+  // once; on a touch screen after a hold (HOLD ms without moving; 260 was felt as too long), so that a finger moving at once still scrolls the
   // page. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
   // once: the drawing's own onBuilt(b) runs, with b: {tonic,
   // notes, items, chord: builtChord's answer or null, name} (set by onBuilt(svg, f)), or, without one, the chord plays and its name shows.
   // The touched parts are drawn over the triangles (.tz-built) until the next tap. Pure geometry: tzGeometry, tzHit.
   // The bar's Tonnetz menu (GuideSound.tonnetz(), read at each press) narrows this, so that a slip does not play
   // something else: "triads", a sweep that names a chord of three notes (°, +, sus2, sus4 besides the triangles);
-  // "sevenths" (the default), of up to four notes; "extensions", of any size; "all", everything, a lone note or side
-  // and notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed)
-  // and a lone note or side is a tap on the triangle it lies on.
-  const HOLD = 260, TZ = { node: 0.17, band: 0.12 };
+  // "sevenths" (the default), of up to four notes; "extensions", of any size; "all", everything, a lone note and
+  // notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed) and a
+  // lone note is a tap on the triangle it lies on. A tap on a side plays its two notes under every choice.
+  const HOLD = 180, TZ = { node: 0.17, band: 0.12 };
   const TZ_MOST = { triads: 3, sevenths: 4, extensions: Infinity, all: Infinity };
   const tzMode = () => (typeof GuideSound !== "undefined" && GuideSound.tonnetz ? GuideSound.tonnetz() : "sevenths");
   // The corners of a triangle and their notes: a major triangle points up, a minor one down; of its two corners on a
@@ -276,6 +276,15 @@ GuideTheory.run(function () {
       return ys.length === 3 && (c.min ? Math.abs(ys[0] - ys[1]) < 0.5 && ys[2] - ys[1] > 1 : Math.abs(ys[1] - ys[2]) < 0.5 && ys[1] - ys[0] > 1);
     });
   }
+  // Whether a triangle can be seen and tapped now: not faded out (its opacity and its groups', as Start's story fades
+  // its triangles in over the piano), hidden, or out of the pointer's reach
+  function tzShown(el, svg) {
+    const st = getComputedStyle(el);
+    if (st.visibility === "hidden" || st.pointerEvents === "none") return false;
+    let o = 1;
+    for (let n = el; n && n !== svg.parentNode; n = n.parentNode) o *= +getComputedStyle(n).opacity;
+    return o > 0.1;
+  }
   // Every part of the drawing that can be touched, in screen pixels: notes, sides (each once, its left note first) and
   // triangles, from the polygons' points as drawn now (their place on the screen: getScreenCTM)
   function tzGeometry(svg) {
@@ -284,7 +293,7 @@ GuideTheory.run(function () {
     let size = 0;
     for (const el of svg.querySelectorAll(".tr")) {
       const c = tzChord(el);
-      if (!c || el.getClientRects().length === 0) continue;
+      if (!c || el.getClientRects().length === 0 || !tzShown(el, svg)) continue;
       const m = el.getScreenCTM();
       if (!m) continue;
       const pts = el.getAttribute("points").trim().split(/\s+/).map((q) => q.split(",").map(Number))
@@ -396,8 +405,10 @@ GuideTheory.run(function () {
     }
     function clear() { items = []; layer.replaceChildren(); }
     // the name of the last chord played by a press on the drawing, a triangle's tap too, in a line under it; set
-    // once the page's own handlers have run, under the drawing then in place (a page may draw it again on a tap)
-    function say(text) {
+    // once the page's own handlers have run, under the drawing then in place (a page may draw it again on a tap).
+    // The name is a button that plays the chord again, `again()`, so that a chord found by a sweep can be heard
+    // again without another sweep (only its sound: the page's own use of a tap, a sketch's pick, is not repeated)
+    function say(text, again) {
       const host = svg.parentNode;
       setTimeout(() => {
         const now = svg.isConnected ? svg : host && host.querySelector("svg");
@@ -409,7 +420,13 @@ GuideTheory.run(function () {
           line.setAttribute("aria-live", "polite");
           now.after(line);
         }
-        line.textContent = text;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tz-again";
+        button.title = typeof GuideSite === "object" && GuideSite.t ? GuideSite.t("Play it again") : "Play it again";
+        button.textContent = "▶ " + text;
+        button.addEventListener("click", again);
+        line.replaceChildren(button);
       });
     }
     function add(x, y) {
@@ -434,10 +451,10 @@ GuideTheory.run(function () {
       const got = items;
       if (!got.length) return;
       // a lone triangle, or a lone note drawn as a button of its own, keeps the drawing's own tap; unless the menu
-      // says "all", a lone note or side is a tap on the triangle it lies on (a slip near a triangle's edge)
+      // says "all", a lone note is a tap on the triangle it lies on (a slip near a triangle's edge)
       const button = got.length === 1 && got[0].kind === "note"
         ? document.elementFromPoint(...got[0].at[0])?.closest('[data-pc][role="button"]') : null;
-      const under = got.length === 1 && mode !== "all" && got[0].kind !== "triangle" ? tzTri(geo, ...first) : null;
+      const under = got.length === 1 && mode !== "all" && got[0].kind === "note" ? tzTri(geo, ...first) : null;
       const lone = got.length > 1 ? null : got[0].kind === "triangle" ? got[0].tri.el : button || (under && under.el);
       if (lone && svg.contains(lone)) {
         clear();
@@ -450,15 +467,17 @@ GuideTheory.run(function () {
         return;
       }
       swallowUntil = performance.now() + 500;
-      // a lone note or side, or a sweep that names nothing, plays nothing unless the menu says "all"
-      const kept = got.length > 1 ? tzNamed(got, mode) : mode === "all" ? got : [];
+      // a lone side plays its two notes whatever the menu; a sweep that names nothing plays nothing unless it says "all"
+      const kept = got.length > 1 ? tzNamed(got, mode) : got;
       if (!kept.length) { clear(); return; }
       items = kept;
       const b = tzBuilt(kept, names);
       draw(b.name);
-      say(b.name);
+      say(b.name, () => soundBuilt(b));
       const own = builtBy.get(svg);
-      if (own) own(b); else soundBuilt(b);
+      // a drawing that lights the chord itself (its f answers true) keeps only the sides drawn, which it cannot light
+      if (own) { if (own(b) === true) for (const e of layer.querySelectorAll(":not(.tz-side)")) e.remove(); }
+      else soundBuilt(b);
     }
     // a click right after a press that built a chord is not the triangle's tap
     svg.addEventListener("click", (e) => {
@@ -466,7 +485,7 @@ GuideTheory.run(function () {
       else if (e.target.closest && e.target.closest(".tr")) {
         layer.replaceChildren();
         const c = tzChord(e.target.closest(".tr"));
-        if (c) say(name(c));
+        if (c) say(name(c), () => sound(c));
       }
     }, true);
     // mouse and pen: the sweep starts at once

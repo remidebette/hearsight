@@ -129,7 +129,8 @@ a switch EN | FR in the bar (the choice kept; a first visit with a French browse
 words through `GuideSite.t("English {name}", {name})`. After changing a page's English, `node scripts/i18n.mjs update fr`
 brings the catalogues up to date (new pieces added empty, old ones kept at the end for reuse), `status fr` counts what is
 translated, `missing fr notes.html` lists what is left, and `check fr` (also in `scripts/i18n.test.mjs`) refuses a
-translation whose tags, links or `{names}` differ from its English.
+translation whose tags, links or `{names}` differ from its English. The words chosen for each notion, one column per
+language, are in `docs/i18n/terms.tsv`; `terms fr` lists the translations that use none of them (a report to read).
 
 **Git hooks** (once per clone): `git config core.hooksPath .githooks`. Before each commit,
 `scripts/commit_guard.py` checks the staged changes and the message against the content rules (the

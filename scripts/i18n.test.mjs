@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANGS, check, pieces, scriptStrings, translatePage } from "./i18n.mjs";
+import { LANGS, check, gapsIn, pieces, readTerms, scriptStrings, translatePage } from "./i18n.mjs";
 import { langLinks, publicPage } from "./build_guides.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -86,6 +86,22 @@ describe("Do Ré Mi names (GuideSite.solfege)", () => {
 describe("the catalogues", () => {
   it("keep in each translation the English's tags, links and {names}", () => {
     for (const lang of Object.keys(LANGS)) expect(check(lang)).toEqual([]);
+  });
+});
+
+describe("the words chosen for each notion (docs/i18n/terms.tsv)", () => {
+  const terms = readTerms();
+  it("give every notion a word in each language", () => {
+    for (const lang of Object.keys(LANGS)) for (const t of terms) expect(t[lang] && t[lang].length, t.en[0]).toBeTruthy();
+  });
+  it("find a translation that uses none of a notion's words, plurals and tags aside", () => {
+    const gaps = gapsIn([
+      { en: 'Two <a href="x">half steps</a> up', tr: 'Deux <a href="x">demi-tons</a> plus haut' },
+      { en: "A major third", tr: "Des tierces majeures" },
+      { en: "Back to the home chord", tr: "Retour à l’accord de tonique" },
+      { en: "A half step up", tr: "Un semi-ton plus haut" },
+      { en: "The interval", tr: "" }], "fr", terms);
+    expect(gaps.map((g) => [g.term, g.want])).toEqual([["half step", "demi-ton"]]);
   });
 });
 
