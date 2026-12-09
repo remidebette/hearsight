@@ -18,6 +18,9 @@ fr: <a href="#ladder">Jazzifie une boucle</a>
 en: <a href="#forms">Forms: turnarounds, blues, Coltrane changes</a>
 fr: <a href="#forms">Formes : turnarounds, blues, changements de Coltrane</a>
 
+en: <a href="#upper">Upper structures</a>
+fr: <a href="#upper">Structures supérieures</a>
+
 en: <a href="proofs.html#proved-shapes">What is proved ↗</a>
 fr: <a href="proofs.html#proved-shapes">Ce qui est démontré ↗</a>
 
@@ -177,6 +180,30 @@ fr: <strong>Les changements de Coltrane</strong> sur C : Dm7, E♭7 A♭maj7, B
 en: <strong>Listen for</strong> (not yet heard by anyone): in the blues, is the ♯IV°7 in bar 6 a passing chord or a surprise?
 fr: <strong>Écoute</strong> (à écouter) : dans le blues, le ♯IV°7 de la mesure 6 est-il un passage ou une surprise ?
 
+en: Upper structures
+fr: Structures supérieures
+
+en: Keep the dominant's root and <a href="#guide-tones">guide tones</a> in the left hand and play a plain triad with the right: its notes the chord lacks become <a href="#tensions">tensions</a>. Pick a triad and hear what it adds.
+fr: Garde la fondamentale et les <a href="#guide-tones">notes guides</a> de la dominante à la main gauche, et joue une simple triade à la main droite : ses notes absentes de l’accord deviennent des <a href="#tensions">tensions</a>. Choisis une triade et écoute ce qu’elle ajoute.
+
+en: The triad on top
+fr: La triade au-dessus
+
+en: The Tonnetz of the key, the dominant seventh dimmed and the triad above it lit, the notes it adds ringed
+fr: Le Tonnetz de la tonalité, la septième de dominante estompée et la triade au-dessus allumée, les notes ajoutées cerclées
+
+en: <strong class="fig-n">Figure J5</strong> <b class="cap">Try</b> play II, then ♭III, then ♭VI over the same V7, and watch which notes of each triangle get ringed.<br><b class="cap cap-ear">Listen for</b> which triad sounds bright, and which dark and ready to fall home?
+fr: <strong class="fig-n">Figure J5</strong> <b class="cap">Essaie</b> joue II, puis ♭III, puis ♭VI sur le même V7, et regarde quelles notes de chaque triangle sont cerclées.<br><b class="cap cap-ear">Écoute</b> quelle triade sonne lumineuse, et laquelle sombre, prête à retomber sur la tonique ?
+
+en: The nine triads and their names: Wikipedia, “Upper structure”, section “Shorthand notation” (revision of 22 February 2026), which cites M. Levine, <em>The Jazz Piano Book</em>, 1989, ch. 14, pp. 109–124 (not read here). The tensions each adds are computed: the triad's notes the dominant seventh does not hold, named above its root; stated and proved in the spec for every root (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Les neuf triades et leurs noms : Wikipédia (en anglais), “Upper structure”, section “Shorthand notation” (version du 22 février 2026), qui cite M. Levine, <em>The Jazz Piano Book</em>, 1989, chap. 14, pp. 109–124 (non lu ici). Les tensions qu’ajoute chacune sont calculées : les notes de la triade que la septième de dominante ne contient pas, nommées au-dessus de sa fondamentale ; énoncé et démontré dans la spécification pour chaque fondamentale (<a href="proofs.html#proved-shapes">preuves</a>).
+
+en: More: the nine triads
+fr: Pour aller plus loin : les neuf triades
+
+en: Over C7 (C E G B♭): <strong>II</strong> D adds 9 ♯11 13; <strong>♭III</strong> E♭ adds ♯9; <strong>♭V</strong> G♭ adds ♭9 ♯11; <strong>♭VI</strong> A♭ adds ♯9 ♭13; <strong>VI</strong> A adds ♭9 13. Minor triads: <strong>i</strong> Cm adds ♯9; <strong>♭ii</strong> D♭m adds ♭9 ♭13; <strong>♭iii</strong> E♭m adds ♯9 ♯11; <strong>♯iv</strong> F♯m adds ♭9 ♯11 13. II and VI keep the natural 9 or 13 (bright); ♭III, ♭VI and the minor ones raise or lower them (altered, dark). On the grid each is one triangle near the dominant's shape.
+fr: Sur C7 (C E G B♭) : <strong>II</strong> D ajoute 9 ♯11 13 ; <strong>♭III</strong> E♭ ajoute ♯9 ; <strong>♭V</strong> G♭ ajoute ♭9 ♯11 ; <strong>♭VI</strong> A♭ ajoute ♯9 ♭13 ; <strong>VI</strong> A ajoute ♭9 13. Triades mineures : <strong>i</strong> Cm ajoute ♯9 ; <strong>♭ii</strong> D♭m ajoute ♭9 ♭13 ; <strong>♭iii</strong> E♭m ajoute ♯9 ♯11 ; <strong>♯iv</strong> F♯m ajoute ♭9 ♯11 13. II et VI gardent la 9 ou la 13 naturelle (lumineux) ; ♭III, ♭VI et les mineures les haussent ou les baissent (altéré, sombre). Sur la grille, chacune est un triangle près de la forme de la dominante.
+
 en: <small>Previous</small>Other keys
 fr: <small>Précédent</small>Autres tonalités
 
@@ -275,3 +302,6 @@ fr: {rung} : {pairs}.
 
 js: {rung}: nothing changes here.
 fr: {rung} : rien ne change ici.
+
+js: {triad} over {dom} (US{label}): adds {added}.
+fr: {triad} sur {dom} (US{label}) : ajoute {added}.

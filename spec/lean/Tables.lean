@@ -184,6 +184,7 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
   guidetones.tsv  a chord `root:shape`, its guide tones, third then seventh (`guideTones`)
                                                 for the 20 shapes on the 12 roots (Shapes.lean)
   coltrane.tsv  a home note, the major-third cycle on it, each chord `root:shape` (`coltraneCycle`)
+  upper.tsv     a root, an upper structure's label, its triad `root:shape` and its tensions (`upperTensions`)
   tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
               "none" when the chord holds a note outside it)
                                                 for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
@@ -1403,6 +1404,11 @@ def guideTonesTable : String := String.join <| Shapes.names.flatMap fun s => all
 def coltraneTable : String := String.join <| allPCs.map fun r =>
   s!"{r}\t{" ".intercalate ((Shapes.coltraneCycle r).map shapedItem)}\n"
 
+/-- The nine upper structures over the dominant seventh on each root: the label, the triad and its tensions. -/
+def upperTable : String := String.join <| allPCs.flatMap fun r => Shapes.upperStructures.map fun u =>
+  s!"{r}	{u.1}	{shapedItem (r + u.2.1, u.2.2)}	{",".intercalate ((Shapes.upperTensions r (r + u.2.1, u.2.2)).map toString)}
+"
+
 /-- Each shape on each root in each mode on C: its tensions. -/
 def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
   let ts := match Shapes.tensions (r, s) (modeSteps m) with
@@ -1504,6 +1510,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "guidetones.tsv") guideTonesTable
     IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
     IO.FS.writeFile (dir / "coltrane.tsv") coltraneTable
+    IO.FS.writeFile (dir / "upper.tsv") upperTable
     IO.FS.writeFile (dir / "torus.tsv") torusTable
     IO.FS.writeFile (dir / "octaveregions.tsv") octaveRegionsTable
     IO.FS.writeFile (dir / "bands.tsv") bandsTable

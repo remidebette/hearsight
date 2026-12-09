@@ -1407,6 +1407,10 @@ theorem	Shapes.tensions_outside	propext, Classical.choice, Quot.sound	Shapes.ten
 def	Shapes.coltraneCycle	propext	PC → List Shapes.Shaped	11407939891015486596
 theorem	Shapes.coltrane_homes	propext, Classical.choice, Quot.sound	∀ (r : PC), List.map (fun x => x.fst) (List.filter (fun x => x.snd == "maj7") (Shapes.coltraneCycle r)) = [r + 8, r + 8 + 8, r + 8 + 8 + 8] ∧ r + 8 + 8 + 8 = r
 theorem	Shapes.coltrane_dominants	propext, Classical.choice, Quot.sound	∀ (r : PC),   (((Shapes.coltraneCycle r).zip (Shapes.coltraneCycle r).tail).all fun x =>       match x with       | (a, b) => a.snd != "7" || a.fst == b.fst + 7) =     true
+def	Shapes.upperStructures	propext	List (String × PC × String)	17773696843304875734
+def	Shapes.upperTensions	propext, Classical.choice, Quot.sound	PC → Shapes.Shaped → List PC	12054846876898249418
+theorem	Shapes.upper_from_C	propext, Classical.choice, Quot.sound	List.map (fun u => Shapes.upperTensions 0 (u.snd.fst, u.snd.snd)) Shapes.upperStructures = [[2, 6, 9], [3], [1, 6], [3, 8], [1, 9], [3], [1, 8], [3, 6], [1, 6, 9]]
+theorem	Shapes.upper_shift	propext, Classical.choice, Quot.sound	∀ (r : PC), (Shapes.upperStructures.all fun u => Shapes.upperTensions r (r + u.snd.fst, u.snd.snd) == List.map (fun x => r + x) (Shapes.upperTensions 0 (u.snd.fst, u.snd.snd))) = true
 def	ModeChain.chainNote		{n : Nat} → [NeZero n] → Fin n → Nat → Fin n	6268655432083919258
 def	ModeChain.window		{n : Nat} → [NeZero n] → Fin n → Nat → Nat → List (Fin n)	9625397331552685280
 theorem	ModeChain.chainNote_add	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (a b : Nat), ModeChain.chainNote g (a + b) = ModeChain.chainNote g a + ModeChain.chainNote g b

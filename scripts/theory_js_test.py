@@ -217,7 +217,8 @@ def tables():
 def shape_tables():
     """What the port of hearsight/shapes.py needs: the groups the guide shows (GROUPS), how a shape is written after
     the root and in words (SHOWN, WORDS), its numeral's suffix and kind (theory.SUFFIX and kind), the pads searched for
-    a footprint (REACH) and the Jazz tab's progressions and forms (PROGRESSIONS, FORMS). The shapes' distances are TABLES.qualities."""
+    a footprint (REACH), the Jazz tab's progressions and forms (PROGRESSIONS, FORMS) and upper structures
+    (UPPER_STRUCTURES). The shapes' distances are TABLES.qualities."""
     every = shapes.SHAPES
     return {
         "groups": {g: list(ss) for g, ss in shapes.GROUPS.items()}, "shown": dict(shapes.SHOWN), "words": dict(shapes.WORDS),
@@ -225,6 +226,7 @@ def shape_tables():
         "reach": shapes.REACH,
         "progressions": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.PROGRESSIONS],
         "forms": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.FORMS],
+        "upper": [[label, int(d), s] for label, d, s in shapes.UPPER_STRUCTURES],
     }
 
 
@@ -439,6 +441,7 @@ process.stdin.on("end", () => {
   out.tensionNames = JSON.stringify(T.TENSION_NAMES);
   out.tensions = T.ALL_SHAPED.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => {
     const ts = T.keyTensions(c, h, m.name); return ts === null ? "none" : ts.map((t) => t.note + ":" + t.name + (t.avoid ? "!" : "")).join(","); })));
+  out.upper = R.flatMap((r) => T.upperStructures(r).map((u) => [u.label, sh(u.triad), u.tensions.join(","), u.names.join(",")].join("/")));
   const small = [...T.SHAPE_GROUPS["three notes"], ...T.FOUR];
   out.voices = small.flatMap((a) => T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).map((b) => { const xs = T.shapeNotes([0, a]), ys = T.shapeNotes(b);
     return [T.stepsApart(xs, ys), T.largestApart(xs, ys), vs(T.voices(xs, ys)), T.pairings(xs, ys).length].join("\t"); }));
@@ -656,6 +659,9 @@ def shape_checks(report, got, item, vl):
     tn = lambda ts: "none" if ts is None else ",".join(f"{t.note}:{t.name}{'!' if t.avoid else ''}" for t in ts)  # noqa: E731
     report("every chord's tensions and avoid notes in the 7 modes on C, D and F♯ (shapes.key_tensions)", got["tensions"],
            [tn(shapes.key_tensions(c, pitch.PitchClass(h), n)) for c in shapes.ALL for h in (0, 2, 6) for n in modes.BRIGHTNESS])
+    report("the nine upper structures over the dominant seventh on the 12 roots (shapes.upper_structures)", got["upper"],
+           ["/".join([u.label, sh(u.triad), ",".join(str(int(x)) for x in u.tensions), ",".join(u.names)])
+            for h in NOTES for u in shapes.upper_structures(pitch.PitchClass(h))])
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:

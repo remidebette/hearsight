@@ -37,7 +37,10 @@ spells them).
   tritone substitute (`two_five_one`), the key's sevenths by falling fifths and ii7 ♭II7 Imaj7 (`falling_fifths`);
 - the triads in each shape (`triads_in_shapes`), a note added to C and Cm (`added_C`), and the two triads of a flip
   together (`flip_unions`): L a major seventh, R a minor seventh, P no shape (both thirds on one root);
-- the sevenths of the major and the natural minor scale (`key_sevenths`).
+- the sevenths of the major and the natural minor scale (`key_sevenths`);
+- for the Jazz tab: the guide tones (`guide_tones_from_C`), tensions and avoid notes (`major_avoid_notes`), the
+  major-third cycle (`coltrane_homes`) and the nine upper structures over a dominant seventh (`upper_from_C`,
+  `upper_shift`).
 
 Compared with the Python by scripts/spec_test.py (shapes.tsv, shapechange.tsv, shapetriads.tsv,
 modesevenths.tsv). The seventh chords round the diminished sevenths are drawn by R. Cohn, *Audacious Euphony*
@@ -526,6 +529,34 @@ theorem coltrane_homes : ∀ r : PC,
 /-- Every dominant seventh of the cycle is the V of the chord after it: each new home is reached by its own V7. -/
 theorem coltrane_dominants : ∀ r : PC,
     ((coltraneCycle r).zip (coltraneCycle r).tail).all (fun (a, b) => a.2 != "7" || a.1 == b.1 + 7) = true := by
+  decide
+
+
+
+/-! ## Upper structures (the Jazz tab's figure J5) -/
+
+/-- The nine upper structures of the shorthand notation: a triad above a dominant seventh, named by its root above the
+    dominant's (capitals major, small letters minor), its distance above the root and its shape (the Python's
+    `shapes.UPPER_STRUCTURES`). On 12 notes. Source: Wikipedia, "Upper structure", section "Shorthand notation",
+    after M. Levine, *The Jazz Piano Book*, 1989, ch. 14. -/
+def upperStructures : List (String × PC × String) :=
+  [("II", 2, ""), ("♭III", 3, ""), ("♭V", 6, ""), ("♭VI", 8, ""), ("VI", 9, ""),
+   ("i", 0, "m"), ("♭ii", 1, "m"), ("♭iii", 3, "m"), ("♯iv", 6, "m")]
+
+/-- The tensions an upper structure adds over the dominant seventh on `r`: the notes of the triad `t` the chord does not
+    hold, by their distance above `r` (`shapes.upper_structures`). -/
+def upperTensions (r : PC) (t : Shaped) : List PC :=
+  (allPCs.map (r + ·)).filter fun x => (notesOf t).contains x && !(notesOf (r, "7")).contains x
+
+/-- Over C7: USII D adds 9 ♯11 13; US♭III E♭ ♯9; US♭V G♭ ♭9 ♯11; US♭VI A♭ ♯9 ♭13; USVI A ♭9 13; USi Cm ♯9; US♭ii D♭m
+    ♭9 ♭13; US♭iii E♭m ♯9 ♯11; US♯iv F♯m ♭9 ♯11 13. -/
+theorem upper_from_C : upperStructures.map (fun u => upperTensions 0 (u.2.1, u.2.2)) =
+    [[2, 6, 9], [3], [1, 6], [3, 8], [1, 9], [3], [1, 8], [3, 6], [1, 6, 9]] := by
+  decide
+
+/-- The tensions move with the root: over any dominant, those over C7 moved up to it. -/
+theorem upper_shift : ∀ r : PC, upperStructures.all
+    (fun u => upperTensions r (r + u.2.1, u.2.2) == (upperTensions 0 (u.2.1, u.2.2)).map (r + ·)) = true := by
   decide
 
 end Shapes

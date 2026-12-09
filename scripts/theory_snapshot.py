@@ -1344,6 +1344,7 @@ def snap_shapes():
             for f in (shapes.progression, shapes.steps, shapes.guide_steps)}
     out["shapes.guide_tones"] = table([(c,) for c, in four], shapes.guide_tones)
     out["shapes.coltrane_cycle"] = table([(h,) for h in notes12], shapes.coltrane_cycle)
+    out["shapes.upper_structures"] = table([(h,) for h in notes12], shapes.upper_structures)
     out["shapes.key_tensions"] = table([(c, h, m) for c, in four for h in homes for m in modes.BRIGHTNESS], shapes.key_tensions)
     out["modes.borrowing_notes"] = table([(shapes.notes(c), h, m) for c, in four for h in homes for m in modes.BRIGHTNESS],
                                          modes.borrowing_notes)

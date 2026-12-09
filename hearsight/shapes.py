@@ -478,7 +478,10 @@ def _from_home(name: str, cs: Sequence[Chord], tonic: PitchClass) -> Progression
 # 63-64); a twelve-bar blues made from Steedman's skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61),
 # the ii-V before IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar
 # 6 (Rule 6, p. 68), sevenths throughout (the optional rules, p. 69), one chord per bar but two in bars 4, 11 and 12; the cycle of keys a major third apart
-# (`coltrane_cycle`)
+# (`coltrane_cycle`); rhythm changes, an A section and the bridge of the 32-bar AABA form: I vi ii V twice, then I I7
+# IV iv I V I, and the bridge's chain of dominants III7 VI7 II7 V7, two bars each, back to I (Wikipedia, "Rhythm
+# changes", section "Chords", revision of 27 September 2026, which cites M. Spitzer, Jazz Theory Handbook, 2001, pp. 67-68,
+# 81, not read here; sevenths ours: maj7 on I and IV, m7 on vi, ii and iv)
 FORMS: tuple[Progression, ...] = (
     _p("Imaj7 vi7 ii7 V7", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")),
     _p("Imaj7 VI7 ii7 V7", (0, "maj7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),
@@ -487,6 +490,9 @@ FORMS: tuple[Progression, ...] = (
     _p("Jazz blues, twelve bars", (0, "7"), (5, "7"), (0, "7"), (7, "m7"), (0, "7"), (5, "7"), (6, "dim7"), (0, "7"),
        (9, "7"), (2, "m7"), (7, "7"), (0, "7"), (9, "7"), (2, "m7"), (7, "7")),
     _from_home("Coltrane changes", coltrane_cycle(PitchClass(0)), PitchClass(0)),
+    _p("Rhythm changes, A and bridge", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
+       (0, "maj7"), (0, "7"), (5, "maj7"), (5, "m7"), (0, "maj7"), (7, "7"), (0, "maj7"),
+       (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
 )
 
 
@@ -565,3 +571,40 @@ def tensions(c: Chord, scale: Sequence[PitchClass]) -> list[Tension] | None:
 def key_tensions(c: Chord, tonic: PitchClass, mode: ScaleName) -> list[Tension] | None:
     """The chord's tensions in the mode on `tonic` (tensions over the mode's notes)."""
     return tensions(c, [up(tonic, d) for d in scales.steps(mode)])
+
+
+# ---------- upper structures ----------
+
+# An **upper structure**: a major or minor triad played above a dominant seventh chord, the left hand on its root (or
+# its guide tones), so that the triad's notes the chord does not hold are its tensions. The nine of the shorthand
+# notation, each named by the triad's root above the dominant's (capitals major, small letters minor) with the triad's
+# distance above the root and its shape: over C7, USII is D (9, ♯11, 13), US♭III E♭ (♯9), US♭V G♭ (♭9, ♯11), US♭VI A♭
+# (♯9, ♭13), USVI A (♭9, 13), USi Cm (♯9), US♭ii D♭m (♭9, ♭13), US♭iii E♭m (♯9, ♯11), US♯iv F♯m (♭9, ♯11, 13).
+# Source: Wikipedia, "Upper structure", section "Shorthand notation" (revision of 22 February 2026), which cites
+# M. Levine, The Jazz Piano Book, 1989, ch. 14, pp. 109-124 (not read here); the tensions are computed, not copied.
+# Distances on the 12-note clock.
+UPPER_STRUCTURES: tuple[tuple[str, Interval, Shape], ...] = (
+    ("II", Interval(2), ""), ("♭III", Interval(3), ""), ("♭V", Interval(6), ""), ("♭VI", Interval(8), ""),
+    ("VI", Interval(9), ""), ("i", Interval(0), "m"), ("♭ii", Interval(1), "m"), ("♭iii", Interval(3), "m"),
+    ("♯iv", Interval(6), "m"))
+
+
+class Upper(NamedTuple):
+    """An upper structure over a dominant seventh: its label (UPPER_STRUCTURES), the triad, and the triad's notes the
+    chord does not hold, by their distance above the chord's root (its tensions), with their names (TENSION_NAMES)."""
+    label: str
+    triad: Chord
+    tensions: list[PitchClass]
+    names: list[str]
+
+
+def upper_structures(root: PitchClass) -> list[Upper]:
+    """The nine upper structures over the dominant seventh on `root`, in UPPER_STRUCTURES' order. On C7: USII D, its
+    tensions D F♯ A (9 ♯11 13); US♭III E♭, only E♭ (♯9), its G and B♭ being the chord's fifth and seventh."""
+    dom = notes(Chord(root, "7"))
+    out = []
+    for label, d, shape in UPPER_STRUCTURES:
+        triad = Chord(up(root, d), shape)
+        extra = sorted((x for x in notes(triad) if x not in dom), key=lambda x: int(between(root, x)))
+        out.append(Upper(label, triad, extra, [TENSION_NAMES[int(between(root, x))] for x in extra]))
+    return out

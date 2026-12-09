@@ -1782,8 +1782,18 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     the two-five-one and the falling fifths on them proved), their steps through a progression tested only.
     Figure J2, tensions and avoid notes: the key's seven sevenths, each tension added on top, an avoid note a half
     step above a note of the chord (`shapes.tensions`, `key_tensions`; `Shapes.lean` `tensions`, `major_avoid_notes`;
-    Tymoczko p. 354 after Levine, *The Jazz Piano Book*). **Left:** not heard by anyone; upper-structure triads, a ladder from a loop to its reharmonisations, forms (turnarounds,
-    blues, rhythm changes), Coltrane's major-third cycles: the plan's later pull requests.
+    Tymoczko p. 354 after Levine, *The Jazz Piano Book*).
+    Figure J3, jazz up a loop: a pop loop climbed a rung at a time, sevenths, two-fives, tritone subs, ninths
+    (`variations.ladder`, `theory.js`'s `jazzLadder`; stated and checked in the spec). Figure J4, forms
+    (`shapes.FORMS`): four turnarounds, the chain of dominants, a twelve-bar jazz blues after Steedman (1984), the
+    Coltrane changes (`coltrane_cycle`, `Shapes.lean` `coltraneCycle`, its three homes an augmented triad, proved) and
+    rhythm changes, an A section and the bridge (Wikipedia, "Rhythm changes"; the sevenths ours). Figure J5, upper
+    structures: the nine triads of the shorthand notation over the key's V7, each with the tensions it adds
+    (`shapes.UPPER_STRUCTURES`, `upper_structures`; `Shapes.lean` `upperStructures`, `upperTensions`, `upper_from_C`,
+    `upper_shift`; compared by `spec_test.py` on every root, `upper.tsv`; source Wikipedia, "Upper structure", after
+    Levine ch. 14, the tensions computed). The tab is in French (`docs/i18n/fr/jazz.txt`).
+    **Left:** not heard by anyone (J1-J5); Levine's chapter itself not read; voicings (drop 2, shells) and the
+    blues' variants not built; rhythm changes' A section only once, not the whole AABA.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step
     along the chain of a generator changes one note; on 12 notes each mode is a window of seven fifths; Locrian
@@ -1883,8 +1893,8 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     of the maths should not be frightened; notions grow from tab to tab and none is taken for granted; something
     to play as early as possible; the maths last; the live listener a tool, not the main page.
     - *The journey* (`docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`): tabs Start, Notes, Chords,
-      Loops, Modes, Moves, Map, Sevenths, Keys, Jazz, Math, Proofs (one word each in the row, the plain name as title:
-      Start, Notes, Chords, Loops, Bright and dark, Moves that work, The map of chords, Richer chords, Other keys,
+      Loops, Modes, Moves, Grid, Sevenths, Keys, Jazz, Math, Proofs (one word each in the row, the plain name as title:
+      Start, Notes, Chords, Loops, Bright and dark, Moves that work, The grid of chords, Richer chords, Other keys,
       Jazz, Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
       `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `jazz.html`, `chains.html`, `proofs.html`; a Tools menu (the
       live listener, the sketchpad, the layouts; inside the app its live and study mode); Previous / Next at each

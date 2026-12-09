@@ -105,6 +105,7 @@ runs its `tables` executable, and compares each table with the Python on every r
   modesevenths  shapes.sevenths on the 7 modes
   guidetones  shapes.guide_tones on the 20 shapes on the 12 roots
   coltrane   shapes.coltrane_cycle on the 12 home notes
+  upper      shapes.upper_structures over the dominant seventh on the 12 roots
   tensions   shapes.key_tensions on the 20 shapes on the 12 roots in the 7 modes on C
   torus      triads.torus_note on the 12 places of the torus, torus_cell of the major triad there and torus_position
              of the notes of its major and minor triad (spec/lean/MusicSpec/Torus.lean: the Tonnetz on a torus)
@@ -1447,6 +1448,17 @@ def check_coltrane():
     return report("coltrane", len(rows), diffs, 12)
 
 
+def check_upper():
+    """Lean's `upperTensions` against shapes.upper_structures over the dominant seventh on every root."""
+    rows, diffs = read("upper.tsv"), []
+    py = {(str(r), u.label): (f"{int(u.triad.root)}:{u.triad.shape}", ",".join(str(int(x)) for x in u.tensions))
+          for r in range(12) for u in shapes.upper_structures(pc(r))}
+    for root, label, triad, tones in rows:
+        if py.get((root, label)) != (triad, tones):
+            diffs.append(f"{label} over {root}: Lean {triad} {tones}, Python {py.get((root, label))}")
+    return report("upper", len(rows), diffs, 12 * len(shapes.UPPER_STRUCTURES))
+
+
 def check_tensions():
     """Lean's `tensions` against shapes.key_tensions in the mode on C, every shape on every root in the 7 modes."""
     rows, diffs = read("tensions.tsv"), []
@@ -1823,9 +1835,9 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane()
+    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane() + check_upper()
     stated = check_statements(statements(lake), args.accept)
-    print(f"\n{93 - fails}/93 tables agree, {2 - stated}/2 checks of what is stated pass")
+    print(f"\n{94 - fails}/94 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)
 
 

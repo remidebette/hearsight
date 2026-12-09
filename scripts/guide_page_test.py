@@ -456,7 +456,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from hearsight import best_layout, exquis_lights, loop_shape, modes, moves, pads, regions, scales, triads, variations  # noqa: E402
 from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
-                             chord_tones, interval, up)
+                             Interval, chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
@@ -4531,17 +4531,18 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, shapes, sevenths, paths, tensions, ladders } = JSON.parse(input);
+  const { code, theory, names, shapes, sevenths, paths, tensions, ladders, uppers } = JSON.parse(input);
   const Theory = require(theory);
   // the page's own figures (docs/shapes.html: A and B; docs/jazz.html: J1), each list run on the page that holds its figure
-  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure", "ladderFigure"].map((n) =>
+  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure", "ladderFigure", "upperFigure"].map((n) =>
     `${n}: typeof ${n} === "undefined" ? null : ${n}`).join(", ") + " };")(Theory);
   process.stdout.write(JSON.stringify({
     shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
     sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
     paths: paths.map(([p, tonic, minor]) => f.progressionFigure([...Theory.PROGRESSIONS, ...Theory.FORMS][p], tonic, minor, names)),
     tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)),
-    ladders: ladders.map(([i, tonic, minor]) => f.ladderFigure(Theory.TABLES.variations.starts[i], tonic, minor, names)) }));
+    ladders: ladders.map(([i, tonic, minor]) => f.ladderFigure(Theory.TABLES.variations.starts[i], tonic, minor, names)),
+    uppers: uppers.map(([k, tonic, minor]) => f.upperFigure(k, tonic, minor, names)) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
@@ -4549,7 +4550,7 @@ SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "size"
 SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure")
 # The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): the same drawing helpers, its own figure
 JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText", "VT", "RUNG_LABELS")
-JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure", "ladderFigure")
+JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure", "ladderFigure", "upperFigure")
 SHAPE_MEASURES = {"halfSteps": "half_steps", "kept": "kept"}
 
 
@@ -4596,10 +4597,11 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     tension_cases = [([int(k.chord.root), k.chord.shape], t, minor) for t, minor in keys
                      for k in shapes.key_sevenths(PitchClass(t), "minor" if minor else "major")]
     ladder_cases = [(i, t, minor) for t, minor in keys for i in range(len(variations.STARTS))]
+    upper_cases = [(k, t, minor) for t, minor in keys for k in range(len(shapes.UPPER_STRUCTURES))]
     for name, runs in (("shapes.html", {"shapes": shape_cases, "sevenths": seventh_cases, "paths": [], "tensions": [],
-                                        "ladders": []}),
+                                        "ladders": [], "uppers": []}),
                        ("jazz.html", {"shapes": [], "sevenths": [], "paths": path_cases, "tensions": tension_cases,
-                                      "ladders": ladder_cases})):
+                                      "ladders": ladder_cases, "uppers": upper_cases})):
         done = subprocess.run([node, "-e", SHAPES_RUNNER], input=json.dumps({
             "code": cut[name], "theory": shared_files(docs)["theory"], "names": names, **runs}),
             capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
@@ -4794,6 +4796,20 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             for k, c in enumerate(r["chords"]):
                 bad += foot_bad(f"{where}, {r['id']} chord {k + 1}", c["foot"], shapes.Chord(PitchClass(c["chord"][0]), c["chord"][1]), t,
                                 r["chords"][k - 1]["foot"]["at"] if k else [0, 0])
+        bad += patch_bad(where, fig["patch"], t)
+    # Figure J5 (Jazz): the nine upper structures over the key's V7 in the 24 keys, against shapes.upper_structures
+    for fig, (k, t, minor) in zip(got["uppers"], upper_cases, strict=True):
+        n += 1
+        root = up(PitchClass(t), Interval(7))
+        u = shapes.upper_structures(root)[k]
+        where = f"docs/jazz.html, upperFigure {u.label} in {names[t]} {'minor' if minor else 'major'}"
+        if (fig["label"], fig["dom"], fig["triad"], fig["tensions"], fig["names"]) !=                 (u.label, [int(root), "7"], [int(u.triad.root), u.triad.shape], [int(x) for x in u.tensions], u.names):
+            bad.append(f"{where}: {fig['label']} {fig['triad']} {fig['tensions']}, not shapes.upper_structures' {u}")
+            continue
+        bad += foot_bad(f"{where}, the dominant", fig["domFoot"], shapes.Chord(root, "7"), t, [0, 0])
+        bad += foot_bad(f"{where}, the triad", fig["triadFoot"], u.triad, t, fig["domFoot"]["at"])
+        if not all(f"{nm} ({names[int(x)]})" in fig["say"] for nm, x in zip(u.names, u.tensions, strict=True)):
+            bad.append(f"{where}: the words {fig['say']!r} do not name what it adds")
         bad += patch_bad(where, fig["patch"], t)
     if len(re.findall(r'class="unheard"', page)) < 2 or 'class="unheard"' not in jazz:
         bad.append("docs/shapes.html or jazz.html: a figure without its mark not yet heard")
@@ -7569,7 +7585,7 @@ def main():
                         "voices, numeral and borrowing (shapes.key_chord)"),
                        ("shape paths", "the Jazz tab's presets: chords, numerals, guide tones, drawings and moves "
                         "(shapes.progression, steps, guide_tones, guide_steps), the key's sevenths; its tensions "
-                        "(shapes.key_tensions), each at the nearest copy of its note")):
+                        "(shapes.key_tensions), each at the nearest copy of its note; its upper structures over V7 (shapes.upper_structures)")):
         bad_, n_, size_ = shapes_runs[kind]
         passed.append(report(kind, bad_, n_, f" (docs/shapes.html on {size_}: {what}; one grid per key)", args.verbose))
     keys_runs = check_keys_page(node, page.parent)

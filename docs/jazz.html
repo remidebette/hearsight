@@ -36,6 +36,7 @@ try {
     <li><a href="#tensions">Tensions and avoid notes</a></li>
     <li><a href="#ladder">Jazz up a loop</a></li>
     <li><a href="#forms">Forms: turnarounds, blues, Coltrane changes</a></li>
+    <li><a href="#upper">Upper structures</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html#proved-shapes">What is proved ↗</a></li>
   </ol>
@@ -170,6 +171,27 @@ the hub between the <a class="term" data-term="cycle" href="chains.html#cycles">
 <p><strong>Listen for</strong> (not yet heard by anyone): in the blues, is the ♯IV°7 in bar 6 a passing chord or a
 surprise?</p>
 </details>
+<h2 id="upper">Upper structures</h2>
+<p>Keep the dominant's root and <a href="#guide-tones">guide tones</a> in the left hand and play a plain triad with the
+right: its notes the chord lacks become <a href="#tensions">tensions</a>. Pick a triad and hear what it adds.</p>
+<figure id="us-fig">
+<p class="keybar" id="us-list" role="group" aria-label="The triad on top"></p>
+<div class="sh-wrap"><svg id="us-svg" viewBox="0 0 356 314" role="group" aria-labelledby="us-t"><title id="us-t">The Tonnetz of the key, the dominant seventh dimmed and the triad above it lit, the notes it adds ringed</title></svg></div>
+<p class="say" id="us-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure J5</strong> <b class="cap">Try</b> play II, then ♭III, then ♭VI over the same V7, and watch which notes of each triangle get ringed.<br><b class="cap cap-ear">Listen for</b> which triad sounds bright, and which dark and ready to fall home?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The nine triads and their names:
+Wikipedia, “Upper structure”, section “Shorthand notation” (revision of 22 February 2026), which cites M. Levine,
+<em>The Jazz Piano Book</em>, 1989, ch. 14, pp. 109–124 (not read here). The tensions each adds are computed: the
+triad's notes the dominant seventh does not hold, named above its root; stated and proved in the spec for every root
+(<a href="proofs.html#proved-shapes">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the nine triads</summary>
+<p>Over C7 (C E G B♭): <strong>II</strong> D adds 9 ♯11 13; <strong>♭III</strong> E♭ adds ♯9; <strong>♭V</strong> G♭
+adds ♭9 ♯11; <strong>♭VI</strong> A♭ adds ♯9 ♭13; <strong>VI</strong> A adds ♭9 13. Minor triads: <strong>i</strong>
+Cm adds ♯9; <strong>♭ii</strong> D♭m adds ♭9 ♭13; <strong>♭iii</strong> E♭m adds ♯9 ♯11; <strong>♯iv</strong> F♯m adds
+♭9 ♯11 13. II and VI keep the natural 9 or 13 (bright); ♭III, ♭VI and the minor ones raise or lower them (altered,
+dark). On the grid each is one triangle near the dominant's shape.</p>
+</details>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
 </main>
 </div>
@@ -177,7 +199,8 @@ surprise?</p>
 <script src="theory_pages.js"></script>
 <script>
 // The figures of the Jazz tab: progressions of seventh chords (J1), whole chords or their guide tones only; tensions
-// (J2); a loop jazzed up a rung at a time (J3, Theory.jazzLadder); the forms (J4, Theory.FORMS). The music
+// (J2); a loop jazzed up a rung at a time (J3, Theory.jazzLadder); the forms (J4, Theory.FORMS); upper structures (J5,
+// Theory.upperStructures). The music
 // theory is hearsight/webui/theory.js's (Theory: PROGRESSIONS, progression, progressionSteps, guideTones, guideSteps,
 // keyChord, keySevenths, footprint, shapeTriangles, shapeLines, ringed); the key, the sound and the grid's notes are
 // docs/theory_pages.js's (g); this page's own rules are its drawings, the same as those of docs/shapes.html: the patch
@@ -530,6 +553,51 @@ TheoryPages.run(function (g) {
     if (b.dataset.fmChord !== undefined) { fm.at = +b.dataset.fmChord; renderForms(); sound(chordObj(fm.fig.chords[fm.at].chord), playKey()); }
   });
 
+  // ---------------------------------------------------------------- figure J5: upper structures
+  // upperFigure: the k-th upper structure (Theory.UPPER_STRUCTURES) over the key's V7, the dominant seventh on the note
+  // a fifth above the home note `tonic` (in a minor key too: its V7), named with `names`: the dominant and its drawing
+  // near the middle (place), the triad and its drawing near the dominant's, the notes it adds (Theory.upperStructures)
+  // with their names, and the words. Pure: scripts/guide_page_test.py runs it in Node for the nine in the 24 keys
+  // against shapes.upper_structures.
+  function upperFigure(k, tonic, minor, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+    const root = Theory.up(tonic, 7), dom = /** @type {[number, string]} */ ([root, "7"]), u = Theory.upperStructures(root)[k];
+    const domFoot = place(dom, tonic, CENTRE), triadFoot = place(u.triad, tonic, domFoot.at);
+    const domName = Theory.shapeName(dom, names), triadName = Theory.shapeName(u.triad, names);
+    return { label: u.label, dom, triad: u.triad, tensions: u.tensions, names: u.names, domFoot, triadFoot, patch: gridPatch(tonic),
+      say: t("{triad} over {dom} (US{label}): adds {added}.", { triad: triadName, dom: domName, label: u.label,
+        added: u.names.map((n, i) => `${n} (${names[u.tensions[i]]})`).join(", ") }) };
+  }
+  const us = { at: 0, fig: null };
+  function renderUpper() {
+    const f = upperFigure(us.at, g.tonic, g.minor, names);
+    us.fig = f;
+    const root = f.dom[0];
+    document.getElementById("us-list").innerHTML = Theory.upperStructures(root).map((u, i) => `<button type="button" data-us="${i}" aria-pressed="${i === us.at}">` +
+      `${Util.esc(u.label)} <small>${Util.esc(Theory.shapeName(u.triad, names))}</small></button>`).join("");
+    const svg = document.getElementById("us-svg");
+    drawGrid(svg, f.patch, [{ foot: f.domFoot, cls: "past" }, { foot: f.triadFoot, cls: "on" }], [], [], f.say);
+    for (const n of f.triadFoot.notes) if (f.tensions.includes(n.pc)) {
+      const dot = svg.querySelector(`.nd[data-at="${n.at.join(",")}"]`);
+      if (dot) dot.classList.add("tension");
+    }
+    document.getElementById("us-say").textContent = f.say;
+  }
+  // The dominant's root low, its guide tones, the triad on top
+  function hearUpper(f) {
+    g.soundBuilt({ notes: [...new Set([...Theory.guideTones(f.dom), ...Theory.shapeNotes(f.triad)])], chord: { chord: f.dom, bass: null }, tonic: f.dom[0],
+      name: `${Theory.shapeName(f.triad, names)}/${Theory.shapeName(f.dom, names)}` }, playKey());
+  }
+  document.getElementById("us-fig").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.us === undefined) return;
+    stopExtra();
+    us.at = +b.dataset.us;
+    renderUpper();
+    hearUpper(us.fig);
+  });
+
   // A new key: the figures start again from the key's home note
   function keyChanged() {
     names = g.names;
@@ -537,7 +605,7 @@ TheoryPages.run(function (g) {
     tn.at = 0;
     ld.at = 0;
     fm.at = 0;
-    renderProgression(); renderTensions(); renderLadder(); renderForms();
+    renderProgression(); renderTensions(); renderLadder(); renderForms(); renderUpper();
   }
   g.onKey(keyChanged);
   keyChanged();
