@@ -1,0 +1,634 @@
+# change.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: The grid of chords · Hearsight guides
+fr: La grille des accords · Guides Hearsight
+
+en: <a href="#flips">One chord, three neighbours</a>
+fr: <a href="#flips">Un accord, trois voisins</a>
+
+en: The whole grid: chords on the Tonnetz
+fr: Toute la grille : les accords sur le Tonnetz
+
+en: <a href="#change">Where can I go from this chord?</a>
+fr: <a href="#change">Où aller depuis cet accord ?</a>
+
+en: On the Exquis
+fr: Sur l’Exquis
+
+en: <a href="#best-layout">Which layout is best</a>
+fr: <a href="#best-layout">Quelle disposition est la meilleure</a>
+
+en: The grid of chords
+fr: La grille des accords
+
+en: Every triangle is a chord; neighbours share two notes. Pick a flip and listen.
+fr: Chaque triangle est un accord ; deux voisins partagent deux notes. Choisis une bascule et écoute.
+
+en: One chord, three neighbours: P, L, R
+fr: Un accord, trois voisins : P, L, R
+
+en: The flip, and the chord it starts from
+fr: La bascule, et l’accord de départ
+
+en: P, parallel
+fr: P, parallèle
+
+en: L, leading-tone
+fr: L, sensible
+
+en: R, relative
+fr: R, relatif
+
+en: from major
+fr: depuis le majeur
+
+en: from minor
+fr: depuis le mineur
+
+en: Play the move
+fr: Jouer l’enchaînement
+
+en: The flip chosen on a patch of the Tonnetz, each triangle a button that plays its chord
+fr: La bascule choisie, sur un coin du Tonnetz ; chaque triangle est un bouton qui joue son accord
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> pick P, L or R and play: ringed notes stay, the arrow shows the one that moves.
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> choisis P, L ou R et joue : les notes entourées restent, la flèche montre celle qui bouge.
+
+en: After B. Hughes, “Neo-Riemannian Triadic Progressions”, <em>Open Music Theory</em>, pp. 512-522; the flips as mirrors after A. Crans, T. Fiore and R. Satyendra, “Musical Actions of Dihedral Groups”; where the three come from (Oettingen and Riemann's <em>Wechsel</em>, D. Lewin's revival, the letters P and L after B. Hyer, 1989), each flip one note moving and P and L one half step: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 17-18 and 29-30; the flips as members of one group of 24 moves, the dihedral group, made by L and R alone, and moves on chords that commute with moving the key: J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 301-308 and 328-329 (<a href="proofs.html#sources">sources</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).
+fr: D’après B. Hughes, « Neo-Riemannian Triadic Progressions », <em>Open Music Theory</em>, p. 512-522 ; les bascules comme des miroirs, d’après A. Crans, T. Fiore et R. Satyendra, « Musical Actions of Dihedral Groups » ; d’où viennent les trois (le <em>Wechsel</em> d’Oettingen et de Riemann, sa reprise par D. Lewin, les lettres P et L d’après B. Hyer, 1989), chaque bascule une seule note qui bouge, et P et L d’un demi-ton : R. Cohn, <em>Audacious Euphony</em> (2012), p. 17-18 et 29-30 ; les bascules comme membres d’un même groupe de 24 transformations, le groupe diédral, engendré par L et R seuls, et les transformations des accords qui commutent avec la transposition : J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 301-308 et 328-329 (<a href="proofs.html#sources">sources</a>). La fréquence de chaque enchaînement, et les chansons : comptées par <code>scripts/move_count.py</code> dans les grilles du McGill Billboard (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, p. 633-638) et trois autres corpus convertis par ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023) : Isophonics, USPop 2002 et le Rock Corpus (<a href="proofs.html#sources">sources</a>).
+
+en: Three sides, three <strong>flips</strong> (P, L and R), each holding two notes and nudging the third by a step. That note-to-note motion is <strong>voice leading</strong>.
+fr: Trois côtés, trois <strong>bascules</strong> (P, L et R), qui gardent deux notes et décalent la troisième d’un pas. Ce mouvement note à note est la <strong>conduite des voix</strong>.
+
+en: More: what each flip does, and what its letter means
+fr: Pour aller plus loin : ce que fait chaque bascule, et ce que veut dire sa lettre
+
+en: The figure starts on the home chord of the key in the bar at the top (amber), or on its relative with “from major” or “from minor”, and lands on the green triangle across one side. Every triangle plays its chord.
+fr: La figure part de l’accord de tonique de la tonalité choisie dans la barre du haut (en ambre), ou de son relatif avec « depuis le majeur » ou « depuis le mineur », et arrive sur le triangle vert, son voisin par un côté. Chaque triangle joue son accord.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): from C major, P: C and G hold, E sinks a half step to E♭ and the chord darkens to C minor. L: E and G hold, C sinks a half step to B (E minor). R: C and E hold, G rises a whole step to A (A minor). From minor (A minor): P lifts C to C♯, L lifts E to F, R lowers A to G.
+fr: <strong>Écoute</strong> (à écouter) : depuis C majeur, P baisse E vers E♭ (C mineur) ; L baisse C vers B (E mineur) ; R monte G vers A (A mineur). Depuis A mineur : P monte C à C♯, L monte E à F, R baisse A à G.
+
+en: Each flip turns a major chord into a minor one and back, the same flip twice comes back, and a flip does not depend on the key: R takes C major to A minor exactly as it takes G major to E minor. The names say what a minor chord gets: P the major chord on the same root (A minor to A major), R its relative major a minor third up (A minor to C major), L the major chord a major third down (A minor to F major). L is named after the leading tone, the note a half step under a root: from C major the root C falls to B, the leading tone of C. A flip is a small move for the hand: two notes held, one moved by a step. Counting flips counts those shared-note steps on the grid; it is not a measure of how near two chords sound. In a key, a count of P, L and R alone fit listeners' ratings worse than one that also counts the move by a fifth (C. Krumhansl, 1998, Table 3, p. 272); without a key, R and L were rated the nearest moves and P far, as far as chords that share one note (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16). And the closeness is in the voices, not in the letters: the algebra of the moves does not by itself say how far the notes go (J. Hook, p. 310).
+fr: Chaque bascule transforme un accord majeur en mineur et inversement, la même bascule deux fois de suite ramène au point de départ, et une bascule ne dépend pas de la tonalité : R mène de C majeur à A mineur exactement comme de G majeur à E mineur. Les noms disent ce qu’on obtient à partir d’un accord mineur : P, l’accord majeur sur la même fondamentale (de A mineur à A majeur) ; R, son relatif majeur une tierce mineure au-dessus (de A mineur à C majeur) ; L, l’accord majeur une tierce majeure en dessous (de A mineur à F majeur). L doit son nom à la sensible (en anglais, leading tone), la note un demi-ton sous une fondamentale : depuis C majeur, la fondamentale C descend vers B, la sensible de C. Une bascule est un petit geste pour la main : deux notes tenues, une déplacée d’un pas. Compter les bascules, c’est compter ces pas à notes communes sur la grille ; cela ne mesure pas si deux accords sonnent proches. Dans une tonalité, compter seulement P, L et R colle moins bien aux jugements des auditeurs que si l’on compte aussi le mouvement de quinte (C. Krumhansl, 1998, tableau 3, p. 272) ; hors tonalité, R et L ont été jugés les enchaînements les plus proches, et P lointain, aussi lointain que des accords qui n’ont qu’une note en commun (A. Milne et S. Holland, 2016, fig. 3, version acceptée p. 16). Et la proximité est dans les voix, pas dans les lettres : l’algèbre des transformations ne dit pas à elle seule jusqu’où vont les notes (J. Hook, p. 310).
+
+en: <strong>Heard in.</strong> R is about 7% of the chord changes in 739 chart hits, L about 5%, P under 1%: for scale, a fifth up or down between two chords of the same kind is 43%.
+fr: <strong>Entendu dans.</strong> R représente environ 7 % des changements d’accords dans 739 tubes du hit-parade, L environ 5 %, P moins de 1 % : à titre de comparaison, un mouvement de quinte, montant ou descendant, entre deux accords de même nature, c’est 43 %.
+
+en: <strong>Heard in.</strong> How often each move comes in 739 chart hits (McGill Billboard: the three flips 12.7% of their 58,589 changes between two major or minor chords, a loop counted each time it comes round), from a major and from a minor chord, with the songs of the four sets that hold it; and songs where it is annotated, with the two chords as the chart writes them. Not yet checked by ear here.
+fr: <strong>Entendu dans.</strong> La fréquence de chaque enchaînement dans 739 tubes du hit-parade (McGill Billboard : les trois bascules font 12,7 % de leurs 58 589 changements entre deux accords majeurs ou mineurs, une boucle comptée à chaque passage), depuis un accord majeur et depuis un accord mineur, avec les chansons des quatre corpus qui le contiennent ; et des chansons où il est annoté, avec les deux accords tels que la grille les écrit. Pas encore vérifié à l’oreille ici.
+
+en: Move
+fr: Enchaînement
+
+en: From major
+fr: Depuis le majeur
+
+en: From minor
+fr: Depuis le mineur
+
+en: Heard in
+fr: Entendu dans
+
+en: 0.6% (89 songs)
+fr: 0,6 % (89 chansons)
+
+en: <em>In My Life</em>, the Beatles (D to Dm); <em>Space Oddity</em>, David Bowie (F to Fm); <em>Crying</em>, Roy Orbison (G to Gm); <em>Kashmir</em>, Led Zeppelin (Dm to D)
+fr: <em>In My Life</em>, les Beatles (de D à Dm) ; <em>Space Oddity</em>, David Bowie (de F à Fm) ; <em>Crying</em>, Roy Orbison (de G à Gm) ; <em>Kashmir</em>, Led Zeppelin (de Dm à D)
+
+en: <em>Eleanor Rigby</em>, the Beatles (C to Em); <em>Nothing Else Matters</em>, Metallica (C to Em); <em>Layla</em>, Derek and the Dominos (Dm to B♭); <em>Every Breath You Take</em>, the Police (F♯m to D); <em>Zombie</em>, the Cranberries (Em to Cmaj7)
+fr: <em>Eleanor Rigby</em>, les Beatles (de C à Em) ; <em>Nothing Else Matters</em>, Metallica (de C à Em) ; <em>Layla</em>, Derek and the Dominos (de Dm à B♭) ; <em>Every Breath You Take</em>, the Police (de F♯m à D) ; <em>Zombie</em>, the Cranberries (de Em à Cmaj7)
+
+en: <em>Fast Car</em>, Tracy Chapman (A to F♯m); <em>Jessie's Girl</em>, Rick Springfield (D to Bm); <em>The Times They Are A-Changin'</em>, Bob Dylan (G to Em); <em>Just Like Heaven</em>, the Cure (Bm to D); <em>Karma Police</em>, Radiohead (Em to G)
+fr: <em>Fast Car</em>, Tracy Chapman (de A à F♯m) ; <em>Jessie’s Girl</em>, Rick Springfield (de D à Bm) ; <em>The Times They Are A-Changin’</em>, Bob Dylan (de G à Em) ; <em>Just Like Heaven</em>, the Cure (de Bm à D) ; <em>Karma Police</em>, Radiohead (de Em à G)
+
+en: The Tonnetz lays the twelve notes on a grid of triangles: right a fifth, up-right a major third, down-right a minor third. Each small triangle is a triad, major pointing up, minor pointing down.
+fr: Le Tonnetz dispose les douze notes sur une grille de triangles : vers la droite, une quinte ; en haut à droite, une tierce majeure ; en bas à droite, une tierce mineure. Chaque petit triangle est une triade : majeure s’il pointe vers le haut, mineure s’il pointe vers le bas.
+
+en: More: where the root is, and how the grid repeats
+fr: Pour aller plus loin : où est la fondamentale, et comment la grille se répète
+
+en: The name means “tone network”. Pointing up, a triangle's root is at the bottom left (C, E, G); pointing down, at the top left (A, C, E). The grid repeats: three major thirds up, or four minor thirds, and you are on the same note again.
+fr: Le mot signifie « réseau de sons ». Pointe en haut, la fondamentale est en bas à gauche (C, E, G) ; pointe en bas, en haut à gauche (A, C, E). La grille se répète toutes les trois tierces majeures ou quatre tierces mineures.
+
+en: Where can I go from this chord?
+fr: Où aller depuis cet accord ?
+
+en: More: how near is a chord?
+fr: Pour aller plus loin : à quelle distance est un accord ?
+
+en: From any major or minor chord there are 23 others. How near each is depends on what you count: the notes the two share, how far the three voices move, how many flips across the grid lead there, or the flips with a move by a fifth counted as one step too. The counts agree on the nearest and then part ways, and each is right about what it counts.
+fr: Depuis n’importe quel accord majeur ou mineur, il y en a 23 autres. Leur distance dépend de ce que l’on compte : les notes qu’ils ont en commun, le chemin que font les trois voix, le nombre de bascules pour y arriver sur la grille, ou bien les bascules en comptant aussi un mouvement de quinte comme un pas. Ces comptes s’accordent sur les plus proches, puis divergent, et chacun a raison sur ce qu’il compte.
+
+en: How to measure, and the songs
+fr: Comment mesurer, et les chansons
+
+en: Notes kept
+fr: Notes gardées
+
+en: Flips
+fr: Bascules
+
+en: Flips + fifths
+fr: Bascules + quintes
+
+en: Songs
+fr: Chansons
+
+en: Grouped by the notes the two chords share: 2, 1 or none.
+fr: Regroupés selon le nombre de notes communes aux deux accords : 2, 1 ou aucune.
+
+en: The Tonnetz of the key, the chord you are on lit and every triangle coloured by how near its chord is; tap one to hear it
+fr: Le Tonnetz de la tonalité : l’accord en cours est allumé et chaque triangle est coloré selon sa proximité ; touche-en un pour l’entendre
+
+en: Fixed grid: tapping plays without moving the view. Change key up top to recenter.
+fr: Grille fixe : toucher joue l’accord sans déplacer la vue. Change de tonalité en haut pour recentrer.
+
+en: The chords you went through
+fr: Les accords parcourus
+
+en: Play the trail
+fr: Jouer le parcours
+
+en: The 23 other chords, nearest first
+fr: Les 23 autres accords, du plus proche au plus lointain
+
+en: More
+fr: Plus
+
+en: <strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> switch between <em>Notes kept</em>, <em>Half steps</em>, <em>Flips</em> and <em>Flips + fifths</em>. Tap any triangle to hear it and trace its arrows, or press “go” in the list to walk there.<br><b class="cap cap-ear">Listen for</b> compare C → F and C → Fm, or C → G and C → E: which feels nearer?
+fr: <strong class="fig-n">Figure 2i</strong> <b class="cap">Essaie</b> alterne <em>Notes gardées</em>, <em>Demi-tons</em>, <em>Bascules</em> et <em>Bascules + quintes</em>. Touche un triangle pour l’entendre et suivre les flèches, ou clique sur « aller » pour avancer.<br><b class="cap cap-ear">Écoute</b> compare C → F et C → Fm, ou C → G et C → E : lequel te paraît plus proche ?
+
+en: The half steps in all as the measure of how close two chords are, R. Cohn's “voice-leading work”: <em>Audacious Euphony</em> (2012), p. 6; without a key it fit listeners' ratings worst of the three counts A. Milne and S. Holland compared with notes kept and flips with fifths (2016, Table 1, accepted version p. 19; below). The nine where no note moves more than a half step: two chords are P<sub>m,n</sub>-related when the notes they share stay and, of the others, m move a half step and n a whole step: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), p. 243 (the definition), with four triad examples in figure 1, p. 244 (read); the nine are the chords P<sub>1,0</sub>, P<sub>2,0</sub> or P<sub>3,0</sub> from the chord you are on (that grouping is ours). One voice moving one or two half steps as parsimonious voice leading: D. Tymoczko, “Geometrical Methods in Recent Music Theory”, <em>Music Theory Online</em> 16/1 (2010), [3]. The letters P and L, p. 29; N, p. 62; S, p. 64. Flips and half steps parting ways (C to F, C to F minor): D. Tymoczko, <em>A Geometry of Music</em> (2011), p. 412, and “Geometrical Methods in Recent Music Theory”, <em>Music Theory Online</em> 16/1 (2010), [3]; and D. Tymoczko, “The Generalized Tonnetz”, <em>Journal of Music Theory</em> 56/1 (2012), p. 10 (counting flips makes C E G to C F A smaller than C E G to C F A♭, though it moves more: flips mix up shared notes and voice leading) and note 24, p. 20 (F two flips from C, F minor three) (read); the half steps in all as a distance, the “taxicab distance”, [5]. What listeners' ratings say: C. L. Krumhansl, “Perceived Triad Distance”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 265-281 (read): two older data sets re-analysed, both measured from C major only, one of them chord tension rated inside a C-major context (pp. 275 and 277); a count of P, R, L and the move by a fifth (D) fit them better than P, R, L alone or D, P, R (Table 3, p. 272); the paths from C of each count, Tables 1 and 2, pp. 270-271 (F one D, F minor a D and a P). Flips + fifths is her Model 3: D moves a chord up or down a fifth, keeping major or minor, both ways one move (p. 266), and the distance is the fewest moves (p. 269). The rows write D for the fifth up and D⁻¹ for the fifth down, after Krumhansl; J. Hook, after D. Lewin, names D the fifth down, C to F (“Uniform Triadic Transformations”, <em>Journal of Music Theory</em> 46, 2002, p. 65). From C the figure's counts are her tables' totals, from the other chords they are ours, proved in the spec (<a href="proofs.html#proved-fifths">proofs</a>); the untrained listeners also followed how far the voices moved (pp. 278-279). Without a key: A. J. Milne and S. Holland, “Empirically testing Tonnetz, voice-leading, and spectral models of perceived triadic distance”, <em>Journal of Mathematics and Music</em> 10/1 (2016), pp. 59-85 (read, the accepted version): 35 listeners rated looped pairs of root-position triads for similarity and fit after a random progression that left no key (accepted version, pp. 14-15). Notes kept (their “Hamming distance”, accepted version p. 13) fit the ratings best of the counts here, r = .88; the count of P, L, R and the fifth (their “transformational distance”, after Krumhansl, p. 8) .83; the half steps in all (minimal voice leading) .72, the worst of the three (Table 1, accepted version p. 19). C to F minor and C to F were rated about equally alike; R and L were the nearest moves and P was far; the hexatonic pole and the pairs a tritone apart the farthest (Fig. 3, accepted version p. 16). The two studies differ in task as well as in context. That the algebra of the moves does not by itself fix how far the notes go: J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 310. Notes kept: without a key, the count that fit listeners' ratings best of the three, notes kept, flips with fifths and half steps (A. Milne and S. Holland, 2016, Table 1, accepted version p. 19; their benchmark, p. 13). Harmony built on chords that share a note, “common-tone tonality”: D. Kopp, <em>Chromatic Transformations in Nineteenth-Century Music</em> (2002), ch. 7, pp. 165-191; R′: R. Morris (1998), p. 186, as quoted by G. Capuzzo (2004), p. 178 and note 11, and as reported by J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 312-313 and p. 335 note 20 (R′ is Riemann's wechsel from C to G minor, and colours a mode: mixolydian I-v, dorian i-IV); Morris's article was not read here. That Morris's L′ is N: R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 note 2, and N first named in R. Cohn, “Square Dances with Cubes”, <em>Journal of Music Theory</em> 42/2 (1998), p. 290, where {P, L, H} and {R, S, N} are two families by the sum of the notes (pp. 289-290; Theorem 1a, p. 286) (read); C to G minor against C to A♭ minor, the shared note against the half steps, is Cohn's own question, p. 8 (<a href="proofs.html#sources">sources</a>). The three measures, the short names and what is the same from every chord are proved in the spec (<a href="proofs.html#proved-change">proofs</a>), with the twelve chords that share a note and what R′ keeps (<a href="proofs.html#proved-chords">proofs</a>) and the nine a half step away (<a href="proofs.html#proved-near">proofs</a>). <span id="cc-src-songs">Songs: how often each change comes in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638; 739 songs, 58,589 changes between two major or minor chords, its annotations CC0), as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023; CC BY 4.0) and counted by <code>scripts/move_count.py</code> into <code>docs/move_counts.js</code>. That file holds, for now, only the numbers published from an earlier count: a row without one says so. A count is how often, not how good: a rare move is not a wrong one.</span>
+fr: Le total des demi-tons comme mesure de la proximité de deux accords, le « voice-leading work » de R. Cohn : <em>Audacious Euphony</em> (2012), p. 6 ; hors tonalité, c’est celui des trois comptes comparés par A. Milne et S. Holland (avec les notes gardées et les bascules avec quintes) qui s’accorde le moins bien aux jugements des auditeurs (2016, tableau 1, version acceptée p. 19 ; voir plus bas). Les neuf où aucune note ne bouge de plus d’un demi-ton : deux accords sont en relation P<sub>m,n</sub> quand leurs notes communes restent et que, parmi les autres, m bougent d’un demi-ton et n d’un ton : J. Douthett et P. Steinbach, « Parsimonious Graphs », <em>Journal of Music Theory</em> 42/2 (1998), p. 243 (la définition), avec quatre exemples de triades dans la figure 1, p. 244 (lu) ; les neuf sont les accords P<sub>1,0</sub>, P<sub>2,0</sub> ou P<sub>3,0</sub> de l’accord en cours (ce regroupement est le nôtre). Une voix qui bouge d’un ou deux demi-tons comme conduite des voix parcimonieuse : D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>Music Theory Online</em> 16/1 (2010), [3]. Les lettres P et L, p. 29 ; N, p. 62 ; S, p. 64. Bascules et demi-tons qui divergent (de C à F, de C à F mineur) : D. Tymoczko, <em>A Geometry of Music</em> (2011), p. 412, et « Geometrical Methods in Recent Music Theory », <em>Music Theory Online</em> 16/1 (2010), [3] ; et D. Tymoczko, « The Generalized Tonnetz », <em>Journal of Music Theory</em> 56/1 (2012), p. 10 (compter les bascules rend C E G vers C F A plus petit que C E G vers C F A♭, alors qu’il bouge davantage : les bascules mélangent notes communes et conduite des voix) et note 24, p. 20 (F à deux bascules de C, F mineur à trois) (lu) ; le total des demi-tons comme distance, la « taxicab distance », [5]. Ce que disent les jugements des auditeurs : C. L. Krumhansl, « Perceived Triad Distance », <em>Journal of Music Theory</em> 42/2 (1998), p. 265-281 (lu) : deux jeux de données plus anciens réanalysés, tous deux mesurés depuis C majeur seulement, l’un d’eux la tension d’accords jugée dans un contexte de C majeur (p. 275 et 277) ; un compte de P, R, L et du mouvement de quinte (D) s’y accorde mieux que P, R, L seuls ou que D, P, R (tableau 3, p. 272) ; les chemins depuis C de chaque compte, tableaux 1 et 2, p. 270-271 (F à un D, F mineur à un D et un P). Bascules + quintes est son modèle 3 : D déplace un accord d’une quinte vers le haut ou vers le bas, en gardant majeur ou mineur, chaque sens comptant pour un mouvement (p. 266), et la distance est le plus petit nombre de mouvements (p. 269). Les lignes écrivent D pour la quinte au-dessus et D⁻¹ pour la quinte en dessous, d’après Krumhansl ; J. Hook, d’après D. Lewin, appelle D la quinte en dessous, de C à F (« Uniform Triadic Transformations », <em>Journal of Music Theory</em> 46, 2002, p. 65). Depuis C, les comptes de la figure sont les totaux de ses tableaux ; depuis les autres accords, ce sont les nôtres, démontrés dans la spécification (<a href="proofs.html#proved-fifths">preuves</a>) ; les auditeurs sans formation suivaient aussi le chemin parcouru par les voix (p. 278-279). Hors tonalité : A. J. Milne et S. Holland, « Empirically testing Tonnetz, voice-leading, and spectral models of perceived triadic distance », <em>Journal of Mathematics and Music</em> 10/1 (2016), p. 59-85 (lu, la version acceptée) : 35 auditeurs ont jugé la ressemblance et l’accord de paires de triades en position fondamentale jouées en boucle, après une progression aléatoire qui ne laissait aucune tonalité (version acceptée, p. 14-15). Les notes gardées (leur « Hamming distance », version acceptée p. 13) s’accordent le mieux aux jugements parmi les comptes d’ici, r = 0,88 ; le compte de P, L, R et de la quinte (leur « transformational distance », d’après Krumhansl, p. 8) 0,83 ; le total des demi-tons (conduite des voix minimale) 0,72, le moins bon des trois (tableau 1, version acceptée p. 19). De C à F mineur et de C à F ont été jugés à peu près aussi proches ; R et L étaient les enchaînements les plus proches et P lointain ; le pôle hexatonique et les paires à un triton d’écart les plus lointains (fig. 3, version acceptée p. 16). Les deux études diffèrent par la tâche autant que par le contexte. Que l’algèbre des transformations ne fixe pas à elle seule jusqu’où vont les notes : J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 310. Notes gardées : hors tonalité, le compte qui s’accorde le mieux aux jugements des auditeurs parmi les trois, notes gardées, bascules avec quintes et demi-tons (A. Milne et S. Holland, 2016, tableau 1, version acceptée p. 19 ; leur référence, p. 13). Une harmonie bâtie sur des accords qui partagent une note, la « common-tone tonality » : D. Kopp, <em>Chromatic Transformations in Nineteenth-Century Music</em> (2002), chap. 7, p. 165-191 ; R′ : R. Morris (1998), p. 186, tel que cité par G. Capuzzo (2004), p. 178 et note 11, et tel que rapporté par J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 312-313 et p. 335 note 20 (R′ est le wechsel de Riemann de C à G mineur, et colore un mode : mixolydien I-v, dorien i-IV) ; l’article de Morris n’a pas été lu ici. Que le L′ de Morris est N : R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 note 2, et N nommé pour la première fois dans R. Cohn, « Square Dances with Cubes », <em>Journal of Music Theory</em> 42/2 (1998), p. 290, où {P, L, H} et {R, S, N} forment deux familles selon la somme des notes (p. 289-290 ; théorème 1a, p. 286) (lu) ; de C à G mineur contre de C à A♭ mineur, la note commune contre les demi-tons, c’est la question que pose Cohn lui-même, p. 8 (<a href="proofs.html#sources">sources</a>). Les trois mesures, les noms courts et ce qui est pareil depuis chaque accord sont démontrés dans la spécification (<a href="proofs.html#proved-change">preuves</a>), avec les douze accords qui partagent une note et ce que garde R′ (<a href="proofs.html#proved-chords">preuves</a>) et les neuf à un demi-ton (<a href="proofs.html#proved-near">preuves</a>). <span id="cc-src-songs">Chansons : la fréquence de chaque changement dans les grilles du McGill Billboard (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, p. 633-638 ; 739 chansons, 58 589 changements entre deux accords majeurs ou mineurs, ses annotations sous CC0), converties par ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023 ; CC BY 4.0) et comptées par <code>scripts/move_count.py</code> dans <code>docs/move_counts.js</code>. Ce fichier ne contient pour l’instant que les nombres publiés à partir d’un comptage antérieur : une ligne qui n’en a pas le dit. Un compte dit la fréquence, pas la qualité : un enchaînement rare n’est pas un enchaînement faux.</span>
+
+en: More: the three measures, what the colours and numbers say, and the songs
+fr: Pour aller plus loin : les trois mesures, ce que disent les couleurs et les nombres, et les chansons
+
+en: The amber triangle is the chord you are on. It starts on the home chord of the key in the bar at the top, which keeps an orange outline inside its triangles wherever you go; a row's “go” makes that chord the one you are on, so you can walk a progression one change at a time. A tap on a triangle, or a row's ▶, only plays that chord, alone (ringed in black while it is the last tapped): play the chord you are on first yourself to hear the change. The grid does not move: it is the key's, its home note in the same place whatever chord you are on, and only the light and the colours move, so the shape of each kind of move (the nine a half step away, the three flips) can be seen from one chord to the next; the key in the bar at the top alone redraws it. The trail keeps the last eight chords: Play the trail plays them in turn, Clear starts again from where you are. Under Notes kept, Flips and Flips + fifths each triangle is coloured by how near its chord is, the stronger the colour the nearer, with the number under its name (notes kept, flips or steps); a chord shows wherever it lies on the grid, every copy the same colour. Under Half steps only the zone is lit (below).
+fr: Le triangle ambre est l’accord en cours (au départ, la tonique du haut, qui garde son contour orange). « Aller » te déplace sur un accord pour marcher pas à pas ; toucher un triangle ou ▶ ne fait que l’écouter seul. La grille reste fixe pour rendre la géométrie visible. Le parcours retient les huit derniers accords. Avec Notes gardées, Bascules et Bascules + quintes, plus la teinte est vive, plus l’accord est proche ; avec Demi-tons, seule la zone à un demi-ton s’éclaire.
+
+en: <strong>Notes kept</strong> counts what the two chords share: 2 for the three flips P, L and R (a side of the triangle), 1 for the nine that touch it at a corner, 0 for the other eleven. <strong>Half steps</strong> pairs each note with a note of the other chord, moved the shorter way, the pairing that moves least, and lights the zone where each note moves at most a half step: the nine chords drawn round the chord you are on, each where it lies nearest on the grid, named, with its short name under it (solid when one note moves, dashed two, dotted three). The grid does not move: a row's “go” draws the zone again round that chord, where it was lit. Tap one of the nine: it plays, the notes kept are ringed, an arrow goes from each note that moves, and the line under the grid says which. The voices of a row say which way each moves and how far (“E→E♭ ↓½”: E down a half step to E♭). Beyond the nine, by the note that moves most, twelve chords move no note more than a whole step and two move one a step and a half (from C, B♭ minor and F♯): from every chord 9, 12 and 2. <strong>Flips</strong> counts the fewest of P, L and R that lead there: steps across a side of the grid, each keeping two notes. It counts shared-note steps on the grid, not how near the chords sound. <strong>Flips + fifths</strong> counts the fewest steps where a step is a flip or the move to the same kind of chord a fifth up or down (from C, G is V and F is IV; from C minor, Gm is v and Fm iv). On the grid a fifth slides the triangle one note right or left along its row, past the triangle between (C to G past Em: L then R, two flips); counted as one step, it brings F and G next to C with the three flips. Each row shows one shortest way, the move and the chord it reaches. This is C. Krumhansl's 1998 count of moves, which fit her data, measured from C major in a key, better than P, L, R alone; without a key, A. Milne and S. Holland (2016) found that counting the notes kept fit their listeners better than this count, and the half steps in all worse than both. Neither says that a chord at 1 step sounds nearer to you. Each row gives all the counts, so you see what the others say.
+fr: <strong>Notes gardées</strong> compte les notes communes (2 pour P, L, R ; 1 pour les neuf voisins par un coin ; 0 pour les onze autres). <strong>Demi-tons</strong> associe les voix par le plus court chemin et éclaire les neuf accords où aucune note ne bouge de plus d’un demi-ton (plein = 1 voix, tirets = 2, pointillés = 3). Touche-en un pour voir les flèches de conduite des voix. <strong>Bascules</strong> compte le minimum de P, L, R. <strong>Bascules + quintes</strong> ajoute le saut de quinte (IV, V) comme un pas : c’est le modèle de Krumhansl (1998), meilleur en tonalité, tandis que Milne et Holland (2016) trouvent les notes gardées plus proches de l’oreille hors tonalité. Chaque ligne affiche tous les comptes à la fois.
+
+en: <strong>The nine a half step away.</strong> One note moves for P and L, two for S, N and the two chords of the same kind a major third away (from C: ♭VI and III, A♭ and E), all three for H and the chord a half step up or down (+½, −½). The four where two notes move, S, N, ♭VI and III (from C: C♯m, Fm, A♭, E), lie round the <a class="term" href="shapes.html#shapes" data-term="augmented">augmented</a> triad of C's region (C, E, G♯, <a href="chains.html#hubs">figure 2c</a>): one note slides into it and the other out; the region's sixth chord is Am, which R reaches with one note a whole step, so R is in the next group. H, +½ and −½ share no note with the chord (<a href="chains.html#pole">figure 2e</a>). Counted in all instead, at most two half steps, seven come out: R comes in and the three where every note moves go out. A whole step for one note (R) counts like two half steps for two (S), and H's three half steps are as far in all as the three from C to F or G.
+fr: <strong>Les neuf à un demi-ton.</strong> Une note bouge pour P et L, deux pour S, N et les deux accords de même nature à une tierce majeure (depuis C : ♭VI et III, A♭ et E), les trois pour H et pour l’accord un demi-ton au-dessus ou en dessous (+½, −½). Les quatre où deux notes bougent, S, N, ♭VI et III (depuis C : C♯m, Fm, A♭, E), se trouvent autour de la triade <a class="term" href="shapes.html#shapes" data-term="augmented">augmentée</a> de la région de C (C, E, G♯, <a href="chains.html#hubs">figure 2c</a>) : une note glisse vers elle et l’autre s’en éloigne ; le sixième accord de la région est Am, que R atteint avec une note qui bouge d’un ton, si bien que R est dans le groupe suivant. H, +½ et −½ n’ont aucune note en commun avec l’accord (<a href="chains.html#pole">figure 2e</a>). Si l’on compte plutôt le total (au plus deux demi-tons en tout), on en obtient sept : R entre, et les trois où toutes les notes bougent sortent. Un ton pour une note (R) compte autant que deux demi-tons pour deux notes (S), et les trois demi-tons de H font autant de chemin en tout que les trois de C à F ou à G.
+
+en: <strong>Keeping one note.</strong> Under Notes kept the nine of the middle group touch the chord's triangle at a corner, three round each note: one of the other kind (N, S or R′) and two of the same kind. From a major chord S (C to C♯m) keeps the third, N (C to Fm) the root, R′ (C to Gm) the fifth; from a minor chord, N keeps the fifth and R′ the root. S and N move 2 half steps in all and pass through the <a class="term" href="shapes.html#shapes" data-term="augmented">augmented</a> triad (C, E, G♯ for C: figure 2c); R′ moves 4, two voices a whole step, and leaves the region: it is three flips, L R P or P R L (C, Em, G, Gm). In the loop model of section 3, five of the twelve that share a note are <a href="loops.html#strong">strong root moves</a>: the four a fifth or a fourth away (F, Fm, G, Gm from C) and the one a half step away (C♯m); the other seven are weak. H keeps no note, so it is not among them: Kopp reads a move with no note in common as two moves through a chord between.
+fr: <strong>Garder une note.</strong> Avec Notes gardées, les neuf du groupe du milieu touchent le triangle de l’accord par un coin, trois autour de chaque note : un de l’autre nature (N, S ou R′) et deux de la même. Depuis un accord majeur, S (de C à C♯m) garde la tierce, N (de C à Fm) la fondamentale, R′ (de C à Gm) la quinte ; depuis un accord mineur, N garde la quinte et R′ la fondamentale. S et N bougent de 2 demi-tons en tout et passent par la triade <a class="term" href="shapes.html#shapes" data-term="augmented">augmentée</a> (C, E, G♯ pour C : figure 2c) ; R′ bouge de 4, deux voix d’un ton, et quitte la région : c’est trois bascules, L R P ou P R L (C, Em, G, Gm). Dans le modèle des boucles de la section 3, cinq des douze qui partagent une note sont des <a href="loops.html#strong">mouvements forts de la fondamentale</a> : les quatre à une quinte ou une quarte (F, Fm, G, Gm depuis C) et celui à un demi-ton (C♯m) ; les sept autres sont faibles. H ne garde aucune note, il n’en fait donc pas partie : Kopp lit un enchaînement sans note commune comme deux enchaînements passant par un accord intermédiaire.
+
+en: The moves that keep a note in D. Kopp's letters, from C major (his chapter calls harmony built this way “common-tone tonality”); the corners of the same kind are named here by their numeral from C (on the grid each is two flips away, <a href="chains.html#chains">chains of flips</a>):
+fr: Les enchaînements qui gardent une note, avec les lettres de D. Kopp, depuis C majeur (son chapitre appelle l’harmonie bâtie ainsi « common-tone tonality ») ; les coins de même nature sont nommés ici par leur degré depuis C (sur la grille, chacun est à deux bascules, <a href="chains.html#chains">chaînes de bascules</a>) :
+
+en: From C major to
+fr: De C majeur à
+
+en: Here
+fr: Ici
+
+en: Kopp
+fr: Kopp
+
+en: r for Am, roots a minor third apart, and R for Em, a major third apart: his two relatives (he does not use L)
+fr: r pour Am, fondamentales à une tierce mineure, et R pour Em, à une tierce majeure : ses deux relatifs (il n’utilise pas L)
+
+en: D, D⁻¹ (the fifth)
+fr: D, D⁻¹ (la quinte)
+
+en: M, the mediants a major third away (C to A♭ is M)
+fr: M, les médiantes à une tierce majeure (de C à A♭, c’est M)
+
+en: m, the mediants a minor third away
+fr: m, les médiantes à une tierce mineure
+
+en: F, the fifth-change
+fr: F, le changement de quinte
+
+en: S, the slide
+fr: S, le glissement
+
+en: Kopp's letter for C to G minor, and his letters from a minor chord, are not given here: they were not read with certainty.
+fr: La lettre de Kopp pour le passage de C à G mineur, ainsi que ses lettres depuis un accord mineur, ne sont pas données ici : nous ne les avons pas lues avec certitude.
+
+en: <strong>Where they disagree.</strong> From C, F is 2 flips (R, then L) but 3 half steps; F minor is 3 flips (N) but only 2 half steps, as both D. Tymoczko (2011, and “The Generalized Tonnetz”, 2012, p. 10 and note 24) and R. Cohn point out: beyond the neighbours, steps on the Tonnetz do not measure how far the notes move. D♭ and B are 3 half steps away, every voice sliding, but 4 flips; D is 4 flips and 6 half steps. Kept notes cannot tell G minor (R′, keeping G, 4 half steps) from A♭ (keeping C, 2 half steps). From every chord the counts come out the same: 3, 9 and 11 by notes kept; 9, 12 and 2 by the note that moves most (½, 1 and 1½ steps), and 2, 5, 7, 3, 3 and 3 at one to six half steps in all; 3, 6, 8, 5 and 1 at one to five flips; 5, 10, 7 and 1 at one to four steps with fifths, never more than the flips and never less than half of them (from every chord 12 as many, 8 one fewer, 3 two fewer: from C, D, B♭ and B♭m). All of this is for the twelve notes of the octave, proved for every chord; on another clock the same measures apply, with other numbers.
+fr: <strong>Là où ils divergent.</strong> Depuis C, F est à 2 bascules (R, puis L) mais à 3 demi-tons ; F mineur est à 3 bascules (N) mais à seulement 2 demi-tons, comme le font remarquer D. Tymoczko (2011, et « The Generalized Tonnetz », 2012, p. 10 et note 24) et R. Cohn : au-delà des voisins, les pas sur le Tonnetz ne mesurent pas le chemin que font les notes. D♭ et B sont à 3 demi-tons, chaque voix glissant, mais à 4 bascules ; D est à 4 bascules et 6 demi-tons. Les notes gardées ne distinguent pas G mineur (R′, qui garde G, 4 demi-tons) de A♭ (qui garde C, 2 demi-tons). Les comptes sont les mêmes depuis n’importe quel accord : 3, 9 et 11 selon les notes gardées ; 9, 12 et 2 selon la note qui bouge le plus (½, 1 et 1½ ton), et 2, 5, 7, 3, 3 et 3 à un, deux… six demi-tons en tout ; 3, 6, 8, 5 et 1 à une, deux… cinq bascules ; 5, 10, 7 et 1 à un, deux… quatre pas avec quintes, jamais plus que les bascules et jamais moins de la moitié (depuis chaque accord, 12 autant, 8 un de moins, 3 deux de moins : depuis C, D, B♭ et B♭m). Tout ceci vaut pour les douze notes de l’octave, démontré pour chaque accord ; sur une autre horloge, les mêmes mesures s’appliquent, avec d’autres nombres.
+
+en: <strong>The short names</strong> are those the guide uses: P, L, R, S, N, H and R′, +½ or −½ for the same kind of chord a half step up or down, and for the four of the same kind a major or minor third away (two flips each on the grid) their numeral counted from the chord you are on: from C, ♭VI and III (A♭ and E, two notes sliding a half step), ♭III and VI (E♭ and A); from C minor, ♭vi, iii, ♭iii and vi. Thirteen of the 23 have one; the others are named here by their chords. <strong>Two families.</strong> Add up a chord's notes as numbers (C = 0, so C major is 0 + 4 + 7 = 11): from a major chord P, L and H all lower the sum by one, and R, S and N all raise it by two, which is how R. Cohn groups six of the names into two families, {P, L, H} and {R, S, N} (“Square Dances with Cubes”, 1998, pp. 289-290; the change of the sum is the signed half steps the voices move, his <a class="term" href="proofs.html" data-term="theorem">Theorem</a> 1a, p. 286). The families are stated for the twelve notes; the rule under them, sum and signed half steps, works the same on a clock of any size (our reading of its algebra). <strong>The numeral</strong> is the chord's root above the key's home note; “outside the key” marks a chord with a note outside the key's seven (a borrowed chord, or one from further away).
+fr: <strong>Les noms courts</strong> : P, L, R, S, N, H, R′, +½ / −½, et les degrés relatifs à l’accord en cours pour les quatre médiantes de même mode (depuis C : ♭VI, III, ♭III, VI). <strong>Deux familles.</strong> Additionne les hauteurs (C = 0 → C majeur = 11) : depuis un accord majeur, P, L et H baissent la somme de 1 et R, S, N l’augmentent de 2. Ce sont les deux familles de R. Cohn (<a class="term" href="proofs.html" data-term="theorem">théorème</a> 1a, 1998). <strong>Le degré</strong> mesure la fondamentale depuis la tonique ; « hors tonalité » signale une note étrangère à la gamme.
+
+en: <strong>Songs</strong> (off at first) adds, for each row, how often that change comes between two major or minor chords in 739 chart hits of the McGill Billboard set: the same change in any key, from a major or from a minor chord as written, a loop counted each time it comes round. It never changes the order, which is the maths'. A rare change is not a wrong one: H is 0.01% there and is still three half steps, each voice sliding. The numbers in the table below and in figures 2 and 2b come from the same file.
+fr: <strong>Chansons</strong> (désactivé au départ) ajoute, pour chaque ligne, la fréquence de ce changement entre deux accords majeurs ou mineurs dans 739 tubes du hit-parade du corpus McGill Billboard : le même changement dans n’importe quelle tonalité, depuis un accord majeur ou mineur tel qu’écrit, une boucle comptée à chaque passage. Il ne change jamais l’ordre, qui est celui des maths. Un changement rare n’est pas un changement faux : H y fait 0,01 % et reste à trois demi-tons, chaque voix glissant. Les nombres du tableau ci-dessous et des figures 2 et 2b viennent du même fichier.
+
+en: <strong>Heard in.</strong> How often each move comes in 739 chart hits (McGill Billboard: R′ 6.7%, the mediants of the same kind 3.8% of their 58,589 changes between two major or minor chords, a loop counted each time it comes round), from a major and from a minor chord (for the mediants, from a major chord and between two minor ones), with the songs of the four sets that hold it; and songs where it is annotated, with the two chords as the chart writes them. Not yet checked by ear here.
+fr: <strong>Entendu dans.</strong> La fréquence de chaque enchaînement dans 739 tubes du hit-parade (McGill Billboard : R′ 6,7 %, les médiantes de même nature 3,8 % de leurs 58 589 changements entre deux accords majeurs ou mineurs, une boucle comptée à chaque passage), depuis un accord majeur et depuis un accord mineur (pour les médiantes, depuis un accord majeur et entre deux mineurs), avec les chansons des quatre corpus qui le contiennent ; et des chansons où il est annoté, avec les deux accords tels que la grille les écrit. Pas encore vérifié à l’oreille ici.
+
+en: 2.5% (143 songs)
+fr: 2,5 % (143 chansons)
+
+en: <em>Evil Ways</em>, Santana (Gm to C7); <em>Riders on the Storm</em>, the Doors (Em to A); <em>Bitter Sweet Symphony</em>, the Verve (E to Bm7); <em>Island in the Sun</em>, Weezer (Am to D); <em>Family Affair</em>, Sly and the Family Stone (Gm to C)
+fr: <em>Evil Ways</em>, Santana (de Gm à C7) ; <em>Riders on the Storm</em>, the Doors (de Em à A) ; <em>Bitter Sweet Symphony</em>, the Verve (de E à Bm7) ; <em>Island in the Sun</em>, Weezer (de Am à D) ; <em>Family Affair</em>, Sly and the Family Stone (de Gm à C)
+
+en: C to E (III)
+fr: De C à E (III)
+
+en: <em>(Sittin' On) The Dock of the Bay</em>, Otis Redding (G to B)
+fr: <em>(Sittin’ On) The Dock of the Bay</em>, Otis Redding (de G à B)
+
+en: C to A♭ (♭VI)
+fr: De C à A♭ (♭VI)
+
+en: <em>Crazy Little Thing Called Love</em>, Queen (D to B♭); <em>Smoke on the Water</em>, Deep Amber (C to A♭)
+fr: <em>Crazy Little Thing Called Love</em>, Queen (de D à B♭) ; <em>Smoke on the Water</em>, Deep Amber (de C à A♭)
+
+en: C to E♭ (♭III)
+fr: De C à E♭ (♭III)
+
+en: <em>Kashmir</em>, Led Zeppelin (D to F); <em>Sweet Child O' Mine</em>, Guns N' Roses (A♭ to C♭)
+fr: <em>Kashmir</em>, Led Zeppelin (de D à F) ; <em>Sweet Child O’ Mine</em>, Guns N’ Roses (de A♭ à C♭)
+
+en: C to A (VI)
+fr: De C à A (VI)
+
+en: <em>Proud Mary</em>, Creedence Clearwater Revival (C to A)
+fr: <em>Proud Mary</em>, Creedence Clearwater Revival (de C à A)
+
+en: R′ from a minor chord is the ii to V of a key (Dm to G in C), which is why it is as common as R; from a major chord it is V to ii (G to Dm).
+fr: R′ depuis un accord mineur, c’est le ii-V d’une tonalité (de Dm à G en C) : voilà pourquoi il est aussi courant que R ; depuis un accord majeur, c’est V-ii (de G à Dm).
+
+en: <strong>Listen for</strong> (not yet heard by anyone): from C, play F, then F minor. Both keep C and move E up to F; F takes G up a whole step to A (3 half steps in all, 2 flips), F minor only a half step to A♭ (2 half steps, 3 flips). The half steps count how far the voices move and the flips count shared-note steps on the grid; neither is a measure of how near the chords sound. Two studies of listeners, side by side. In a key: in ratings of chord tension inside a C-major context, the count that fit best of the three C. Krumhansl compared took P, L, R and the move by a fifth each as one step, which puts F one step from C and F minor two (1998, Tables 2 and 3, pp. 271-272, a re-analysis; the article gives how well each count fits, not each chord's rating). Without a key: in A. Milne and S. Holland's ratings of looped pairs, C to F minor and C to F were rated about equally alike (2016, Fig. 3, accepted version p. 16). The two differ in task as well as in context. Which sounds nearer to you: once after a loop in C major (C Am F G), once after the P and L <a class="term" href="chains.html#cycles" data-term="cycle">cycle</a> (C Cm A♭ A♭m E Em), which stays in no key? Then C to A♭ minor (H, no note kept, every voice a half step) against C to G minor (R′, G kept, two voices a whole step): which sounds nearer to you, the kept note or the small steps? Under Half steps, play Cm (P), then C♯m (S), then A♭m (H): each adds a note that slides a half step; is three slides still smooth to you, or does H already sound far, as it shares no note? Then Am (R, G up a whole step) against C♯m (S, C and G up a half step): R keeps two notes, S only one, yet both move 2 half steps in all; which sounds nearer to you?
+fr: <strong>Écoute</strong> (à écouter) : depuis C, joue F puis Fm (3 demi-tons / 2 bascules contre 2 demi-tons / 3 bascules). Lequel te semble plus proche après C Am F G, puis après le <a class="term" href="chains.html#cycles" data-term="cycle">cycle</a> P–L (C Cm A♭ A♭m E Em) ? Compare ensuite C → A♭m (H, zéro note commune, trois demi-tons) et C → Gm (R′, G gardé, deux tons) ; puis Cm (P), C♯m (S), A♭m (H) ; enfin Am (R) contre C♯m (S), tous deux à 2 demi-tons.
+
+en: The earlier figure: S, N and H
+fr: La figure précédente : S, N et H
+
+en: Figure 2i above holds what this one shows; it stays here, unchanged, until it has been compared with it.
+fr: La figure 2i ci-dessus montre déjà ce que montre celle-ci ; elle reste ici, telle quelle, en attendant qu’on les compare.
+
+en: Two more moves keep one note, each a chain of three flips: S, slide, keeps the third; N, Nebenverwandt, the root (of a minor chord, the fifth). H, hexpole, is three flips too but keeps no note and stands apart: <a href="chains.html#pole">figure 2e</a> shows it on its own, and <a href="#change">figure 2i</a> (Notes kept) the other moves that keep one note.
+fr: Deux autres enchaînements gardent une note, et chacun est une chaîne de trois bascules : S, le glissement (slide), garde la tierce ; N, Nebenverwandt, la fondamentale (d’un accord mineur, la quinte). H, l’hexpôle, fait aussi trois bascules mais ne garde aucune note et reste à part : la <a href="chains.html#pole">figure 2e</a> le montre seul, et la <a href="#change">figure 2i</a> (Notes gardées) les autres enchaînements qui gardent une note.
+
+en: The move, the chord it starts from and its chain of flips
+fr: L’enchaînement, l’accord de départ et sa chaîne de bascules
+
+en: S, slide
+fr: S, glissement
+
+en: N, Nebenverwandt
+fr: N, Nebenverwandt
+
+en: H, hexpole
+fr: H, hexpôle
+
+en: Show the chain
+fr: Montrer la chaîne
+
+en: The chain of flips
+fr: La chaîne de bascules
+
+en: Play the chain
+fr: Jouer la chaîne
+
+en: The move chosen on a patch of the Tonnetz, with its chain of flips, each triangle a button that plays its chord
+fr: L’enchaînement choisi, sur un coin du Tonnetz, avec sa chaîne de bascules ; chaque triangle est un bouton qui joue son accord
+
+en: <strong class="fig-n">Figure 2b</strong> <b class="cap">Try</b> pick S or N and Play the move; “Show the chain” draws the three flips between.
+fr: <strong class="fig-n">Figure 2b</strong> <b class="cap">Essaie</b> choisis S ou N et joue l’enchaînement ; « Montrer la chaîne » trace les trois bascules intermédiaires.
+
+en: S after B. Hughes, <em>Open Music Theory</em>, p. 517; N and H, p. 518; the half steps in all, p. 522; S (D. Lewin's Slide), N (C. F. Weitzmann's <em>nebenverwandt</em>, about the root of a major chord or the fifth of a minor one) and H (hexatonic pole, after E. Cook): R. Cohn, <em>Audacious Euphony</em> (2012), pp. 64, 62 and 31; the half steps in all as his “voice-leading work”, p. 6, and no two chords more than 6 apart, by a major second or a tritone, p. 106; flips and half steps parting ways (C to F, C to F minor): D. Tymoczko, <em>A Geometry of Music</em> (2011), p. 412, and “The Generalized Tonnetz” (2012), p. 10 and note 24, p. 20, and Cohn, p. 66; the two families of S, N and H: R. Cohn, “Square Dances with Cubes”, <em>Journal of Music Theory</em> 42/2 (1998), Theorem 1a, p. 286, {P, L, H}, p. 289, {R, S, N} and the name N, p. 290 (read); each of the three a <em>wechsel</em> of Riemann's group (S = P′, N = L′, H), a chain of three flips equal to the same chain backwards, which is why each has its two chains: J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 306-307 and 311-313, and p. 335 note 18 for H after Cook and the short name hexpole (<a href="proofs.html#sources">sources</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).
+fr: S d’après B. Hughes, <em>Open Music Theory</em>, p. 517 ; N et H, p. 518 ; le total des demi-tons, p. 522 ; S (le Slide de D. Lewin), N (le <em>nebenverwandt</em> de C. F. Weitzmann, autour de la fondamentale d’un accord majeur ou de la quinte d’un mineur) et H (pôle hexatonique, d’après E. Cook) : R. Cohn, <em>Audacious Euphony</em> (2012), p. 64, 62 et 31 ; le total des demi-tons comme son « voice-leading work », p. 6, et deux accords jamais à plus de 6 l’un de l’autre, à une seconde majeure ou un triton, p. 106 ; bascules et demi-tons qui divergent (de C à F, de C à F mineur) : D. Tymoczko, <em>A Geometry of Music</em> (2011), p. 412, et « The Generalized Tonnetz » (2012), p. 10 et note 24, p. 20, et Cohn, p. 66 ; les deux familles de S, N et H : R. Cohn, « Square Dances with Cubes », <em>Journal of Music Theory</em> 42/2 (1998), théorème 1a, p. 286, {P, L, H}, p. 289, {R, S, N} et le nom N, p. 290 (lu) ; chacun des trois un <em>wechsel</em> du groupe de Riemann (S = P′, N = L′, H), une chaîne de trois bascules égale à la même chaîne à rebours, d’où ses deux chaînes : J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 306-307 et 311-313, et p. 335 note 18 pour H d’après Cook et le nom court hexpole (<a href="proofs.html#sources">sources</a>). La fréquence de chaque enchaînement, et les chansons : comptées par <code>scripts/move_count.py</code> dans les grilles du McGill Billboard (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, p. 633-638) et trois autres corpus convertis par ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023) : Isophonics, USPop 2002 et le Rock Corpus (<a href="proofs.html#sources">sources</a>).
+
+en: More: what S, N and H do, and how close two chords are
+fr: Pour aller plus loin : ce que font S, N et H, et la proximité de deux accords
+
+en: The start chord is amber and where it lands green; with the chain shown, its two chords between are pale and dashed, and an arrow marks each note that moves. The two buttons with three letters choose the chain; for H the two chains land on the same chord in two places of the grid, since the grid repeats.
+fr: L’accord de départ est en ambre, celui d’arrivée en vert ; quand la chaîne est affichée, ses deux accords intermédiaires sont pâles et en tirets, et une flèche marque chaque note qui bouge. Les deux boutons à trois lettres choisissent la chaîne ; pour H, les deux chaînes aboutissent au même accord, à deux endroits de la grille, puisque la grille se répète.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): from C major, S: E holds, C and G both rise a half step (C♯ minor). N: C holds, E rises to F and G to A♭ (F minor). Play the chain: one note moves at each chord, and the other chain ends on the same chord.
+fr: <strong>Écoute</strong> (à écouter) : depuis C, S garde E et monte C et G d’un demi-ton (C♯m) ; N garde C et monte E→F, G→A♭ (Fm). Joue la chaîne : une seule note bouge à chaque étape.
+
+en: Like the flips, each of the three turns a major chord into a minor one, does not depend on the key and undoes itself (S takes C♯ minor back to C), and each has exactly the two chains of the figure and no other chain of three flips. The half steps in all measure how close two chords are, as the chapter does (“the total number of semitones”): pair each note of one chord with a note of the other, move each the shorter way, and take the pairing that moves least. P and L move 1 half step, R, S and N 2, H 3. No major or minor chord is more than 6 from C, and three are that far: D, F♯ and B♭ major. The count behaves as a distance should: the same both ways, zero only from a chord to itself, and never shorter by going through a third chord. The number of flips is another count, and the two part ways beyond the neighbours: C to F major is two flips (R, then L) but three half steps, C to F minor three flips (N) but only two. D. Tymoczko and R. Cohn both give this pair: beyond neighbours, steps on the Tonnetz do not measure how far the notes move. It is also why F minor so often passes between F and C (IV, iv, I). The half steps in all are one measure among several (Tymoczko also weighs the largest single move); this guide uses the sum, as Cohn does.
+fr: Comme les bascules, S, N et H inversent majeur et mineur, ne dépendent pas de la tonalité et s’annulent eux-mêmes, avec exactement deux chaînes de trois bascules chacun. Le total des demi-tons (en associant les voix par le plus court chemin) vaut 1 pour P et L, 2 pour R, S et N, 3 pour H, et au plus 6 (D, F♯ et B♭ depuis C). Au-delà des voisins, bascules et demi-tons divergent : C → F fait 2 bascules mais 3 demi-tons, C → Fm 3 bascules mais 2 demi-tons, ce qui explique pourquoi Fm glisse si bien entre F et C (IV, iv, I).
+
+en: <strong>Heard in.</strong> How often each move comes in 739 chart hits (McGill Billboard: the three 2.9% of their 58,589 changes between two major or minor chords, a loop counted each time it comes round), from a major and from a minor chord, with the songs of the four sets that hold it; and songs where it is annotated, with the two chords as the chart writes them. Not yet checked by ear here.
+fr: <strong>Entendu dans.</strong> La fréquence de chaque enchaînement dans 739 tubes du hit-parade (McGill Billboard : les trois font 2,9 % de leurs 58 589 changements entre deux accords majeurs ou mineurs, une boucle comptée à chaque passage), depuis un accord majeur et depuis un accord mineur, avec les chansons des quatre corpus qui le contiennent ; et des chansons où il est annoté, avec les deux accords tels que la grille les écrit. Pas encore vérifié à l’oreille ici.
+
+en: 0.04% (9 songs)
+fr: 0,04 % (9 chansons)
+
+en: <em>Paranoid Android</em>, Radiohead (A♭ to Am); <em>Layla</em>, Derek and the Dominos (C to C♯m); <em>Black Hole Sun</em>, Soundgarden (Fm to E); <em>God Only Knows</em>, the Beach Boys (A♯m7 to A); <em>Bohemian Rhapsody</em>, Queen (B♭m to A)
+fr: <em>Paranoid Android</em>, Radiohead (de A♭ à Am) ; <em>Layla</em>, Derek and the Dominos (de C à C♯m) ; <em>Black Hole Sun</em>, Soundgarden (de Fm à E) ; <em>God Only Knows</em>, les Beach Boys (de A♯m7 à A) ; <em>Bohemian Rhapsody</em>, Queen (de B♭m à A)
+
+en: <em>Paint It Black</em>, the Rolling Stones (B to Em); <em>When Doves Cry</em>, Prince (E to Am); <em>Hotel California</em>, the Eagles (Bm to F♯); <em>Don't Speak</em>, No Doubt (C to Fm); <em>The Continuing Story of Bungalow Bill</em>, the Beatles (C to Fm)
+fr: <em>Paint It Black</em>, les Rolling Stones (de B à Em) ; <em>When Doves Cry</em>, Prince (de E à Am) ; <em>Hotel California</em>, les Eagles (de Bm à F♯) ; <em>Don’t Speak</em>, No Doubt (de C à Fm) ; <em>The Continuing Story of Bungalow Bill</em>, les Beatles (de C à Fm)
+
+en: rare: 15 songs in all four sets. <em>Bicycle Race</em>, Queen (B♭m to D); <em>Somebody to Love</em>, Queen (G♭m to B♭7); <em>El Scorcho</em>, Weezer (Bm to E♭); <em>Paranoid Android</em>, Radiohead (E7 to Cm)
+fr: rare : 15 chansons en tout dans les quatre corpus. <em>Bicycle Race</em>, Queen (de B♭m à D) ; <em>Somebody to Love</em>, Queen (de G♭m à B♭7) ; <em>El Scorcho</em>, Weezer (de Bm à E♭) ; <em>Paranoid Android</em>, Radiohead (de E7 à Cm)
+
+en: The Exquis pads are the Tonnetz sheared: up-left a minor third, up-right a major third, so right is a half step and two rows up a fifth.
+fr: Les pads de l’Exquis, c’est le Tonnetz cisaillé : en haut à gauche, une tierce mineure ; en haut à droite, une tierce majeure ; du coup, vers la droite, c’est un demi-ton, et deux rangées plus haut, une quinte.
+
+en: C major on the Exquis pads, and the pads that P, L and R bring in
+fr: C majeur sur les pads de l’Exquis, et les pads qu’amènent P, L et R
+
+en: P: C to C minor
+fr: P : de C à C mineur
+
+en: the middle finger slides one pad left, E to E♭
+fr: le doigt du milieu glisse d’un pad vers la gauche, de E à E♭
+
+en: L: C to E minor
+fr: L : de C à E mineur
+
+en: the bottom finger slides one pad left, C to B
+fr: le doigt du bas glisse d’un pad vers la gauche, de C à B
+
+en: R: C to A minor
+fr: R : de C à A mineur
+
+en: the top finger slides two pads right, G to A;
+fr: le doigt du haut glisse de deux pads vers la droite, de G à A ;
+
+en: the same A is also the pad down-right of C
+fr: ce même A est aussi le pad en bas à droite de C
+
+en: right +1 half step · up-left +3 · up-right +4 · two rows up +7
+fr: droite +1 demi-ton · haut gauche +3 · haut droite +4 · deux rangées plus haut +7
+
+en: <strong>Figure 6.</strong> C major on the pads (amber) and the pad each flip brings in (green): each flip is one finger sliding.
+fr: <strong>Figure 6.</strong> C majeur sur les pads (en ambre) et le pad qu’amène chaque bascule (en vert) : chaque bascule, c’est un seul doigt qui glisse.
+
+en: More: why the grid is sheared, and the other layout
+fr: Pour aller plus loin : pourquoi la grille est cisaillée, et l’autre disposition
+
+en: The Exquis pads are a hexagonal grid too, and it is the same grid of notes as the Tonnetz, sheared. On the pads, up-left is a minor third and up-right a major third: the two diagonals of the Tonnetz. But on the Tonnetz those two thirds open away from each other, so their sum, the fifth, is a neighbour. On the pads they open upwards, so their difference, the half step, is the neighbour to the right, and the fifth is two rows straight up.
+fr: Les pads de l’Exquis forment eux aussi une grille hexagonale, et c’est la même grille de notes que le Tonnetz, cisaillée. Sur les pads, en haut à gauche c’est une tierce mineure et en haut à droite une tierce majeure : les deux diagonales du Tonnetz. Mais sur le Tonnetz ces deux tierces s’écartent l’une de l’autre, si bien que leur somme, la quinte, est une voisine. Sur les pads, elles s’ouvrent toutes deux vers le haut, si bien que leur différence, le demi-ton, est la voisine de droite, et que la quinte est deux rangées tout droit au-dessus.
+
+en: So C, E♭, E and G form a diamond. A major chord takes the right-hand pad of the middle row, a minor chord the left-hand one. Every chord type has one shape wherever you play it.
+fr: C, E♭, E et G dessinent un losange : le pad de droite donne majeur, celui de gauche mineur. Chaque accord garde la même forme partout sur la grille.
+
+en: <a href="layouts.html">Pad layouts</a> sets this layout beside the Tonnetz one: the Tonnetz of figure 2 under the fingers, fifths to the right. It is set in the Exquis app as up-left 4, up-right 7, and played with the device turned 60° clockwise, so that the diagonal from pad 0 to pad 60 runs left to right. The pads then reach 70 half steps, 61 notes each on one pad, the bass on the left, where this layout held straight reaches 40. That page shows the whole device both ways, how to set it up, the shape of every chord type in both layouts and common progressions on each.
+fr: <a href="layouts.html">Dispositions des pads</a> met cette disposition à côté de celle du Tonnetz : le Tonnetz de la figure 2 sous les doigts, les quintes vers la droite. Elle se règle dans l’application Exquis avec haut-gauche 4, haut-droite 7, et se joue avec l’appareil tourné de 60° dans le sens des aiguilles d’une montre, pour que la diagonale du pad 0 au pad 60 aille de gauche à droite. Les pads couvrent alors 70 demi-tons, 61 notes, chacune sur un seul pad, la basse à gauche, là où cette disposition tenue droite en couvre 40. Cette page montre tout l’appareil dans les deux sens, comment le régler, la forme de chaque type d’accord dans les deux dispositions et des grilles courantes sur chacune.
+
+en: Because sideways is a half step, each flip is a small slide of one finger. For a minor chord the slides go the other way: from A minor, P moves the middle finger one pad right (C to C♯), L moves the top finger one pad right (E to F), and R moves the bottom finger two pads left (A to G).
+fr: Comme un pas de côté vaut un demi-ton, chaque bascule est un petit glissement d’un seul doigt. Pour un accord mineur, les glissements vont dans l’autre sens : depuis A mineur, P déplace le doigt du milieu d’un pad vers la droite (de C à C♯), L le doigt du haut d’un pad vers la droite (de E à F), et R le doigt du bas de deux pads vers la gauche (de A à G).
+
+en: <strong>Root to a touching diagonal pad: weak. Root sideways, or straight up or down: strong.</strong>
+fr: <strong>Fondamentale vers un pad voisin en diagonale : faible. Fondamentale sur le côté, ou tout droit vers le haut ou le bas : fort.</strong>
+
+en: The Exquis pads around C, each coloured by how strong a root move from C to it is
+fr: Les pads de l’Exquis autour de C, chacun coloré selon la force du mouvement de fondamentale de C vers lui
+
+en: strong move: a step, a 4th or a 5th
+fr: mouvement fort : une seconde, une quarte ou une quinte
+
+en: weak move: a 3rd, the tritone, or staying
+fr: mouvement faible : une tierce, le triton, ou rester sur place
+
+en: <strong>Figure 7.</strong> Root moves from C on the pads: figure 4, sheared.
+fr: <strong>Figure 7.</strong> Les mouvements de fondamentale depuis C sur les pads : la figure 4, cisaillée.
+
+en: More: the loop model as a rule for the hand
+fr: Pour aller plus loin : le modèle des boucles comme règle pour la main
+
+en: A touching diagonal pad is a third away. One or two pads sideways is a half or a whole step. Two rows straight up is a fifth, two rows straight down a fourth.
+fr: Un pad voisin en diagonale est à une tierce. Un ou deux pads sur le côté : un demi-ton ou un ton. Deux rangées tout droit au-dessus, c’est une quinte ; deux rangées tout droit en dessous, une quarte.
+
+en: Which layout is best
+fr: Quelle disposition est la meilleure
+
+en: Which two steps should the pads take? Over the device's 61 pads, the tilted Tonnetz is the best balance, not the winner of each measure.
+fr: Quels deux pas faut-il donner aux pads ? Sur les 61 pads de l’appareil, le Tonnetz incliné est le meilleur compromis, sans gagner sur chaque mesure.
+
+en: Layout
+fr: Disposition
+
+en: 3st, 4st
+fr: 3st, 4st
+
+en: Range
+fr: Étendue
+
+en: Different notes
+fr: Notes différentes
+
+en: Complete range
+fr: Étendue complète
+
+en: Notes under the hand (of 12)
+fr: Notes sous la main (sur 12)
+
+en: More: the four measures, and how it is proved
+fr: Pour aller plus loin : les quatre mesures, et comment c’est démontré
+
+en: The Exquis app's isomorphic layout takes any two steps: 4st, the step up-right, and 3st, the step up-left, in half steps. Which pair is best? Four measures, over the device's 61 pads:
+fr: La disposition isomorphe de l’application Exquis accepte n’importe quelle paire de pas : 4st, le pas vers le haut à droite, et 3st, le pas vers le haut à gauche, en demi-tons. Quelle paire est la meilleure ? Quatre mesures, sur les 61 pads de l’appareil :
+
+en: <strong>Range</strong>: half steps from the lowest pad to the highest.
+fr: <strong>Étendue</strong> : les demi-tons du pad le plus grave au plus aigu.
+
+en: <strong>Different notes</strong>: how many notes the pads play; fewer than 61 means some notes are on two pads.
+fr: <strong>Notes différentes</strong> : le nombre de notes que jouent les pads ; moins de 61, cela veut dire que certaines notes sont sur deux pads.
+
+en: <strong>Complete range</strong>: the longest stretch of half steps in a row that are all on some pad. Any melody in it can be played; outside it, some notes are missing.
+fr: <strong>Étendue complète</strong> : la plus longue suite de demi-tons consécutifs qui sont tous sur un pad. Toute mélodie qui y tient peut se jouer ; en dehors, il manque des notes.
+
+en: <strong>Notes under the hand</strong>: from each pad, how many of the 12 notes are on the pads at most two steps away (the pad and up to 18 around it), on average over the 61 pads. How many chords and scales the hand reaches without moving.
+fr: <strong>Notes sous la main</strong> : depuis chaque pad, combien des 12 notes se trouvent sur les pads à au plus deux pas (le pad et jusqu’à 18 autour), en moyenne sur les 61 pads. Combien d’accords et de gammes la main atteint sans bouger.
+
+en: How you hold the device does not enter: turning it turns the pads, not the notes on them. It only decides which way runs from left to right.
+fr: La façon de tenir l’appareil ne compte pas : le tourner fait tourner les pads, pas les notes qu’ils portent. Cela décide seulement de ce qui va de gauche à droite.
+
+en: <strong>The tilted Tonnetz is the best balance</strong>, not the winner of each measure. No layout puts more notes under the hand: at most <span data-best="hand_most_avg">10.98</span> of 12 on average. Among the layouts that reach it, the longest complete range is <span data-best="complete_best">53</span> half steps, and only the tilted Tonnetz has it (or with its two thirds swapped, or either one upside down: the same layout seen in a <a class="term" href="chains.html#mirror" data-term="mirror">mirror</a> or turned half round); every note is on one pad. A longer complete range costs the hand: the most chromatic layout (3st 5, 4st 6) has every half step of a 61-note range, but about <span data-best="chromatic_avg">8.56</span> notes under the hand. Range alone has no best: bigger steps reach further and leave more holes. <span class="tag lean">proved</span>
+fr: <strong>Le Tonnetz incliné est le meilleur compromis</strong>, sans gagner sur chaque mesure. Aucune disposition ne met plus de notes sous la main : au plus <span data-best="hand_most_avg">10.98</span> sur 12 en moyenne. Parmi les dispositions qui l’atteignent, la plus longue étendue complète est de <span data-best="complete_best">53</span> demi-tons, et seul le Tonnetz incliné l’a (ou avec ses deux tierces échangées, ou l’une ou l’autre la tête en bas : la même disposition vue dans un <a class="term" href="chains.html#mirror" data-term="mirror">miroir</a> ou retournée d’un demi-tour) ; chaque note est sur un seul pad. Une étendue complète plus longue se paie sous la main : la disposition la plus chromatique (3st 5, 4st 6) a tous les demi-tons d’une étendue de 61 notes, mais environ <span data-best="chromatic_avg">8.56</span> notes sous la main. Pour l’étendue seule, il n’y a pas de meilleure disposition : des pas plus grands vont plus loin mais laissent plus de trous. <span class="tag lean">démontré</span>
+
+en: How it is proved (<code>spec/lean/MusicSpec/BestLayout.lean</code>): <a class="term" href="proofs.html" data-term="Lean">Lean</a> computes every layout whose two steps add up to at most <span data-best="far">20</span> half steps (<span data-best="near">841</span> of them), and the notes under the hand on the <span data-best="residues">144</span> pairs of steps round the clock, since only those matter. Beyond that, a short argument shows that at most <span data-best="far_complete">11</span> half steps in a row fit on the device: two pads a half step apart are then always the same step apart, so twelve in a row would need a straight line of twelve pads, and the device is not that long.
+fr: Comment c’est démontré (<code>spec/lean/MusicSpec/BestLayout.lean</code>) : <a class="term" href="proofs.html" data-term="Lean">Lean</a> calcule toutes les dispositions dont les deux pas font à eux deux au plus <span data-best="far">20</span> demi-tons (<span data-best="near">841</span> en tout), et les notes sous la main pour les <span data-best="residues">144</span> paires de pas sur l’horloge, puisque seules celles-ci comptent. Au-delà, un court raisonnement montre qu’au plus <span data-best="far_complete">11</span> demi-tons consécutifs tiennent sur l’appareil : deux pads à un demi-ton l’un de l’autre sont alors toujours séparés par le même pas, donc douze demi-tons consécutifs demanderaient une ligne droite de douze pads, et l’appareil n’est pas assez long.
+
+en: <strong>The 4th-across Tonnetz.</strong> Set 3st to −4 and 4st to 5, and hold the device turned like the tilted Tonnetz. Right is then up a fourth (a fifth down and an octave up). The pads reach <span data-best="fourths_span">50</span> half steps with every one of them present, and <span data-best="fourths_two_pads">10</span> notes are on two pads. As notes without their octave it is the tilted Tonnetz with every direction reversed, so the small triangles are still major and minor triads, played in <a class="term" href="shapes.html#bass" data-term="inversion">inversion</a> (C, F, A is F major), with the shapes upside down compared with the tilted Tonnetz. By this argument it comes second: complete range <span data-best="complete_next">51</span> against 53. <span class="tag lean">proved</span>
+fr: <strong>Le Tonnetz aux quartes.</strong> Règle 3st = −4 et 4st = 5, clavier tourné comme le Tonnetz incliné. À droite : une quarte montante. Les pads couvrent <span data-best="fourths_span">50</span> demi-tons sans trou, dont <span data-best="fourths_two_pads">10</span> en double. Les triangles restent des triades majeures et mineures, en <a class="term" href="shapes.html#bass" data-term="inversion">renversement</a> (C, F, A = F majeur), formes inversées. Il arrive deuxième : étendue complète de <span data-best="complete_next">51</span> contre 53. <span class="tag lean">démontré</span>
+
+en: What is proved about all this, and where each rule lives in the code: <a href="proofs.html">What is proved</a>.
+fr: Ce qui est démontré là-dessus, et où se trouve chaque règle dans le code : <a href="proofs.html">Ce qui est démontré</a>.
+
+en: <small>Previous</small>Moves that work
+fr: <small>Précédent</small>Enchaînements clés
+
+en: <small>Next</small>Richer chords
+fr: <small>Suivant</small>Accords enrichis
+
+js: {move}: {from} to {to} {said}.
+fr: {move} : de {from} à {to} ; {said}.
+
+js: As flips: {flips} ({chords}).
+fr: En bascules : {flips} ({chords}).
+
+js: One flip: the triangle turns over its side {notes}.
+fr: Une bascule : le triangle se retourne sur son côté {notes}.
+
+js: {name} minor
+fr: {name} mineur
+
+js: {name} major
+fr: {name} majeur
+
+js: Hide the chain
+fr: Cacher la chaîne
+
+js: Show the chain
+fr: Montrer la chaîne
+
+js: Stop
+fr: Arrêter
+
+js: 1 half step
+fr: 1 demi-ton
+
+js: {count} half steps
+fr: {count} demi-tons
+
+js: {from} to {to}{short}: {kept}; {voices}{every}: {steps} in all.
+fr: De {from} à {to}{short} : {kept} ; {voices}{every} : {steps} en tout.
+
+js: keeps {notes}
+fr: garde {notes}
+
+js: , every note
+fr: , toutes les notes
+
+js: 1 note kept
+fr: 1 note gardée
+
+js: {n} notes kept
+fr: {n} notes gardées
+
+js: no note moves more than ½ step
+fr: aucune note ne bouge de plus de ½ ton
+
+js: no note moves more than a whole step
+fr: aucune note ne bouge de plus d’un ton
+
+js: a note moves {size} steps
+fr: une note bouge de {size} tons
+
+js: 1 flip
+fr: 1 bascule
+
+js: {n} flips
+fr: {n} bascules
+
+js: 1 step, flips or fifths
+fr: 1 pas, bascules ou quintes
+
+js: {n} steps, flips or fifths
+fr: {n} pas, bascules ou quintes
+
+js: From {chord}, nearest by {measure}: {chords} ({label}).
+fr: Depuis {chord}, les plus proches en {measure} : {chords} ({label}).
+
+js: notes kept
+fr: notes gardées
+
+js: half steps
+fr: demi-tons
+
+js: flips
+fr: bascules
+
+js: flips and fifths
+fr: bascules et quintes
+
+js: kept {n}
+fr: notes gardées : {n}
+
+js: 1 step with fifths
+fr: 1 pas avec quintes
+
+js: {n} steps with fifths
+fr: {n} pas avec quintes
+
+js: Grouped by the notes the two chords share: 2, 1 or none.
+fr: Regroupés selon le nombre de notes communes aux deux accords : 2, 1 ou aucune.
+
+js: Lit round the chord you are on: the nine where each note moves at most a half step. Solid, one note moves; dashed, two; dotted, all three. Tap one to hear it and see which.
+fr: Éclairés autour de l’accord en cours : les neuf où chaque note bouge d’au plus un demi-ton (plein = 1 note, tirets = 2, pointillés = 3). Touche-en un pour l’entendre et voir les voix bouger.
+
+js: Grouped by the fewest flips P, L, R that lead there: shared-note steps on the grid, not how near they sound.
+fr: Regroupés selon le plus petit nombre de bascules P, L, R pour y arriver : des pas à notes communes sur la grille, pas la proximité à l’oreille.
+
+js: Grouped by the fewest steps, each a flip P, L, R or a move by a fifth up or down (V, IV): Krumhansl's 1998 count of moves, which fit her data, in a key, better than P, L, R alone; without a key, notes kept fit listeners better (Milne and Holland 2016). Which sounds nearer to you?
+fr: Classés par nombre de pas (bascule P, L, R ou saut de quinte V, IV) : modèle de Krumhansl (1998), meilleur en tonalité, tandis que les notes gardées collent mieux à l’oreille hors tonalité (Milne et Holland, 2016). Lequel te semble le plus proche ?
+
+js: {n} songs
+fr: {n} chansons
+
+js: not counted yet
+fr: pas encore compté
+
+js: outside the key
+fr: hors de la tonalité
+
+js: no voice moves
+fr: aucune voix ne bouge
+
+js: Play {chord}
+fr: Jouer {chord}
+
+js: Go to {chord}
+fr: Aller à {chord}
+
+js: go
+fr: aller
+
+js: , the chord you are on
+fr: , l’accord en cours
+
+js: , {short}, 1 note moving a half step
+fr: , {short}, 1 note qui bouge d’un demi-ton
+
+js: , {short}, {n} notes moving a half step
+fr: , {short}, {n} notes qui bougent d’un demi-ton
+
+js: , the home chord of the key
+fr: , l’accord de tonique
+
+js: {chord} and the nine chords where each note moves at most a half step, named on the grid; tap one to hear it and see its notes move
+fr: {chord} et les neuf accords à au plus un demi-ton par voix ; touche-en un pour l’entendre et voir bouger ses notes
+
+js: {chord} and the 23 other chords on the Tonnetz, coloured by {measure}; tap one to hear it
+fr: {chord} et les 23 autres accords sur le Tonnetz, colorés selon {measure} ; touche-en un pour l’entendre
+
+js: the notes they keep
+fr: les notes qu’ils gardent
+
+js: the fewest flips
+fr: le plus petit nombre de bascules
+
+js: the fewest steps, flips or fifths
+fr: le plus petit nombre de pas, bascules ou quintes
+
+js: From {chord}, each note at most a half step: {chords}.
+fr: Depuis {chord}, chaque note d’au plus un demi-ton : {chords}.
+
+js: Each note at most a half step
+fr: Au plus un demi-ton par note
+
+js: Fewer
+fr: Moins
+
+js: More: the {n} others
+fr: En détail : les {n} autres
+
+js: Exquis, held straight
+fr: Exquis, tenu droit
+
+js: Tilted Tonnetz
+fr: Tonnetz incliné
+
+js: 4th-across Tonnetz
+fr: Tonnetz aux quartes
+
+js: Most chromatic
+fr: Le plus chromatique
+
+js: Counter-tilted Tonnetz (rejected)
+fr: Tonnetz contre-incliné (rejeté)

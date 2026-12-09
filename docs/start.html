@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Start · Hearsight guides</title>
+<title>Visualize Harmony · Hearsight guides</title>
 <link rel="stylesheet" href="../hearsight/webui/tokens.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="theory_pages.css">
@@ -24,86 +24,72 @@ try {
 <body class="st-page" data-gx-low="36" data-gx-closed>
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" aria-current="page" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" aria-current="page" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
-<section class="st-story" id="st-story" aria-label="From the piano to the map of chords">
+<section class="st-story" id="st-story" aria-label="From the piano to the grid of chords">
 <div class="st-stage">
-<div class="st-view"><svg id="st-story-svg" viewBox="20 40 720 350" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="st-story-t"><title id="st-story-t">The twelve notes of one octave of a piano, then the same notes on the map of chords; every note and every triangle is a button that plays it</title></svg></div>
+<div class="st-view"><svg id="st-story-svg" viewBox="20 40 720 350" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="st-story-t"><title id="st-story-t">The twelve notes of one octave of a piano, then the same notes on the grid of chords; every note and every triangle is a button that plays it</title></svg></div>
 <nav class="st-rail" aria-label="Steps of the story"></nav>
 <button type="button" class="st-btn st-loop" aria-pressed="false" hidden>▶ Play a loop</button>
 <a class="st-cue" href="#st-piano"><span>Scroll</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
 </div>
 <div class="st-steps">
 <section class="st-step st-hero" id="st-hero" data-step="0"><div class="st-card">
-<p class="st-eyebrow">Hearsight · learn to write music by ear and by shape</p>
-<h1>Music has a <em>shape</em>.</h1>
-<p class="st-lead">Start from the piano you know. Scroll, and watch its notes become a map where every
-<a class="term" href="chords.html" data-term="chord">chord</a> is a memorable shape.</p>
-<p class="st-cta"><a class="st-btn" href="#st-piano">Begin <span aria-hidden="true">↓</span></a><a class="st-btn st-quiet" href="#st-loop-step">Skip to the loops</a></p>
+<p class="st-eyebrow">Hearsight · hear it, see it, play it</p>
+<h1>Visualize <em>Harmony</em></h1>
+<p class="st-lead">The piano notes unfold into a grid where every type of
+<a class="term" href="chords.html" data-term="chord">chord</a> has a unique shape.</p>
+<p class="st-cta"><a class="st-btn" href="#st-piano">Begin <span aria-hidden="true">↓</span></a><a class="st-btn st-quiet" href="#st-map">Skip to the grid</a></p>
 </div></section>
 <section class="st-step" id="st-piano" data-step="1"><div class="st-card">
 <p class="st-eyebrow">1 · Notes</p>
-<h2>Let's <em>label</em> the piano</h2>
-<p>Each piano key plays one note: seven white ones, C D E F G A B, and five black ones between them. After B it starts
-again from C, an <a class="term" href="notes.html#clock" data-term="octave">octave</a> higher. Tap one, or press a
-few at once.</p>
-<p class="st-more">Further: <a href="notes.html">Notes</a>, the twelve notes and how far apart they are.</p>
+<h2>Twelve <em>notes</em></h2>
+<p>Play a piano key, or several at once.</p>
+<p class="st-more">Explore: <a href="notes.html">Notes</a></p>
 </div></section>
 <section class="st-step" id="st-together" data-step="2"><div class="st-card">
 <p class="st-eyebrow">2 · Together</p>
-<h2>Which notes go <em>well</em> together?</h2>
-<p>A few notes played together make a <a class="term" href="chords.html" data-term="chord">chord</a>. Try these three:</p>
-<p class="st-try" role="group" aria-label="Three chords of three notes"><button type="button" data-notes="60 64 67" data-name="C major">C E G</button><button type="button" data-notes="62 65 69" data-name="D minor">D F A</button><button type="button" data-notes="62 66 69" data-name="D major">D F♯ A</button></p>
-<p>They are <a class="term" href="chords.html#three-notes" data-term="major">C major</a>, bright;
-<a class="term" href="chords.html#three-notes" data-term="minor">D minor</a>, the same shape on the white keys, darker;
-and <a class="term" href="chords.html#three-notes" data-term="major">D major</a>, which needs a black one, F♯. On the
-piano, nothing shows which is which.</p>
-<p class="st-more">Further: <a href="chords.html">Chords</a>, how they are built on any note.</p>
+<h2>Notes <em>together</em></h2>
+<p>A handful of notes at once makes a <a class="term" href="chords.html" data-term="chord">chord</a>. Tap these three:</p>
+<p class="st-try" role="group" aria-label="Three chords of three notes"><button type="button" data-notes="60 64 67" data-name="C major">C major <small>C E G</small></button><button type="button" data-notes="64 67 71" data-name="E minor">E minor <small>E G B</small></button><button type="button" data-notes="64 68 71" data-name="E major">E major <small>E G♯ B</small></button></p>
+<p><a class="term" href="chords.html#three-notes" data-term="major">C major</a> sounds bright,
+<a class="term" href="chords.html#three-notes" data-term="minor">E minor</a> darker,
+<a class="term" href="chords.html#three-notes" data-term="major">E major</a> needs a black key. On a piano, the same type of <a class="term" href="chords.html" data-term="chord">chord</a> can change hand shape.</p>
+<p class="st-more">Explore: <a href="chords.html">Chords</a></p>
 </div></section>
 <section class="st-step" id="st-loop-step" data-step="3"><div class="st-card">
 <p class="st-eyebrow">3 · A loop</p>
-<h2>Then, a <em>loop</em></h2>
-<p>A song often starts from a loop: a few <a class="term" href="chords.html" data-term="chord">chords</a> coming round. The Axis of Awesome sang dozens of hits over one,
-C G Am F. Pick one:</p>
+<h2>Now, a <em>loop</em></h2>
+<p>Most songs rely on a loop of a few <a class="term" href="chords.html" data-term="chord">chords</a>. Pick one, let it play, and keep scrolling:</p>
 <p class="st-try st-loops" id="st-loop-pick" role="group" aria-label="Four loops, each a button that plays it round"></p>
-<p>Each one is a new hand shape on the piano, and songs finger the same loop differently. Let it play and scroll on.</p>
-<p class="st-more">Further: <a href="loops.html">Loops</a>, make your own.</p>
+<p class="st-more">Explore: <a href="loops.html">Loops</a></p>
 </div></section>
 <section class="st-step st-gap" id="st-notes" data-step="4" aria-label="The notes leave the piano and line up"></section>
 <section class="st-step st-gap" id="st-stand" data-step="5" aria-label="The line of notes, cut in four, stands up"></section>
-<section class="st-step st-gap" id="st-land" data-step="6" aria-label="The four runs land on the map"></section>
+<section class="st-step st-gap" id="st-land" data-step="6" aria-label="The four runs land on the grid"></section>
 <section class="st-step" id="st-map" data-step="7"><div class="st-card">
-<p class="st-eyebrow">4 · The map</p>
-<h2>The same notes, <em>on a map</em></h2>
-<p>Cut the line into four runs of three and stand them up: here a
-<a class="term" href="notes.html#clock" data-term="half step">half step</a> up is straight up. The other notes come
-round them. Going right, each note is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a> up: C, G,
-D. Up to the right, a <a class="term" href="notes.html#steps" data-term="third">major third</a>: C to E. Down to the
-right, a <a class="term" href="notes.html#steps" data-term="third">minor third</a>: E to G.</p>
-<p>C, E and G now make one small triangle. This map is the
+<p class="st-eyebrow">4 · The grid</p>
+<h2>The same notes, <em>on a grid</em></h2>
+<p>Right is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a>, up-right a
+<a class="term" href="notes.html#steps" data-term="third">major third</a>, down-right a
+<a class="term" href="notes.html#steps" data-term="third">minor third</a>. The notes now form a grid: the
 <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.</p>
-<p class="st-more">Further: <a href="change.html">The map of chords</a>, where to go next from each triangle.</p>
+<p class="st-more">Explore: <a href="change.html">The grid</a></p>
 </div></section>
 <section class="st-step" id="st-triangles" data-step="8"><div class="st-card">
 <p class="st-eyebrow">5 · Two shapes</p>
-<h2>Bright points <em>up</em>, dark points <em>down</em></h2>
-<p>Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a>. Pointing up, a
-<a class="term" href="chords.html#three-notes" data-term="major">major chord</a>, bright: C E G. Pointing down, a
-<a class="term" href="chords.html#three-notes" data-term="minor">minor chord</a>, darker: A C E. One shape on every
-note: learn one, know them all.</p>
-<p>Tap two triangles that share a side: only one note changes.</p>
-<p class="st-more">Further: <a href="chords.html">Chords</a>, the two kinds on any note.</p>
+<h2>Two chords, two <em>triangles</em></h2>
+<p><a class="term" href="chords.html#three-notes" data-term="major">Major</a> points up,
+<a class="term" href="chords.html#three-notes" data-term="minor">minor</a> down. You can also play by clicking on the grid.</p>
+<p class="st-more">Explore: <a href="chords.html">Chords</a></p>
 </div></section>
 <section class="st-step" id="st-instrument" data-step="9"><div class="st-card">
 <p class="st-eyebrow">6 · Your turn</p>
-<h2>Tap, listen, <em>look</em></h2>
-<p>On every page, what you tap plays. The <strong>Instrument</strong> button, bottom right
-<span class="st-arrow" aria-hidden="true">↘</span>, shows it on a piano or the pads of an Exquis, to find it under your
-fingers. You can even plug a MIDI keyboard into your phone or computer: turn on "play from my keyboard" there, and
-what you play lights up here.</p>
-<p class="st-try"><button type="button" id="st-open">Open the Instrument</button><a class="st-btn" href="notes.html">Start the journey <span aria-hidden="true">→</span></a></p>
-<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The map turned this way (fifths
+<h2>Tap, listen, <em>play</em></h2>
+<p>Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.</p>
+<p class="st-try"><button type="button" id="st-open">Open Instrument</button><a class="st-btn" href="notes.html">Start the journey <span aria-hidden="true">→</span></a></p>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The grid turned this way (fifths
 to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for
 every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis
 give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
@@ -115,7 +101,7 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
 <nav class="toc" aria-label="Contents"><details>
   <summary class="title">Contents</summary>
   <ol>
-    <li><a href="#st-story">From the piano to the map</a></li>
+    <li><a href="#st-story">From the piano to the grid</a></li>
     <li><a href="#guide-pages">The journey, tab by tab</a></li>
     <li><a href="#tools">Tools</a></li>
   </ol>
@@ -124,29 +110,23 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
 <main>
 <h2 id="guide-pages">The journey, tab by tab</h2>
 <ol class="st-journey">
-<li><a href="notes.html">Notes</a><span>Find the twelve notes and say how far apart two of them are.</span></li>
-<li><a href="chords.html">Chords</a><span>Build the two commonest
-<a class="term" href="chords.html" data-term="chord">chords</a> on any note, one bright, one sad.</span></li>
-<li><a href="loops.html">Loops</a><span>Make a loop of your own and change it one place at a time.</span></li>
-<li><a href="keys.html">Modes</a><span>Make a loop brighter or darker by choosing which note feels like
-home.</span></li>
-<li><a href="moves.html">Moves</a><span>Use the moves that come home, lift or add tension, and know their
-names.</span></li>
-<li><a href="change.html">Map</a><span>See on one map where you can go next, and which notes stay.</span></li>
-<li><a href="shapes.html">Sevenths</a><span>Add one more note, or a colour, to a plain three-note sound.</span></li>
-<li><a href="otherkeys.html">Keys</a><span>Move a loop to another home, and tell which homes are near.</span></li>
-<li><a href="chains.html">Math</a><span>Follow chains round the map that come back where they started, and turn
-music upside down.</span></li>
-<li><a href="proofs.html">Proofs</a><span>See which of these rules a computer has checked, and where they come
-from.</span></li>
+<li><a href="notes.html">Notes</a><span>The twelve notes and the distances between them.</span></li>
+<li><a href="chords.html">Chords</a><span>Bright and dark <a class="term" href="chords.html" data-term="chord">chords</a> on any note, and all 24 on one grid.</span></li>
+<li><a href="loops.html">Loops</a><span>Build a loop, swap pieces live, and play it anywhere.</span></li>
+<li><a href="keys.html">Modes</a><span>Slide from bright to dark by shifting which note feels like home.</span></li>
+<li><a href="moves.html">Moves</a><span>Classic moves that resolve, lift or build tension.</span></li>
+<li><a href="change.html">Grid</a><span>See where to go next on the grid, one note at a time.</span></li>
+<li><a href="shapes.html">Sevenths</a><span>Add one more note, a colour, or a new bass.</span></li>
+<li><a href="otherkeys.html">Keys</a><span>Move a loop to a new home and see which homes are near.</span></li>
+<li><a href="chains.html">Math</a><span>Loops that wrap round the grid, and music turned upside down.</span></li>
+<li><a href="proofs.html">Proofs</a><span>Machine-checked rules and the sources behind them.</span></li>
 </ol>
 
 <h2 id="tools" class="st-tools-h">Tools</h2>
 <ul class="st-tools">
-<li><a href="../README.md#setup">The live listener</a>: it names what your computer plays, live (it needs the program
-on a computer).</li>
-<li><a href="layouts.html">Exquis layouts</a>: which pad layout keeps what you play under your hand.</li>
-<li><a href="sketch.html">Sketchpad</a>: write a loop of your own, hear it, and try what it could become.</li>
+<li><a href="../README.md#setup">The live listener</a>: names what your computer plays, live (runs locally).</li>
+<li><a href="layouts.html">Exquis layouts</a>: compare pad layouts and hand shapes.</li>
+<li><a href="sketch.html">Sketchpad</a>: write a loop, hear it, and test variations.</li>
 </ul>
 
 <nav class="guide-pager" aria-label="Previous and next"><a rel="next" href="notes.html"><small>Next</small>Notes</a></nav>
@@ -200,7 +180,7 @@ on a computer).</li>
     const up = [at(i, j), at(i + 1, j), at(i, j + 1)], down = [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
     for (const [pts, root, min] of [[up, pcAt(i, j), false], [down, pcAt(i, j + 1), true]]) {
       el("polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "tr" + (min ? " min" : ""), "data-root": root,
-        "data-min": min ? 1 : 0, role: "button", tabindex: -1, "aria-label": NAMES[root] + (min ? " minor" : " major") }, tris);
+        "data-min": min ? 1 : 0, role: "button", tabindex: -1, "aria-label": (min ? GuideSite.t("{name} minor", { name: NAMES[root] }) : GuideSite.t("{name} major", { name: NAMES[root] })) }, tris);
       const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, y = min ? pts[0][1] - 74 : pts[0][1] - 46;
       el("text", { x: cx, y, "text-anchor": "middle", "dominant-baseline": "central", class: "tl" }, names).textContent = NAMES[root] + (min ? "m" : "");
     }
@@ -272,7 +252,7 @@ on a computer).</li>
   // the rail: a mark for each step, the gap's hidden (its scroll is the notes' journey to the map, nothing to read)
   let n = 0;
   rail.innerHTML = steps.map((e, i) => e.classList.contains("st-gap") ? `<a href="#${e.id}" hidden></a>`
-    : `<a href="#${e.id}" aria-label="${i ? "Step " + ++n : "The title"}"></a>`).join("");
+    : `<a href="#${e.id}" aria-label="${i ? GuideSite.t("Step {n}", { n: ++n }) : GuideSite.t("The title")}"></a>`).join("");
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card")).filter(Boolean);   // the gap (st-gap) has none
   const cue = story.querySelector(".st-cue");
@@ -521,10 +501,10 @@ TheoryPages.run(function (g) {
   if (!pick) return;
   const pop = Theory.MIXTURE_LOOPS.find((p) => p.name === "I V vi IV");
   const LOOPS = [
-    { name: "Pop's four chords", home: 0, chords: pop ? pop.chords : [] },
+    { name: GuideSite.t("Pop's four chords"), home: 0, chords: pop ? pop.chords : [] },
     { name: "Just the Two of Us", home: 9, chords: [[5, ""], [4, ""], [9, "m"], [7, "m"]] },
-    { name: "Andalusian descent", home: 9, chords: [[9, "m"], [7, ""], [5, ""], [4, ""]] },
-    { name: "Royal road", home: 0, chords: [[5, ""], [7, ""], [4, "m"], [9, "m"]] }].filter((l) => l.chords.length);
+    { name: GuideSite.t("Andalusian descent"), home: 9, chords: [[9, "m"], [7, ""], [5, ""], [4, ""]] },
+    { name: GuideSite.t("Royal road"), home: 0, chords: [[5, ""], [7, ""], [4, "m"], [9, "m"]] }].filter((l) => l.chords.length);
   const major = () => Theory.keyParent(g.tonic, g.minor);
   const chordsOf = (loop) => loop.chords.map(([d, s]) => g.chord(Theory.up(major(), d), s === "m" ? "min" : "maj"));
   const keyOf = (loop) => g.modeKey(Theory.up(major(), loop.home), loop.home ? "minor" : "major");

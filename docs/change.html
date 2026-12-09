@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The map of chords · Hearsight guides</title>
+<title>The grid of chords · Hearsight guides</title>
 <link rel="stylesheet" href="../hearsight/webui/tokens.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="theory_pages.css">
@@ -25,7 +25,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" aria-current="page" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" aria-current="page" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -33,7 +33,7 @@ try {
   <summary class="title">Contents</summary>
   <ol>
     <li><a href="#flips">One chord, three neighbours</a></li>
-    <li><a href="#tonnetz">The whole map: chords on the Tonnetz</a>
+    <li><a href="#tonnetz">The whole grid: chords on the Tonnetz</a>
       <ol>
         <li><a href="#change">Where can I go from this chord?</a></li>
       </ol></li>
@@ -51,9 +51,8 @@ try {
 
 <main>
 <header>
-  <h1>The map of chords</h1>
-  <p class="sub">On this map every triangle is a chord, and two triangles side by side share two notes. Pick a flip and
-  play it: two notes stay, one moves.</p>
+  <h1>The grid of chords</h1>
+  <p class="sub">Every triangle is a chord; neighbours share two notes. Pick a flip and listen.</p>
 </header>
 
 <h2 id="flips">One chord, three neighbours: P, L, R</h2>
@@ -61,8 +60,7 @@ try {
 <p class="keybar" role="group" aria-label="The flip, and the chord it starts from"><span><button type="button" data-move="P" aria-pressed="true">P, parallel</button><button type="button" data-move="L" aria-pressed="false">L, leading-tone</button><button type="button" data-move="R" aria-pressed="false">R, relative</button></span><span><button type="button" data-from="maj" aria-pressed="true">from major</button><button type="button" data-from="min" aria-pressed="false">from minor</button></span><button type="button" class="mv-play" data-label="Play the move" data-seq>Play the move</button></p>
 <div class="mv-wrap"><svg viewBox="0 0 320 180" role="group" aria-label="The flip chosen on a patch of the Tonnetz, each triangle a button that plays its chord"></svg></div>
 <p class="say" aria-live="polite"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> pick P, L or R and Play the move. The ringed notes stay; the
-arrow shows the note that moves.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> pick P, L or R and play: ringed notes stay, the arrow shows the one that moves.</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>After B. Hughes,
 “Neo-Riemannian Triadic Progressions”, <em>Open Music Theory</em>, pp. 512-522; the flips as mirrors after A. Crans,
 T. Fiore and R. Satyendra, “Musical Actions of Dihedral Groups”; where the three come from (Oettingen and Riemann's
@@ -71,9 +69,7 @@ one half step: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 17-18 and 29-30; 
 of 24 moves, the dihedral group, made by L and R alone, and moves on chords that commute with moving the key:
 J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 301-308 and 328-329 (<a href="proofs.html#sources">sources</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).</div></details></figcaption>
 </figure>
-<p>Two triangles that share a side share two notes. A flip keeps those two and moves the third note across the side:
-three sides, three flips, named P, L and R. How each note of one chord goes to a note of the next is called
-<strong>voice leading</strong>; a flip is its smallest step, one voice moving by a half step or a whole step.</p>
+<p>Three sides, three <strong>flips</strong> (P, L and R), each holding two notes and nudging the third by a step. That note-to-note motion is <strong>voice leading</strong>.</p>
 <details class="more"><summary>More: what each flip does, and what its letter means</summary>
 <p>The figure starts on the home chord of the key in the bar at the top (amber), or on its relative with “from major”
 or “from minor”, and lands on the green triangle across one side. Every triangle plays its chord.</p>
@@ -101,7 +97,7 @@ voices, not in the letters: the algebra of the moves does not by itself say how 
 </details>
 
 <!-- ============================================================ the map -->
-<h2 id="tonnetz">The whole map: chords on the Tonnetz</h2>
+<h2 id="tonnetz">The whole grid: chords on the Tonnetz</h2>
 <p>The Tonnetz lays the twelve notes on a grid of triangles: right a fifth, up-right a major third, down-right a minor
 third. Each small triangle is a triad, major pointing up, minor pointing down.</p>
 <details class="more"><summary>More: where the root is, and how the grid repeats</summary>
@@ -121,20 +117,12 @@ counted as one step too. The counts agree on the nearest and then part ways, and
 <p class="keybar" role="group" aria-label="How to measure, and the songs"><span role="group" aria-label="Measure"><button type="button" data-measure="kept" aria-pressed="true">Notes kept</button><button type="button" data-measure="halfSteps" aria-pressed="false">Half steps</button><button type="button" data-measure="flips" aria-pressed="false">Flips</button><button type="button" data-measure="withFifths" aria-pressed="false">Flips + fifths</button></span><span><button type="button" id="cc-songs" aria-pressed="false">Songs</button></span></p>
 <p class="cc-legend" id="cc-legend">Grouped by the notes the two chords share: 2, 1 or none.</p>
 <div class="cc-wrap"><svg id="cc-svg" viewBox="0 0 420 300" role="group" aria-labelledby="cc-t"><title id="cc-t">The Tonnetz of the key, the chord you are on lit and every triangle coloured by how near its chord is; tap one to hear it</title></svg></div>
-<p class="cc-keynote">The grid is the key's: a tap plays one chord and moves nothing. To see the same from another key, change the key at the top.</p>
+<p class="cc-keynote">Fixed grid: tapping plays without moving the view. Change key up top to recenter.</p>
 <p class="say" id="cc-say" aria-live="polite"></p>
 <div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="cc-trail"></span><button type="button" id="cc-trail-play" data-label="Play the trail" data-seq>Play the trail</button><button type="button" id="cc-trail-clear">Clear</button></div>
 <ol class="cc-list" id="cc-list" aria-label="The 23 other chords, nearest first"></ol>
 <p class="cc-more-row"><button type="button" id="cc-more" aria-expanded="false">More</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> from C, press Half steps: nine chords light round C,
-named on the grid, those where no note moves more than a half step; H (A♭m), +½ (D♭) and −½ (B), dotted, share no
-note with C. Tap A♭m: it plays alone, and an arrow goes from each note of C to where it slides; play C first yourself
-to hear the change. Then press Flips and watch F and F minor trade places: F minor is among the nine (2 half steps in
-all) but 3 flips away, F 2 flips but 3 half steps. Then press Flips + fifths: F and G, 2 flips each, join Cm, Em and
-Am at 1 step, and D and B♭ drop from 4 flips to 2 steps (each row shows its way: B♭m is P Cm → iv Fm → iv B♭m). Play C
-then G yourself, then C then E: both are 2 flips, but G is 1 step with fifths and E still 2; which sounds nearer to
-you? Press “go” on Am's row: the grid stays, the light moves, and C keeps
-its orange outline, the key's home.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> switch between <em>Notes kept</em>, <em>Half steps</em>, <em>Flips</em> and <em>Flips + fifths</em>. Tap any triangle to hear it and trace its arrows, or press “go” in the list to walk there.<br><b class="cap cap-ear">Listen for</b> compare C → F and C → Fm, or C → G and C → E: which feels nearer?</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The half steps in all as the
 measure of how close two chords are, R. Cohn's “voice-leading work”: <em>Audacious Euphony</em> (2012), p. 6; without
 a key it fit listeners' ratings worst of the three counts A. Milne and S. Holland compared with notes kept and flips
@@ -458,10 +446,12 @@ TheoryPages.run(function (g) {
   // The check adds noteMoves' steps up against triads.half_steps. Pure: scripts/guide_page_test.py runs it in Node against triads.FLIPS, MORE, run, held, leaving
   // and half_steps, and every corner against the notes' distances on the grid.
   function moveFigure(move, home, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const chains = Theory.TABLES.chains, start = [home.root, home.min ? "min" : "maj"], notes = Theory.chordNotes(...start);
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
     const chordOf = (c) => ({ root: c[0], min: c[1] === "min", name: label(c) });
-    const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
     const flip = (t, f) => Theory.flip(t[0], t[1], f);
     const land = (m) => (m in chains ? Theory.more(start[0], start[1], m) : flip(start, m));
@@ -497,10 +487,10 @@ TheoryPages.run(function (g) {
       else patch.tris.push({ ...chordOf([gridNote(home.root, [x, y + 1]), "min"]), corners: [[x, y + 1], [x + 1, y], [x + 2, y + 1]] });
     }
     return { move, from: chordOf(start), to: chordOf(end), kept, moves, total, patch,
-      say: `${move}: ${label(start)} to ${label(end)} ${said}.`,
+      say: t("{move}: {from} to {to} {said}.", { move, from: label(start), to: label(end), said }),
       chains: words(move).map(place).map((c) => ({ flips: c.flips, chords: c.chords.map(chordOf), tris: c.tris,
-        say: c.flips.length > 1 ? `As flips: ${c.flips.join(", ")} (${c.chords.map(label).join(", ")}).`
-          : `One flip: the triangle turns over its side ${list(kept.map((p) => names[p]))}.` })) };
+        say: c.flips.length > 1 ? t("As flips: {flips} ({chords}).", { flips: c.flips.join(", "), chords: c.chords.map(label).join(", ") })
+          : t("One flip: the triangle turns over its side {notes}.", { notes: list(kept.map((p) => names[p])) }) })) };
   }
   // The two figures of moves: the patch drawn from moveFigure from the key's home chord (or the chord R of it, when the
   // other kind is chosen), the start triangle lit, the landing one green, the notes kept ringed and an arrow from each
@@ -510,6 +500,8 @@ TheoryPages.run(function (g) {
   // the chain, through playSeq.
   const mvFigs = [...document.querySelectorAll(".mv-fig")].map((el) => ({ el, svg: el.querySelector("svg"),
     move: el.dataset.moves[0], from: null, chain: 0, chainShown: false, now: null }));
+  // A chord said in words, for the triangles' labels: "C major", "A minor"
+  const chordWords = (name, min) => (min ? GuideSite.t("{name} minor", { name }) : GuideSite.t("{name} major", { name }));
   const triKey = (corners) => corners.map((a) => a.join(",")).sort().join(" ");
   function renderMove(m) {
     const f = moveFigure(m.move, moveStart(m), names), chain = f.chains[Math.min(m.chain, f.chains.length - 1)];
@@ -528,7 +520,7 @@ TheoryPages.run(function (g) {
       const key = triKey(t.corners), cls = key === startKey ? " on" : key === endKey ? " nb" : via.has(key) ? " via" : "";
       const cx = Math.round(t.corners.reduce((s, a) => s + px(a), 0) / 3), cy = Math.round(t.corners.reduce((s, a) => s + py(a), 0) / 3);
       const tri = `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="tr${t.min ? " min" : ""}${cls}" ` +
-        `data-k="${k}" data-key="${key}" data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="0" aria-label="${names[t.root]} ${t.min ? "minor" : "major"}"/>`;
+        `data-k="${k}" data-key="${key}" data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="0" aria-label="${chordWords(names[t.root], t.min)}"/>`;
       layer[["", " via", " nb", " on"].indexOf(cls)] += tri;   // the lit ones last, so their sides show whole
       words += `<text x="${cx}" y="${cy + (t.min ? -4 : 6)}" text-anchor="middle" dominant-baseline="central" class="${cls ? "tl" : "tn"}">${t.name}</text>`;
     });
@@ -600,7 +592,7 @@ TheoryPages.run(function (g) {
         stopExtra();
         m.chainShown = !m.chainShown;
         b.setAttribute("aria-expanded", String(m.chainShown));
-        b.textContent = m.chainShown ? "Hide the chain" : "Show the chain";
+        b.textContent = m.chainShown ? GuideSite.t("Hide the chain") : GuideSite.t("Show the chain");
         m.el.querySelector(".mv-chainbar").hidden = !m.chainShown;
         renderMove(m);
         return;
@@ -613,7 +605,7 @@ TheoryPages.run(function (g) {
       const steps = at.map(([c, tri]) => ({ chord: c, key: playKey(), at: triKey(tri.map((n) => n.at)) }));
       playSeq(steps, false, (s) => moveLight(m, s.at), () => { moveLight(m, null); b.textContent = b.dataset.label; });
       g.extra.move = b;
-      b.textContent = "Stop";
+      b.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -643,6 +635,8 @@ TheoryPages.run(function (g) {
   // every chord of a key and that the zone holds the nine, each touching the chord as the notes it keeps and moves say.
   const CC_BOX = { left: -6, right: 8, bottom: -3, top: 3 };
   function changeFigure(home, measure, tonic, minor, names, at) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const start = [home.root, home.min ? "min" : "maj"], scale = Theory.key(tonic, minor ? "minor" : "major").scale;
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
     const groups = Theory.ranked(...start, measure), dists = groups.map((g) => Theory.distance(g[0], measure));
@@ -686,21 +680,24 @@ TheoryPages.run(function (g) {
       const z = zoneAt(t), e = far(mid(t), goal);
       if (z.every((i) => i !== undefined) && (anchor < 0 || less(e, d))) { anchor = k; ks = z; d = e; }
     });
-    const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
+    const halfSteps = (n) => (n === 1 ? t("1 half step") : t("{count} half steps", { count: n }));
     const zone = { k: anchor, at: tris[anchor].at, rows: nine.map((n, i) => {
       const r = row(change.get(n.chord.join()));
       return { ...r, k: ks[i], moving: n.moving,
-        say: `${label(start)} to ${r.name}${r.short ? ` (${r.short})` : ""}: ${r.kept.length ? `keeps ${list(r.kept.map((p) => names[p]))}` : "keeps no note"}; ` +
-          `${r.voices}${n.moving === 3 ? ", every note" : ""}: ${r.halfSteps} half step${r.halfSteps === 1 ? "" : "s"} in all.` };
+        say: t("{from} to {to}{short}: {kept}; {voices}{every}: {steps} in all.", { from: label(start), to: r.name, short: r.short ? ` (${r.short})` : "",
+          kept: r.kept.length ? t("keeps {notes}", { notes: list(r.kept.map((p) => names[p])) }) : t("keeps no note"),
+          voices: r.voices, every: n.moving === 3 ? t(", every note") : "", steps: halfSteps(r.halfSteps) }) };
     }) };
-    const unit = { kept: (d) => `${3 - d} note${3 - d === 1 ? "" : "s"} kept`,
-      halfSteps: (d) => (d === 1 ? "no note moves more than ½ step" : d === 2 ? "no note moves more than a whole step" : `a note moves ${size(d)} steps`),
-      flips: (d) => `${d} flip${d === 1 ? "" : "s"}`, withFifths: (d) => `${d} step${d === 1 ? "" : "s"}, flips or fifths` }[measure];
+    const unit = { kept: (d) => (3 - d === 1 ? t("1 note kept") : t("{n} notes kept", { n: 3 - d })),
+      halfSteps: (d) => (d === 1 ? t("no note moves more than ½ step") : d === 2 ? t("no note moves more than a whole step") : t("a note moves {size} steps", { size: size(d) })),
+      flips: (d) => (d === 1 ? t("1 flip") : t("{n} flips", { n: d })), withFifths: (d) => (d === 1 ? t("1 step, flips or fifths") : t("{n} steps, flips or fifths", { n: d })) }[measure];
     const out = groups.map((g, i) => ({ distance: dists[i], label: unit(dists[i]), rows: g.map(row) }));
     return { home: { root: home.root, min: home.min, name: label(start), numeral: Theory.numeral(home.root, start[1], tonic) },
       measure, groups: out, levels: dists.length, patch: { box: b, tris, notes }, zone,
-      say: `From ${label(start)}, nearest by ${{ kept: "notes kept", halfSteps: "half steps", flips: "flips", withFifths: "flips and fifths" }[measure]}: ` +
-        `${out[0].rows.map((r) => r.name).join(", ")} (${out[0].label}).` };
+      say: t("From {chord}, nearest by {measure}: {chords} ({label}).", { chord: label(start),
+        measure: { kept: t("notes kept"), halfSteps: t("half steps"), flips: t("flips"), withFifths: t("flips and fifths") }[measure],
+        chords: out[0].rows.map((r) => r.name).join(", "), label: out[0].label }) };
   }
   // The figure: changeFigure from the chord you are on (cc.now, the key's home chord to begin with) on the key's grid,
   // which nothing but the key in the bar redraws. Notes kept and Flips: the triangles shaded by level (stronger nearer:
@@ -722,23 +719,24 @@ TheoryPages.run(function (g) {
     const cell = ccCounts && ccCounts.rows[row.count] && ccCounts.rows[row.count].billboard;
     return cell ? { share: cell[0], songs: cell[1] } : null;
   }
-  const ccNum = (r) => `kept ${r.kept.length} · ${r.halfSteps} half step${r.halfSteps === 1 ? "" : "s"} · ${r.flips} flip${r.flips === 1 ? "" : "s"}` +
-    (cc.measure === "withFifths" ? ` · ${r.withFifths} step${r.withFifths === 1 ? "" : "s"} with fifths` : "");
+  const ccNum = (r) => [GuideSite.t("kept {n}", { n: r.kept.length }), r.halfSteps === 1 ? GuideSite.t("1 half step") : GuideSite.t("{count} half steps", { count: r.halfSteps }),
+    r.flips === 1 ? GuideSite.t("1 flip") : GuideSite.t("{n} flips", { n: r.flips }),
+    ...(cc.measure === "withFifths" ? [r.withFifths === 1 ? GuideSite.t("1 step with fifths") : GuideSite.t("{n} steps with fifths", { n: r.withFifths })] : [])].join(" · ");
   // The line under the buttons: what the measure chosen shows
-  const CC_LEGEND = { kept: "Grouped by the notes the two chords share: 2, 1 or none.",
-    halfSteps: "Lit round the chord you are on: the nine where each note moves at most a half step. Solid, one note moves; dashed, two; dotted, all three. Tap one to hear it and see which.",
-    flips: "Grouped by the fewest flips P, L, R that lead there: shared-note steps on the grid, not how near they sound.",
-    withFifths: "Grouped by the fewest steps, each a flip P, L, R or a move by a fifth up or down (V, IV): Krumhansl's 1998 count of moves, which fit her data, in a key, better than P, L, R alone; without a key, notes kept fit listeners better (Milne and Holland 2016). Which sounds nearer to you?" };
+  const CC_LEGEND = { kept: GuideSite.t("Grouped by the notes the two chords share: 2, 1 or none."),
+    halfSteps: GuideSite.t("Lit round the chord you are on: the nine where each note moves at most a half step. Solid, one note moves; dashed, two; dotted, all three. Tap one to hear it and see which."),
+    flips: GuideSite.t("Grouped by the fewest flips P, L, R that lead there: shared-note steps on the grid, not how near they sound."),
+    withFifths: GuideSite.t("Grouped by the fewest steps, each a flip P, L, R or a move by a fifth up or down (V, IV): Krumhansl's 1998 count of moves, which fit her data, in a key, better than P, L, R alone; without a key, notes kept fit listeners better (Milne and Holland 2016). Which sounds nearer to you?") };
   const ccRow = (r, home) => {
     const s = ccShare(r), song = !cc.songs ? "" : s
-      ? `<span class="cc-song"><span class="cc-bar"><span style="width:${Math.min(100, s.share * 4)}%"></span></span>${s.share}%${s.songs === null ? "" : ` · ${s.songs} songs`}</span>`
-      : `<span class="cc-song cc-none">not counted yet</span>`;
+      ? `<span class="cc-song"><span class="cc-bar"><span style="width:${Math.min(100, s.share * 4)}%"></span></span>${s.share}%${s.songs === null ? "" : ` · ${GuideSite.t("{n} songs", { n: s.songs })}`}</span>`
+      : `<span class="cc-song cc-none">${GuideSite.t("not counted yet")}</span>`;
     return `<li class="cc-row"><span class="cc-chord"><strong>${Util.esc(r.name)}</strong> <span class="cc-numeral">${Util.esc(r.numeral)}</span>` +
-      `${r.short ? ` <span class="cc-short">${Util.esc(r.short)}</span>` : ""}${r.inKey ? "" : ` <span class="cc-out">outside the key</span>`}</span>` +
-      `<span class="cc-nums">${ccNum(r)}</span><span class="cc-voices">${r.voices ? Util.esc(r.voices) : "no voice moves"}</span>` +
+      `${r.short ? ` <span class="cc-short">${Util.esc(r.short)}</span>` : ""}${r.inKey ? "" : ` <span class="cc-out">${GuideSite.t("outside the key")}</span>`}</span>` +
+      `<span class="cc-nums">${ccNum(r)}</span><span class="cc-voices">${r.voices ? Util.esc(r.voices) : GuideSite.t("no voice moves")}</span>` +
       (cc.measure === "withFifths" ? `<span class="cc-path">${Util.esc(r.path.join(" → "))}</span>` : "") + song +
-      `<span class="cc-act"><button type="button" class="cc-play" data-root="${r.root}" data-min="${r.min}" aria-label="Play ${Util.esc(r.name)}">▶</button>` +
-      `<button type="button" class="cc-go" data-root="${r.root}" data-min="${r.min}"${r.k === undefined ? "" : ` data-k="${r.k}"`} aria-label="Go to ${Util.esc(r.name)}">go</button></span></li>`;
+      `<span class="cc-act"><button type="button" class="cc-play" data-root="${r.root}" data-min="${r.min}" aria-label="${GuideSite.t("Play {chord}", { chord: Util.esc(r.name) })}">▶</button>` +
+      `<button type="button" class="cc-go" data-root="${r.root}" data-min="${r.min}"${r.k === undefined ? "" : ` data-k="${r.k}"`} aria-label="${GuideSite.t("Go to {chord}", { chord: Util.esc(r.name) })}">${GuideSite.t("go")}</button></span></li>`;
   };
   function renderChange() {
     if (!ccFig) return;
@@ -760,10 +758,11 @@ TheoryPages.run(function (g) {
       const cls = (on ? " on" : r ? ` z${r.moving}${z === cc.pick ? " pick" : ""}` : half ? " off" : "") +
         (id === tapped ? " snd" : "");
       const shade = on ? 1 : r ? CC_ZONE[r.moving - 1] : half ? 0.04 : CC_SHADE[Math.min(t.level, CC_SHADE.length - 1)];
-      const said = (on ? ", the chord you are on" : r ? `, ${r.short}, ${r.moving} note${r.moving === 1 ? "" : "s"} moving a half step` : half ? "" : `, ${f.groups[t.level].label}`) +
-        (isHome(t) ? ", the home chord of the key" : "");
+      const said = (on ? GuideSite.t(", the chord you are on") : r ? (r.moving === 1 ? GuideSite.t(", {short}, 1 note moving a half step", { short: r.short })
+        : GuideSite.t(", {short}, {n} notes moving a half step", { short: r.short, n: r.moving })) : half ? "" : `, ${f.groups[t.level].label}`) +
+        (isHome(t) ? GuideSite.t(", the home chord of the key") : "");
       const poly = `<polygon points="${pts}" class="tr cc${t.min ? " min" : ""}${cls}" fill-opacity="${shade}" data-k="${k}" ` +
-        `data-chord="${id}" role="button" tabindex="0" aria-label="${names[t.root]} ${t.min ? "minor" : "major"}${said}"/>`;
+        `data-chord="${id}" role="button" tabindex="0" aria-label="${chordWords(names[t.root], t.min)}${said}"/>`;
       if (on || r) lit += poly; else polys += poly;
       const y = t.min ? cy - 7 : cy + 1;   // every name in the same place, lit or not
       words += `<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${half && !on && !r ? "tn" : "tl"}">${t.name}</text>`;
@@ -784,22 +783,23 @@ TheoryPages.run(function (g) {
           `dominant-baseline="central" class="ns">${names[p]}</text></g>`;
       }
     }
-    svgEl.innerHTML = `<title id="cc-t">${half ? `${f.home.name} and the nine chords where each note moves at most a half step, named on the grid; tap one to hear it and see its notes move`
-      : `${f.home.name} and the 23 other chords on the Tonnetz, coloured by ${{ kept: "the notes they keep", flips: "the fewest flips", withFifths: "the fewest steps, flips or fifths" }[cc.measure]}; tap one to hear it`}</title>` +
+    svgEl.innerHTML = `<title id="cc-t">${half ? GuideSite.t("{chord} and the nine chords where each note moves at most a half step, named on the grid; tap one to hear it and see its notes move", { chord: f.home.name })
+      : GuideSite.t("{chord} and the 23 other chords on the Tonnetz, coloured by {measure}; tap one to hear it", { chord: f.home.name,
+        measure: { kept: GuideSite.t("the notes they keep"), flips: GuideSite.t("the fewest flips"), withFifths: GuideSite.t("the fewest steps, flips or fifths") }[cc.measure] })}</title>` +
       `<defs><marker id="cc-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>` +
       `<g>${polys}</g><g>${lit}</g><g class="mv-arrows">${arrows}</g><g class="mv-words">${words}</g><g class="mv-dots">${dots}</g>`;
     homeMarks(svgEl);
     for (const b of ccFig.querySelectorAll("[data-measure]")) b.setAttribute("aria-pressed", String(b.dataset.measure === cc.measure));
     document.getElementById("cc-songs").setAttribute("aria-pressed", String(cc.songs));
     document.getElementById("cc-say").textContent = pick ? pick.say : half
-      ? `From ${f.home.name}, each note at most a half step: ${f.zone.rows.map((r) => `${r.name} ${r.short}`).join(", ")}.` : f.say;
+      ? GuideSite.t("From {chord}, each note at most a half step: {chords}.", { chord: f.home.name, chords: f.zone.rows.map((r) => `${r.name} ${r.short}`).join(", ") }) : f.say;
     document.getElementById("cc-legend").textContent = CC_LEGEND[cc.measure];
     // The list: Half steps, the nine; else the nearest group (and the next while fewer than three are shown), the
     // rest behind More
     let shown = 0, html = "";
     if (half) {
       shown = 23;
-      html = `<li class="cc-group"><p class="cc-head">Each note at most a half step <span class="cc-count">(9)</span></p><ul>` +
+      html = `<li class="cc-group"><p class="cc-head">${GuideSite.t("Each note at most a half step")} <span class="cc-count">(9)</span></p><ul>` +
         f.zone.rows.map((r) => ccRow(r, f.home.name)).join("") + `</ul></li>`;
     } else f.groups.forEach((gr, i) => {
       const open = cc.more || i === 0 || (i === 1 && f.groups[0].rows.length < 3);
@@ -811,7 +811,7 @@ TheoryPages.run(function (g) {
     document.getElementById("cc-list").innerHTML = html;
     const moreEl = document.getElementById("cc-more");
     moreEl.hidden = half || (shown === 23 && !cc.more);
-    moreEl.textContent = cc.more ? "Fewer" : `More: the ${23 - shown} others`;
+    moreEl.textContent = cc.more ? GuideSite.t("Fewer") : GuideSite.t("More: the {n} others", { n: 23 - shown });
     moreEl.setAttribute("aria-expanded", String(cc.more));
     document.getElementById("cc-trail").innerHTML = cc.trail.map((c, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
       `<span class="cc-step">${Util.esc(names[c.root] + (c.min ? "m" : ""))}</span>`).join("");
@@ -873,7 +873,7 @@ TheoryPages.run(function (g) {
         if (g.extra && g.extra.trail) { stopExtra(); return; }
         playSeq(cc.trail.map((c, i) => ({ chord: c, key: playKey(), i })), false, (s) => ccLight(s.chord, s.i), () => { ccLight(null); trailPlay.textContent = trailPlay.dataset.label; });
         g.extra.trail = true;
-        trailPlay.textContent = "Stop";
+        trailPlay.textContent = GuideSite.t("Stop");
       }
     });
   }
@@ -903,8 +903,8 @@ TheoryPages.run(function (g) {
   if (!el || !table) return;
   const best = JSON.parse(el.textContent).best_layouts;
   if (!best) return;
-  const TITLE = { exquis: "Exquis, held straight", tonnetz: "Tilted Tonnetz", tonnetz_fourths: "4th-across Tonnetz",
-    chromatic: "Most chromatic", tonnetz_counter: "Counter-tilted Tonnetz (rejected)" };
+  const TITLE = { exquis: GuideSite.t("Exquis, held straight"), tonnetz: GuideSite.t("Tilted Tonnetz"), tonnetz_fourths: GuideSite.t("4th-across Tonnetz"),
+    chromatic: GuideSite.t("Most chromatic"), tonnetz_counter: GuideSite.t("Counter-tilted Tonnetz (rejected)") };
   const signed = (d) => (d < 0 ? "−" : "") + Math.abs(d);
   const avg = (h) => (h / best.pads).toFixed(2);
   for (const r of best.rows) {

@@ -1,0 +1,619 @@
+# keys.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Keys and modes · Hearsight guides
+fr: Tonalités et modes · Guides Hearsight
+
+en: <a href="#modes">The line of fifths and the seven modes</a>
+fr: <a href="#modes">La ligne des quintes et les sept modes</a>
+
+en: <a href="#mode-names">Seven modes, and keys side by side</a>
+fr: <a href="#mode-names">Sept modes, et des tonalités côte à côte</a>
+
+en: <a href="#loop-line">A loop on the line of fifths</a>
+fr: <a href="#loop-line">Une boucle sur la ligne des quintes</a>
+
+en: <a href="#mode-loops">Loops in a mode</a>
+fr: <a href="#mode-loops">Les boucles dans un mode</a>
+
+en: <a href="proofs.html#proved-keys">What is proved ↗</a>
+fr: <a href="proofs.html#proved-keys">Ce qui est démontré ↗</a>
+
+en: <a href="chains.html#mirror">The mirror of a mode ↗</a>
+fr: <a href="chains.html#mirror">Le miroir d’un mode ↗</a>
+
+en: Bright and dark
+fr: Clair et sombre
+
+en: Seven notes, seven modes: slide from brightest to darkest by shifting one note at a time.
+fr: Sept notes, sept modes : glisse du plus clair au plus sombre en changeant une note à la fois.
+
+en: The line of fifths and the seven modes
+fr: La ligne des quintes et les sept modes
+
+en: ◀ Darker
+fr: ◀ Plus sombre
+
+en: Brighter ▶
+fr: Plus clair ▶
+
+en: Play the scale
+fr: Jouer la gamme
+
+en: The line of fifths round the home note, the mode's window of seven and its centre of gravity
+fr: La ligne des quintes autour de la tonique, la fenêtre de sept notes du mode et son centre de gravité
+
+en: The Tonnetz of the home note, the mode's notes lit; tap a triangle to hear its chord
+fr: Le Tonnetz de la tonique, notes du mode allumées ; touche un triangle pour l’entendre
+
+en: Its triads
+fr: Ses triades
+
+en: The mode's triads: tap one to hear it
+fr: Les triades du mode : touche-en une pour l’entendre
+
+en: Same notes
+fr: Mêmes notes
+
+en: The same notes on another home note (the relative modes)
+fr: Les mêmes notes sur une autre tonique (les modes relatifs)
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> press <strong>Darker</strong> or <strong>Brighter</strong> (one note changes per step) and play the scale or tap any outlined triad.<br><b class="cap cap-ear">Listen for</b> each step shifting a shade darker, Lydian to Locrian.
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> clique sur <strong>Plus sombre</strong> ou <strong>Plus clair</strong> (une seule note bouge à chaque pas), puis joue la gamme ou touche une triade entourée.<br><b class="cap cap-ear">Écoute</b> chaque pas s’assombrir d’une nuance, du lydien au locrien.
+
+en: heard: darker step by step
+fr: écouté : plus sombre pas à pas
+
+en: The line of fifths measured from the home note, a section's notes as a stretch of it, and its mean position, the "center of gravity": D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.2]-[3.3] and [3.5] (pp. 5-6 of 19; read). A collection further to the sharp side, the home note fixed, heard as happier, his "happiness axis": [3.4] (pp. 5-6; read): one study with non-musicians (Temperley and Tan), six modes on C, Ionian happiest to Aeolian saddest in the order of the line; Lydian not explained by it, Locrian not tested. Seven notes spread as evenly as twelve allow, and the modes on one home note as the seven such sets that hold it, stepped round the circle of fifths: J. Clough and J. Douthett, "Maximally Even Sets", <em>Journal of Music Theory</em> 35 (1991), Def. 1.7 p. 96, Def. 1.8 p. 100, Theorem 1.10 p. 116 (read). Why seven: chains of fifths that keep their order in scale order have 1, 2, 3, 5, 7 or 12 notes: N. Carey and D. Clampitt, "Aspects of Well-Formed Scales", <em>Music Theory Spectrum</em> 11(2) (1989), Table 1 p. 190, p. 199 (read). The modes and the pentatonic scales as compact stretches of the line: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), pp. 22-23, Example 2.7 (read). Ionian, Mixolydian, Dorian and Aeolian the modes common in rock, Lydian, Phrygian and Locrian rare, and the forms of I, IV and V in each: pp. 19-21 (read); the same in N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), p. 98 and note 20 (Lydian mostly heard as a II chord; Phrygian and Locrian rare in rock, common in heavy metal; the modes used lie on the flat side of major; read). Ours: where the two notes outside major and minor are put (below, More), the centres -3 to +3, the arithmetic, proved in the spec (<a href="proofs.html#proved-keys">proofs</a>); one step changing one note is proved for every clock size.
+fr: La ligne des quintes mesurée depuis la tonique, les notes d’une section vues comme une portion de cette ligne, et leur position moyenne, le « centre de gravité » : D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.2]-[3.3] et [3.5] (p. 5-6 sur 19 ; lu). Un ensemble de notes plus loin du côté des dièses, la tonique restant fixe, est entendu comme plus joyeux, son « axe du bonheur » : [3.4] (p. 5-6 ; lu) : une étude avec des non-musiciens (Temperley et Tan), six modes sur C, de l’ionien le plus joyeux à l’éolien le plus triste dans l’ordre de la ligne ; le lydien n’y est pas expliqué, le locrien pas testé. Sept notes réparties aussi régulièrement que douze le permettent, et les modes sur une tonique comme les sept ensembles de ce genre qui la contiennent, décalés le long du cycle des quintes : J. Clough et J. Douthett, "Maximally Even Sets", <em>Journal of Music Theory</em> 35 (1991), déf. 1.7 p. 96, déf. 1.8 p. 100, théorème 1.10 p. 116 (lu). Pourquoi sept : les chaînes de quintes qui gardent leur ordre dans l’ordre de la gamme ont 1, 2, 3, 5, 7 ou 12 notes : N. Carey et D. Clampitt, "Aspects of Well-Formed Scales", <em>Music Theory Spectrum</em> 11(2) (1989), tableau 1 p. 190, p. 199 (lu). Les modes et les gammes pentatoniques vus comme des portions compactes de la ligne : D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), p. 22-23, exemple 2.7 (lu). L’ionien, le mixolydien, le dorien et l’éolien, les modes courants dans le rock ; le lydien, le phrygien et le locrien, rares ; et les formes de I, IV et V dans chacun : p. 19-21 (lu) ; de même chez N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), p. 98 et note 20 (le lydien surtout entendu comme un accord de II ; le phrygien et le locrien rares dans le rock, courants dans le heavy metal ; les modes utilisés sont du côté bémol du majeur ; lu). De nous : où sont placées les deux notes hors du majeur et du mineur (plus bas, Plus), les centres de -3 à +3, l’arithmétique, démontrés dans la spec (<a href="proofs.html#proved-keys">preuves</a>) ; qu’un pas change une seule note est démontré pour toute taille d’horloge.
+
+en: More: the strip's two ends, the sum of the notes, the note that sets a mode apart
+fr: Pour aller plus loin : les deux bouts de la bande, la somme des notes, la note qui distingue un mode
+
+en: <strong>The two ends.</strong> On a keyboard there are twelve notes, so the line comes round: G♭ six places left of C is the same key as F♯ six places right, and D♭ five places left is C♯ seven places right. Temperley's line keeps spellings apart; this page holds the twelve notes, so it puts ♭V/♯IV and ♭II/♯I where they keep the stretch narrowest (the other notes of major and minor never move), our rule. One more: ♭VI's A♭ becomes ♯V's G♯ (+8), the third of III (E major on C), only when that makes the stretch strictly narrower, as with B or C♯ and nothing flatter than ♭III; else G♯ sits where A♭ is, and the line cannot tell them apart. The dashed cells at the strip's two ends are those second places.
+fr: <strong>Les deux bouts.</strong> Un clavier n’a que douze notes, alors la ligne se referme : G♭, six places à gauche de C, est la même touche que F♯, six places à droite, et D♭, cinq places à gauche, est C♯, sept places à droite. La ligne de Temperley sépare les deux orthographes ; cette page, elle, travaille sur douze notes : elle place donc ♭V/♯IV et ♭II/♯I là où la portion reste la plus étroite (les autres notes du majeur et du mineur ne bougent jamais) ; c’est notre règle. Un cas de plus : le A♭ de ♭VI devient le G♯ de ♯V (+8), la tierce de III (E majeur sur C), seulement si la portion en devient strictement plus étroite, par exemple avec B ou C♯ et rien de plus loin côté bémols que ♭III ; sinon G♯ reste à la place de A♭, et la ligne ne les distingue pas. Les cases en pointillés aux deux bouts de la bande sont ces deuxièmes places.
+
+en: <strong>The sum of the notes.</strong> Number the notes up from the home note (C = 0, C♯ = 1, ...) and add up a mode's seven: C Lydian 39, major 38, down to Locrian 33, one less at each step darker (our count, on 12 notes). D. Tymoczko and J. Yust tie that sum to a Fourier phase ("Fourier Phase and Pitch-Class Sum", MCM 2019, Proposition 1, author copy p. 4; read); the centre of gravity of the window moves the same way, one place a step. Both order the modes on one home note only, and neither measures how bright a mode sounds.
+fr: <strong>La somme des notes.</strong> Numérotez les notes en montant depuis la tonique (C = 0, C♯ = 1, ...) et additionnez les sept notes d’un mode : C lydien donne 39, majeur 38, et ainsi de suite jusqu’au locrien, 33 : un de moins à chaque pas vers le sombre (notre compte, sur 12 notes). Dmitri Tymoczko et Jason Yust relient cette somme à une phase de Fourier ("Fourier Phase and Pitch-Class Sum", MCM 2019, proposition 1, version de l’auteur p. 4 ; lu) ; le centre de gravité de la fenêtre bouge de la même façon, d’une place par pas. Les deux classent les modes sur une seule tonique, et aucun des deux ne mesure à quel point un mode sonne clair.
+
+en: <strong>The note that sets a mode apart</strong> (the characteristic note, our rule for the common term): the one it changes from its neighbour towards the nearer of major and minor: Lydian ♯4, Mixolydian ♭7, Dorian 6, Phrygian ♭2, Locrian ♭5. It sits at one end of the window. The triads that hold it are outlined: use them to make the mode heard.
+fr: <strong>La note caractéristique</strong> : celle qui distingue le mode de son voisin vers le majeur ou le mineur (lydien ♯4, mixolydien ♭7, dorien 6, phrygien ♭2, locrien ♭5). Elle se trouve au bout de la fenêtre. Les triades entourées la contiennent : joue-les pour faire sonner le mode.
+
+en: <strong>Which modes are used.</strong> In rock, mostly the four from major to minor: major, Mixolydian, Dorian and minor (Aeolian), centres +2 down to −1. Lydian, Phrygian and Locrian are rare, the last two less so in heavy metal (Temperley 2018, pp. 19-21; Biamonte 2010, p. 98). In major I, IV and V are all major, in minor all minor; Mixolydian has I and IV with a minor v, Dorian i and v with a major IV (Temperley 2018, p. 21): the chords to play to hear each one.
+fr: <strong>Les modes qu’on rencontre.</strong> Dans le rock, surtout les quatre qui vont du majeur au mineur : majeur, mixolydien, dorien et mineur (éolien), centres de +2 à −1. Le lydien, le phrygien et le locrien sont rares, les deux derniers un peu moins dans le heavy metal (Temperley 2018, p. 19-21 ; Biamonte 2010, p. 98). En majeur, I, IV et V sont tous majeurs ; en mineur, tous mineurs ; le mixolydien a I et IV, avec un v mineur, le dorien i et v, avec un IV majeur (Temperley 2018, p. 21) : ce sont les accords à jouer pour entendre chacun.
+
+en: <strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against major: brighter, or only stranger?
+fr: <strong>Écoute</strong> (écouté : chaque pas s’assombrit, du lydien au locrien) : sur un C tenu, joue majeur, mixolydien, dorien, puis mineur. Chaque pas te paraît-il plus sombre ? Puis compare lydien et majeur : plus lumineux, ou juste plus étrange ?
+
+en: More: the line of fifths, a mode and its centre of gravity
+fr: Pour aller plus loin : la ligne des quintes, un mode et son centre de gravité
+
+en: The <strong>line of fifths</strong> lays the notes a fifth apart, from the home note: one place right is a fifth up (C to G), one place left a fifth down (C to F). Further right is called the sharp side, further left the flat side. A <strong>mode</strong> is a window of seven places that holds the home note; a loop's notes cover a stretch of places, and the middle of that stretch, its <strong>centre of gravity</strong>, says how far to the sharp or flat side the loop sits. The grid under each strip shows the same notes, and never moves.
+fr: La <strong>ligne des quintes</strong> range les notes de quinte en quinte à partir de la tonique : une place à droite, c’est une quinte au-dessus (de C à G), une place à gauche, une quinte en dessous (de C à F). Vers la droite, c’est le côté des dièses ; vers la gauche, celui des bémols. Un <strong>mode</strong> est une fenêtre de sept places qui contient la tonique ; les notes d’une boucle couvrent une portion de la ligne, et le milieu de cette portion, son <strong>centre de gravité</strong>, dit de combien la boucle penche vers les dièses ou vers les bémols. La grille sous chaque bande montre les mêmes notes, et ne bouge jamais.
+
+en: Seven modes, and keys side by side
+fr: Sept modes, et des tonalités côte à côte
+
+en: From brightest to darkest: <strong>Lydian</strong>, major (<strong>Ionian</strong>), <strong>Mixolydian</strong>, <strong>Dorian</strong>, minor (<strong>Aeolian</strong>), <strong>Phrygian</strong>, <strong>Locrian</strong>.
+fr: Du plus clair au plus sombre : <strong>lydien</strong>, majeur (<strong>ionien</strong>), <strong>mixolydien</strong>, <strong>dorien</strong>, mineur (<strong>éolien</strong>), <strong>phrygien</strong>, <strong>locrien</strong>.
+
+en: <strong>Relative keys</strong> share the same seven notes on different homes (C major &amp; A minor, see "Same notes" above). <strong>Parallel keys</strong> share the same home with different notes (C major &amp; C minor).
+fr: Deux tonalités <strong>relatives</strong> partagent les mêmes sept notes sur deux toniques différentes (C majeur et A mineur, voir « Mêmes notes » ci-dessus). Deux tonalités <strong>homonymes</strong> partagent la même tonique avec d’autres notes (C majeur et C mineur).
+
+en: A loop on the line of fifths
+fr: Une boucle sur la ligne des quintes
+
+en: A loop spanning seven places or fewer fits one mode; wider, and it borrows notes from outside.
+fr: Une boucle qui tient en sept places ou moins reste dans un seul mode ; plus large, elle emprunte des notes ailleurs.
+
+en: The loop
+fr: La boucle
+
+en: The loop's chords: tap one to hear it, drag one to move it, or focus it and press the arrow keys
+fr: Les accords de la boucle : touche-en un pour l’entendre, glisse pour le déplacer, ou utilise les flèches
+
+en: Add a chord
+fr: Ajouter un accord
+
+en: Add
+fr: Ajouter
+
+en: The chord's shape
+fr: La forme de l’accord
+
+en: Compare with
+fr: Comparer avec
+
+en: A verse and a chorus
+fr: Un couplet et un refrain
+
+en: The five triads of a five-note scale, as loops
+fr: Les cinq triades d’une gamme de cinq notes, en boucles
+
+en: The loop's chords on the line of fifths, one row each, its stretch and centre of gravity
+fr: Les accords de la boucle sur la ligne des quintes, une rangée chacun, sa portion et son centre de gravité
+
+en: The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord
+fr: Le Tonnetz de la tonique, avec la boucle dessinée ; touche un triangle pour ajouter un accord
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> compare presets (like I ♭VII IV vs. I ♭VI ♭VII), verse/chorus pairs, or the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads. Tap triangles to add chords, drag to reorder.<br><b class="cap cap-ear">Listen for</b> tighter stretches feel closer to home; wider ones pull darker or sharper.
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> compare les exemples (I ♭VII IV contre I ♭VI ♭VII), les duos couplet/refrain ou les triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a>. Touche un triangle pour ajouter un accord, glisse pour réordonner.<br><b class="cap cap-ear">Écoute</b> plus la plage est serrée, plus la boucle reste près de chez elle.
+
+en: heard: tighter windows sound closer to home
+fr: écouté : plage serrée = plus près de la tonique
+
+en: <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads: not yet heard
+fr: triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a> : à écouter
+
+en: A section's notes as a stretch of the line, sections one under another, shifts momentary (a brief move out and back) or sectional (a whole section): D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.1]-[3.3] (p. 5 of 19; read). Momentary shifts are mostly to the flat side, ♭VII or ♭VI near the end of a chorus in a major song, and he would represent such a moment by its chord's own notes: [4.1]-[4.3] (pp. 7-8; read): this strip's rows. Major and minor together, his "supermode", ten adjacent places from ♭6 to 7: [2.2] (p. 3; read). A "mixed" collection holds two forms of one degree ([5.1], p. 8), a stretch holding the whole of major and minor is equivocal ([5.4], p. 9), and how much the single notes count against the collection is open ([5.6], p. 10; read). Compact sets favoured in rock: [6.4] (p. 11; read). In his book, the supermode is every degree but ♭2 and ♯4, which, when they come, tend to surprise and unsettle: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), pp. 24-25 (read); a listener avoids a home note that would need them: p. 36 (read). Songs keep to compact stretches of an axis as wide as the supermode; the flat-side ♭VII, ♭III and ♭VI often go with I and IV, while i with the sharp-side ii, vi and iii is rare: pp. 50-51 (read); leaving the song's stretch surprises, as a ♭VII ending a major chorus: pp. 53-54 (read). His mean position weights each degree by how often it sounds: p. 30 (read). Verse and chorus on one home note: a flat-side verse and a major chorus is the usual way, the chorus tending sharper, and a shift to the sharp side reads as brighter in mood, his own guess, untested: pp. 207-210 (read). The presets: I ♭VII IV, the double-plagal progression opened from the tonic, and I ♭VI ♭VII, the Aeolian progression on a major tonic, "modally mixed": N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), pp. 98, 101 (read); i IV, Dorian's tonic and IV: p. 97; I II IV, Lydian-inflected, and I ♭III IV, a reversed axe-fall: p. 106; ♭II with a minor tonic, Phrygian, more at home in heavy metal: pp. 98, 108 (read). I iv and I v ii iv are ours, and so are the mode a loop is read in (the one holding most of its chords, then the home chord, then the nearer to the key chosen, then the darker), where its notes are put, the places past an end, and the sentence; proved in the spec for every loop and home note (<a href="proofs.html#proved-keys">proofs</a>). The pentatonic triads: a major triad on each note of the minor pentatonic scale (a scheme she takes from W. Everett, not read here), the home note on any of its five notes, five rotations numbered from the minor pentatonic, their triads and cross-relations: Biamonte 2010, p. 104 and Example 20, p. 105 (read); each the tonic and four chords next to it on the circle of fifths, Example 21, p. 105 (read); 4 the most common in rock, then 1, and no example found of 2 and 5, whose cross-relations unsettle 1, 4 and 5: p. 105 (read); power chords hide the cross-relations, full triads let them be heard: p. 104 (read). That the line puts their roots five in a row and their two forms seven places apart, matching her two examples, is our reading, proved for the five on C in the spec. The presets are numerals, not songs.
+fr: Les notes d’une section vues comme une portion de la ligne, les sections les unes sous les autres, des décalages passagers (une brève sortie, puis le retour) ou de section (une section entière) : D. Temperley, "Scalar Shift in Popular Music", <em>Music Theory Online</em> 17(4) (2011), [3.1]-[3.3] (p. 5 sur 19 ; lu). Les décalages passagers vont surtout du côté des bémols, ♭VII ou ♭VI vers la fin d’un refrain dans une chanson en majeur, et il représenterait un tel moment par les notes de son propre accord : [4.1]-[4.3] (p. 7-8 ; lu) : ce sont les rangées de cette bande. Le majeur et le mineur ensemble, son « supermode », dix places voisines de ♭6 à 7 : [2.2] (p. 3 ; lu). Un ensemble « mixte » contient deux formes d’un même degré ([5.1], p. 8), une portion qui contient tout le majeur et tout le mineur est équivoque ([5.4], p. 9), et le poids des notes isolées face à l’ensemble reste une question ouverte ([5.6], p. 10 ; lu). Les ensembles compacts préférés dans le rock : [6.4] (p. 11 ; lu). Dans son livre, le supermode comprend tous les degrés sauf ♭2 et ♯4, qui, quand ils arrivent, ont tendance à surprendre et à déstabiliser : D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press (2018), p. 24-25 (lu) ; un auditeur évite une tonique qui en aurait besoin : p. 36 (lu). Les chansons restent sur des portions compactes d’un axe aussi large que le supermode ; les ♭VII, ♭III et ♭VI du côté bémol vont souvent avec I et IV, alors que i avec les ii, vi et iii du côté dièse est rare : p. 50-51 (lu) ; sortir de la portion de la chanson surprend, comme un ♭VII qui termine un refrain en majeur : p. 53-54 (lu). Sa position moyenne pondère chaque degré selon la fréquence à laquelle il sonne : p. 30 (lu). Couplet et refrain sur une même tonique : un couplet côté bémol et un refrain en majeur, c’est le sens habituel, le refrain tendant vers les dièses, et un décalage vers les dièses se lit comme une humeur plus claire, une hypothèse à lui, non testée : p. 207-210 (lu). Les préréglages : I ♭VII IV, l’enchaînement double plagal pris à partir de la tonique, et I ♭VI ♭VII, l’enchaînement éolien sur une tonique majeure, « modalement mixte » : N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2) (2010), p. 98, 101 (lu) ; i IV, la tonique et le IV du dorien : p. 97 ; I II IV, teinté de lydien, et I ♭III IV, un axe-fall inversé : p. 106 ; ♭II avec une tonique mineure, phrygien, plus à sa place dans le heavy metal : p. 98, 108 (lu). I iv et I v ii iv sont de nous, comme le mode dans lequel une boucle est lue (celui qui contient le plus de ses accords, puis l’accord de tonique, puis le plus proche de la tonalité choisie, puis le plus sombre), l’endroit où ses notes sont placées, les places au-delà d’un bout, et la phrase ; démontré dans la spec pour toute boucle et toute tonique (<a href="proofs.html#proved-keys">preuves</a>). Les triades pentatoniques : une triade majeure sur chaque note de la gamme pentatonique mineure (un schéma qu’elle reprend de W. Everett, non lu ici), la tonique sur n’importe laquelle de ses cinq notes, cinq rotations numérotées à partir de la pentatonique mineure, leurs triades et leurs fausses relations : Biamonte 2010, p. 104 et exemple 20, p. 105 (lu) ; chacune, la tonique et quatre accords voisins sur le cycle des quintes, exemple 21, p. 105 (lu) ; 4 la plus courante dans le rock, puis 1, et aucun exemple trouvé de 2 et 5, dont les fausses relations déstabilisent 1, 4 et 5 : p. 105 (lu) ; les power chords cachent les fausses relations, les triades complètes les font entendre : p. 104 (lu). Que la ligne place leurs fondamentales cinq à la suite et leurs deux formes à sept places l’une de l’autre, en accord avec ses deux exemples, c’est notre lecture, démontrée dans la spec pour les cinq sur C. Les préréglages sont des degrés, pas des chansons.
+
+en: More: how a loop is placed and read, and what the strip leaves out
+fr: Pour aller plus loin : comment une boucle est placée et lue, et ce que la bande laisse de côté
+
+en: <strong>How it is read.</strong> The mode is the one holding most of the loop's chords (then the one holding the chord on the home note, then the nearer to the key in the bar, then the darker), the same reading as the chords' borrowing elsewhere in the guide. Its window is drawn behind the rows. The places past its ends count how many steps darker or brighter a mode would have to be to hold that note.
+fr: <strong>Comment on la lit.</strong> Le mode retenu est celui qui contient le plus d’accords de la boucle (puis celui qui contient l’accord sur la tonique, puis le plus proche de la tonalité de la barre, puis le plus sombre) : la même lecture que pour les accords d’emprunt ailleurs dans le guide. Sa fenêtre est dessinée derrière les rangées. Les places qui dépassent ses bouts indiquent de combien de pas un mode devrait s’assombrir ou s’éclaircir pour contenir cette note.
+
+en: <strong>What the strip leaves out.</strong> Which notes are in the melody or the chords, how long or how often each sounds, which is the bass: Temperley calls the picture "a blunt instrument" ([3.3]). The centre of gravity counts each note once, where his mean position weights each by how often it sounds (2018, p. 30).
+fr: <strong>Ce que la bande laisse de côté.</strong> Quelles notes sont à la mélodie ou dans les accords, combien de temps et combien de fois chacune sonne, laquelle est à la basse : Temperley qualifie ce tableau d’« instrument grossier » ([3.3]). Le centre de gravité compte chaque note une fois, alors que sa position moyenne pondère chacune selon le nombre de fois où elle sonne (2018, p. 30).
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play I ♭VII IV for a while, then I IV V: does the second sound brighter, as its centre is one place further right? Play I V IV ♭VII on a loop: is the ♭VII a brief shadow before home? Play I ♭VI ♭VII: does the loop sound darker than I ♭VII IV, though both rest on a major home chord? Then <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads 4 and 1, the two she found common, against 2 and 5, which she found in no song: do the sharp-side ones (II, III, VI as major chords) pull away from home, as she suggests, where the flat-side ones stay put? Play 1 as full chords, then as fifths only (root and fifth, no third): do E♭ against E and B♭ against B, the cross-relations, go when the thirds go?
+fr: <strong>Écoute</strong> (à écouter) : joue I ♭VII IV puis I IV V. La deuxième sonne-t-elle plus claire ? Fais tourner I V IV ♭VII : le ♭VII jette-t-il une ombre brève avant la tonique ? Compare I ♭VI ♭VII et I ♭VII IV. Puis compare les triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a> 4 et 1 à 2 et 5, et joue 1 en accords complets puis en quintes seules (sans tierces) pour entendre disparaître les fausses relations.
+
+en: <strong>The <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads on the line.</strong> Each is five roots in a row on the line, the home chord among them, so as one slides its window of five one place the structure changes by one chord: 4 (♭VI to I), 1 (♭III to V), 3 (♭VII to II), 5 (IV to VI), 2 (I to III), flat to sharp. All their notes span nine places, wider than any mode, so the strip reads each in the mode holding most of its chords, with its other notes past an end; each of the two degrees it holds in two forms shows as two places seven apart. Biamonte's guess for why 2 and 5 are rare (their cross-relations touch 1, 4 or 5) is hers, not tested here.
+fr: <strong>Les triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a> sur la ligne.</strong> Chacune, ce sont cinq fondamentales d’affilée sur la ligne, dont l’accord de tonique : quand sa fenêtre de cinq glisse d’une place, un seul accord change : 4 (de ♭VI à I), 1 (de ♭III à V), 3 (de ♭VII à II), 5 (de IV à VI), 2 (de I à III), du côté bémol au côté dièse. Leurs notes s’étalent sur neuf places, plus que n’importe quel mode : la bande lit donc chacune dans le mode qui contient le plus de ses accords, et ses autres notes dépassent d’un bout ; chacun des deux degrés présents sous deux formes apparaît comme deux places distantes de sept. L’hypothèse de Biamonte pour expliquer la rareté de 2 et 5 (leurs fausses relations touchent 1, 4 ou 5) est la sienne ; elle n’est pas testée ici.
+
+en: Loops in a mode
+fr: Les boucles dans un mode
+
+en: A loop locks into a single mode once it plays both notes of that mode's tritone.
+fr: Une boucle verrouille un seul mode dès qu’elle joue les deux notes de son triton.
+
+en: Home note
+fr: Tonique
+
+en: Clear the notes
+fr: Effacer les notes
+
+en: Take the notes of the loop playing below
+fr: Reprendre les notes de la boucle jouée plus bas
+
+en: <b class="cap">Try</b> toggle notes to narrow down which modes still fit.
+fr: <b class="cap">Essaie</b> active ou coupe des notes pour voir quels modes restent possibles.
+
+en: More: seven modes from one formula, and what pins one
+fr: Pour aller plus loin : sept modes, une seule formule, et ce qui fixe un mode
+
+en: The columns are thirteen notes a fifth apart, the home note in the middle; the first and the last are the same note under two names. Each row is a mode, the brightest at the top, and holds seven notes in a row. An orange outline marks the two ends of a row: its tritone. A mode that lacks a note chosen (amber) has a cross under that note. To begin with the notes are those of the chords i, ♭III, v and ♭VII, which two modes hold: click the note at either end of the Dorian row to choose between them. Around a home note such as D♭ the outer columns need double flats: that is how those notes are written there, not a fault of the drawing.
+fr: Treize notes de quinte en quinte, la tonique au centre ; chaque ligne est un mode (le plus clair en haut), son triton encadré en orange aux deux bouts. Une croix signale une note absente du mode. Au départ, les notes de i, ♭III, v et ♭VII conviennent à deux modes : touche un des bouts du dorien pour les départager. Autour de D♭, les doubles bémols aux extrémités sont normaux.
+
+en: <strong>Seven modes from one formula.</strong> Spread 7 notes as evenly as 12 allow, and you get the scale: the note <em>k</em> steps above the home note sits ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ half steps above it. The seven values of <em>b</em>, 0 to 6, give the seven modes from the darkest to the brightest: Locrian, Phrygian, minor, Dorian, Mixolydian, major, Lydian. One more for <em>b</em> raises one note by a half step and keeps the six others. Each mode is the major scale read from another of its notes: D Dorian has the notes of C major <span class="tag lean">proved</span>.
+fr: <strong>Sept modes, une seule formule.</strong> Répartis 7 notes aussi régulièrement que possible parmi 12 : la <em>k</em>-ième note tombe à ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ demi-tons de la tonique. Pour <em>b</em> de 0 à 6, on obtient les sept modes du locrien au lydien. Augmenter <em>b</em> de 1 monte une seule note d’un demi-ton. Chaque mode est la gamme majeure lue depuis une autre note (D dorien = les notes de C majeur) <span class="tag lean">démontré</span>.
+
+en: Each mode has seven chords, built on each note from that note, the one two steps up and the one four steps up: three major, three minor and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> (B°, the notes B D F, in C major and in D Dorian). And each mode holds one <strong>tritone</strong>, two notes half an octave apart: F and B in those two. The <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord is the only chord with both <span class="tag lean">proved</span>.
+fr: Chaque mode a sept accords : sur chaque note, on empile cette note, celle deux degrés au-dessus et celle quatre degrés au-dessus. Cela donne trois majeurs, trois mineurs et un <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a> (B°, les notes B D F, en C majeur comme en D dorien). Et chaque mode contient un seul <strong>triton</strong>, deux notes à une demi-octave l’une de l’autre : F et B dans ces deux modes. L’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a> est le seul accord qui contient les deux <span class="tag lean">démontré</span>.
+
+en: <strong>Root moves, counted in scale steps.</strong> Inside a mode you need not count half steps. Two notes one scale step apart are a half or a whole step: a strong move. Two steps apart is a third: weak. Three steps apart is a fourth or a fifth: strong, with one exception, the fourth from F up to B, which is the tritone and weak <span class="tag lean">proved</span>. So each chord has two chords a weak move away, the ones a third above and a third below, and F and B° have each other as well. Since a loop arrives on a chord it reaches by a strong move and leaves by a weak one, this gives a rule to write with: <strong>to arrive on a chord, leave it by a third</strong>, and do not come back to it by one. In D Dorian, without the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord, a loop of the mode's chords arrives on Dm exactly when the next chord is F.
+fr: <strong>Les mouvements de fondamentale, comptés en degrés de la gamme.</strong> À l’intérieur d’un mode, pas besoin de compter les demi-tons. Deux notes à un degré d’écart sont à un demi-ton ou à un ton : mouvement fort. À deux degrés, c’est une tierce : faible. À trois degrés, c’est une quarte ou une quinte : fort, à une exception près, la quarte montante de F à B, qui est le triton : faible <span class="tag lean">démontré</span>. Chaque accord a donc deux voisins à un mouvement faible, une tierce au-dessus et une tierce en dessous, et F et B° le sont en plus l’un de l’autre. Comme une boucle arrive sur un accord qu’elle atteint par un mouvement fort et quitte par un mouvement faible, on en tire une règle pour composer : <strong>pour arriver sur un accord, quittez-le par une tierce</strong>, et n’y revenez pas par une tierce. En D dorien, sans l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, une boucle faite des accords du mode arrive sur Dm exactement quand l’accord suivant est F.
+
+en: <strong>What pins the mode.</strong> D Dorian and D minor differ by one note, B or B♭. A loop that never plays a B fits both. The general rule is short: a set of notes of a mode fits no other mode on the same home note exactly when it holds both notes of the tritone (and a third note, which any chord brings) <span class="tag lean">proved</span>. In D Dorian a loop from Dm already has the F, so it is pinned as soon as one of its chords holds a B: Em, G or B°. The third note matters in Lydian and Locrian only, where the home note is itself one of the two: C and F♯ alone are in C Lydian and in C Locrian.
+fr: <strong>Ce qui fixe le mode.</strong> D dorien et D mineur ne diffèrent que d’une note, B ou B♭. Une boucle qui ne joue jamais de B va avec les deux. La règle générale tient en une phrase : un ensemble de notes d’un mode ne convient à aucun autre mode de même tonique exactement quand il contient les deux notes du triton (plus une troisième note, qu’apporte n’importe quel accord) <span class="tag lean">démontré</span>. En D dorien, une boucle qui part de Dm a déjà le F : elle est donc fixée dès qu’un de ses accords contient un B : Em, G ou B°. La troisième note ne compte qu’en lydien et en locrien, où la tonique est elle-même l’une des deux : C et F♯ seuls appartiennent à la fois à C lydien et à C locrien.
+
+en: The rule is easiest to see with the notes put a fifth apart, as on the circle of fifths. A mode is then seven notes in a row, and its tritone is the two ends of the row <span class="tag lean">proved</span>. The seven modes on one home note are the seven rows of seven that hold it: Lydian has the home note at its flat end, Locrian at its sharp end. One mode brighter is the row moved one place towards the sharps: its flat end is raised by a half step and nothing else changes. Now mark the notes a piece uses. A mode fits when its row covers them all, so each note further out on the line rules out one more mode, and only one row can cover a stretch that is seven notes long. That stretch has the two ends of the row in it: the tritone.
+fr: C’est encore plus clair en alignant les notes de quinte en quinte : un mode est une fenêtre de sept notes, et son triton en forme les deux extrémités <span class="tag lean">démontré</span>. Un cran plus clair décale la fenêtre vers les dièses (seule la note la plus bémol monte d’un demi-ton). Marque les notes d’un morceau : seule une plage de sept notes (contenant donc les deux bouts, le triton) ne laisse qu’un seul mode possible.
+
+en: Explore every loop in a mode, and mix in chords from outside.
+fr: Explore toutes les boucles d’un mode et mêle-y des accords venus d’ailleurs.
+
+en: Mode
+fr: Mode
+
+en: Mode chords (tap to toggle):
+fr: Accords du mode (touche pour activer/couper) :
+
+en: Chords of the mode
+fr: Accords du mode
+
+en: Outside chords (up to three):
+fr: Accords hors mode (jusqu’à trois) :
+
+en: Chords from outside the mode
+fr: Accords hors du mode
+
+en: Show them all
+fr: Tout afficher
+
+en: <b class="cap">Try</b> toggle chords or add an outside chord, then tap any loop to hear it.
+fr: <b class="cap">Essaie</b> coupe ou ajoute un accord, puis touche une boucle pour l’entendre.
+
+en: More: the labels, how many loops, and three more rules of thumb
+fr: Pour aller plus loin : les étiquettes, le nombre de boucles, et trois autres règles pratiques
+
+en: Every loop starts on the home chord and takes three other chords from those switched on. Solid orange after a chord: a strong move to the next; dashed blue: a weak one; the last one goes back to the first chord. Under the chords: Tagg's positions against the home chord, then the loop's kind and where it arrives. A heavy outline: a chord the loop arrives on. A dashed outline: a chord from outside the mode. Each row of choices keeps the loops that fit, and the number after a choice is how many loops it would leave.
+fr: Chaque boucle part de l’accord de tonique et prend trois autres accords parmi ceux qui sont activés. Trait orange plein après un accord : mouvement fort vers le suivant ; tirets bleus : mouvement faible ; le dernier revient au premier accord. Sous les accords : les positions de Tagg par rapport à l’accord de tonique, puis le type de boucle et l’accord où elle arrive. Contour épais : un accord sur lequel la boucle arrive. Contour en tirets : un accord hors du mode. Chaque rangée de choix garde les boucles qui conviennent, et le nombre après un choix indique combien de boucles il laisserait.
+
+en: This part reads loops with a home note and a mode, and uses the loop model's roles; Tagg's positions appear only in its figure, on the line marked Tagg. The loop model does not know the key: a chord's role comes from its two neighbours (<a href="loops.html#rest">Where the loop arrives</a>, on the tab Loops). A composer does know it. Choose a home note and a mode, D Dorian say, and the same roles answer five more questions about a loop. None of them changes the model: they are labels to sort loops by, and all of them are relative, so they read the same on every home note <span class="tag lean">proved</span>.
+fr: Cette section lit les boucles dans une tonique et un mode, avec les rôles du modèle des boucles (<a href="loops.html#rest">Où la boucle arrive</a>, onglet Boucles). Choisis une tonique et un mode (D dorien par exemple) : ces cinq étiquettes trient les boucles sans changer le modèle, et se lisent de la même façon sur toute tonique <span class="tag lean">démontré</span>.
+
+en: Label
+fr: Étiquette
+
+en: What it says
+fr: Ce qu’elle dit
+
+en: In D Dorian
+fr: En D dorien
+
+en: Arrives on
+fr: Arrive sur
+
+en: The chords the loop arrives on, as numerals, and whether they are chords of the mode. A loop may use chords from outside the mode and still arrive inside it.
+fr: Les accords sur lesquels la boucle arrive, en degrés, et s’ils appartiennent au mode. Une boucle peut utiliser des accords hors du mode et arriver quand même à l’intérieur.
+
+en: Dm B♭ F C borrows B♭ and arrives on Dm (i); Dm G C Am arrives on C (♭VII)
+fr: Dm B♭ F C emprunte B♭ et arrive sur Dm (i) ; Dm G C Am arrive sur C (♭VII)
+
+en: The home chord
+fr: L’accord de tonique
+
+en: Its role: the loop arrives on it, passes through it, sets off from it, or lets it float
+fr: Son rôle : la boucle y arrive, y passe, en part, ou le laisse flotter
+
+en: Dm F C G arrives on Dm; Dm G C Am passes through it
+fr: Dm F C G arrive sur Dm ; Dm G C Am ne fait qu’y passer
+
+en: The way home
+fr: Le retour à la tonique
+
+en: The root move into the home chord: a fourth or fifth, a step, a third, or the tritone
+fr: Le mouvement de fondamentale qui ramène à l’accord de tonique : une quarte ou une quinte, un degré, une tierce, ou le triton
+
+en: G to Dm is a fifth; C to Dm is a step
+fr: De G à Dm, c’est une quinte ; de C à Dm, un degré
+
+en: The mode
+fr: Le mode
+
+en: Whether the loop's notes fit this mode only (pinned), fit another mode on the same home note too (open), or leave the mode
+fr: Si les notes de la boucle ne vont qu’avec ce mode (fixé), vont aussi avec un autre mode de même tonique (ouvert), ou sortent du mode
+
+en: Dm F C G is pinned; Dm F Am C has no B and could be D minor
+fr: Dm F C G est fixé ; Dm F Am C n’a pas de B et pourrait être D mineur
+
+en: From outside
+fr: Hors du mode
+
+en: How many of its chords are not chords of the mode
+fr: Combien de ses accords ne sont pas des accords du mode
+
+en: one in Dm B♭ F C
+fr: un dans Dm B♭ F C
+
+en: <strong>How many loops.</strong> The seven chords of a scale make 210 loops of four different chords, a loop read from each of its chords counted once: 80 Cascades, 40 Discs, 44 that swing between signpost and destination, 22 of connectors only and 24 subdued <span class="tag all">every case</span>. The seven modes share these 210 loops: a mode only says which chord is home. Each loop holds four chords, so it starts on the home chord of four modes, and each mode has 120 loops from its home chord. In five modes the loop arrives on the home chord in 32 of them, passed through in 48, a start in 32 and left floating in 8. In Lydian and Locrian the home note is one of the tritone's notes and has a third weak move: 36, 24, 36 and 24. Most songs leave the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord out, and the figure does too to begin with (except in Locrian, where it is the home chord), which leaves 60 loops from the home chord.
+fr: <strong>Combien de boucles.</strong> Avec les sept accords d’une gamme, on fait 210 boucles de quatre accords différents (une boucle comptée une seule fois, quel que soit l’accord d’où on la lit) : 80 Cascades, 40 Disques, 44 qui balancent entre panneau et destination, 22 faites seulement de relais et 24 effacées <span class="tag all">tous les cas</span>. Les sept modes se partagent ces 210 boucles : un mode dit seulement quel accord est la tonique. Chaque boucle contient quatre accords : elle part donc de l’accord de tonique de quatre modes, et chaque mode a 120 boucles qui partent de son accord de tonique. Dans cinq modes, la boucle arrive sur l’accord de tonique dans 32 d’entre elles, y passe dans 48, en part dans 32 et le laisse flotter dans 8. En lydien et en locrien, la tonique est l’une des deux notes du triton et a un troisième mouvement faible : 36, 24, 36 et 24. La plupart des chansons laissent de côté l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, et la figure aussi au départ (sauf en locrien, où c’est lui l’accord de tonique), ce qui laisse 60 boucles partant de l’accord de tonique.
+
+en: The page reads each loop with its own copy of the rule in <code>hearsight/modes.py</code>. When it loads, it reads 42 loops written into it from that code and compares; a difference would show under the figure. The labels themselves are a choice of what to look at, like the shared notes of the list above: they say how a loop sits in a mode, not whether it is good.
+fr: La page lit chaque boucle avec sa propre copie de la règle de <code>hearsight/modes.py</code>. Au chargement, elle relit 42 boucles inscrites dans la page à partir de ce code et compare ; une différence s’afficherait sous la figure. Les étiquettes elles-mêmes sont un choix de ce qu’on regarde, comme les notes communes de la liste ci-dessus : elles disent comment une boucle se place dans un mode, pas si elle est bonne.
+
+en: <strong>Three more rules of thumb, for modes.</strong> They go on from the seven of the loop model (<a href="loops.html#thumb">Rules of thumb</a>, on the tab Loops), and count from the mode's home note.
+fr: <strong>Trois autres règles pratiques, pour les modes.</strong> Elles prolongent les sept du modèle des boucles (<a href="loops.html#thumb">Règles pratiques</a>, dans l’onglet Boucles), et comptent à partir de la tonique du mode.
+
+en: Rule
+fr: Règle
+
+en: <strong>Play both ends of the row and the mode is pinned.</strong> A mode is seven notes in a row on the circle of fifths, and its tritone is the two ends. Leave one end out and a neighbouring mode fits as well. <span class="tag lean">proved</span>
+fr: <strong>Joue les deux bouts de la rangée et le mode est verrouillé.</strong> Un mode est une suite de sept quintes dont le triton forme les deux bouts. Oublie un bout, et un mode voisin convient aussi. <span class="tag lean">démontré</span>
+
+en: D Dorian is F C G D A E B. With no B, the notes also fit D minor.
+fr: D dorien, c’est F C G D A E B. Sans B, les notes conviennent aussi à D mineur.
+
+en: <strong>One mode brighter: raise the flat end. One mode darker: lower the sharp end.</strong> Each by a half step, and nothing else changes. <span class="tag lean">proved</span>
+fr: <strong>Un mode plus clair : haussez le bout bémol. Un mode plus sombre : baissez le bout dièse.</strong> Chaque fois d’un demi-ton, et rien d’autre ne change. <span class="tag lean">démontré</span>
+
+en: D Dorian to D Mixolydian: F becomes F♯. D Dorian to D minor: B becomes B♭.
+fr: De D dorien à D mixolydien : F devient F♯. De D dorien à D mineur : B devient B♭.
+
+en: <strong>Where the two ends are, counted from the home note.</strong> Lydian: 1 and ♯4. Major: 4 and 7. Mixolydian: 3 and ♭7. Dorian: ♭3 and 6. Minor: 2 and ♭6. Phrygian: ♭2 and 5. Locrian: 1 and ♭5. <span class="tag lean">proved</span>
+fr: <strong>Où sont les deux bouts, comptés depuis la tonique.</strong> Lydien : 1 et ♯4. Majeur : 4 et 7. Mixolydien : 3 et ♭7. Dorien : ♭3 et 6. Mineur : 2 et ♭6. Phrygien : ♭2 et 5. Locrien : 1 et ♭5. <span class="tag lean">démontré</span>
+
+en: In A minor: B and F. In G Mixolydian: B and F again, the same scale.
+fr: En A mineur : B et F. En G mixolydien : encore B et F, c’est la même gamme.
+
+en: Rules 8 and 9 ask for the fifth, which every instrument has a quick way to find: on a bass, or on the lower four strings of a guitar, it is the same fret one string lower. Rule 10 is the tritone of each mode as the spec computes it, compared with the code.
+fr: Les règles 8 et 9 demandent de trouver la quinte, et chaque instrument a son raccourci : sur une basse, ou sur les quatre cordes graves d’une guitare, c’est la même case, une corde plus grave. La règle 10 est le triton de chaque mode tel que le calcule la spec, comparé au code.
+
+en: <small>Previous</small>Loops
+fr: <small>Précédent</small>Boucles
+
+en: <small>Next</small>Moves that work
+fr: <small>Suivant</small>Enchaînements clés
+
+js: the loop arrives on it
+fr: la boucle y arrive
+
+js: the loop passes through it
+fr: la boucle y passe
+
+js: the loop sets off from it
+fr: la boucle en part
+
+js: it floats
+fr: il flotte
+
+js: by a fourth or fifth
+fr: par une quarte ou une quinte
+
+js: by a step
+fr: par un degré
+
+js: by a third
+fr: par une tierce
+
+js: by the tritone
+fr: par le triton
+
+js: from a chord on the same root
+fr: depuis un accord sur la même fondamentale
+
+js: Cascade loop
+fr: boucle Cascade
+
+js: Disc loop
+fr: boucle Disque
+
+js: extreme loop (all connectors)
+fr: boucle extrême (que des relais)
+
+js: extreme loop (signpost and destination)
+fr: boucle extrême (panneau et destination)
+
+js: subdued loop
+fr: boucle effacée
+
+js: Kind
+fr: Type
+
+js: Arrives on
+fr: Arrive sur
+
+js: chords of the mode only
+fr: seulement des accords du mode
+
+js: a chord from outside
+fr: un accord hors du mode
+
+js: no chord
+fr: aucun accord
+
+js: The home chord
+fr: L’accord de tonique
+
+js: The way home
+fr: Le retour à la tonique
+
+js: The mode
+fr: Le mode
+
+js: pinned: no other mode fits
+fr: fixé : aucun autre mode ne convient
+
+js: open: another mode fits too
+fr: ouvert : un autre mode convient aussi
+
+js: a note from outside
+fr: une note hors du mode
+
+js: {home} {mode}: {notes}. Its tritone: {low} and {high}.
+fr: {home} {mode} : {notes}. Son triton : {low} et {high}.
+
+js: any
+fr: peu importe
+
+js: pins {mode}
+fr: fixe le {mode}
+
+js: also fits {modes}
+fr: convient aussi en {modes}
+
+js: leaves the mode: fits {modes}
+fr: sort du mode : convient en {modes}
+
+js: leaves the mode: fits no mode on {home}
+fr: sort du mode : aucun mode sur {home} ne convient
+
+js: home chord: {role}
+fr: accord de tonique : {role}
+
+js: home {way}
+fr: retour à la tonique {way}
+
+js: No loop fits these choices.
+fr: Aucune boucle ne correspond à ces choix.
+
+js: Show all {n}
+fr: Afficher les {n}
+
+js: {n} of the {all} loops from {home} with these chords fit the choices; the first {cut} are shown.
+fr: {n} des {all} boucles qui partent de {home} avec ces accords répondent aux choix ; voici les {cut} premières.
+
+js: {n} of the {all} loops from {home} with these chords fit the choices.
+fr: {n} des {all} boucles qui partent de {home} avec ces accords répondent aux choix.
+
+js: No mode on {home} holds all these notes.
+fr: Aucun mode sur {home} ne contient toutes ces notes.
+
+js: Pinned: only {mode} holds these notes. They reach both ends of its row, {low} and {high}: its tritone.
+fr: Fixé : seul le {mode} contient ces notes. Elles vont jusqu’aux deux bouts de sa rangée, {low} et {high} : son triton.
+
+js: {n} modes hold these notes: {modes} and {last}. A note further out on the line would rule some out.
+fr: {n} modes contiennent ces notes : {modes} et {last}. Une note plus loin sur la ligne en écarterait certains.
+
+js: This page's rows are not the code's (hearsight/modes.py, fifths): do not trust the figure above.
+fr: Les rangées de cette page diffèrent du code (hearsight/modes.py, fifths) : ne te fie pas à la figure ci-dessus.
+
+js: This page's copy of the rule disagrees with hearsight/modes.py on {n} of {all} sample loops (the first: {loop} in {mode}). Do not trust the labels above.
+fr: La règle de cette page diffère de hearsight/modes.py sur {n} des {all} exemples (premier écart : {loop} en {mode}). Ne te fie pas aux étiquettes ci-dessus.
+
+js: Lydian
+fr: lydien
+
+js: Mixolydian
+fr: mixolydien
+
+js: Dorian
+fr: dorien
+
+js: Phrygian
+fr: phrygien
+
+js: Locrian
+fr: locrien
+
+js: {items} and {last}
+fr: {items} et {last}
+
+js: Pentatonic 1 (minor)
+fr: Pentatonique 1 (mineure)
+
+js: Pentatonic 2 (major)
+fr: Pentatonique 2 (majeure)
+
+js: Pentatonic 3
+fr: Pentatonique 3
+
+js: Pentatonic 4
+fr: Pentatonique 4
+
+js: Pentatonic 5
+fr: Pentatonique 5
+
+js: Mixolydian verse, major chorus
+fr: couplet mixolydien, refrain majeur
+
+js: rarer: major verse, flat-side chorus
+fr: plus rare : couplet majeur, refrain côté bémols
+
+js: minor verse, major chorus
+fr: couplet mineur, refrain majeur
+
+js: From {mode}: {from} raised to {to} ({was} to {now}), the window one place to the sharp side.
+fr: Depuis le {mode} : {from} monte à {to} ({was} devient {now}), la fenêtre glisse d’une place vers les dièses.
+
+js: From {mode}: {from} lowered to {to} ({was} to {now}), the window one place to the flat side.
+fr: Depuis le {mode} : {from} descend à {to} ({was} devient {now}), la fenêtre glisse d’une place vers les bémols.
+
+js: {home} {mode}: {row}, seven in a row; centre of gravity {centre}.
+fr: {home} {mode} : {row}, sept à la suite ; centre de gravité {centre}.
+
+js: It sets itself apart from {other} by {note} ({degree}).
+fr: Il se distingue du {other} par {note} ({degree}).
+
+js: The line of fifths: {cells}; {mode} is {notes}, centre of gravity {centre}
+fr: La ligne des quintes : {cells} ; le {mode}, c’est {notes}, centre de gravité {centre}
+
+js: flat
+fr: bémols
+
+js: centre {centre}
+fr: centre {centre}
+
+js: {say} Tap a triangle to hear its chord.
+fr: {say} Touche un triangle pour entendre son accord.
+
+js: Sounding: {chord} ({numeral}).
+fr: On entend : {chord} ({numeral}).
+
+js: Stop
+fr: Arrêter
+
+js: Add a chord.
+fr: Ajoute un accord.
+
+js: {n} place, {lo} to {hi}
+fr: {n} place, de {lo} à {hi}
+
+js: {n} places, {lo} to {hi}
+fr: {n} places, de {lo} à {hi}
+
+js: {notes} from the flat side ({by} past its flat end)
+fr: {notes} du côté des bémols ({by} au-delà de son bout bémol)
+
+js: {notes} from the sharp side ({by} past its sharp end)
+fr: {notes} du côté des dièses ({by} au-delà de son bout dièse)
+
+js: Fits {home} {mode}: {stretch}.
+fr: Tient dans {home} {mode} : {stretch}.
+
+js: Fits {home} {modes}: {stretch}; no note tells them apart.
+fr: Tient dans {home} {modes} : {stretch} ; aucune note ne les distingue.
+
+js: {a} or {b}
+fr: {a} ou {b}
+
+js: Wider than one mode: {stretch}. Read in {home} {mode}, plus {sides}.
+fr: Plus large qu’un mode : {stretch}. Lu en {home} {mode}, plus {sides}.
+
+js: Inside major + minor (♭VI to VII).
+fr: Dans majeur + mineur (de ♭VI à VII).
+
+js: Beyond major + minor: {notes}.
+fr: Au-delà de majeur + mineur : {notes}.
+
+js: Centre of gravity {centre} (major's +2, minor's −1).
+fr: Centre de gravité {centre} (+2 pour le majeur, −1 pour le mineur).
+
+js: Its roots are {n} places in a row, {lo} to {hi}.
+fr: Ses fondamentales occupent {n} places à la suite, de {lo} à {hi}.
+
+js: Cross-relations: {pairs}, one degree in two forms.
+fr: Fausses relations : {pairs}, un même degré sous deux formes.
+
+js: {numerals} ({names}): {words}
+fr: {numerals} ({names}) : {words}
+
+js: major + minor
+fr: majeur + mineur
+
+js: {numeral}, {name}, past the {mode} window: play it
+fr: {numeral}, {name}, au-delà de la fenêtre du {mode} : le jouer
+
+js: {numeral}, {name}: play it
+fr: {numeral}, {name} : le jouer
+
+js: span
+fr: portion
+
+js: {first} Then: {second}
+fr: {first} Puis : {second}
+
+js: No chord yet
+fr: Pas encore d’accord
+
+js: Pentatonic triads
+fr: Triades pentatoniques
+
+js: Verse, chorus
+fr: Couplet, refrain
+
+js: nothing
+fr: rien
+
+js: {notes} past {mode}
+fr: {notes} hors du {mode}
+
+js: Remove {numeral}
+fr: Retirer {numeral}
+
+js: {say} Tap a triangle to add its chord.
+fr: {say} Touche un triangle pour ajouter son accord.
+
+js: Then {numerals}: {words}
+fr: Puis {numerals} : {words}
+
+js: The centre stays.
+fr: Le centre ne bouge pas.
+
+js: The centre moves {d} to the sharp side.
+fr: Le centre se déplace de {d} vers les dièses.
+
+js: The centre moves {d} to the flat side.
+fr: Le centre se déplace de {d} vers les bémols.

@@ -1,0 +1,157 @@
+# otherkeys.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Other keys · Hearsight guides
+fr: Autres tonalités · Guides Hearsight
+
+en: <a href="#near">How near is another key?</a>
+fr: <a href="#near">À quelle distance est une autre tonalité ?</a>
+
+en: <a href="#moving">Moving to another key</a>
+fr: <a href="#moving">Passer dans une autre tonalité</a>
+
+en: Other keys
+fr: Autres tonalités
+
+en: Tap any key below to hear it, then hit Play to compare cadences across keys.
+fr: Touche une tonalité pour l’entendre, puis lance l’écoute pour comparer les cadences.
+
+en: How near is another key?
+fr: À quelle distance est une autre tonalité ?
+
+en: The 24 keys by how far their window slides on the line of fifths from the home key: majors above, their relative minors below; tap one to hear its home chord
+fr: Les 24 tonalités sur la ligne des quintes : majeures en haut, relatives mineures dessous ; touche-en une pour entendre sa tonique
+
+en: <span class="kn-sw kn-sw-home"></span>home key <span class="kn-sw kn-sw-pick"></span>key picked <span class="kn-sw kn-sw-snd"></span>key playing
+fr: <span class="kn-sw kn-sw-home"></span>tonalité de départ <span class="kn-sw kn-sw-pick"></span>tonalité choisie <span class="kn-sw kn-sw-snd"></span>tonalité qui sonne
+
+en: Play home
+fr: Jouer la tonalité de départ
+
+en: The cadences played, each chord a button
+fr: Les cadences jouées, chaque accord un bouton
+
+en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap G, Am, then Cm and press Play (majors sit on top, relative minors directly below).<br><b class="cap cap-ear">Listen for</b> which key feels nearest to C major?
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> touche G, Am puis Cm et clique sur Jouer (majeures en haut, relatives mineures juste dessous).<br><b class="cap cap-ear">Écoute</b> quelle tonalité te paraît la plus proche de C majeur ?
+
+en: The line of fifths and the window of seven are this page's own (figure 1); the count of notes shared is ours. Lerdahl's distances: F. Lerdahl, <em>Tonal Pitch Space</em>, Oxford University Press (2001), Fig. 2.27a, p. 69 (read), from a major key only: he prints no such table from a minor key, so the column stays empty there; his nearest keys, the dominant, subdominant, relative and parallel, all at 7: p. 64 (read). Krumhansl and Kessler's method: the profile of ratings of the 12 notes in each key (minor in its harmonic form), and the distance between two keys as the correlation of their profiles moved to each tonic: C. Krumhansl and E. Kessler, "Tracing the Dynamic Changes in Perceived Tonal Organization in a Spatial Representation of Musical Keys", <em>Psychological Review</em> 89(4) (1982), pp. 343-344 (read); their map puts C major nearer A minor than C minor, and nearer E minor than D minor: p. 346 (read). The paper prints no table of the correlations: the five numbers here (from C major: G and F .591, A minor .651, C minor .511, E minor .536) are second hand, as R. Cohn quotes them beside Lerdahl's in his review of Lerdahl, <em>Music Theory Spectrum</em> 29(1) (2007), Example 2, p. 111 (read), after Krumhansl (1990), p. 38 (not read). From a minor key the same three pairs are read the other way, as a correlation is the same both ways (ours). Proved in the spec: a minor key has its relative major's notes, the notes shared are seven less the places the window slides but never fewer than two, Lerdahl's table names each key once, and Cohn's column of Lerdahl's numbers is the one on p. 69 (<a href="proofs.html#proved-keys">proofs</a>).
+fr: La ligne des quintes et la fenêtre de sept sont propres à cette page (figure 1) ; le compte des notes communes est le nôtre. Les distances de Lerdahl : F. Lerdahl, <em>Tonal Pitch Space</em>, Oxford University Press (2001), fig. 2.27a, p. 69 (lu), depuis une tonalité majeure seulement : il ne donne pas ce tableau depuis une tonalité mineure, et la colonne reste donc vide dans ce cas ; ses tonalités les plus proches, la dominante, la sous-dominante, la relative et l’homonyme, toutes à 7 : p. 64 (lu). La méthode de Krumhansl et Kessler : le profil des jugements portés sur les 12 notes dans chaque tonalité (le mineur sous sa forme harmonique), et la distance entre deux tonalités comme la corrélation de leurs profils ramenés à chaque tonique : C. Krumhansl et E. Kessler, "Tracing the Dynamic Changes in Perceived Tonal Organization in a Spatial Representation of Musical Keys", <em>Psychological Review</em> 89(4) (1982), p. 343-344 (lu) ; leur carte place C majeur plus près de A mineur que de C mineur, et plus près de E mineur que de D mineur : p. 346 (lu). L’article ne donne pas de tableau des corrélations : les cinq nombres d’ici (depuis C majeur : G et F ,591, A mineur ,651, C mineur ,511, E mineur ,536) sont de seconde main, tels que R. Cohn les cite à côté de ceux de Lerdahl dans son compte rendu de Lerdahl, <em>Music Theory Spectrum</em> 29(1) (2007), exemple 2, p. 111 (lu), d’après Krumhansl (1990), p. 38 (non lu). Depuis une tonalité mineure, les trois mêmes paires sont lues dans l’autre sens, puisqu’une corrélation est la même dans les deux sens (notre remarque). Démontré dans la spec : une tonalité mineure a les notes de sa relative majeure, les notes communes sont sept moins le nombre de places dont la fenêtre glisse, mais jamais moins de deux, le tableau de Lerdahl nomme chaque tonalité une fois, et la colonne des nombres de Lerdahl chez Cohn est celle de la p. 69 (<a href="proofs.html#proved-keys">preuves</a>).
+
+en: More: the table's three answers, side by side and never added up
+fr: En détail : les trois réponses du tableau, côte à côte, sans jamais les additionner
+
+en: The <strong>line of fifths</strong> counts notes: how many places a key's window of seven slides from the home key's, and how many notes the two scales share. F. Lerdahl's <strong>distances</strong> come from his theory of tonal pitch space (the numbers he prints, from a major key only). C. Krumhansl and E. Kessler's <strong>correlations</strong> come from listeners: how alike two keys' profiles of ratings are, higher is nearer. Here they are the five numbers another author quotes, so most cells of that column stay empty.
+fr: La <strong>ligne des quintes</strong> compte des notes : de combien de places la fenêtre de sept notes d’une tonalité est décalée par rapport à celle de la tonalité de départ, et combien de notes les deux gammes ont en commun. Les <strong>distances</strong> de F. Lerdahl viennent de sa théorie de l’espace tonal (les nombres qu’il publie, depuis une tonalité majeure seulement). Les <strong>corrélations</strong> de C. Krumhansl et E. Kessler viennent d’auditeurs : elles disent à quel point les profils d’évaluations de deux tonalités se ressemblent ; plus le nombre est élevé, plus elles sont proches. Ici, ce sont les cinq nombres qu’un autre auteur cite, si bien que la plupart des cases de cette colonne restent vides.
+
+en: More: why the three answers differ, and what each leaves out
+fr: En détail : pourquoi les trois réponses diffèrent, et ce que chacune laisse de côté
+
+en: <strong>Notes, or something else.</strong> The line counts only notes: A minor shares all seven of C major's, so it does not move; C minor shares four, so it is three places away, as far as E♭ major. Lerdahl puts G, F, A minor and C minor all at 7: his distance adds a move along the circle of fifths, a move of the chord, and the notes that are new (p. 60), so the shared home note of C minor counts as much as the shared notes of A minor. The listeners' correlations put A minor first (.651), then G and F (.591), E minor (.536) and C minor last of the five (.511).
+fr: <strong>Des notes, ou autre chose.</strong> La ligne ne compte que les notes : A mineur a les sept mêmes notes que C majeur, donc il ne bouge pas ; C mineur n’en a que quatre en commun, donc il est à trois places, aussi loin que E♭ majeur. Lerdahl place G, F, A mineur et C mineur tous à 7 : sa distance additionne un déplacement sur le cycle des quintes, un déplacement de l’accord et les notes nouvelles (p. 60), si bien que la tonique commune à C mineur compte autant que les notes communes à A mineur. Les corrélations des auditeurs placent A mineur en premier (,651), puis G et F (,591), E mineur (,536) et C mineur en dernier des cinq (,511).
+
+en: <strong>What each leaves out.</strong> The line does not hear the home note, so a parallel key looks far. Lerdahl questions some of his own values and his simple sum himself (pp. 77-79). The correlations come from listeners rating single notes after a chord or a cadence (p. 343), with minor in its harmonic form (raised seventh), not the natural minor this figure uses; and only five are quoted here. None of the three is "how near it sounds to you": that is what the figure asks.
+fr: <strong>Ce que chacune laisse de côté.</strong> La ligne ignore la tonique (un homonyme y paraît loin). Lerdahl nuance lui-même sa somme (p. 77-79). Les corrélations portent sur le mineur harmonique, et cinq seulement sont citées. Aucune ne remplace ton oreille : c’est ce que teste la figure.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play the home cadence, then the cadence in A minor, then in C minor. Which sounds like the same place in a different light, and which like somewhere else? Then G and F: does one side of the line (the sharp side, G) sound brighter than the other, though both are one place away and share six notes?
+fr: <strong>Écoute</strong> (à écouter) : compare la cadence de départ, A mineur et C mineur. Laquelle semble être le même lieu sous un autre éclairage ? Puis compare G et F : le côté dièse (G) sonne-t-il plus clair que F ?
+
+en: Moving to another key
+fr: Passer dans une autre tonalité
+
+en: Shifting keys inside a piece is a <strong>modulation</strong>: adjacent columns on the grid bring at most one new note.
+fr: Changer de tonalité en cours de morceau, c’est une <strong>modulation</strong> : les colonnes voisines n’apportent qu’une note nouvelle au plus.
+
+en: Moving every note by the same distance (same numerals, new names) is a <strong>transposition</strong>, just like the Key menu up top.
+fr: Décaler toutes les notes du même écart (mêmes degrés, autres noms), c’est une <strong>transposition</strong>, exactement ce que fait le menu Tonalité en haut.
+
+en: A <strong>pentatonic</strong> scale uses just five notes (C D E G A or C E♭ F G B♭). Try its loops on <a href="keys.html#kb-penta">Bright and dark</a>.
+fr: Une gamme <strong>pentatonique</strong> n’a que cinq notes (C D E G A ou C E♭ F G B♭). Teste ses boucles dans <a href="keys.html#kb-penta">Clair et sombre</a>.
+
+en: <small>Previous</small>Richer chords
+fr: <small>Précédent</small>Accords enrichis
+
+en: <small>Next</small>Math fun
+fr: <small>Suivant</small>Côté maths
+
+js: {key} minor
+fr: {key} mineur
+
+js: {key} major
+fr: {key} majeur
+
+js: {items} and {last}
+fr: {items} et {last}
+
+js: Tap a key to pick it: its home chord plays, and the table gives the three measures.
+fr: Touche une tonalité pour l’écouter et voir ses trois mesures dans le tableau.
+
+js: Home key
+fr: Tonalité de départ
+
+js: Key picked
+fr: Tonalité choisie
+
+js: Play {home}, then {other}
+fr: Jouer {home}, puis {other}
+
+js: Play home ({home})
+fr: Jouer la tonalité de départ ({home})
+
+js: {key}: the window slides {n} place to the sharp side
+fr: {key} : la fenêtre glisse de {n} place vers le côté des dièses
+
+js: {key}: the window slides {n} places to the sharp side
+fr: {key} : la fenêtre glisse de {n} places vers le côté des dièses
+
+js: {key}: the window slides {n} place to the flat side
+fr: {key} : la fenêtre glisse de {n} place vers le côté des bémols
+
+js: {key}: the window slides {n} places to the flat side
+fr: {key} : la fenêtre glisse de {n} places vers le côté des bémols
+
+js: {key}: home.
+fr: {key} : la tonalité de départ.
+
+js: {key}: the same seven notes as home (the relative key); the window does not slide.
+fr: {key} : les sept mêmes notes que la tonalité de départ (la tonalité relative) ; la fenêtre ne glisse pas.
+
+js: , the far side of the clock
+fr: , à l’opposé sur l’horloge
+
+js: ; {shared} of 7 notes shared, new: {fresh}.
+fr:  ; {shared} notes communes sur 7, nouvelles : {fresh}.
+
+js: {key}: hear its home chord
+fr: {key} : écouter son accord de tonique
+
+js: ← flat side
+fr: ← côté bémols
+
+js: sharp side →
+fr: côté dièses →
+
+js: places the window slides
+fr: places dont la fenêtre glisse
+
+js: The 24 keys by how far their window slides on the line of fifths; tap one to hear its home chord
+fr: Les 24 tonalités sur la ligne des quintes ; touche-en une pour entendre sa tonique
+
+js: {chord}, {numeral} of {key}: hear it alone
+fr: {chord}, {numeral} de {key} : l’écouter seul
+
+js: Slides
+fr: Glissement
+
+js: line of fifths
+fr: ligne des quintes
+
+js: Shared
+fr: Communes
+
+js: notes of 7
+fr: notes sur 7
+
+js: via Cohn p. 111
+fr: via Cohn p. 111
+
+js: Stop
+fr: Arrêter

@@ -75,6 +75,9 @@
 var GuideSound = (function () {
   "use strict";
   const W = typeof window !== "undefined" ? window : null;
+  // The words in the page's language (docs/guide_site.js, GuideSite.t); the English where there is none (Node)
+  const t = (s, v) => (typeof GuideSite === "object" && GuideSite.t ? GuideSite.t(s, v)
+    : v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
   // The menu's list, the default first
   const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["synth", "Simple synth"]];
   const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
@@ -88,7 +91,7 @@ var GuideSound = (function () {
   // The shared player's options for the guides: notes 20 ms ahead (a chord's notes start together), a sample's fade
   // of 0.25 s once its chord is over, the limiter at -6 dB, the cut files beside the page, one triangle wave struck
   // and fading over the chord's length
-  const OPTIONS = { ahead: 0.02, fade: 0.25, limit: -6, beside: "sounds/",
+  const OPTIONS = { ahead: 0.02, fade: 0.25, limit: -6, beside: ((typeof window !== "undefined" && window.GUIDE_I18N && window.GUIDE_I18N.base) || "") + "sounds/",
                     synth: { partials: [[1, 1, "triangle"]], attack: 0.02, sustain: 1, release: 0.4 } };
   // A melody played as a hand plays it legato (step(); to tune by ear). beat: s a note (0.32 heard as hurried);
   // (a first note held longer was not wanted: every note of the run keeps the beat); last: s the last note is held
@@ -114,11 +117,16 @@ var GuideSound = (function () {
   function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } }
   const known = (name) => SOUNDS.some((s) => s[0] === name);
   const labelOf = (name) => SOUNDS.find((s) => s[0] === name)[1].toLowerCase();
+  // The menus' words as shown, in the page's language (SOUNDS and CHORDS keep the English, the player's names)
+  const shown = (label) => ({ "Electric piano": t("Electric piano"), Piano: t("Piano"), Strings: t("Strings"),
+    "Simple synth": t("Simple synth"), "Block chords": t("Block chords"), Arpeggios: t("Arpeggios"),
+    "Tonnetz: triads": t("Tonnetz: triads"), "Tonnetz: sevenths": t("Tonnetz: sevenths"),
+    "Tonnetz: extensions": t("Tonnetz: extensions"), "Tonnetz: all": t("Tonnetz: all") })[label] || label;
 
   // ---------------------------------------------------------------- the status line and the controls
   const views = [];          // {select, status}: each set of controls built
-  let soundText = "";
-  function say(text) { soundText = text; render(); }
+  let soundText = "", loadingSaid = false;   // loadingSaid: the line says a sound is loading (in any language)
+  function say(text, loading) { soundText = text; loadingSaid = !!loading; render(); }
 
   // ---------------------------------------------------------------- the shared player
   let Player = null, player = null;   // SoundPlayer, and the guides' player once it has loaded
@@ -126,7 +134,7 @@ var GuideSound = (function () {
   const shared = (loaded() ? Promise.resolve(loaded())
     : typeof GuideTheory === "object" ? GuideTheory.ready.then(loaded) : Promise.resolve(null)).then((P) => {
     if (P) { Player = P; player = P(Object.assign({ engine: W ? P.engineFrom(W.location && W.location.search) : "own" }, OPTIONS)); }
-    else if (W) say("The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.");
+    else if (W) say(t("The sound could not be loaded (hearsight/webui/sound.js): the guide is silent."));
     return player;
   });
 
@@ -146,15 +154,15 @@ var GuideSound = (function () {
   async function samples(midis, quiet) {
     const name = current();
     if (name === "synth") return null;
-    const label = labelOf(name), ins = instrumentOf(name);
-    const slow = quiet ? 0 : setTimeout(() => say(`Loading the ${label}…`), 300);
+    const label = shown(SOUNDS.find((s) => s[0] === name)[1]).toLowerCase(), ins = instrumentOf(name);
+    const slow = quiet ? 0 : setTimeout(() => say(t("Loading the {label}…", { label }), true), 300);
     const ok = await player.load(ins, midis);
     clearTimeout(slow);
     if (!ok) {
-      if (!quiet || ins.state !== "ready") say(`The ${label} could not be loaded: the simple synth plays.`);
+      if (!quiet || ins.state !== "ready") say(t("The {label} could not be loaded: the simple synth plays.", { label }));
       return null;
     }
-    if (!quiet || soundText.startsWith("Loading")) say("");
+    if (!quiet || loadingSaid) say("");
     return { name };
   }
   const cleanNotes = (midis) => [...new Set(Array.from(midis, Number))].filter((m) => Number.isInteger(m) && m >= 0 && m < 128);
@@ -266,7 +274,7 @@ var GuideSound = (function () {
     label.className = cls;
     label.append(text);
     const select = document.createElement("select");
-    select.innerHTML = list.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    select.innerHTML = list.map(([v, l]) => `<option value="${v}">${shown(l)}</option>`).join("");
     select.value = value;
     select.addEventListener("change", () => change(select.value));
     label.appendChild(select);
@@ -274,12 +282,12 @@ var GuideSound = (function () {
   }
   function controls(element, options) {
     const opt = options || {};
-    const { label, select } = menu("gs-sound", "Sound", SOUNDS, current(), (v) => {
+    const { label, select } = menu("gs-sound", t("Sound"), SOUNDS, current(), (v) => {
       for (const w of views) w.select.value = v;
       choose(v, opt.onChange);
     });
     // Block or arpeggio: from the next chord struck (the Chords picker, beside the sound's)
-    const arp = menu("gs-chords", "Chords", CHORDS, chords(), (v) => {
+    const arp = menu("gs-chords", t("Chords"), CHORDS, chords(), (v) => {
       for (const w of views) w.chords.value = v;
       chordsName = v;
       keep(CHORDS_KEY, v);
@@ -290,7 +298,7 @@ var GuideSound = (function () {
       tonnetzName = v;
       keep(TONNETZ_KEY, v);
     });
-    tz.select.title = "What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes";
+    tz.select.title = t("What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes");
     element.appendChild(tz.label);
     element.appendChild(arp.label);
     element.appendChild(label);
@@ -320,7 +328,7 @@ var GuideSound = (function () {
       fold.className = "gs-toggle";
       fold.setAttribute("aria-controls", place.id);
       fold.setAttribute("aria-expanded", "false");
-      fold.textContent = "Sound";
+      fold.textContent = t("Sound");
       fold.addEventListener("click", () => {
         const open = bar.classList.toggle("gs-open");
         fold.setAttribute("aria-expanded", String(open));

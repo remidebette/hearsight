@@ -89,6 +89,9 @@
 var GuideExquis = (function () {
   "use strict";
   const W = typeof window !== "undefined" ? window : null;
+  // The words in the page's language (docs/guide_site.js, GuideSite.t); the English where there is none (Node)
+  const t = (s, v) => (typeof GuideSite === "object" && GuideSite.t ? GuideSite.t(s, v)
+    : v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
   const PLACES = ["../hearsight/webui/", ""];   // where the panel's files are looked for, in this order
   const COMPONENT = ["instrument_panel.js", "panel_host.js", "exquis_view.js", "exquis_pads.js", "exquis_link.js",
                      "piano_view.js", "piano_keys.js"];
@@ -229,13 +232,20 @@ var GuideExquis = (function () {
   // "C major", "G dominant seventh" where the shape has words, else as the guide writes it ("C6/9"); with no shape,
   // the notes ("C D"). {name, root (the shape's, else the lowest note's), shape (or null), pcs}; names: the 12 note
   // names to spell with (default: C major's, flats)
+  // The shapes' words (Theory.TABLES.shapeTables.words) in the page's language
+  const WORDS = () => ({ major: t("major"), minor: t("minor"), diminished: t("diminished"), augmented: t("augmented"),
+    "major seventh": t("major seventh"), "dominant seventh": t("dominant seventh"), "minor seventh": t("minor seventh"),
+    "half-diminished seventh": t("half-diminished seventh"), "diminished seventh": t("diminished seventh"),
+    "minor-major seventh": t("minor-major seventh"), sixth: t("sixth"), "minor sixth": t("minor sixth"),
+    "added ninth": t("added ninth"), ninth: t("ninth"), "major ninth": t("major ninth"), "minor ninth": t("minor ninth"),
+    eleventh: t("eleventh"), thirteenth: t("thirteenth") });
   function nameNotes(midis, names) {
     const T = typeof Theory !== "undefined" ? Theory : null;
     const pcs = [...new Set([...midis].sort((a, b) => a - b).map((m) => ((m % OCTAVE) + OCTAVE) % OCTAVE))];
     if (!T || !pcs.length) return { name: "", root: null, shape: null, pcs };
     const N = names || T.TABLES.flats, c = pcs.length > 1 ? T.namedShape(pcs) : null;
     const word = c && T.TABLES.shapeTables.words[c[1]];
-    const name = c ? (word ? `${N[c[0]]} ${word}` : T.shapeName(c, N)) : pcs.map((p) => N[p]).join(" ");
+    const name = c ? (word ? `${N[c[0]]} ${WORDS()[word] || word}` : T.shapeName(c, N)) : pcs.map((p) => N[p]).join(" ");
     return { name, root: c ? c[0] : pcs[0], shape: c ? c[1] : null, pcs };
   }
   // The notes played on a MIDI keyboard ("play from my keyboard", panel_host.js): the note struck sounds (the
@@ -282,7 +292,7 @@ var GuideExquis = (function () {
     }
     hand(pads, key, chord, pointed, shown.lit, chord ? fillLevels() : null);
     if (fading && chord) frame();
-    what.textContent = what.title = [key && key.label, chord && chord.name, pointed && "pointing at " + pointed.name].filter(Boolean).join(" · ");
+    what.textContent = what.title = [key && key.label, chord && chord.name, pointed && t("pointing at {name}", { name: pointed.name })].filter(Boolean).join(" · ");
     clearBar();
   }
 
@@ -403,13 +413,13 @@ var GuideExquis = (function () {
     grip.setAttribute("aria-valuemin", String(least));
     grip.setAttribute("aria-valuemax", String(most));
     grip.setAttribute("aria-valuenow", String(Math.min(most, Math.max(least, now))));
-    grip.setAttribute("aria-valuetext", place === "card" && r ? `${Math.round(r.width)} by ${Math.round(r.height)} pixels`
-      : `${now} pixels ${main === "w" ? "wide" : "tall"}`);
-    grip.setAttribute("aria-label", `Resize the ${named()} panel: ` + {
-      column: "drag its edge, or the left and right arrow keys; double-click for the default width",
-      card: "drag its corner, or the arrow keys; double-click for the default size",
-      sheet: "drag it up or down, or the up and down arrow keys; double-tap for the default height",
-    }[place]);
+    grip.setAttribute("aria-valuetext", place === "card" && r ? t("{w} by {h} pixels", { w: Math.round(r.width), h: Math.round(r.height) })
+      : main === "w" ? t("{n} pixels wide", { n: now }) : t("{n} pixels tall", { n: now }));
+    grip.setAttribute("aria-label", t("{panel}: {how}", { panel: named(2), how: {
+      column: t("drag its edge, or the left and right arrow keys; double-click for the default width"),
+      card: t("drag its corner, or the arrow keys; double-click for the default size"),
+      sheet: t("drag it up or down, or the up and down arrow keys; double-tap for the default height"),
+    }[place] }));
   }
   // The pads fill the view's height under the heading and the caption, at most (their width sets the rest)
   function fitPads() {
@@ -463,13 +473,17 @@ var GuideExquis = (function () {
 
   // The open button says "Instrument" whatever the panel shows (its switch inside: Exquis or piano, kept under
   // "instrument"; a guitar may come later); the panel's labels name the one shown
-  const NAMED = { exquis: ["Exquis", "The chords on the Exquis pads"], piano: ["piano", "The chords on a piano's keys"] };
-  function named(i = 0) { return (NAMED[store.get("instrument", "piano")] || NAMED.piano)[i]; }   // the panel's FIRST
+  // (its words: the panel's label, the close button's, the grip's)
+  const NAMED = {
+    exquis: () => [t("The chords on the Exquis pads"), t("Close the Exquis"), t("Resize the Exquis panel")],
+    piano: () => [t("The chords on a piano's keys"), t("Close the piano"), t("Resize the piano panel")],
+  };
+  function named(i) { return (NAMED[store.get("instrument", "piano")] || NAMED.piano)()[i]; }   // the panel's FIRST
   function nameIt() {
-    button.textContent = "Instrument";
-    button.title = "The chords on an instrument: the Exquis pads or a piano's keys (the switch inside the panel)";
-    panel.setAttribute("aria-label", named(1));
-    panel.querySelector(".gx-close").setAttribute("aria-label", "Close the " + named());
+    button.textContent = t("Instrument");
+    button.title = t("The chords on an instrument: the Exquis pads or a piano's keys (the switch inside the panel)");
+    panel.setAttribute("aria-label", named(0));
+    panel.querySelector(".gx-close").setAttribute("aria-label", named(1));
   }
 
   function build() {
@@ -479,8 +493,8 @@ var GuideExquis = (function () {
     panel = document.createElement("aside");
     panel.className = "gx-panel";
     panel.id = "gx-panel";
-    panel.innerHTML = `<button type="button" class="gx-close" title="Close">×</button>`
-      + `<div class="gx-grip" role="separator" tabindex="0" title="Drag to resize; double-click: the default size"></div>`
+    panel.innerHTML = `<button type="button" class="gx-close" title="${t("Close")}">×</button>`
+      + `<div class="gx-grip" role="separator" tabindex="0" title="${t("Drag to resize; double-click: the default size")}"></div>`
       + `<div class="gx-view"></div>`;
     grip = panel.querySelector(".gx-grip");
     grip.addEventListener("pointerdown", grab);

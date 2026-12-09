@@ -12,6 +12,19 @@
      its link (its home: GuideSite.homeOf) and its definition come from GuideSite.GLOSSARY, and a tap shows the
      definition in a small note under it with a link to its tab. The order of the notions along the journey is
      checked by scripts/term_order.mjs (a ratchet: scripts/term_order.test.mjs).
+   - Other languages: a page of the public site in another language (scripts/i18n.mjs writes it under fr/ and so on)
+     carries its scripts' words in window.GUIDE_I18N ({lang, base, dict}); GuideSite.t(english, {name})
+     gives the translation, or the English when there is none (and on every English page), with each {name} filled in.
+     The glossary's definitions and the tabs' names go through it too.
+   - Note names: the reader picks letters (C D E, as in English) or fixed-do names (Do Ré Mi, as taught in France and
+     elsewhere) in the bar's Names menu, kept (localStorage hearsight.noteNames; by default Do Ré Mi on a page in French,
+     letters otherwise). The pages and their figures are written with letters; with Do Ré Mi chosen, GuideSite.watchNames
+     rewrites every note and chord name the page shows (text, and the title and aria-label read aloud), as it is drawn
+     and each time a figure redraws (a MutationObserver), in the page and in the shadow roots the instrument panel's
+     elements hand it: C → Do, F♯m7 → Fa♯m7, F/G → Fa/Sol. A name is a capital A to G standing alone or followed only
+     by an accidental, a chord's quality or its numbers ("C", "B♭", "Am7", "Csus4", "G7"); on an English page a capital
+     A followed by a word in small letters is the article and stays (a French page has none: « à »), as do the sources (details.src), code, the user's own
+     input fields, and what is marked data-letters. Changing the menu reloads the page.
    Pure: GuideSite.target(page, hash) is the address an old one goes on to (null: it stays), run in Node by
    scripts/guide_site.test.mjs against every page's ids.
    Limits: the page is named by the last part of its address, so a page served under another name (a prettified
@@ -23,7 +36,7 @@ var GuideSite = (function () {
   // pages of the Tools menu at the row's right end, after the app's two (the live listener and study mode)
   const JOURNEY = [["start.html", "Start", "", "Start"], ["notes.html", "Notes", "notes, half steps", "Notes"], ["chords.html", "Chords", "triads", "Chords"],
     ["loops.html", "Loops", "progressions", "Loops"], ["keys.html", "Bright and dark", "keys and modes", "Modes"],
-    ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The map of chords", "Tonnetz", "Map"],
+    ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The grid of chords", "Tonnetz", "Grid"],
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
   const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
@@ -34,23 +47,23 @@ var GuideSite = (function () {
   const SITE_REPO = "https://github.com/remidebette/hearsight";
   // Each page of the public site in one sentence, its description for search engines (the journey's tabs, then the others)
   const ABOUT = {
-    "start.html": "Learn to write music by ear and by shape: a piano's notes moved onto the map of chords, loops to play at once, then a journey of ten tabs from the notes to the maths.",
-    "notes.html": "The twelve notes on a clock to play: half and whole steps, sharps and flats, a scale, a key and the circle of fifths.",
-    "chords.html": "Build a chord on any note and hear it: major and minor triads, the seven chords of a key, all 24 on one map.",
-    "loops.html": "Make a loop of your own and change it one place at a time; the same loop as Roman numerals in any key.",
-    "keys.html": "Bright and dark: the seven modes of a key from the brightest to the darkest, and the loops that stay in one.",
-    "moves.html": "Moves that work: home and two ways back to it, then chord moves with names, each to play in any key.",
-    "change.html": "The map of chords: every triangle a chord, the three flips between neighbours, and where a chord can go next.",
-    "shapes.html": "Richer chords: a triad and its seventh, the other chord shapes on the map, and the same notes over another bass.",
-    "otherkeys.html": "Other keys: how near another key is, a cadence at home and in a key you tap, modulation and transposition.",
-    "chains.html": "Math fun: chains of chord moves that come back where they started, tours of all 24 chords, music turned upside down.",
-    "proofs.html": "What is proved: which rules of these guides a computer has checked in Lean, and the books and papers they come from.",
-    "sketch.html": "Sketchpad: write a chord loop of your own, hear it, see its path on the map of chords and try what each chord could become.",
-    "layouts.html": "Exquis layouts: which pad layout of the Exquis keyboard keeps what you play under your hand.",
-    "architecture.html": "How the code of the app behind these guides (Transcriptor) fits together: the live listener, its models, the guides and the checks.",
-    "scoring.html": "How the app (Transcriptor) scores what it hears against known answers.",
-    "live.html": "The live listener names what your computer plays as it plays; it runs on your own computer, not on this site.",
-    "theory.html": "The theory guide's old address: it goes on to the page that holds each part now."};
+    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.",
+    "notes.html": "Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.",
+    "chords.html": "Build and hear major and minor triads on any note, the seven chords of a key, and all 24 triads on one grid.",
+    "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
+    "keys.html": "Slide between the seven modes from brightest to darkest and hear loops that live in each.",
+    "moves.html": "Hear cadences and classic chord moves in any key, on piano or Tonnetz.",
+    "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
+    "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
+    "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
+    "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
+    "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
+    "sketch.html": "Write a chord loop on the Tonnetz or by name, hear it, and try variations.",
+    "layouts.html": "Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.",
+    "architecture.html": "How Transcriptor fits together: the live listener, models, guides, and checks.",
+    "scoring.html": "How Transcriptor scores what it hears against known answers.",
+    "live.html": "The live listener names chords as your computer plays; it runs locally on your machine.",
+    "theory.html": "Redirects old theory-guide addresses to their current pages."};
   const MOVED = {"theory.html":{"ids":{"start.html":["guide-pages"],"notes.html":["clock","f1-t"],"chords.html":["all-24","all-chords","all-chords-t"],"change.html":["best-layout","best-table","exquis","f5-t","f6-t","flips","loop-rule","mv-flips","mv-more","near","shared","tonnetz"],"chains.html":["ap-fig","ap-flat","ap-flat-t","ap-play","ap-say","ap-solid","ap-solid-t","ap-strip","ap-strip-t","chains","cy-fig","cy-notes","cy-play","cy-say","cy-svg","cy-t","cycles","dc-fig","dc-grid","dc-grid-t","dc-play","dc-say","dc-svg","dc-t","dim7","hp-fig","hp-oct","hp-oct-t","hp-play","hp-say","hp-solid","hp-solid-t","hp-strip","hp-strip-t","hubs","mi-axis","mi-clock","mi-clock-t","mi-fig","mi-play","mi-play-twin","mi-say","mi-scale","mi-svg","mi-t","mi-table","mi-turn","mirror","pole","to-fig","to-glue","to-play","to-roll","to-say","to-svg","to-t","torus","tw-fig","tw-grid","tw-grid-t","tw-play","tw-say","tw-svg","tw-t"],"loops.html":["ah-ink","ah-strong","ah-weak","both","both-loops","f3-t","f4-t","fam-guests","fam-kinds","fam-list","fam-once","fam-rule","families","families-fig","home","home-fig","home-list","loops","meet","model","model-limits","ord-0","ord-1","ord-2","ord-3","ord-all","ord-last","ord-list","ord-say","orders","orders-fig","pages","pl-clear","pl-from","pl-grid","pl-loop","pl-run","pl-say","play","play-board","playground","rest","roles","shuttles","strong","tagg","tagg-claims","tagg-limits","thumb","two-loops","weak-fig","wk-clock","wk-root"],"proofs.html":["sources"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]},"rest":"start.html"},"loops.html":{"ids":{"chords.html":["all-24","all-chords","all-chords-t"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]}},"keys.html":{"ids":{"otherkeys.html":["near","kn-fig","kn-svg","kn-t","kn-say","kn-play","kn-cad","kn-table"]}}};
   // The glossary: each notion of the journey, its words as the pages write them (variants; `patterns`: regular
   // expressions for symbols, the numerals and the flips' letters), its home (the tab that introduces it, and the id of
@@ -134,10 +147,76 @@ var GuideSite = (function () {
     {"term": "hexatonic", "variants": ["hexatonic"], "home": "chains.html", "id": "cycles", "def": "Of six notes: the cycle of P and L flips uses six notes only, two augmented triads."},
     {"term": "octatonic", "variants": ["octatonic"], "home": "chains.html", "id": "dim7", "def": "A scale of eight notes, half and whole steps in turn; the cycle of P and R flips stays inside one."},
     {"term": "Weitzmann region", "variants": ["Weitzmann region", "Weitzmann regions", "Weitzmann"], "home": "chains.html", "id": "hubs", "def": "The six chords around an augmented triad, each one half step from it in one note."},
-    {"term": "torus", "variants": ["torus"], "home": "chains.html", "id": "torus", "def": "The surface of a ring: the map of chords, whose opposite edges join, rolls up into one."},
+    {"term": "torus", "variants": ["torus"], "home": "chains.html", "id": "torus", "def": "The surface of a ring: the grid of chords, whose opposite edges join, rolls up into one."},
     {"term": "mirror", "variants": ["mirror", "mirrors", "negative harmony"], "home": "chains.html", "id": "mirror", "def": "Every note turned upside down about a fixed point, which turns major chords into minor ones; songwriters call it negative harmony."},
     {"term": "Lean", "variants": ["Lean"], "home": "proofs.html", "def": "A programming language in which a computer checks mathematical proofs; the guides' rules are stated and proved in it."},
     {"term": "theorem", "variants": ["theorem", "theorems"], "home": "proofs.html", "def": "A statement proved true from definitions; here each one is checked by a computer."}];
+  // The page's language and its scripts' words (scripts/i18n.mjs): t(english, vars) is the text to show
+  const I18N = (typeof window !== "undefined" && window.GUIDE_I18N) || { lang: "en", base: "", dict: {} };
+  function t(s, vars) {
+    const out = Object.prototype.hasOwnProperty.call(I18N.dict, s) ? I18N.dict[s] : s;
+    return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : out;
+  }
+  // Note names (see the head of this file): "letters" or "solfege"
+  const NAMES_KEY = "hearsight.noteNames";
+  let noteNames = I18N.lang === "fr" ? "solfege" : "letters";
+  try { const kept = typeof localStorage !== "undefined" && localStorage.getItem(NAMES_KEY); if (kept === "letters" || kept === "solfege") noteNames = kept; } catch (e) { /* no storage */ }
+  const DO = { C: "Do", D: "Ré", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+  // A note or chord name in letters: the letter, an accidental, a quality, numbers (alterations: ♭5, ♯11), nothing else
+  const NAME = /(?<![\p{L}\p{N}'’#_-])([A-G])(?=[♯♭𝄪𝄫]?(?:maj|min|dim|aug|sus|add|m|M|ø|°|\+)?(?:\d+)?(?:[♯♭]\d+)*(?![\p{L}\p{N}'’_]))/gu;
+  // On an English page "A chord" is the article, "A minor" a note; French has no article A (« à » takes its accent)
+  const ARTICLE = I18N.lang === "en" ? /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u : /(?!)/;
+  const solfege = (text) => text.replace(NAME, (m, l, at, all) => (l === "A" && ARTICLE.test(all.slice(at, at + 12)) ? m : DO[l]));
+  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch";
+  function convert(node) {
+    if (node.nodeType === 3) {
+      const p = node.parentElement;
+      if (p && p.closest && p.closest(SKIP)) return;
+      const out = solfege(node.data);
+      if (out !== node.data) node.data = out;
+      return;
+    }
+    if (node.nodeType !== 1 && node.nodeType !== 11) return;
+    if (node.nodeType === 1) {
+      if (node.closest(SKIP)) return;
+      for (const a of ["title", "aria-label"]) {
+        const v = node.getAttribute(a);
+        if (v) { const out = solfege(v); if (out !== v) node.setAttribute(a, out); }
+      }
+    }
+    for (const k of node.childNodes) convert(k);
+  }
+  // Rewrites a root's names now and as it changes (Do Ré Mi chosen only)
+  function watchNames(root) {
+    if (noteNames !== "solfege" || !root || typeof MutationObserver === "undefined") return;
+    convert(root);
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === "characterData") convert(m.target);
+        else if (m.type === "attributes") convert(m.target);
+        else for (const n of m.addedNodes) convert(n);
+      }
+    }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label"] });
+  }
+  // The bar's Names menu, after the key's
+  function namesMenu() {
+    const bar = document.querySelector(".guide-bar");
+    if (!bar || bar.querySelector(".names-pick")) return;
+    const span = document.createElement("span");
+    span.className = "names-pick";
+    span.setAttribute("data-letters", "");
+    const label = document.createElement("label"), sel = document.createElement("select");
+    label.htmlFor = sel.id = "note-names";
+    label.textContent = t("Names");
+    for (const [v, words] of [["letters", "C D E"], ["solfege", "Do Ré Mi"]]) sel.add(new Option(words, v, false, v === noteNames));
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem(NAMES_KEY, sel.value); } catch (e) { /* no storage */ }
+      location.reload();
+    });
+    span.append(label, sel);
+    const key = bar.querySelector(".keypick");
+    key ? key.after(span) : bar.prepend(span);
+  }
   // The address `page#hash` goes on to (the search kept by the caller), or null when it stays
   function target(page, hash) {
     const here = MOVED[page];
@@ -168,7 +247,7 @@ var GuideSite = (function () {
       const g = by[a.dataset.term];
       if (!g) continue;
       a.href = homeOf(g);
-      a.title = g.def;
+      a.title = t(g.def);
       a.setAttribute("aria-expanded", "false");
       a.addEventListener("click", (e) => {
         if (from === a) return;
@@ -179,10 +258,10 @@ var GuideSite = (function () {
         pop.id = "term-pop";
         pop.setAttribute("role", "note");
         const def = document.createElement("span"), go = document.createElement("a");
-        def.textContent = g.def;
+        def.textContent = t(g.def);
         const tab = JOURNEY.find((t) => t[0] === g.home);
         go.href = homeOf(g);
-        go.textContent = (g.home === here() ? "Further down this page" : "Its tab: " + tab[1]) + " →";
+        go.textContent = (g.home === here() ? t("Further down this page") : t("Its tab: {name}", { name: t(tab[1]) })) + " →";
         pop.append(def, " ", go);
         document.body.append(pop);
         const r = a.getBoundingClientRect(), w = pop.offsetWidth;
@@ -248,6 +327,8 @@ var GuideSite = (function () {
     addEventListener("hashchange", goOn);
     addEventListener("DOMContentLoaded", () => {
       chips();
+      namesMenu();
+      watchNames(document.documentElement);
       const toc = document.querySelector("nav.toc > details");
       if (toc && matchMedia("(min-width: 1100px)").matches) toc.open = true;
       // a phone's row of tabs scrolls sideways (guide.css): the current tab in view, the page itself not scrolled
@@ -262,5 +343,6 @@ var GuideSite = (function () {
       });
     });
   }
-  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target };
+  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
+    get noteNames() { return noteNames; }, solfege, watchNames };
 })();

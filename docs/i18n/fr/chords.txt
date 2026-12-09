@@ -1,0 +1,166 @@
+# chords.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Chords · Hearsight guides
+fr: Accords · Guides Hearsight
+
+en: <a href="#three-notes">Three notes at once</a>
+fr: <a href="#three-notes">Trois notes à la fois</a>
+
+en: <a href="#key-chords">The seven chords of a key</a>
+fr: <a href="#key-chords">Les sept accords d’une tonalité</a>
+
+en: <a href="#all-24">All 24 chords on one grid</a>
+fr: <a href="#all-24">Les 24 accords sur une seule grille</a>
+
+en: Three notes or more at once. Pick a root, switch major and minor, and listen.
+fr: Trois notes ou plus à la fois. Choisis une fondamentale, alterne majeur et mineur, et écoute.
+
+en: Three notes at once
+fr: Trois notes à la fois
+
+en: The note the chord is built on
+fr: La note sur laquelle l’accord est construit
+
+en: Major or minor
+fr: Majeur ou mineur
+
+en: The chord's three notes on the clock of the twelve notes, joined as a triangle
+fr: Les trois notes de l’accord sur l’horloge des douze notes, reliées en triangle
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> pick C, then switch major and minor: only one note shifts by a half step. Try <em>Arpeggios</em> in the top bar.<br><b class="cap cap-ear">Listen for</b> bright vs. dark.
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> choisis C, puis passe de majeur à mineur : une seule note bouge d’un demi-ton. Teste <em>Arpèges</em> dans la barre du haut.<br><b class="cap cap-ear">Écoute</b> le contraste clair / sombre.
+
+en: A <strong>triad</strong> stacks a <strong>root</strong>, a <strong>third</strong> (4 half steps for <strong>major</strong>, 3 for <strong>minor</strong>, written Cm) and a <strong>fifth</strong> (7). Played one note after another, it's an <strong>arpeggio</strong>.
+fr: Une <strong>triade</strong> empile une <strong>fondamentale</strong>, une <strong>tierce</strong> (4 demi-tons en <strong>majeur</strong>, 3 en <strong>mineur</strong>, noté Cm) et une <strong>quinte</strong> (7). Jouée note après note, c’est un <strong>arpège</strong>.
+
+en: More: chords as numbers
+fr: En détail : les accords en nombres
+
+en: A chord's kind is a set of distances above its root, counted in half steps. A major triad is 0, 4, 7; a minor triad is 0, 3, 7. It becomes notes once you give it a root: major on C is C, E, G; major on F is F, A, C. A scale works the same way above its home note.
+fr: Le type d’un accord, c’est un ensemble d’écarts au-dessus de sa fondamentale, comptés en demi-tons. Une triade majeure, c’est 0, 4, 7 ; une triade mineure, 0, 3, 7. Il ne devient des notes qu’une fois posé sur une fondamentale : majeur sur C, c’est C, E, G ; majeur sur F, c’est F, A, C. Une gamme fonctionne de la même façon au-dessus de sa tonique.
+
+en: The seven chords of a key
+fr: Les sept accords d’une tonalité
+
+en: Build a triad on each note of a key: three major, three minor, and one <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> (B° in C).
+fr: Construis une triade sur chaque note de la tonalité : trois majeures, trois mineures et une <a class="term" href="shapes.html#shapes" data-term="diminished">diminuée</a> (B° en C).
+
+en: The seven chords of the key: tap one to hear it
+fr: Les sept accords de la tonalité : touche-en un pour l’entendre
+
+en: Play them in turn
+fr: Les jouer à la suite
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap any chord or play them in turn, then switch key up top.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> touche un accord ou joue-les à la suite, puis change de tonalité en haut.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y poser ?
+
+en: All 24 chords on one grid
+fr: Les 24 accords sur une seule grille
+
+en: Twelve roots, major and minor: all 24 triads on one <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a>. Adjacent triangles share two notes.
+fr: Douze fondamentales, en majeur et en mineur : les 24 triades sur une seule <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a>. Deux triangles voisins partagent deux notes.
+
+en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
+fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton pour l’entendre
+
+en: F♯ major
+fr: F♯ majeur
+
+en: D♭ major
+fr: D♭ majeur
+
+en: F minor
+fr: F mineur
+
+en: A♭ major
+fr: A♭ majeur
+
+en: C minor
+fr: C mineur
+
+en: E♭ major
+fr: E♭ majeur
+
+en: G minor
+fr: G mineur
+
+en: B♭ major
+fr: B♭ majeur
+
+en: D minor
+fr: D mineur
+
+en: F major
+fr: F majeur
+
+en: E minor
+fr: E mineur
+
+en: G major
+fr: G majeur
+
+en: B minor
+fr: B mineur
+
+en: F♯ minor
+fr: F♯ mineur
+
+en: A major
+fr: A majeur
+
+en: D♭ minor
+fr: D♭ mineur
+
+en: E major
+fr: E majeur
+
+en: A♭ minor
+fr: A♭ mineur
+
+en: B major
+fr: B majeur
+
+en: E♭ minor
+fr: E♭ mineur
+
+en: 5th
+fr: 5te
+
+en: major 3rd
+fr: 3ce majeure
+
+en: minor 3rd
+fr: 3ce mineure
+
+en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap any triangle; the middle band holds C's chords.<br><b class="cap cap-ear">Listen for</b> compare two neighbours with two triangles far apart.
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> touche n’importe quel triangle ; la bande du milieu rassemble les accords de C.<br><b class="cap cap-ear">Écoute</b> compare deux voisins avec deux triangles éloignés.
+
+en: More: why the grid closes on itself, and the sound
+fr: En détail : pourquoi la grille se referme, et le son
+
+en: The middle band holds the chords of the key of C side by side (Dm, F, Am, C, Em, G). The bands above and below hold the chords with notes from outside it; the minor chords are shaded.
+fr: La bande du milieu réunit les accords de la tonalité de C, côte à côte (Dm, F, Am, C, Em, G). Les bandes du dessus et du dessous réunissent les accords qui ont des notes étrangères à la tonalité ; les accords mineurs sont ombrés.
+
+en: The grid closes on itself. Its top row of notes is its bottom row again, because three major thirds make an octave. The note at the right end of a row is the note at the left end of the row above, because four fifths make a major third (B♭, F, C, G, D). So a chord on an edge finds its missing neighbours on the opposite edge: Bm, at the right end of the middle band, shares two notes with D, at the left end of the band above. Glued that way the grid is a <a class="term" href="chains.html#torus" data-term="torus">torus</a>, the surface of a ring: <a href="chains.html#torus">figure 3b</a> of Math fun rolls it up. The moves from a triangle to its neighbours have names of their own, the <a class="term" href="change.html#flips" data-term="flip">flips</a>.
+fr: La grille se referme sur elle-même. Sa rangée du haut est identique à celle du bas (trois tierces majeures font une octave), et le bout droit d’une rangée rejoint le bout gauche de la suivante (quatre quintes font une tierce majeure : B♭, F, C, G, D). Recollée ainsi, elle forme un <a class="term" href="chains.html#torus" data-term="torus">tore</a> : la <a href="chains.html#torus">figure 3b</a> de Côté maths l’enroule. Passer d’un triangle à son voisin s’appelle une <a class="term" href="change.html#flips" data-term="flip">bascule</a>.
+
+en: The sound comes from the browser (a recorded electric piano, or the instrument chosen in the bar at the top), which needs JavaScript; the low note is the chord's root, and a note that two chords share stays at the same pitch, so you hear which note moves.
+fr: Le son vient du navigateur (un piano électrique enregistré, ou l’instrument choisi dans la barre du haut), il faut donc JavaScript ; la note grave est la fondamentale de l’accord, et une note commune à deux accords reste à la même hauteur : on entend ainsi celle qui bouge.
+
+en: <small>Previous</small>Notes
+fr: <small>Précédent</small>Notes
+
+en: <small>Next</small>Loops
+fr: <small>Suivant</small>Boucles
+
+js: {name} root
+fr: {name} fondamentale
+
+js: {name} third, {steps} half steps up
+fr: {name} tierce, {steps} demi-tons au-dessus
+
+js: {name} fifth, {steps} half steps up
+fr: {name} quinte, {steps} demi-tons au-dessus
+
+js: Stop
+fr: Arrêter

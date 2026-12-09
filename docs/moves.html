@@ -229,7 +229,7 @@ body.richer .richer-more { display: none; }
 <body data-gx-low="48">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><label>Key<select id="key"></select></label><div class="seg" role="group" aria-label="Notes in each chord"><button type="button" data-level="tri" aria-pressed="true">Triads</button><button type="button" data-level="sev" aria-pressed="false">Sevenths</button><button type="button" data-level="col" aria-pressed="false">Colour</button></div><div class="seg" id="view-seg" role="group" aria-label="Chords drawn on"><button type="button" data-view="piano" aria-pressed="true">Piano</button><button type="button" data-view="tonnetz" aria-pressed="false">Tonnetz</button></div><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -240,8 +240,7 @@ body.richer .richer-more { display: none; }
 <main>
   <header>
     <h1>Moves that work</h1>
-    <p class="sub">Some moves from one chord to the next are worth knowing by name: one comes home, one lifts, one adds
-      tension. Play the two best known first, then the rest below.</p>
+    <p class="sub">Classic chord moves that resolve, lift, or build tension. Play the two essentials first.</p>
   </header>
 
   <section class="longs" id="cadence">
@@ -249,18 +248,16 @@ body.richer .richer-more { display: none; }
     <figure class="cad-fig" id="cad-fig">
       <div class="cad-row" id="cad-chords" role="group" aria-label="The three chords: each a button that plays it"></div>
       <div class="cad-row" id="cad-moves" role="group" aria-label="The two moves home: each a button that plays it" data-seq></div>
-      <figcaption class="try"><span><b class="cap">Try</b> tap I, IV and V, each alone; then play V → I and IV → I.<br><b class="cap cap-ear">Listen for</b> which of
-        the two endings sounds more final to you, and which softer?</span> <span class="unheard">not yet heard</span>
+      <figcaption class="try"><span><b class="cap">Try</b> tap I, IV and V, then play V → I and IV → I.<br><b class="cap cap-ear">Listen for</b> which ending feels sharper and more final, and which softer?</span> <span class="unheard">not yet heard</span>
         <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>V → I, the authentic cadence:
         Open Music Theory, "Introduction to Harmony, Cadences, and Phrase Endings", p. 378, or perfect cadence: Tagg,
         pp. 258-259; IV → I, the "Amen" ending, a plagal cadence: Tagg, p. 259 (the sources at the foot of the
         page).</div></details></figcaption>
     </figure>
-    <p>In a key, three chords have names of their own: home, the <strong>tonic</strong> (I); the chord on the key's
-      fourth note, the <strong>subdominant</strong> (IV); and the chord on its fifth note, the <strong>dominant</strong>
-      (V). A move of two or three chords that ends a phrase is a <strong>cadence</strong>: V → I is the authentic cadence,
-      IV → I the plagal one. In V → I, the dominant's third (B in C) rises a half step to home: it is the
-      <strong>leading note</strong>. The cards below call these two The resolution and The amen.</p>
+    <p>Three pillars of a key: <strong>tonic</strong> (I, home), <strong>subdominant</strong> (IV) and
+      <strong>dominant</strong> (V). Phrase endings are <strong>cadences</strong>: V → I (authentic, where the
+      <strong>leading note</strong> B pulls up a half step to C) and IV → I (plagal). Below, they're called <em>The
+      resolution</em> and <em>The amen</em>.</p>
   </section>
 
   <div class="legend" aria-label="What the colours mean">
@@ -272,53 +269,27 @@ body.richer .richer-more { display: none; }
   </div>
 
   <div id="groups"></div>
-  <p class="richer-more" id="richer-more">The moves above are played with major and minor triads. Pick more notes in
-    each chord in the bar at the top, <a class="term" href="shapes.html" data-term="richer chord">richer chords</a>, and
-    this page also shows more moves, long progressions read move by move, a way to make another progression from one,
-    how to read a chart and a minor key.
+  <p class="richer-more" id="richer-more">Switch to <a class="term" href="shapes.html" data-term="richer chord">richer chords</a> in the top bar for more moves, full progressions, variations, and minor keys.
     <button type="button" class="minibtn" id="richer-show">Show them</button></p>
 
   <div id="richer-part" data-switch hidden>
 
   <section class="longs" id="long">
     <h2>Long progressions, read move by move</h2>
-    <p>Each change is named by the longest move that covers it. A change no move covers is not named: it says, in
-      grey, how the root moves (or, when the root stays, the bass or the colour), and, where the bass line moves by
-      step through three chords or more, that too.</p>
-    <p id="applied-chords">Under some chords, a quiet mark says the chord was added in front of the next one. "V of
-      F" is the applied dominant of F, a dominant a fifth above it; "ii of C7" is its applied ii, a minor seventh or
-      half-diminished chord a fifth above a dominant. "tritone sub of V of F" is the dominant a half step above F,
-      standing in for C7; "backdoor dominant of C" is a dominant a whole step below a major chord (B♭7 → C). A chord
-      can lead into a chord further on, through chords that themselves lead there: in D7 Dm7 G7 C, Dm7 is the ii of
-      G7, and D7, though it is not the V of Dm7, is the V of G7 with G7's ii put between; its mark says "V of G7,
-      across Dm7". Take the marked chords away and the line under the strip is what is left: the chords they lead
-      into. A mark names no move and changes none. Its limits: a chord is first read against the next one; when
-      nothing fits, against the chord that one leads into, and so on, but never across a chord that is left, and
-      with no limit of distance, so a chord far from its target can be marked as leading into it where your ear
-      may hear a passing chord (D♭7 Dm7 G7 C marks D♭7 as the tritone substitute of V of C, across Dm7 G7); a plain major triad is
-      marked only when it holds a note outside the key or is V going to I, and a maj7 chord never (Cmaj7 → Fmaj7 is
-      I → IV); where every chord is a dominant seventh, as in the blues, many read as applied; and a chart has no
-      rhythm here, though an applied chord usually takes part of its target's time.</p>
+    <p id="applied-chords">Tap any chord to hear it, or play the whole strip. Quiet marks underneath show chords added to lead into the next one (like an <strong>applied dominant</strong> “V of F”, an applied ii, or a <strong>tritone sub</strong>).</p>
+    <details class="more"><summary>More: how applied chords and chains are read</summary>
+    <p>Each change is named by the longest move that covers it; unnamed changes show the root or stepwise bass motion in grey. “V of F” is the dominant a fifth above F; “ii of C7” is its m7 or ø7 chord a fifth above; “tritone sub of V of F” is the dominant a half step above F; “backdoor dominant of C” is B♭7 → C. Chords can chain across intermediates (“V of G7, across Dm7”); removing marked chords leaves the skeleton line underneath.</p>
+    <p>Limits: each chord is checked against the next, then its target, never across a skeleton chord; a plain major triad is marked only when outside the key or V → I, and maj7 chords never; blues charts with all dominants over-mark; rhythm is not read.</p>
+    </details>
     <div id="strips"></div>
   </section>
 
   <section class="longs" id="variations">
-    <h2>Making another progression from one</h2>
-    <p>Change a progression one step at a time, the ways the textbooks give. Pick a chord on the strip: it sounds,
-      and the steps it allows appear under it. A step <strong>adds a chord in front of it</strong> (embellishing
-      chords: its applied V7 or ii, both as a ii-V, the ii as m7 or ø7, or the diminished seventh that keeps its root; Open
-      Music Theory, "Embellishing Chords", pp. 551-553; or, in Rohrmeier's grammar of jazz, pp. 17-19, the chord of
-      the key a diatonic fifth above it, its IV, the diminished chord a half step below it, or IV or ♭VI before V),
-      <strong>puts another in its place</strong> (a substitution, such as the
-      tritone substitute or a chord borrowed from the minor key; "Substitutions", pp. 556-558), or, on a loop,
-      <strong>starts the loop on it</strong> (a rotation; "Four-Chord Schemas", pp. 612-613). The steps taken
-      are listed below, the last with its Undo. You can also type your own chords by name: they start in the key
-      the menu shows.</p>
-    <p>As on the strips above (<a href="#applied-chords">the applied chords</a>), a quiet mark under a chord says it
-      leads into a later chord ("V of F", "ii of C7", "V of G7, across Dm7"), and the line under the strip names the
-      chords left when those are taken away. They follow every step, so you can see what a step adds in front of what.</p>
-    <p>The rules know the chords, not the melody or the rhythm, and some depend on the tune (the eleven chord, mode
-      mixture). They are habits of jazz and pop writing, not laws: play the result before you keep it.</p>
+    <h2>Make your own variation</h2>
+    <p>Tap any chord on the strip to insert a lead-in chord, substitute it, or rotate the loop, or type your own chords below.</p>
+    <details class="more"><summary>More: the textbook moves used here</summary>
+    <p>Steps either <strong>insert a chord in front</strong> (applied V7, applied ii as m7 or ø7, ii-V, common-tone diminished seventh, or Rohrmeier's diatonic fifth/IV/diminished approach), <strong>substitute another chord</strong> (tritone sub, borrowed minor chords), or <strong>rotate a loop</strong> (Open Music Theory, pp. 551–558, 612–613; Rohrmeier, pp. 17–19). Applied-chord marks update after each step. These are jazz and pop habits, not laws; always trust your ear.</p>
+    </details>
     <div class="var-controls"><label>Start from <select id="var-start"></select></label>
       <button type="button" class="minibtn" id="var-again">Start again</button></div>
     <div class="var-controls var-typed"><label>or type chords <input type="text" id="var-typed"
@@ -326,8 +297,7 @@ body.richer .richer-more { display: none; }
       <label class="tick"><input type="checkbox" id="var-typed-loop"> a loop</label>
       <label class="tick"><input type="checkbox" id="var-typed-minor"> in a minor key</label>
       <button type="button" class="minibtn" id="var-typed-go">Start from these</button></div>
-    <p class="var-hint" id="var-typed-hint">Set the key menu first: the names are read in that key, and a key change
-      moves them with it.</p>
+    <p class="var-hint" id="var-typed-hint">Set the key menu first; typed chords follow it.</p>
     <p class="var-hint var-unread" id="var-typed-status" role="status"></p>
     <div class="long" id="var-now"><p class="lead"></p><div class="strip"></div><p class="left-line" hidden></p>
       <button type="button" class="playbtn" aria-pressed="false">▶ Play</button></div>
@@ -337,48 +307,21 @@ body.richer .richer-more { display: none; }
 
   <section class="longs" id="reading">
     <h2>Reading a chart: three rules</h2>
-    <p>A chart writes each chord with its colour and its bass. These three rules let the finder hear the move under
-      them. They add no move to the ones above.</p>
+    <p>Three shortcuts help hear the core move beneath colours and alternate bass notes:</p>
     <ol>
-      <li><strong>A chord held while its colour changes is one chord.</strong> Fmaj7 E7♯9 E7♭9 Am7 is still IV, a
-        dominant on E, then vi: Just the Two of Us. The chords held share the root, what the chord does and the bass.
-        Not for the line inside the chord: Am Am(maj7) Am7 Am6 is that move because the colour changes.</li>
-      <li><strong>A slash chord with no third is a suspended chord on its bass.</strong> F/G puts F, A and C over G:
-        its seventh, ninth and fourth, and no B. Dm7/G and Dm7♭5/G are the same kind of chord. So they read as G sus,
-        and G sus takes the place of G7 in a move: Dm7 Dm7/G C is a two-five-one, Gm7 Gm7/C F a two-five into IV.
-        Not next to its own root: G7sus4 G7 stays held, then let go.</li>
-      <li><strong>A diminished chord leading up a half step is a dominant without its root.</strong> G♯° holds G♯, B
-        and D: E7 without its E. G♯°7 adds F, the ♭9. So G♯° Am reads as E7/G♯ Am, the crying turn. Only when it
-        leads up a half step: B° going down to Am stays B°.</li>
+      <li><strong>Same root, changing colour = one chord.</strong> Fmaj7 E7♯9 E7♭9 Am7 is still IV → V/vi → vi.</li>
+      <li><strong>Slash chord with no third = suspended chord on the bass.</strong> F/G and Dm7/G read as Gsus.</li>
+      <li><strong>Diminished chord rising a half step = rootless dominant.</strong> G♯° → Am reads as E7/G♯ → Am.</li>
     </ol>
-    <p>One more thing the finder says, which is not a rule and names no move: where the bass moves by a half or a
-      whole step the same way through three chords or more, a change no move covers adds that the bass line falls
-      (or rises) by step, with its notes. In the Canon with two-fives, Fmaj7 Em7 Dm7 has the bass F E D. The bass
-      walks down and the bass steps down are moves with their own chords; a bass line by step asks for none.</p>
-    <p id="tendency-tones">And at every change, moved by a move or not, a quiet line under it names the tendency tones of
-      the chord before: the notes a chord leans on to go somewhere, and where the next chord takes them. The leading
-      note (the major third of a dominant, the root of a diminished chord) rises a half step; a seventh, and a ninth on
-      a dominant, falls a half or a whole step; a suspended fourth falls to the third when the root stays, and stays
-      when it moves; a thirteenth on a dominant leaps down a third to the next root; a raised fifth rises a half step.
-      Each "resolves" when the next chord holds that note, else "stays" when it holds the note itself, else "does not
-      resolve": in G7 → Cmaj7 the leading note B rises to C and the seventh F falls to E. The tritone substitution,
-      D♭7 → C, keeps the dominant's two notes with their roles exchanged: its seventh C♭ (written B) is the leading note
-      and its third F the seventh, so it says what G7 → C says. That reading is taken only where a dominant falls a half
-      step; B♭7 → C says its leading note D does not resolve. A diminished chord's root is a leading note only where it
-      rises a half step: B° → C, not B° → E.</p>
-    <p>A chart gives chords, not voices: "resolves" says that the next chord holds
-      the note, not that a player takes it there. These are habits of classical and jazz writing; pop often leaves a
-      seventh or a suspended chord unresolved on purpose, and a major seventh on a home chord is mostly colour. Ninths,
-      thirteenths and raised fifths are read on dominants only. Each note is named as its chord names it: in C7 → F, the
-      seventh B♭ falls to A.</p>
+    <details class="more" id="tendency-tones"><summary>More: stepwise bass lines and tendency tones</summary>
+    <p>Where the bass steps by half or whole steps across three or more chords, that line is noted. Under every change, a quiet line tracks <strong>tendency tones</strong>: notes that lean toward a resolution (leading notes rising a half step, sevenths and ninths falling by step, sus4 resolving to the third, dominant 13ths dropping a third, raised 5ths rising a half step). Each is marked “resolves”, “stays”, or “does not resolve” (e.g. in G7 → Cmaj7, B → C and F → E; tritone sub D♭7 → C swaps the same two guide tones).</p>
+    <p>Charts name chords, not individual voices: pop often leaves sevenths and suspensions open on purpose.</p>
+    </details>
   </section>
 
   <section class="longs" id="minor">
     <h2>Reading a minor key</h2>
-    <p>The moves above are written from the major home. A song in A minor is read from C, its relative major. Then
-      E7 → Am7 is the crying turn: a dominant for vi. In A minor it is simply home.</p>
-    <p>So when the finder is told the key is minor, it also reads the chart from the minor home. Three moves have a
-      form of their own there, under the same names. Where a change has both readings, the minor one names it.</p>
+    <p>In a minor key, three classic moves take their own shape (shown below in the relative minor of the top key):</p>
     <table class="minor-forms">
       <thead><tr><th>Move</th><th>C major</th><th>A minor</th></tr></thead>
       <tbody>
@@ -387,16 +330,9 @@ body.richer .richer-more { display: none; }
         <tr><th>Two-five-one</th><td>Dm7 → G7 → Cmaj7</td><td>Bm7♭5 → E7 → Am7</td></tr>
       </tbody>
     </table>
-    <p>In minor the dominant is still a major chord. Its G♯ rises a half step to A, as B rises to C in C major. Am
-      and F both hold that A, so the false ending keeps the same half step. Its last chord is major, a half step above
-      the dominant. Two of these are moves you already know: the minor resolution is the crying turn, and the minor
-      two-five-one is the two-five into vi, both heard from vi.</p>
-    <p>Bm7♭5 is a minor seventh chord with a lowered fifth (B D F A): the half-diminished seventh chord, whose sign
-      is ø, as in the numeral viiø7 on the cards. Charts write it Bm7♭5, Bm7b5 or Bø7: the same chord.</p>
-    <p>The key menu above has major keys only, so the cards below are in the relative minor of the key chosen there
-      (A minor for C major), at the level chosen. They are the same three moves under their own names, read from the
-      minor home: the numerals count from i, each degree measured against the major scale on that tonic as in the
-      other guides, so F in A minor is ♭VI.</p>
+    <details class="more"><summary>More: minor dominants and half-diminished chords</summary>
+    <p>The dominant stays major so its third (G♯ in A minor) still pulls up a half step to A, shared by both Am and F in the false ending. Bm7♭5 (B D F A, also written Bø7) is a half-diminished seventh chord. Numerals count from i against the major scale on that tonic, so F in A minor is ♭VI.</p>
+    </details>
     <div class="cards" id="minor-cards"></div>
   </section>
   </div>
@@ -476,7 +412,7 @@ body.richer .richer-more { display: none; }
       Harmony, Cadences, and Phrase Endings", p. 378) or perfect cadence (Tagg, pp. 258-259).</p>
   </details>
   <p class="credit">Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.</p>
-<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="keys.html"><small>Previous</small>Bright and dark</a><a rel="next" href="change.html"><small>Next</small>The map of chords</a></nav>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="keys.html"><small>Previous</small>Bright and dark</a><a rel="next" href="change.html"><small>Next</small>The grid of chords</a></nav>
 </main>
 </div>
 
@@ -488,7 +424,9 @@ body.richer .richer-more { display: none; }
 // and letters, the keys' usual names, each letter's note, the degrees, the root moves in words. What is the page's
 // own: the roles of the notes (colours), the voicing of the chords on the drawn keyboard and the chips of each move.
 // The arithmetic of notes is hearsight/webui/theory.js's (Theory.up, on the table's clock).
-function guideMusic(data) {
+// `t` gives the words in the page's language (GuideSite.t in the browser: scripts/i18n.mjs); by default the English,
+// each {name} filled in as GuideSite.t fills it
+function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s)) {
   const N = data.keys.length;                           // notes to the octave
   const mod = (a) => Theory.up(0, a, N);
   const LETTERS = data.letters.map((l) => l[0]), NAT = data.letters.map((l) => l[1]);
@@ -627,16 +565,16 @@ function guideMusic(data) {
     const p = pair(a.voicing.filter((n) => !forced.some(([x]) => x === n)), b.voicing.filter((n) => !forced.some(([, y]) => y === n)));
     const chip = (o, n, point) => {
       const step = n.midi - o.midi;
-      if (!step) return { from: o.pc, to: n.pc, text: o.name + " stays", kind: "stay", point };
+      if (!step) return { from: o.pc, to: n.pc, text: t("{note} stays", { note: o.name }), kind: "stay", point };
       return { from: o.pc, to: n.pc, text: o.name + (step > 0 ? " ↗ " : " ↘ ") + n.name,
         kind: point || (o.out && Math.abs(step) === 1) ? "res" : "move", point };
     };
     return {
-      distance: d, strong: data.strong.includes(d), words: data.root_words[d],
-      bass: a.slash || b.slash ? "bass " + data.root_words[bd] : null,
+      distance: d, strong: data.strong.includes(d), words: t(data.root_words[d]),
+      bass: a.slash || b.slash ? t("bass {move}", { move: t(data.root_words[bd]) }) : null,
       chips: [...forced.map(([o, n]) => chip(o, n, true)), ...p.pairs.map(([o, n]) => chip(o, n, false)),
         ...p.added.map((n) => ({ from: null, to: n.pc, text: "+ " + n.name, kind: "add", point: false })),
-        ...p.dropped.map((o) => ({ from: o.pc, to: null, text: o.name + " ends", kind: "end", point: false }))],
+        ...p.dropped.map((o) => ({ from: o.pc, to: null, text: t("{note} ends", { note: o.name }), kind: "end", point: false }))],
     };
   }
 
@@ -646,8 +584,9 @@ function guideMusic(data) {
   // distances up from the major home (a minor form's are up from the minor home)
   function tendencyWords(key, [kind, note, outcome, to], at, before, after) {
     const name = (d, names) => { const pc = mod(key.pc + at(d)); return names[pc] || key.names[pc]; };
-    return `the ${kind} ${name(note, before)} `
-      + (outcome === "resolves" ? `${data.tendency_verbs[kind]} ${name(to, after)}` : outcome);
+    return outcome === "resolves"
+      ? t("the {kind} {note} {verb} {to}", { kind: t(kind), note: name(note, before), verb: t(data.tendency_verbs[kind]), to: name(to, after) })
+      : t("the {kind} {note} {outcome}", { kind: t(kind), note: name(note, before), outcome: t(outcome) });
   }
   // Each junction's tendency tones in words (`tendencies`: the data's for each junction), on the junctions of a chain,
   // each note named by its chord
@@ -670,7 +609,7 @@ function guideMusic(data) {
     return withTendencies(chain(key, move[level].map(chordOf), halves), key, move.tendencies[level]);
   }
   // What a bass run says (moves.run_words): its words, up or down, then its notes named in the key
-  const runWords = (key, [, , down, notes]) => data.run_words[down ? 1 : 0] + ", "
+  const runWords = (key, [, , down, notes]) => t(data.run_words[down ? 1 : 0]) + ", "
     + notes.map((d) => key.names[mod(key.pc + d)]).join(" ");
   // A long progression (an index of data.progressions), each junction with its label (a move's id, or null) and,
   // apart from it, what moves where no move covers it (`plain`: the root move in words, or null where a move does),
@@ -685,17 +624,18 @@ function guideMusic(data) {
     got.junctions.forEach((j, i) => {
       const run = prog.runs.find(([start, n]) => start <= i && i < start + n - 1);
       j.label = prog.junctions[i];
-      j.plain = prog.plain[i] !== null && run ? prog.plain[i] + "; " + runWords(key, run) : prog.plain[i];
+      j.plain = prog.plain[i] !== null && run ? t("{plain}; {run}", { plain: t(prog.plain[i]), run: runWords(key, run) })
+        : prog.plain[i] && t(prog.plain[i]);
     });
     got.chords.forEach((ch, i) => {
       const a = prog.applied[i];
       const over = a ? got.chords.slice(i + 1, a[1]).map((c) => c.name) : [];   // the chords between, read across
-      const tail = over.length ? ", " + data.across_word + " " + over.join(" ") : "";
-      ch.applied = a ? data.applied_marks[a[0]] + " " + got.chords[a[1]].name + tail : null;
-      ch.appliedWords = a ? data.applied_words[a[0]] + " " + got.chords[a[1]].name + tail : null;
+      const tail = over.length ? ", " + t(data.across_word) + " " + over.join(" ") : "";
+      ch.applied = a ? t(data.applied_marks[a[0]]) + " " + got.chords[a[1]].name + tail : null;
+      ch.appliedWords = a ? t(data.applied_words[a[0]]) + " " + got.chords[a[1]].name + tail : null;
     });
     got.left = prog.left.length < prog.applied.length
-      ? data.left_words + ": " + prog.left.map((i) => got.chords[i].name).join(" ") : null;
+      ? t("{words}: {chords}", { words: t(data.left_words), chords: prog.left.map((i) => got.chords[i].name).join(" ") }) : null;
     return got;
   }
   // A minor form (data.minor_forms, its chords written up from the minor home, data.minor_home) in the relative minor
@@ -712,12 +652,13 @@ function guideMusic(data) {
   // a chord, its root, its notes (the bass with them) and the MIDI notes it sounds, the bass first
   function panelKey(k) {
     const key = keyOf(k);
-    return { tonic: key.pc, scale: key.scale, names: key.names, label: key.name + " major" };
+    return { tonic: key.pc, scale: key.scale, names: key.names, label: t("{key} major", { key: key.name }) };
   }
   // The key of a minor form's card: the relative minor's tonic, the same notes from it, the same names
   function panelMinorKey(k) {
     const key = keyOf(k), tonic = mod(key.pc + data.minor_home), i = key.scale.indexOf(tonic);
-    return { tonic, scale: [...key.scale.slice(i), ...key.scale.slice(0, i)], names: key.names, label: key.names[tonic] + " minor" };
+    return { tonic, scale: [...key.scale.slice(i), ...key.scale.slice(0, i)], names: key.names,
+      label: t("{key} minor", { key: key.names[tonic] }) };
   }
   const panelChord = (ch) => ({ name: ch.name, root: ch.root, pcs: ch.notes, notes: [ch.bassMidi, ...ch.voicing.map((n) => n.midi)] });
 
@@ -875,7 +816,7 @@ function guideMusic(data) {
     }
     return { box, pads, chords: drawn };
   }
-  return { N, LO, HI, data, card, strip, minorCard, keyOf, panelKey, panelMinorKey, panelChord, variationStrip, nameIn,
+  return { N, LO, HI, data, t, card, strip, minorCard, keyOf, panelKey, panelMinorKey, panelChord, variationStrip, nameIn,
     variationApplied, typedStart, variations, variationActions, cadence, triadMoves, tonnetzCard, padXY };
 }
 if (typeof module !== "undefined") module.exports = guideMusic;
@@ -886,7 +827,65 @@ if (typeof module !== "undefined") module.exports = guideMusic;
 function init() {
   const $ = (id) => document.getElementById(id);
   const esc = Util.esc;
-  const M = guideMusic(JSON.parse($("moves-table").textContent)), D = M.data;
+  const M = guideMusic(JSON.parse($("moves-table").textContent), GuideSite.t), D = M.data, t = M.t;
+  // The table's words for people to read (hearsight/moves.py: the groups, the moves and what they say, the long
+  // progressions and the starts, the root moves, the tendency tones, the applied chords' marks) are shown through t;
+  // each is written out here, a call of t on its literal, only so that scripts/i18n.mjs catalogues it (one the table
+  // gains later shows in English until it is added here)
+  const tableWords = () => [
+    t("Coming home"), t("A dominant for another chord"), t("Colour on the spot"), t("Bass lines and passing chords"),
+    t("Famous chains"), t("The resolution"),
+    t("The tense chord leans on home and falls into it: the ear hears “done”."), t("Two-five-one"),
+    t("One more strong step before home: two pulls in a row make the arrival feel earned."), t("The amen"),
+    t("Home from the other side: no leading note, a soft settling."), t("The false ending"),
+    t("The dominant promises home and lands next door, on its sad neighbour."), t("Dominant with no third"),
+    t("The dominant without its leading note: a soft, open pull home instead of a sharp one."),
+    t("Held, then let go"), t("The dominant holds back its third, then lets it fall into place."),
+    t("The tritone substitution"),
+    t("The dominant's stand-in from a tritone away: the same two tense notes, over a bass that slides a half step down into home."),
+    t("The back door"),
+    t("Home reached from a whole step below, through chords borrowed from minor: warm instead of sharp."),
+    t("The aeolian cadence"),
+    t("Two major chords borrowed from minor step up into a major home, its form with a Picardy third: a bright, heroic arrival."),
+    t("The crying turn"),
+    t("A major chord from outside the key, whose raised note climbs a half step into the minor chord: a sudden, tearful lift."),
+    t("Two-five into vi"), t("The crying turn with its own run-up: the two-five-one of the minor key."),
+    t("Home turns dominant"), t("Home takes a lowered seventh and turns restless: now it leans into IV."),
+    t("Two-five into IV"),
+    t("Home borrows a seventh and becomes a dominant: the music tips forward into IV instead of resting."),
+    t("The dominant's dominant"), t("A dominant aimed at the dominant: the pull home gets a pull of its own."),
+    t("A dominant for ii"), t("The vi chord turns major and pushes into ii: a lift where the ear expected calm."),
+    t("Major turns minor"), t("Same root, one note sinks a half step: bright turns soft without going anywhere."),
+    t("The minor fourth"), t("IV darkens to minor; its lowered note sinks a half step into home: bittersweet."),
+    t("The line inside the chord"), t("The chord stands still while one inner note walks down by half steps."),
+    t("The bass walks down"),
+    t("The bass slides down the scale while the notes above barely move: one smooth singing line."),
+    t("The passing diminished"), t("A tense chord squeezed between two neighbours: the bass climbs by half steps."),
+    t("The half-step slide"), t("The whole chord sinks by half steps: everything moves together, nothing resolves."),
+    t("Just the Two of Us"),
+    t("IV slips down a half step to a dominant that crowns the minor chord: smooth, wistful, urban."),
+    t("The royal road"),
+    t("Up a step, a drop that dodges home, then a fall of a fifth: J-pop's favourite four chords."),
+    t("The Komuro progression"),
+    t("Start sad, end home: the minor chord opens the door and the resolution closes it."),
+    t("The Andalusian descent"), t("Four steps down the scale to a major chord that begs to climb back."),
+    t("The chain of fifths"),
+    t("Every root falls a fifth: three strong moves in a row, each chord the target of the last."),
+    t("The bass steps down"),
+    t("Home's bass slips a half step down under the dominant: the leading note sings in the bass, and a line begins, wherever it goes next."),
+    t("The dominant promises home and lands next door, a half step up, on the major chord of the sixth degree."),
+    t("The Canon"), t("The Canon with two-fives"), t("Home and IV, with applied chords"),
+    t("Each dominant after its own V and ii"), t("down a 4th: strong"), t("up a half step: strong"),
+    t("up a 4th: strong"), t("up a step: strong"), t("down a 3rd: weak"), t("down a step: strong"),
+    t("down a half step: strong"), t("major turns minor"), t("dominant turns minor"), t("no move"),
+    t("up a half step"), t("up a step"), t("up a 3rd"), t("up a 4th"), t("a tritone"), t("down a 4th"),
+    t("down a 3rd"), t("down a step"), t("down a half step"), t("the bass line rises by step"),
+    t("the bass line falls by step"), t("leading note"), t("rises to"), t("seventh"), t("falls to"), t("ninth"),
+    t("fourth"), t("thirteenth"), t("leaps down to"), t("raised fifth"), t("stays"), t("does not resolve"), t("V of"),
+    t("tritone sub of V of"), t("backdoor dominant of"), t("ii of"), t("the applied dominant of"),
+    t("the tritone substitute of the dominant of"), t("the backdoor dominant of"), t("the ii of"),
+    t("Left without the applied chords"), t("across"), t("Home, then IV"), t("I vi IV V, as a loop"), t("ii V I"),
+    t("I V vi IV, as a loop"), t("i iv V in a minor key, as a loop")];
   let key = 0, level = "tri", view = "piano";
   const VIEW_KEY = "transcriptor.chordView";
 
@@ -970,10 +969,11 @@ function init() {
   }
   // `round`: a loop, played round and back to its first chord
   function playButton(btn, owner, chords, marks, pk = () => M.panelKey(key), round = false) {
+    const { t } = M;   // the page's words (M is all this function is handed in scripts/guide_page_test.py)
     const light = (k) => {
       marks.forEach((p, j) => p.classList.toggle("now", k >= 0 && j === k % chords.length));
       btn.setAttribute("aria-pressed", String(k >= 0));
-      btn.textContent = k >= 0 ? "■ Stop" : "▶ Play";
+      btn.textContent = k >= 0 ? t("■ Stop") : t("▶ Play");
     };
     btn.addEventListener("click", () => {
       if (playing && playing.owner === owner) { stop(); return; }
@@ -993,16 +993,16 @@ function init() {
   // ---- cards, by group
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   $("groups").innerHTML = D.groups.map((g) => `<section class="group" id="${slug(g.name)}">
-    <h2>${esc(g.name)}</h2>
+    <h2>${esc(t(g.name))}</h2>
     <div class="cards">${D.moves.filter((m) => m.group === g.name).map((m) => `<article class="card" id="move-${m.id}"></article>`).join("")}</div>
   </section>`).join("");
   // The contents: home and the two ways back, each group with its moves under it, then the page's parts; a move or a
   // part shown only with richer chords is marked so (data-richer), and hidden with them
   const withTriads = new Set(M.triadMoves(GuideSite.GLOSSARY));
-  $("jump").innerHTML = `<li><a href="#cadence">Home, and two ways back</a></li>` + D.groups.map((g) => `<li><a href="#${slug(g.name)}">${esc(g.name)}</a>
-    <ol>${D.moves.filter((m) => m.group === g.name).map((m) => `<li${withTriads.has(m.id) ? "" : " data-richer"}><a href="#move-${m.id}">${esc(m.name)}</a></li>`).join("")}</ol></li>`).join("")
-    + [["long", "Long progressions"], ["variations", "Another progression"], ["reading", "Reading a chart"],
-      ["minor", "Reading a minor key"], ["sources", "Where the names come from"]]
+  $("jump").innerHTML = `<li><a href="#cadence">${t("Home, and two ways back")}</a></li>` + D.groups.map((g) => `<li><a href="#${slug(g.name)}">${esc(t(g.name))}</a>
+    <ol>${D.moves.filter((m) => m.group === g.name).map((m) => `<li${withTriads.has(m.id) ? "" : " data-richer"}><a href="#move-${m.id}">${esc(t(m.name))}</a></li>`).join("")}</ol></li>`).join("")
+    + [["long", t("Long progressions")], ["variations", t("Another progression")], ["reading", t("Reading a chart")],
+      ["minor", t("Reading a minor key")], ["sources", t("Where the names come from")]]
       .map(([id, text]) => `<li${id === "sources" ? "" : " data-richer"}><a href="#${id}">${text}</a></li>`).join("");
   // The line of the contents being read is marked, as in the two other guides: of the groups, cards and parts in
   // the top quarter of the window, the one a link was last followed to, else the lowest (a card inside its group),
@@ -1033,49 +1033,53 @@ function init() {
         const j = junctions[i - 1];
         pianos += `<span class="arr${j.strong ? "" : " weak"}" aria-hidden="true"></span>`;
         juncs += `<div class="junc"><div class="head"><b>${esc(chords[i - 1].name)} → ${esc(ch.name)}</b>
-          <span>${esc(j.words)}</span><span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? "strong" : "weak"}</span>
+          <span>${esc(j.words)}</span><span class="tag ${j.strong ? "strong" : "weak"}">${j.strong ? t("strong") : t("weak")}</span>
           ${j.bass ? `<span class="bassmv">${esc(j.bass)}</span>` : ""}</div>
           <div class="mvs">${j.chips.map((x) => `<span class="mc ${x.kind}">${esc(x.text)}</span>`).join("")}</div>
           ${j.tendencies.length ? `<p class="tt">${esc(j.tendencies.join("; "))}</p>` : ""}</div>`;
       }
-      pianos += `<button type="button" class="pk" aria-label="Play ${esc(ch.name)}: ${esc(noteList(ch))}">
+      pianos += `<button type="button" class="pk" aria-label="${esc(t("Play {chord}: {notes}", { chord: ch.name, notes: noteList(ch) }))}">
         <span class="cn">${esc(ch.name)}</span>${T ? tonnetzFigure(T, i) : piano(ch)}<span class="rn">${esc(ch.num)}</span></button>`;
     });
     const cols = chords.map(() => "minmax(0, 1fr)").join(" 12px ");
     const el = $((minor ? "minor-" : "move-") + move.id), owner = (minor ? "minor-" : "card-") + move.id;
     const pk = minor ? () => M.panelMinorKey(key) : () => M.panelKey(key);
-    el.innerHTML = `<h3>${esc(move.name)}</h3>
-      <p class="nums">${minor ? esc(pk().label) + ": " : ""}${chords.map((ch) => esc(ch.num)).join(" → ")}</p>
+    const nums = chords.map((ch) => ch.num).join(" → ");
+    el.innerHTML = `<h3>${esc(t(move.name))}</h3>
+      <p class="nums">${esc(minor ? t("{key}: {numerals}", { key: pk().label, numerals: nums }) : nums)}</p>
       <div class="pianos${four ? " four" : ""}" style="grid-template-columns: ${cols}">${pianos}</div>${juncs}
-      <div class="foot"><button type="button" class="playbtn" aria-pressed="false">▶ Play</button><p>${esc(move.say)}</p></div>`;
+      <div class="foot"><button type="button" class="playbtn" aria-pressed="false">${t("▶ Play")}</button><p>${esc(t(move.say))}</p></div>`;
     playButton(el.querySelector(".playbtn"), owner, chords, [...el.querySelectorAll(".pk")], pk);
   }
   $("minor-cards").innerHTML = D.minor_forms.map((m) => `<article class="card" id="minor-${m.id}"></article>`).join("");
 
   // ---- the long progressions
-  const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"];
-  const counted = (n, what) => `${NUMBER[n]} ${what}${n === 1 ? "" : "s"}`;
+  const NUMBER = [t("No"), t("One"), t("Two"), t("Three"), t("Four"), t("Five"), t("Six"), t("Seven"), t("Eight"), t("Nine"),
+    t("Ten"), t("Eleven")];
+  // n things, in words: `one` and `many` are the words for one and for any other count, {n} the number
+  const counted = (n, one, many) => (n === 1 ? one : many).replace("{n}", NUMBER[n]);
   $("strips").innerHTML = D.progressions.map((p, i) => `<div class="long" id="progression-${i}">
-    <h3>${esc(p.name)}</h3>
+    <h3>${esc(t(p.name))}</h3>
     <p class="lead"></p><div class="strip"></div><p class="left-line"></p>
-    <button type="button" class="playbtn" aria-pressed="false">▶ Play</button></div>`).join("");
+    <button type="button" class="playbtn" aria-pressed="false">${t("▶ Play")}</button></div>`).join("");
   function renderStrip(p) {
     const el = $("progression-" + p), { chords, junctions, left } = M.strip(key, p);
     let html = "";
     chords.forEach((ch, i) => {
       if (i) {
         const j = junctions[i - 1], move = j.label && D.moves.find((m) => m.id === j.label);
-        html += `<div class="sj${j.tendencies.length ? " has-tt" : ""}"><i class="dot${j.strong ? "" : " weak"}" title="${j.strong ? "strong" : "weak"}: ${esc(j.words)}"></i>
-          ${move ? `<a href="#move-${move.id}">${esc(move.name)}</a>` : `<span class="plain">${esc(j.plain || "")}</span>`}
+        html += `<div class="sj${j.tendencies.length ? " has-tt" : ""}"><i class="dot${j.strong ? "" : " weak"}" title="${esc(j.strong ? t("strong: {move}", { move: j.words }) : t("weak: {move}", { move: j.words }))}"></i>
+          ${move ? `<a href="#move-${move.id}">${esc(t(move.name))}</a>` : `<span class="plain">${esc(j.plain || "")}</span>`}
           ${j.tendencies.length ? `<span class="tt">${esc(j.tendencies.join("; "))}</span>` : ""}</div>`;
       }
-      html += `<button type="button" class="sc" aria-label="Play ${esc(ch.name)}: ${esc(noteList(ch))}${ch.applied ? `; ${esc(ch.appliedWords)}` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ch.applied ? `<small class="ap" title="${esc(ch.appliedWords)}">${esc(ch.applied)}</small>` : ""}</button>`;
+      html += `<button type="button" class="sc" aria-label="${esc(t("Play {chord}: {notes}", { chord: ch.name, notes: noteList(ch) }))}${ch.applied ? `; ${esc(ch.appliedWords)}` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ch.applied ? `<small class="ap" title="${esc(ch.appliedWords)}">${esc(ch.applied)}</small>` : ""}</button>`;
     });
     el.querySelector(".strip").innerHTML = html;
     el.querySelector(".left-line").textContent = left || "";
     el.querySelector(".left-line").hidden = !left;
     const strong = junctions.filter((j) => j.strong).length;
-    el.querySelector(".lead").textContent = `${counted(strong, "strong move")} and ${counted(junctions.length - strong, "weak one").toLowerCase()}.`;
+    el.querySelector(".lead").textContent = t("{strong} and {weak}.", { strong: counted(strong, t("{n} strong move"), t("{n} strong moves")),
+      weak: counted(junctions.length - strong, t("{n} weak one"), t("{n} weak ones")).toLowerCase() });
     const old = el.querySelector(".playbtn"), btn = old.cloneNode(true);   // a fresh button: no listener of the last key
     old.replaceWith(btn);
     playButton(btn, "strip-" + p, chords, [...el.querySelectorAll(".sc")]);
@@ -1084,13 +1088,13 @@ function init() {
   // ---- another progression from one: the state (M.variations) kept while the key changes, made again for another
   // start or level; the strip (a tile sounds its chord and chooses it), the steps the chosen chord allows (each taken
   // by its button), the steps taken in words with Undo on the last
-  const HEADINGS = { adding: "Add in front of it", replacing: "Put in its place", rotating: "Start the loop on it" };
-  const MARKS = { adding: "added", replacing: "in place" };
+  const HEADINGS = { adding: t("Add in front of it"), replacing: t("Put in its place"), rotating: t("Start the loop on it") };
+  const MARKS = { adding: t("added"), replacing: t("in place") };
   let varState = null, typed = null;   // typed: the start typed by name, kept until another start is chosen
   // The menu's last line, "the chords typed", shows only while they are the start: every fixed start can then be
   // chosen again, the one that was there too
-  $("var-start").innerHTML = D.starts.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join("")
-    + `<option value="typed" hidden>the chords typed</option>`;
+  $("var-start").innerHTML = D.starts.map((st, i) => `<option value="${i}">${esc(t(st.name))}</option>`).join("")
+    + `<option value="typed" hidden>${t("the chords typed")}</option>`;
   function renderVariations() {
     if (!varState) varState = M.variations(typed || +$("var-start").value, level);
     const st = varState, minor = st.start.minor, round = st.start.loop;
@@ -1102,17 +1106,18 @@ function init() {
     chords.forEach((ch, i) => {
       if (i) {
         const j = junctions[i - 1];
-        html += `<div class="sj bare"><i class="dot${j.strong ? "" : " weak"}" title="${j.strong ? "strong" : "weak"}: ${esc(j.words)}"></i></div>`;
+        html += `<div class="sj bare"><i class="dot${j.strong ? "" : " weak"}" title="${esc(j.strong ? t("strong: {move}", { move: j.words }) : t("weak: {move}", { move: j.words }))}"></i></div>`;
       }
       const on = changed.includes(i) && mark;
       const ap = applied.tiles[i];
-      html += `<button type="button" class="sc${on ? " changed" : ""}" aria-pressed="${i === st.selected()}" aria-label="${esc(ch.name)}, ${esc(ch.num)}: ${esc(noteList(ch))}${ap.mark ? `; ${esc(ap.words)}` : ""}${on ? `; ${mark} by the last step` : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ap.mark ? `<small class="ap" title="${esc(ap.words)}">${esc(ap.mark)}</small>` : ""}${on ? `<small class="new">${mark}</small>` : ""}</button>`;
+      html += `<button type="button" class="sc${on ? " changed" : ""}" aria-pressed="${i === st.selected()}" aria-label="${esc(t("{chord}, {numeral}: {notes}", { chord: ch.name, numeral: ch.num, notes: noteList(ch) }))}${ap.mark ? `; ${esc(ap.words)}` : ""}${on ? esc(t("; {mark} by the last step", { mark })) : ""}"><b>${esc(ch.name)}</b><small>${esc(ch.num)}</small>${ap.mark ? `<small class="ap" title="${esc(ap.words)}">${esc(ap.mark)}</small>` : ""}${on ? `<small class="new">${mark}</small>` : ""}</button>`;
     });
     const now = $("var-now");
     now.querySelector(".strip").innerHTML = html;
     now.querySelector(".left-line").textContent = applied.left || "";
     now.querySelector(".left-line").hidden = !applied.left;
-    now.querySelector(".lead").textContent = `${pk().label}, ${round ? "played as a loop" : "played once through"}: ${counted(chords.length, "chord").toLowerCase()}. Pick one.`;
+    now.querySelector(".lead").textContent = t("{key}, {how}: {count}. Pick one.", { key: pk().label,
+      how: round ? t("played as a loop") : t("played once through"), count: counted(chords.length, t("{n} chord"), t("{n} chords")).toLowerCase() });
     const old = now.querySelector(".playbtn"), btn = old.cloneNode(true);   // a fresh button: no listener of the last chart
     old.replaceWith(btn);
     const tiles = [...now.querySelectorAll(".sc")];
@@ -1124,10 +1129,10 @@ function init() {
     }));
     renderActions();
     const words = st.steps(key);
-    $("var-steps").innerHTML = `<h3>The steps so far</h3>` + (words.length
+    $("var-steps").innerHTML = `<h3>${t("The steps so far")}</h3>` + (words.length
       ? `<ol>${words.map((w, i) => `<li><span>${esc(w)}</span>${i === words.length - 1
-        ? `<button type="button" class="minibtn" id="var-undo">Undo</button>` : ""}</li>`).join("")}</ol>`
-      : `<p class="none">None yet: pick a chord on the strip, then one of its steps.</p>`);
+        ? `<button type="button" class="minibtn" id="var-undo">${t("Undo")}</button>` : ""}</li>`).join("")}</ol>`
+      : `<p class="none">${t("None yet: pick a chord on the strip, then one of its steps.")}</p>`);
     if (words.length) $("var-undo").addEventListener("click", () => { stop(); st.undo(); renderVariations(); focusChosen(); });
     $("var-again").disabled = !words.length;
   }
@@ -1138,11 +1143,11 @@ function init() {
   function renderActions() {
     const st = varState, got = M.variationActions(key, st), ch = got.chord;
     const rows = got.groups.flatMap((g) => g.rows);
-    $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(ch.num)}, chord ${ch.at + 1} of ${got.count}</small></h3>`
+    $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(t("{numeral}, chord {at} of {count}", { numeral: ch.num, at: ch.at + 1, count: got.count }))}</small></h3>`
       + (rows.length ? got.groups.map((g) => `<h4>${HEADINGS[g.family]}</h4><ul class="var-acts">${g.rows.map((r) =>
         `<li><button type="button" class="var-act" data-option="${r.index}" title="${esc(r.words)}"><b>${esc(r.chords)}</b>
         <span class="what">${esc(r.rule.name)}${r.form ? `, ${esc(r.form)}` : ""}</span></button><small class="src">${esc(r.rule.says)} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
-        : `<p class="none">No step from ${esc(ch.name)} here: pick another chord.</p>`);
+        : `<p class="none">${esc(t("No step from {chord} here: pick another chord.", { chord: ch.name }))}</p>`);
     for (const b of $("var-actions").querySelectorAll(".var-act")) {
       const o = rows.find((r) => r.index === +b.dataset.option);
       b.addEventListener("click", () => { stop(); st.take(o.option); renderVariations(); focusChosen(); });
@@ -1155,7 +1160,7 @@ function init() {
   // Chords typed by name: read in the key shown (Theory.typedChart); a name not read is said, and nothing starts
   function startTyped() {
     const text = $("var-typed").value, got = Theory.typedChart(text, key), status = $("var-typed-status");
-    if (got.unread.length) { status.textContent = `Not read: ${got.unread.join(", ")}`; return; }
+    if (got.unread.length) { status.textContent = t("Not read: {names}", { names: got.unread.join(", ") }); return; }
     status.textContent = "";
     if (!got.chart.length) return;
     stop();
@@ -1172,7 +1177,7 @@ function init() {
   // that play their two chords, the tile of the chord sounding lit (M.cadence: the cards of The resolution and The amen)
   function renderCadence() {
     const cad = M.cadence(key);
-    $("cad-chords").innerHTML = cad.tiles.map((t) => `<button type="button" class="sc" aria-label="Play ${esc(t.chord.name)}: ${esc(noteList(t.chord))}"><b>${esc(t.chord.name)}</b><small>${t.label}</small></button>`).join("");
+    $("cad-chords").innerHTML = cad.tiles.map((tile) => `<button type="button" class="sc" aria-label="${esc(t("Play {chord}: {notes}", { chord: tile.chord.name, notes: noteList(tile.chord) }))}"><b>${esc(tile.chord.name)}</b><small>${tile.label}</small></button>`).join("");
     const tiles = [...$("cad-chords").querySelectorAll(".sc")];
     tiles.forEach((p, i) => p.addEventListener("click", () => play([cad.tiles[i].chord], (k) => p.classList.toggle("now", k === 0), "cad-one")));
     $("cad-moves").innerHTML = cad.moves.map((m) => `<button type="button" class="playbtn" aria-pressed="false">▶ ${m.label}</button>`).join("");
@@ -1202,7 +1207,7 @@ function init() {
 
   // ---- controls
   const sel = $("key");
-  sel.innerHTML = D.keys.map((k, i) => `<option value="${i}">${esc(k.name)} major</option>`).join("");
+  sel.innerHTML = D.keys.map((k, i) => `<option value="${i}">${esc(t("{key} major", { key: k.name }))}</option>`).join("");
   sel.addEventListener("change", () => { key = +sel.value; renderAll(); });
   // The keyboard's own key ("key from my Exquis" on the pads): the major key of its notes (A minor: C major)
   GuideExquis.onDeviceKey((k) => { sel.value = String(k.major); sel.dispatchEvent(new Event("change")); });

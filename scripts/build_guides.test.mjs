@@ -117,7 +117,8 @@ describe("the public site", () => {
   });
   it("puts Start at the site's address and builds it on Vercel", () => {
     const vercel = JSON.parse(read("vercel.json"));
-    expect(vercel.redirects).toEqual([{ source: "/start.html", destination: "/", permanent: false }]);
+    expect(vercel.redirects).toEqual([{ source: "/start.html", destination: "/", permanent: false },
+      { source: "/fr/start.html", destination: "/fr/", permanent: false }]);
     expect(vercel.outputDirectory).toBe("out/site");
     expect(vercel.buildCommand).toBe("sh scripts/vercel_build.sh");
   });

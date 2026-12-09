@@ -1,0 +1,769 @@
+# layouts.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Pad layouts
+fr: Dispositions des pads
+
+en: Home note
+fr: Tonique
+
+en: <a href="#grid">1. Two layouts, one grid</a>
+fr: <a href="#grid">1. Deux dispositions, une grille</a>
+
+en: <a href="#tilted">2. Setting up the tilted Tonnetz</a>
+fr: <a href="#tilted">2. Régler le Tonnetz incliné</a>
+
+en: <a href="#mirror">3. The mirror</a>
+fr: <a href="#mirror">3. Le miroir</a>
+
+en: <a href="#seven">4. Times seven</a>
+fr: <a href="#seven">4. Fois sept</a>
+
+en: <a href="#shapes">5. Chord shapes on the grid</a>
+fr: <a href="#shapes">5. Les formes d’accords sur la grille</a>
+
+en: <a href="#progressions">6. Progressions on each layout</a>
+fr: <a href="#progressions">6. Des grilles sur chaque disposition</a>
+
+en: <a href="#proved">7. Proved, checked, or a choice</a>
+fr: <a href="#proved">7. Démontré, vérifié, ou un choix</a>
+
+en: <a href="start.html">The theory guide ↗</a>
+fr: <a href="start.html">Le guide de théorie ↗</a>
+
+en: Two pad layouts
+fr: Deux dispositions des pads
+
+en: Exquis upright vs. Tonnetz turned 60°: compare the pads, every chord shape, and live progressions.
+fr: Exquis droit contre Tonnetz tourné de 60° : compare les pads, chaque forme d’accord et les grilles en direct.
+
+en: Hold the Exquis straight for its native layout, or turn it 60° clockwise for the <a href="change.html#tonnetz">Tonnetz</a>. Change the <strong>Home note</strong> up top to transpose every figure below.
+fr: Tiens l’Exquis droit pour sa grille d’origine, ou tourne-le de 60° dans le sens horaire pour le <a href="change.html#tonnetz">Tonnetz</a>. Change la <strong>Tonique</strong> en haut pour transposer toutes les figures.
+
+en: 1. Two layouts, one grid
+fr: 1. Deux dispositions, une grille
+
+en: Both layouts share the same major-third diagonal (up-right), and flip the minor-third axis (up-left), swapping half steps and fifths. <span class="tag lean">proved</span>
+fr: Les deux grilles partagent la diagonale des tierces majeures (haut-droite) et inversent l’axe des tierces mineures (haut-gauche), échangeant demi-tons et quintes. <span class="tag lean">démontré</span>
+
+en: Exquis layout<small>the device held straight</small>
+fr: Disposition Exquis<small>l’instrument tenu droit</small>
+
+en: The whole device in the Exquis layout, held straight
+fr: L’instrument entier dans la disposition Exquis, tenu droit
+
+en: Tonnetz layout<small>the device held turned 60° clockwise</small>
+fr: Disposition Tonnetz<small>l’instrument tenu tourné de 60° dans le sens des aiguilles d’une montre</small>
+
+en: The whole device in the Tonnetz layout, held turned
+fr: L’instrument entier dans la disposition Tonnetz, tenu tourné
+
+en: Orange dot: pad 0. Dark centre pad: home note. Orange dotted line: the shared major-third diagonal.
+fr: Point orange : pad 0. Pad central sombre : tonique. Pointillés orange : diagonale commune des tierces majeures.
+
+en: More: axes, steps table, and device rows
+fr: En détail : axes, tableau des pas et rangées du clavier
+
+en: Each hexagon touches six neighbours. Taking <strong>up-right</strong> and <strong>up-left</strong> as axes defines every interval on the grid:
+fr: Chaque hexagone touche six voisins. Prendre <strong>haut-droite</strong> et <strong>haut-gauche</strong> comme axes fixe tous les intervalles de la grille :
+
+en: Move to the pad
+fr: Aller au pad
+
+en: Exquis layout
+fr: Disposition Exquis
+
+en: Tonnetz layout
+fr: Disposition Tonnetz
+
+en: Flipping the sign of up-left (+3 vs. −3) swaps the horizontal step (half step vs. fifth) with two rows up (fifth vs. half step). Held straight, the 61 pads form 11 rows of 6 and 5; turned 60°, they form rows of 1, 3, 5, 7, 9, 11, 9, 7, 5, 3, 1 with pad 0 to pad 60 running left to right along the fifths.
+fr: Inverser le signe haut-gauche (+3 contre −3) échange le pas horizontal (demi-ton ↔ quinte) avec deux rangées plus haut. Droit, les 61 pads forment 11 rangées de 6 et 5 ; tourné de 60°, des rangées de 1 à 11 puis 1, avec les quintes de gauche à droite.
+
+en: The six neighbours
+fr: Les six voisins
+
+en: Every pad sees the same six neighbours (plus two rows up/down, dashed):
+fr: Chaque pad voit les mêmes six voisins (et deux rangées plus haut/bas en pointillés) :
+
+en: The six neighbours on the Exquis layout
+fr: Les six voisins sur la disposition Exquis
+
+en: The six neighbours on the Tonnetz layout
+fr: Les six voisins sur la disposition Tonnetz
+
+en: 2. Setting up the tilted Tonnetz
+fr: 2. Régler le Tonnetz incliné
+
+en: In the Exquis app, pick <strong>Isomorphic</strong>, set <strong>3st = 4</strong> and <strong>4st = 7</strong>, then <strong>turn the device 60° clockwise</strong> (pad 0 on the left). Result: 61 unique notes across nearly six octaves, with every major triad pointing up and every minor triad pointing down. <span class="tag lean">proved</span>
+fr: Dans l’app Exquis, choisis <strong>Isomorphic</strong>, règle <strong>3st = 4</strong> et <strong>4st = 7</strong>, puis <strong>tourne le clavier de 60° dans le sens horaire</strong> (pad 0 à gauche). Résultat : 61 notes uniques sur près de six octaves, triades majeures pointe en haut, mineures pointe en bas. <span class="tag lean">démontré</span>
+
+en: The complete range of the tilted Tonnetz<small>the device held turned 60° clockwise; tap a pad to hear it</small>
+fr: Étendue complète du Tonnetz incliné<small>tourné de 60° dans le sens horaire ; touche un pad pour l’entendre</small>
+
+en: The tilted Tonnetz's pads, green inside its complete range, red outside it
+fr: Les pads du Tonnetz incliné, en vert dans son étendue complète, en rouge en dehors
+
+en: Every half step from pad 0's note to pad 60's: on a pad inside the complete range, on a pad outside it, or on no pad
+fr: Chaque demi-ton de la note du pad 0 à celle du pad 60 : sur un pad dans l’étendue complète, sur un pad en dehors, ou sur aucun pad
+
+en: in the complete range
+fr: dans l’étendue complète
+
+en: outside it (dashed)
+fr: hors étendue (pointillés)
+
+en: gap (no pad)
+fr: manquante (sans pad)
+
+en: The seven modes in one sweep<small>tap a mode to hear it, or hit Play the sweep</small>
+fr: Les sept modes d’une traite<small>touche un mode ou clique sur Jouer le parcours</small>
+
+en: Play one mode
+fr: Jouer un mode
+
+en: ▶ Play the sweep
+fr: ▶ Jouer le balayage
+
+en: The tilted Tonnetz's pads: the sweep's notes lit, the modes' tonics numbered in order, the pads outside the complete range dashed red
+fr: Les pads du Tonnetz incliné : les notes du balayage allumées, les toniques des modes numérotées dans l’ordre, les pads hors de l’étendue complète en pointillé rouge
+
+en: mode tonic (brightest → darkest)
+fr: tonique du mode (du plus clair au plus sombre)
+
+en: sweep note
+fr: note du parcours
+
+en: not played
+fr: non jouée
+
+en: outside complete range
+fr: hors étendue complète
+
+en: playing,
+fr: en cours,
+
+en: sounding
+fr: qui sonne
+
+en: More: comparing all settings, ranges, and room for chord moves
+fr: En détail : comparer tous les réglages, étendues et marges de jeu
+
+en: Turning the device rotates its steps so right = +7 (fifth), up-right = +4 (major third), down-right = +3 (minor third), giving a 70-semitone span with 61 distinct notes and the widest complete range among high-variety layouts (see <a href="change.html#best-layout">Which layout is best</a>). Leaving pad 0 on C still fits every progression below in all 12 keys (vs. 7 on upright Exquis). <span class="tag all">every case</span>
+fr: Tourner le clavier aligne droite = +7 (quinte), haut-droite = +4 (tierce majeure), bas-droite = +3 (tierce mineure) : 70 demi-tons d’ambitus, 61 notes distinctes et la meilleure étendue complète (<a href="change.html#best-layout">Quelle disposition est la meilleure</a>). Pad 0 laissé sur C, toutes les grilles ci-dessous tiennent dans les 12 tonalités (contre 7 sur Exquis droit). <span class="tag all">tous les cas</span>
+
+en: Setting
+fr: Réglage
+
+en: 3st, 4st
+fr: 3st, 4st
+
+en: Held
+fr: Tenu
+
+en: You see
+fr: Ce qu’on voit
+
+en: Range
+fr: Étendue
+
+en: Different notes
+fr: Notes différentes
+
+en: Complete range
+fr: Étendue complète
+
+en: Notes under the hand
+fr: Notes sous la main
+
+en: 3st, 4st: up-left and up-right steps in the Exquis app. Complete range: longest gapless chromatic run. Notes under the hand: average distinct pitch classes within 2 steps. <span class="tag lean">proved</span>
+fr: 3st, 4st : pas haut-gauche et haut-droite dans l’app Exquis. Étendue complète : plus longue suite chromatique sans trou. Notes sous la main : classes de hauteur distinctes à au plus 2 pas. <span class="tag lean">démontré</span>
+
+en: <strong>Room along each axis.</strong> Upright rows have 6 pads and diagonals 11; turning shifts which intervals get 11 pads (fifths and major thirds on tilted Tonnetz, minor thirds on counter-tilted). <span class="tag lean">proved</span>
+fr: <strong>Marge sur chaque axe.</strong> Droit, les rangées font 6 pads et les diagonales 11 ; tourner choisit quels intervalles profitent des 11 pads (quintes et tierces majeures en Tonnetz incliné, tierces mineures en contre-incliné). <span class="tag lean">démontré</span>
+
+en: Right
+fr: Droite
+
+en: Up-right
+fr: En haut à droite
+
+en: Up-left
+fr: En haut à gauche
+
+en: <strong>Flip cycles in a row.</strong> Tilted Tonnetz fits all 8 chords of P–R (9 in a row), nearly three P–L cycles (17), and 17 of the 24 L–R chords:
+fr: <strong>Cycles de bascules d’affilée.</strong> Le Tonnetz incliné loge tout le cycle P–R (9 d’affilée), près de trois cycles P–L (17) et 17 des 24 accords L–R :
+
+en: L and R: the fifths
+fr: L et R : les quintes
+
+en: P and L: the major thirds
+fr: P et L : les tierces majeures
+
+en: P and R: the minor thirds
+fr: P et R : les tierces mineures
+
+en: <strong>Weitzmann regions</strong> (both triangles on each side of an augmented-triad line):
+fr: <strong>Régions de Weitzmann</strong> (les deux triangles de part et d’autre d’une droite augmentée) :
+
+en: 3. The mirror
+fr: 3. Le miroir
+
+en: Drag the slider to slide every note along its minor-third diagonal into the other layout; notes on the major-third diagonal stay put. <span class="tag lean">proved</span>
+fr: Glisse le curseur pour faire passer chaque note sur l’autre grille le long de sa diagonale de tierces mineures ; la diagonale des tierces majeures ne bouge pas. <span class="tag lean">démontré</span>
+
+en: The notes sliding from the Exquis layout to the Tonnetz layout
+fr: Les notes qui glissent de la disposition Exquis à la disposition Tonnetz
+
+en: From the Exquis layout to the Tonnetz layout
+fr: De la disposition Exquis à la disposition Tonnetz
+
+en: Drag the slider or tap a layout; tap any note to trace it.
+fr: Glisse le curseur ou choisis une grille ; touche une note pour la suivre.
+
+en: Why half steps and fifths swap
+fr: Pourquoi demi-tons et quintes s’échangent
+
+en: Flipping up-left turns difference into sum, swapping right and two-rows-up:
+fr: Inverser haut-gauche change la différence en somme, échangeant la droite et deux rangées au-dessus :
+
+en: More: slanted mirror vs. rigid mirror
+fr: En détail : miroir incliné contre miroir ordinaire
+
+en: An ordinary rigid mirror across the major-third diagonal yields a third, non-Tonnetz layout whose triangles still contain a half step. The layout switch is a shear (slanted mirror). <span class="tag lean">proved</span>
+fr: Un miroir classique sur la diagonale des tierces majeures donne une troisième grille (non Tonnetz) dont les triangles gardent un demi-ton. Passer d’une grille à l’autre est un cisaillement (miroir incliné). <span class="tag lean">démontré</span>
+
+en: The rigid mirror of the Exquis layout
+fr: Le miroir rigide de la disposition Exquis
+
+en: The six neighbours on the rigid mirror of the Exquis layout
+fr: Les six voisins sur le miroir rigide de la disposition Exquis
+
+en: 4. Times seven
+fr: 4. Fois sept
+
+en: Multiply every Exquis note offset by 7 (mod 12) and you get the Tonnetz, reading the chromatic clock as the circle of fifths. Since 7 × 7 = 49 ≡ 1, doing it twice returns home. <span class="tag lean">proved</span>
+fr: Multiplie chaque écart Exquis par 7 (modulo 12) et tu obtiens le Tonnetz, ce qui revient à lire l’horloge chromatique comme le cycle des quintes. Comme 7 × 7 = 49 ≡ 1, l’opération s’annule en deux fois. <span class="tag lean">démontré</span>
+
+en: The chromatic clock and the circle of fifths
+fr: L’horloge chromatique et le cycle des quintes
+
+en: Left: half steps. Right: circle of fifths. Orange notes stay in place.
+fr: À gauche : demi-tons. À droite : cycle des quintes. Les notes orange restent fixes.
+
+en: More: every interval times seven
+fr: En détail : chaque intervalle multiplié par sept
+
+en: A distance on the Exquis layout
+fr: Une distance sur la disposition Exquis
+
+en: Seven times it: the same pads on the Tonnetz layout
+fr: Sept fois cette distance : les mêmes pads sur la disposition Tonnetz
+
+en: Same hand path, same loop kind
+fr: Même geste, même type de boucle
+
+en: Times seven keeps strong root moves strong and weak moves weak, so <strong>the same root path makes the same kind of loop on both layouts</strong>. <span class="tag lean">proved</span>
+fr: Multiplier par 7 garde forts les mouvements forts et faibles les faibles : <strong>le même trajet de main donne la même sorte de boucle sur les deux grilles</strong>. <span class="tag lean">démontré</span>
+
+en: Exquis layout<small class="hint"> held straight</small>
+fr: Disposition Exquis<small class="hint"> tenue droite</small>
+
+en: Four root pads on the Exquis layout
+fr: Quatre pads de fondamentales sur la disposition Exquis
+
+en: Tonnetz layout<small class="hint"> held turned</small>
+fr: Disposition Tonnetz<small class="hint"> tenue tournée</small>
+
+en: The same path on the Tonnetz layout
+fr: Le même chemin sur la disposition Tonnetz
+
+en: Solid orange: strong move. Dashed blue: weak move.
+fr: Orange plein : mouvement fort. Bleu pointillé : mouvement faible.
+
+en: 5. Chord shapes on the grid
+fr: 5. Les formes d’accords sur la grille
+
+en: Every chord keeps one hand shape from any root. Tap any card to hear it and light it on the Instrument panel.
+fr: Chaque accord garde une seule forme quelle que soit sa fondamentale. Touche une carte pour l’entendre et l’allumer sur l’Instrument.
+
+en: On the Tonnetz, major triads are up-triangles and minor triads down-triangles. On upright Exquis, no three touching pads form a triad: every touching triangle contains a half step. <span class="tag lean">proved</span>
+fr: Sur le Tonnetz, les triades majeures pointent en haut et les mineures en bas. Sur l’Exquis droit, aucun trio de pads contigus ne forme de triade : tout triangle contient un demi-ton. <span class="tag lean">démontré</span>
+
+en: More: how shapes are picked and voiced
+fr: En détail : choix des formes et dispositions
+
+en: Filled pad = root, outlined = chord tones, lines = touching pads. Shapes pick the tightest cluster of touching pads (as on <a href="shapes.html#shapes">Sevenths</a>); other octaves or voicings play the same chord.
+fr: Pad plein = fondamentale, entourés = notes de l’accord, traits = pads contigus. Les formes choisissent le groupe le plus compact (comme sur <a href="shapes.html#shapes">Septièmes</a>) ; d’autres octaves jouent le même accord.
+
+en: 6. Progressions on each layout
+fr: 6. Des grilles sur chaque disposition
+
+en: Tap any chord, mini-shape, or Play button to hear common progressions on both layouts at once.
+fr: Touche un accord, une vignette ou Jouer pour comparer les grilles classiques sur les deux dispositions.
+
+en: How the progressions' chords are played
+fr: Comment sont joués les accords des grilles
+
+en: Chords played as
+fr: Accords joués en
+
+en: Shapes
+fr: Formes
+
+en: Smooth voicing
+fr: Disposition fluide
+
+en: More: shapes vs. smooth voicing, and loop readings
+fr: En détail : formes contre conduite douce, et lecture des boucles
+
+en: <strong>Shapes</strong> plays each chord with its root lowest in one compact register; <strong>Smooth voicing</strong> keeps shared notes fixed inside one octave (using inversions). Under each progression, slots show the loop model's roles and arrival (heavy outline); every progression fits on both devices in all 12 keys. <span class="tag all">every case</span>
+fr: <strong>Formes</strong> joue chaque accord fondamentale en bas dans un registre compact ; <strong>Conduite douce</strong> garde les notes communes fixes dans une même octave (avec renversements). Sous chaque grille figurent les rôles et l’arrivée (contour épais) ; toutes tiennent dans les 12 tonalités sur les deux grilles. <span class="tag all">tous les cas</span>
+
+en: 7. Proved, checked, or a choice
+fr: 7. Démontré, vérifié, ou un choix
+
+en: More: full verification table (Lean proofs, Python checks, and design choices)
+fr: En détail : tableau complet des vérifications (preuves Lean, tests Python et choix)
+
+en: Levels match <a href="proofs.html#tested">What is proved</a>: <span class="tag lean">proved</span> in <code>spec/lean/MusicSpec/Pads.lean</code>, <span class="tag all">every case</span> checked in Python.
+fr: Mêmes niveaux que dans <a href="proofs.html#tested">Ce qui est démontré</a> : <span class="tag lean">démontré</span> dans <code>spec/lean/MusicSpec/Pads.lean</code>, <span class="tag all">tous les cas</span> testé en Python.
+
+en: Statement
+fr: Énoncé
+
+en: Level
+fr: Niveau
+
+en: The table of steps: up-right a major third in both, up-left a minor third up or down, right a half step or a fifth, two rows up a fifth or a half step, from every pad
+fr: Le tableau des pas : en haut à droite une tierce majeure dans les deux, en haut à gauche une tierce mineure vers le haut ou vers le bas, à droite un demi-ton ou une quinte, deux rangées plus haut une quinte ou un demi-ton, depuis chaque pad
+
+en: <span class="tag lean">proved</span> for every pad (<code>up_right_major_third</code>, <code>up_left_minor_third</code>, <code>right_half_step_or_fifth</code>, <code>two_rows_up_fifth_or_half_step</code>); <code>pads.pitch</code> compared with the spec on 169 pads, and the live page's own table of the two layouts is a third copy, not compared
+fr: <span class="tag lean">démontré</span> pour chaque pad (<code>up_right_major_third</code>, <code>up_left_minor_third</code>, <code>right_half_step_or_fifth</code>, <code>two_rows_up_fifth_or_half_step</code>) ; <code>pads.pitch</code> comparé avec la spécification sur 169 pads, et le tableau des deux dispositions propre à la page en direct en est une troisième copie, non comparée
+
+en: The slanted mirror: the note on (a, b) in one layout is on (a, −b) in the other; the major-third diagonal stays; a rigid mirror gives a third layout
+fr: Le miroir oblique : la note en (a, b) dans une disposition est en (a, −b) dans l’autre ; la diagonale de tierces majeures reste ; un miroir rigide donne une troisième disposition
+
+en: <span class="tag lean">proved</span> for every pad (<code>slanted_mirror</code>, <code>slanted_mirror_back</code>, <code>diagonal_stays</code>, <code>rigid_mirror_layout</code>); <code>pads.mirror</code> <span class="tag all">every case</span> on 1,681 pads
+fr: <span class="tag lean">démontré</span> pour chaque pad (<code>slanted_mirror</code>, <code>slanted_mirror_back</code>, <code>diagonal_stays</code>, <code>rigid_mirror_layout</code>) ; <code>pads.mirror</code> <span class="tag all">tous les cas</span> sur 1 681 pads
+
+en: The two layouts are <code>Lattice.lean</code>'s Exquis pads and Tonnetz
+fr: Les deux dispositions sont les pads Exquis et Tonnetz de <code>Lattice.lean</code>
+
+en: <span class="tag lean">proved</span> (<code>exquisPad_is_exquis</code>, <code>tonnetzPad_is_tonnetz</code>)
+fr: <span class="tag lean">démontré</span> (<code>exquisPad_is_exquis</code>, <code>tonnetzPad_is_tonnetz</code>)
+
+en: Times seven: pad for pad the Tonnetz layout's note is 7 times the Exquis layout's; what it does to each distance; done twice it is no change
+fr: Fois sept : pad pour pad, la note de la disposition Tonnetz est 7 fois celle de la disposition Exquis ; ce que cela fait à chaque distance ; fait deux fois, cela ne change rien
+
+en: <span class="tag lean">proved</span> (<code>tonnetz_is_seven_times_exquis</code>, <code>seven_times_distances</code>, <code>seven_times_twice</code>); <code>pads.circle_of_fifths</code> <span class="tag all">every case</span> on 1,681 pads in 12 keys
+fr: <span class="tag lean">démontré</span> (<code>tonnetz_is_seven_times_exquis</code>, <code>seven_times_distances</code>, <code>seven_times_twice</code>) ; <code>pads.circle_of_fifths</code> <span class="tag all">tous les cas</span> sur 1 681 pads dans 12 tonalités
+
+en: The same four places, counted from the home pad as the player sees the pads, read as roots make a loop of the same kind on both layouts
+fr: Les quatre mêmes places, comptées depuis le pad de la tonique telles que les voit le musicien, lues comme des fondamentales, font une boucle du même genre sur les deux dispositions
+
+en: <span class="tag lean">proved</span> for any four pads (<code>same_pads_same_loop_kind</code>, from <code>strong_fifths_circle</code>); in Python on 3,060 sets of four pads
+fr: <span class="tag lean">démontré</span> pour quatre pads quelconques (<code>same_pads_same_loop_kind</code>, à partir de <code>strong_fifths_circle</code>) ; en Python sur 3 060 ensembles de quatre pads
+
+en: Three pads that all touch are a triangle pointing up or down; on the Tonnetz layout a major and a minor triad; on the Exquis layout never a major, minor or diminished chord
+fr: Trois pads qui se touchent tous forment un triangle pointe en haut ou en bas ; sur la disposition Tonnetz, un accord majeur et un accord mineur ; sur la disposition Exquis, jamais un accord majeur, mineur ou diminué
+
+en: <span class="tag lean">proved</span> (<code>touching_pads_are_triangles</code>, by cases; <code>tonnetz_up_triangle_is_major</code>, <code>tonnetz_down_triangle_is_minor</code>, <code>exquis_triangle_is_no_chord</code>, for every pad); in Python also no augmented triad
+fr: <span class="tag lean">démontré</span> (<code>touching_pads_are_triangles</code>, cas par cas ; <code>tonnetz_up_triangle_is_major</code>, <code>tonnetz_down_triangle_is_minor</code>, <code>exquis_triangle_is_no_chord</code>, pour chaque pad) ; en Python, aucun accord augmenté non plus
+
+en: A chord's shape: one pad per chord tone, each at that tone's exact pitch, the same from every pad
+fr: La forme d’un accord : un pad par note de l’accord, chacune à sa hauteur exacte, la même depuis chaque pad
+
+en: <span class="tag all">every case</span>: every quality, from 46 pads in two keys
+fr: <span class="tag all">tous les cas</span> : chaque qualité, depuis 46 pads dans deux tonalités
+
+en: The nearest pad holding a note (exact pitch for a chord tone, any octave for a root), and the shapes of the triads it gives
+fr: Le pad le plus proche qui porte une note (à la hauteur exacte pour une note de l’accord, à n’importe quelle octave pour une fondamentale), et les formes des triades qu’il donne
+
+en: <span class="tag lean">proved</span> for the triads' shapes (<code>tonnetz_triad_shapes</code>, <code>exquis_triad_shapes</code>); <code>pads.nearest</code> and <code>nearest_note</code> compared with the spec's rule (<code>nearestPad</code>, <code>nearestCopy</code>) for every distance in both layouts
+fr: <span class="tag lean">démontré</span> pour les formes des triades (<code>tonnetz_triad_shapes</code>, <code>exquis_triad_shapes</code>) ; <code>pads.nearest</code> et <code>nearest_note</code> comparés avec la règle de la spécification (<code>nearestPad</code>, <code>nearestCopy</code>) pour chaque distance dans les deux dispositions
+
+en: Turning the device 60° clockwise: its up-right becomes the player's right, its up-left the player's up-right, its right the player's down-right; the counter-turn undoes it; six turns are none; distances between pads are kept
+fr: Tourner l’instrument de 60° dans le sens des aiguilles d’une montre : son « en haut à droite » devient la droite du musicien, son « en haut à gauche » le « en haut à droite » du musicien, sa droite le « en bas à droite » du musicien ; le tour inverse le défait ; six tours n’en font aucun ; les distances entre les pads sont gardées
+
+en: <span class="tag lean">proved</span> for every pad (<code>turn_directions</code>, <code>unturn_turn</code>, <code>turn_unturn</code>, <code>turn_six_times</code>, <code>turn_keeps_distance</code>); <code>pads.turn</code>, <code>unturn</code> and <code>held</code> <span class="tag all">every case</span> on 1,681 pads, and compared with the spec on the device's 61 pads
+fr: <span class="tag lean">démontré</span> pour chaque pad (<code>turn_directions</code>, <code>unturn_turn</code>, <code>turn_unturn</code>, <code>turn_six_times</code>, <code>turn_keeps_distance</code>) ; <code>pads.turn</code>, <code>unturn</code> et <code>held</code> <span class="tag all">tous les cas</span> sur 1 681 pads, et comparés avec la spécification sur les 61 pads de l’instrument
+
+en: The device: 61 pads, every pad of it once, pad 0 at (0, 0) and pad 60 at (10, 0); turned, rows of 1 to 11 to 1
+fr: L’instrument : 61 pads, chacun une fois, le pad 0 en (0, 0) et le pad 60 en (10, 0) ; tourné, des rangées de 1 à 11 puis à 1
+
+en: <span class="tag lean">proved</span> (<code>window_pads</code>, <code>onDevice_in_window</code>, <code>turned_rows</code>); <code>pads.WINDOW</code> compared with the spec's <code>window</code> pad by pad. That the device has these pads is a fact of the instrument, written in, not read from it
+fr: <span class="tag lean">démontré</span> (<code>window_pads</code>, <code>onDevice_in_window</code>, <code>turned_rows</code>) ; <code>pads.WINDOW</code> comparé pad par pad avec la <code>window</code> de la spécification. Que l’instrument ait ces pads est un fait de l’instrument, saisi à la main, pas lu sur l’instrument
+
+en: Each setting, the device held as it says, is the layout it is for: the turned Tonnetz (3st 4, 4st 7) and the counter-turned one are the Tonnetz layout, the turned Exquis (3st 4, 4st 1) and the counter-turned one (3st −1, 4st 3) the Exquis layout; held straight, the turned Tonnetz goes up a minor third to the right
+fr: Chaque réglage, l’instrument tenu comme il le dit, est la disposition qu’il vise : le Tonnetz tourné (3st 4, 4st 7) et celui tourné en sens inverse sont la disposition Tonnetz, l’Exquis tourné (3st 4, 4st 1) et celui tourné en sens inverse (3st −1, 4st 3) la disposition Exquis ; tenu droit, le Tonnetz tourné monte d’une tierce mineure vers la droite
+
+en: <span class="tag lean">proved</span> for every pad (<code>tilted_tonnetz_is_tonnetz</code>, <code>counter_tonnetz_is_tonnetz</code>, <code>tilted_exquis_is_exquis</code>, <code>counter_exquis_is_exquis</code>, <code>straight_tonnetz_is_tonnetz</code>, <code>tilted_tonnetz_right_minor_third</code>); <code>pads.device_pitch</code> <span class="tag all">every case</span> on 1,681 pads, and compared with the spec on the 61 pads in every setting
+fr: <span class="tag lean">démontré</span> pour chaque pad (<code>tilted_tonnetz_is_tonnetz</code>, <code>counter_tonnetz_is_tonnetz</code>, <code>tilted_exquis_is_exquis</code>, <code>counter_exquis_is_exquis</code>, <code>straight_tonnetz_is_tonnetz</code>, <code>tilted_tonnetz_right_minor_third</code>) ; <code>pads.device_pitch</code> <span class="tag all">tous les cas</span> sur 1 681 pads, et comparé avec la spécification sur les 61 pads dans chaque réglage
+
+en: The range of each setting: the turned Tonnetz 70 half steps from pad 0 (lowest) to pad 60 (highest), 61 notes, each on one pad; the Exquis and the Tonnetz held straight 40 with repeats; the counter-turned Tonnetz 70 but 57 notes; the turned Exquis 40; the counter-turned Exquis 30, 29 notes
+fr: L’étendue de chaque réglage : le Tonnetz tourné, 70 demi-tons du pad 0 (le plus grave) au pad 60 (le plus aigu), 61 notes, chacune sur un pad ; l’Exquis et le Tonnetz tenus droits, 40 avec des répétitions ; le Tonnetz tourné en sens inverse, 70 mais 57 notes ; l’Exquis tourné, 40 ; l’Exquis tourné en sens inverse, 30, et 29 notes
+
+en: <span class="tag lean">proved</span> on the 61 pads (<code>tilted_tonnetz_range</code>, <code>settings_ranges</code>, <code>counter_exquis_range</code>, by <code>decide</code>); <code>pads.span</code> and <code>distinct</code> checked in Python
+fr: <span class="tag lean">démontré</span> sur les 61 pads (<code>tilted_tonnetz_range</code>, <code>settings_ranges</code>, <code>counter_exquis_range</code>, par <code>decide</code>) ; <code>pads.span</code> et <code>distinct</code> vérifiés en Python
+
+en: The complete range and the notes under the hand of each setting; the tilted Tonnetz the best balance of the two over every pair of steps, the 4th-across Tonnetz second; the 4th-across Tonnetz the tilted one with every direction reversed
+fr: L’étendue complète et les notes sous la main de chaque réglage ; le Tonnetz incliné, meilleur équilibre des deux sur toutes les paires de pas, le Tonnetz en quartes deuxième ; le Tonnetz en quartes, le Tonnetz incliné avec toutes les directions inversées
+
+en: <span class="tag lean">proved</span> (<code>named_measures</code>, <code>complete_eq_53_iff</code>, <code>no_longer_run</code>, <code>hand_le_522_of_long</code>, <code>fourth_across_reversed</code>, <code>fourth_across_pads</code> in <code>BestLayout.lean</code>: see <a href="proofs.html#proved-loops">the page of proofs</a>); <code>best_layout.complete</code> and <code>hand_variety</code> compared with the spec on 841 layouts; the run the figure of section 2 colours, the page's own <code>completeRange</code>, compared with <code>best_layout.complete</code> and the pads' notes by <code>scripts/guide_page_test.py</code>
+fr: <span class="tag lean">démontré</span> (<code>named_measures</code>, <code>complete_eq_53_iff</code>, <code>no_longer_run</code>, <code>hand_le_522_of_long</code>, <code>fourth_across_reversed</code>, <code>fourth_across_pads</code> dans <code>BestLayout.lean</code> : voir <a href="proofs.html#proved-loops">la page des preuves</a>) ; <code>best_layout.complete</code> et <code>hand_variety</code> comparés avec la spécification sur 841 dispositions ; la suite que colore la figure de la section 2, la fonction <code>completeRange</code> propre à la page, comparée avec <code>best_layout.complete</code> et les notes des pads par <code>scripts/guide_page_test.py</code>
+
+en: Room for chord moves: a row of the device holds 6 pads, each diagonal 11; each setting's step and longest line along right, up-right and up-left (the tilted Tonnetz: fifths and major thirds on 11, minor thirds on 6; the counter-tilted one: minor thirds on 11, major thirds on 6); on the Tonnetz layout the same note three pads up-right an octave up and four up-left an octave down, so pad (1, 0) and pad (−2, 4) hold the same note two octaves apart
+fr: De la place pour les enchaînements : une rangée de l’instrument contient 6 pads, chaque diagonale 11 ; le pas et la plus longue ligne de chaque réglage à droite, en haut à droite et en haut à gauche (le Tonnetz incliné : quintes et tierces majeures sur 11, tierces mineures sur 6 ; celui incliné en sens inverse : tierces mineures sur 11, tierces majeures sur 6) ; sur la disposition Tonnetz, la même note trois pads en haut à droite une octave plus haut et quatre en haut à gauche une octave plus bas, donc le pad (1, 0) et le pad (−2, 4) portent la même note à deux octaves d’écart
+
+en: <span class="tag lean">proved</span> (<code>device_lines</code>, <code>settings_room</code>, <code>tonnetz_octave_steps</code>, <code>tonnetz_near_and_far</code>, by <code>decide</code> on the 61 pads and <code>omega</code> for every pad); <code>pads.line</code> and <code>room</code> compared with the spec on the eight settings, and checked against the lines walked pad by pad and the room measured by hand, in Python. That a row has 6 pads and a diagonal 11 is a fact of the instrument, written in. The table is the page's own <code>roomRows</code>, from the data, compared with <code>pads.room</code> and <code>best_layout.comes_back</code> by <code>scripts/guide_page_test.py</code>
+fr: <span class="tag lean">démontré</span> (<code>device_lines</code>, <code>settings_room</code>, <code>tonnetz_octave_steps</code>, <code>tonnetz_near_and_far</code>, par <code>decide</code> sur les 61 pads et <code>omega</code> pour chaque pad) ; <code>pads.line</code> et <code>room</code> comparés avec la spécification sur les huit réglages, et vérifiés en Python face aux lignes parcourues pad par pad et à la place mesurée à la main. Qu’une rangée ait 6 pads et une diagonale 11 est un fait de l’instrument, écrit à la main. Le tableau est la fonction <code>roomRows</code> propre à la page, tirée des données, comparée avec <code>pads.room</code> et <code>best_layout.comes_back</code> par <code>scripts/guide_page_test.py</code>
+
+en: Chords in a row: on the Tonnetz layout a row of triangles between two lines of pads is a cycle of two flips (along the fifths L and R, along the major thirds P and L, along the minor thirds P and R); a row of the device gives 9 triangles, a diagonal 17; each setting's most triangles in a row along right, up-right and up-left (the tilted Tonnetz: 17 along the fifths and the major thirds, 9 along the minor thirds, one more than the P and R cycle's 8)
+fr: Des accords à la suite : sur la disposition Tonnetz, une rangée de triangles entre deux lignes de pads est un cycle de deux bascules (le long des quintes L et R, le long des tierces majeures P et L, le long des tierces mineures P et R) ; une rangée de l’instrument donne 9 triangles, une diagonale 17 ; le plus de triangles à la suite de chaque réglage à droite, en haut à droite et en haut à gauche (le Tonnetz incliné : 17 le long des quintes et des tierces majeures, 9 le long des tierces mineures, un de plus que les 8 du cycle P et R)
+
+en: <span class="tag lean">proved</span> (<code>tonnetz_row_is_cycle</code> for every pad, every direction and every length of row, <code>tonnetz_rows_from_C</code>, <code>device_strips</code>, <code>settings_strips</code>, by <code>decide</code> on the 61 pads); <code>pads.strip</code> and <code>strips</code> compared with the spec on the eight settings, checked against a table typed by hand and the rows of triangles worked out from <code>pads.pitch</code>, in Python. The table is the page's own <code>stripRows</code>, from the data, compared with <code>pads.strips</code> and <code>triads.cycle</code> by <code>scripts/guide_page_test.py</code>
+fr: <span class="tag lean">démontré</span> (<code>tonnetz_row_is_cycle</code> pour chaque pad, chaque direction et chaque longueur de rangée, <code>tonnetz_rows_from_C</code>, <code>device_strips</code>, <code>settings_strips</code>, par <code>decide</code> sur les 61 pads) ; <code>pads.strip</code> et <code>strips</code> comparés avec la spécification sur les huit réglages, vérifiés en Python face à un tableau tapé à la main et aux rangées de triangles calculées à partir de <code>pads.pitch</code>. Le tableau est la fonction <code>stripRows</code> propre à la page, tirée des données, comparée avec <code>pads.strips</code> et <code>triads.cycle</code> par <code>scripts/guide_page_test.py</code>
+
+en: An augmented triad's region on the pads: on the Tonnetz layout three pads in a row up-right are an augmented triad, the six triangles on the three sides from a pad to the fourth along that line its region (up triangles major, down minor), the next line of pads a minor third along the next augmented triad of the ring; on the device 5 sides in a row along a row with both triangles on it, 8 along each diagonal; the tilted and the straight Tonnetz 8 along the major thirds, room for the region twice (the same one, an octave apart), the counter-tilted one 5, once
+fr: La région d’un accord augmenté sur les pads : sur la disposition Tonnetz, trois pads à la suite en haut à droite sont un accord augmenté, les six triangles posés sur les trois côtés d’un pad au quatrième le long de cette ligne sa région (triangles pointe en haut majeurs, pointe en bas mineurs), la ligne de pads suivante, une tierce mineure plus loin, l’accord augmenté suivant de l’anneau ; sur l’instrument, 5 côtés à la suite le long d’une rangée avec leurs deux triangles dessus, 8 le long de chaque diagonale ; le Tonnetz incliné et le Tonnetz droit, 8 le long des tierces majeures, la place pour la région deux fois (la même, à une octave d’écart), celui incliné en sens inverse 5, une fois
+
+en: <span class="tag lean">proved</span> (<code>tonnetz_line_is_augmented</code>, <code>tonnetz_region</code> and <code>tonnetz_next_line</code> for every pad, <code>device_bands</code>, <code>settings_bands</code>, by <code>decide</code> on the 61 pads); <code>pads.region_triangles</code> checked on 169 pads and <code>pads.bands</code> compared with the spec on the eight settings and with a table typed by hand, in Python. The table is the page's own <code>bandRows</code>, from the data, compared with <code>pads.bands</code> by <code>scripts/guide_page_test.py</code>
+fr: <span class="tag lean">démontré</span> (<code>tonnetz_line_is_augmented</code>, <code>tonnetz_region</code> et <code>tonnetz_next_line</code> pour chaque pad, <code>device_bands</code>, <code>settings_bands</code>, par <code>decide</code> sur les 61 pads) ; <code>pads.region_triangles</code> vérifié sur 169 pads et <code>pads.bands</code> comparé avec la spécification sur les huit réglages et avec un tableau tapé à la main, en Python. Le tableau est la fonction <code>bandRows</code> propre à la page, tirée des données, comparée avec <code>pads.bands</code> par <code>scripts/guide_page_test.py</code>
+
+en: After how many steps of an interval the same note name comes back: 12 for a fifth or a half step, 3 for a major third, 4 for a minor third, 2 for the tritone; on a clock of n notes, n divided by the greatest common divisor of n and the step
+fr: Au bout de combien de pas d’un intervalle le même nom de note revient : 12 pour une quinte ou un demi-ton, 3 pour une tierce majeure, 4 pour une tierce mineure, 2 pour le triton ; sur une horloge de n notes, n divisé par le plus grand diviseur commun de n et du pas
+
+en: <span class="tag lean">proved</span> for every clock size (<code>comesBack_returns</code>, <code>comesBack_least</code>, <code>comesBack_pos</code> in <code>Clock.lean</code>; <code>comes_back_12</code> on 12 and 24 notes); <code>best_layout.comes_back</code> compared with the spec on clocks of 12, 19, 24 and 31 notes, and in Python on 1 to 36
+fr: <span class="tag lean">démontré</span> pour toute taille d’horloge (<code>comesBack_returns</code>, <code>comesBack_least</code>, <code>comesBack_pos</code> dans <code>Clock.lean</code> ; <code>comes_back_12</code> sur 12 et 24 notes) ; <code>best_layout.comes_back</code> comparé avec la spécification sur des horloges de 12, 19, 24 et 31 notes, et en Python de 1 à 36
+
+en: Which Tonnetz to hold: the tilted one to play, for its range; the counter-tilted one to trace a picture that drifts along the minor thirds as drawn
+fr: Quel Tonnetz tenir : l’incliné pour jouer, pour son étendue ; celui incliné en sens inverse pour tracer un dessin qui dérive le long des tierces mineures à mesure qu’il se dessine
+
+en: a reading of the numbers above, not tried on the device
+fr: une lecture des nombres ci-dessus, pas essayée sur l’instrument
+
+en: The seven modes in one sweep on the tilted Tonnetz: of the row places, exactly one has every note on a pad, the Lydian tonic on the second pad of the long middle row; the top note the complete range's last, every note but the lowest inside it; with the Lydian tonic on pad 0, two notes in the bass corner's gaps
+fr: Les sept modes d’un seul balayage sur le Tonnetz incliné : parmi les places de rangée, une seule a chaque note sur un pad, la tonique lydienne sur le deuxième pad de la longue rangée du milieu ; la note du haut, la dernière de l’étendue complète, chaque note sauf la plus grave dedans ; avec la tonique lydienne sur le pad 0, deux notes dans les trous du coin des basses
+
+en: <span class="tag all">every case</span>: every row place, on every setting, by the page's own <code>modeSweep</code> and the same worked out in Python by <code>scripts/guide_page_test.py</code>. A rule of this page and its test only: not in the Lean spec, not in <code>hearsight</code>. That the fourth degree is Lydian and that going up by fifths gives the modes in order of brightness are facts of the 12-note octave, written in
+fr: <span class="tag all">tous les cas</span> : chaque place de rangée, sur chaque réglage, par la fonction <code>modeSweep</code> propre à la page et par le même calcul en Python dans <code>scripts/guide_page_test.py</code>. Une règle de cette page et de son test seulement : ni dans la spécification Lean, ni dans <code>hearsight</code>. Que le quatrième degré soit lydien et qu’en montant par quintes on obtienne les modes par ordre de clarté sont des faits de l’octave à 12 notes, écrits à la main
+
+en: From the middle pad, every root and chord of the progressions is on the device in both layouts; with pad 0 left on C, a home pad for every key in the turned Tonnetz, for 7 keys on the Exquis layout
+fr: Depuis le pad du milieu, chaque fondamentale et chaque accord des grilles est sur l’instrument dans les deux dispositions ; avec le pad 0 laissé sur C, un pad de la tonique pour chaque tonalité dans le Tonnetz tourné, pour 7 tonalités sur la disposition Exquis
+
+en: <span class="tag all">every case</span>, in Python only (<code>scripts/theory_props_test.py</code>), for the progressions of this page
+fr: <span class="tag all">tous les cas</span>, en Python seulement (<code>scripts/theory_props_test.py</code>), pour les grilles de cette page
+
+en: That the device's settings give these steps (3st up-left, 4st up-right), and how it is held
+fr: Que les réglages de l’instrument donnent ces pas (3st en haut à gauche, 4st en haut à droite), et comment on le tient
+
+en: read from the device by the player, not tested here. This page and the live page read them from one copy, <code>hearsight/webui/theory.js</code> (<code>PAD_LAYOUTS</code>, with the turns), compared with <code>pads.py</code> and the spec's pads by <code>scripts/theory_js_test.py</code> <span class="tag all">every case</span>
+fr: lu sur l’instrument par le musicien, pas testé ici. Cette page et la page en direct les lisent dans une seule copie, <code>hearsight/webui/theory.js</code> (<code>PAD_LAYOUTS</code>, avec les rotations), comparée avec <code>pads.py</code> et les pads de la spécification par <code>scripts/theory_js_test.py</code> <span class="tag all">tous les cas</span>
+
+en: The two layouts kept: the Exquis held straight and the Tonnetz held turned; the home note on the middle pad
+fr: Les deux dispositions retenues : l’Exquis tenu droit et le Tonnetz tenu tourné ; la tonique sur le pad du milieu
+
+en: a choice, the player's, after trying them on the device. The range is the reason for the turned Tonnetz
+fr: un choix, celui du musicien, après les avoir essayées sur l’instrument. L’étendue est la raison du Tonnetz tourné
+
+en: One shape per chord: close voicing, the nearest pad, a tie to the higher pad, then the one further right; a root on the nearest pad with its note
+fr: Une forme par accord : disposition serrée, le pad le plus proche, à égalité le pad le plus aigu, puis celui le plus à droite ; une fondamentale sur le pad le plus proche portant sa note
+
+en: a choice, not a result. Another voicing or another copy of a note is as good a way to play the chord
+fr: un choix, pas un résultat. Une autre disposition ou un autre exemplaire d’une note sont une aussi bonne façon de jouer l’accord
+
+en: How a card sounds when tapped: on the pads of its shape, in the layout the on-screen Exquis shows; two octaves above pad 0 when every note of the chord is then on a pad of the device, else one
+fr: Comment sonne une carte touchée : sur les pads de sa forme, dans la disposition que montre l’Exquis à l’écran ; deux octaves au-dessus du pad 0 quand chaque note de l’accord est alors sur un pad de l’instrument, sinon une
+
+en: a choice. That those notes are the shape's pads and each is on the device: <span class="tag all">every case</span>, every card on the 12 home notes in both layouts, by <code>scripts/guide_page_test.py</code>
+fr: un choix. Que ces notes soient les pads de la forme et que chacune soit sur l’instrument : <span class="tag all">tous les cas</span>, chaque carte sur les 12 toniques dans les deux dispositions, par <code>scripts/guide_page_test.py</code>
+
+en: How a progression sounds, two ways, by the switch of section 6. By default the shapes: each chord its quality's tones above its root, as a card plays it, the roots in one octave round the home note; of the twelve, those with every note on a pad of both layouts, then the smallest largest root move round the loop, then the nearest to a fourth below the home note, then the lower. The second, a smooth voicing: in one octave round the home note, each chord its note names in it, so a shared note stays where it is; the octave with the smallest largest move round the loop, then the nearest to a fourth below the home note, then the lower. Both the same in both layouts
+fr: Comment sonne une grille, de deux façons, selon l’interrupteur de la section 6. Par défaut les formes : chaque accord, les notes de sa qualité au-dessus de sa fondamentale, comme le joue une carte, les fondamentales dans une octave autour de la tonique ; parmi les douze, celles où chaque note est sur un pad des deux dispositions, puis le plus petit plus grand mouvement de fondamentale sur le tour de la boucle, puis la plus proche d’une quarte sous la tonique, puis la plus grave. La seconde, une disposition fluide : dans une octave autour de la tonique, chaque accord y place ses noms de notes, donc une note partagée reste en place ; l’octave au plus petit plus grand mouvement sur le tour de la boucle, puis la plus proche d’une quarte sous la tonique, puis la plus grave. Les deux identiques dans les deux dispositions
+
+en: a choice of this page, the player's, for both. That each shape is its root and its quality's tones, the roots in one octave, every note on a pad of both layouts, the octave the one the rule picks and no root move larger than a fifth; that each smooth chord is its notes once each, all in one octave, shared notes held, the octave the one the rule picks and every note on a pad of both; the same in both layouts; shapes at first, the choice kept: <span class="tag all">every case</span>, every chord of the progressions on the 12 home notes, by <code>scripts/guide_page_test.py</code>
+fr: un choix de cette page, celui du musicien, pour les deux. Que chaque forme soit sa fondamentale et les notes de sa qualité, les fondamentales dans une octave, chaque note sur un pad des deux dispositions, l’octave celle que choisit la règle et aucun mouvement de fondamentale plus grand qu’une quinte ; que chaque accord fluide soit ses notes une fois chacune, toutes dans une octave, les notes partagées tenues, l’octave celle que choisit la règle et chaque note sur un pad des deux ; la même chose dans les deux dispositions ; les formes au départ, le choix gardé : <span class="tag all">tous les cas</span>, chaque accord des grilles sur les 12 toniques, par <code>scripts/guide_page_test.py</code>
+
+en: The data this page draws from: times seven, every quality's notes and shape, the progressions' numerals, pads and the loop model's reading, the device's pads as each layout is held, the home pad, the settings, their ranges and their room
+fr: Les données d’où tire cette page : fois sept, les notes et la forme de chaque qualité, les degrés, les pads et la lecture du modèle des boucles pour les grilles, les pads de l’instrument selon chaque façon de le tenir, le pad de la tonique, les réglages, leurs étendues et leur place
+
+en: <span class="tag all">every case</span>: written from the code and compared with it by <code>scripts/theory_props_test.py</code> (<code>--block</code> writes it)
+fr: <span class="tag all">tous les cas</span> : écrites à partir du code et comparées avec lui par <code>scripts/theory_props_test.py</code> (<code>--block</code> les écrit)
+
+en: The steps of the two layouts, the note names of each key, the strong root moves and the keys handed to the on-screen Exquis
+fr: Les pas des deux dispositions, les noms de notes de chaque tonalité, les mouvements forts de fondamentale et les tonalités passées à l’Exquis à l’écran
+
+en: <span class="tag all">every case</span>: the browser's one copy of the music theory, <code>hearsight/webui/theory.js</code>, compared with the code and the spec by <code>scripts/theory_js_test.py</code>
+fr: <span class="tag all">tous les cas</span> : la seule copie de la théorie musicale dans le navigateur, <code>hearsight/webui/theory.js</code>, comparée avec le code et la spécification par <code>scripts/theory_js_test.py</code>
+
+en: The drawings: placing the pads, naming them, the part of the device each progression shows, the device sketches, the sliding notes, the arrows, the sound
+fr: Les dessins : placer les pads, les nommer, la partie de l’instrument que montre chaque grille, les croquis de l’instrument, les notes qui glissent, les flèches, le son
+
+en: JavaScript, from that data; checked by eye in both themes, on a desktop and a phone width, when written; not tested since
+fr: du JavaScript, tiré de ces données ; vérifié à l’œil dans les deux thèmes, sur un ordinateur et à la largeur d’un téléphone, au moment de l’écrire ; pas testé depuis
+
+en: The Exquis lights and key (the instrument panel's link to the keyboard, <code>hearsight/webui/exquis_link.js</code>, shared with the live page; <code>docs/guide_exquis.js</code> hands it the chords and the key)
+fr: Les lumières et la tonalité de l’Exquis (le lien du panneau de l’instrument avec le clavier, <code>hearsight/webui/exquis_link.js</code>, partagé avec la page en direct ; <code>docs/guide_exquis.js</code> lui passe les accords et la tonalité)
+
+en: the messages sent to the keyboard: tested on a made-up sequence of chords and keys, in Node, by <code>scripts/guide_page_test.py</code> and <code>scripts/page_test.py</code>; on the device itself: not yet tried from the guides
+fr: les messages envoyés au clavier : testés sur une suite inventée d’accords et de tonalités, dans Node, par <code>scripts/guide_page_test.py</code> et <code>scripts/page_test.py</code> ; sur l’instrument lui-même : pas encore essayé depuis les guides
+
+en: The Dorian vamp's reading: a loop of two chords
+fr: La lecture du vamp dorien : une boucle de deux accords
+
+en: our extension of the loop model: its author says nothing of loops of two chords
+fr: notre extension du modèle des boucles : son auteur ne dit rien des boucles de deux accords
+
+js: ½ step
+fr: ½ ton
+
+js: step
+fr: ton
+
+js: 4th
+fr: quarte
+
+js: tritone
+fr: triton
+
+js: min 6th
+fr: sixte min.
+
+js: maj 6th
+fr: sixte maj.
+
+js: min 7th
+fr: septième min.
+
+js: maj 7th
+fr: septième maj.
+
+js: unison
+fr: unisson
+
+js: half step
+fr: demi-ton
+
+js: whole step
+fr: ton
+
+js: minor third
+fr: tierce mineure
+
+js: major third
+fr: tierce majeure
+
+js: fourth
+fr: quarte
+
+js: fifth
+fr: quinte
+
+js: major sixth
+fr: sixte majeure
+
+js: Exquis layout
+fr: disposition Exquis
+
+js: up-right
+fr: en haut à droite
+
+js: up-left
+fr: en haut à gauche
+
+js: right: up-right − up-left
+fr: à droite : en haut à droite − en haut à gauche
+
+js: two rows up: up-right + up-left
+fr: deux rangées plus haut : en haut à droite + en haut à gauche
+
+js: up a {interval}
+fr: {interval} vers le haut
+
+js: down a {interval}
+fr: {interval} vers le bas
+
+js: right
+fr: à droite
+
+js: two rows up
+fr: deux rangées plus haut
+
+js: straight
+fr: droit
+
+js: turned 60° clockwise
+fr: tourné de 60° dans le sens des aiguilles d’une montre
+
+js: turned 60° counter-clockwise
+fr: tourné de 60° dans le sens inverse des aiguilles d’une montre
+
+js: Exquis
+fr: Exquis
+
+js: Tilted Tonnetz
+fr: Tonnetz incliné
+
+js: Tonnetz held straight
+fr: Tonnetz tenu droit
+
+js: Counter-tilted Tonnetz
+fr: Tonnetz incliné en sens inverse
+
+js: Tilted Exquis
+fr: Exquis incliné
+
+js: 4th-across Tonnetz
+fr: Tonnetz en quartes
+
+js: Most chromatic
+fr: Le plus chromatique
+
+js: Counter-tilted Exquis
+fr: Exquis incliné en sens inverse
+
+js: replaced by the tilted one: less range, notes on two pads
+fr: remplacé par l’incliné : moins d’étendue, des notes sur deux pads
+
+js: rejected: the same range, but notes on two pads
+fr: écarté : la même étendue, mais des notes sur deux pads
+
+js: rejected: no more range than held straight
+fr: écarté : pas plus d’étendue que tenu droit
+
+js: second best: every half step of its range, a shorter one
+fr: deuxième : chaque demi-ton de son étendue, mais une étendue plus courte
+
+js: the longest complete range, fewer notes under the hand
+fr: la plus longue étendue complète, moins de notes sous la main
+
+js: rejected: less range than held straight
+fr: écarté : moins d’étendue que tenu droit
+
+js: Tonnetz layout, every direction reversed
+fr: disposition Tonnetz, toutes les directions inversées
+
+js: neither: right a half step
+fr: aucune des deux : à droite un demi-ton
+
+js: kept
+fr: retenu
+
+js: {pads} pads, the name back after {back}
+fr: {pads} pads, le nom revient au bout de {back}
+
+js: {triangles} chords: the whole cycle of {length}
+fr: {triangles} accords : tout le cycle de {length}
+
+js: {triangles} chords of {length}
+fr: {triangles} accords sur {length}
+
+js: {sides} sides
+fr: {sides} côtés
+
+js: {sides} sides: {regions} whole region
+fr: {sides} côtés : {regions} région entière
+
+js: {sides} sides: {regions} whole regions
+fr: {sides} côtés : {regions} régions entières
+
+js: {low} to {high}: {n} half steps in a row
+fr: {low} à {high} : {n} demi-tons à la suite
+
+js: pad {n}
+fr: pad {n}
+
+js: {a} pads at each end
+fr: {a} pads à chaque bout
+
+js: {a} pads at the low end and {b} at the high end
+fr: {a} pads au bout grave et {b} au bout aigu
+
+js: {a} half steps at each end
+fr: {a} demi-tons à chaque bout
+
+js: {a} half steps at the low end and {b} at the high end
+fr: {a} demi-tons au bout grave et {b} au bout aigu
+
+js: The {pads} pads play {notes} different notes, {span} half steps from pad 0 to pad {last}.
+fr: Les {pads} pads jouent {notes} notes différentes, {span} demi-tons du pad 0 au pad {last}.
+
+js: Green: the complete range, {n} half steps in a row, {low} to {high}, each on a pad.
+fr: En vert : l’étendue complète, {n} demi-tons à la suite, de {low} à {high}, chacun sur un pad.
+
+js: Red: {ends}, outside it: the bass corner on your left, the high one on your right.
+fr: En rouge : {ends}, en dehors : le coin grave à gauche, l’aigu à droite.
+
+js: There the gaps begin: {ends} are on no pad.
+fr: Là commencent les trous : {ends} ne sont sur aucun pad.
+
+js: The strip shows them: one cell for each half step from pad 0's note to pad {last}'s, low to high, the home note ticked in each octave.
+fr: La bande les montre : une case pour chaque demi-ton de la note du pad 0 à celle du pad {last}, du grave à l’aigu, la tonique marquée à chaque octave.
+
+js: ■ Stop
+fr: ■ Arrêter
+
+js: ▶ Play the sweep
+fr: ▶ Jouer le balayage
+
+js: pad
+fr: pad
+
+js: {n} up-right
+fr: {n} en haut à droite
+
+js: {n} down-left
+fr: {n} en bas à gauche
+
+js: {n} up-left
+fr: {n} en haut à gauche
+
+js: {n} down-right
+fr: {n} en bas à droite
+
+js: the home pad itself
+fr: le pad de la tonique lui-même
+
+js: Follow {note}
+fr: Suivre {note}
+
+js: {note} is on the major-third diagonal ({steps} of {home}): it stays put.
+fr: {note} est sur la diagonale de tierces majeures ({steps} depuis {home}) : il ne bouge pas.
+
+js: {note}: {steps} of {home} on the Exquis layout, {other} on the Tonnetz layout.
+fr: {note} : {steps} depuis {home} sur la disposition Exquis, {other} sur la disposition Tonnetz.
+
+js: Round by half steps
+fr: Le tour par demi-tons
+
+js: Round by fifths
+fr: Le tour par quintes
+
+js: Play {chord}
+fr: Jouer {chord}
+
+js: ▶ Play the loop
+fr: ▶ Jouer la boucle
+
+js: The roots on the {layout}
+fr: Les fondamentales sur la {layout}
+
+js: strong move
+fr: mouvement fort
+
+js: weak move
+fr: mouvement faible
+
+js: {label}, arrives on {chords}.
+fr: {label}, arrive sur {chords}.
+
+js: and
+fr: et
+
+js: {label}, keeps moving.
+fr: {label}, continue d’avancer sans se poser.
+
+js: A loop of two chords: reading it this way is our extension of the model.
+fr: Une boucle de deux accords : la lire ainsi est notre extension du modèle.
+
+js: The app's line: {line}
+fr: La ligne de l’appli : {line}
