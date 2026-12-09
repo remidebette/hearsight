@@ -1341,7 +1341,8 @@ def snap_shapes():
     out["shapes.key_sevenths"] = table([(h, m) for h in homes for m in modes.BRIGHTNESS], shapes.key_sevenths)
     out["shapes.key_chord"] = table([(c, h, m) for c, in four[::4] for h in homes for m in ("major", "minor")], shapes.key_chord)
     out |= {f"shapes.{f.__name__}": table([(p, h) for p in shapes.PROGRESSIONS for h in homes], f)
-            for f in (shapes.progression, shapes.steps)}
+            for f in (shapes.progression, shapes.steps, shapes.guide_steps)}
+    out["shapes.guide_tones"] = table([(c,) for c, in four], shapes.guide_tones)
     out["modes.borrowing_notes"] = table([(shapes.notes(c), h, m) for c, in four for h in homes for m in modes.BRIGHTNESS],
                                          modes.borrowing_notes)
     return out

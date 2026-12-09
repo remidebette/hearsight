@@ -95,7 +95,7 @@ JSDoc on its class) is written by `npm run manifest` (the Custom Elements Manife
 
 **A guide as one file** (to publish it, or to read it opened from disk): `npm run guides` builds
 `out/guides/start.html` with the other tabs of the journey (`notes.html`, `chords.html`, `loops.html`, `keys.html`, `moves.html`,
-`change.html`, `shapes.html`, `otherkeys.html`, `chains.html`), the sketchpad `sketch.html` and `layouts.html`, and `proofs.html`, the old `theory.html`, the
+`change.html`, `shapes.html`, `otherkeys.html`, `jazz.html`, `chains.html`), the sketchpad `sketch.html` and `layouts.html`, and `proofs.html`, the old `theory.html`, the
 technical pages (`architecture.html`, `scoring.html`) and the live listener's page (`live.html`) beside them (publish them together: they link to each other by name) (`scripts/build_guides.mjs`, Vite with
 vite-plugin-singlefile), each with its stylesheets, scripts, the music theory, the instrument panel and Lit inside it:
 a double click opens it, figures, sounds and on-screen Exquis included (the guides as written need the app or

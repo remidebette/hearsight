@@ -113,7 +113,7 @@ Tools to learn music composition. Every change should serve one of these:
 
 The music maths (notes, distances, chord moves, loop shapes) is stated and proved in `spec/lean/`
 and explained in the guides, tabs of one journey (`docs/start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, and in their Tools menu the
+`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `jazz.html`, `chains.html`, `proofs.html`, and in their Tools menu the
 sketchpad `sketch.html`; their order, top block and old
 addresses in `docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`, with the glossary that gives each notion its
 home tab and the chips that name one early, `<a class="term" data-term="mode">`; shared code `docs/theory_pages.js`); what is proved, tested or neither, and the mathematics behind it,

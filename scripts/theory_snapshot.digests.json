@@ -361,6 +361,8 @@
 "shapes.flip_union": [72, "c5a71572e1e52125"],
 "shapes.footprint": [20, "5dde3f57cfcafcf8"],
 "shapes.grid_steps": [54, "0be7140b04ccfc01"],
+"shapes.guide_steps": [15, "2ccb71c45e4f052d"],
+"shapes.guide_tones": [75, "e187cd68e3158c40"],
 "shapes.key_chord": [114, "e85ebdeb07da542c"],
 "shapes.key_sevenths": [21, "92b8cc5e5cf055b3"],
 "shapes.lines": [20, "8dbc8cd07e221079"],

@@ -52,11 +52,15 @@ tonic, else another chord of those notes over the tonic (F7/C), else none (a thi
 scale steps up: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7
 ♭VII7; their numerals are theory.numeral's, their borrowing modes.borrowing_notes'.
 
+**Guide tones** (`guide_tones`, `guide_steps`). A chord's third and seventh, the two notes a jazz player keeps in
+the left hand: from chord to chord of a two-five-one they hold or slide a half step (Dm7 G7 Cmaj7: C B B and F F E).
+Where there is no third the suspended note stands in, where there is no seventh the sixth or the diminished seventh.
+
 The spec is spec/lean/MusicSpec/Shapes.lean (shapes.tsv, shapechange.tsv, compared by scripts/spec_test.py): what
 holds for every clock (a voice's step and a pairing's half steps unchanged by transposing and by a mirror; a shape
 mirrored is its distances turned round) and, on 12 notes by `decide`, the footprints, twins, same notes, triads
 inside, the flips' unions, the diminished sevenths' neighbours and the sevenths of the major and minor keys. The
-voices that move (`voices`) and the progressions' moves are tested only.
+voices that move (`voices`), the progressions' moves and the guide tones are tested only.
 
 Limits: the shapes' distances and the grid's steps are the 12-note clock's (on 24 notes the same rules apply to
 other tables). Chords are sets of notes: no inversion, no voicing, no octave.
@@ -451,3 +455,31 @@ def steps(p: Progression, tonic: PitchClass) -> list[Change]:
     """Each move of the progression on `tonic`, as `change` gives it (chords of different sizes too)."""
     cs = progression(p, tonic)
     return [change(a, b) for a, b in itertools.pairwise(cs)]
+
+
+# ---------- guide tones ----------
+
+# The guide tones of a chord, as jazz players voice it: its third and its seventh, the two notes that say what kind of
+# chord it is and that move by the smallest steps from chord to chord (D. Tymoczko, A Geometry of Music, 2011, §10.1,
+# p. 353, the voicings of a ii-V-I). Where a
+# shape has no third, its suspended note takes the third's place (sus4 the fourth, sus2 the second); where it has no
+# seventh, the sixth does (C6: E and A, as jazz charts use a sixth chord in a seventh's place) or the diminished
+# seventh (C°7: E♭ and A). Distances on the 12-note clock, the first held of each list.
+GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3), Interval(5), Interval(2))
+GUIDE_SEVENTHS: tuple[Interval, ...] = (Interval(10), Interval(11), Interval(9))
+
+
+def guide_tones(c: Chord) -> list[PitchClass]:
+    """The chord's guide tones, its third then its seventh, those it has: C7 E B♭; Cmaj7 E B; Cm7 E♭ B♭; Cø7 E♭ B♭;
+    C°7 E♭ A; C6 E A; C9 E B♭ (the ninth is colour); Cadd9 and C E (no seventh); Csus4 F; Caug E."""
+    held = {between(c.root, x) for x in notes(c)}
+    picked = [next((d for d in ds if d in held), None) for ds in (GUIDE_THIRDS, GUIDE_SEVENTHS)]
+    return [up(c.root, d) for d in picked if d is not None]
+
+
+def guide_steps(p: Progression, tonic: PitchClass) -> list[list[triads.VoiceMove]]:
+    """Each move of the progression on `tonic`, guide tones only: the voices that move from one chord's guide tones
+    to the next's (triads.voices: a tone both hold stays). ii7 V7 Imaj7 in C: Dm7 F C to G7 F B, C→B down a half step,
+    F stays; then to Cmaj7 E B, F→E down a half step, B stays: the two lines C B B and F F E."""
+    cs = progression(p, tonic)
+    return [triads.voices(guide_tones(a), guide_tones(b)) for a, b in itertools.pairwise(cs)]

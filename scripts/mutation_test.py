@@ -2158,6 +2158,15 @@ MUTANTS = [
     ("hearsight/webui/theory.js", "const keyOf = (/** @type {Pad[]} */ ps) => [spread(ps), -ps.reduce((t, [a, b]) => t + a - b, 0),",
      "const keyOf = (/** @type {Pad[]} */ ps) => [spread(ps), ps.reduce((t, [a, b]) => t + a - b, 0),",
      "the browser's footprints reaching left on a tie"),
+    ("hearsight/shapes.py", "GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3), Interval(5), Interval(2))",
+     "GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3))",
+     "a suspended chord given no guide tone in place of its third"),
+    ("hearsight/shapes.py", "    return [triads.voices(guide_tones(a), guide_tones(b)) for a, b in itertools.pairwise(cs)]",
+     "    return [triads.voices(guide_tones(a), guide_tones(a)) for a, b in itertools.pairwise(cs)]",
+     "the guide tones' steps taken from a chord to itself"),
+    ("hearsight/webui/theory.js", "export const GUIDE_THIRDS = [4, 3, 5, 2], GUIDE_SEVENTHS = [10, 11, 9];",
+     "export const GUIDE_THIRDS = [4, 3], GUIDE_SEVENTHS = [10, 11, 9];",
+     "the browser's suspended chords given no guide tone in place of their third"),
     ("hearsight/webui/theory.js", "    if (held.every((x) => own.includes(x)) && !found.some((t) => sameSet(chordNotes(...t), held))) found.push([r, kind]);",
      "    if (held.every((x) => own.includes(x))) found.push([r, kind]);",
      "the browser's triads inside: an augmented triad named three times"),
@@ -2176,11 +2185,11 @@ MUTANTS = [
      "the page of shapes centres figure A's grid on the chord, not the key: the grid moves when a chord is picked"),
     ("docs/shapes.html", '    const mode = minor ? "minor" : "major", foot = place(c, tonic, at);', '    const mode = "major", foot = place(c, tonic, at);',
      "the page of shapes reads figure B's numerals in the major key in a minor key too"),
-    ("docs/shapes.html", "cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));",
+    ("docs/jazz.html", "cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));",
      "cs.forEach((c) => feet.push(place(c, tonic, CENTRE)));",
-     "the page of shapes draws each chord of a progression near the middle, not near the chord before"),
-    ("docs/shapes.html", '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`', '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↓" : "↑"}${size(m.steps)}`',
-     "the page of shapes says a voice going up goes down"),
+     "the Jazz tab draws each chord of a progression near the middle, not near the chord before"),
+    ("docs/jazz.html", '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`', '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↓" : "↑"}${size(m.steps)}`',
+     "the Jazz tab says a voice going up goes down"),
     # keys and modes (hearsight/modes.py: the chain, the modes one note apart, a loop as a mode or a mixture; theory.js's port)
     ("hearsight/modes.py", "    return [generator * (start + j) % clock for j in range(size)]",
      "    return [generator * (start + j + 1) % clock for j in range(size)]",
@@ -2670,6 +2679,12 @@ MUTANTS = [
      "a note's fill goes out at once at its end, with no fade (the live page and the guides)"),
     ("hearsight/webui/instrument_panel.js", 'export const FIRST = "piano";', 'export const FIRST = "exquis";',
      "a first visit shows the Exquis's pads, not the piano everyone knows"),
+    # The Jazz tab's guide tones (docs/jazz.html, figure J1)
+    ("docs/jazz.html", "foot: feet[i], guides: Theory.guideTones(c) }; });", "foot: feet[i], guides: Theory.shapeNotes(c) }; });",
+     "the Jazz figure's guide tones every note of the chord"),
+    ("docs/jazz.html", "const a = chords[i], b = chords[i + 1], kept = a.guides.filter((x) => b.guides.includes(x));",
+     "const a = chords[i], b = chords[i + 1], kept = a.guides;",
+     "the Jazz figure's guide tones all said kept"),
     # Richer chords' new figures (docs/shapes.html)
     ("docs/shapes.html", 'const a = chord([tonic, Theory.TABLES.shapeTables.kind[shape] === "min" ? "m" : ""]), b = chord([tonic, shape]);',
      'const a = chord([tonic, ""]), b = chord([tonic, shape]);',
@@ -2715,7 +2730,7 @@ def remove_copy(copy):
 # The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
 GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+               "otherkeys.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):

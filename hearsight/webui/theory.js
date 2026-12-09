@@ -144,8 +144,11 @@
      sevenths(mode), keyChord(c, tonic, mode), keySevenths(tonic, mode), borrowingNotes(heard, home, mode),
                     PROGRESSIONS, progression(p, tonic), progressionSteps(p, tonic)    shapes.sevenths, key_chord,
                     key_sevenths, modes.borrowing_notes, shapes.PROGRESSIONS, progression and steps: a mode's seven
-                    sevenths with numerals, a chord's numeral and borrowing in a key, the presets of the page of
-                    shapes on a home note and their moves
+                    sevenths with numerals, a chord's numeral and borrowing in a key, the presets of the Jazz
+                    tab (docs/jazz.html) on a home note and their moves
+     GUIDE_THIRDS, GUIDE_SEVENTHS, guideTones(c), guideSteps(p, tonic)    shapes.GUIDE_THIRDS, GUIDE_SEVENTHS,
+                    guide_tones and guide_steps: a chord's third and seventh (Dm7: F C), and the voices that move
+                    between the guide tones of a progression's chords (C→B, then F→E in ii7 V7 Imaj7)
    Kinds are pitch.Kind's: "maj", "min", "dim", "aug".
 
    Limits: an ES module (no build step), its API the named exports above (`import * as Theory from "./theory.js"`
@@ -919,6 +922,19 @@ export const progression = (p, tonic) => p.chords.map(([d, s]) => /** @type {Sha
 // Each move of a progression on `tonic` (shapes.steps)
 /** @param {Progression} p  @param {number} tonic  @returns {ShapeChange[]} */
 export const progressionSteps = (p, tonic) => { const cs = progression(p, tonic); return cs.slice(1).map((b, i) => shapeChange(cs[i], b)); };
+// A chord's guide tones, its third then its seventh, those it has (shapes.guide_tones): the first of GUIDE_THIRDS it
+// holds (a suspended note where there is no third), then the first of GUIDE_SEVENTHS (the sixth or the diminished
+// seventh where there is no seventh). C7 E B♭, C°7 E♭ A, C6 E A, Csus4 F. Distances on the 12-note clock
+export const GUIDE_THIRDS = [4, 3, 5, 2], GUIDE_SEVENTHS = [10, 11, 9];
+/** @param {Shaped} c  @returns {number[]} */
+export function guideTones(c) {
+  const held = shapeNotes(c).map((x) => between(c[0], x));
+  return [GUIDE_THIRDS, GUIDE_SEVENTHS].map((ds) => ds.find((d) => held.includes(d))).filter((d) => d !== undefined).map((d) => up(c[0], /** @type {number} */ (d)));
+}
+// Each move of a progression on `tonic`, guide tones only (shapes.guide_steps): voices from one chord's guide tones to
+// the next's, a tone both hold staying
+/** @param {Progression} p  @param {number} tonic  @returns {VoiceMove[][]} */
+export const guideSteps = (p, tonic) => { const cs = progression(p, tonic); return cs.slice(1).map((b, i) => voices(guideTones(cs[i]), guideTones(b))); };
 
 // The Tonnetz on a torus (triads.torus_position, torus_note, torus_cell; proved in spec/lean/MusicSpec/Torus.lean). On
 // 12 notes three major thirds make the octave and four minor thirds, so the Tonnetz is a sheet of 3 by 4 places with

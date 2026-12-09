@@ -1769,10 +1769,18 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     shapes; `triads.pairings`, `voices`; `MusicSpec/Shapes.lean`): the footprint (the drawing with the least sum of
     grid steps between every two notes: ours), the mirror of each shape (7 ↔ ø7, maj9 ↔ m9; m6 → 7 one way), the
     chords one voice a half step away, the triads inside each shape, the seven sevenths of each mode; figures A
-    "The shapes", B "Change a seventh chord", C "Progressions with shapes"; one fixed grid per key. Sources:
+    "The shapes", B "Change a seventh chord"; C "Progressions with shapes" moved to the tab Jazz as figure J1 (entry
+    17b); one fixed grid per key. Sources:
     Tymoczko (Bridges 2009, p. 33; MTO 2010), Cohn (*Audacious Euphony*, pp. 6, 150-158), Douthett and
     Steinbach's P(m,n). **Left:** not heard by anyone; shapes on other clocks proved for their distances only;
     chord-scale names and voicings (drop 2, shells) not built; Tymoczko's *A Geometry of Music* not cited for it.
+17b. **Jazz**, a tab after Other keys (`docs/jazz.html`): figure J1, the progressions of sevenths moved from Richer
+    chords (`shapes.html#progressions` forwards), with a switch "Whole chords | Guide tones only": each chord's third
+    and seventh drawn and played over its root (`shapes.guide_tones`, `guide_steps`; `theory.js`'s `guideTones`,
+    `guideSteps`; a suspended note or a sixth stands in where there is none, our rule). Source: Tymoczko, *A Geometry
+    of Music*, §10.1, p. 353. Tested, not in the spec. **Left:** not heard by anyone; the guide tones in Lean
+    (`GuideTones.lean`), tensions and avoid notes, a ladder from a loop to its reharmonisations, forms (turnarounds,
+    blues, rhythm changes), Coltrane's major-third cycles: the plan's later pull requests.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step
     along the chain of a generator changes one note; on 12 notes each mode is a window of seven fifths; Locrian
@@ -1872,10 +1880,10 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     of the maths should not be frightened; notions grow from tab to tab and none is taken for granted; something
     to play as early as possible; the maths last; the live listener a tool, not the main page.
     - *The journey* (`docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`): tabs Start, Notes, Chords,
-      Loops, Modes, Moves, Map, Sevenths, Keys, Math, Proofs (one word each in the row, the plain name as title:
+      Loops, Modes, Moves, Map, Sevenths, Keys, Jazz, Math, Proofs (one word each in the row, the plain name as title:
       Start, Notes, Chords, Loops, Bright and dark, Moves that work, The map of chords, Richer chords, Other keys,
-      Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`; a Tools menu (the
+      Jazz, Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
+      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `jazz.html`, `chains.html`, `proofs.html`; a Tools menu (the
       live listener, the sketchpad, the layouts; inside the app its live and study mode); Previous / Next at each
       page's foot; `theory.html` forwards every old address.
     - *Rules of a page*: the first screen is one figure to play, two sentences and one "Try", no formula,

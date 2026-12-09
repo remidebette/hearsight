@@ -45,7 +45,7 @@ its functions are ports of the Python's. This runs the file in Node, without a b
               ringed notes, twin, same notes and triads inside; every chord's names and notes; the mirrors; the 75
               chords of four notes, the 5,625 changes between them, the 74 others from each, ranked and the
               neighbours; the notes added to each triad and its flips' unions; the sevenths of the 7 modes on the 12
-              home notes with numerals and borrowing; figure C's progressions; step, pairings, steps_apart,
+              home notes with numerals and borrowing; the Jazz tab's progressions and their guide tones; step, pairings, steps_apart,
               largest_apart and voices from each three- and four-note shape (shapes.tsv, shapechange.tsv,
               shapetriads.tsv, modesevenths.tsv)
   towers      the diminished seventh chords between the P and R cycles: each triad's chord, the eight notes of its P
@@ -217,7 +217,7 @@ def tables():
 def shape_tables():
     """What the port of hearsight/shapes.py needs: the groups the guide shows (GROUPS), how a shape is written after
     the root and in words (SHOWN, WORDS), its numeral's suffix and kind (theory.SUFFIX and kind), the pads searched for
-    a footprint (REACH) and figure C's progressions (PROGRESSIONS). The shapes' distances are TABLES.qualities."""
+    a footprint (REACH) and the Jazz tab's progressions (PROGRESSIONS). The shapes' distances are TABLES.qualities."""
     every = shapes.SHAPES
     return {
         "groups": {g: list(ss) for g, ss in shapes.GROUPS.items()}, "shown": dict(shapes.SHOWN), "words": dict(shapes.WORDS),
@@ -431,6 +431,8 @@ process.stdin.on("end", () => {
   out.keyChord = T.SEVENTHS.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => { const k = T.keyChord(c, h, m.name); return k.numeral + "/" + k.borrowed; })));
   out.progressions = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
     T.progressionSteps(p, h).map((x) => [sh(x.chord), x.kept.join("."), x.halfSteps, x.largest, vs(x.moves)].join("/")).join(" ")));
+  out.guideTones = T.ALL_SHAPED.map((c) => T.guideTones(c).join(","));
+  out.guideSteps = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.guideSteps(p, h).map(vs).join(" ")));
   const small = [...T.SHAPE_GROUPS["three notes"], ...T.FOUR];
   out.voices = small.flatMap((a) => T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).map((b) => { const xs = T.shapeNotes([0, a]), ys = T.shapeNotes(b);
     return [T.stepsApart(xs, ys), T.largestApart(xs, ys), vs(T.voices(xs, ys)), T.pairings(xs, ys).length].join("\t"); }));
@@ -632,11 +634,15 @@ def shape_checks(report, got, item, vl):
            "modes.borrowing_notes)", got["keyChord"],
            [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
             for n in modes.BRIGHTNESS])
-    report("the progressions of figure C on the 12 home notes, each move's notes kept, half steps and voices "
+    report("the progressions of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
            "(shapes.progression, steps)", got["progressions"],
            [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
                "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
                for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+    report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"],
+           [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL])
+    report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
+           got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:
