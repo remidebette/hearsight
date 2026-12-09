@@ -1404,6 +1404,9 @@ def	Shapes.tensions	propext, Classical.choice, Quot.sound	Shapes.Shaped → List
 def	Shapes.avoidNotes	propext, Classical.choice, Quot.sound	Shapes.Shaped → List PC → Option (List PC)	4661789102005308039
 theorem	Shapes.major_avoid_notes	propext, Classical.choice, Quot.sound	List.map (fun k => (Shapes.seventhOn 5 k).bind fun c => Shapes.avoidNotes c (modeSteps 5)) (List.range 7) = [some [5], some [], some [5, 0], some [], some [0], some [5], some [0]] ∧ ((List.range 7).all fun k => Option.map List.length ((Shapes.seventhOn 5 k).bind fun c => Shapes.tensions c (modeSteps 5)) == some 3) = true
 theorem	Shapes.tensions_outside	propext, Classical.choice, Quot.sound	Shapes.tensions (1, "7") (modeSteps 5) = none
+def	Shapes.coltraneCycle	propext	PC → List Shapes.Shaped	11407939891015486596
+theorem	Shapes.coltrane_homes	propext, Classical.choice, Quot.sound	∀ (r : PC), List.map (fun x => x.fst) (List.filter (fun x => x.snd == "maj7") (Shapes.coltraneCycle r)) = [r + 8, r + 8 + 8, r + 8 + 8 + 8] ∧ r + 8 + 8 + 8 = r
+theorem	Shapes.coltrane_dominants	propext, Classical.choice, Quot.sound	∀ (r : PC),   (((Shapes.coltraneCycle r).zip (Shapes.coltraneCycle r).tail).all fun x =>       match x with       | (a, b) => a.snd != "7" || a.fst == b.fst + 7) =     true
 def	ModeChain.chainNote		{n : Nat} → [NeZero n] → Fin n → Nat → Fin n	6268655432083919258
 def	ModeChain.window		{n : Nat} → [NeZero n] → Fin n → Nat → Nat → List (Fin n)	9625397331552685280
 theorem	ModeChain.chainNote_add	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (a b : Nat), ModeChain.chainNote g (a + b) = ModeChain.chainNote g a + ModeChain.chainNote g b
