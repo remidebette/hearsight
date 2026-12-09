@@ -800,6 +800,15 @@
               ]
             },
             {
+              "kind": "method",
+              "name": "onNotes",
+              "parameters": [
+                {
+                  "name": "listener"
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "store",
               "type": {
