@@ -16,10 +16,6 @@ try {
   if (t) document.documentElement.dataset.theme = t;
 } catch (e) { /* no storage */ }
 </script>
-<script>
-// the story opens on stage: the tabs wait for the key bar (theory_pages.css, st-onstage), even before the story's script runs
-if (!location.hash || location.hash === "#st-hero") document.documentElement.classList.add("st-onstage");
-</script>
 <script src="guide_site.js"></script>
 <script src="guide_theory.js"></script>
 <script src="guide_sound.js"></script>
@@ -74,8 +70,10 @@ C G Am F. Pick one:</p>
 <p>Each one is a new hand shape on the piano, and songs finger the same loop differently. Let it play and scroll on.</p>
 <p class="st-more">Further: <a href="loops.html">Loops</a>, make your own.</p>
 </div></section>
-<section class="st-step st-gap" id="st-notes" data-step="4" aria-label="The notes leave the piano for the map"></section>
-<section class="st-step" id="st-map" data-step="5"><div class="st-card">
+<section class="st-step st-gap" id="st-notes" data-step="4" aria-label="The notes leave the piano and line up"></section>
+<section class="st-step st-gap" id="st-stand" data-step="5" aria-label="The line of notes, cut in four, stands up"></section>
+<section class="st-step st-gap" id="st-land" data-step="6" aria-label="The four runs land on the map"></section>
+<section class="st-step" id="st-map" data-step="7"><div class="st-card">
 <p class="st-eyebrow">4 · The map</p>
 <h2>The same notes, <em>on a map</em></h2>
 <p>Cut the line into four runs of three and stand them up: here a
@@ -87,7 +85,7 @@ right, a <a class="term" href="notes.html#steps" data-term="third">minor third</
 <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.</p>
 <p class="st-more">Further: <a href="change.html">The map of chords</a>, where to go next from each triangle.</p>
 </div></section>
-<section class="st-step" id="st-triangles" data-step="6"><div class="st-card">
+<section class="st-step" id="st-triangles" data-step="8"><div class="st-card">
 <p class="st-eyebrow">5 · Two shapes</p>
 <h2>Bright points <em>up</em>, dark points <em>down</em></h2>
 <p>Every small triangle is a <a class="term" href="chords.html" data-term="chord">chord</a>. Pointing up, a
@@ -97,7 +95,7 @@ note: learn one, know them all.</p>
 <p>Tap two triangles that share a side: only one note changes.</p>
 <p class="st-more">Further: <a href="chords.html">Chords</a>, the two kinds on any note.</p>
 </div></section>
-<section class="st-step" id="st-instrument" data-step="7"><div class="st-card">
+<section class="st-step" id="st-instrument" data-step="9"><div class="st-card">
 <p class="st-eyebrow">6 · Your turn</p>
 <h2>Tap, listen, <em>look</em></h2>
 <p>On every page, what you tap plays. The <strong>Instrument</strong> button, bottom right
@@ -130,16 +128,16 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
 <li><a href="chords.html">Chords</a><span>Build the two commonest
 <a class="term" href="chords.html" data-term="chord">chords</a> on any note, one bright, one sad.</span></li>
 <li><a href="loops.html">Loops</a><span>Make a loop of your own and change it one place at a time.</span></li>
-<li><a href="keys.html">Bright and dark</a><span>Make a loop brighter or darker by choosing which note feels like
+<li><a href="keys.html">Modes</a><span>Make a loop brighter or darker by choosing which note feels like
 home.</span></li>
-<li><a href="moves.html">Moves that work</a><span>Use the moves that come home, lift or add tension, and know their
+<li><a href="moves.html">Moves</a><span>Use the moves that come home, lift or add tension, and know their
 names.</span></li>
-<li><a href="change.html">The map of chords</a><span>See on one map where you can go next, and which notes stay.</span></li>
-<li><a href="shapes.html">Richer chords</a><span>Add one more note, or a colour, to a plain three-note sound.</span></li>
-<li><a href="otherkeys.html">Other keys</a><span>Move a loop to another home, and tell which homes are near.</span></li>
-<li><a href="chains.html">Math fun</a><span>Follow chains round the map that come back where they started, and turn
+<li><a href="change.html">Map</a><span>See on one map where you can go next, and which notes stay.</span></li>
+<li><a href="shapes.html">Sevenths</a><span>Add one more note, or a colour, to a plain three-note sound.</span></li>
+<li><a href="otherkeys.html">Keys</a><span>Move a loop to another home, and tell which homes are near.</span></li>
+<li><a href="chains.html">Math</a><span>Follow chains round the map that come back where they started, and turn
 music upside down.</span></li>
-<li><a href="proofs.html">What is proved</a><span>See which of these rules a computer has checked, and where they come
+<li><a href="proofs.html">Proofs</a><span>See which of these rules a computer has checked, and where they come
 from.</span></li>
 </ol>
 
@@ -273,7 +271,8 @@ on a computer).</li>
   const steps = [...story.querySelectorAll(".st-step")], rail = story.querySelector(".st-rail");
   // the rail: a mark for each step, the gap's hidden (its scroll is the notes' journey to the map, nothing to read)
   let n = 0;
-  rail.innerHTML = steps.map((e, i) => `<a href="#${e.id}" aria-label="${i ? "Step " + ++n : "The title"}"${e.classList.contains("st-gap") ? " hidden" : ""}></a>`).join("");
+  rail.innerHTML = steps.map((e, i) => e.classList.contains("st-gap") ? `<a href="#${e.id}" hidden></a>`
+    : `<a href="#${e.id}" aria-label="${i ? "Step " + ++n : "The title"}"></a>`).join("");
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card")).filter(Boolean);   // the gap (st-gap) has none
   const cue = story.querySelector(".st-cue");
@@ -298,13 +297,25 @@ on a computer).</li>
     const h = (340 * w) / 720;
     return { piano: [370 - w / 2, 220 - h / 2, w, h], map: MAP };
   };
+  // The drawing's own clock t, from the scroll s: each step a still picture where the scroll stops (the page snaps to
+  // the steps, theory_pages.css), t moving between them with the scroll. The loop's step (s = 3) holds the piano (t =
+  // 2); the journey to the map, the heart of the story, has three steps of its own with no card (st-gap): the notes
+  // lined up and the piano gone (s = 4), the runs standing (5), landed (6); then the map whole (7), its triangles (8)
+  const KEYS = [[0, 0], [1, 1], [2, 2], [3, 2], [4, 2.9], [5, 3.3], [6, 3.6], [7, 4.1], [8, 5], [9, 6]];
+  const TRIS = 8;   // the step from which the triangles take the keyboard's focus
+  function clock(s) {
+    for (let i = 1; i < KEYS.length; i++) {
+      const [s0, t0] = KEYS[i - 1], [s1, t1] = KEYS[i];
+      if (s <= s1) return t0 + ((t1 - t0) * clamp((s - s0) / (s1 - s0)));
+    }
+    return KEYS[KEYS.length - 1][1];
+  }
   let s = -1, step = -1, onKeys = true, looping = false;
   function draw(next) {
     if (still.matches) next = Math.round(next);
     if (next === s) return;
     s = next;
-    // the loop's step (3) holds the piano as the second step leaves it: the drawing's own clock t stops at 2 there
-    const t = s - clamp(s - 2, 0, 1);
+    const t = clock(s);
     // On the drawing's clock t: 2.1 to 2.55 the notes line up; 2.45 to 2.9 the piano goes; 3 to 3.3 the runs stand up side by side, their tops
     // (D, F, G♯, B) level; 3.3 to 3.6 they slide down onto the map, 0 to 3 rows; 3.6 to 3.85 the other notes come
     // in; 3.85 to 4.1 those outside the figure fade
@@ -325,7 +336,8 @@ on a computer).</li>
     const named = span(t, 0.45, 0.95), gone = 1 - close;
     // the line from C to B: piano keys, a row, then cut in four runs of three, each turned upright onto its place on
     // the map, its lowest note at the bottom
-    const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand);
+    // a run keeps its notes close while it turns upright, and spreads to the map's rows only as it lands
+    const ang = (stand * Math.PI) / 2, gap = mix(58, 208, settle);
     for (const d of DOTS) {
       // standing, a run is over its column with its lowest note on row 1, C's; settling, it slides down onto the
       // column, a row more for each run to the right
@@ -360,7 +372,7 @@ on a computer).</li>
       // a new step starts with nothing lit (but C, E and G ringed, by the stylesheet)
       for (const n of svg.querySelectorAll(".snd, .tr.on")) n.classList.remove("snd", "on");
       marks.forEach((m, i) => m.toggleAttribute("aria-current", i === step));
-      for (const t of tris.children) t.setAttribute("tabindex", step >= 6 ? 0 : -1);
+      for (const t of tris.children) t.setAttribute("tabindex", step >= TRIS ? 0 : -1);
       const open = document.querySelector(".gx-open-btn");
       if (open) open.classList.toggle("st-call", step === steps.length - 1);
     }
@@ -372,20 +384,24 @@ on a computer).</li>
       if (r.top <= innerHeight * 0.12) next = i + clamp(-r.top / r.height);   // a link to a step leaves the bar's height above it
     });
     draw(next);
-    // the cards fade as they leave: at the window's edges, and on a narrow window before they pass over the drawing
+    // the cards fade as they leave: at the window's edges, and on a narrow window (the drawing above, the card under
+    // it) as their step's slide leaves
     const H = innerHeight, narrow = svg.getBoundingClientRect().left < 40;
     for (const c of cards) {
       const r = c.getBoundingClientRect();
       // the opening card fades as the story starts, wherever it is
       const o = c === cards[0] ? 1 - span(s, 0.3, 0.85)
-        : narrow ? clamp((r.top - H * 0.2) / (H * 0.25))
+        : narrow ? clamp(1 - Math.abs(c.closest(".st-step").getBoundingClientRect().top) / (H * 0.45))
         : clamp(Math.min(r.bottom / (H * 0.3), (H - r.top) / (H * 0.3)));
       c.style.opacity = o.toFixed(3);
       c.style.visibility = o < 0.02 ? "hidden" : "";
     }
     // the key and sound bar stays out of the way while the stage fills the window
     const r = story.getBoundingClientRect();
-    document.documentElement.classList.toggle("st-onstage", r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5);
+    // and so do the tabs (st-tabsaway), but not on the opening: a first visit sees them before the story starts
+    const on = r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5;
+    document.documentElement.classList.toggle("st-onstage", on);
+    document.documentElement.classList.toggle("st-tabsaway", on && s > 0.4);
   }
   let queued = false;
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; read(); }); } };
