@@ -290,7 +290,7 @@ var GuideSound = (function () {
       tonnetzName = v;
       keep(TONNETZ_KEY, v);
     });
-    tz.select.title = "What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (notes, sides, any notes swept)";
+    tz.select.title = "What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes";
     element.appendChild(tz.label);
     element.appendChild(arp.label);
     element.appendChild(label);
