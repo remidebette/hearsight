@@ -336,7 +336,8 @@ on a computer).</li>
     const named = span(t, 0.45, 0.95), gone = 1 - close;
     // the line from C to B: piano keys, a row, then cut in four runs of three, each turned upright onto its place on
     // the map, its lowest note at the bottom
-    const ang = (stand * Math.PI) / 2, gap = mix(58, 208, stand);
+    // a run keeps its notes close while it turns upright, and spreads to the map's rows only as it lands
+    const ang = (stand * Math.PI) / 2, gap = mix(58, 208, settle);
     for (const d of DOTS) {
       // standing, a run is over its column with its lowest note on row 1, C's; settling, it slides down onto the
       // column, a row more for each run to the right
