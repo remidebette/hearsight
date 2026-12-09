@@ -383,13 +383,14 @@ on a computer).</li>
       if (r.top <= innerHeight * 0.12) next = i + clamp(-r.top / r.height);   // a link to a step leaves the bar's height above it
     });
     draw(next);
-    // the cards fade as they leave: at the window's edges, and on a narrow window before they pass over the drawing
+    // the cards fade as they leave: at the window's edges, and on a narrow window (the drawing above, the card under
+    // it) as their step's slide leaves
     const H = innerHeight, narrow = svg.getBoundingClientRect().left < 40;
     for (const c of cards) {
       const r = c.getBoundingClientRect();
       // the opening card fades as the story starts, wherever it is
       const o = c === cards[0] ? 1 - span(s, 0.3, 0.85)
-        : narrow ? clamp((r.top - H * 0.2) / (H * 0.25))
+        : narrow ? clamp(1 - Math.abs(c.closest(".st-step").getBoundingClientRect().top) / (H * 0.45))
         : clamp(Math.min(r.bottom / (H * 0.3), (H - r.top) / (H * 0.3)));
       c.style.opacity = o.toFixed(3);
       c.style.visibility = o < 0.02 ? "hidden" : "";
