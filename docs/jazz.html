@@ -320,9 +320,10 @@ TheoryPages.run(function (g) {
     });
     const guideMoves = Theory.guideSteps(p, tonic).map((ms, i) => {
       const a = chords[i], b = chords[i + 1], kept = a.guides.filter((x) => b.guides.includes(x));
+      const said = { from: a.name, to: b.name, a: a.guides.map((x) => names[x]).join(" "), b: b.guides.map((x) => names[x]).join(" "),
+        kept: kept.length ? t("keeps {notes}", { notes: list(kept.map((x) => names[x]), and) }) : t("keeps no note"), voices: voicesText(ms, names) };
       return { moves: ms, kept,
-        words: t("{from} → {to}, {a} to {b}: {kept}", { from: a.name, to: b.name, a: a.guides.map((x) => names[x]).join(" "), b: b.guides.map((x) => names[x]).join(" "),
-          kept: kept.length ? t("keeps {notes}", { notes: list(kept.map((x) => names[x]), and) }) : t("keeps no note") }) + (ms.length ? "; " + voicesText(ms, names) : "") };
+        words: ms.length ? t("{from} → {to}, {a} to {b}: {kept}; {voices}", said) : t("{from} → {to}, {a} to {b}: {kept}", said) };
     });
     const own = Theory.keySevenths(tonic, minor ? "minor" : "major").map((k) => ({ chord: k.chord, name: Theory.shapeName(k.chord, names), numeral: k.numeral }));
     return { name: p.name, chords, moves, guideMoves, own, patch: gridPatch(tonic) };
@@ -532,8 +533,8 @@ TheoryPages.run(function (g) {
     if (fm.at > 0) arrows.push(...voiceArrows(f.chords[fm.at - 1].foot, f.chords[fm.at].foot, f.moves[fm.at - 1].moves));
     drawGrid(document.getElementById("fm-svg"), f.patch, lit, arrows, [], `${f.name}: ${f.chords.map((c) => c.name).join(" ")}`);
     const now = f.chords[fm.at];
-    document.getElementById("fm-say").textContent = `${fm.at + 1} of ${f.chords.length}: ${now.name} (${now.numeral}).` +
-      (fm.at ? ` ${f.moves[fm.at - 1].words}.` : "");
+    document.getElementById("fm-say").textContent = GuideSite.t("{n} of {total}: {chord} ({numeral}).", { n: fm.at + 1, total: f.chords.length, chord: now.name,
+      numeral: now.numeral }) + (fm.at ? ` ${f.moves[fm.at - 1].words}.` : "");
   }
   const fmPlay = document.getElementById("fm-play");
   document.getElementById("fm-fig").addEventListener("click", (e) => {

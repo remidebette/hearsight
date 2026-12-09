@@ -240,6 +240,9 @@ fr: {from} → {to} : {kept} ; {voices} : {steps}, {ways}
 js: {from} → {to}: {kept}: {steps}
 fr: {from} → {to} : {kept} : {steps}
 
+js: {from} → {to}, {a} to {b}: {kept}; {voices}
+fr: {from} → {to}, {a} vers {b} : {kept} ; {voices}
+
 js: {from} → {to}, {a} to {b}: {kept}
 fr: {from} → {to}, {a} vers {b} : {kept}
 
