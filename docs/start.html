@@ -394,10 +394,10 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // The steps are slides. Inside the story a wheel turn, a swipe or a key (arrows, Page Up and Down, space) goes one
   // step on or back, and the page itself moves there at a set pace, the drawing following: a step of the journey to
   // the map (steps 3 to 8) takes MORPH ms, any other STEP ms, so that the morph can be watched however hard the wheel
-  // is turned. Turns that come while a move plays, and a trackpad's glide after it (until GAP ms with none), are
-  // taken as the same turn. Below the story the page scrolls as any page; a scroll that ends between two steps (the
+  // is turned. Turns that come while a move plays are the same turn; the page then rests PAUSE ms on the step, and a
+  // wheel still turning after that (or a trackpad's glide) goes on to the next one. Below the story the page scrolls as any page; a scroll that ends between two steps (the
   // scroll bar, scrolling up out of the page below) is carried to the nearer one.
-  const STEP = 900, MORPH = 1800, GAP = 220;
+  const STEP = 700, MORPH = 1400, PAUSE = 450;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
   let moving = null, quietAt = 0;
@@ -413,7 +413,7 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
       if (moving !== go) return;
       const k = clamp((now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
-      if (k < 1) requestAnimationFrame(frame); else { moving = null; quietAt = performance.now() + GAP; }
+      if (k < 1) requestAnimationFrame(frame); else { moving = null; quietAt = performance.now() + PAUSE; }
     };
     requestAnimationFrame(frame);
   }
@@ -423,14 +423,14 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   function turn(dir) {
     if (moving) return true;
     if (!inStory(dir)) return false;
-    if (performance.now() < quietAt) { quietAt = performance.now() + GAP; return true; }
+    if (performance.now() < quietAt) return true;
     const i = here(), at = Math.abs(topOf(i) - scrollY) < 3;
     playTo(dir > 0 ? i + 1 : at ? i - 1 : i, i);
     return true;
   }
   addEventListener("wheel", (e) => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
-    if (turn(Math.sign(e.deltaY))) { e.preventDefault(); if (moving) quietAt = performance.now() + GAP; }
+    if (turn(Math.sign(e.deltaY))) e.preventDefault();
   }, { passive: false });
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
