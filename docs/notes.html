@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" aria-current="page" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" aria-current="page" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -42,58 +42,45 @@ try {
 <main>
 <header>
   <h1>Notes</h1>
-  <p class="sub">Music is made of twelve notes, and after the twelfth they start again. Tap a note on the clock to hear
-  it.</p>
+  <p class="sub">Twelve notes, repeating every octave. Tap the clock to hear them.</p>
 </header>
 
 <h2 id="clock">Twelve notes round a clock</h2>
 <figure id="clock-fig">
 <div class="clocks"><svg id="clock-svg" viewBox="0 0 280 280" role="group" aria-labelledby="f1-t"><title id="f1-t">The twelve notes round a clock, a half step apart; tap a note to hear it</title><circle cx="140" cy="140" r="108" class="ring"/><g class="nd" data-pc="0"><circle cx="140" cy="32" r="20"/><text x="140" y="32" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd" data-pc="1"><circle cx="194" cy="46" r="20"/><text x="194" y="46" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="2"><circle cx="234" cy="86" r="20"/><text x="234" y="86" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="3"><circle cx="248" cy="140" r="20"/><text x="248" y="140" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="4"><circle cx="234" cy="194" r="20"/><text x="234" y="194" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd" data-pc="5"><circle cx="194" cy="234" r="20"/><text x="194" y="234" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd" data-pc="6"><circle cx="140" cy="248" r="20"/><text x="140" y="248" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="7"><circle cx="86" cy="234" r="20"/><text x="86" y="234" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd" data-pc="8"><circle cx="46" cy="194" r="20"/><text x="46" y="194" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="9"><circle cx="32" cy="140" r="20"/><text x="32" y="140" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd" data-pc="10"><circle cx="46" cy="86" r="20"/><text x="46" y="86" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="11"><circle cx="86" cy="46" r="20"/><text x="86" y="46" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g></svg></div>
 <p class="loopbar"><button type="button" id="clock-run" data-seq data-label="Play all twelve">Play all twelve</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> tap C, then the note next to it, and on round the
-clock; or play all twelve and back to C. On the keyboard: start anywhere and play every note, black and white, up to the
-next note with the same name.<br><b class="cap cap-ear">Listen for</b> does the last C sound like the first one, only higher?</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> tap around the clock, or press Play all twelve.<br><b class="cap cap-ear">Listen for</b> the last C echoing the first, one octave higher.</span>
 <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<p>From one note to the very next is a <strong>half step</strong>: on a piano, to the very next note, black or white.
-Twelve half steps take you round the clock and back to the same note, higher: that distance is an
-<strong>octave</strong>.</p>
+<p>One step to the next note is a <strong>half step</strong>; twelve bring you back to the same note, an
+<strong>octave</strong> up.</p>
 
 <h2 id="steps">Steps, sharps and flats</h2>
-<p>Two half steps make a <strong>whole step</strong>: C to D, or E to F♯. The distance between two notes is an
-<strong>interval</strong>, counted in half steps. The common ones have names: three or four half steps make a
-<strong>third</strong>, five a <strong>fourth</strong>, six a <strong>tritone</strong> and seven a <strong>fifth</strong>.</p>
-<p>The black notes of a piano have two names each. ♯, <strong>sharp</strong>, means a half step up, and ♭, <strong>flat</strong>, a
-half step down: the black note between C and D is C♯ (C sharp), and it is also D♭ (D flat). Which name is written
-depends on the <a class="term" href="notes.html#key" data-term="key">key</a>.</p>
-<p class="try"><span>Try on figure 1: C then D♭ (a half step), C then D (a whole step), C then E (a third), C then G
-(a fifth).</span> <span class="unheard">not yet heard</span></p>
+<p>Two half steps make a <strong>whole step</strong> (C to D). Distances are <strong>intervals</strong>: a
+<strong>third</strong> (3–4 half steps), <strong>fourth</strong> (5), <strong>tritone</strong> (6),
+<strong>fifth</strong> (7).</p>
+<p>Black piano keys have two names: ♯ (<strong>sharp</strong>) is a half step up, ♭ (<strong>flat</strong>) a half step down
+(C♯ and D♭ are the same note, spelled by the <a class="term" href="notes.html#key" data-term="key">key</a>).</p>
+<p class="try"><span>Try on figure 1: C → D♭ (half step), C → D (whole step), C → E (third), C → G
+(fifth).</span> <span class="unheard">not yet heard</span></p>
 
 <h2 id="key">A scale and a key</h2>
-<p>Seven of the twelve notes make a <strong>scale</strong>. The note it rests on, where a tune sounds finished, is its
-home; the seven notes and their home together are the <strong>key</strong>. The Key menu in the bar at the top chooses
-the key for every tab: here its seven notes are lit and its home is ringed.</p>
+<p>Seven notes make a <strong>scale</strong>; add the note it rests on (home) and you have a <strong>key</strong>.
+Switch keys in the top bar.</p>
 <figure id="key-fig">
 <p class="clock-name" id="key-name" aria-live="polite"></p>
 <div class="clocks"><svg id="key-svg" viewBox="0 0 280 280" role="group" aria-labelledby="key-t"><title id="key-t">The key's seven notes on the clock, its home ringed</title><circle cx="140" cy="140" r="108" class="ring"/><g class="nd" data-pc="0"><circle cx="140" cy="32" r="20"/><text x="140" y="32" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd" data-pc="1"><circle cx="194" cy="46" r="20"/><text x="194" y="46" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="2"><circle cx="234" cy="86" r="20"/><text x="234" y="86" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="3"><circle cx="248" cy="140" r="20"/><text x="248" y="140" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="4"><circle cx="234" cy="194" r="20"/><text x="234" y="194" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd" data-pc="5"><circle cx="194" cy="234" r="20"/><text x="194" y="234" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd" data-pc="6"><circle cx="140" cy="248" r="20"/><text x="140" y="248" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="7"><circle cx="86" cy="234" r="20"/><text x="86" y="234" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd" data-pc="8"><circle cx="46" cy="194" r="20"/><text x="46" y="194" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="9"><circle cx="32" cy="140" r="20"/><text x="32" y="140" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd" data-pc="10"><circle cx="46" cy="86" r="20"/><text x="46" y="86" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="11"><circle cx="86" cy="46" r="20"/><text x="86" y="46" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g></svg></div>
 <p class="loopbar"><button type="button" id="key-run" data-seq data-label="Play the scale">Play the scale</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the scale, then choose another key in the bar at the
-top and play it again: other notes, the same steps. In C the seven are the white notes.<br><b class="cap cap-ear">Listen for</b> does the scale
-sound finished when it comes back to its home, and unfinished if you stop one note before?</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the scale, then pick another key up top: new notes, same steps.<br><b class="cap cap-ear">Listen for</b> how it settles on home, and hangs one note before.</span>
 <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<p>The Key menu has <a class="term" href="chords.html#three-notes" data-term="major">major</a> and
-<a class="term" href="chords.html#three-notes" data-term="minor">minor</a> keys: the next tab says what the two words
-mean.</p>
 
 <h2 id="fifths">Round by fifths</h2>
-<p>Going up a fifth at a time also visits all twelve notes before coming back: C, G, D, A and on. Drawn round a clock,
-that order is the <strong>circle of fifths</strong>, and on it the seven notes of a key sit side by side.</p>
+<p>Jump up by fifths (C, G, D, A…) and you hit all twelve notes. On this <strong>circle of fifths</strong>, a key's seven
+notes sit side by side.</p>
 <figure id="fifths-fig">
 <div class="clocks"><svg id="fifths-svg" viewBox="0 0 280 280" role="group" aria-labelledby="fifths-t"><title id="fifths-t">The twelve notes round the circle of fifths; tap a note to hear it</title><circle cx="140" cy="140" r="108" class="ring"/><g class="nd" data-pc="0"><circle cx="140" cy="32" r="20"/><text x="140" y="32" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd" data-pc="7"><circle cx="194" cy="46" r="20"/><text x="194" y="46" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd" data-pc="2"><circle cx="234" cy="86" r="20"/><text x="234" y="86" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="9"><circle cx="248" cy="140" r="20"/><text x="248" y="140" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd" data-pc="4"><circle cx="234" cy="194" r="20"/><text x="234" y="194" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd" data-pc="11"><circle cx="194" cy="234" r="20"/><text x="194" y="234" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd" data-pc="6"><circle cx="140" cy="248" r="20"/><text x="140" y="248" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="1"><circle cx="86" cy="234" r="20"/><text x="86" y="234" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="8"><circle cx="46" cy="194" r="20"/><text x="46" y="194" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="3"><circle cx="32" cy="140" r="20"/><text x="32" y="140" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="10"><circle cx="46" cy="86" r="20"/><text x="46" y="86" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="5"><circle cx="86" cy="46" r="20"/><text x="86" y="46" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g></svg></div>
-<figcaption class="try"><span><strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap round the circle, C, G, D, A; the key's seven notes are
-lit, all in a row.<br><b class="cap cap-ear">Listen for</b> do two notes a fifth apart sound closer to each other than two a half step
-apart?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap C, G, D, A along the lit arc.<br><b class="cap cap-ear">Listen for</b> do notes a fifth apart feel closer than notes a half step apart?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <details class="more"><summary>More: how the code counts notes</summary>
@@ -144,8 +131,9 @@ TheoryPages.run(function (g) {
   // The key's seven notes from its home up, its home, and the line over figure 2 ("C major: C D E F G A B"), in the
   // key's own spelling `names`. Pure: scripts/guide_page_test.py runs it in Node against scales.py
   function keyClock(tonic, minor, names) {
-    const scale = Theory.keyScale(tonic, minor);
-    return { scale, home: tonic, words: names[tonic] + (minor ? " minor: " : " major: ") + scale.map((p) => names[p]).join(" ") };
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
+    const scale = Theory.keyScale(tonic, minor), say = { home: names[tonic], notes: scale.map((p) => names[p]).join(" ") };
+    return { scale, home: tonic, words: minor ? GuideSite.t("{home} minor: {notes}", say) : GuideSite.t("{home} major: {notes}", say) };
   }
   let lit = null, run = null;   // lit: [figure, note] tapped or sounding; run: the notes playing in turn
   const paints = svgs.map((s, i) => g.clock(s, (pc) => tap(i, pc), i === 2));
@@ -158,7 +146,7 @@ TheoryPages.run(function (g) {
   function stop() {
     if (!run) return;
     clearTimeout(run.timer);
-    run.button.textContent = run.button.dataset.label;
+    run.button.textContent = run.label;
     run = null;
     lit = null;
     paint();
@@ -174,8 +162,8 @@ TheoryPages.run(function (g) {
     const again = run && run.button === button;
     stop(); g.stopExtra();
     if (again) return;
-    run = { button, timer: null };
-    button.textContent = "Stop";
+    run = { button, label: button.textContent, timer: null };   // its words as the page shows them, put back at the end
+    button.textContent = GuideSite.t("Stop");
     const k = g.playKey();
     const next = (i) => {
       if (i >= notes.length) { stop(); return; }

@@ -43,33 +43,15 @@ Limits: the controls' ids (pb-device, pb-key, pb-key-in, pb-hear, exquis-device)
 The lights of a chord pointed at count MIDI's 12 notes to the octave. */
 import { ExquisLink } from "./exquis_link.js";
 import { pc, keyOfScale } from "./theory.js";
-import { esc } from "./util.js";
+import { esc, t } from "./util.js";
 
 // The switches' and the chooser's own words (their tooltips begin with them)
 export const TITLES = {
-  lights: "Light the notes sounding on the keyboard itself, in green, on its own layout (on a song or live page, a chord "
-    + "pointed at: every note of it; in a guide, each chord played until the next). From this browser (Chrome or Edge, which "
-    + "ask once to use MIDI devices), or, in a guide the app serves, through the PC the keyboard is plugged into (from a phone "
-    + "too). The keyboard plays as usual and the Exquis app can stay connected",
-  key: "Show the page's key on the keyboard's own scale display: its tonic and scale light as a key set on the Exquis does, "
-    + "and follow the key the page shows. It uses the Exquis's Developer Mode on its other-buttons zone only, so the pads "
-    + "play as usual (velocity, pressure, MPE). The browser asks once to let the page send SysEx (Chrome or Edge). While "
-    + "on, the pads here also take the keyboard's note layout and its pad 0, read from it (the Exquis layout or the tilted "
-    + "Tonnetz; your own settings come back when it is off). Switched off, or the page closed, the keyboard's own key is "
-    + "put back. It can't run alongside the Ableton Live script, which drives the same display",
-  keyFrom: "Show the keyboard's own key on the pads here: the tonic and scale its pads light, read from it (with the Exquis "
-    + "app open, the app's key, as the keyboard shows it), named when the scale has a name, its degrees otherwise. A guide "
-    + "takes it as its key; a song or live page keeps the key it hears in its text. Nothing of the page's is sent to the "
-    + "keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The "
-    + "browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note "
-    + "layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone",
-  hear: "Play here from a MIDI keyboard plugged into this computer or phone (by USB, or Bluetooth where the system "
-    + "pairs it): any keyboard, an Exquis or another, whatever the Keyboard setting. The page shows the notes you hold, "
-    + "names their chord and plays them. Chrome or Edge, which ask once to use MIDI devices; not Safari, so not on an iPhone",
-  keyboard: "The MIDI device that \"light my Exquis\" and the key's switches use. Automatic: the first whose name holds "
-    + "\"Exquis\". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are "
-    + "connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes "
-    + "(a synth would sound them) and the key's SysEx, meant only for an Exquis. The list fills once a switch has asked for MIDI",
+  lights: t("Light the notes sounding on the keyboard itself, in green, on its own layout (on a song or live page, a chord pointed at: every note of it; in a guide, each chord played until the next). From this browser (Chrome or Edge, which ask once to use MIDI devices), or, in a guide the app serves, through the PC the keyboard is plugged into (from a phone too). The keyboard plays as usual and the Exquis app can stay connected"),
+  key: t("Show the page's key on the keyboard's own scale display: its tonic and scale light as a key set on the Exquis does, and follow the key the page shows. It uses the Exquis's Developer Mode on its other-buttons zone only, so the pads play as usual (velocity, pressure, MPE). The browser asks once to let the page send SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0, read from it (the Exquis layout or the tilted Tonnetz; your own settings come back when it is off). Switched off, or the page closed, the keyboard's own key is put back. It can't run alongside the Ableton Live script, which drives the same display"),
+  keyFrom: t("Show the keyboard's own key on the pads here: the tonic and scale its pads light, read from it (with the Exquis app open, the app's key, as the keyboard shows it), named when the scale has a name, its degrees otherwise. A guide takes it as its key; a song or live page keeps the key it hears in its text. Nothing of the page's is sent to the keyboard: it uses the Exquis's Developer Mode on its other-buttons zone only, to read, so the pads play as usual. The browser asks once to let the page use SysEx (Chrome or Edge). While on, the pads here also take the keyboard's note layout and its pad 0. It can't run alongside the Ableton Live script, which takes the same zone"),
+  hear: t("Play here from a MIDI keyboard plugged into this computer or phone (by USB, or Bluetooth where the system pairs it): any keyboard, an Exquis or another, whatever the Keyboard setting. The page shows the notes you hold, names their chord and plays them. Chrome or Edge, which ask once to use MIDI devices; not Safari, so not on an iPhone"),
+  keyboard: t("The MIDI device that \"light my Exquis\" and the key's switches use. Automatic: the first whose name holds \"Exquis\". None: no keyboard, nothing is sent and the browser is not asked for MIDI. Choose one when several are connected, or when yours has another name (a hub, a port renamed): one not named Exquis would get the lights' notes (a synth would sound them) and the key's SysEx, meant only for an Exquis. The list fills once a switch has asked for MIDI"),
 };
 
 /** @param {any} view @param {{store: any, link?: any, doc?: any}} options */
@@ -106,31 +88,31 @@ export function panelHost(view, { store, link = null, doc = document }) {
     // The key's two switches share its state: the one of its way (dir) is the one on
     const way = (dir) => ({ ...s.key, on: s.key.on && s.key.dir === dir, ready: s.key.ready && s.key.dir === dir,
                             asking: s.key.asking && s.key.dir === dir, text: s.key.dir === dir ? s.key.text : "" });
-    const sysex = "allow MIDI with SysEx in the browser";
-    for (const [b, k, plain, asking, title] of [[lightsButton, s.lights, "light my Exquis", "allow MIDI in the browser", TITLES.lights],
-                                                 [keyButton, way("page"), "key on my Exquis", sysex, TITLES.key],
-                                                 [keyInButton, way("exquis"), "key from my Exquis", sysex, TITLES.keyFrom]]) {
+    const sysex = t("allow MIDI with SysEx in the browser");
+    for (const [b, k, plain, asking, title] of [[lightsButton, s.lights, t("light my Exquis"), t("allow MIDI in the browser"), TITLES.lights],
+                                                 [keyButton, way("page"), t("key on my Exquis"), sysex, TITLES.key],
+                                                 [keyInButton, way("exquis"), t("key from my Exquis"), sysex, TITLES.keyFrom]]) {
       b.hidden = !k.reachable;
       b.disabled = s.none;
       b.setAttribute("aria-pressed", String(!!k.ready));
-      b.textContent = k.asking ? asking : !k.on || k.ready || s.none ? plain : "Exquis not found";
+      b.textContent = k.asking ? asking : !k.on || k.ready || s.none ? plain : t("Exquis not found");
       b.title = title + (k.text ? `\n${k.text}` : "") + (k.warning ? `\n${k.warning}` : "");
     }
     if (hearButton) {   // any keyboard: None in the Keyboard menu doesn't turn it off
       const h = s.hear;
       hearButton.hidden = !h.reachable;
       hearButton.setAttribute("aria-pressed", String(!!h.ready));
-      hearButton.textContent = h.asking ? "allow MIDI in the browser" : !h.on || h.ready ? "play from my keyboard" : "no keyboard found";
+      hearButton.textContent = h.asking ? t("allow MIDI in the browser") : !h.on || h.ready ? t("play from my keyboard") : t("no keyboard found");
       hearButton.title = TITLES.hear + (h.text ? `\n${h.text}` : "");
     }
     if (!deviceKey) { deviceNote.textContent = s.key.note; deviceNote.hidden = !s.key.note; }   // switched off by another page
     for (const f of listeners) f(s);
   }
   if (link) {
-    lightsButton = button("pb-device", "light my Exquis", TITLES.lights);
-    keyButton = button("pb-key", "key on my Exquis", TITLES.key);
-    keyInButton = button("pb-key-in", "key from my Exquis", TITLES.keyFrom);
-    if (link.hear) hearButton = button("pb-hear", "play from my keyboard", TITLES.hear);
+    lightsButton = button("pb-device", t("light my Exquis"), TITLES.lights);
+    keyButton = button("pb-key", t("key on my Exquis"), TITLES.key);
+    keyInButton = button("pb-key-in", t("key from my Exquis"), TITLES.keyFrom);
+    if (link.hear) hearButton = button("pb-hear", t("play from my keyboard"), TITLES.hear);
     deviceNote = doc.createElement("p");
     deviceNote.id = deviceNote.className = "device-key";
     deviceNote.hidden = true;
@@ -138,7 +120,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
     view.append(deviceNote);
     const label = doc.createElement("label");
     label.className = "keyboard-pick";
-    label.append("Keyboard ");
+    label.append(t("Keyboard") + " ");
     select = doc.createElement("select");
     select.id = "exquis-device";
     select.title = TITLES.keyboard;
@@ -165,7 +147,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
   function deviceKeyRead(k) {
     deviceKey = k ? { ...keyOfScale(k.tonic, k.scale), altered: [], added: [] } : null;
     deviceNote.hidden = !deviceKey;
-    deviceNote.textContent = deviceKey ? `key from your Exquis: ${deviceKey.label}` : "";
+    deviceNote.textContent = deviceKey ? t("key from your Exquis: {key}", { key: deviceKey.label }) : "";
     const now = deviceKey || pageKey;
     if (now) view.key = now;
     for (const f of keyListeners) f(deviceKey);

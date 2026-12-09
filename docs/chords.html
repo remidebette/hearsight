@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" aria-current="page" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" aria-current="page" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -33,15 +33,14 @@ try {
   <ol>
     <li><a href="#three-notes">Three notes at once</a></li>
     <li><a href="#key-chords">The seven chords of a key</a></li>
-    <li><a href="#all-24">All 24 chords on one map</a></li>
+    <li><a href="#all-24">All 24 chords on one grid</a></li>
   </ol>
 </details></nav>
 
 <main>
 <header>
   <h1>Chords</h1>
-  <p class="sub">A chord is three notes or more played together. Pick a note and hear the two commonest chords built on
-  it.</p>
+  <p class="sub">Three notes or more at once. Pick a root, switch major and minor, and listen.</p>
 </header>
 
 <h2 id="three-notes">Three notes at once</h2>
@@ -51,16 +50,12 @@ try {
 <p class="clock-name" id="tri-name" aria-live="polite"></p>
 <div class="clocks"><svg id="tri-svg" viewBox="0 0 280 280" role="group" aria-labelledby="tri-t"><title id="tri-t">The chord's three notes on the clock of the twelve notes, joined as a triangle</title></svg></div>
 <p class="say" id="tri-say" aria-live="polite"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> pick C, then major and minor in turn: one note moves, by a
-half step. Choose arpeggios in the Chords menu at the top and the three notes come one after another. On the keyboard:
-C E G, then C E♭ G.<br><b class="cap cap-ear">Listen for</b> which of the two sounds brighter to you, and which darker?</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> pick C, then switch major and minor: only one note shifts by a half step. Try <em>Arpeggios</em> in the top bar.<br><b class="cap cap-ear">Listen for</b> bright vs. dark.</span>
 <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<p>The note a chord is built on is its <strong>root</strong>. Four half steps above it is its <strong>third</strong>,
-seven above it its <strong>fifth</strong>: root, third and fifth make a <strong>major</strong> chord. With the third
-three half steps up instead of four, the chord is <strong>minor</strong>, written with an m: Cm. Three notes stacked
-this way are a <strong>triad</strong>. Played one after another instead of together, they are an
-<strong>arpeggio</strong>.</p>
+<p>A <strong>triad</strong> stacks a <strong>root</strong>, a <strong>third</strong> (4 half steps for
+<strong>major</strong>, 3 for <strong>minor</strong>, written Cm) and a <strong>fifth</strong> (7). Played one note
+after another, it's an <strong>arpeggio</strong>.</p>
 <details class="more"><summary>More: chords as numbers</summary>
 <p>A chord's kind is a set of distances above its root, counted in half steps. A major triad is 0, 4, 7; a minor triad
 is 0, 3, 7. It becomes notes once you give it a root: major on C is C, E, G; major on F is F, A, C. A scale works the
@@ -68,34 +63,27 @@ same way above its home note.</p>
 </details>
 
 <h2 id="key-chords">The seven chords of a key</h2>
-<p>Build a triad on each note of a scale, using only the scale's notes, and you get the seven chords of its key. In C
-they are C, Dm, Em, F, G, Am and B°: three major, three minor and one
-<a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a>, B°, whose fifth is a half step
-short.</p>
+<p>Build a triad on each note of a key: three major, three minor, and one
+<a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> (B° in C).</p>
 <figure id="key-chords-fig">
 <div class="fambar" id="kc-row" role="group" aria-label="The seven chords of the key: tap one to hear it"></div>
 <p class="loopbar"><button type="button" id="kc-run" data-seq data-label="Play them in turn">Play them in turn</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap each chord, then play them in turn; then choose another
-key in the bar at the top: the names change, the order of major and minor stays.<br><b class="cap cap-ear">Listen for</b> which of the seven sounds
-most like the place to stop?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap any chord or play them in turn, then switch key up top.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
-<h2 id="all-24">All 24 chords on one map</h2>
-<p>Twelve roots, major and minor: 24 chords. On this <a class="term" href="change.html#tonnetz" data-term="Tonnetz">map
-of chords</a> each triangle is one of them, its corners its three notes; two triangles side by side share two notes.</p>
+<h2 id="all-24">All 24 chords on one grid</h2>
+<p>Twelve roots, major and minor: all 24 triads on one <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a>. Adjacent triangles share two notes.</p>
 <figure>
 <svg id="all-chords" viewBox="0 0 760 400" role="group" aria-labelledby="all-chords-t"><title id="all-chords-t">The 24 major and minor triads on the Tonnetz, each one a button that plays it</title><g><polygon points="50,356 170,356 110,252" class="tr" data-root="6" data-min="0" role="button" tabindex="0" aria-label="F♯ major"/><polygon points="170,356 110,252 230,252" class="tr min" data-root="10" data-min="1" role="button" tabindex="0" aria-label="B♭ minor"/><polygon points="170,356 290,356 230,252" class="tr" data-root="1" data-min="0" role="button" tabindex="0" aria-label="D♭ major"/><polygon points="290,356 230,252 350,252" class="tr min" data-root="5" data-min="1" role="button" tabindex="0" aria-label="F minor"/><polygon points="290,356 410,356 350,252" class="tr" data-root="8" data-min="0" role="button" tabindex="0" aria-label="A♭ major"/><polygon points="410,356 350,252 470,252" class="tr min" data-root="0" data-min="1" role="button" tabindex="0" aria-label="C minor"/><polygon points="410,356 530,356 470,252" class="tr" data-root="3" data-min="0" role="button" tabindex="0" aria-label="E♭ major"/><polygon points="530,356 470,252 590,252" class="tr min" data-root="7" data-min="1" role="button" tabindex="0" aria-label="G minor"/><polygon points="110,252 230,252 170,148" class="tr" data-root="10" data-min="0" role="button" tabindex="0" aria-label="B♭ major"/><polygon points="230,252 170,148 290,148" class="tr min" data-root="2" data-min="1" role="button" tabindex="0" aria-label="D minor"/><polygon points="230,252 350,252 290,148" class="tr" data-root="5" data-min="0" role="button" tabindex="0" aria-label="F major"/><polygon points="350,252 290,148 410,148" class="tr min" data-root="9" data-min="1" role="button" tabindex="0" aria-label="A minor"/><polygon points="350,252 470,252 410,148" class="tr" data-root="0" data-min="0" role="button" tabindex="0" aria-label="C major"/><polygon points="470,252 410,148 530,148" class="tr min" data-root="4" data-min="1" role="button" tabindex="0" aria-label="E minor"/><polygon points="470,252 590,252 530,148" class="tr" data-root="7" data-min="0" role="button" tabindex="0" aria-label="G major"/><polygon points="590,252 530,148 650,148" class="tr min" data-root="11" data-min="1" role="button" tabindex="0" aria-label="B minor"/><polygon points="170,148 290,148 230,44" class="tr" data-root="2" data-min="0" role="button" tabindex="0" aria-label="D major"/><polygon points="290,148 230,44 350,44" class="tr min" data-root="6" data-min="1" role="button" tabindex="0" aria-label="F♯ minor"/><polygon points="290,148 410,148 350,44" class="tr" data-root="9" data-min="0" role="button" tabindex="0" aria-label="A major"/><polygon points="410,148 350,44 470,44" class="tr min" data-root="1" data-min="1" role="button" tabindex="0" aria-label="D♭ minor"/><polygon points="410,148 530,148 470,44" class="tr" data-root="4" data-min="0" role="button" tabindex="0" aria-label="E major"/><polygon points="530,148 470,44 590,44" class="tr min" data-root="8" data-min="1" role="button" tabindex="0" aria-label="A♭ minor"/><polygon points="530,148 650,148 590,44" class="tr" data-root="11" data-min="0" role="button" tabindex="0" aria-label="B major"/><polygon points="650,148 590,44 710,44" class="tr min" data-root="3" data-min="1" role="button" tabindex="0" aria-label="E♭ minor"/></g><text x="110" y="310" text-anchor="middle" dominant-baseline="central" class="tl">F♯</text><text x="110" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♯IV<tspan class="tf" data-for="6M"></tspan></text><text x="170" y="282" text-anchor="middle" dominant-baseline="central" class="tl">B♭m</text><text x="170" y="300" text-anchor="middle" dominant-baseline="central" class="tn">♭vii<tspan class="tf" data-for="10m"></tspan></text><text x="230" y="310" text-anchor="middle" dominant-baseline="central" class="tl">D♭</text><text x="230" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭II<tspan class="tf" data-for="1M"></tspan></text><text x="290" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Fm</text><text x="290" y="300" text-anchor="middle" dominant-baseline="central" class="tn">iv<tspan class="tf" data-for="5m"></tspan></text><text x="350" y="310" text-anchor="middle" dominant-baseline="central" class="tl">A♭</text><text x="350" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭VI<tspan class="tf" data-for="8M"></tspan></text><text x="410" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Cm</text><text x="410" y="300" text-anchor="middle" dominant-baseline="central" class="tn">i<tspan class="tf" data-for="0m"></tspan></text><text x="470" y="310" text-anchor="middle" dominant-baseline="central" class="tl">E♭</text><text x="470" y="328" text-anchor="middle" dominant-baseline="central" class="tn">♭III<tspan class="tf" data-for="3M"></tspan></text><text x="530" y="282" text-anchor="middle" dominant-baseline="central" class="tl">Gm</text><text x="530" y="300" text-anchor="middle" dominant-baseline="central" class="tn">v<tspan class="tf" data-for="7m"></tspan></text><text x="170" y="206" text-anchor="middle" dominant-baseline="central" class="tl">B♭</text><text x="170" y="224" text-anchor="middle" dominant-baseline="central" class="tn">♭VII<tspan class="tf" data-for="10M"></tspan></text><text x="230" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Dm</text><text x="230" y="196" text-anchor="middle" dominant-baseline="central" class="tn">ii<tspan class="tf" data-for="2m"></tspan></text><text x="290" y="206" text-anchor="middle" dominant-baseline="central" class="tl">F</text><text x="290" y="224" text-anchor="middle" dominant-baseline="central" class="tn">IV<tspan class="tf" data-for="5M"></tspan></text><text x="350" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Am</text><text x="350" y="196" text-anchor="middle" dominant-baseline="central" class="tn">vi<tspan class="tf" data-for="9m"></tspan></text><text x="410" y="206" text-anchor="middle" dominant-baseline="central" class="tl">C</text><text x="410" y="224" text-anchor="middle" dominant-baseline="central" class="tn">I<tspan class="tf" data-for="0M"></tspan></text><text x="470" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Em</text><text x="470" y="196" text-anchor="middle" dominant-baseline="central" class="tn">iii<tspan class="tf" data-for="4m"></tspan></text><text x="530" y="206" text-anchor="middle" dominant-baseline="central" class="tl">G</text><text x="530" y="224" text-anchor="middle" dominant-baseline="central" class="tn">V<tspan class="tf" data-for="7M"></tspan></text><text x="590" y="178" text-anchor="middle" dominant-baseline="central" class="tl">Bm</text><text x="590" y="196" text-anchor="middle" dominant-baseline="central" class="tn">vii<tspan class="tf" data-for="11m"></tspan></text><text x="230" y="102" text-anchor="middle" dominant-baseline="central" class="tl">D</text><text x="230" y="120" text-anchor="middle" dominant-baseline="central" class="tn">II<tspan class="tf" data-for="2M"></tspan></text><text x="290" y="74" text-anchor="middle" dominant-baseline="central" class="tl">F♯m</text><text x="290" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♯iv<tspan class="tf" data-for="6m"></tspan></text><text x="350" y="102" text-anchor="middle" dominant-baseline="central" class="tl">A</text><text x="350" y="120" text-anchor="middle" dominant-baseline="central" class="tn">VI<tspan class="tf" data-for="9M"></tspan></text><text x="410" y="74" text-anchor="middle" dominant-baseline="central" class="tl">D♭m</text><text x="410" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭ii<tspan class="tf" data-for="1m"></tspan></text><text x="470" y="102" text-anchor="middle" dominant-baseline="central" class="tl">E</text><text x="470" y="120" text-anchor="middle" dominant-baseline="central" class="tn">III<tspan class="tf" data-for="4M"></tspan></text><text x="530" y="74" text-anchor="middle" dominant-baseline="central" class="tl">A♭m</text><text x="530" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭vi<tspan class="tf" data-for="8m"></tspan></text><text x="590" y="102" text-anchor="middle" dominant-baseline="central" class="tl">B</text><text x="590" y="120" text-anchor="middle" dominant-baseline="central" class="tn">VII<tspan class="tf" data-for="11M"></tspan></text><text x="650" y="74" text-anchor="middle" dominant-baseline="central" class="tl">E♭m</text><text x="650" y="92" text-anchor="middle" dominant-baseline="central" class="tn">♭iii<tspan class="tf" data-for="3m"></tspan></text><g class="nd" data-pc="6"><circle cx="50" cy="356" r="17"/><text x="50" y="356" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="1"><circle cx="170" cy="356" r="17"/><text x="170" y="356" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="8"><circle cx="290" cy="356" r="17"/><text x="290" y="356" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="3"><circle cx="410" cy="356" r="17"/><text x="410" y="356" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="10"><circle cx="530" cy="356" r="17"/><text x="530" y="356" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="10"><circle cx="110" cy="252" r="17"/><text x="110" y="252" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><g class="nd" data-pc="5"><circle cx="230" cy="252" r="17"/><text x="230" y="252" text-anchor="middle" dominant-baseline="central" class="nt">F</text></g><g class="nd" data-pc="0"><circle cx="350" cy="252" r="17"/><text x="350" y="252" text-anchor="middle" dominant-baseline="central" class="nt">C</text></g><g class="nd" data-pc="7"><circle cx="470" cy="252" r="17"/><text x="470" y="252" text-anchor="middle" dominant-baseline="central" class="nt">G</text></g><g class="nd" data-pc="2"><circle cx="590" cy="252" r="17"/><text x="590" y="252" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="2"><circle cx="170" cy="148" r="17"/><text x="170" y="148" text-anchor="middle" dominant-baseline="central" class="nt">D</text></g><g class="nd" data-pc="9"><circle cx="290" cy="148" r="17"/><text x="290" y="148" text-anchor="middle" dominant-baseline="central" class="nt">A</text></g><g class="nd" data-pc="4"><circle cx="410" cy="148" r="17"/><text x="410" y="148" text-anchor="middle" dominant-baseline="central" class="nt">E</text></g><g class="nd" data-pc="11"><circle cx="530" cy="148" r="17"/><text x="530" y="148" text-anchor="middle" dominant-baseline="central" class="nt">B</text></g><g class="nd" data-pc="6"><circle cx="650" cy="148" r="17"/><text x="650" y="148" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="6"><circle cx="230" cy="44" r="17"/><text x="230" y="44" text-anchor="middle" dominant-baseline="central" class="nt">F♯</text></g><g class="nd" data-pc="1"><circle cx="350" cy="44" r="17"/><text x="350" y="44" text-anchor="middle" dominant-baseline="central" class="nt">D♭</text></g><g class="nd" data-pc="8"><circle cx="470" cy="44" r="17"/><text x="470" y="44" text-anchor="middle" dominant-baseline="central" class="nt">A♭</text></g><g class="nd" data-pc="3"><circle cx="590" cy="44" r="17"/><text x="590" y="44" text-anchor="middle" dominant-baseline="central" class="nt">E♭</text></g><g class="nd" data-pc="10"><circle cx="710" cy="44" r="17"/><text x="710" y="44" text-anchor="middle" dominant-baseline="central" class="nt">B♭</text></g><defs><marker id="ah-ink" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs><line x1="44" y1="84" x2="88" y2="84" class="axis" marker-end="url(#ah-ink)"/><text x="98" y="88" class="t-s">5th</text><line x1="44" y1="84" x2="66" y2="46" class="axis" marker-end="url(#ah-ink)"/><text x="74" y="42" class="t-s">major 3rd</text><line x1="44" y1="84" x2="66" y2="122" class="axis" marker-end="url(#ah-ink)"/><text x="74" y="134" class="t-s">minor 3rd</text></svg>
-<figcaption class="try"><span><strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap a triangle to hear its chord; its three notes light up.
-The middle band holds the chords of C side by side: Dm, F, Am, C, Em, G.<br><b class="cap cap-ear">Listen for</b> tap two triangles side by side,
-then two far apart: which pair sounds closer?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap any triangle; the middle band holds C's chords.<br><b class="cap cap-ear">Listen for</b> compare two neighbours with two triangles far apart.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
-<details class="more"><summary>More: why the map closes on itself, and the sound</summary>
+<details class="more"><summary>More: why the grid closes on itself, and the sound</summary>
 <p>The middle band holds the chords of the key of C side by side (Dm, F, Am, C, Em, G). The bands above and below hold
 the chords with notes from outside it; the minor chords are shaded.</p>
-<p>The map closes on itself. Its top row of notes is its bottom row again, because three major thirds make an octave.
+<p>The grid closes on itself. Its top row of notes is its bottom row again, because three major thirds make an octave.
 The note at the right end of a row is the note at the left end of the row above, because four fifths make a major
 third (B♭, F, C, G, D). So a chord on an edge finds its missing neighbours on the opposite edge: Bm, at the right end
-of the middle band, shares two notes with D, at the left end of the band above. Glued that way the map is a
+of the middle band, shares two notes with D, at the left end of the band above. Glued that way the grid is a
 <a class="term" href="chains.html#torus" data-term="torus">torus</a>, the surface of a ring:
 <a href="chains.html#torus">figure 3b</a> of Math fun rolls it up. The moves from a triangle to its neighbours have names
 of their own, the <a class="term" href="change.html#flips" data-term="flip">flips</a>.</p>
@@ -123,9 +111,13 @@ TheoryPages.run(function (g) {
   // A triad on `root`: its three notes from the root up, each named in `names` with its part and its distance above
   // the root in half steps, and the words under figure 1. Pure: scripts/guide_page_test.py runs it in Node.
   function triadFigure(root, minor, names) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
     const notes = Theory.chordNotes(root, minor ? "min" : "maj").map((pc, i) => ({ pc, name: names[pc],
       part: ["root", "third", "fifth"][i], steps: Theory.between(root, pc) }));
-    return { notes, words: notes.map((n) => n.name + " " + n.part + (n.steps ? ", " + n.steps + " half steps up" : "")).join(" · ") };
+    // the root is 0 half steps up, the third and the fifth more
+    const say = (n) => (n.part === "root" ? GuideSite.t("{name} root", n) : n.part === "third" ? GuideSite.t("{name} third, {steps} half steps up", n)
+      : GuideSite.t("{name} fifth, {steps} half steps up", n));
+    return { notes, words: notes.map(say).join(" · ") };
   }
   // The seven chords of the key on `tonic` (major, or natural minor), each its root, its kind and its name in the
   // key's spelling `names`. Pure: run in Node against modes.chords_on.
@@ -166,15 +158,15 @@ TheoryPages.run(function (g) {
     g.stopExtra();
     g.sound(kcChord(keyRow(g.tonic, g.minor, g.names)[+b.dataset.i]), g.playKey());
   });
-  const run = document.getElementById("kc-run");
+  const run = document.getElementById("kc-run"), runLabel = run.textContent;   // its words as the page shows them
   run.onclick = () => {
     if (g.extra && kc.on) { g.stopExtra(); return; }
     const k = g.playKey();
     g.playSeq(keyRow(g.tonic, g.minor, g.names).map((c, i) => ({ chord: kcChord(c), key: k, i })), false, (s) => {
       kc.on = s;
-      run.textContent = "Stop";
+      run.textContent = GuideSite.t("Stop");
       paint();
-    }, () => { kc.on = null; run.textContent = run.dataset.label; paint(); });
+    }, () => { kc.on = null; run.textContent = runLabel; paint(); });
   };
   g.homeMarks(fig);
   g.onKey(() => { g.homeMarks(fig); paint(); });

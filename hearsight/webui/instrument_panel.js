@@ -69,6 +69,7 @@ import { LitElement, html, css } from "lit";
 import "./exquis_view.js";
 import "./piano_view.js";
 import { panelHost } from "./panel_host.js";
+import { t } from "./util.js";
 
 // The views a panel can host, by name: a template given the panel (its store, settings and options before connecting)
 const PARTS = "title, pads, bar, legend, gear, settings";
@@ -81,9 +82,9 @@ const VIEWS = {
 };
 // The view a first visit shows, before any choice is kept: the piano, which every reader knows (the maintainer's choice)
 export const FIRST = "piano";
-// The switch's words: each view's name and what it is for
-const NAMES = { exquis: ["Exquis", "The notes on the Exquis's hexagonal pads"],
-                piano: ["Piano", "The notes on a piano's keys: for a reader who plays a piano or a keyboard"] };
+// The switch's words: each view's name and what it is for, in the page's language (Util.t)
+const NAMES = () => ({ exquis: ["Exquis", t("The notes on the Exquis's hexagonal pads")],
+                       piano: [t("Piano"), t("The notes on a piano's keys: for a reader who plays a piano or a keyboard")] });
 
 /**
  * The on-screen instrument of a page: its view (the Exquis), the keyboard's switches and chooser, the link.
@@ -159,9 +160,9 @@ export class InstrumentPanel extends LitElement {
   }
 
   render() {
-    const offered = this.instruments.filter((n) => VIEWS[n]), now = this.instrument;
-    const choose = offered.length > 1 ? html`<div class="choose" part="choose" role="group" aria-label="Instrument shown">${offered.map((n) =>
-      html`<button type="button" aria-pressed=${String(n === now)} title=${NAMES[n][1]} @click=${() => { this.instrument = n; }}>${NAMES[n][0]}</button>`)}</div>` : "";
+    const offered = this.instruments.filter((n) => VIEWS[n]), now = this.instrument, names = NAMES();
+    const choose = offered.length > 1 ? html`<div class="choose" part="choose" role="group" aria-label=${t("Instrument shown")}>${offered.map((n) =>
+      html`<button type="button" aria-pressed=${String(n === now)} title=${names[n][1]} @click=${() => { this.instrument = n; }}>${names[n][0]}</button>`)}</div>` : "";
     return html`${choose}${VIEWS[now](this)}`;
   }
 
@@ -185,6 +186,8 @@ export class InstrumentPanel extends LitElement {
   }
 
   firstUpdated() {
+    // the guides' Do Ré Mi names when the reader chose them (docs/guide_site.js GuideSite.watchNames; none in the app)
+    /** @type {any} */ (globalThis).GuideSite?.watchNames?.(this.renderRoot);
     const view = /** @type {any} */ (this.renderRoot.querySelector(".view"));
     this._host = panelHost(view, { store: this.store, link: this.link, doc: this.ownerDocument });
     this._send(view);

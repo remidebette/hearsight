@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The map of chords: Tonnetz">Map</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -51,7 +51,7 @@ try {
 <main>
 <header>
   <h1>Chains and cycles</h1>
-  <p class="sub">Moves one after the other: chains of flips, the cycles of two flips, the Cube Dance, the diminished sevenths, the torus, the one-octave shapes of the pads, the mirror and the tours of all 24 chords.</p>
+  <p class="sub">Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.</p>
 </header>
 
 <h3 id="chains">Chains of flips</h3>
@@ -411,11 +411,7 @@ stays among six notes and comes back after three major thirds, the second among 
 </details>
 
 <h3 id="regions">One octave under the hand</h3>
-<p>The torus cut open is a block of 3 by 4 pads holding every note once. It is one shape among many: any 12 pads in one
-piece with every note once cover the keyboard with their copies, as the block does. The Tonnetz has 3,487 such shapes
-(747 when pads must touch by a third), and moving one note at a time leads from any of them to any other.
-Pavement shows the copies: they cover the keyboard with no gap and no overlap, and any pad is the shape's pad with
-the same note, one copy away.</p>
+<p>Any 12 connected pads holding all 12 notes once tile the keyboard: 3,487 shapes on the Tonnetz, all linked one swap at a time.</p>
 
 <figure id="rg-fig">
 <p class="keybar" role="group" aria-label="The shape"><span><label for="rg-preset">Shape</label><select id="rg-preset"></select></span><span class="rg-touch" role="group" aria-label="Which pads touch"><button type="button" data-touch="pads" aria-pressed="true">Thirds and fifths</button><button type="button" data-touch="thirds" aria-pressed="false">Thirds only</button></span></p>
@@ -423,9 +419,7 @@ the same note, one copy away.</p>
 <div class="rg-wrap"><svg id="rg-svg" viewBox="0 0 334 300" role="group" aria-labelledby="rg-t"><title id="rg-t">The 61 pads of the Tonnetz layout, twelve of them lit: every note once, in one piece</title></svg></div>
 <p class="rg-chords" id="rg-chords" role="group" aria-label="The chords whole in the shape"></p>
 <p class="say" id="rg-say" aria-live="polite"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 3e</strong> <b class="cap">Try</b> tap a dashed pad: its note leaves its old pad and comes
-there. Watch the chords that stay whole; make a shape with none. Wander, then find the way back to the
-block. In Pavement, swap and watch every copy change at once.</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 3e</strong> <b class="cap">Try</b> tap any dashed pad to pull its note over, press Wander, or switch to Pavement to see the tiling.<br><b class="cap cap-ear">Listen for</b> compare Block with Two rows of fifths: same 12 notes, very different span.</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The question, how many connected
 groups of cells hold each class of a repeating grid once and how to list them, asked as coming from music theory:
 D. Feldman, MathOverflow, question 92966 (2012; read). Moving one cell at a time between two such groups: R. Bacher's
@@ -440,10 +434,6 @@ pp. 23-24 (<a href="proofs.html#sources">sources</a>). The two counts and the pa
 proved there as well (<code>count_twelve</code>, <code>count_twelve_hex</code>, <code>allLinked_hex</code>); the chords held whole and the counts on
 the keyboard's 61 pads are this guide's own, computed (<a href="proofs.html#proved-regions">proofs</a>).</div></details></figcaption>
 </figure>
-<p><strong>Listen for</strong> (not yet heard by anyone): choose Block and Play, then Two rows of fifths and Play. The
-same twelve notes: the block within an octave and a half, the rows over more than four octaves. After a swap, tap the
-pad that came and a pad beside it: the note kept its name and changed its octave, so its thirds and fifths now sit
-elsewhere under the hand.</p>
 <details class="more"><summary>More: why a shape covers the keyboard, the counts, and why one pad at a time is enough</summary>
 <p><strong>A tile.</strong> On the pads a note comes back three pads up-right and four pads up-left, and so on across
 the whole grid. Move a shape by any of those jumps and it lands on the same notes again, on fresh pads: its copies
@@ -465,10 +455,7 @@ only the counts change. On 24 notes the two thirds reach half the notes: no shap
 </details>
 
 <h3 id="mirror">The mirror: a loop turned upside down</h3>
-<p>Swap two notes, say C and G, and every note goes as far the other way: E to E♭, D to F, A to B♭. Every chord turns
-upside down, major to minor, and a loop turns into its twin. On the Tonnetz it is a half turn about one point. With the
-home chord's root and fifth it is what videos call negative harmony. Under the figure: the mode the twin lands in, the
-chords each loop borrows, and Slide, the other move that reaches the modes.</p>
+<p>Swap two notes (like C and G) and every chord flips upside down, major to minor: what songwriters call <strong>negative harmony</strong>.</p>
 
 <figure id="mi-fig">
 <p class="keybar" role="group" aria-label="The loop"><span class="mi-presets" role="group" aria-label="Loops"></span><span class="mi-slots" role="group" aria-label="The chord a tap changes"></span></p>
@@ -480,9 +467,7 @@ chords each loop borrows, and Slide, the other move that reaches the modes.</p>
 <p class="say" id="mi-say"></p>
 <div class="tablewrap"><table id="mi-table"></table></div>
 <p class="mi-sum" id="mi-sum"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> the loop I v ii iv, then Play and Play mirror: its two
-borrowed chords, darker, come back brighter by as many steps. Then I V ii IV and scale step +: ii vi iii V, the same
-notes, read from Dm in D Dorian. Change the axis: each one is named by the mode it gives on the home note.</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> pick a loop, press Play then Play mirror, or shift the axis and slide along the scale.</span>
 <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The mirrors as the inversions
 I<sub>n</sub>, x to n − x, their axis at n/2: J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, on a clock of any
@@ -542,9 +527,7 @@ chord has no step on the scale) and do not step onto the diminished chord, which
 </details>
 
 <h3 id="tours">Play all 24 chords once</h3>
-<p>The L and R cycle (<a href="#cycles">Cycles of two flips</a>) visits every major and minor chord once and comes
-home, one flip at a time. Other words of P, L and R do the same when said over and over: tours of all 24 chords. A
-tour is an exercise for the hands and the ear, not a song: it never stays in one key for long.</p>
+<p>Five repeating flip patterns that visit all 24 triads once and return home.</p>
 
 <figure id="tr-fig">
 <p class="keybar" role="group" aria-label="Which tour"><span class="tr-tours"><button type="button" data-tour="LR" aria-pressed="true">LR</button><button type="button" data-tour="PRLR" aria-pressed="false">PRLR</button><button type="button" data-tour="PLPLRL" aria-pressed="false">PLPLRL</button><button type="button" data-tour="PRPRPRLR" aria-pressed="false">PRPRPRLR</button><button type="button" data-tour="PRPRLRLR" aria-pressed="false">PRPRLRLR</button></span></p>
@@ -605,6 +588,13 @@ TheoryPages.run(function (g) {
   const { N, up, between, chord, name, key, sound, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves,
     moveStart, homeMarks } = g;
   let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
+  // A chord as a screen reader names it, in the page's language: the note `note` and the kind (maj, min, aug or dim7);
+  // `again`: a pale repeat of a chord already drawn
+  const chordWords = (note, kind, again) => {
+    const w = kind === "min" ? GuideSite.t("{name} minor", { name: note }) : kind === "aug" ? GuideSite.t("{name} augmented", { name: note })
+      : kind === "dim7" ? GuideSite.t("{name} diminished seventh", { name: note }) : GuideSite.t("{name} major", { name: note });
+    return again ? GuideSite.t("{name}, again", { name: w }) : w;
+  };
   // "H, the far side of the cycle" (section 2). poleFigure: the chord `chosen` ({root, min}) and its H, with the key's
   // note names `names`, from theory.js (Theory.more, faces, opposite, hexatonic, held; the words from noteMoves), drawn
   // two ways round the six notes of their P and L cycle. `oct`: the octahedron of the six (Theory.faces, opposite) seen
@@ -630,11 +620,12 @@ TheoryPages.run(function (g) {
   // opposite, joined and the grid's steps, and checks the strip is the same for every chord chosen of one cycle.
   const POLE_HUB = 0.52;
   function poleFigure(chosen, top, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const start = [chosen.root, chosen.min ? "min" : "maj"], pole = Theory.more(chosen.root, start[1], "H");
     const label = (c) => names[c[0]] + (c[1] === "aug" ? "+" : c[1] === "min" ? "m" : "");
     const chordOf = (c) => ({ root: c[0], min: c[1] === "min", aug: c[1] === "aug", name: label(c) });
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-    const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
     const faces = Theory.faces(...start), opp = (x) => Theory.opposite(x, ...start), own = Theory.chordNotes(...start);
     const augs = faces.filter((f) => f[1] === "aug");
     const hub = augs.find((a) => faces.some((f) => f[1] === "maj" && Theory.held(f, a).length === 2)) || augs[0];
@@ -678,11 +669,13 @@ TheoryPages.run(function (g) {
       return { from: p, to: opp(p), up, at: [from, [from[0], from[1] + (up ? 2 : -2)]] };
     }) : [];
     const m = noteMoves(start, pole, names), downs = m.moves.filter((v) => !v.up), ups = m.moves.filter((v) => v.up);
-    const part = (vs, one, two) => `${list(vs.map((v) => names[v.from]))} ${vs.length > 1 ? two : one} a half step to ` +
-      list(vs.map((v) => names[v.to]));
+    const part = (vs) => ({ from: list(vs.map((v) => names[v.from])), to: list(vs.map((v) => names[v.to])), many: vs.length > 1 });
+    const fall = part(downs), rise = part(ups);
     return { chord: chordOf(start), pole: chordOf(pole), oct, strip: { tris, lines, notes: [...notes.values()], arrows },
-      say: `H: ${label(start)} to ${label(pole)} keeps no note; ${part(downs, "falls", "fall")}, ${part(ups, "rises", "rise")}. ` +
-        "Together the two chords are the six notes of this cycle." };
+      say: t("H: {chord} to {pole} keeps no note; {falls}, {rises}. Together the two chords are the six notes of this cycle.", {
+        chord: label(start), pole: label(pole),
+        falls: fall.many ? t("{from} fall a half step to {to}", fall) : t("{from} falls a half step to {to}", fall),
+        rises: rise.many ? t("{from} rise a half step to {to}", rise) : t("{from} rises a half step to {to}", rise) }) };
   }
   // The same octahedron as a solid (the "solid" view of figure 2e). poleSolid: the chord `chosen` ({root, min}) and its
   // H, the six notes of their P and L cycle and its eight faces from theory.js (Theory.more, faces, opposite,
@@ -746,7 +739,7 @@ TheoryPages.run(function (g) {
     hp.now = f;
     const id = (c) => c.root + (c.aug ? "aug" : c.min ? "min" : "maj");
     const state = (c) => (id(c) === id(f.chord) ? " on" : id(c) === id(f.pole) ? " nb" : "");
-    const aria = (c) => `${names[c.root]} ${c.aug ? "augmented" : c.min ? "minor" : "major"}`;
+    const aria = (c, again) => chordWords(names[c.root], c.aug ? "aug" : c.min ? "min" : "maj", again);
     // The octahedron: radius R, the rim a ring RIM wide outside it
     const R = 118, RIM = 20, C0 = R + RIM + 4, S = 2 * C0, NR = 15;
     const xy = (a) => [Math.round(C0 + R * a[0]), Math.round(C0 - R * a[1])];
@@ -797,13 +790,13 @@ TheoryPages.run(function (g) {
         `dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
     }
     // A key to the arrows, in the corner outside the ring
-    axes += seg(8, S - 12, 34, S - 12, true) + `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">half step</text>`;
+    axes += seg(8, S - 12, 34, S - 12, true) + `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">${GuideSite.t("half step")}</text>`;
     const head = (sid) => `<defs><marker id="${sid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" ` +
       `orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>`;
     const octEl = document.getElementById("hp-oct");
     octEl.setAttribute("viewBox", `0 0 ${S} ${S}`);
-    octEl.innerHTML = `<title id="hp-oct-t">The six notes of the cycle of ${f.chord.name} as an octahedron: ${f.chord.name} and ` +
-      `${f.pole.name} on opposite faces, each note across the centre from the note a half step away</title>${head("hp-ah")}` +
+    octEl.innerHTML = `<title id="hp-oct-t">${GuideSite.t("The six notes of the cycle of {chord} as an octahedron: {chord} and {pole} on opposite faces, each note across the centre from the note a half step away",
+      { chord: f.chord.name, pole: f.pole.name })}</title>${head("hp-ah")}` +
       `<g>${faces}</g><g class="mv-arrows">${axes}</g><g class="mv-words hp-words">${words}</g><g class="mv-dots">${dots}</g>`;
     homeMarks(octEl);
     // The strip on the Tonnetz: the same size and places for every chord chosen (poleFigure places it by the top chord)
@@ -815,7 +808,7 @@ TheoryPages.run(function (g) {
     for (const t of f.strip.tris) {
       const lit1 = t.role === "on" ? " on" : t.role === "pole" ? " nb" : "", cls = `tr${t.min ? " min" : ""}${lit1}${t.again ? " again" : ""}`;
       const tri = `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="${cls}" data-c="${id(t)}" ` +
-        `role="button" tabindex="0" aria-label="${aria(t)}${t.again ? ", again" : ""}"/>`;
+        `role="button" tabindex="0" aria-label="${aria(t, t.again)}"/>`;
       if (lit1) lit += tri; else tris += tri;   // the lit ones last, so their sides show whole
       // the name at the middle, or just right of an arrow that crosses it
       const mid = [0, 1].map((d) => t.corners.reduce((s, a) => s + a[d], 0) / 3);
@@ -842,9 +835,8 @@ TheoryPages.run(function (g) {
     }
     const stripEl = document.getElementById("hp-strip");
     stripEl.setAttribute("viewBox", `0 0 ${sw} ${sh}`);
-    stripEl.innerHTML = `<title id="hp-strip-t">The same six notes on the Tonnetz, the strip between two lines of major thirds: ` +
-      `each note of ${f.chord.name} two rows straight up or down to ${f.pole.name}, the cycle once round in the middle and ` +
-      `repeated pale above and below</title>${head("hp-sh")}<g>${tris}${lit}</g>` +
+    stripEl.innerHTML = `<title id="hp-strip-t">${GuideSite.t("The same six notes on the Tonnetz, the strip between two lines of major thirds: each note of {chord} two rows straight up or down to {pole}, the cycle once round in the middle and repeated pale above and below",
+      { chord: f.chord.name, pole: f.pole.name })}</title>${head("hp-sh")}<g>${tris}${lit}</g>` +
       `<g>${lines}</g><g class="mv-words">${sWords}</g><g class="mv-arrows">${arrows}</g><g class="mv-dots">${sDots}</g>`;
     homeMarks(stripEl);
     const kind = top.min ? "min" : "maj";
@@ -860,7 +852,7 @@ TheoryPages.run(function (g) {
     if (!el || el.hasAttribute("hidden")) return;
     const top = moveStart(hp), f = poleSolid(hp.chosen || top, top, names, hp.turn, hp.tilt);
     const id = (c) => c.root + (c.aug ? "aug" : c.min ? "min" : "maj");
-    const aria = (c) => `${names[c.root]} ${c.aug ? "augmented" : c.min ? "minor" : "major"}`;
+    const aria = (c, again) => chordWords(names[c.root], c.aug ? "aug" : c.min ? "min" : "maj", again);
     const R = 96, C0 = 142, S = 2 * C0, NR = 15, xy = (a) => [Math.round(C0 + R * a[0]), Math.round(C0 - R * a[1])];
     const focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
     let back = "", front = "", words = "", axes = "", near = "", far = "";
@@ -889,9 +881,9 @@ TheoryPages.run(function (g) {
         `text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
       if (n.z < 0) far += dot; else near += dot;
     }
-    const key = seg(8, S - 12, 34, S - 12) + `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">half step</text>`;
-    el.innerHTML = `<title id="hp-solid-t">The six notes of the cycle of ${f.chord.name} as a solid octahedron, ${f.chord.name} and ` +
-      `${f.pole.name} on opposite faces: drag to turn it, each face in front a button that plays its chord</title>` +
+    const key = seg(8, S - 12, 34, S - 12) + `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">${GuideSite.t("half step")}</text>`;
+    el.innerHTML = `<title id="hp-solid-t">${GuideSite.t("The six notes of the cycle of {chord} as a solid octahedron, {chord} and {pole} on opposite faces: drag to turn it, each face in front a button that plays its chord",
+      { chord: f.chord.name, pole: f.pole.name })}</title>` +
       `<defs><marker id="hp-sah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">` +
       `<path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs><g>${back}</g><g class="mv-dots">${far}</g>` +
       `<g class="mv-arrows">${axes}${key}</g><g>${front}</g><g class="mv-words">${words}</g><g class="mv-dots">${near}</g>`;
@@ -990,9 +982,9 @@ TheoryPages.run(function (g) {
       if (g.extra && g.extra.pole) { stopExtra(); return; }
       const id = (c) => c.root + (c.min ? "min" : "maj");
       const steps = [hp.now.chord, hp.now.pole].map((c) => ({ chord: c, key: playKey(), at: id(c) }));
-      playSeq(steps, false, (s) => poleLight(s.at), () => { poleLight(null); playEl.textContent = playEl.dataset.label; });
+      playSeq(steps, false, (s) => poleLight(s.at), () => { poleLight(null); playEl.textContent = GuideSite.t("Play"); });
       g.extra.pole = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -1016,6 +1008,7 @@ TheoryPages.run(function (g) {
   // scripts/guide_page_test.py runs it in Node against triads.torus_note, torus_cell and cycle.
   const TORUS_EYE = 6, TORUS_W = 1.6, TORUS_CUT = 4;
   function torusFigure(home, chosen, pair, names, turn, tilt, glue) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const [A, B] = [Theory.ROUND_MAJOR_THIRDS, Theory.ROUND_MINOR_THIRDS], [a0, b0] = Theory.torusPosition(home.root);
     const noteAt = (a, b) => Theory.torusNote(a0 + a, b0 + b), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
@@ -1101,9 +1094,12 @@ TheoryPages.run(function (g) {
     const [ca, cb] = Theory.torusCell(chosen.root), rel = (v, base, n) => ((v - base) % n + n) % n;
     const ra = rel(ca, a0, A), rb = rel(cb, b0, B);
     const list = loop.map(label).join(", ");
-    const say = pair === "PL" ? `P and L from ${label(start)}: ${list}. Six chords round the short way, the band between ${augName(rb)} and ${augName(rb - 1)}: three major thirds and back.`
-      : pair === "PR" ? `P and R from ${label(start)}: ${list}. Eight chords round the long way, the band between ${dimName(ra)} and ${dimName(ra + 1)}: four minor thirds and back.`
-        : `L and R from ${label(start)}: all 24 chords, ${loop.slice(0, 6).map(label).join(", ")} and on along the fifths, across every band: four times round the short way and three times round the long way before ${label(start)} comes back.`;
+    const say = pair === "PL" ? t("P and L from {chord}: {list}. Six chords round the short way, the band between {a} and {b}: three major thirds and back.",
+      { chord: label(start), list, a: augName(rb), b: augName(rb - 1) })
+      : pair === "PR" ? t("P and R from {chord}: {list}. Eight chords round the long way, the band between {a} and {b}: four minor thirds and back.",
+        { chord: label(start), list, a: dimName(ra), b: dimName(ra + 1) })
+        : t("L and R from {chord}: all 24 chords, {first} and on along the fifths, across every band: four times round the short way and three times round the long way before {chord} comes back.",
+          { chord: label(start), first: loop.slice(0, 6).map(label).join(", ") });
     return { chord: { root: chosen.root, min: chosen.min, name: label(start) }, cycle: loop.map((c) => ({ root: c[0], min: c[1] === "min", name: label(c) })),
       chords, lines, notes, items, say, stages: st };
   }
@@ -1137,17 +1133,17 @@ TheoryPages.run(function (g) {
         // a chord's name: all of them while flat, then those of the cycle, on the side in front
         const [x, y] = xy(it.at), c = it.chord;
         out += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="tl" data-c="${cid(c)}" role="button" ` +
-          `tabindex="0" aria-label="${names[c.root]} ${c.min ? "minor" : "major"}">${c.name}</text>`;
+          `tabindex="0" aria-label="${chordWords(names[c.root], c.min ? "min" : "maj")}">${c.name}</text>`;
       }
     }
-    el.innerHTML = `<title id="to-t">The Tonnetz rolled up into a torus, ${f.chord.name} and its cycle of ${to.pair[0]} and ${to.pair[1]} lit: ` +
-      `drag to turn it, each chord's name a button that plays it</title>${out}`;
+    el.innerHTML = `<title id="to-t">${GuideSite.t("The Tonnetz rolled up into a torus, {chord} and its cycle of {a} and {b} lit: drag to turn it, each chord's name a button that plays it",
+      { chord: f.chord.name, a: to.pair[0], b: to.pair[1] })}</title>${out}`;
     homeMarks(el);
     if (focused) { const again = el.querySelector(`[data-c="${focused}"][tabindex]`); if (again) again.focus(); }
     document.getElementById("to-say").textContent = f.say;
     for (const b of toFig.querySelectorAll("[data-pair]")) b.setAttribute("aria-pressed", String(b.dataset.pair === to.pair));
     const roll = document.getElementById("to-roll");
-    roll.textContent = to.glue > 0.5 ? roll.dataset.flat : roll.dataset.round;
+    roll.textContent = to.glue > 0.5 ? GuideSite.t("Unroll") : GuideSite.t("Roll up");   // its data-flat and data-round, in the page's language
     document.getElementById("to-glue").value = String(Math.round(to.glue * 100));
   }
   if (toFig) {
@@ -1218,9 +1214,9 @@ TheoryPages.run(function (g) {
     playEl.addEventListener("click", () => {
       if (g.extra && g.extra.torus) { stopExtra(); return; }
       const steps = to.now.cycle.map((c) => ({ chord: c, key: playKey(), at: c.root + (c.min ? "min" : "maj") }));
-      playSeq(steps, false, (s) => light(s.at), () => { light(null); playEl.textContent = playEl.dataset.label; });
+      playSeq(steps, false, (s) => light(s.at), () => { light(null); playEl.textContent = GuideSite.t("Play"); });
       g.extra.torus = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -1232,6 +1228,7 @@ TheoryPages.run(function (g) {
   // symmetric scale they make (null for all 12), the roots of its chords and how many such cycles hold the 24 chords.
   // Pure: scripts/guide_page_test.py runs it in Node against triads.cycle.
   function cycleFigure(pair, home, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const [x, y] = pair.split(""), loop = Theory.cycle(x, y, home.root, home.min ? "min" : "maj"), len = loop.length;
     const at = (k) => loop[k % len], label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
     const fromHome = (ps) => [...new Set(ps)].sort((a, b) => Theory.between(home.root, a) - Theory.between(home.root, b));
@@ -1243,8 +1240,12 @@ TheoryPages.run(function (g) {
       const a = at(k - 1), b = at(k), from = Theory.leaving(a, b)[0], to = Theory.leaving(b, a)[0];
       const d = Theory.between(from, to), up = d <= Theory.N / 2, size = up ? d : Theory.N - d;
       const how = size === 1 ? "a half step" : size === 2 ? "a whole step" : size + " half steps";
-      return `${chords[k - 1].flip}: ${chords[k - 1].name} to ${c.name} keeps ${Theory.held(a, b).map((p) => names[p]).join(" and ")}; ` +
-        `${names[from]} moves ${up ? "up" : "down"} ${how} to ${names[to]}.` + (k === len ? ` Back to ${c.name}, after ${len} chords.` : "");
+      const kept = Theory.held(a, b).map((p) => names[p]), words = { flip: chords[k - 1].flip, from: chords[k - 1].name, to: c.name,
+        kept: t("{a} and {b}", { a: kept.slice(0, -1).join(", "), b: kept[kept.length - 1] }), note: names[from], goes: names[to],
+        how: { "a half step": t("a half step"), "a whole step": t("a whole step") }[how] || t("{n} half steps", { n: size }) };
+      return (up ? t("{flip}: {from} to {to} keeps {kept}; {note} moves up {how} to {goes}.", words)
+        : t("{flip}: {from} to {to} keeps {kept}; {note} moves down {how} to {goes}.", words)) +
+        (k === len ? " " + t("Back to {chord}, after {n} chords.", { chord: c.name, n: len }) : "");
     });
     const notes = fromHome(loop.flatMap((c) => Theory.chordNotes(c[0], c[1])));
     return { flips: [x, y], length: len, count: Theory.cycles(x, y).length, chords, corners, say, notes,
@@ -1268,7 +1269,7 @@ TheoryPages.run(function (g) {
   // chord (sound, in the key chosen); Play walks once round through playSeq and stops on the first chord again
   const cyFig = document.getElementById("cy-fig");
   let cyPair = "PL", cyNow = null;
-  const SCALE_WORDS = { augmented: "the augmented scale", "diminished (half-whole)": "the half-whole diminished scale" };
+  const SCALE_WORDS = { augmented: GuideSite.t("the augmented scale"), "diminished (half-whole)": GuideSite.t("the half-whole diminished scale") };
   function renderCycle() {
     if (!cyFig) return;
     const svgEl = document.getElementById("cy-svg"), f = cycleFigure(cyPair, { root: tonic, min: minor }, names);
@@ -1287,8 +1288,9 @@ TheoryPages.run(function (g) {
     f.chords.forEach((c, k) => {
       const pts = [k, k + 1, k + 2].map((j) => px(j) + "," + py(j)).join(" ");
       const cx = Math.round((px(k) + px(k + 1) + px(k + 2)) / 3), cy = Math.round((py(k) + py(k + 1) + py(k + 2)) / 3);
+      const said = chordWords(c.name.replace(/m$/, ""), c.min ? "min" : "maj");
       tris += `<polygon points="${pts}" class="tr${c.min ? " min" : ""}" data-i="${k}" data-chord="${c.root}${c.min ? "m" : "M"}" role="button" tabindex="0" ` +
-        `aria-label="${c.name.replace(/m$/, "")} ${c.min ? "minor" : "major"}${c.flip ? ", then " + c.flip : ""}"/>`;
+        `aria-label="${c.flip ? GuideSite.t("{name}, then {flip}", { name: said, flip: c.flip }) : said}"/>`;
       words += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" dominant-baseline="central" class="tl">${c.name}</text>`;
       if (c.flip) words += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" dominant-baseline="central" class="tn">→ ${c.flip}</text>`;
     });
@@ -1296,17 +1298,18 @@ TheoryPages.run(function (g) {
       dots += `<g class="nd" data-j="${j}"><circle cx="${px(j)}" cy="${py(j)}" r="14"/><text x="${px(j)}" y="${py(j)}" ` +
         `text-anchor="middle" dominant-baseline="central" class="ns">${names[p]}</text></g>`;
     });
-    svgEl.innerHTML = `<title id="cy-t">The ${f.flips.join(" and ")} cycle from ${f.chords[0].name}, as a strip of triangles on the ` +
-      `Tonnetz</title><g class="cy-tris">${tris}</g><g class="cy-words">${words}</g><g class="cy-dots">${dots}</g>`;
+    svgEl.innerHTML = `<title id="cy-t">${GuideSite.t("The {a} and {b} cycle from {chord}, as a strip of triangles on the Tonnetz",
+      { a: f.flips[0], b: f.flips[1], chord: f.chords[0].name })}</title><g class="cy-tris">${tris}</g><g class="cy-words">${words}</g><g class="cy-dots">${dots}</g>`;
     homeMarks(svgEl);
     for (const b of cyFig.querySelectorAll(".cy-pair")) b.setAttribute("aria-pressed", String(b.dataset.pair === cyPair));
     const noteText = f.notes.map((p) => names[p]).join(", ");
     document.getElementById("cy-notes").textContent = f.scale
-      ? `Its notes: ${noteText}, ${SCALE_WORDS[f.scale] || f.scale + " scale"} on ${f.roots.map((p) => names[p]).join(", ")}, ` +
-        `the roots of its chords. ${f.count} such cycles of ${f.length} chords hold all ${f.count * f.length}.`
-      : `Its notes: all ${f.notes.length}. One cycle holds all ${f.length} chords.`;
+      ? GuideSite.t("Its notes: {notes}, {scale} on {roots}, the roots of its chords. {count} such cycles of {length} chords hold all {all}.",
+        { notes: noteText, scale: SCALE_WORDS[f.scale] || GuideSite.t("{name} scale", { name: f.scale }), roots: f.roots.map((p) => names[p]).join(", "),
+          count: f.count, length: f.length, all: f.count * f.length })
+      : GuideSite.t("Its notes: all {n}. One cycle holds all {length} chords.", { n: f.notes.length, length: f.length });
     document.getElementById("cy-say").textContent = "";
-    document.getElementById("cy-play").textContent = "Play";
+    document.getElementById("cy-play").textContent = GuideSite.t("Play");
   }
   // Light triangle i and its three corners, and say what that step does
   function cycleShow(i) {
@@ -1340,10 +1343,10 @@ TheoryPages.run(function (g) {
       const steps = cyNow.chords.map((c, i) => ({ chord: c, key: playKey(), i }));
       playSeq(steps, false, (s) => cycleShow(s.i), () => {   // the last chord stays the one you are on; its notes no longer sound
         for (const n of svgEl.querySelectorAll("[data-j].snd")) n.classList.remove("snd");
-        playEl.textContent = "Play";
+        playEl.textContent = GuideSite.t("Play");
       });
       g.extra.cycle = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -1354,6 +1357,7 @@ TheoryPages.run(function (g) {
   // augmented triad [low, "aug"]), named with the key's note names `names`, and what the figure says.
   // Pure: scripts/guide_page_test.py runs it in Node against triads.ring, neighbours, path and half_steps.
   function danceFigure(prev, cur, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const id = (c) => c[0] + c[1], same = (a, b) => a && b && id(a) === id(b);
     const label = (c) => names[c[0]] + (c[1] === "aug" ? "+" : c[1] === "min" ? "m" : "");
     const ring = Theory.ring().map(([hub, cycle]) => ({ hub: { chord: hub, name: label(hub) },
@@ -1365,13 +1369,14 @@ TheoryPages.run(function (g) {
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.danceNeighbours(cur);
     const notes = Theory.chordNotes(cur[0], cur[1]).map((p) => names[p]).join(", ");
-    let say = `${label(cur)}: ${notes}. One half step away: ${near.map(label).join(", ")}.`;
+    let say = t("{chord}: {notes}. One half step away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(prev, cur)) {
       path = Theory.dancePath(prev, cur);
       steps = Theory.halfSteps(prev, cur);
-      say = `${label(prev)} to ${label(cur)}: ${steps} half step${steps === 1 ? "" : "s"}, ` +
-        `the fewest lines between them: ${path.map(label).join(", ")}. ` + say;
+      const words = { from: label(prev), to: label(cur), n: steps, path: path.map(label).join(", ") };
+      say = (steps === 1 ? t("{from} to {to}: {n} half step, the fewest lines between them: {path}.", words)
+        : t("{from} to {to}: {n} half steps, the fewest lines between them: {path}.", words)) + " " + say;
     }
     return { ring, lines, near: near.map(id), path: path.map((c) => ({ chord: c, name: label(c) })), steps, say };
   }
@@ -1421,7 +1426,7 @@ TheoryPages.run(function (g) {
       });
     });
     const way = new Set(f.path.slice(1).map((s, i) => [f.path[i], s].map((p) => p.chord[0] + p.chord[1]).sort().join("-")));
-    let out = `<title id="dc-t">The four augmented triads and the four cycles of P and L as a ring, each chord a button that plays it</title>`;
+    let out = `<title id="dc-t">${GuideSite.t("The four augmented triads and the four cycles of P and L as a ring, each chord a button that plays it")}</title>`;
     for (const [a, b] of f.lines) {
       const [x1, y1] = at[a].xy, [x2, y2] = at[b].xy, on = way.has([a, b].sort().join("-"));
       out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dc-line${on ? " way" : ""}"/>`;
@@ -1432,8 +1437,8 @@ TheoryPages.run(function (g) {
       const cls = "dc-node" + (aug ? " aug" : c.chord[1] === "min" ? " min" : "") + (key === cur ? " on" : f.near.includes(key) ? " nb" : "") +
         (onWay.has(key) && key !== cur ? " way" : "");
       const shape = aug ? `<rect x="${x - 22}" y="${y - 16}" width="44" height="32" rx="5"/>` : `<circle cx="${x}" cy="${y}" r="20"/>`;
-      const word = aug ? "augmented" : c.chord[1] === "min" ? "minor" : "major";
-      out += `<g class="${cls}" data-c="${key}" role="button" tabindex="0" aria-label="${c.name.replace(/[m+]$/, "")} ${word}">${shape}` +
+      const word = chordWords(c.name.replace(/[m+]$/, ""), c.chord[1]);
+      out += `<g class="${cls}" data-c="${key}" role="button" tabindex="0" aria-label="${word}">${shape}` +
         `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="ns">${c.name}</text></g>`;
     }
     svgEl.innerHTML = out;
@@ -1447,27 +1452,27 @@ TheoryPages.run(function (g) {
       const key = t.chord[0] + t.chord[1], min = t.chord[1] === "min";
       const cx = Math.round(t.corners.reduce((s, a) => s + gx(a), 0) / 3), cy = Math.round(t.corners.reduce((s, a) => s + gy(a), 0) / 3);
       const tri = `<polygon points="${t.corners.map((a) => gx(a) + "," + gy(a)).join(" ")}" class="tr${min ? " min" : ""}${state(key)}" ` +
-        `data-c="${key}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? "minor" : "major"}"/>`;
+        `data-c="${key}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? GuideSite.t("minor") : GuideSite.t("major")}"/>`;
       tris = state(key) ? tris + tri : tri + tris;   // the lit ones last, so their sides show whole
       words += `<text x="${cx}" y="${cy + (min ? -4 : 6)}" text-anchor="middle" dominant-baseline="central" class="tl">${t.name}</text>`;
     }
     for (const l of g.lines) {
       const key = l.chord[0] + l.chord[1], [a, b] = l.ends, ends = `x1="${gx(a)}" y1="${gy(a)}" x2="${gx(b)}" y2="${gy(b)}"`;
       augs += `<g class="dg-aug${l.again ? " again" : ""}${state(key)}" data-c="${key}" role="button" tabindex="0" ` +
-        `aria-label="${l.name.replace(/\+$/, "")} augmented${l.again ? ", again" : ""}"><line ${ends} class="hit"/><line ${ends} class="vis"/></g>`;
+        `aria-label="${chordWords(l.name.replace(/\+$/, ""), "aug", l.again)}"><line ${ends} class="hit"/><line ${ends} class="vis"/></g>`;
       words += `<text x="${gx(a)}" y="${gy(a) + 30}" text-anchor="middle" class="tl dg-name${l.again ? " again" : ""}">${l.name}</text>`;
     }
     for (const n of g.notes) dots += `<g class="nd${n.again ? " again" : ""}"><circle cx="${gx(n.at)}" cy="${gy(n.at)}" r="13"/>` +
       `<text x="${gx(n.at)}" y="${gy(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
     const gw = 2 * M + right * W / 2, gh = 2 * M + top * H + 18;
     gridEl.setAttribute("viewBox", `0 0 ${gw} ${gh}`);
-    gridEl.innerHTML = `<title id="dc-grid-t">The 24 major and minor chords on the Tonnetz and the four augmented triads as lines, ` +
-      `each a button that plays it</title><g>${tris}</g><g>${augs}</g><g class="dg-words">${words}</g><g class="dg-dots">${dots}</g>`;
+    gridEl.innerHTML = `<title id="dc-grid-t">${GuideSite.t("The 24 major and minor chords on the Tonnetz and the four augmented triads as lines, each a button that plays it")}</title>` +
+      `<g>${tris}</g><g>${augs}</g><g class="dg-words">${words}</g><g class="dg-dots">${dots}</g>`;
     homeMarks(gridEl);
     document.getElementById("dc-say").textContent = f.say;
     const playEl = document.getElementById("dc-play");
     playEl.disabled = f.path.length < 2;
-    playEl.textContent = "Play the way";
+    playEl.textContent = GuideSite.t("Play the way");
   }
   if (dcFig) {
     const playEl = document.getElementById("dc-play");
@@ -1489,9 +1494,9 @@ TheoryPages.run(function (g) {
       if (g.extra && g.extra.dance) { stopExtra(); return; }
       const steps = dcNow.path.map((s) => ({ chord: pageChord(s.chord), key: playKey(), at: s.chord[0] + s.chord[1] }));
       const light = (s) => { for (const g of dcFig.querySelectorAll("[data-c]")) g.classList.toggle("snd", g.dataset.c === s.at); };
-      playSeq(steps, false, light, () => { light({ at: null }); playEl.textContent = "Play the way"; });
+      playSeq(steps, false, light, () => { light({ at: null }); playEl.textContent = GuideSite.t("Play the way"); });
       g.extra.dance = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -1503,6 +1508,7 @@ TheoryPages.run(function (g) {
   // key's note names `names`, and what the figure says. Ours, proved in the spec (Octatonic.lean). Pure:
   // scripts/guide_page_test.py runs it in Node against triads.dim_ring, octa_neighbours, octa_path and octa_steps.
   function towerFigure(prev, cur, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const id = (c) => c[0] + c[1], same = (a, b) => a && b && id(a) === id(b);
     const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const ring = Theory.dimRing().map(([hub, cycle]) => ({ hub: { chord: hub, name: label(hub) },
@@ -1514,13 +1520,14 @@ TheoryPages.run(function (g) {
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.octaNeighbours(cur);
     const notes = Theory.octaNotes(cur).map((p) => names[p]).join(", ");
-    let say = `${label(cur)}: ${notes}. One line away: ${near.map(label).join(", ")}.`;
+    let say = t("{chord}: {notes}. One line away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(cur, prev)) {
       path = Theory.octaPath(prev, cur);
       steps = Theory.octaSteps(prev, cur);
-      say = `${label(prev)} to ${label(cur)}: ${steps} line${steps === 1 ? "" : "s"}, the fewest between them: ` +
-        `${path.map(label).join(", ")}. ` + say;
+      const words = { from: label(prev), to: label(cur), n: steps, path: path.map(label).join(", ") };
+      say = (steps === 1 ? t("{from} to {to}: {n} line, the fewest between them: {path}.", words)
+        : t("{from} to {to}: {n} lines, the fewest between them: {path}.", words)) + " " + say;
     }
     return { ring, lines, near: near.map(id), path: path.map((c) => ({ chord: c, name: label(c) })), steps, say };
   }
@@ -1571,7 +1578,7 @@ TheoryPages.run(function (g) {
       });
     });
     const way = new Set(f.path.slice(1).map((s, i) => [f.path[i], s].map((p) => p.chord[0] + p.chord[1]).sort().join("-")));
-    let out = `<title id="tw-t">The three diminished seventh chords and the three cycles of P and R as a ring, each chord a button that plays it</title>`;
+    let out = `<title id="tw-t">${GuideSite.t("The three diminished seventh chords and the three cycles of P and R as a ring, each chord a button that plays it")}</title>`;
     for (const [a, b] of f.lines) {
       const [x1, y1] = at[a].xy, [x2, y2] = at[b].xy, on = way.has([a, b].sort().join("-"));
       const hub = a.endsWith("dim7") || b.endsWith("dim7"), r = !hub && parseInt(a, 10) !== parseInt(b, 10);
@@ -1583,8 +1590,8 @@ TheoryPages.run(function (g) {
       const cls = "dc-node" + (dim ? " dim" : c.chord[1] === "min" ? " min" : "") + (key === cur ? " on" : f.near.includes(key) ? " nb" : "") +
         (onWay.has(key) && key !== cur ? " way" : "");
       const shape = dim ? `<rect x="${x - 25}" y="${y - 16}" width="50" height="32" rx="5"/>` : `<circle cx="${x}" cy="${y}" r="20"/>`;
-      const word = dim ? "diminished seventh" : c.chord[1] === "min" ? "minor" : "major";
-      out += `<g class="${cls}" data-c="${key}" role="button" tabindex="0" aria-label="${names[c.chord[0]]} ${word}">${shape}` +
+      const word = chordWords(names[c.chord[0]], c.chord[1]);
+      out += `<g class="${cls}" data-c="${key}" role="button" tabindex="0" aria-label="${word}">${shape}` +
         `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="ns">${c.name}</text></g>`;
     }
     svgEl.innerHTML = out;
@@ -1600,26 +1607,26 @@ TheoryPages.run(function (g) {
       const key = t.chord[0] + t.chord[1], min = t.chord[1] === "min";
       const cx = Math.round(t.corners.reduce((s, a) => s + gx(a), 0) / 3), cy = Math.round(t.corners.reduce((s, a) => s + gy(a), 0) / 3);
       const tri = `<polygon points="${t.corners.map((a) => gx(a) + "," + gy(a)).join(" ")}" class="tr${min ? " min" : ""}${state(key)}" ` +
-        `data-c="${key}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? "minor" : "major"}"/>`;
+        `data-c="${key}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? GuideSite.t("minor") : GuideSite.t("major")}"/>`;
       tris = state(key) ? tris + tri : tri + tris;   // the lit ones last, so their sides show whole
       words += `<text x="${cx}" y="${cy + (min ? -4 : 6)}" text-anchor="middle" dominant-baseline="central" class="tl">${t.name}</text>`;
     }
     for (const l of g.lines) {
       const key = l.chord[0] + l.chord[1], [a, b] = l.ends, ends = `x1="${gx(a)}" y1="${gy(a)}" x2="${gx(b)}" y2="${gy(b)}"`;
       dims += `<g class="dg-aug${l.again ? " again" : ""}${state(key)}" data-c="${key}" role="button" tabindex="0" ` +
-        `aria-label="${l.name.replace(/°7$/, "")} diminished seventh${l.again ? ", again" : ""}"><line ${ends} class="hit"/><line ${ends} class="vis"/></g>`;
+        `aria-label="${chordWords(l.name.replace(/°7$/, ""), "dim7", l.again)}"><line ${ends} class="hit"/><line ${ends} class="vis"/></g>`;
       words += `<text x="${gx(a) - 8}" y="${gy(a) - 18}" text-anchor="end" class="tl dg-name${l.again ? " again" : ""}">${l.name}</text>`;
     }
     for (const n of g.notes) dots += `<g class="nd${n.again ? " again" : ""}"><circle cx="${gx(n.at)}" cy="${gy(n.at)}" r="13"/>` +
       `<text x="${gx(n.at)}" y="${gy(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
     gridEl.setAttribute("viewBox", `0 0 ${ML + M + right * W / 2} ${2 * M + (top - bottom) * H}`);
-    gridEl.innerHTML = `<title id="tw-grid-t">The 24 major and minor chords on the Tonnetz and the three diminished seventh chords as ` +
-      `lines, each a button that plays it</title><g>${tris}</g><g>${dims}</g><g class="dg-words">${words}</g><g class="dg-dots">${dots}</g>`;
+    gridEl.innerHTML = `<title id="tw-grid-t">${GuideSite.t("The 24 major and minor chords on the Tonnetz and the three diminished seventh chords as lines, each a button that plays it")}</title>` +
+      `<g>${tris}</g><g>${dims}</g><g class="dg-words">${words}</g><g class="dg-dots">${dots}</g>`;
     homeMarks(gridEl);
     document.getElementById("tw-say").textContent = f.say;
     const playEl = document.getElementById("tw-play");
     playEl.disabled = f.path.length < 2;
-    playEl.textContent = "Play the way";
+    playEl.textContent = GuideSite.t("Play the way");
   }
   if (twFig) {
     const playEl = document.getElementById("tw-play");
@@ -1641,9 +1648,9 @@ TheoryPages.run(function (g) {
       if (g.extra && g.extra.tower) { stopExtra(); return; }
       const steps = twNow.path.map((s) => ({ chord: octaChord(s.chord), key: playKey(), at: s.chord[0] + s.chord[1] }));
       const light = (s) => { for (const g of twFig.querySelectorAll("[data-c]")) g.classList.toggle("snd", g.dataset.c === s.at); };
-      playSeq(steps, false, light, () => { light({ at: null }); playEl.textContent = "Play the way"; });
+      playSeq(steps, false, light, () => { light({ at: null }); playEl.textContent = GuideSite.t("Play the way"); });
       g.extra.tower = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -1663,6 +1670,7 @@ TheoryPages.run(function (g) {
   // scripts/guide_page_test.py runs it in Node against triads.octatonic, square_faces, edge, far and the grid's steps.
   const PRISM_HUB = 0.46;
   function prismFigure(chosen, top, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const kind = (c) => (c.min ? "min" : "maj"), start = [chosen.root, kind(chosen)], far = Theory.far(...start);
     const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const chordOf = (c) => ({ root: c[0], min: c[1] === "min", dim7: c[1] === "dim7", name: label(c) });
@@ -1707,9 +1715,9 @@ TheoryPages.run(function (g) {
     const arrows = on ? on.corners.map((p) => ({ from: gridNote(o, p), to: across(gridNote(o, p)), at: [p, [p[0] + 2 * dir, p[1] - 2 * dir]] })) : [];
     const cycle = Theory.cycle("P", "R", ...start).map(chordOf);
     return { chord: chordOf(start), far: chordOf(far), cycle, flat, strip: { tris, lines, notes, arrows },
-      say: `${label(start)} and ${label(far)}, the far chord of the cycle, four flips either way: every note a tritone, ` +
-        `across its own square (${Theory.chordNotes(...start).map((x) => names[x] + " to " + names[across(x)]).join(", ")}). ` +
-        `The cycle: ${cycle.map((c) => c.name).join(", ")}.` };
+      say: t("{chord} and {far}, the far chord of the cycle, four flips either way: every note a tritone, across its own square ({pairs}). The cycle: {cycle}.", {
+        chord: label(start), far: label(far), cycle: cycle.map((c) => c.name).join(", "),
+        pairs: Theory.chordNotes(...start).map((x) => t("{from} to {to}", { from: names[x], to: names[across(x)] })).join(", ") }) };
   }
   // The same antiprism as a solid (the "solid" view of figure 2h). prismSolid: the chord `chosen` and the far chord, the
   // eight notes and ten faces from theory.js, the corners placed in space and turned. The places are drawing, not
@@ -1759,7 +1767,7 @@ TheoryPages.run(function (g) {
   const apFig = document.getElementById("ap-fig");
   const ap = { from: null, chosen: null, now: null, view: "solid", turn: -0.45, tilt: 0.4, lit: null };
   const apId = (c) => c.root + (c.dim7 ? "dim7" : c.min ? "min" : "maj");
-  const apAria = (c) => `${names[c.root]} ${c.dim7 ? "diminished seventh" : c.min ? "minor" : "major"}`;
+  const apAria = (c, again) => chordWords(names[c.root], c.dim7 ? "dim7" : c.min ? "min" : "maj", again);
   const apHead = (sid) => `<defs><marker id="${sid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" ` +
     `orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>`;
   function renderPrism() {
@@ -1819,11 +1827,11 @@ TheoryPages.run(function (g) {
       dots += `<g class="nd${cls}"><circle cx="${x}" cy="${y}" r="${NR}"/><text x="${x}" y="${y}" text-anchor="middle" ` +
         `dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
     }
-    axes += seg(8, 12, 34, 12, true, "ap-ah") + `<text x="40" y="12" dominant-baseline="central" class="t-s">tritone</text>`;
+    axes += seg(8, 12, 34, 12, true, "ap-ah") + `<text x="40" y="12" dominant-baseline="central" class="t-s">${GuideSite.t("tritone")}</text>`;
     const flatEl = document.getElementById("ap-flat");
     flatEl.setAttribute("viewBox", `0 0 ${S} ${S}`);
-    flatEl.innerHTML = `<title id="ap-flat-t">The eight notes of the cycle of ${f.chord.name} as a square antiprism seen flat: ` +
-      `${f.chord.name} and ${f.far.name} across the drawing, each note a tritone from the note across its square</title>${apHead("ap-ah")}` +
+    flatEl.innerHTML = `<title id="ap-flat-t">${GuideSite.t("The eight notes of the cycle of {chord} as a square antiprism seen flat: {chord} and {far} across the drawing, each note a tritone from the note across its square",
+      { chord: f.chord.name, far: f.far.name })}</title>${apHead("ap-ah")}` +
       `<g>${faces}</g><g class="mv-arrows">${axes}</g><g class="mv-words hp-words">${words}</g><g class="mv-dots">${dots}</g>`;
     homeMarks(flatEl);
     // The strip on the Tonnetz
@@ -1835,7 +1843,7 @@ TheoryPages.run(function (g) {
     for (const t of f.strip.tris) {
       const lit1 = t.role === "on" ? " on" : t.role === "far" ? " nb" : "", cls = `tr${t.min ? " min" : ""}${lit1}${t.again ? " again" : ""}`;
       const tri = `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="${cls}" data-c="${apId(t)}" ` +
-        `role="button" tabindex="0" aria-label="${apAria(t)}${t.again ? ", again" : ""}"/>`;
+        `role="button" tabindex="0" aria-label="${apAria(t, t.again)}"/>`;
       if (lit1) lit += tri; else tris += tri;
       const mid = [0, 1].map((d) => t.corners.reduce((s, a) => s + a[d], 0) / 3);
       sWords += `<text x="${Math.round(px(mid))}" y="${Math.round(py(mid)) + (t.min ? -4 : 6)}" text-anchor="middle" ` +
@@ -1861,9 +1869,8 @@ TheoryPages.run(function (g) {
     }
     const stripEl = document.getElementById("ap-strip");
     stripEl.setAttribute("viewBox", `0 0 ${sw} ${sh}`);
-    stripEl.innerHTML = `<title id="ap-strip-t">The same eight notes on the Tonnetz, the strip between two lines of minor thirds: ` +
-      `each note of ${f.chord.name} two minor thirds along its line to ${f.far.name}, the cycle once round in the middle and ` +
-      `repeated pale at both ends</title>${apHead("ap-sh")}<g>${tris}${lit}</g>` +
+    stripEl.innerHTML = `<title id="ap-strip-t">${GuideSite.t("The same eight notes on the Tonnetz, the strip between two lines of minor thirds: each note of {chord} two minor thirds along its line to {far}, the cycle once round in the middle and repeated pale at both ends",
+      { chord: f.chord.name, far: f.far.name })}</title>${apHead("ap-sh")}<g>${tris}${lit}</g>` +
       `<g>${lines}</g><g class="mv-words">${sWords}</g><g class="mv-arrows">${arrows}</g><g class="mv-dots">${sDots}</g>`;
     homeMarks(stripEl);
     const kind = top.min ? "min" : "maj";
@@ -1905,9 +1912,9 @@ TheoryPages.run(function (g) {
       if (n.z < 0) far += dot; else near += dot;
     }
     const key = `<line x1="8" y1="${S - 12}" x2="34" y2="${S - 12}" class="hp-axis" marker-end="url(#ap-sah)"/>` +
-      `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">tritone</text>`;
-    el.innerHTML = `<title id="ap-solid-t">The eight notes of the cycle of ${f.chord.name} as a solid square antiprism, its two ` +
-      `diminished seventh chords as squares: drag to turn it, each face in front a button that plays its chord</title>` +
+      `<text x="40" y="${S - 12}" dominant-baseline="central" class="t-s">${GuideSite.t("tritone")}</text>`;
+    el.innerHTML = `<title id="ap-solid-t">${GuideSite.t("The eight notes of the cycle of {chord} as a solid square antiprism, its two diminished seventh chords as squares: drag to turn it, each face in front a button that plays its chord",
+      { chord: f.chord.name })}</title>` +
       `${apHead("ap-sah")}<g>${back}</g><g class="mv-dots">${far}</g><g class="mv-arrows">${axes}${key}</g><g>${front}</g>` +
       `<g class="mv-words">${words}</g><g class="mv-dots">${near}</g>`;
     homeMarks(el);
@@ -1999,9 +2006,9 @@ TheoryPages.run(function (g) {
     playEl.addEventListener("click", () => {
       if (g.extra && g.extra.prism) { stopExtra(); return; }
       const steps = [...ap.now.cycle, ap.now.chord].map((c) => ({ chord: c, key: playKey(), at: apId(c) }));
-      playSeq(steps, false, (s) => prismLight(s.at), () => { prismLight(null); playEl.textContent = playEl.dataset.label; });
+      playSeq(steps, false, (s) => prismLight(s.at), () => { prismLight(null); playEl.textContent = GuideSite.t("Play the cycle"); });
       g.extra.prism = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -2017,6 +2024,7 @@ TheoryPages.run(function (g) {
   // to (Theory.mirrorMode) and the mode on the home note with those notes (Theory.fits); the words. Pure:
   // scripts/guide_page_test.py runs it in Node against triads.mirror, pitch.reflect and modes.mirror_mode.
   function mirrorFigure(home, loop, image, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const a = home.root, b = image, kindOf2 = (c) => (c.min ? "min" : "maj");
     const label = (c) => names[c.root] + (c.min ? "m" : ""), num = (c) => Theory.numeral(c.root, kindOf2(c), home.root);
     const tri = (x, y) => ((x - y) % 2 === 0 ? { root: gridNote(a, [x, y]), min: false, corners: [[x, y], [x + 1, y + 1], [x + 2, y]] }
@@ -2051,8 +2059,9 @@ TheoryPages.run(function (g) {
     const patch = grid.filter(inBox).map((t) => ({ root: t.root, min: t.min, name: label(t), corners: t.corners }));
     const notes = points.filter(([x, y]) => x >= box.left && x <= box.right && y >= box.bottom && y <= box.top).map((v) => ({ pc: gridNote(a, v), at: v }));
     const [axisNote, through] = Theory.mirrorOf(a, b), between2 = through !== axisNote;
-    const axis = between2 ? `between ${names[axisNote]} and ${names[through]}, and between ${names[Theory.up(axisNote, N / 2)]} and ${names[Theory.up(through, N / 2)]}`
-      : `through ${names[axisNote]} and ${names[Theory.up(axisNote, N / 2)]}`;
+    const axis = between2 ? t("between {a} and {b}, and between {c} and {d}",
+      { a: names[axisNote], b: names[through], c: names[Theory.up(axisNote, N / 2)], d: names[Theory.up(through, N / 2)] })
+      : t("through {a} and {b}", { a: names[axisNote], b: names[Theory.up(axisNote, N / 2)] });
     const modeName = home.min ? "minor" : "major", [to, toMode] = Theory.mirrorMode(a, b, home.root, modeName);
     const same = Theory.sameHomeMode(a, b, home.root, modeName), [twinRoot, twinMode] = Theory.homeChordMirror(a, b, home.root, modeName);
     // each chord borrowed from how far, the loop in the key's mode, the twin in the mode of the home chord's twin
@@ -2061,48 +2070,59 @@ TheoryPages.run(function (g) {
     const twinHome = { root: twinRoot, min: twinMode === "minor" || twinMode === "Dorian" || twinMode === "Phrygian" || twinMode === "Locrian" };
     const twinName = names[twinRoot] + (twinHome.min ? (twinMode === "Locrian" ? "°" : "m") : "");
     const negative = b === Theory.homeMirror(a, kindOf2(home))[1];
-    const read = [same ? `Same home note: ${names[home.root]} ${modeWord(same)}` : `${names[home.root]} is not in the mirrored scale`,
-      `Home chord's twin: ${twinName}, so the loop reads in ${names[twinRoot]} ${modeWord(twinMode)} (${twins.map((c) => c.numeral).join(" ")})`,
-      `Home note goes to ${names[to]}: ${names[to]} ${modeWord(toMode)}`];
+    const read = [same ? t("Same home note: {note} {mode}", { note: names[home.root], mode: modeWord(same) })
+      : t("{note} is not in the mirrored scale", { note: names[home.root] }),
+      t("Home chord's twin: {chord}, so the loop reads in {note} {mode} ({numerals})",
+        { chord: twinName, note: names[twinRoot], mode: modeWord(twinMode), numerals: twins.map((c) => c.numeral).join(" ") }),
+      t("Home note goes to {note}: {note} {mode}", { note: names[to], mode: modeWord(toMode) })];
     const profile = (cs) => {
       const out = cs.filter((c) => c.borrowed !== 0);
-      return out.length ? `${out.length} borrowed (${out.map((c) => borrowWord(c.borrowed)).join(", ")})` : "pure";
+      return out.length ? t("{n} borrowed ({list})", { n: out.length, list: out.map((c) => borrowWord(c.borrowed)).join(", ") }) : t("pure");
     };
-    const summary = `Loop: ${names[home.root]} ${modeName}, ${profile(chords)}. Twin: ${names[twinRoot]} ${twinMode}, ${profile(twins)}.`;
+    const summary = t("Loop: {note} {mode}, {profile}. Twin: {twin} {twinMode}, {twinProfile}.", { note: names[home.root], mode: modeWord(modeName, true),
+      profile: profile(chords), twin: names[twinRoot], twinMode: modeWord(twinMode, true), twinProfile: profile(twins) });
     return { centre, p, q, swap: [gridNote(a, p), gridNote(a, q)], chords, twins, box, patch, notes, axis, clock: Theory.reflect(a, b, 0),
       mode: { from: [home.root, modeName], to: [to, toMode], same, twin: [twinRoot, twinMode] }, read, summary, negative,
-      say: `Swap ${names[a]} and ${names[b]}${negative ? " (negative harmony)" : ""}: the axis ${axis}. ` +
-        chords.map((c, i) => `${c.name} to ${twins[i].name}`).join(", ") + "." };
+      say: (negative ? t("Swap {a} and {b} (negative harmony): the axis {axis}.", { a: names[a], b: names[b], axis })
+        : t("Swap {a} and {b}: the axis {axis}.", { a: names[a], b: names[b], axis })) + " " +
+        chords.map((c, i) => t("{from} to {to}", { from: c.name, to: twins[i].name })).join(", ") + "." };
   }
-  // A mode named as the readout names it: the major and minor modes by their mode names, Ionian and Aeolian
-  function modeWord(m) {
-    return ({ major: "Ionian", minor: "Aeolian" })[m] || m;
+  // A mode named as the readout names it, in the page's language: the major and minor modes by their mode names, Ionian
+  // and Aeolian (major and minor when `plain`)
+  function modeWord(m, plain) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
+    const words = { major: plain ? t("major") : t("Ionian"), minor: plain ? t("minor") : t("Aeolian"), Dorian: t("Dorian"),
+      Phrygian: t("Phrygian"), Lydian: t("Lydian"), Mixolydian: t("Mixolydian"), Locrian: t("Locrian") };
+    return words[m] || m;
   }
   // A chord borrowed n steps darker or brighter (Theory.borrowing); null: no mode on the home note holds it
   function borrowWord(n) {
-    return n === null ? "no mode here" : n < 0 ? `darker ${-n}` : `brighter ${n}`;
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
+    return n === null ? t("no mode here") : n < 0 ? t("darker {n}", { n: -n }) : t("brighter {n}", { n });
   }
   // The 12 mirrors of the axis chooser, the tonic swapped with each note, each named by the mode the key's scale makes
   // on the same home note (Theory.sameHomeMode: "C ↔ G · Aeolian · negative harmony", "C ↔ C · Phrygian · Levy's
   // polarity", "C ↔ C♯ · no C mode"). Pure: run in Node with mirrorFigure
   function mirrorChoices(home, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const modeName = home.min ? "minor" : "major", hm = Theory.homeMirror(home.root, home.min ? "min" : "maj")[1];
     return [...Array(N).keys()].map((k) => {
       const x = Theory.up(home.root, k), same = Theory.sameHomeMode(home.root, x, home.root, modeName);
-      return { image: x, same, label: `${names[home.root]} ↔ ${names[x]} · ${same ? modeWord(same) : "no " + names[home.root] + " mode"}` +
-        (x === hm ? " · negative harmony" : x === home.root ? " · Levy's polarity" : "") };
+      return { image: x, same, label: `${names[home.root]} ↔ ${names[x]} · ${same ? modeWord(same) : t("no {note} mode", { note: names[home.root] })}` +
+        (x === hm ? " · " + t("negative harmony") : x === home.root ? " · " + t("Levy's polarity") : "") };
     });
   }
   // Slide: the loop moved `by` notes along the key's scale (Theory.slide), and the mode it reads in from its first chord
   // (Theory.modeFrom); a loop with a chord from outside the key does not slide (null, and the reason). Pure: run in Node
   function mirrorSlide(home, loop, by, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const modeName = home.min ? "minor" : "major", kind = (c) => (c.min ? "min" : "maj");
     const slid = Theory.slide(loop.map((c) => [c.root, kind(c)]), home.root, modeName, by);
-    if (!slid) return { loop: null, reads: null, words: "Slide moves only the key's own chords: this loop borrows." };
+    if (!slid) return { loop: null, reads: null, words: t("Slide moves only the key's own chords: this loop borrows.") };
     const first = slid[0], reads = Theory.modeFrom(home.root, modeName, first[0]);
     const name = (c) => names[c[0]] + (c[1] === "min" ? "m" : c[1] === "dim" ? "°" : ""), dim = slid.find((c) => c[1] === "dim");
     return { loop: slid.map(([r, k]) => ({ root: r, min: k === "min", dim: k === "dim" })), reads, dim: dim ? name(dim) : null,
-      words: `From its first chord, ${name(first)}: ${names[first[0]]} ${modeWord(reads)}.` };
+      words: t("From its first chord, {chord}: {note} {mode}.", { chord: name(first), note: names[first[0]], mode: modeWord(reads) }) };
   }
   // What lights while a step of Play or Play mirror sounds (lit: {twin, i}, or null): the triangle of that chord or twin
   // (its key, its colour), its row and side of the table, its notes on the clock. Pure: run in Node
@@ -2157,7 +2177,7 @@ TheoryPages.run(function (g) {
       const kk = key(t), sounding = L && kk === L.key;
       const cls = sounding ? (L.twin ? " twin" : " on") : loopKeys.has(kk) ? " on" : twinKeys.has(kk) ? " twin" : "";
       const tag = `<polygon points="${pts(t.corners)}" class="tr${t.min ? " min" : ""}${cls}${sounding ? " snd" : ""}" data-k="${k}" data-key="${kk}" ` +
-        `data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="0" aria-label="${names[t.root]} ${t.min ? "minor" : "major"}"/>`;
+        `data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="0" aria-label="${chordWords(names[t.root], t.min ? "min" : "maj")}"/>`;
       if (sounding) top += tag; else if (cls) lit += tag; else bg += tag;
       // the name in its own triangle, away from its wide side, where the numbers go; a lit one over the paths, haloed
       const [x, y] = cxy(t.corners), up = t.min ? 1 : -1;
@@ -2200,14 +2220,16 @@ TheoryPages.run(function (g) {
       const [x, y] = at(k, RC), sw = k === tonic || k === mi.image, on = L && L.notes.includes(k);
       ring += `<g class="nd${sw ? " mi-swap" : ""}${on ? " snd" + (L.twin ? " twin" : "") : ""}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="ns">${names[k]}</text></g>`;
     }
-    clock.innerHTML = `<title id="mi-clock-t">The note clock: the mirror swapping ${names[tonic]} and ${names[mi.image]}, its axis ${f.axis}</title>${ring}`;
+    clock.innerHTML = `<title id="mi-clock-t">${GuideSite.t("The note clock: the mirror swapping {a} and {b}, its axis {axis}",
+      { a: names[tonic], b: names[mi.image], axis: f.axis })}</title>${ring}`;
     document.getElementById("mi-say").textContent = f.say;
     // the table: each chord and twin with its numeral (the loop's in the key, the twin's from the home chord's twin), a
     // mark when it is borrowed, how many steps darker or brighter; the row sounding lit on its side
     const cell = (c, on, twin) => `<td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.name} <span class="num">${c.numeral}</span>` +
       (c.borrowed !== 0 ? `<small class="mi-bor">${borrowWord(c.borrowed)}</small>` : "") + `</td><td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.notes.map((x) => names[x]).join(" ")}</td>`;
     const [tr, tm] = f.mode.twin;
-    document.getElementById("mi-table").innerHTML = `<tr><th></th><th>Chord</th><th>Notes</th><th></th><th>Twin <small>in ${names[tr]} ${tm}</small></th><th>Notes</th></tr>` +
+    document.getElementById("mi-table").innerHTML = `<tr><th></th><th>${GuideSite.t("Chord")}</th><th>${GuideSite.t("Notes")}</th><th></th>` +
+      `<th>${GuideSite.t("Twin <small>in {note} {mode}</small>", { note: names[tr], mode: modeWord(tm, true) })}</th><th>${GuideSite.t("Notes")}</th></tr>` +
       f.chords.map((c, i) => `<tr data-row="${i}"><td class="num">${i + 1}</td>${cell(c, L && !L.twin && L.row === i, false)}<td>→</td>` +
         `${cell(f.twins[i], L && L.twin && L.row === i, true)}</tr>`).join("");
     document.getElementById("mi-sum").textContent = f.summary;
@@ -2218,7 +2240,7 @@ TheoryPages.run(function (g) {
     let blocked = "";
     for (const [id, x] of Object.entries(steps)) {
       document.getElementById(id).disabled = !x.loop || !!x.dim;
-      if (x.dim) blocked += ` Step ${id === "mi-up" ? "+" : "−"} would bring ${x.dim}, with no triangle.`;
+      if (x.dim) blocked += " " + GuideSite.t("Step {sign} would bring {chord}, with no triangle.", { sign: id === "mi-up" ? "+" : "−", chord: x.dim });
     }
     document.getElementById("mi-slide-say").textContent = sl.words + (sl.loop ? blocked : "");
     // The controls: presets named by their numerals, the slots with their chords, the 12 mirrors by the image of the tonic
@@ -2227,7 +2249,7 @@ TheoryPages.run(function (g) {
     miFig.querySelector(".mi-presets").innerHTML = [...Array(miPresets).keys()].map((i) => `<button type="button" data-preset="${i}" aria-pressed="${i === mi.preset}">` +
       `${miPresetLoop(i).map((c) => Theory.numeral(c.root, c.min ? "min" : "maj", tonic)).join(" ")}</button>`).join("");
     miFig.querySelector(".mi-slots").innerHTML = f.chords.map((c, i) => `<button type="button" data-slot="${i}" aria-pressed="${i === mi.slot}" ` +
-      `aria-label="Slot ${i + 1}, ${c.name}: a tap on a triangle changes it">${i + 1} ${c.name}</button>`).join("");
+      `aria-label="${GuideSite.t("Slot {n}, {chord}: a tap on a triangle changes it", { n: i + 1, chord: c.name })}">${i + 1} ${c.name}</button>`).join("");
     document.getElementById("mi-axis").innerHTML = mirrorChoices(home, names).map((o) => `<option value="${o.image}"${o.image === mi.image ? " selected" : ""}>` +
       `${o.label}</option>`).join("");
     document.getElementById("mi-turn").setAttribute("aria-pressed", String(mi.shown));
@@ -2293,9 +2315,9 @@ TheoryPages.run(function (g) {
       if (twin) show();
       const list = twin ? mi.now.twins : mi.now.chords;
       playSeq(list.map((c, i) => ({ chord: c, key: playKey(), at: { twin, i } })), false, (s) => mirrorLight(s.at),
-        () => { mirrorLight(null); b.textContent = b.dataset.label; });
+        () => { mirrorLight(null); b.textContent = twin ? GuideSite.t("Play mirror") : GuideSite.t("Play"); });
       g.extra.mirror = b;
-      b.textContent = "Stop";
+      b.textContent = GuideSite.t("Stop");
     });
     document.getElementById("mi-axis").addEventListener("change", (e) => { stopExtra(); mi.image = +e.target.value; renderMirror(); });
   }
@@ -2381,10 +2403,12 @@ TheoryPages.run(function (g) {
   ];
   // What a swap did, in words: the note, and how far its pitch went (a pad holding the same note is whole octaves away)
   function swapWords(f, from, to) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const a = f.pads.find((p) => p.id === padId(from)), b = f.pads.find((p) => p.id === padId(to));
     const octaves = (b.midi - a.midi) / N, n = Math.abs(octaves);
-    const how = !n ? "at the same pitch" : `${n === 1 ? "an octave" : n + " octaves"} ${octaves > 0 ? "higher" : "lower"}`;
-    return `<strong>${a.name}</strong> left its pad and came back ${how}.`;
+    const how = !n ? t("at the same pitch") : octaves > 0 ? (n === 1 ? t("an octave higher") : t("{n} octaves higher", { n }))
+      : n === 1 ? t("an octave lower") : t("{n} octaves lower", { n });
+    return t("<strong>{note}</strong> left its pad and came back {how}.", { note: a.name, how });
   }
   // The figure: regionFigure of the shape kept in rg.cells on the fixed pads (only what is lit changes: a tap never
   // moves the pads; they follow the key in the bar, pad 0 on its tonic). A tap on any pad plays that pad alone; on a
@@ -2404,7 +2428,7 @@ TheoryPages.run(function (g) {
     ? [RG.M + RG.W / 2 + (at[0] - RG_PAVE.x[0]) * RG.W / 2, RG.M + RG.W / Math.sqrt(3) + (RG_PAVE.row[1] - at[1]) * RG.ROW]
     : [RG.M + RG.W / 2 + at[0] * RG.W / 2, RG.M + RG.W / Math.sqrt(3) + (5 - at[1]) * RG.ROW];
   function rgShow(f) {
-    GuideExquis.show({ name: "One octave", root: null, pcs: [], notes: f.notes }, playKey());
+    GuideExquis.show({ name: GuideSite.t("One octave"), root: null, pcs: [], notes: f.notes }, playKey());
   }
   function renderRegions() {
     const el = document.getElementById("rg-svg");
@@ -2434,7 +2458,7 @@ TheoryPages.run(function (g) {
       for (const p of rg.pave.pads) {
         const [x, y] = rgXY(p.at), dev = state.get(p.id), come = dev && dev.state === "come", reach = !p.tint || come;
         const cls = `rg-pad t${p.tint}${come ? " come" : ""}${p.device ? " dev" : ""}${p.tint === 0 && p.pc === tonic ? " home" : ""}${rg.lit.includes(p.id) ? " snd" : ""}${p.id === left ? " left" : ""}`;
-        const what = !p.tint ? "in the shape" : come ? "the note can come here" : "in a copy of the shape";
+        const what = !p.tint ? GuideSite.t("in the shape") : come ? GuideSite.t("the note can come here") : GuideSite.t("in a copy of the shape");
         out += `<g class="${cls}" data-pad="${p.id}" role="button" tabindex="${reach ? 0 : -1}" aria-label="${p.name}, ${what}"><polygon points="${hex([x, y])}"/>` +
           (!p.tint ? `<text x="${n1(x)}" y="${n1(y)}" text-anchor="middle" dominant-baseline="central">${p.name}</text>` : "") + "</g>";
       }
@@ -2444,7 +2468,7 @@ TheoryPages.run(function (g) {
     }
     for (const p of pave ? [] : [...f.pads].sort((a, b) => order[a.state] - order[b.state])) {
       const [x, y] = rgXY(p.at), cls = `rg-pad ${p.state}${p.pc === tonic ? " home" : ""}${rg.lit.includes(p.id) ? " snd" : ""}${p.id === left ? " left" : ""}`;
-      const what = p.state === "in" ? "in the shape" : p.state === "come" ? "the note can come here" : "outside the shape";
+      const what = p.state === "in" ? GuideSite.t("in the shape") : p.state === "come" ? GuideSite.t("the note can come here") : GuideSite.t("outside the shape");
       out += `<g class="${cls}" data-pad="${p.id}" role="button" tabindex="0" aria-label="${p.name}, ${what}"><polygon points="${hex([x, y])}"/>` +
         `<text x="${n1(x)}" y="${n1(y)}" text-anchor="middle" dominant-baseline="central">${p.name}</text></g>`;
     }
@@ -2456,17 +2480,18 @@ TheoryPages.run(function (g) {
       const [[x1, y1], [x2, y2]] = rg.last.map((p) => rgXY([p[0] - p[1], p[0] + p[1]]));
       out += `<line class="rg-move" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
     }
-    el.innerHTML = (pave ? `<title id="rg-t">The pads around the keyboard's 61, each tinted by the copy of the shape that holds ` +
-      `it: the copies cover every pad once</title>` : `<title id="rg-t">The 61 pads of the Tonnetz layout, twelve of them lit, every ` +
-      `note once, in one piece: tap a pad to play it, a dashed pad to take its note there</title>`) + out;
+    el.innerHTML = `<title id="rg-t">${pave ? GuideSite.t("The pads around the keyboard's 61, each tinted by the copy of the shape that holds it: the copies cover every pad once")
+      : GuideSite.t("The 61 pads of the Tonnetz layout, twelve of them lit, every note once, in one piece: tap a pad to play it, a dashed pad to take its note there")}</title>` + out;
     if (focused) { const again = el.querySelector(`[data-pad="${focused}"]`); if (again) again.focus(); }
     const chordsEl = document.getElementById("rg-chords");
     chordsEl.innerHTML = f.chords.length ? f.chords.map((c) => `<button type="button" data-chord="${c.pads.join(" ")}" class="${c.min ? "min" : "maj"}" ` +
-      `aria-pressed="${rg.chord === c.pads.join(" ")}">${c.name}</button>`).join("") : `<span class="none">no chord whole</span>`;
+      `aria-pressed="${rg.chord === c.pads.join(" ")}">${c.name}</button>`).join("") : `<span class="none">${GuideSite.t("no chord whole")}</span>`;
     const major = f.chords.filter((c) => !c.min).length, total = Theory.REGION_COUNTS[rg.touching], seen = rg.seen[rg.touching].size;
-    const whole = f.chords.length ? `${f.chords.length} chord${f.chords.length === 1 ? "" : "s"} whole (${major} major, ${f.chords.length - major} minor)` : "no chord whole";
-    document.getElementById("rg-say").innerHTML = `${rg.said ? rg.said + " " : ""}This shape: ${f.width + 1} pads across at its longest, ${whole}. ` +
-      `Shapes seen: ${seen} of ${total.toLocaleString("en")}.`;
+    const counts = { n: f.chords.length, major, minor: f.chords.length - major };
+    const whole = !f.chords.length ? GuideSite.t("no chord whole") : f.chords.length === 1 ? GuideSite.t("{n} chord whole ({major} major, {minor} minor)", counts)
+      : GuideSite.t("{n} chords whole ({major} major, {minor} minor)", counts);
+    document.getElementById("rg-say").innerHTML = (rg.said ? rg.said + " " : "") + GuideSite.t("This shape: {n} pads across at its longest, {whole}. Shapes seen: {seen} of {total}.",
+      { n: f.width + 1, whole, seen, total: total.toLocaleString(GuideSite.lang) });
     document.getElementById("rg-undo").disabled = !rg.past.length;
     for (const b of document.querySelectorAll("#rg-fig [data-touch]")) b.setAttribute("aria-pressed", String(b.dataset.touch === rg.touching));
     for (const b of document.querySelectorAll("#rg-fig [data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === rg.view));
@@ -2481,7 +2506,7 @@ TheoryPages.run(function (g) {
     clearTimeout(rg.timer);
     clearInterval(rg.wander);
     rg.timer = rg.wander = null;
-    for (const id of ["rg-play", "rg-wander"]) { const b = document.getElementById(id); if (b) b.textContent = b.dataset.label; }
+    for (const id of ["rg-play", "rg-wander"]) { const b = document.getElementById(id); if (b) b.textContent = id === "rg-play" ? GuideSite.t("Play") : GuideSite.t("Wander"); }
   }
   // Pads struck at their own MIDI notes (one note alone; a chord's three as the bar's Chords menu says, block or
   // arpeggio: GuideSound.strike), the pads lit while they sound. Returns the onsets, for the on-screen Exquis
@@ -2514,8 +2539,8 @@ TheoryPages.run(function (g) {
     rgStop();
     if (p.state === "come") rgSwap(p.leaves, p.pad);
     else if (p.state === "off") {
-      rg.said = p.why === "far" ? `${p.name} cannot come here: this pad does not touch the rest of the shape.`
-        : `${p.name} cannot come here: without the pad that holds it now the shape would be in two pieces.`;
+      rg.said = p.why === "far" ? GuideSite.t("{note} cannot come here: this pad does not touch the rest of the shape.", { note: p.name })
+        : GuideSite.t("{note} cannot come here: without the pad that holds it now the shape would be in two pieces.", { note: p.name });
     }
     rgStrike([id], [p.midi], 0.9);
     rgShow(rg.now);
@@ -2542,7 +2567,10 @@ TheoryPages.run(function (g) {
   const rgFig = document.getElementById("rg-fig");
   if (rgFig) {
     const menu = document.getElementById("rg-preset");
-    menu.innerHTML = `<option value="-1">Your own</option>` + REGION_PRESETS.map(([label], i) => `<option value="${i}">${label}</option>`).join("");
+    const presetWords = { Block: GuideSite.t("Block"), Round: GuideSite.t("Round"), "Two rows of fifths": GuideSite.t("Two rows of fifths"),
+      "No chord whole": GuideSite.t("No chord whole"), Snake: GuideSite.t("Snake") };   // REGION_PRESETS' names in the page's language
+    menu.innerHTML = `<option value="-1">${GuideSite.t("Your own")}</option>` +
+      REGION_PRESETS.map(([label], i) => `<option value="${i}">${presetWords[label] || label}</option>`).join("");
     menu.addEventListener("change", () => { stopExtra(); rgStop(); if (+menu.value >= 0) rgSet(REGION_PRESETS[+menu.value][1], ""); });
     const svg = document.getElementById("rg-svg");
     svg.addEventListener("click", (e) => { const pad = e.target.closest("[data-pad]"); if (pad) rgTap(pad.dataset.pad); });
@@ -2576,7 +2604,7 @@ TheoryPages.run(function (g) {
         rg.last = null;
         // a shape held together by fifths is no shape by thirds alone: back to the block then
         const fits = Theory.isRegion(rg.cells, rg.now.steps, rg.touching);
-        rg.said = fits ? "" : "This shape hangs together by fifths: by thirds alone it is in pieces, so the block is back.";
+        rg.said = fits ? "" : GuideSite.t("This shape hangs together by fifths: by thirds alone it is in pieces, so the block is back.");
         if (!fits) rg.cells = REGION_PRESETS[0][1];
         renderRegions();
         rgShow(rg.now);
@@ -2609,14 +2637,14 @@ TheoryPages.run(function (g) {
           rg.fade = setTimeout(() => { rg.lit = []; renderRegions(); }, held * 1000);
           rg.timer = setTimeout(() => next(i + 1), held * 1000);
         };
-        b.textContent = "Stop";
+        b.textContent = GuideSite.t("Stop");
         next(0);
       } else if (b.id === "rg-wander") {
         const wandering = rg.wander !== null;
         stopExtra();
         rgStop();
         if (wandering) return;
-        b.textContent = "Stop";
+        b.textContent = GuideSite.t("Stop");
         rg.wander = setInterval(rgWanderStep, 700);
         rgWanderStep();
       }
@@ -2633,20 +2661,21 @@ TheoryPages.run(function (g) {
   // tour that is itself an exercise. Pure: scripts/guide_page_test.py runs it in Node against triads.tour, tour_moves,
   // key_stretch and theory.numeral.
   function tourFigure(name, home, names) {
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const word = Theory.TOURS[name], kind = home.min ? "min" : "maj";
     const met = Theory.tour(word, home.root, kind), loop = [...met, met[0]], moves = Theory.tourMoves(word);
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
     const chords = loop.map((c) => ({ root: c[0], min: c[1] === "min", name: label(c) }));
     const stretches = loop.map((c, i) => Theory.keyStretch(loop, i));
     const say = loop.map((c, i) => {
-      if (i === 0) return `${chords[0].name}: ${Theory.chordNotes(...c).map((p) => names[p]).join(", ")}, the home chord: the tour starts here.`;
-      let s = `${moves[i - 1]}: ${chords[i - 1].name} to ${chords[i].name} ${noteMoves(loop[i - 1], c, names).words}.`;
+      if (i === 0) return t("{chord}: {notes}, the home chord: the tour starts here.", { chord: chords[0].name, notes: Theory.chordNotes(...c).map((p) => names[p]).join(", ") });
+      let s = t("{move}: {from} to {to} {words}.", { move: moves[i - 1], from: chords[i - 1].name, to: chords[i].name, words: noteMoves(loop[i - 1], c, names).words });
       if (stretches[i]) {   // spelled in that key (A♭ major, not G♯, from A minor)
         const [first, key] = stretches[i], own = Theory.NAMES.major[key], stretch = loop.slice(first, i + 1);
-        s += ` ${stretch.map((d) => own[d[0]] + (d[1] === "min" ? "m" : "")).join(" ")}: ` +
-          `${stretch.map((d) => Theory.numeral(d[0], d[1], key)).join(" ")} in ${own[key]} major.`;
+        s += " " + t("{chords}: {numerals} in {key} major.", { chords: stretch.map((d) => own[d[0]] + (d[1] === "min" ? "m" : "")).join(" "),
+          numerals: stretch.map((d) => Theory.numeral(d[0], d[1], key)).join(" "), key: own[key] });
       }
-      return i === met.length ? s + ` Home again: all ${met.length} chords once.` : s;
+      return i === met.length ? s + " " + t("Home again: all {n} chords once.", { n: met.length }) : s;
     });
     return { name, word, moves, chords, stretches, say };
   }
@@ -2706,7 +2735,7 @@ TheoryPages.run(function (g) {
       const k = key(t.chord), min = t.chord[1] === "min", pts = t.corners.map((p) => gx(p) + "," + gy(p)).join(" ");
       const c = t.corners.reduce((s, p) => [s[0] + p[0] / 3, s[1] + p[1] / 3], [0, 0]);
       tris += `<polygon points="${pts}" class="tr${min ? " min" : ""}${seen.has(k) ? " seen" : ""}${k === curKey ? " on" : ""}` +
-        `${k === tr.tapped || (tr.playing && k === curKey) ? " snd" : ""}" data-c="${k}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? "minor" : "major"}"/>`;
+        `${k === tr.tapped || (tr.playing && k === curKey) ? " snd" : ""}" data-c="${k}" role="button" tabindex="0" aria-label="${names[t.chord[0]]} ${min ? GuideSite.t("minor") : GuideSite.t("major")}"/>`;
       if (k === curKey) ring = `<polygon points="${pts}" class="tr-cur"/>`;
       words += `<text x="${gx(c)}" y="${gy(c) + (min ? -3 : 5)}" text-anchor="middle" dominant-baseline="central" class="tl">${t.name}</text>`;
     }
@@ -2722,8 +2751,8 @@ TheoryPages.run(function (g) {
       `<text x="${gx(n.at)}" y="${gy(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
     const svgEl = document.getElementById("tr-svg"), w = 2 * M + right * W / 2, h = 2 * M + top * H;
     svgEl.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svgEl.innerHTML = `<title id="tr-t">The 24 major and minor chords on the Tonnetz and the tour ${f.name} from ${f.chords[0].name}, ` +
-      `each triangle a button that plays its chord</title><defs><marker id="tr-head" viewBox="0 0 10 10" refX="8" refY="5" ` +
+    svgEl.innerHTML = `<title id="tr-t">${GuideSite.t("The 24 major and minor chords on the Tonnetz and the tour {tour} from {chord}, each triangle a button that plays its chord",
+      { tour: f.name, chord: f.chords[0].name })}</title><defs><marker id="tr-head" viewBox="0 0 10 10" refX="8" refY="5" ` +
       `markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="tr-head"/></marker></defs>` +
       `<g class="tr-tris">${tris}</g><g class="tr-trails">${trail}${ring}</g><g class="tr-words">${words}</g><g class="tr-dots">${dots}</g>`;
     homeMarks(svgEl);
@@ -2731,7 +2760,8 @@ TheoryPages.run(function (g) {
     const len = f.word.length;
     document.getElementById("tr-word").innerHTML = f.moves.map((m, i) =>
       `<span class="${i === tr.at - 1 ? "on" : i < tr.at ? "done" : ""}">${m}</span>${(i + 1) % len || i === last - 1 ? "" : " "}`).join("");
-    document.getElementById("tr-count").textContent = tr.at === last ? `${last} of ${last}, home again` : `${tr.at + 1} of ${last}`;
+    document.getElementById("tr-count").textContent = tr.at === last ? GuideSite.t("{n} of {all}, home again", { n: last, all: last })
+      : GuideSite.t("{n} of {all}", { n: tr.at + 1, all: last });
     document.getElementById("tr-say").textContent = f.say[tr.at];
     document.getElementById("tr-back").disabled = tr.at === 0;
     document.getElementById("tr-next").disabled = tr.at === last;
@@ -2771,9 +2801,9 @@ TheoryPages.run(function (g) {
       const from = tr.at === tr.now.chords.length - 1 ? 0 : tr.at;
       tr.tapped = null;
       const steps = tr.now.chords.slice(from).map((c, k) => ({ chord: c, key: playKey(), i: from + k }));
-      playSeq(steps, false, (s) => { tr.at = s.i; tr.playing = true; renderTour(); }, () => { tr.playing = false; renderTour(); playEl.textContent = playEl.dataset.label; });
+      playSeq(steps, false, (s) => { tr.at = s.i; tr.playing = true; renderTour(); }, () => { tr.playing = false; renderTour(); playEl.textContent = GuideSite.t("Play"); });
       g.extra.tour = true;
-      playEl.textContent = "Stop";
+      playEl.textContent = GuideSite.t("Stop");
     });
   }
 
@@ -2798,7 +2828,7 @@ TheoryPages.run(function (g) {
     tr.at = 0;
     tr.tapped = null;
     renderTour();
-    document.getElementById("tr-play").textContent = "Play";
+    document.getElementById("tr-play").textContent = GuideSite.t("Play");
   });
   renderPole();
   renderCycle();

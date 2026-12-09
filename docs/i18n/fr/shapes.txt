@@ -1,0 +1,481 @@
+# shapes.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Richer chords · Hearsight guides
+fr: Accords enrichis · Guides Hearsight
+
+en: <a href="#sevenths">A fourth note: the seventh</a>
+fr: <a href="#sevenths">Une quatrième note : la septième</a>
+
+en: <a href="#shapes">The shapes</a>
+fr: <a href="#shapes">Les formes</a>
+
+en: <a href="#bass">Same notes, another bass</a>
+fr: <a href="#bass">Mêmes notes, autre basse</a>
+
+en: <a href="#change-seventh">Change a seventh chord</a>
+fr: <a href="#change-seventh">Changer un accord de septième</a>
+
+en: <a href="#progressions">Progressions with shapes</a>
+fr: <a href="#progressions">Des grilles avec des formes</a>
+
+en: <a href="proofs.html#proved-shapes">What is proved ↗</a>
+fr: <a href="proofs.html#proved-shapes">Ce qui est démontré ↗</a>
+
+en: Richer chords
+fr: Accords enrichis
+
+en: Stack a fourth note on a triad to get a seventh chord, and compare them side by side.
+fr: Ajoute une quatrième note sur une triade pour obtenir une septième, et compare-les côte à côte.
+
+en: A fourth note: the seventh
+fr: Une quatrième note : la septième
+
+en: Which seventh
+fr: Quelle septième
+
+en: major seventh
+fr: septième majeure
+
+en: dominant seventh
+fr: septième de dominante
+
+en: minor seventh
+fr: septième mineure
+
+en: The two chords: each a button that plays it
+fr: Les deux accords : un bouton pour jouer chacun
+
+en: Play one, then the other
+fr: Jouer l’un, puis l’autre
+
+en: The chord's notes on the clock of the twelve notes, joined as a shape; the note the seventh adds ringed
+fr: Les notes de l’accord sur l’horloge des douze notes, reliées en une forme ; la note ajoutée par la septième est entourée
+
+en: <b class="cap">Try</b> hit Play to compare the triad and seventh, then switch between major, dominant and minor sevenths.<br><b class="cap cap-ear">Listen for</b> which seventh feels settled, and which wants to resolve?
+fr: <b class="cap">Essaie</b> lance l’écoute pour comparer la triade et la septième, puis alterne majeure, dominante et mineure.<br><b class="cap cap-ear">Écoute</b> quelle septième semble posée, et laquelle demande à bouger ?
+
+en: Three essential <strong>seventh chords</strong>: <strong>major seventh</strong> (Cmaj7: C E G B, +11 half steps), <strong>dominant seventh</strong> (C7: C E G B♭, +10), and <strong>minor seventh</strong> (Cm7: C E♭ G B♭, +10 on a minor triad).
+fr: Trois <strong>accords de septième</strong> essentiels : <strong>septième majeure</strong> (Cmaj7 : C E G B, +11 demi-tons), <strong>septième de dominante</strong> (C7 : C E G B♭, +10) et <strong>septième mineure</strong> (Cm7 : C E♭ G B♭, +10 sur triade mineure).
+
+en: The shapes
+fr: Les formes
+
+en: Every chord is a root plus a <strong>shape</strong> on the Tonnetz. Tap any shape below, or tap a note to move its root.
+fr: Chaque accord est une fondamentale plus une <strong>forme</strong> sur le Tonnetz. Choisis une forme ci-dessous ou touche une note pour déplacer sa fondamentale.
+
+en: More: the grid never moves
+fr: Pour aller plus loin : la grille ne bouge jamais
+
+en: The grid never moves: the key in the bar at the top places it, and only the light moves when you choose a chord.
+fr: La grille reste fixe (calée sur la tonalité du haut) : seule la lumière se déplace quand tu choisis un accord.
+
+en: The shape
+fr: La forme
+
+en: The Tonnetz of the key, the chord chosen lit; tap a note to put the root there
+fr: Le Tonnetz de la tonalité, accord choisi éclairé ; touche une note pour y placer la fondamentale
+
+en: Play
+fr: Jouer
+
+en: <strong class="fig-n">Figure A</strong> <b class="cap">Try</b> click maj7, 7, ø7, °7 and watch the shapes shift. Tap any note to move the root; try <em>Arpeggios</em> up top.
+fr: <strong class="fig-n">Figure A</strong> <b class="cap">Essaie</b> clique sur maj7, 7, ø7, °7 et regarde la forme se transformer. Touche une note pour déplacer la fondamentale ; teste <em>Arpèges</em> en haut.
+
+en: Seventh chords drawn as solids of a Tonnetz in three dimensions: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and 10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the moves between them as flips across an edge or a corner (pp. 199-200). The dominant and the half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009, p. 33. The flat drawing here and the rule that picks the most compact one (the least spread, then reaching right, then up) are our own drawing rule: no published standard for drawing a seventh chord on the flat grid was found; the nearest idea is HexaChord's, which draws a chord as the part of the grid its notes cover and places it to be compact and to move little from the chord before (L. Bigo, D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, read; their measure of compactness is not given there). The mirror twins and the triads inside are our own computations; all of it is proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>); the mirror is that of <a href="chains.html#mirror">figure 3c</a>.
+fr: Les accords de septième dessinés comme des solides d’un Tonnetz en trois dimensions : E. Gollin, « Some Aspects of Three-Dimensional Tonnetze », <em>Journal of Music Theory</em> 42/2 (1998), p. 196-198 (lu) : trois axes de 4, 7 et 10 demi-tons, les septièmes de dominante comme tétraèdres pointe en haut, les septièmes demi-diminuées pointe en bas, les mouvements entre eux comme des bascules à travers une arête ou un sommet (p. 199-200). La septième de dominante et la septième demi-diminuée qui partagent une arête : D. Tymoczko, « Three Conceptions of Musical Distance », <em>Bridges</em> 2009, p. 33. Le dessin à plat de cette page et la règle qui choisit le plus compact (le moins étalé, puis le plus à droite, puis le plus haut) sont notre propre règle de dessin : aucune norme publiée pour dessiner un accord de septième sur la grille plane n’a été trouvée ; l’idée la plus proche est celle d’HexaChord, qui dessine un accord comme la partie de la grille que couvrent ses notes et le place de façon compacte et en bougeant peu depuis l’accord précédent (L. Bigo, D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, lu ; leur mesure de compacité n’y est pas donnée). Les jumeaux en miroir et les triades contenues sont nos propres calculs ; tout cela est démontré dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>) ; le miroir est celui de la <a href="chains.html#mirror">figure 3c</a>.
+
+en: Three-note shapes: <strong>diminished</strong> (C°: two minor thirds), <strong>augmented</strong> (C+: two major thirds), and <strong>suspended</strong> (Csus2 / Csus4: 2nd or 4th in place of the 3rd). Four-note shapes: <strong>half-diminished</strong> (Cø7: C E♭ G♭ B♭) and <strong>diminished seventh</strong> (C°7: three minor thirds). Under “more”: <strong>colour notes</strong> (9th, 11th, 13th).
+fr: À trois notes : <strong>diminué</strong> (C° : deux tierces mineures), <strong>augmenté</strong> (C+ : deux tierces majeures) et <strong>suspendus</strong> (Csus2 / Csus4 : 2de ou 4te à la place de la tierce). À quatre notes : <strong>demi-diminué</strong> (Cø7 : C E♭ G♭ B♭) et <strong>septième diminuée</strong> (C°7 : trois tierces mineures). Sous « plus » : les <strong>notes de couleur</strong> (9e, 11e, 13e).
+
+en: More: how each shape lies, and each shape upside down
+fr: Pour aller plus loin : comment se place chaque forme, et chaque forme la tête en bas
+
+en: <strong>On the grid.</strong> Right is a fifth, up-right a major third, down-right a minor third. A filled triangle is a major or minor triad inside the chord; a thick side joins two of its notes that are on no triangle of it; a ringed note is on none. Cmaj7 is C and Em sharing the side E–G; Cm7 is Cm and E♭ sharing E♭–G; C6 is C and Am, the notes of Am7. C7 is the triangle C with B♭ a minor third past G, Cø7 the minor triangle E♭m with C a minor third below E♭: the same picture turned over. Cm(maj7) is Cm with B a major third past G, Cm6 Cm with A a minor third below C, Cadd9 C with D a fifth past G. C°7 is four notes in a row along the minor thirds, C+ three in a row along the major thirds, Csus2 and Csus4 three in a row along the fifths (sus2 from its root C G D, sus4 round it F C G). The extensions add notes further along the fifths: C9 is C7 with D, two triangles C and Gm and a third, E°, inside.
+fr: <strong>Sur la grille.</strong> Vers la droite, une quinte ; en haut à droite, une tierce majeure ; en bas à droite, une tierce mineure. Un triangle plein est une triade majeure ou mineure contenue dans l’accord ; un côté épais relie deux de ses notes qui ne sont sur aucun de ses triangles ; une note entourée n’est sur aucun. Cmaj7, c’est C et Em qui partagent le côté E–G ; Cm7, c’est Cm et E♭ qui partagent E♭–G ; C6, c’est C et Am, les notes de Am7. C7, c’est le triangle C avec B♭ une tierce mineure après G, Cø7 le triangle mineur E♭m avec C une tierce mineure sous E♭ : la même image retournée. Cm(maj7), c’est Cm avec B une tierce majeure après G, Cm6 Cm avec A une tierce mineure sous C, Cadd9 C avec D une quinte après G. C°7, c’est quatre notes alignées le long des tierces mineures, C+ trois alignées le long des tierces majeures, Csus2 et Csus4 trois alignées le long des quintes (sus2 à partir de sa fondamentale, C G D ; sus4 autour d’elle, F C G). Les extensions ajoutent des notes plus loin le long des quintes : C9, c’est C7 avec D, deux triangles C et Gm et un troisième, E°, à l’intérieur.
+
+en: <strong>How the drawing is chosen.</strong> A note lies on many pads; of all the ways to put the chord's notes near its root, the figure takes the one whose notes are closest together (the steps across the grid between every two of them, added up), then the one reaching furthest right, then highest. It is a rule for drawing, ours, not a fact of the music: the same chord drawn elsewhere is the same chord. There is no published standard for it; the nearest idea is the compact drawing of a chord in L. Bigo and others' HexaChord (2015, p. 16).
+fr: <strong>Comment le dessin est choisi.</strong> Une note se trouve sur beaucoup de pads ; parmi toutes les façons de placer les notes de l’accord près de sa fondamentale, la figure prend celle dont les notes sont les plus resserrées (les pas à travers la grille entre chaque paire de notes, additionnés), puis celle qui va le plus à droite, puis la plus haute. C’est une règle de dessin, la nôtre, pas un fait musical : le même accord dessiné ailleurs reste le même accord. Il n’existe pas de norme publiée pour cela ; l’idée la plus proche est le dessin compact d’un accord dans HexaChord de L. Bigo et al. (2015, p. 16).
+
+en: <strong>Upside down.</strong> The <a class="term" href="chains.html#mirror" data-term="mirror">mirror</a> of Math fun turns a chord upside down: the distances above the root become the same distances below. Major and minor swap, so do the dominant and the half-diminished seventh (C7 is C E G B♭; upside down from C it is C A♭ F D, Dø7) and the major and minor ninth. A major seventh, a minor seventh, a sixth (it is a minor seventh), a diminished seventh, a ninth and the diminished, augmented and suspended triads come back as their own shape. A minor sixth comes back as a dominant seventh (it holds the notes of a half-diminished one). The minor-major seventh, the added ninth, the eleventh and the thirteenth become none of these shapes. In the line under the figure the chord is turned about the key's own home note and its fifth, the two swapped (<a href="chains.html#mirror">figure 3c</a>).
+fr: <strong>En miroir.</strong> Le <a class="term" href="chains.html#mirror" data-term="mirror">miroir</a> de Côté maths retourne un accord : les intervalles au-dessus de la fondamentale se reportent en dessous. Majeur et mineur s’échangent, comme la septième de dominante et la demi-diminuée (C7 devient Dø7) ou les neuvièmes majeure et mineure. Maj7, m7, 6, °7, 9, °, + et sus retrouvent leur propre forme. Sous la figure, le miroir échange la tonique et sa quinte (<a href="chains.html#mirror">figure 3c</a>).
+
+en: <strong>Triads inside.</strong> A seventh chord holds two triads: Cmaj7 C and Em, C7 C and E°, Am7 Am and C. So the two triads of a flip that shares a side, taken together, make a seventh chord: L (C and Em) a major seventh, R (C and Am) a minor seventh; P (C and Cm) makes C E♭ E G, none of these shapes.
+fr: <strong>Les triades contenues.</strong> Un accord de septième contient deux triades : Cmaj7 C et Em, C7 C et E°, Am7 Am et C. Ainsi, réunies, les deux triades d’une bascule qui partage un côté forment un accord de septième : L (C et Em) une septième majeure, R (C et Am) une septième mineure ; P (C et Cm) donne C E♭ E G, aucune de ces formes.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): play C, then Cmaj7, then C7: the same triangle with one note added, B a half step under C, then B♭ a whole step under. Does B pull up to C? Then Cmaj7 against Em: Em is Cmaj7 without its C. Then Am7 against C6: the same notes; does the lowest note decide which you hear?
+fr: <strong>Écoute</strong> (à écouter) : joue C, Cmaj7, puis C7 (le même triangle avec B ou B♭ ajouté). B tire-t-il vers C ? Compare Cmaj7 et Em, puis Am7 et C6 : mêmes notes, est-ce la basse qui tranche ?
+
+en: Same notes, another bass
+fr: Mêmes notes, autre basse
+
+en: The chord's notes on the clock of the twelve notes, its bass underlined
+fr: Les notes de l’accord sur l’horloge des douze notes, sa basse soulignée
+
+en: <b class="cap">Try</b> alternate the two chords: same four notes, different bass (underlined).<br><b class="cap cap-ear">Listen for</b> does the bass note change which chord you hear?
+fr: <b class="cap">Essaie</b> alterne les deux accords : mêmes quatre notes, autre basse (soulignée).<br><b class="cap cap-ear">Écoute</b> la basse change-t-elle l’accord que tu entends ?
+
+en: Put another chord note in the bass and you get an <strong>inversion</strong>; written with a slash (Am7/C, F/G), it's a <strong>slash chord</strong>. How notes are spread across octaves is the chord's <strong>voicing</strong>.
+fr: Mets une autre note à la basse et tu obtiens un <strong>renversement</strong> ; noté avec une barre (Am7/C, F/G), c’est un <strong>accord sur basse</strong>. La répartition des notes sur les octaves est la <strong>disposition</strong>.
+
+en: More: chords with the same notes
+fr: Pour aller plus loin : des accords aux mêmes notes
+
+en: <strong>Same notes.</strong> C6 and Am7 are the same four notes (C E G A), Cm6 and Aø7 too (C E♭ G A), and Csus2 is Gsus4 (C D G): which one you hear depends on the bass. An augmented triad has three names and a diminished seventh four, one from each of its notes. These hold from every root, and on the twelve-note clock only.
+fr: <strong>Mêmes notes.</strong> C6 et Am7 partagent C E G A, Cm6 et Aø7 partagent C E♭ G A, Csus2 et Gsus4 partagent C D G : c’est la basse qui oriente l’oreille. Une triade augmentée porte trois noms et une septième diminuée quatre.
+
+en: Change a seventh chord
+fr: Changer un accord de septième
+
+en: Like <a href="change.html#change">figure 2i</a>, now for all 75 four-note chords: pick a shape and explore its closest neighbours.
+fr: Comme la <a href="change.html#change">figure 2i</a>, mais pour les 75 accords à quatre notes : choisis une forme et explore ses plus proches voisins.
+
+en: The chord's shape
+fr: La forme de l’accord
+
+en: How to measure
+fr: Comment mesurer
+
+en: Notes kept
+fr: Notes gardées
+
+en: The Tonnetz of the key, the chord you are on lit; tap a note to put its root there
+fr: Le Tonnetz de la tonalité, accord en cours éclairé ; touche une note pour y placer sa fondamentale
+
+en: The chords you went through
+fr: Les accords parcourus
+
+en: Play the trail
+fr: Jouer le parcours
+
+en: The other chords of four notes, nearest first
+fr: Les autres accords de quatre notes, du plus proche au plus lointain
+
+en: More
+fr: Plus
+
+en: <strong class="fig-n">Figure B</strong> <b class="cap">Try</b> pick °7 to see its eight single-half-step neighbours (four 7ths, four ø7s), or compare G7 → Cmaj7 with G7 → D♭7.
+fr: <strong class="fig-n">Figure B</strong> <b class="cap">Essaie</b> choisis °7 pour voir ses huit voisins à un demi-ton (quatre 7, quatre ø7), ou compare G7 → Cmaj7 avec G7 → D♭7.
+
+en: The seventh chords drawn round the diminished sevenths, each a half step from one: R. Cohn,
+fr: Les accords de septième dessinés autour des septièmes diminuées, chacun à un demi-ton de l’une d’elles : R. Cohn,
+
+en: Audacious Euphony
+fr: Audacious Euphony
+
+en: (2012), pp. 150-158; the half steps in all as the size of a move, his “voice-leading work”, p. 6, and the “taxicab distance” of D. Tymoczko, “Geometrical Methods in Recent Music Theory”,
+fr: (2012), p. 150-158 ; le total des demi-tons comme taille d’un mouvement, son « voice-leading work », p. 6, et la « taxicab distance » de D. Tymoczko, « Geometrical Methods in Recent Music Theory »,
+
+en: Music Theory Online
+fr: Music Theory Online
+
+en: 16/1 (2010), [5]; one voice moving by one or two half steps as parsimonious voice leading, [3]; the notes shared kept, m of the others moved a half step and n a whole step, as J. Douthett and P. Steinbach's P
+fr: 16/1 (2010), [5] ; une voix qui bouge d’un ou deux demi-tons comme conduite des voix parcimonieuse, [3] ; les notes communes gardées, m des autres déplacées d’un demi-ton et n d’un ton, comme le P
+
+en: : “Parsimonious Graphs”,
+fr: de J. Douthett et P. Steinbach : « Parsimonious Graphs »,
+
+en: Journal of Music Theory
+fr: Journal of Music Theory
+
+en: 42/2 (1998), p. 243 (read); in their Power Towers each diminished seventh is one half step from dominant and half-diminished sevenths only (p. 255). The groups, the counts and which chord is near which are our own computations, proved in the spec (
+fr: 42/2 (1998), p. 243 (lu) ; dans leurs Power Towers, chaque septième diminuée n’est à un demi-ton que de septièmes de dominante et demi-diminuées (p. 255). Les groupes, les comptes et quel accord est proche de quel autre sont nos propres calculs, démontrés dans la spécification (
+
+en: proofs
+fr: preuves
+
+en: Published names for moves the figure shows (the examples are ours unless the source gives them; the buttons and rows here keep the guide's own words):
+fr: Noms publiés pour des enchaînements que montre la figure (les exemples sont les nôtres sauf si la source les donne ; les boutons et les lignes d’ici gardent les mots du guide) :
+
+en: Name
+fr: Nom
+
+en: What moves
+fr: Ce qui bouge
+
+en: Source
+fr: Source
+
+en: S<sub>a(b)</sub>, six of them
+fr: S<sub>a(b)</sub>, six en tout
+
+en: F7 to Fø7, S<sub>2(3)</sub> (Childs's)
+fr: De F7 à Fø7, S<sub>2(3)</sub> (celui de Childs)
+
+en: between a dominant and a half-diminished seventh: two notes kept, two a half step the same way
+fr: entre une septième de dominante et une demi-diminuée : deux notes gardées, deux d’un demi-ton dans le même sens
+
+en: A. Childs, “Moving beyond Neo-Riemannian Triads”, <em>Journal of Music Theory</em> 42/2 (1998), p. 185, figure 5 p. 186
+fr: A. Childs, « Moving beyond Neo-Riemannian Triads », <em>Journal of Music Theory</em> 42/2 (1998), p. 185, figure 5 p. 186
+
+en: C<sub>a(b)</sub>, three of them
+fr: C<sub>a(b)</sub>, trois en tout
+
+en: F7 to B7, C<sub>6(5)</sub>, the tritone substitute (so G7 to D♭7, ours); F7 to D7 and to A♭7, C<sub>3(2)</sub> and C<sub>3(4)</sub> (Childs's)
+fr: De F7 à B7, C<sub>6(5)</sub>, la substitution tritonique (donc de G7 à D♭7, le nôtre) ; de F7 à D7 et à A♭7, C<sub>3(2)</sub> et C<sub>3(4)</sub> (ceux de Childs)
+
+en: dominant to dominant, or half-diminished to half-diminished: two notes kept, two a half step opposite ways
+fr: de dominante à dominante, ou de demi-diminuée à demi-diminuée : deux notes gardées, deux d’un demi-ton en sens contraires
+
+en: Childs, p. 185, figure 5 p. 186
+fr: Childs, p. 185, figure 5 p. 186
+
+en: Cø7 to Cm7 (G♭ to G)
+fr: De Cø7 à Cm7 (de G♭ à G)
+
+en: half-diminished to minor seventh, same root, one note a half step
+fr: de demi-diminuée à septième mineure, même fondamentale, une note d’un demi-ton
+
+en: J. Douthett and P. Steinbach (1998), p. 250, figure 8
+fr: J. Douthett et P. Steinbach (1998), p. 250, figure 8
+
+en: Cm7 to C7 (E♭ to E)
+fr: De Cm7 à C7 (de E♭ à E)
+
+en: minor to dominant seventh, same root, one note a half step
+fr: de septième mineure à septième de dominante, même fondamentale, une note d’un demi-ton
+
+en: Douthett and Steinbach, p. 250
+fr: Douthett et Steinbach, p. 250
+
+en: Cø7 to E♭m7 (C to D♭)
+fr: De Cø7 à E♭m7 (de C à D♭)
+
+en: half-diminished to minor seventh, other root, one note a half step
+fr: de demi-diminuée à septième mineure, autre fondamentale, une note d’un demi-ton
+
+en: C7 to Am7 (B♭ to A)
+fr: De C7 à Am7 (de B♭ à A)
+
+en: dominant to minor seventh, other root, one note a half step
+fr: de septième de dominante à septième mineure, autre fondamentale, une note d’un demi-ton
+
+en: C7 to Eø7 (C to D)
+fr: De C7 à Eø7 (de C à D)
+
+en: dominant to half-diminished seventh, one note a whole step (P<sub>0,1</sub>)
+fr: de septième de dominante à demi-diminuée, une note d’un ton (P<sub>0,1</sub>)
+
+en: The names clash: S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of Seventh Chords”,
+fr: Les noms se contredisent : S. Cannas, S. Antonini et L. Pernazza, « On the Group of Transformations of Classical Types of Seventh Chords »,
+
+en: Mathematics and Computation in Music
+fr: Mathematics and Computation in Music
+
+en: (MCM 2017), LNAI 10527, pp. 13-25 (read), call C7 to Eø7 L13 (Douthett and Steinbach's R*; Remark 3, p. 21, also E. Gollin's flip that keeps three notes) and C7 to Am7 R12 (their L
+fr: (MCM 2017), LNAI 10527, p. 13-25 (lu), appellent L13 le passage de C7 à Eø7 (le R* de Douthett et Steinbach ; remarque 3, p. 21, c’est aussi la bascule d’E. Gollin qui garde trois notes) et R12 celui de C7 à Am7 (leur L
+
+en: *), pp. 20-21: the letters L and R are swapped between the two.
+fr: *), p. 20-21 : les lettres L et R sont échangées entre les deux.
+
+en: More: the measures, and what the voices do
+fr: Pour aller plus loin : les mesures, et ce que font les voix
+
+en: The lit shape is the chord you are on; it starts on the key's home seventh (Imaj7, or i7 in a minor key). Tap a note to move its root there, a shape button to change its shape, a row's “go” to make it the chord you are on: the new chord is drawn near the old one, so the arrows of ▶ show where each voice goes. ▶ plays that chord alone: play the one you are on first yourself to hear the change. The key's home chord keeps an orange outline inside its triangles. <strong>Half steps</strong> pairs each note with a note of the other chord, moved the shorter way, the pairing that moves least, and groups by the voice that moves most: first the chords where no voice moves more than a half step. Inside a group, by the half steps in all. <strong>Notes kept</strong> counts what the two share. A row's voices say each move (“B♭→A ↓½”); a note that both chords hold stays and is not listed.
+fr: La forme éclairée est l’accord en cours (au départ Imaj7, ou i7 en mineur). Touche une note pour déplacer la fondamentale, un bouton pour changer la forme, ou « aller » pour avancer ; ▶ écoute l’accord seul et montre le mouvement des voix. <strong>Demi-tons</strong> classe par le plus grand mouvement d’une voix, puis par total de demi-tons. <strong>Notes gardées</strong> compte les notes communes.
+
+en: The 75 chords are every set of four notes of the shapes maj7, 7, m7, m7♭5, °7, m(maj7) and add9 (a sixth is a minor seventh, a minor sixth a half-diminished seventh, so they are not counted twice). From C, the chords one voice a half step away (the others kept): Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1; two voices a half step each: 3, 13, 6, 13, 12, 6 and 6. These numbers are the same from every root.
+fr: Les 75 accords sont tous les ensembles de quatre notes des formes maj7, 7, m7, m7♭5, °7, m(maj7) et add9 (une sixte est une septième mineure, une sixte mineure une septième demi-diminuée, elles ne sont donc pas comptées deux fois). Depuis C, les accords à une voix d’un demi-ton (les autres gardées) : Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1 ; à deux voix d’un demi-ton chacune : 3, 13, 6, 13, 12, 6 et 6. Ces nombres sont les mêmes depuis chaque fondamentale.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): from C°7, lower each note in turn and hear four dominant sevenths (B7, D7, F7, A♭7); raise each and hear four half-diminished. From G7 play Cmaj7, then D♭7 then Cmaj7: in the second, every voice that moves slides a half step down. Does the tritone substitute sound closer to Cmaj7 than G7?
+fr: <strong>Écoute</strong> (à écouter) : depuis C°7, baisse chaque note tour à tour pour entendre quatre septièmes de dominante (B7, D7, F7, A♭7), ou monte-les pour quatre demi-diminuées. Compare G7 → Cmaj7 et D♭7 → Cmaj7 : la substitution tritonique te paraît-elle plus douce ?
+
+en: Progressions with shapes
+fr: Des grilles avec des formes
+
+en: The progression
+fr: La grille
+
+en: The Tonnetz of the key, the progression drawn chord after chord
+fr: Le Tonnetz de la tonalité, la grille dessinée accord après accord
+
+en: The chord before
+fr: L’accord précédent
+
+en: The next chord
+fr: L’accord suivant
+
+en: The moves
+fr: Les enchaînements
+
+en: <strong class="fig-n">Figure C</strong> <b class="cap">Try</b> step through ii7 V7 Imaj7, then ii7 ♭II7 Imaj7 (tritone sub), then the falling fifths, and watch the shape slide across the grid.
+fr: <strong class="fig-n">Figure C</strong> <b class="cap">Essaie</b> parcours ii7 V7 Imaj7, puis ii7 ♭II7 Imaj7 (substitution tritonique) et la marche de quintes, et regarde la forme glisser sur la grille.
+
+en: The moves' notes kept and half steps, and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of figure B. Which chord is borrowed is read as in <a href="chains.html#mirror">figure 3c</a>.
+fr: Les notes gardées et les demi-tons des enchaînements, et les sept septièmes de la tonalité, sont nos propres calculs, démontrés dans la spécification pour ces grilles en C et transposés dans chaque tonalité (<a href="proofs.html#proved-shapes">preuves</a>) ; les mesures sont celles de la figure B. L’accord d’emprunt se lit comme dans la <a href="chains.html#mirror">figure 3c</a>.
+
+en: More: the presets, and the sevenths of a key
+fr: Pour aller plus loin : les grilles proposées, et les septièmes d’une tonalité
+
+en: The presets are written in a major key on the key's home note: ii7 V7 Imaj7 (the two-five-one); ii7 ♭II7 Imaj7 (the same with the tritone substitute, the dominant seventh a half step above I sharing V7's tritone); the seven sevenths of the key one after another by falling fifths, back to I; I ♯i°7 ii7 (a diminished seventh passing up between I and ii); Vsus4 V I (the suspended fourth falling to the third). Each move says the notes kept and how far each other voice goes; a chord outside the key's seven notes is marked by the nearest mode on the same home note that holds it, darker or brighter by steps (none: no mode of the home note holds it).
+fr: Les grilles proposées sont écrites dans une tonalité majeure, sur sa tonique : ii7 V7 Imaj7 (le deux-cinq-un) ; ii7 ♭II7 Imaj7 (le même avec la substitution tritonique, la septième de dominante un demi-ton au-dessus de I qui partage le triton de V7) ; les sept septièmes de la tonalité l’une après l’autre par quintes descendantes, jusqu’à revenir à I ; I ♯i°7 ii7 (une septième diminuée de passage qui monte entre I et ii) ; Vsus4 V I (la quarte suspendue qui descend vers la tierce). Chaque enchaînement dit les notes gardées et le chemin de chaque autre voix ; un accord hors des sept notes de la tonalité est marqué par le mode le plus proche qui le contient, sur la même tonique, plus sombre ou plus clair de tant de degrés (aucun : aucun mode sur cette tonique ne le contient).
+
+en: <strong>The sevenths of a key</strong> stack every other note of the scale four times: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it and see it on the grid.
+fr: <strong>Les septièmes d’une tonalité</strong> empilent une note sur deux de la gamme : en majeur Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, en mineur naturel i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Touche-en une pour l’entendre et la voir sur la grille.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I, the fourth falls a half step to the third: where does the tension go?
+fr: <strong>Écoute</strong> (à écouter) : dans les quintes descendantes, suis la voix du haut. Descend-elle par degrés ? Dans I ♯i°7 ii7, le °7 sonne-t-il comme un passage ? Dans Vsus4 V I, où part la tension quand la quarte redescend sur la tierce ?
+
+en: <small>Previous</small>The grid of chords
+fr: <small>Précédent</small>La grille des accords
+
+en: <small>Next</small>Other keys
+fr: <small>Suivant</small>Autres tonalités
+
+js: sus2
+fr: sus2
+
+js: sus4
+fr: sus4
+
+js: three notes
+fr: trois notes
+
+js: 3 notes
+fr: 3 notes
+
+js: four notes
+fr: quatre notes
+
+js: 4 notes
+fr: 4 notes
+
+js: extensions
+fr: extensions
+
+js: more
+fr: plus
+
+js: {a}: {aNotes}; {b}: {bNotes}, {added} added {steps} half steps above {root}.
+fr: {a} : {aNotes} ; {b} : {bNotes}, {added} ajouté {steps} demi-tons au-dessus de {root}.
+
+js: {bass} lowest, {notes} above
+fr: {bass} en bas, {notes} au-dessus
+
+js: {a}: {aNotes}; {b}: {bNotes}. {a} has the notes of {over}.
+fr: {a} : {aNotes} ; {b} : {bNotes}. {a} a les notes de {over}.
+
+js: Stop
+fr: Arrêter
+
+js: Same notes as
+fr: Mêmes notes que
+
+js: no other shape here
+fr: aucune autre forme ici
+
+js: Triads inside
+fr: Triades contenues
+
+js: Mirror
+fr: Miroir
+
+js: none of these shapes ({notes})
+fr: aucune de ces formes ({notes})
+
+js: {shape}: in the key's mirror ({home} ↔ {fifth}) {image}
+fr: {shape} : dans le miroir de la tonalité ({home} ↔ {fifth}) {image}
+
+js: its own shape
+fr: sa propre forme
+
+js: {chord}, {words}: {notes}.
+fr: {chord}, {words} : {notes}.
+
+js: {say} Tap a note to put the root there.
+fr: {say} Touche une note pour y placer la fondamentale.
+
+js: 1 note kept
+fr: 1 note gardée
+
+js: {n} notes kept
+fr: {n} notes gardées
+
+js: no voice moves more than ½ step
+fr: aucune voix ne bouge de plus de ½ ton
+
+js: no voice moves more than a whole step
+fr: aucune voix ne bouge de plus d’un ton
+
+js: a voice moves {size} steps
+fr: une voix bouge de {size} tons
+
+js: From {chord} ({numeral}), nearest by {measure}: {chords} ({label}, {steps} in all){more}.
+fr: Depuis {chord} ({numeral}), les plus proches en {measure} : {chords} ({label}, {steps} en tout){more}.
+
+js: notes kept
+fr: notes gardées
+
+js: half steps
+fr: demi-tons
+
+js: 1 half step
+fr: 1 demi-ton
+
+js: {count} half steps
+fr: {count} demi-tons
+
+js: , then {n} more in that group
+fr: , puis {n} autres dans ce groupe
+
+js: Grouped by the voice that moves most: ½ step, a whole step, more; in a group, by the half steps in all.
+fr: Regroupés selon la voix qui bouge le plus : ½ ton, un ton, plus ; dans un groupe, selon le total des demi-tons.
+
+js: Grouped by the notes the two chords share: 3, 2, 1 or none.
+fr: Regroupés selon les notes communes aux deux accords : 3, 2, 1 ou aucune.
+
+js: no mode here
+fr: aucun mode ici
+
+js: darker {n}
+fr: plus sombre de {n}
+
+js: brighter {n}
+fr: plus clair de {n}
+
+js: kept {n}
+fr: notes gardées : {n}
+
+js: no voice moves
+fr: aucune voix ne bouge
+
+js: Play {chord}
+fr: Jouer {chord}
+
+js: Go to {chord}
+fr: Aller à {chord}
+
+js: go
+fr: aller
+
+js: Fewer
+fr: Moins
+
+js: More: the {n} others
+fr: En détail : les {n} autres
+
+js: keeps {notes}
+fr: garde {notes}
+
+js: {n} down
+fr: {n} vers le bas
+
+js: {n} up
+fr: {n} vers le haut
+
+js: {from} → {to}: {kept}; {voices}: {steps}, {ways}
+fr: {from} → {to} : {kept} ; {voices} : {steps}, {ways}
+
+js: {from} → {to}: {kept}: {steps}
+fr: {from} → {to} : {kept} : {steps}
+
+js: {chord}: one of the key's seven.
+fr: {chord} : l’une des sept de la tonalité.
+
+js: {n} of {total}: {chord} ({numeral}).
+fr: {n} sur {total} : {chord} ({numeral}).
+
+js: The key's sevenths ({key} minor):
+fr: Les septièmes de la tonalité ({key} mineur) :
+
+js: The key's sevenths ({key} major):
+fr: Les septièmes de la tonalité ({key} majeur) :

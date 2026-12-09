@@ -1,0 +1,1453 @@
+# loops.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Loops · Hearsight guides
+fr: Boucles · Guides Hearsight
+
+en: <a href="#make">Make a loop</a>
+fr: <a href="#make">Faire une boucle</a>
+
+en: <a href="#numerals">Numbers for chords</a>
+fr: <a href="#numerals">Des chiffres pour les accords</a>
+
+en: Home, and where a loop leans
+fr: La tonique, et le côté où penche une boucle
+
+en: Home and away
+fr: Partir et revenir
+
+en: <a href="#home">Home, and the way out and back</a>
+fr: <a href="#home">La tonique : partir et revenir</a>
+
+en: <a href="#shuttles">Two chords: shuttles</a>
+fr: <a href="#shuttles">Deux accords : les navettes</a>
+
+en: <a href="#tagg-claims">What the positions add</a>
+fr: <a href="#tagg-claims">Ce qu’ajoutent les positions</a>
+
+en: <a href="#tagg-limits">Its source and limits</a>
+fr: <a href="#tagg-limits">Sa source et ses limites</a>
+
+en: Where the push lands
+fr: Où tombe l’élan
+
+en: <a href="#strong">Strong and weak root moves</a>
+fr: <a href="#strong">Mouvements de fondamentale forts et faibles</a>
+
+en: <a href="#roles">Roles and kinds</a>
+fr: <a href="#roles">Rôles et sortes</a>
+
+en: <a href="#two-loops">Two loops, drawn</a>
+fr: <a href="#two-loops">Deux boucles, dessinées</a>
+
+en: <a href="#rest">Where the loop arrives</a>
+fr: <a href="#rest">Où la boucle arrive</a>
+
+en: <a href="#orders">Four chords, three loops</a>
+fr: <a href="#orders">Quatre accords, trois boucles</a>
+
+en: <a href="#meet">Where the Tonnetz and the loop model meet</a>
+fr: <a href="#meet">Où le Tonnetz et le modèle des boucles se rejoignent</a>
+
+en: <a href="#thumb">Rules of thumb</a>
+fr: <a href="#thumb">Règles pratiques</a>
+
+en: <a href="#model-limits">Its source and limits</a>
+fr: <a href="#model-limits">Sa source et ses limites</a>
+
+en: The two readings side by side
+fr: Les deux lectures côte à côte
+
+en: <a href="#both-loops">The same loops, read both ways</a>
+fr: <a href="#both-loops">Les mêmes boucles, lues des deux façons</a>
+
+en: <a href="#pages">What the live pages show</a>
+fr: <a href="#pages">Ce que montrent les pages en direct</a>
+
+en: <a href="#play">Play it</a>
+fr: <a href="#play">À toi de jouer</a>
+
+en: <a href="#families">Loops from the home chord</a>
+fr: <a href="#families">Les boucles qui partent de la tonique</a>
+
+en: A few chords, going round and round. Play one, then swap its chords.
+fr: Quelques accords qui tournent. Lance la boucle, puis remplace ses accords.
+
+en: Make a loop
+fr: Faire une boucle
+
+en: The loop's four chords: tap one to choose it
+fr: Les quatre accords de la boucle : touche-en un pour le sélectionner
+
+en: The chords of the key: tap one to put it in the place chosen
+fr: Les accords de la tonalité : touche-en un pour le placer
+
+en: Want more room? Open the <a href="sketch.html">sketchpad</a>.
+fr: Besoin de plus d’espace ? Ouvre <a href="sketch.html">l’Atelier</a>.
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> play the loop, then tap any slot and swap in a chord below.<br><b class="cap cap-ear">Listen for</b> which chord feels like the place to stop?
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> lance la boucle, touche une case et échange-la avec un accord ci-dessous.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y arrêter ?
+
+en: Chords in sequence form a <strong>progression</strong>; repeat it and it's a loop.
+fr: Une suite d’accords forme une <strong>grille</strong> ; répétée en continu, c’est une boucle.
+
+en: Numbers for chords
+fr: Des chiffres pour les accords
+
+en: Number a key's chords from home: <strong>I, ii, iii, IV, V, vi, vii°</strong> (capitals = major, lowercase = minor). Numbers stay fixed in every key, so I V vi IV is C G Am F in C, and G D Em C in G.
+fr: Numérote les accords depuis la tonique : <strong>I, ii, iii, IV, V, vi, vii°</strong> (majuscules = majeur, minuscules = mineur). Les degrés ne changent jamais de tonalité : I V vi IV donne C G Am F en C, et G D Em C en G.
+
+en: Play the loop in another key
+fr: Jouer la boucle dans une autre tonalité
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play in C, G and F: names change, numbers stay.<br><b class="cap cap-ear">Listen for</b> same loop, just higher or lower?
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> joue en C, en G puis en F : les noms changent, les degrés restent.<br><b class="cap cap-ear">Écoute</b> la même boucle, juste plus haute ou plus basse ?
+
+en: In minor, home is <strong>i</strong>, and ♭ marks roots lowered by a half step (in A minor: C is ♭III, F is ♭VI, G is ♭VII).
+fr: En mineur, la tonique est <strong>i</strong>, et ♭ indique une fondamentale abaissée d’un demi-ton (en A mineur : C est ♭III, F est ♭VI, G est ♭VII).
+
+en: Home, and where a loop <em>leans</em>
+fr: La tonique, et le côté où une boucle <em>penche</em>
+
+en: Every loop has two pulls: one chord feels like <strong>home</strong>, and the moves between chords push toward a chord where the loop <strong>lands</strong>. When it lands away from home, you feel the lean.
+fr: Deux forces animent une boucle : un accord joue le rôle de <strong>tonique</strong>, et les enchaînements poussent vers un accord où la boucle <strong>atterrit</strong>. Quand elle atterrit ailleurs que sur la tonique, on sent ce déséquilibre.
+
+en: More: the four places a chord can take
+fr: En détail : les quatre places que peut occuper un accord
+
+en: Home is the tonic, taken from the key. Read the loop from home and back: each chord is home, outgoing, medial or incoming.
+fr: Le point de départ, c’est la tonique, donnée par la tonalité. Lisez la boucle comme un aller-retour depuis la tonique : chaque accord est tonique, sortant, médian ou entrant.
+
+en: Philip Tagg, <em>Everyday Tonality II</em> (2014): a chord loop, a short run of chords played again and again, p. 401; a shuttle, two chords back and forth, p. 399; the positions, pp. 414-415 and 424-425 (<a href="proofs.html#sources">sources</a>).
+fr: Philip Tagg, <em>Everyday Tonality II</em> (2014) : la boucle d’accords, une courte suite d’accords jouée encore et encore, p. 401 ; la navette, deux accords en va-et-vient, p. 399 ; les positions, p. 414-415 et 424-425 (<a href="proofs.html#sources">sources</a>).
+
+en: Home, and the way out and back
+fr: La tonique : partir et revenir
+
+en: More: the four positions
+fr: En détail : les quatre positions
+
+en: Position
+fr: Position
+
+en: Which chord
+fr: Quel accord
+
+en: <strong>home</strong>
+fr: <strong>tonique</strong>
+
+en: the home chord itself
+fr: l’accord de tonique lui-même
+
+en: <strong>outgoing</strong>
+fr: <strong>sortant</strong>
+
+en: the first chord after home
+fr: le premier accord après la tonique
+
+en: <strong>medial</strong>
+fr: <strong>médian</strong>
+
+en: the chords in between
+fr: les accords entre les deux
+
+en: <strong>incoming</strong>
+fr: <strong>entrant</strong>
+
+en: the last chord before home
+fr: le dernier accord avant la tonique
+
+en: <b class="cap">Try</b> tap any loop to hear it spin, tap again to stop.
+fr: <b class="cap">Essaie</b> touche une boucle pour la faire tourner, touche encore pour l’arrêter.
+
+en: More: what the positions say, with worked loops
+fr: En détail : ce que disent les positions, avec des boucles commentées
+
+en: Home is the chord the music belongs to. The program does not hear it from the loop: it takes it from the key it found in the song, or the key chosen at the top of this page. In C major home is C (I). In A minor it is Am (i). The figure's loops are in C major and A minor; a heavy outline marks the home chord, and the chord sounding turns amber.
+fr: La tonique est l’accord auquel la musique se rattache. Le programme ne la devine pas à l’écoute de la boucle : il la prend dans la tonalité trouvée dans la chanson, ou dans celle choisie en haut de cette page. En C majeur, la tonique est C (I). En A mineur, c’est Am (i). Les boucles de la figure sont en C majeur et en A mineur ; un contour épais marque l’accord de tonique, et l’accord qui sonne passe en ambre.
+
+en: The four words only say where a chord sits in the loop, counted from home. They judge nothing: not how the chord sounds, not what it does. The only decision in this reading is which chord is home, and that comes from the key. Tagg brings the words in for loops in place of "dominant" and "subdominant" (p. 414). In a loop, V need not lead home and IV often does, so he names a chord by its place: in his first example V is medial "simply because it occurs in the middle of the loop" (p. 414).
+fr: Ces quatre mots disent seulement où se trouve un accord dans la boucle, en comptant depuis la tonique. Ils ne jugent rien : ni le son de l’accord, ni ce qu’il fait. Le seul choix dans cette lecture, c’est de savoir quel accord est la tonique, et ce choix vient de la tonalité. Tagg introduit ces mots pour les boucles à la place de « dominante » et « sous-dominante » (p. 414). Dans une boucle, V ne mène pas forcément à la tonique, et IV y mène souvent : il nomme donc un accord par sa place. Dans son premier exemple, V est médian « simplement parce qu’il arrive au milieu de la boucle » (p. 414).
+
+en: Loop
+fr: Boucle
+
+en: Home
+fr: Tonique
+
+en: Outgoing
+fr: Sortant
+
+en: Medial
+fr: Médian
+
+en: Incoming
+fr: Entrant
+
+en: Am F C G, in C (vi IV I V)
+fr: Am F C G, en C (vi IV I V)
+
+en: Dm (ii) and G (V)
+fr: Dm (ii) et G (V)
+
+en: The fourth loop starts on Am, but home is still C. The positions do not care where you start: they are read from home.
+fr: La quatrième boucle commence sur Am, mais la tonique reste C. Peu importe où tu commences : les positions se lisent depuis la tonique.
+
+en: <strong>A chord with two positions.</strong> A chord held, or met twice, can hold two positions. In C F G G, G is medial and incoming: it comes in the middle, and it is the last chord before home. In C G F G, G is outgoing and incoming, and F alone is medial. In a loop of three chords the medial and the incoming are usually the same chord (p. 415).
+fr: <strong>Un accord à deux positions.</strong> Un accord tenu, ou qui revient deux fois, peut occuper deux positions. Dans C F G G, G est médian et entrant : il arrive au milieu, et c’est le dernier accord avant la tonique. Dans C G F G, G est sortant et entrant, et F seul est médian. Dans une boucle de trois accords, le médian et l’entrant sont en général le même accord (p. 415).
+
+en: <strong>Another home, other positions.</strong> Take the four chords of C Am F G in A minor, Am F C G, with home on Am (i). F (♭VI) is outgoing, C (♭III) is medial, and G (♭VII) is incoming. The chords are the same. Home has moved, so every chord has another place.
+fr: <strong>Autre tonique, autres positions.</strong> Prends les quatre accords de C Am F G en A mineur, Am F C G, avec Am (i) comme tonique. F (♭VI) est sortant, C (♭III) médian et G (♭VII) entrant. Mêmes accords, mais la tonique a bougé : chaque place change.
+
+en: Two chords: shuttles
+fr: Deux accords : les navettes
+
+en: Two chords rocking back and forth make a <strong>shuttle</strong>, named by the distance from home.
+fr: Deux accords en va-et-vient forment une <strong>navette</strong>, nommée selon son écart à la tonique.
+
+en: More: the shuttle names
+fr: En détail : les noms des navettes
+
+en: C F is plagal when C is home, quintal when F is. A loop of two chords goes out and comes back on the same chord, so its positions say little. Tagg names a shuttle instead by where the other chord sits above home (pp. 371-400). The program gives the name from that distance alone:
+fr: C F est plagale quand C est la tonique, quintale quand c’est F. Une boucle de deux accords part du même accord et y revient : ses positions n’apprennent donc pas grand-chose. Tagg nomme plutôt une navette d’après la place de l’autre accord au-dessus de la tonique (p. 371-400). Le programme donne le nom d’après cette seule distance :
+
+en: The other chord, above home
+fr: L’autre accord, au-dessus de la tonique
+
+en: Shuttle
+fr: Navette
+
+en: In C
+fr: En C
+
+en: a half step (♭II)
+fr: un demi-ton (♭II)
+
+en: phrygian
+fr: phrygienne
+
+en: a whole step (II)
+fr: un ton (II)
+
+en: supertonic
+fr: sus-tonique
+
+en: a minor or major third (♭III, III)
+fr: une tierce mineure ou majeure (♭III, III)
+
+en: mediantal
+fr: médiantale
+
+en: a fourth (IV)
+fr: une quarte (IV)
+
+en: plagal
+fr: plagale
+
+en: a fifth (V)
+fr: une quinte (V)
+
+en: quintal
+fr: quintale
+
+en: a minor or major sixth (♭VI, VI)
+fr: une sixte mineure ou majeure (♭VI, VI)
+
+en: submediantal; from a minor home chord up to ♭VI, aeolian
+fr: sus-médiantale ; d’un accord de tonique mineur jusqu’à ♭VI, éolienne
+
+en: C Am; in A minor, Am F
+fr: C Am ; en A mineur, Am F
+
+en: a minor seventh (♭VII)
+fr: une septième mineure (♭VII)
+
+en: subtonic
+fr: sous-tonique
+
+en: the tritone, a major seventh
+fr: le triton, une septième majeure
+
+en: no name
+fr: sans nom
+
+en: More: what Tagg adds, and the limits of this reading
+fr: En détail : ce qu’ajoute Tagg, et les limites de cette lecture
+
+en: What Tagg adds
+fr: Ce qu’ajoute Tagg
+
+en: Tagg does more than place the chords. When he says what a position does in the loop he calls it a function, and these statements are his claims, from listening to records. The program does not use them, and nothing of ours measures them.
+fr: Tagg ne se contente pas de placer les accords. Quand il dit ce que fait une position dans la boucle, il parle de fonction, et ces affirmations sont les siennes, tirées de l’écoute de disques. Le programme ne s’en sert pas, et rien chez nous ne les mesure.
+
+en: <strong>A chord with more positions weighs more.</strong> He gives it as a rule of thumb: the more positions a chord holds, the more it counts in the loop (p. 424). In C F G G that is G, medial and incoming; in C G F F it is F (p. 425).
+fr: <strong>Plus un accord a de positions, plus il pèse.</strong> Il le donne comme une règle empirique : plus un accord occupe de positions, plus il compte dans la boucle (p. 424). Dans C F G G, c’est G, médian et entrant ; dans C G F F, c’est F (p. 425).
+
+en: <strong>The medial chord is the other pole.</strong> Home is where the loop belongs. The medial chord is, for him, the other place to be in the loop: its counterpoise (p. 424; also p. 448). In C Am F G that is F (IV).
+fr: <strong>L’accord médian est l’autre pôle.</strong> La tonique, c’est l’accord auquel la boucle se rattache. Pour lui, l’accord médian est l’autre endroit où se tenir dans la boucle : son contrepoids (p. 424 ; voir aussi p. 448). Dans C Am F G, c’est F (IV).
+
+en: <strong>How he finds home.</strong> Where the loop alone does not show it, he weighs clues: the music around the loop, the chord a performance ends on, a pickup that drives into a chord, a chord with two positions that comes first or last, the habits of the style (pp. 426-427), and the chord where a run of fifths in one direction stops (p. 431), but not simply the first chord (p. 430).
+fr: <strong>Comment il trouve la tonique.</strong> Quand la boucle seule ne la montre pas, il pèse des indices : la musique autour de la boucle, l’accord sur lequel se termine une interprétation, une levée qui pousse vers un accord, un accord à deux positions qui vient en premier ou en dernier, les habitudes du style (p. 426-427), et l’accord où s’arrête une suite de quintes dans un même sens (p. 431), mais pas simplement le premier accord (p. 430).
+
+en: <strong>Some shuttles are rare.</strong> The mediantal ones very much so (p. 399), and he found none on the major seventh (p. 389). Some shuttles have no clear home at all (p. 399).
+fr: <strong>Certaines navettes sont rares.</strong> Les médiantales surtout (p. 399), et il n’en a trouvé aucune sur la septième majeure (p. 389). Certaines navettes n’ont même pas de tonique claire (p. 399).
+
+en: Its source and limits
+fr: Sa source et ses limites
+
+en: The source is Philip Tagg, <em>Everyday Tonality II</em> (2014): loops p. 401, shuttles pp. 371-400, the positions pp. 414-415 and 424-425. The program reads the positions as a rule on roots. A chord on the home root is home. Each stretch of other chords between two home chords, round the loop, is read on its own: its first chord is outgoing, its last incoming, those between medial. A chord held is one chord.
+fr: La source est Philip Tagg, <em>Everyday Tonality II</em> (2014) : les boucles p. 401, les navettes p. 371-400, les positions p. 414-415 et 424-425. Le programme lit les positions comme une règle sur les fondamentales. Un accord bâti sur la fondamentale de la tonique est la tonique. Chaque tronçon d’autres accords entre deux accords de tonique, en faisant le tour de la boucle, se lit séparément : son premier accord est sortant, son dernier entrant, ceux du milieu médians. Un accord tenu compte comme un seul accord.
+
+en: Home comes from the key. If the key is wrong, every position is wrong. A loop without the home chord gets no positions.
+fr: La tonique vient de la tonalité. Si la tonalité est fausse, toutes les positions le sont. Une boucle sans l’accord de tonique n’a pas de positions.
+
+en: The program reads roots only. Am and A are one chord to it. So it cannot tell the dorian shuttle (Dm G in D Dorian, i and a major IV) from a plagal one (p. 375). And it calls i to ♭VII subtonic, where Tagg hears it as a form of the phrygian shuttle (pp. 389-390).
+fr: Le programme ne lit que les fondamentales. Am et A sont pour lui un seul accord. Il ne peut donc pas distinguer la navette dorienne (Dm G en D dorien, i et un IV majeur) d’une navette plagale (p. 375). Et il appelle sous-tonique le passage de i à ♭VII, là où Tagg l’entend comme une forme de la navette phrygienne (p. 389-390).
+
+en: Every stretch between two home chords is read by the same rule. Tagg hears some loops otherwise. In C F E♭ C (I IV ♭III I) he names E♭ incoming; the rule makes it medial and incoming (p. 448, note 41).
+fr: Chaque tronçon entre deux accords de tonique suit la même règle. Tagg entend certaines boucles autrement. Dans C F E♭ C (I IV ♭III I), il dit E♭ entrant ; la règle le fait médian et entrant (p. 448, note 41).
+
+en: Played backwards, outgoing and incoming swap, but the medial can move. C F G G backwards is C G G F: G goes out, and F is medial and incoming.
+fr: Jouées à l’envers, sortant et entrant s’échangent, mais le médian peut bouger. C F G G à l’envers donne C G G F : G sort, et F est médian et entrant.
+
+en: The shuttle names are those of 12 notes to the octave.
+fr: Les noms des navettes valent pour 12 notes par octave.
+
+en: Tagg also names a turnaround chord, the one that leads back to the start of the loop (p. 414). The program does not.
+fr: Tagg nomme aussi un accord de retournement (turnaround), celui qui ramène au début de la boucle (p. 414). Le programme ne le fait pas.
+
+en: Now ignore the key and follow the roots: some moves push forward, others release. Where the pushes stop, the loop lands (the <strong>loop model</strong>).
+fr: Oublie maintenant la tonalité et suis les fondamentales : certains pas poussent en avant, d’autres relâchent. Là où la poussée s’arrête, la boucle atterrit (c’est le <strong>modèle des boucles</strong>).
+
+en: 12tone, “I Listened To 500 Songs To Prove A Point” (2025), and the script of that video (<a href="proofs.html#sources">sources</a>). Computed in <code>hearsight/loop_shape.py</code>.
+fr: 12tone, « I Listened To 500 Songs To Prove A Point » (2025), et le texte de cette vidéo (<a href="proofs.html#sources">sources</a>). Calculé dans <code>hearsight/loop_shape.py</code>.
+
+en: More: the four slots
+fr: En détail : les quatre cases
+
+en: The loop's time is split into four equal <strong>slots</strong>. A chord held for half the loop fills two slots; two quick chords can share one. So C for two bars, then G and F for a bar each, reads C, C, G, F.
+fr: Le temps de la boucle est découpé en quatre <strong>cases</strong> égales. Un accord tenu la moitié de la boucle remplit deux cases ; deux accords rapides peuvent en partager une. Ainsi, C pendant deux mesures, puis G et F une mesure chacun, se lit C, C, G, F.
+
+en: Strong and weak root moves
+fr: Mouvements de fondamentale forts et faibles
+
+en: Strong: the root moves by a step, a fourth or a fifth. Weak: by a third, the tritone, or not at all.
+fr: Fort : la fondamentale bouge d’un degré, d’une quarte ou d’une quinte. Faible : d’une tierce, du triton, ou pas du tout.
+
+en: The lattice of notes around C, each note coloured by how strong a root move from C to it is
+fr: Le réseau des notes autour de C, chaque note colorée selon la force d’un mouvement de fondamentale de C vers elle
+
+en: strong move: a step, a 4th or a 5th
+fr: mouvement fort : un degré, une quarte ou une quinte
+
+en: weak move: a 3rd, the tritone, or staying
+fr: mouvement faible : une tierce, le triton, ou sur place
+
+en: <strong>Figure 4.</strong> Root moves from C on the grid of figure 2: along the row strong, along a diagonal weak, from any note.
+fr: <strong>Figure 4.</strong> Mouvements de fondamentale depuis C sur la grille de la figure 2 : forts le long de la rangée, faibles le long d’une diagonale, et cela depuis n’importe quelle note.
+
+en: More: the moves from C, and two facts from the proofs
+fr: En détail : les mouvements depuis C, et deux faits tirés des preuves
+
+en: <strong>strong</strong>: by a half step or a whole step, or by a fourth or a fifth, up or down. From C, that is to D♭ or B, D or B♭, F or G: the roots of ♭II, VII, II, ♭VII, IV and V in the key of C;
+fr: <strong>fort</strong> : d’un demi-ton ou d’un ton, ou d’une quarte ou d’une quinte, vers le haut ou vers le bas. Depuis C, c’est vers D♭ ou B, D ou B♭, F ou G : les fondamentales de ♭II, VII, II, ♭VII, IV et V dans la tonalité de C ;
+
+en: <strong>weak</strong>: by a third, major or minor, up or down (from C to E, A♭, E♭ or A: III, ♭VI, ♭III, VI), by the tritone (C to F♯: ♯IV), or not moving at all.
+fr: <strong>faible</strong> : d’une tierce, majeure ou mineure, vers le haut ou vers le bas (de C à E, A♭, E♭ ou A : III, ♭VI, ♭III, VI), du triton (de C à F♯ : ♯IV), ou sans bouger du tout.
+
+en: On the grid, from C, the two neighbours along the row (a fifth away) are strong, and the four neighbours on the diagonals (a third away) are weak. Two places along the row is a whole step, still strong. A row step and then a diagonal step onward (C to G to B) land a half step from C: strong again.
+fr: Sur la grille, depuis C, les deux voisins sur la rangée (à une quinte) sont forts, et les quatre voisins sur les diagonales (à une tierce) sont faibles. Deux places plus loin sur la rangée, c’est un ton : toujours fort. Un pas sur la rangée puis un pas en diagonale (de C à G, puis à B) mène à un demi-ton de C : de nouveau fort.
+
+en: Two facts about this split came out of the proofs and are worth knowing as a player:
+fr: Deux faits sur ce partage sont sortis des preuves, et sont utiles à connaître quand on joue :
+
+en: The weak moves are exactly the moves that stay inside an augmented triad (C, E, A♭) or a diminished seventh (C, E♭, F♯, A): the notes you reach by repeating a major third or a minor third. Everything else is strong.
+fr: Les mouvements faibles sont exactement ceux qui restent à l’intérieur d’une triade augmentée (C, E, A♭) ou d’une septième diminuée (C, E♭, F♯, A) : les notes qu’on atteint en répétant une tierce majeure ou une tierce mineure. Tout le reste est fort.
+
+en: The split is the same on the circle of fifths as on the half-step clock (the two clocks below): strong is one, two or five places away on either. So the model does not care whether you think in steps or in fifths.
+fr: Le partage est identique sur le cycle des quintes et sur l’horloge des demi-tons (ci-dessous) : un mouvement fort tombe à une, deux ou cinq places sur les deux. Que tu penses en demi-tons ou en quintes, le modèle dit la même chose.
+
+en: More: strong and weak moves on the two clocks
+fr: En détail : mouvements forts et faibles sur les deux horloges
+
+en: The clocks of the tab Notes, coloured by the move from C to each note. Orange: a strong root move from C; blue, dashed: a weak one.
+fr: Les horloges de l’onglet Notes, colorées selon le mouvement de C vers chaque note. Orange : un mouvement de fondamentale fort depuis C ; bleu, en pointillés : un faible.
+
+en: The twelve notes round the clock, by half steps and by fifths, coloured by how strong a root move from C is
+fr: Les douze notes autour de l’horloge, par demi-tons et par quintes, colorées selon la force d’un mouvement de fondamentale depuis C
+
+en: Round by half steps
+fr: En tournant par demi-tons
+
+en: Round by fifths
+fr: En tournant par quintes
+
+en: <strong>Figure 4b.</strong> From C, the strong moves are one, two or five places away on either clock.
+fr: <strong>Figure 4b.</strong> Depuis C, les mouvements forts sont à une, deux ou cinq places sur l’une ou l’autre horloge.
+
+en: Roles and kinds
+fr: Rôles et sortes
+
+en: Each slot gets a role from the move into it and the move out of it.
+fr: Chaque case reçoit un rôle selon l’enchaînement qui y entre et celui qui en sort.
+
+en: Role
+fr: Rôle
+
+en: Move in
+fr: Entrée
+
+en: Move out
+fr: Sortie
+
+en: What it does
+fr: Ce qu’il fait
+
+en: <strong>connector</strong>
+fr: <strong>relais</strong>
+
+en: strong
+fr: fort
+
+en: pushes on
+fr: pousse en avant
+
+en: <strong>island</strong>
+fr: <strong>île</strong>
+
+en: weak
+fr: faible
+
+en: floats
+fr: flotte
+
+en: <strong>signpost</strong>
+fr: <strong>panneau</strong>
+
+en: starts a run of strong moves
+fr: lance une suite de mouvements forts
+
+en: <strong>destination</strong>
+fr: <strong>destination</strong>
+
+en: ends it: the loop arrives here
+fr: la termine : la boucle arrive ici
+
+en: More: the five kinds of loop, and the survey
+fr: En détail : les cinq sortes de boucles, et l’enquête
+
+en: A loop has four moves, each strong or weak, so there are 16 patterns. They fall into five families, and every loop has as many signposts as destinations, because every run of strong moves starts once and ends once.
+fr: Une boucle a quatre enchaînements, chacun fort ou faible : il y a donc 16 motifs. Ils se rangent en cinq familles, et toute boucle a autant de panneaux que de destinations, parce que chaque suite de mouvements forts commence une fois et finit une fois.
+
+en: Kind
+fr: Type
+
+en: Name
+fr: Nom
+
+en: Strong moves
+fr: Mouvements forts
+
+en: Roles, from some slot
+fr: Rôles, depuis une case
+
+en: Patterns
+fr: Motifs
+
+en: Share of all four-root loops
+fr: Part de toutes les boucles à quatre fondamentales
+
+en: balanced
+fr: équilibrée
+
+en: Cascade
+fr: Cascade
+
+en: signpost, connector, connector, destination
+fr: panneau, relais, relais, destination
+
+en: Disc
+fr: Disque
+
+en: 2 in a row
+fr: 2 de suite
+
+en: destination, island, signpost, connector
+fr: destination, île, panneau, relais
+
+en: extreme
+fr: extrême
+
+en: all connectors
+fr: que des relais
+
+en: connector four times
+fr: relais quatre fois
+
+en: signpost and destination
+fr: panneau et destination
+
+en: 2, alternating
+fr: 2, en alternance
+
+en: signpost, destination, signpost, destination
+fr: panneau, destination, panneau, destination
+
+en: subdued
+fr: effacée
+
+en: islands
+fr: îles
+
+en: 1 or 0
+fr: 1 ou 0
+
+en: two islands or more
+fr: deux îles ou plus
+
+en: The last column counts all 20,736 ways to put four roots in four slots (the 12 with one root all along have no shape). It is what chance would give. The model's survey of 500 hit songs found 71% balanced loops, two thirds of them Cascades, 22% extreme and 7% subdued. Chance gives 50% balanced, 22% extreme and 28% subdued. So songs choose Cascades more than twice as often as chance would, and subdued loops a quarter as often.
+fr: La dernière colonne compte les 20 736 façons de mettre quatre fondamentales dans quatre cases (les 12 qui gardent une seule fondamentale du début à la fin n’ont pas de forme). C’est ce que donnerait le hasard. L’enquête du modèle sur 500 tubes a trouvé 71 % de boucles équilibrées, dont deux tiers de Cascades, 22 % d’extrêmes et 7 % d’effacées. Le hasard donne 50 % d’équilibrées, 22 % d’extrêmes et 28 % d’effacées. Les chansons choisissent donc les Cascades plus de deux fois plus souvent que le hasard, et les boucles effacées quatre fois moins.
+
+en: A loop's kind does not depend on the key, on which slot you start reading from, or on playing it backwards. Its arrival slots (the destinations) do move when you start from another slot: <a href="#rest">Where the loop arrives</a> follows them. The kind can change when the same chords are put in another order: <a href="#orders">Four chords, three loops</a> says how.
+fr: La sorte d’une boucle ne dépend ni de la tonalité, ni de la case où l’on commence à lire, ni du fait qu’on la joue à l’envers. Ses cases d’arrivée (les destinations), elles, bougent quand on part d’une autre case : <a href="#rest">Où la boucle arrive</a> les suit. La sorte peut changer quand on met les mêmes accords dans un autre ordre : <a href="#orders">Quatre accords, trois boucles</a> explique comment.
+
+en: Two loops, drawn
+fr: Deux boucles, dessinées
+
+en: The same four chords, C, G, Am and F, in two orders: a Disc and a Cascade.
+fr: Les quatre mêmes accords, C, G, Am et F, dans deux ordres : un Disque et une Cascade.
+
+en: The loops C Am F G and C G Am F drawn as moves along the strip of triangles F, Am, C, Em, G
+fr: Les boucles C Am F G et C G Am F dessinées comme des enchaînements le long de la bande de triangles F, Am, C, Em, G
+
+en: Disc: C Am F G
+fr: Disque : C Am F G
+
+en: destination
+fr: destination
+
+en: island
+fr: île
+
+en: signpost
+fr: panneau
+
+en: connector
+fr: relais
+
+en: Cascade: C G Am F
+fr: Cascade : C G Am F
+
+en: strong move
+fr: mouvement fort
+
+en: weak move
+fr: mouvement faible
+
+en: the numbers give the order of the four moves; move 4 goes back to the start
+fr: les nombres donnent l’ordre des quatre enchaînements ; le 4 revient au départ
+
+en: <strong>Figure 5.</strong> Left, a Disc arriving on C; right, a Cascade arriving on Am.
+fr: <strong>Figure 5.</strong> À gauche, un Disque qui arrive sur C ; à droite, une Cascade qui arrive sur Am.
+
+en: More: the two loops, move by move
+fr: En détail : les deux boucles, enchaînement par enchaînement
+
+en: On the Tonnetz the four chords sit in one strip of neighbouring triangles: F, Am, C, Em, G. Left, C Am F G: two short weak moves, then two strong ones. Right, C G Am F: three strong moves and one weak.
+fr: Sur le Tonnetz, les quatre accords tiennent dans une seule bande de triangles voisins : F, Am, C, Em, G. À gauche, C Am F G : deux courts mouvements faibles, puis deux forts. À droite, C G Am F : trois mouvements forts et un faible.
+
+en: In C Am F G the first two moves each go to the triangle next door: one flip, two notes held. They are weak, and Am is an island between them. Then F to G jumps the whole strip with no note in common, and G to C is a fifth: both strong. F is the signpost that starts the push, G carries it on, and C is where it lands.
+fr: Dans C Am F G, les deux premiers enchaînements vont chacun au triangle voisin : une bascule, deux notes tenues. Ils sont faibles, et Am est une île entre les deux. Puis, de F à G, on saute toute la bande sans aucune note commune, et de G à C, c’est une quinte : deux mouvements forts. F est le panneau qui lance la poussée, G la prolonge, et C est l’endroit où elle se pose.
+
+en: In C G Am F the loop starts with a fifth, then a whole step up to Am: strong, strong. Am to F is the one weak move, so Am is the destination. F to C is a fifth again, which makes F the signpost that sets the loop off once more.
+fr: Dans C G Am F, la boucle commence par une quinte, puis monte d’un ton jusqu’à Am : fort, fort. Le passage de Am à F est le seul mouvement faible : Am est donc la destination. De F à C, c’est de nouveau une quinte, ce qui fait de F le panneau qui relance la boucle.
+
+en: Where the loop arrives
+fr: Où la boucle arrive
+
+en: Strong move in, weak move out: the loop arrives. Which slot it lands in shapes the feel.
+fr: Mouvement fort à l’entrée, mouvement faible à la sortie : la boucle arrive. La case où elle tombe change tout le ressenti.
+
+en: <b class="cap">Try</b> below, compare C G Am F and Am F C G: same arrival chord, slot 3 vs. slot 1.
+fr: <b class="cap">Essaie</b> compare C G Am F et Am F C G plus bas : même accord d’arrivée, case 3 contre case 1.
+
+en: More: how many arrivals, which slot, and the survey
+fr: En détail : combien d’arrivées, dans quelle case, et l’enquête
+
+en: The model calls this <strong>anchoring</strong>. The slots that hold a destination are the loop's anchors, and the page shows them as "arrives on". Two questions are worth keeping apart: how many arrival slots a loop has, and which slots they are.
+fr: Le modèle appelle cela l’<strong>ancrage</strong>. Les cases qui contiennent une destination sont les ancres de la boucle, et la page les affiche sous la forme « arrive sur ». Il vaut mieux séparer deux questions : combien une boucle a de cases d’arrivée, et lesquelles.
+
+en: <strong>How many</strong> depends only on the kind <span class="tag lean">proved</span>:
+fr: <strong>Combien</strong> ne dépend que de la sorte <span class="tag lean">démontré</span> :
+
+en: Arrival slots
+fr: Cases d’arrivée
+
+en: Cascade, Disc
+fr: Cascade, Disque
+
+en: one
+fr: une
+
+en: C G Am F arrives on Am; C Am F G arrives on C
+fr: C G Am F arrive sur Am ; C Am F G arrive sur C
+
+en: two, opposite each other: slots 1 and 3, or slots 2 and 4
+fr: deux, face à face : les cases 1 et 3, ou les cases 2 et 4
+
+en: C F Dm Am arrives on F and on Am
+fr: C F Dm Am arrive sur F et sur Am
+
+en: none: it keeps moving
+fr: aucune : elle reste en mouvement
+
+en: one when it has a strong move, none when all four chords are islands
+fr: une quand elle a un mouvement fort, aucune quand les quatre accords sont des îles
+
+en: C Dm F Am arrives on Dm; C E♭ F♯ A keeps moving
+fr: C Dm F Am arrive sur Dm ; C E♭ F♯ A reste en mouvement
+
+en: <strong>Which slot</strong> is what the model's author cares about most. Slot 1 is where the loop starts again, so the same arrival feels different early or late in the loop. He predicted an order and then counted, in his survey of 500 hit songs, the slot of each destination:
+fr: <strong>Quelle case</strong> : c’est ce qui compte le plus pour l’auteur du modèle. La case 1 est celle où la boucle repart : une même arrivée ne fait donc pas le même effet tôt ou tard dans la boucle. Il a prédit un ordre, puis compté, dans son enquête sur 500 tubes, la case de chaque destination :
+
+en: The loop arrives in
+fr: La boucle arrive en
+
+en: Loops in the survey
+fr: Boucles dans l’enquête
+
+en: How it feels, as he describes it
+fr: L’effet produit, selon lui
+
+en: slot 1
+fr: case 1
+
+en: The arrival falls as the loop starts again, so the song is already into its next statement: the loop never seems to end.
+fr: L’arrivée tombe au moment où la boucle repart : la chanson est déjà dans sa phrase suivante, et la boucle semble ne jamais finir.
+
+en: slot 3
+fr: case 3
+
+en: A stop halfway, as far from the restart as it can be: more active, a little restless.
+fr: Un arrêt à mi-chemin, aussi loin que possible de la reprise : plus actif, un peu agité.
+
+en: slot 4
+fr: case 4
+
+en: The tension is released before the restart: very stable. He expects many of these loops to end on the chord they start on.
+fr: La tension se relâche avant la reprise : très stable. Il s’attend à ce que beaucoup de ces boucles finissent sur leur accord de départ.
+
+en: slot 2
+fr: case 2
+
+en: Right after the downbeat, the arrival unsettles the bar and the loop seems to float. He found many of these in the dance-influenced hits of the early 2010s.
+fr: Juste après le premier temps, l’arrivée déstabilise la mesure et la boucle semble flotter. Il en a trouvé beaucoup dans les tubes du début des années 2010 influencés par la dance.
+
+en: A loop of signposts and destinations in turn counts in two rows, and a loop with no destination in none.
+fr: Une boucle où panneaux et destinations alternent compte dans deux lignes, une boucle sans destination dans aucune.
+
+en: <strong>The same loop from each of its chords.</strong> A chord's role comes from its two neighbours, and they do not change when the loop is read from another chord. So the loop always arrives on the same chord. What changes is the slot that chord falls in:
+fr: <strong>La même boucle lue depuis chacun de ses accords.</strong> Le rôle d’un accord vient de ses deux voisins, et ils ne changent pas quand on lit la boucle à partir d’un autre accord. La boucle arrive donc toujours sur le même accord. Ce qui change, c’est la case où tombe cet accord :
+
+en: Read from
+fr: Lue depuis
+
+en: Slot 1
+fr: Case 1
+
+en: Slot 2
+fr: Case 2
+
+en: Slot 3
+fr: Case 3
+
+en: Slot 4
+fr: Case 4
+
+en: Arrives in
+fr: Arrive en
+
+en: C connector
+fr: C relais
+
+en: G connector
+fr: G relais
+
+en: <strong>Am destination</strong>
+fr: <strong>Am destination</strong>
+
+en: F signpost
+fr: F panneau
+
+en: Read one chord later, a loop arrives one slot earlier, and an arrival in slot 1 moves to slot 4. A Cascade or a Disc therefore arrives in each of the four slots, once from each of its chords <span class="tag lean">proved</span>. In the model's terms, C G Am F and Am F C G are one loop with two feels: the first stops halfway, on its third chord; the second arrives as it restarts.
+fr: Lue à partir de l’accord suivant, une boucle arrive une case plus tôt, et une arrivée en case 1 passe en case 4. Une Cascade ou un Disque arrive donc dans chacune des quatre cases, une fois depuis chacun de ses accords <span class="tag lean">démontré</span>. Pour le modèle, C G Am F et Am F C G sont une seule boucle avec deux effets : la première s’arrête à mi-chemin, sur son troisième accord ; la seconde arrive au moment où elle repart.
+
+en: <strong>A held chord, and a loop that ends where it starts.</strong> A chord held over two slots is two chords with no move between them, and no move is a weak move. So the second of its two slots is entered weakly and cannot be an arrival slot; the first is one exactly when the chord before arrives by a strong move. C C G F arrives in slot 1, because F to C is a fourth. The same holds across the restart: in a loop that ends on the chord it starts on, like C F G C, slots 4 and 1 hold the same chord. Such a loop cannot arrive in slot 1, and arrives in slot 4 exactly when its third chord moves strongly to the last <span class="tag lean">proved</span>. This is the loop the author expects behind many of the arrivals in slot 4.
+fr: <strong>Un accord tenu, et une boucle qui finit où elle commence.</strong> Un accord tenu sur deux cases, ce sont deux accords sans enchaînement entre eux, et pas d’enchaînement, c’est un mouvement faible. La seconde de ses deux cases est donc atteinte faiblement et ne peut pas être une case d’arrivée ; la première en est une exactement quand l’accord d’avant y arrive par un mouvement fort. C C G F arrive en case 1, parce que F à C est une quarte. Il en va de même à la reprise : dans une boucle qui finit sur l’accord par lequel elle commence, comme C F G C, les cases 4 et 1 tiennent le même accord. Une telle boucle ne peut pas arriver en case 1, et arrive en case 4 exactement quand son troisième accord va fortement au dernier <span class="tag lean">démontré</span>. C’est la boucle que l’auteur voit derrière bien des arrivées en case 4.
+
+en: <strong>The key plays no part.</strong> The author says it in so many words: in this model a chord's role does not come from a key or a scale, only from how the chord is entered and left. The roles and the arrival slots are the same in every key <span class="tag lean">proved</span>. So the model needs no home chord: where the loop arrives is a question about the motion alone.
+fr: <strong>La tonalité n’y joue aucun rôle.</strong> L’auteur le dit en toutes lettres : dans ce modèle, le rôle d’un accord ne vient ni d’une tonalité ni d’une gamme, seulement de la façon dont on y entre et dont on en sort. Les rôles et les cases d’arrivée sont les mêmes dans toutes les tonalités <span class="tag lean">démontré</span>. Le modèle n’a donc besoin d’aucun accord de tonique : savoir où la boucle arrive ne dépend que du mouvement.
+
+en: Four chords, three loops
+fr: Quatre accords, trois boucles
+
+en: Four chords make only three loops. What tells them apart is the chord opposite the first one, two slots away.
+fr: Quatre accords ne font que trois boucles. Ce qui les distingue, c’est l’accord en face du premier, deux cases plus loin.
+
+en: Four chords
+fr: Quatre accords
+
+en: First chord
+fr: Premier accord
+
+en: Second chord
+fr: Deuxième accord
+
+en: Third chord
+fr: Troisième accord
+
+en: Fourth chord
+fr: Quatrième accord
+
+en: Play the three in turn
+fr: Jouer les trois à la suite
+
+en: Use the last four chords played below
+fr: Prendre les quatre derniers accords joués plus bas
+
+en: <b class="cap">Try</b> pick four chords and play each loop; the heavy ring marks where it lands.
+fr: <b class="cap">Essaie</b> choisis quatre accords et écoute chaque boucle ; le contour épais marque l’arrivée.
+
+en: More: why three, and which kind each one is
+fr: En détail : pourquoi trois, et de quelle sorte est chacune
+
+en: Reading a loop from another chord, or backwards, keeps its kind. Putting the chords in another order can change it. Four chords can be written in 24 orders, but these are only three loops: each loop can be read from its four chords, forwards or backwards, which makes 8 readings, and 3 × 8 = 24 <span class="tag lean">proved</span>. With the first chord kept first, the three loops of C, F, G, Am are C F G Am, C F Am G and C G F Am.
+fr: Lire une boucle depuis un autre accord, ou à l’envers, garde sa sorte. Mettre les accords dans un autre ordre peut la changer. Quatre accords s’écrivent dans 24 ordres, mais cela ne fait que trois boucles : chaque boucle se lit depuis ses quatre accords, à l’endroit ou à l’envers, soit 8 lectures, et 3 × 8 = 24 <span class="tag lean">démontré</span>. En gardant le premier accord en tête, les trois boucles de C, F, G, Am sont C F G Am, C F Am G et C G F Am.
+
+en: In the drawings the four chords keep their corners, and so do the six moves between them: solid orange for a strong move, dashed blue for a weak one. Each loop walks along four of the six, drawn as arrows, and leaves out the two drawn pale: its opposite chords. The small numbers give the order of the walk; the chord sounding turns amber. The names follow the key chosen in the bar at the top of the page.
+fr: Dans les dessins, les quatre accords gardent leurs coins, et les six enchaînements entre eux aussi : orange plein pour un mouvement fort, bleu pointillé pour un faible. Chaque boucle parcourt quatre des six, dessinés en flèches, et laisse de côté les deux dessinés en pâle : ses accords opposés. Les petits nombres donnent l’ordre du parcours ; l’accord qui sonne devient ambre. Les noms suivent la tonalité choisie dans la barre en haut de la page.
+
+en: Which kinds do the three loops have? Pair up the four chords. There are three ways to do it, and in each pairing count the strong moves: 0, 1 or 2.
+fr: Quelles sortes ont les trois boucles ? Groupez les quatre accords par paires. Il y a trois façons de le faire ; pour chacune, comptez les mouvements forts : 0, 1 ou 2.
+
+en: Pairing
+fr: Appariement
+
+en: C with F, G with Am
+fr: C avec F, G avec Am
+
+en: a fourth, a whole step
+fr: une quarte, un ton
+
+en: C with G, F with Am
+fr: C avec G, F avec Am
+
+en: a fifth, a third
+fr: une quinte, une tierce
+
+en: C with Am, F with G
+fr: C avec Am, F avec G
+
+en: a third, a whole step
+fr: une tierce, un ton
+
+en: In a loop, every chord is next to two others and opposite the third. So a loop makes neighbours of two pairings and leaves the third one out, as its two pairs of opposite chords. Its kind is decided by the two numbers it uses, whatever the order <span class="tag lean">proved</span>:
+fr: Dans une boucle, chaque accord est voisin de deux autres et en face du troisième. Une boucle rend donc voisins deux appariements et laisse le troisième de côté : ce sont ses deux paires d’accords opposés. Sa sorte dépend des deux nombres qu’elle utilise, quel que soit l’ordre <span class="tag lean">démontré</span> :
+
+en: Strong moves in the two pairings used
+fr: Mouvements forts dans les deux appariements utilisés
+
+en: 2 and 2
+fr: 2 et 2
+
+en: 2 and 1
+fr: 2 et 1
+
+en: 1 and 1
+fr: 1 et 1
+
+en: 2 and 0
+fr: 2 et 0
+
+en: 1 and 0, or 0 and 0
+fr: 1 et 0, ou 0 et 0
+
+en: For C, F, G, Am the numbers are 2, 1 and 1. C F G Am puts C opposite G and F opposite Am: it leaves out the second pairing and uses 2 and 1, a Cascade. C F Am G leaves out the third: 2 and 1 again, a Cascade. C G F Am puts C opposite F: it leaves out the pairing with two strong moves and uses 1 and 1, a Disc. So these four chords make two Cascades and a Disc, and nothing else. To choose the kind, choose the chord opposite your first one.
+fr: Pour C, F, G, Am, les comptes sont 2, 1 et 1. C F G Am met C face à G et F face à Am (2 et 1 : Cascade). C F Am G donne encore 2 et 1 (Cascade). C G F Am met C face à F (1 et 1 : Disque). Ces quatre accords font donc deux Cascades et un Disque, rien d’autre. Pour choisir la sorte, choisis l’accord placé en face du premier.
+
+en: The rule itself does not use the 12 notes. It holds for any notes and any way of calling a move strong, as long as a move is as strong coming back as going <span class="tag lean">proved</span>. What does depend on the 12 notes is which sets of three numbers can happen. Three numbers from 0 to 2 allow ten cases. Four different roots fall in eight of them <span class="tag lean">proved</span>; the count of each, over the 495 sets of four different roots, is checked on <span class="tag all">every case</span>:
+fr: La règle elle-même n’utilise pas les 12 notes. Elle vaut pour n’importe quelles notes et n’importe quelle façon de dire qu’un mouvement est fort, du moment qu’un mouvement est aussi fort au retour qu’à l’aller <span class="tag lean">démontré</span>. Ce qui dépend des 12 notes, ce sont les triplets de nombres possibles. Trois nombres de 0 à 2 donnent dix cas. Quatre fondamentales différentes tombent dans huit d’entre eux <span class="tag lean">démontré</span> ; le compte de chacun, sur les 495 ensembles de quatre fondamentales différentes, est vérifié sur <span class="tag all">chaque cas</span> :
+
+en: Strong moves in the three pairings
+fr: Mouvements forts dans les trois appariements
+
+en: The three loops
+fr: Les trois boucles
+
+en: Sets of four roots
+fr: Ensembles de quatre fondamentales
+
+en: three subdued loops, all islands
+fr: trois boucles effacées, que des îles
+
+en: two of signposts and destinations, one subdued
+fr: deux de panneaux et destinations, une effacée
+
+en: a Disc, two subdued
+fr: un Disque, deux effacées
+
+en: a Cascade, one of signposts and destinations, one subdued
+fr: une Cascade, une de panneaux et destinations, une effacée
+
+en: three Discs
+fr: trois Disques
+
+en: one all connectors, two of signposts and destinations
+fr: une que des relais, deux de panneaux et destinations
+
+en: two Cascades, a Disc
+fr: deux Cascades, un Disque
+
+en: two Cascades, one all connectors
+fr: deux Cascades, une que des relais
+
+en: The two cases that never happen: one strong move alone among the six pairs of four different roots, and all six strong. So no four chords push forward in every order: at least one of their three loops has a weak move.
+fr: Les deux cas qui n’arrivent jamais : un seul mouvement fort parmi les six paires de quatre fondamentales différentes, et les six forts. Aucun groupe de quatre accords ne pousse donc vers l’avant dans tous les ordres : au moins une de leurs trois boucles a un mouvement faible.
+
+en: More: where the grid of chords and the loop model meet
+fr: En détail : où la grille des accords et le modèle des boucles se rejoignent
+
+en: Where the Tonnetz and the loop model meet
+fr: Où le Tonnetz et le modèle des boucles se rejoignent
+
+en: The flips of section 2 look at whole chords: how many notes stay. The loop model looks at roots only: how the bass moves. They agree on one point, and it is proved: <strong>a single flip always moves the root weakly</strong>. C to Am, C to Em and C to Cm share two notes, and the root goes a third or stays. Chords that close together do not push the loop forward. That is why the island floats.
+fr: Les bascules de la section 2 regardent les accords entiers : combien de notes restent en place. Le modèle des boucles ne regarde que les fondamentales : comment bouge la basse. Les deux sont d’accord sur un point, et c’est démontré : <strong>une seule bascule fait toujours bouger la fondamentale faiblement</strong>. C à Am, C à Em et C à Cm partagent deux notes, et la fondamentale bouge d’une tierce ou reste. Des accords aussi proches ne font pas avancer la boucle. Voilà pourquoi l’île flotte.
+
+en: Two flips can make a strong move: from a major chord L then R is a fifth up, R then L a fifth down. Two flips can also stay weak: the chromatic mediants (C to E, C to A♭) are weak root moves.
+fr: Deux bascules peuvent faire un mouvement fort : depuis un accord majeur, L puis R donne une quinte plus haut, R puis L une quinte plus bas. Deux bascules peuvent aussi rester faibles : les médiantes chromatiques (C à E, C à A♭) sont des mouvements de fondamentale faibles.
+
+en: Rules of thumb
+fr: Règles pratiques
+
+en: Quick takeaways from the loop model for any instrument.
+fr: Les réflexes du modèle des boucles, valables sur n’importe quel instrument.
+
+en: From
+fr: Depuis
+
+en: <strong>Rule 1.</strong> <b class="cap">Try</b> pick a note: triangle and square corners are weak moves; the other six are strong.
+fr: <strong>Règle 1.</strong> <b class="cap">Essaie</b> choisis une note : les sommets du triangle et du carré sont les mouvements faibles ; les six autres sont forts.
+
+en: More: the seven rules, with examples
+fr: En détail : les sept règles, avec des exemples
+
+en: The clock is the twelve notes a half step apart, the note you start from at the top. The triangle is the augmented triad on that note and the square its diminished seventh chord; their corners are the weak moves (blue, dashed). The six notes left over are the strong ones (orange): two steps on each side, a fourth and a fifth. Each rule below is a fact that is proved, or compared with the proofs on every case.
+fr: L’horloge, ce sont les douze notes à un demi-ton d’écart, la note de départ en haut. Le triangle est la triade augmentée sur cette note et le carré son accord de septième diminuée ; leurs coins sont les mouvements faibles (bleu, en pointillés). Les six notes restantes sont les fortes (orange) : deux degrés de chaque côté, une quarte et une quinte. Chaque règle ci-dessous est un fait démontré, ou comparé aux preuves sur chaque cas.
+
+en: Rule
+fr: Règle
+
+en: <strong>Weak moves are the corners of two shapes.</strong> From any note, the bass moves weakly to the other notes of the augmented triad and of the diminished seventh chord on that note. The six notes left are strong moves. <span class="tag lean">proved</span>
+fr: <strong>Les mouvements faibles sont les coins de deux formes.</strong> Depuis n’importe quelle note, la basse va faiblement vers les autres notes de la triade augmentée et de l’accord de septième diminuée sur cette note. Les six notes restantes sont des mouvements forts. <span class="tag lean">démontré</span>
+
+en: From C: E and A♭, and E♭, F♯ and A, are weak. D♭, D, F, G, B♭ and B are strong.
+fr: Depuis C : E et A♭, et E♭, F♯ et A, sont faibles. D♭, D, F, G, B♭ et B sont forts.
+
+en: <strong>In a scale, skipping one note is weak.</strong> To the next note of the scale, or to the one three notes away (a fourth or a fifth), the move is strong. Skip one note (a third) and it is weak. The one exception is the scale's tritone, a fourth that is weak. <span class="tag lean">proved</span>
+fr: <strong>Dans une gamme, sauter une note est faible.</strong> Vers la note suivante de la gamme, ou vers celle à trois notes de là (une quarte ou une quinte), le mouvement est fort. Sautez une note (une tierce) et il est faible. La seule exception est le triton de la gamme, une quarte qui est faible. <span class="tag lean">démontré</span>
+
+en: In C major, from C: D, F, G and B are strong, E and A are weak. F to B is weak.
+fr: En C majeur, depuis C : D, F, G et B sont forts, E et A sont faibles. F à B est faible.
+
+en: <strong>If two notes of the chord stay, the bass moved weakly.</strong> Two major or minor chords with two notes in common are one flip apart, and a flip never moves the root strongly. <span class="tag lean">proved</span>
+fr: <strong>Si deux notes de l’accord restent, la basse a bougé faiblement.</strong> Deux accords majeurs ou mineurs qui ont deux notes en commun sont à une bascule l’un de l’autre, et une bascule ne fait jamais bouger la fondamentale fortement. <span class="tag lean">démontré</span>
+
+en: C to Am, C to Em, C to Cm.
+fr: C à Am, C à Em, C à Cm.
+
+en: <strong>To arrive on a chord, come in by a step, a fourth or a fifth, and leave by a third.</strong> Strong in and strong out, and the loop passes through the chord. Weak in and strong out, and the chord sets the loop off.
+fr: <strong>Pour arriver sur un accord, entre par un degré, une quarte ou une quinte, et sors par une tierce.</strong> Fort à l’entrée et à la sortie : la boucle traverse. Faible puis fort : l’accord relance la boucle.
+
+en: C Am F G arrives on C: G to C is a fifth, C to Am a third.
+fr: C Am F G arrive sur C : G à C est une quinte, C à Am une tierce.
+
+en: <strong>No third in the bass, no arrival.</strong> A loop whose four moves are all strong keeps moving, and a loop of thirds only floats. <span class="tag lean">proved</span>
+fr: <strong>Pas de tierce à la basse, pas d’arrivée.</strong> Une boucle dont les quatre enchaînements sont tous forts reste en mouvement, et une boucle faite seulement de tierces flotte. <span class="tag lean">démontré</span>
+
+en: C Dm Em F keeps moving. C E♭ F♯ A floats.
+fr: C Dm Em F reste en mouvement. C E♭ F♯ A flotte.
+
+en: <strong>Starting on another chord moves the arrival, not the loop.</strong> The kind and the chord arrived on stay; the arrival comes one slot earlier for each chord you skip. To land as the loop starts again, start on the chord it arrives on. <span class="tag lean">proved</span>
+fr: <strong>Partir d’un autre accord déplace l’arrivée, pas la boucle.</strong> La sorte et l’accord d’arrivée restent ; l’arrivée avance d’une case à chaque accord sauté. Pour atterrir sur le redémarrage, commence sur l’accord d’arrivée. <span class="tag lean">démontré</span>
+
+en: C G Am F arrives on Am in slot 3. Am F C G arrives on Am in slot 1.
+fr: C G Am F arrive sur Am en case 3. Am F C G arrive sur Am en case 1.
+
+en: <strong>Four chords are three loops.</strong> Keep the first chord. Swap the second and third, or the third and fourth, and you have the two other loops; any other order is one of the three read from another chord or backwards. <span class="tag lean">proved</span>
+fr: <strong>Quatre accords donnent trois boucles.</strong> Garde le premier accord. Échange le 2e et le 3e, ou le 3e et le 4e, et tu obtiens les deux autres boucles ; tout autre ordre n’est qu’une lecture décalée ou inversée. <span class="tag lean">démontré</span>
+
+en: C F G Am and C F Am G are Cascades, C G F Am is a Disc.
+fr: C F G Am et C F Am G sont des Cascades, C G F Am est un Disque.
+
+en: None of this needs a keyboard. Rule 1 asks for two shapes most players know from every note. Rule 4 follows from how the model defines a role.
+fr: Rien de tout cela n’exige un clavier. La règle 1 demande deux formes que la plupart des musiciens savent trouver depuis n’importe quelle note. La règle 4 découle de la façon dont le modèle définit un rôle.
+
+en: More: the loop model's source and limits
+fr: En détail : la source du modèle des boucles et ses limites
+
+en: The source is 12tone, "I Listened To 500 Songs To Prove A Point" (2025), and the script of that video, which its author publishes with it. The evidence is his survey of 500 hit songs: the shares of each kind (<a href="#roles">Roles and kinds</a>) and the loops counted in each arrival slot (<a href="#rest">Where the loop arrives</a>) are his figures, and so is what he says each slot feels like. Nothing of ours measures them.
+fr: La source est 12tone, « I Listened To 500 Songs To Prove A Point » (2025), et le texte de cette vidéo, que son auteur publie avec elle. Ses données, c’est son enquête sur 500 tubes : les parts de chaque sorte (<a href="#roles">Rôles et sortes</a>) et les boucles comptées dans chaque case d’arrivée (<a href="#rest">Où la boucle arrive</a>) sont ses chiffres, de même que l’effet qu’il prête à chaque case. Rien chez nous ne les mesure.
+
+en: The model reads roots only. Am and A are the same chord to it.
+fr: Le modèle ne lit que les fondamentales. Am et A sont pour lui le même accord.
+
+en: It reads four slots of equal length. A loop that cannot be cut into them gets no shape.
+fr: Il lit quatre cases de même durée. Une boucle qu’on ne peut pas y découper n’a pas de forme.
+
+en: The slot numbers mean what the author means only when slot 1 is where the song's phrase starts. The kind and the chord the loop arrives on do not depend on it.
+fr: Les numéros de case n’ont le sens que leur donne l’auteur que si la case 1 est le début de la phrase de la chanson. La sorte et l’accord où arrive la boucle n’en dépendent pas.
+
+en: <strong>Loops of two chords are our own extension.</strong> The author describes loops of three chords and more, and says nothing of two. Read by the same rules, a two-chord loop takes its kind from the lengths alone: C for two bars then G for two swings between signpost and destination, while C for three bars then G for one is a Disc. Treat that label with care.
+fr: <strong>Les boucles de deux accords sont notre propre extension.</strong> L’auteur ne traite que les boucles de trois accords et plus. Avec les mêmes règles, une boucle à deux accords dépend seulement des durées : C (2 mesures) puis G (2) oscille entre panneau et destination, tandis que C (3) puis G (1) est un Disque. Prends cette étiquette avec recul.
+
+en: The split into strong and weak moves is that of 12 notes to the octave.
+fr: Le partage entre mouvements forts et faibles vaut pour 12 notes par octave.
+
+en: When the loop lands away from home
+fr: Quand la boucle se pose loin de la tonique
+
+en: Both readings at once: where each chord sits against home, and where the push lands.
+fr: Les deux lectures ensemble : la place par rapport à la tonique, et l’endroit où la poussée atterrit.
+
+en: <span class="tag tagg">home</span> C home · Am outgoing · F medial · G incoming<br><span class="tag model">lands</span> Disc loop (balanced): it arrives on C (I).
+fr: <span class="tag tagg">tonique</span> C tonique · Am sortant · F médian · G entrant<br><span class="tag model">arrivée</span> boucle Disque (équilibrée) : elle arrive sur C (I).
+
+en: More: the same loops read both ways
+fr: En détail : les mêmes boucles lues des deux façons
+
+en: Both readings take the same loop, and both treat it as a place to stay: it goes round, and nothing in it asks to stop (Tagg, p. 427). They answer different questions.
+fr: Les deux lectures prennent la même boucle, et toutes deux la voient comme un endroit où rester : elle tourne, et rien en elle ne demande à s’arrêter (Tagg, p. 427). Elles répondent à des questions différentes.
+
+en: The same loops, read both ways
+fr: Les mêmes boucles, lues des deux façons
+
+en: The two
+fr: Les deux
+
+en: C home · Am outgoing · F medial · G incoming
+fr: C tonique · Am sortant · F médian · G entrant
+
+en: Disc: arrives on C (I)
+fr: Disque : arrive sur C (I)
+
+en: meet: it arrives on home
+fr: se rejoignent : elle arrive sur la tonique
+
+en: C home · G outgoing · Am medial · F incoming
+fr: C tonique · G sortant · Am médian · F entrant
+
+en: Cascade: arrives on Am (vi)
+fr: Cascade : arrive sur Am (vi)
+
+en: part
+fr: divergent
+
+en: C home · F outgoing · G medial and incoming
+fr: C tonique · F sortant · G médian et entrant
+
+en: Cascade: arrives on G (V)
+fr: Cascade : arrive sur G (V)
+
+en: C home · G outgoing and incoming · F medial
+fr: C tonique · G sortant et entrant · F médian
+
+en: all connectors: keeps moving
+fr: que des relais : reste en mouvement
+
+en: part: no arrival
+fr: divergent : pas d’arrivée
+
+en: Am home · F outgoing · C medial · G incoming
+fr: Am tonique · F sortant · C médian · G entrant
+
+en: Cascade: arrives on Am (i)
+fr: Cascade : arrive sur Am (i)
+
+en: meet
+fr: se rejoignent
+
+en: <strong>Where they meet, and where they part.</strong> In C Am F G the loop arrives on C, which is home. In C G Am F home is C and the loop arrives on Am (vi). The same chords read in A minor, Am F C G, arrive on their home, Am: the loop model's line is the same in both keys but for the numeral, and Tagg's has moved. "Which chord is home" and "where the loop arrives" are two questions with two answers, and the home chord can take any of the loop model's four roles <span class="tag lean">proved</span>. In C major, C is a destination in C Am F G, a connector in C G Am F, a signpost in C F G Am and an island in C Am G Em.
+fr: <strong>Où elles se rejoignent, et où elles divergent.</strong> Dans C Am F G, la boucle arrive sur C, la tonique. Dans C G Am F, la tonique est C et la boucle arrive sur Am (vi). Les mêmes accords lus en A mineur, Am F C G, arrivent sur leur tonique, Am : la ligne du modèle des boucles est la même dans les deux tonalités, au chiffre près, alors que celle de Tagg a bougé. « Quel accord est la tonique » et « où arrive la boucle » sont deux questions à deux réponses, et l’accord de tonique peut tenir n’importe lequel des quatre rôles du modèle des boucles <span class="tag lean">démontré</span>. En C majeur, C est une destination dans C Am F G, un relais dans C G Am F, un panneau dans C F G Am et une île dans C Am G Em.
+
+en: What the live pages show
+fr: Ce que montrent les pages en direct
+
+en: The live pages show the loop model's line, read with the key they found; Tagg's line is on this guide only for now. The kind of a loop is the same wherever it is read from, so it does not depend on the program finding the loop's first chord. The arrival slot does. The band page cannot hear where a song's phrase begins: it takes as slot 1 the home chord of the key it found, when that chord is in the loop, and otherwise the first chord of the last pass it heard. The study page reads each section's loop from the section's first chord, so its slot numbers are as good as the start it found for the section. If the key or that start is wrong, the kind shown is still right and so is the chord the loop arrives on; only the slot number is off, by as many slots as the start is. On the band page, since the loop is read from the home chord whenever it can be, the slot number says how far the chord it arrives on is from the home chord: slot 1 when the loop arrives on the home chord itself.
+fr: Les pages en direct montrent la ligne du modèle des boucles, lue avec la tonalité qu’elles ont trouvée ; pour l’instant, la ligne de Tagg n’est que dans ce guide. La sorte d’une boucle est la même d’où qu’on la lise : elle ne dépend donc pas de ce que le programme trouve le premier accord de la boucle. La case d’arrivée, si. La page du groupe ne peut pas entendre où commence la phrase d’une chanson : elle prend comme case 1 l’accord de tonique de la tonalité trouvée, quand cet accord est dans la boucle, et sinon le premier accord du dernier passage entendu. La page d’étude lit la boucle de chaque section depuis le premier accord de la section : ses numéros de case valent donc ce que vaut le début qu’elle a trouvé pour la section. Si la tonalité ou ce début est faux, la sorte affichée reste juste, et l’accord où arrive la boucle aussi ; seul le numéro de case est décalé, d’autant de cases que le début. Sur la page du groupe, comme la boucle est lue depuis l’accord de tonique chaque fois que c’est possible, le numéro de case dit à quelle distance de l’accord de tonique se trouve l’accord où elle arrive : case 1 quand la boucle arrive sur l’accord de tonique lui-même.
+
+en: Both live pages also name the chord the loop arrives on by its numeral in the key: "arrives on Am (vi)". A loop with no arrival "keeps moving". Unlike the slot number, the numeral does not depend on where the loop is read from, only on the key. The keys page shows the loop's shape as the band page does, read from the home chord. And on the band page a beat where no chord is shown counts as the chord before it, as it does while the loop is being found: dropping those beats made the loop shorter and moved every slot.
+fr: Les deux pages en direct nomment aussi l’accord où arrive la boucle par son chiffre dans la tonalité : « arrive sur Am (vi) ». Une boucle sans arrivée « reste en mouvement ». Contrairement au numéro de case, le chiffre ne dépend pas de l’endroit d’où la boucle est lue, seulement de la tonalité. La page des tonalités montre la forme de la boucle comme la page du groupe, lue depuis l’accord de tonique. Et sur la page du groupe, un temps où aucun accord n’est affiché compte comme l’accord d’avant, comme pendant la recherche de la boucle : supprimer ces temps raccourcissait la boucle et décalait toutes les cases.
+
+en: Play it
+fr: À toi de jouer
+
+en: Tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or the table; the last four form your loop.
+fr: Touche des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou dans le tableau ; les quatre derniers forment ta boucle.
+
+en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
+fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton qui la joue
+
+en: F♯ major
+fr: F♯ majeur
+
+en: D♭ major
+fr: D♭ majeur
+
+en: F minor
+fr: F mineur
+
+en: A♭ major
+fr: A♭ majeur
+
+en: C minor
+fr: C mineur
+
+en: E♭ major
+fr: E♭ majeur
+
+en: G minor
+fr: G mineur
+
+en: B♭ major
+fr: B♭ majeur
+
+en: D minor
+fr: D mineur
+
+en: F major
+fr: F majeur
+
+en: E minor
+fr: E mineur
+
+en: G major
+fr: G majeur
+
+en: B minor
+fr: B mineur
+
+en: F♯ minor
+fr: F♯ mineur
+
+en: A major
+fr: A majeur
+
+en: D♭ minor
+fr: D♭ mineur
+
+en: E major
+fr: E majeur
+
+en: A♭ minor
+fr: A♭ mineur
+
+en: B major
+fr: B majeur
+
+en: E♭ minor
+fr: E♭ mineur
+
+en: 5th
+fr: 5te
+
+en: major 3rd
+fr: 3ce majeure
+
+en: minor 3rd
+fr: 3ce mineure
+
+en: Root moves from <span id="pl-from">C</span>
+fr: Mouvements de fondamentale depuis <span id="pl-from">C</span>
+
+en: One cell right: up a major 3rd. One cell down: down a minor 3rd.
+fr: Une case à droite : une tierce majeure plus haut. Une case plus bas : une tierce mineure plus bas.
+
+en: same root
+fr: même fondamentale
+
+en: up a major 3rd
+fr: une tierce majeure plus haut
+
+en: down a major 3rd
+fr: une tierce majeure plus bas
+
+en: down a minor 3rd
+fr: une tierce mineure plus bas
+
+en: up a half step
+fr: un demi-ton plus haut
+
+en: up a 4th
+fr: une quarte plus haut
+
+en: a tritone
+fr: un triton
+
+en: down a whole step
+fr: un ton plus bas
+
+en: up a whole step
+fr: un ton plus haut
+
+en: up a minor 3rd
+fr: une tierce mineure plus haut
+
+en: up a 5th
+fr: une quinte plus haut
+
+en: down a half step
+fr: un demi-ton plus bas
+
+en: Click a triangle, or a chord in the table, to hear it.
+fr: Touche un triangle ou un accord du tableau pour l’entendre.
+
+en: The last four chords, as a loop
+fr: Les quatre derniers accords, en boucle
+
+en: <b class="cap">Try</b> tap C, Am, F, G, then C, G, Am, F. Tap a slot to replace the chord after it.
+fr: <b class="cap">Essaie</b> joue C, Am, F, G puis C, G, Am, F. Touche une case pour remplacer l’accord qui la suit.
+
+en: More: how the figure reads a loop, and how to edit it
+fr: En détail : comment la figure lit une boucle, et comment la modifier
+
+en: Under the slots, one line places each chord against the key's home chord, and the other names each move, each chord's role and where the push lands. On the left are the 24 chords of figure 3, arranged by the notes they share. On the right are the same 24 chords, arranged by how the root moves from the chord you just played: one cell to the right is a major third up, one cell down is a minor third down. The top row and the left column are the weak moves, and the six other cells the strong ones. (It is the table of <a href="proofs.html#m-crt">two small clocks in the big one</a>, drawn again from each new chord.) Amber: the chord sounding. Green: the chords one flip away (P, L, R). Grey names: chords with a note outside the key. Orange and a solid line mean a strong root move, blue and a dashed line a weak one.
+fr: Sous les cases, une ligne situe chaque accord par rapport à la tonique, et l’autre indique mouvements, rôles et arrivée. À gauche : les 24 accords de la figure 3, classés par notes communes. À droite : les mêmes 24 accords, classés selon le saut de fondamentale depuis l’accord que tu viens de jouer (une case à droite = tierce majeure vers le haut, une case en bas = tierce mineure vers le bas). Rangée du haut et colonne de gauche = mouvements faibles ; les six autres cases = forts (<a href="proofs.html#m-crt">deux petites horloges dans la grande</a>). Ambre : accord joué. Vert : voisins à une bascule (P, L, R). Gris : accords hors tonalité. Orange plein = fort, bleu pointillé = faible.
+
+en: Each chord you play takes the next of four slots, and the last four make a loop. Play a chord twice in a row to hold it for two slots. Under the slots you read each move and each chord's role, then two lines: each chord's place against the key's home chord (<a href="#home">Home, and the way out and back</a>), and the loop's kind and where it arrives. C, Am, F, G and C, G, Am, F are the two loops of figure 5.
+fr: Chaque accord que tu joues remplit la case suivante, et les quatre derniers forment une boucle. Rejoue un accord deux fois de suite pour le tenir sur deux cases. Dessous s’affichent mouvements, rôles, position par rapport à la tonique (<a href="#home">La tonique : partir et revenir</a>) et sorte de la boucle. C, Am, F, G et C, G, Am, F sont les deux boucles de la figure 5.
+
+en: To change one chord of the loop, click the chord before it in its slot. The table of root moves is drawn from that chord again, and the next chord you play replaces the one in the slot after it; the other slots stay. The slot you went back to has a heavy outline, the one about to change a dashed one. The chords you play after that keep going round the four slots, each replacing the next one: after the fourth slot comes the first, so clicking the fourth chord lets you change the first. Until you go back to a slot, the loop moves on as before: a fifth chord follows the fourth and the first one leaves. "Clear" starts again.
+fr: Pour changer un accord, touche la case qui le précède. Le tableau se redessine depuis cet accord (contour épais), et le prochain accord que tu joues remplace la case suivante (contour pointillé). Les accords suivants continuent de tourner sur les quatre cases ; « Effacer » repart de zéro.
+
+en: Choose the key in the bar at the top of the page, which stays in view as you scroll: it is the page's key. The drawing is then cut again so that the six chords of the key sit in the middle band, as those of C do in figure 3: every name moves and every numeral stays in its place, which is what a Roman numeral is for. The chords with a note outside the key are written in grey. A minor key has the notes of the major key a minor third above it (A minor and C major), so it keeps that key's drawing and only the numerals change: Am becomes i and C becomes ♭III. The chords you have already played keep their sound and are read again in the new key.
+fr: Choisis la tonalité dans la barre du haut : la grille se recadre pour mettre ses six accords dans la bande du milieu, chaque nom bouge mais les degrés restent fixes (en mineur, même grille que le relatif majeur, seuls les degrés changent : Am devient i et C devient ♭III). Les accords déjà joués gardent leur son et sont relus dans la nouvelle tonalité.
+
+en: The sound is made by the browser. With "light my Exquis" on (under the on-screen Exquis's pads, on a PC), the notes of the chord that sounds are also lit on the keyboard; with "key on my Exquis" on, the figure's key shows on its own scale display (and the pads here take the keyboard's layout, read from it). The loop's kind comes from a table written into this page from <code>hearsight/loop_shape.py</code>, and the note names of each key from the spelling the app uses; a test checks that page and code agree (<a href="proofs.html#tested">proved, tested, or neither</a>). One difference from the app: the chord a half step above the tonic is named as ♭II (D♭ in C), where the app writes a single note there, in a major key, as the raised tonic (C♯).
+fr: C’est le navigateur qui produit le son. Avec « light my Exquis » activé (sous les pads de l’Exquis à l’écran, sur un ordinateur), les notes de l’accord qui sonne s’allument aussi sur le clavier ; avec « key on my Exquis » activé, la tonalité de la figure s’affiche sur son propre écran de gamme (et les pads d’ici prennent la disposition du clavier, lue sur lui). La sorte de la boucle vient d’un tableau écrit dans cette page à partir de <code>hearsight/loop_shape.py</code>, et les noms de notes de chaque tonalité, de l’orthographe qu’utilise l’application ; un test vérifie que la page et le code sont d’accord (<a href="proofs.html#tested">démontré, testé, ou ni l’un ni l’autre</a>). Une différence avec l’application : l’accord un demi-ton au-dessus de la tonique est nommé ♭II (D♭ en C), alors que l’application, en majeur, écrit une note seule à cet endroit comme la tonique haussée (C♯).
+
+en: Loops from the home chord
+fr: Les boucles qui partent de la tonique
+
+en: All four-chord loops starting on home, grouped by shape.
+fr: Toutes les boucles de quatre accords partant de la tonique, classées par forme.
+
+en: Kind of loop
+fr: Type de boucle
+
+en: Add up to three outside chords (bold = shares a note with home).
+fr: Ajoute jusqu’à trois accords hors tonalité (en gras : une note commune avec la tonique).
+
+en: Chords from outside the key
+fr: Accords hors de la tonalité
+
+en: Shared notes
+fr: Notes communes
+
+en: each chord shares a note with the one before
+fr: chaque accord a une note commune avec le précédent
+
+en: only the last chord with the home chord
+fr: seulement entre le dernier accord et l’accord de tonique
+
+en: any loop
+fr: n’importe quelle boucle
+
+en: count a loop in disguise once
+fr: compter une seule fois une boucle déguisée
+
+en: <b class="cap">Try</b> pick a kind, tap a loop to hear it, or add an outside chord.
+fr: <b class="cap">Essaie</b> choisis une famille, touche une boucle pour l’entendre ou ajoute un accord extérieur.
+
+en: More: why 60 loops, the shared-note rule, and the count without a key
+fr: En détail : pourquoi 60 boucles, la règle des notes communes, et le compte sans tonalité
+
+en: The home chord has a dark outline and the chords left out are pale. Solid orange: a strong move. Dashed blue: a weak one. Each move curves to its own left. Click a loop again to stop it; the chord sounding turns amber, and the loop is also put in the four slots of the figure above. "Also" names a loop left out because it is the one drawn, in another key and read from another chord. With a chord from outside the key, the whole patch of figure 3 is drawn, and only the chords of the key and of the loop are named.
+fr: La tonique a un contour sombre, les accords inutilisés sont pâles. Orange plein = mouvement fort, bleu pointillé = faible. Touche encore une boucle pour l’arrêter ; elle se charge aussi dans les quatre cases au-dessus. « Aussi » signale une boucle équivalente dans une autre tonalité.
+
+en: Which loops can the chords of a key make? Start on the home chord and add three of the five other chords, each once: that gives 60 loops. They are drawn below, sorted by kind, in the key chosen at the top (C major to begin with). To begin with the list shows only 8 of them, for two reasons given further down; the choices under it bring back the rest.
+fr: Pars de la tonique et ajoute trois des cinq autres accords de la tonalité : cela donne 60 boucles. Par défaut, seules 8 s’affichent (pour les deux raisons ci-dessous) ; les filtres ramènent toutes les autres.
+
+en: The six chords of a key lie on one strip of triangles, each a third above the last: Dm, F, Am, C, Em, G in C. Between these six chords, a hop to the triangle next door is always a weak move (one flip, the root a third away), and any longer hop is a strong one (a step, a fourth or a fifth). So a loop's kind shows in its drawing. A Cascade has one short hop. A Disc has two, one after the other. A loop with two short hops apart from each other swings between signpost and destination, and one with none is all connectors. Three short hops make a subdued loop. Hops to the right are drawn above the strip and hops to the left below it, so every loop turns the way a clock does.
+fr: Les six accords d’une tonalité sont sur une seule bande de triangles, chacun une tierce au-dessus du précédent : Dm, F, Am, C, Em, G en C. Entre ces six accords, un saut vers le triangle d’à côté est toujours un mouvement faible (une bascule, la fondamentale à une tierce), et tout saut plus long est fort (un degré, une quarte ou une quinte). La sorte d’une boucle se voit donc dans son dessin. Une Cascade a un saut court. Un Disque en a deux, l’un après l’autre. Une boucle à deux sauts courts séparés oscille entre panneau et destination, et une boucle sans saut court n’a que des relais. Trois sauts courts font une boucle effacée. Les sauts vers la droite sont dessinés au-dessus de la bande et ceux vers la gauche en dessous : chaque boucle tourne donc dans le sens des aiguilles d’une montre.
+
+en: Half of the 60 are Cascades and only 8 are Discs, far from the shares of the table above. The reason is the strip: each chord has at most two neighbours on it, so most hops are long ones. Loops that hold a chord for two slots are not listed; play those by hand above.
+fr: La moitié des 60 sont des Cascades et seulement 8 des Disques, car sur la bande chaque accord n’a qu’un ou deux voisins immédiats. Les boucles tenant un accord sur deux cases ne sont pas listées : joue-les à la main juste au-dessus.
+
+en: The key is only a start: many loops borrow a chord from outside it. The minor iv gives the minor plagal cadence (Fm back to C). ♭VI and ♭VII come from the minor key on the same home note, and a major II or III leans on the chord that follows. Under the kinds, choose up to three such chords. The loops shown then hold all of them, and take their other chords from the key: 60 loops with one chord from outside, 30 with two, 6 with three.
+fr: La tonalité n’est qu’un point de départ : iv mineur donne la cadence plagale mineure (Fm → C), ♭VI et ♭VII viennent du mineur homonyme, II ou III majeur tire vers l’accord suivant. Choisis jusqu’à trois de ces accords : toutes les boucles affichées les incluent (60 avec un accord extérieur, 30 avec deux, 6 avec trois).
+
+en: A chord from outside the key is off the strip, so the drawing widens to the whole patch of figure 3: Fm hangs under F, A sits on Am. A hop to the triangle next door is still always weak. A longer hop is no longer always strong: C to A♭ and C to E♭ are weak, the root moving by a third. And the patch wraps round, so a hop that looks long may be short across the edge.
+fr: Un accord hors de la tonalité est hors de la bande : le dessin s’élargit donc à toute la grille de la figure 3. Fm pend sous F, A est posé sur Am. Un saut vers le triangle d’à côté est toujours faible. Un saut plus long n’est plus toujours fort : C à A♭ et C à E♭ sont faibles, la fondamentale bougeant d’une tierce. Et la grille se referme sur elle-même : un saut qui semble long peut être court en passant par le bord.
+
+en: A loop sounds joined up when a note can stay in place from one chord to the next. The list keeps, to begin with, only the loops in which each chord shares a note with the one before, and the home chord with the last: Fm keeps C on its way home to C major. Twelve chords share a note with a major or minor chord (for C: F, G, A♭, E♭, E and A, and Am, Em, Cm, Fm, Gm and D♭m). Between the six chords of a key it means a hop of one or two triangles on the strip, or the hop between its two ends, Dm and G, which share D. It is a hard condition: 10 of the 60 loops pass, 4 Cascades and 6 that swing between signpost and destination. The best-known loop of all, I V vi IV, does not pass: G and Am have no note in common, nor have F and G, nor C and Dm. You can ask it of the last chord only, which leaves out just the 12 loops that end on Dm, or lift the condition. Unlike the counts and the proofs of this page, the condition is a matter of taste: it says which loops the list shows, not which loops are good.
+fr: Une boucle sonne liée quand une note peut rester commune d’un accord au suivant. Par défaut, la liste ne garde que les boucles où chaque enchaînement partage au moins une note (seulement 10 sur 60 : I V vi IV n’y passe pas, car G/Am et F/G n’ont aucune note commune). Tu peux limiter cette règle au dernier accord, ou la lever complètement : c’est un filtre de goût, pas un jugement.
+
+en: Two loops of the list can be one loop in disguise. C F Dm Am and C Am Em G both start on C. Move the first up a fifth, G C Am Em, and read it from its second chord: it is the second. The loop model reads the two the same way, with the same kind, and the chords it arrives on move along: F and Am in the first, C and Em in the second. Only the place of the home chord differs: a chord it arrives on in the second, a signpost in the first. The list counts such a loop once, draws the twin that gives the home chord the more restful place and names the other under it; untick the box to see both. Of the 10 loops, 8 are different, and of the 60, 54.
+fr: Deux boucles peuvent être la même boucle déguisée : monte C F Dm Am d’une quinte (G C Am Em) et lis-la depuis son deuxième accord, tu retrouves C Am Em G. La liste ne la compte qu’une fois (en montrant celle où la tonique est la plus posée) ; décoche la case pour afficher les deux. Sur 10 boucles, 8 sont distinctes (54 sur 60).
+
+en: Without a key, any of the 23 other chords can follow: 23 × 22 × 21 = 10,626 loops of four different chords start on a given home chord, and in 668 of them each chord shares a note with the one before. How many different loops is that? <a href="proofs.html#m-cycle">Burnside's lemma</a> counts them without listing them. Written out in all 12 keys and for both home chords, major and minor, the 668 make 24 × 668 = 16,032 loops, and there are 48 disguises: 12 keys times 4 chords to read from.
+fr: Sans tonalité, n’importe lequel des 23 autres accords peut suivre : 23 × 22 × 21 = 10 626 boucles de quatre accords différents commencent sur un accord de tonique donné, et dans 668 d’entre elles chaque accord a une note commune avec le précédent. Combien de boucles différentes cela fait-il ? Le <a href="proofs.html#m-cycle">lemme de Burnside</a> les compte sans les énumérer. Écrites dans les 12 tonalités et avec les deux accords de tonique, majeur et mineur, les 668 font 24 × 668 = 16 032 boucles, et il y a 48 déguisements : 12 tonalités fois 4 accords d’où lire.
+
+en: Disguise
+fr: Déguisement
+
+en: Loops it leaves unchanged
+fr: Boucles qu’il laisse inchangées
+
+en: Count
+fr: Compte
+
+en: none
+fr: aucun
+
+en: all of them
+fr: toutes
+
+en: read two chords later, a tritone away
+fr: lue deux accords plus loin, un triton plus loin
+
+en: the second half is the first, a tritone away: C D♭m F♯ Gm (and the loops of the next line)
+fr: la seconde moitié est la première, un triton plus loin : C D♭m F♯ Gm (et les boucles de la ligne suivante)
+
+en: read one chord later or earlier, a minor third up or down
+fr: lue un accord plus loin ou plus tôt, une tierce mineure plus haut ou plus bas
+
+en: the roots climb or fall by minor thirds, all major or all minor: C E♭ F♯ A, Cm Am F♯m E♭m
+fr: les fondamentales montent ou descendent par tierces mineures, toutes majeures ou toutes mineures : C E♭ F♯ A, Cm Am F♯m E♭m
+
+en: the other 42
+fr: les 42 autres
+
+en: none: the four chords are different
+fr: aucune : les quatre accords sont différents
+
+en: The sum is 16,224, and 16,224 / 48 = 338 different loops in which each chord shares a note with the one before: 40 Cascades, 72 Discs, 14 loops of connectors only, 66 that swing between signpost and destination, and 146 subdued loops. The condition favours the subdued kind, because a shared note often means roots a third apart, a weak move. A loop can start on a major home chord when it holds a major chord: 322 of the 338 do, the other 16 being all minor (and 322 can start on a minor home chord). So the 668 loops from a home chord are 322 different ones, each met about twice. Without the condition the same sum, 255,024 loops written out and 624 left unchanged, gives 5,326 different loops, 5,075 of them with a major chord to start on. That is too many to draw, which is why the list starts from a key.
+fr: La somme est 16 224, et 16 224 / 48 = 338 boucles différentes où chaque accord a une note commune avec le précédent : 40 Cascades, 72 Disques, 14 boucles faites seulement de relais, 66 qui oscillent entre panneau et destination, et 146 boucles effacées. La condition favorise la sorte effacée, parce qu’une note commune veut souvent dire des fondamentales à une tierce, un mouvement faible. Une boucle peut commencer sur un accord de tonique majeur quand elle contient un accord majeur : 322 des 338 le peuvent, les 16 autres étant toutes mineures (et 322 peuvent commencer sur un accord de tonique mineur). Les 668 boucles qui partent d’un accord de tonique sont donc 322 boucles différentes, rencontrées chacune environ deux fois. Sans la condition, la même somme, 255 024 boucles écrites et 624 laissées inchangées, donne 5 326 boucles différentes, dont 5 075 avec un accord majeur sur lequel commencer. C’est trop pour les dessiner : voilà pourquoi la liste part d’une tonalité.
+
+en: <small>Previous</small>Chords
+fr: <small>Précédent</small>Accords
+
+en: <small>Next</small>Bright and dark
+fr: <small>Suivant</small>Clair et sombre
+
+js: Cascade loop
+fr: boucle Cascade
+
+js: Disc loop
+fr: boucle Disque
+
+js: extreme loop (all connectors)
+fr: boucle extrême (que des relais)
+
+js: extreme loop (signpost and destination)
+fr: boucle extrême (panneau et destination)
+
+js: subdued loop
+fr: boucle effacée
+
+js: destination
+fr: destination
+
+js: signpost
+fr: panneau
+
+js: connector
+fr: relais
+
+js: island
+fr: île
+
+js: home
+fr: tonique
+
+js: outgoing
+fr: sortant
+
+js: medial
+fr: médian
+
+js: incoming
+fr: entrant
+
+js: and
+fr: et
+
+js: phrygian
+fr: phrygienne
+
+js: supertonic
+fr: sus-tonique
+
+js: mediantal
+fr: médiantale
+
+js: plagal
+fr: plagale
+
+js: quintal
+fr: quintale
+
+js: submediantal
+fr: sus-médiantale
+
+js: aeolian
+fr: éolienne
+
+js: subtonic
+fr: sous-tonique
+
+js: {home} home ↔ {other}: a shuttle with no type name
+fr: {home} tonique ↔ {other} : une navette sans nom de type
+
+js: {home} home ↔ {other}: an {kind} shuttle
+fr: {home} tonique ↔ {other} : navette {kind}
+
+js: {home} home ↔ {other}: a {kind} shuttle
+fr: {home} tonique ↔ {other} : navette {kind}
+
+js: {name} minor
+fr: {name} mineur
+
+js: {name} major
+fr: {name} majeur
+
+js: {name} is not in the loop: no positions
+fr: {name} n’est pas dans la boucle : pas de positions
+
+js: strong
+fr: fort
+
+js: weak
+fr: faible
+
+js: slot {n}
+fr: case {n}
+
+js: Go back to this chord
+fr: Revenir à cet accord
+
+js: {move}, back to slot 1
+fr: {move}, retour à la case 1
+
+js: (balanced)
+fr: (équilibrée)
+
+js: : it {arrives}.
+fr:  : elle {arrives}.
+
+js: One root all along: the loop has no shape.
+fr: Une seule fondamentale du début à la fin : la boucle n’a pas de forme.
+
+js: Play {n} more chord to see the loop's shape.
+fr: Joue encore {n} accord pour voir la forme de la boucle.
+
+js: Play {n} more chords to see the loop's shape.
+fr: Joue encore {n} accords pour voir la forme de la boucle.
+
+js: Back to {chord} ({numeral}) in slot {n}. The next chord you play replaces {next} in slot {m}.
+fr: Retour à {chord} ({numeral}) en case {n}. Le prochain accord joué remplace {next} en case {m}.
+
+js: Back to {chord} ({numeral}) in slot {n}. The next chord you play takes slot {m}.
+fr: Retour à {chord} ({numeral}) en case {n}. Le prochain accord joué prend la case {m}.
+
+js: Back to {chord} ({numeral}) in slot {n}. The next chord you play replaces {next} in slot 1: the loop goes round.
+fr: Retour à {chord} ({numeral}) en case {n}. Le prochain accord joué remplace {next} en case 1 : la boucle fait le tour.
+
+js: {chord} ({numeral}): {notes}.
+fr: {chord} ({numeral}) : {notes}.
+
+js: {from} to {to} ({fromNumeral} to {toNumeral}): {root}, a {strength} move.
+fr: De {from} à {to} (de {fromNumeral} à {toNumeral}) : {root}, un mouvement {strength}.
+
+js: the root moves {move}
+fr: {move} pour la fondamentale
+
+js: the root stays
+fr: la fondamentale reste
+
+js: {n} flips ({list})
+fr: {n} bascules ({list})
+
+js: {n} flip ({list})
+fr: {n} bascule ({list})
+
+js: The same chord
+fr: Le même accord
+
+js: Notes held: {notes}.
+fr: Notes tenues : {notes}.
+
+js: Play the loop
+fr: Jouer la boucle
+
+js: Stop
+fr: Arrêter
+
+js: Click a triangle, or a chord in the table, to hear it.
+fr: Touche un triangle ou un accord du tableau pour l’entendre.
+
+js: also {loop}
+fr: aussi {loop}
+
+js: No loop of this kind with these chords.
+fr: Aucune boucle de cette sorte avec ces accords.
+
+js: From the loops below: {chords}.
+fr: Tirés des boucles ci-dessous : {chords}.
+
+js: no shape
+fr: pas de forme
+
+js: one root all along: no shape
+fr: une seule fondamentale du début à la fin : pas de forme
+
+js: strong moves used: {a} and
+fr: mouvements forts utilisés : {a} et
+
+js: Strong moves in the three pairings: {a} with {b} and {c} with {d}, {p}; {a} with {c} and {b} with {d}, {q}; {a} with {d} and {b} with {c}, {r}. The three loops: {loops}.
+fr: Mouvements forts dans les trois appariements : {a} avec {b} et {c} avec {d}, {p} ; {a} avec {c} et {b} avec {d}, {q} ; {a} avec {d} et {b} avec {c}, {r}. Les trois boucles : {loops}.
+
+js: Play four chords in "Play it" below first.
+fr: Joue d’abord quatre accords dans « À toi de jouer » plus bas.
+
+js: {loop}, home {home}
+fr: {loop}, tonique {home}
+
+js: step
+fr: degré
+
+js: third
+fr: tierce
+
+js: fourth
+fr: quarte
+
+js: fifth
+fr: quinte
+
+js: tritone
+fr: triton
+
+js: The twelve notes from {note}, the weak moves at the corners of a triangle and of a square
+fr: Les douze notes depuis {note}, les mouvements faibles aux coins d’un triangle et d’un carré
+
+js: Key of {note} minor. Its chords: {chords}.
+fr: Tonalité de {note} mineur. Ses accords : {chords}.
+
+js: Key of {note} major. Its chords: {chords}.
+fr: Tonalité de {note} majeur. Ses accords : {chords}.
+
+js: Numbers
+fr: Chiffres
+
+js: Play it in {key}
+fr: Jouer en {key}

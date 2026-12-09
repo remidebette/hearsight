@@ -1,0 +1,751 @@
+# moves.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Moves that work · Hearsight guides
+fr: Enchaînements clés · Guides Hearsight
+
+en: Notes in each chord
+fr: Notes dans chaque accord
+
+en: Triads
+fr: Triades
+
+en: Colour
+fr: Couleur
+
+en: Chords drawn on
+fr: Accords dessinés sur
+
+en: Piano
+fr: Piano
+
+en: Tonnetz
+fr: Tonnetz
+
+en: Moves that work
+fr: Enchaînements clés
+
+en: Classic chord moves that resolve, lift, or build tension. Play the two essentials first.
+fr: Les enchaînements essentiels qui résolvent, relancent ou créent de la tension. Commence par les deux incontournables.
+
+en: Home, and two ways back to it
+fr: La tonique, et deux façons d’y revenir
+
+en: The three chords: each a button that plays it
+fr: Les trois accords : un bouton pour jouer chacun
+
+en: The two moves home: each a button that plays it
+fr: Les deux retours à la tonique : un bouton pour jouer chacun
+
+en: <b class="cap">Try</b> tap I, IV and V, then play V → I and IV → I.<br><b class="cap cap-ear">Listen for</b> which ending feels sharper and more final, and which softer?
+fr: <b class="cap">Essaie</b> touche I, IV et V, puis joue V → I et IV → I.<br><b class="cap cap-ear">Écoute</b> quelle fin sonne plus nette et définitive, et laquelle plus douce ?
+
+en: V → I, the authentic cadence: Open Music Theory, "Introduction to Harmony, Cadences, and Phrase Endings", p. 378, or perfect cadence: Tagg, pp. 258-259; IV → I, the "Amen" ending, a plagal cadence: Tagg, p. 259 (the sources at the foot of the page).
+fr: V → I, la cadence parfaite (« authentic cadence ») : Open Music Theory, « Introduction to Harmony, Cadences, and Phrase Endings », p. 378, ou « perfect cadence » : Tagg, p. 258-259 ; IV → I, la fin « Amen », une cadence plagale : Tagg, p. 259 (sources en bas de page).
+
+en: Three pillars of a key: <strong>tonic</strong> (I, home), <strong>subdominant</strong> (IV) and <strong>dominant</strong> (V). Phrase endings are <strong>cadences</strong>: V → I (authentic, where the <strong>leading note</strong> B pulls up a half step to C) and IV → I (plagal). Below, they're called <em>The resolution</em> and <em>The amen</em>.
+fr: Trois piliers d’une tonalité : <strong>tonique</strong> (I, le repos), <strong>sous-dominante</strong> (IV) et <strong>dominante</strong> (V). Les fins de phrase sont des <strong>cadences</strong> : V → I (parfaite, où la <strong>sensible</strong> B monte d’un demi-ton vers C) et IV → I (plagale). Plus bas : <em>La résolution</em> et <em>L’amen</em>.
+
+en: What the colours mean
+fr: Ce que disent les couleurs
+
+en: <i class="sw root"></i>root
+fr: <i class="sw root"></i>fondamentale
+
+en: <i class="sw tone"></i>chord note
+fr: <i class="sw tone"></i>note de l’accord
+
+en: <i class="sw col"></i>added colour
+fr: <i class="sw col"></i>couleur ajoutée
+
+en: <i class="sw bass"></i>other bass
+fr: <i class="sw bass"></i>autre basse
+
+en: <i class="sw out"></i>outside the key
+fr: <i class="sw out"></i>hors de la tonalité
+
+en: <i class="sw home"></i>home note
+fr: <i class="sw home"></i>tonique
+
+en: <span class="tag strong">strong</span> step, 4th, 5th
+fr: <span class="tag strong">fort</span> ton, quarte, quinte
+
+en: <span class="tag weak">weak</span> 3rd, tritone, none
+fr: <span class="tag weak">faible</span> tierce, triton, aucun
+
+en: <span class="mc res">↗</span> the half step to listen for
+fr: <span class="mc res">↗</span> le demi-ton à écouter
+
+en: Switch to
+fr: Passe aux
+
+en: richer chords
+fr: accords enrichis
+
+en: in the top bar for more moves, full progressions, variations, and minor keys.
+fr: dans la barre du haut pour débloquer plus d’enchaînements, les grilles longues, les variations et le mineur.
+
+en: Show them
+fr: Les afficher
+
+en: Long progressions, read move by move
+fr: Lire de longues grilles, enchaînement par enchaînement
+
+en: Tap any chord to hear it, or play the whole strip. Quiet marks underneath show chords added to lead into the next one (like an <strong>applied dominant</strong> “V of F”, an applied ii, or a <strong>tritone sub</strong>).
+fr: Touche un accord ou joue toute la bande. Les annotations discrètes dessous repèrent les accords ajoutés pour amener le suivant (<strong>dominante secondaire</strong> « V de F », ii secondaire ou <strong>substitution tritonique</strong>).
+
+en: More: how applied chords and chains are read
+fr: En détail : comment lire les dominantes secondaires et leurs chaînes
+
+en: Each change is named by the longest move that covers it; unnamed changes show the root or stepwise bass motion in grey. “V of F” is the dominant a fifth above F; “ii of C7” is its m7 or ø7 chord a fifth above; “tritone sub of V of F” is the dominant a half step above F; “backdoor dominant of C” is B♭7 → C. Chords can chain across intermediates (“V of G7, across Dm7”); removing marked chords leaves the skeleton line underneath.
+fr: Chaque passage prend le nom du plus long enchaînement qui le couvre ; le reste affiche en gris le saut de fondamentale ou la marche de basse. « V de F » est la dominante une quinte au-dessus de F ; « ii de C7 » son m7 ou ø7 une quinte au-dessus ; « substitution tritonique de V de F » la dominante un demi-ton au-dessus ; « dominante backdoor de C » B♭7 → C. Les accords peuvent s’enchaîner à travers un intermédiaire (« V de G7, par-dessus Dm7 ») ; les retirer laisse la charpente dessous.
+
+en: Limits: each chord is checked against the next, then its target, never across a skeleton chord; a plain major triad is marked only when outside the key or V → I, and maj7 chords never; blues charts with all dominants over-mark; rhythm is not read.
+fr: Limites : chaque accord est lu face au suivant puis à sa cible, jamais par-dessus la charpente ; une triade majeure simple n’est marquée que hors tonalité ou en V → I, et un maj7 jamais ; un blues tout en septièmes sur-annote ; le rythme n’est pas lu.
+
+en: Make your own variation
+fr: Crée ta propre variation
+
+en: Tap any chord on the strip to insert a lead-in chord, substitute it, or rotate the loop, or type your own chords below.
+fr: Touche un accord de la bande pour insérer un accord d’approche, le substituer ou faire tourner la boucle, ou saisis ta propre grille.
+
+en: More: the textbook moves used here
+fr: En détail : les transformations proposées
+
+en: Steps either <strong>insert a chord in front</strong> (applied V7, applied ii as m7 or ø7, ii-V, common-tone diminished seventh, or Rohrmeier's diatonic fifth/IV/diminished approach), <strong>substitute another chord</strong> (tritone sub, borrowed minor chords), or <strong>rotate a loop</strong> (Open Music Theory, pp. 551–558, 612–613; Rohrmeier, pp. 17–19). Applied-chord marks update after each step. These are jazz and pop habits, not laws; always trust your ear.
+fr: Chaque étape permet d’<strong>insérer un accord devant</strong> (V7 ou ii secondaire, ii-V, septième diminuée sur note commune, approches de Rohrmeier), de <strong>substituer un accord</strong> (substitution tritonique, emprunts au mineur) ou de <strong>décaler la boucle</strong> (Open Music Theory, p. 551–558, 612–613 ; Rohrmeier, p. 17–19). Les marques se mettent à jour à chaque pas. Ce sont des réflexes jazz et pop, pas des lois : fie-toi à ton oreille.
+
+en: Start from
+fr: Partir de
+
+en: Start again
+fr: Recommencer
+
+en: or type chords
+fr: ou saisis des accords
+
+en: a loop
+fr: une boucle
+
+en: in a minor key
+fr: en mineur
+
+en: Start from these
+fr: Partir de ceux-ci
+
+en: Set the key menu first; typed chords follow it.
+fr: Choisis d’abord la tonalité dans le menu : tes accords s’y calent.
+
+en: ▶ Play
+fr: ▶ Jouer
+
+en: Reading a chart: three rules
+fr: Lire une grille : trois règles
+
+en: Three shortcuts help hear the core move beneath colours and alternate bass notes:
+fr: Trois raccourcis pour entendre le squelette harmonique sous les couleurs et les basses :
+
+en: <strong>Same root, changing colour = one chord.</strong> Fmaj7 E7♯9 E7♭9 Am7 is still IV → V/vi → vi.
+fr: <strong>Même fondamentale, couleur changeante = un seul accord.</strong> Fmaj7 E7♯9 E7♭9 Am7 reste IV → V/vi → vi.
+
+en: <strong>Slash chord with no third = suspended chord on the bass.</strong> F/G and Dm7/G read as Gsus.
+fr: <strong>Accord sur basse sans tierce = accord suspendu sur la basse.</strong> F/G et Dm7/G se lisent Gsus.
+
+en: <strong>Diminished chord rising a half step = rootless dominant.</strong> G♯° → Am reads as E7/G♯ → Am.
+fr: <strong>Accord diminué qui monte d’un demi-ton = dominante sans fondamentale.</strong> G♯° → Am se lit E7/G♯ → Am.
+
+en: More: stepwise bass lines and tendency tones
+fr: En détail : lignes de basse conjointes et notes attractives
+
+en: Where the bass steps by half or whole steps across three or more chords, that line is noted. Under every change, a quiet line tracks <strong>tendency tones</strong>: notes that lean toward a resolution (leading notes rising a half step, sevenths and ninths falling by step, sus4 resolving to the third, dominant 13ths dropping a third, raised 5ths rising a half step). Each is marked “resolves”, “stays”, or “does not resolve” (e.g. in G7 → Cmaj7, B → C and F → E; tritone sub D♭7 → C swaps the same two guide tones).
+fr: Quand la basse marche par demi-tons ou tons sur trois accords ou plus, la ligne est signalée. Sous chaque changement, une ligne discrète suit les <strong>notes attractives</strong> (sensible qui monte d’un demi-ton, septième et neuvième qui descendent, quarte suspendue vers la tierce, 13e de dominante qui descend d’une tierce, 5te augmentée qui monte). Chacune indique « se résout », « reste » ou « ne se résout pas » (ex. G7 → Cmaj7 : B → C et F → E ; la substitution tritonique D♭7 → C échange les mêmes deux notes guides).
+
+en: Charts name chords, not individual voices: pop often leaves sevenths and suspensions open on purpose.
+fr: Une grille indique des accords, pas des voix : la pop laisse souvent septièmes et suspensions ouvertes à dessein.
+
+en: Reading a minor key
+fr: Lire une tonalité mineure
+
+en: In a minor key, three classic moves take their own shape (shown below in the relative minor of the top key):
+fr: En mineur, trois grands enchaînements prennent leur forme propre (affichés dans le relatif mineur de la tonalité du haut) :
+
+en: Move
+fr: Enchaînement
+
+en: The resolution
+fr: La résolution
+
+en: The false ending
+fr: La fausse fin
+
+en: Two-five-one
+fr: Deux-cinq-un
+
+en: More: minor dominants and half-diminished chords
+fr: En détail : dominante en mineur et demi-diminué
+
+en: The dominant stays major so its third (G♯ in A minor) still pulls up a half step to A, shared by both Am and F in the false ending. Bm7♭5 (B D F A, also written Bø7) is a half-diminished seventh chord. Numerals count from i against the major scale on that tonic, so F in A minor is ♭VI.
+fr: La dominante reste majeure pour que sa tierce (G♯ en A mineur) tire d’un demi-ton vers A, une note commune à Am et F dans la cadence rompue. Bm7♭5 (B D F A, ou Bø7) est un accord de septième demi-diminuée. Les degrés se comptent depuis i par rapport au majeur sur la même tonique (F en A mineur = ♭VI).
+
+en: More: where the names come from
+fr: Pour aller plus loin : d’où viennent les noms
+
+en: Some moves carry a name that music theory books use. Two books were read for them: Open Music Theory (version 2), and Philip Tagg, <em>Everyday Tonality II: Towards a Tonal Theory of What Most People Hear</em> (2014). For the applied chords, one paper too: Martin Rohrmeier, "The Syntax of Jazz Harmony: Diatonic Tonality, Phrase Structure, and Form", <em>Music Theory and Analysis</em> 7(1), 2020.
+fr: Certains enchaînements portent un nom employé dans les livres de théorie musicale. Pour ces noms, deux livres ont été lus : Open Music Theory (version 2), et Philip Tagg, <em>Everyday Tonality II: Towards a Tonal Theory of What Most People Hear</em> (2014). Pour les accords secondaires, un article aussi : Martin Rohrmeier, « The Syntax of Jazz Harmony: Diatonic Tonality, Phrase Structure, and Form », <em>Music Theory and Analysis</em> 7(1), 2020.
+
+en: <strong>Two-five-one</strong>: the ii-V-I. Open Music Theory, "ii-V-I", p. 546.
+fr: <strong>Deux-cinq-un</strong> : le ii-V-I. Open Music Theory, « ii-V-I », p. 546.
+
+en: <strong>The amen</strong>: IV → I, the "Amen" ending, a plagal cadence. Tagg, p. 259.
+fr: <strong>L’amen</strong> : IV → I, la fin « Amen », une cadence plagale. Tagg, p. 259.
+
+en: <strong>The false ending</strong>: V → vi, the interrupted cadence, which Tagg says is also called a false conclusion or deceptive (p. 260); "deceptive motion" in Open Music Theory, p. 430.
+fr: <strong>La fausse fin</strong> : V → vi, la cadence rompue (« interrupted cadence »), que Tagg dit aussi appelée « false conclusion » ou « deceptive » (p. 260) ; « deceptive motion » dans Open Music Theory, p. 430.
+
+en: <strong>The tritone substitution</strong>: the dominant seventh chord a tritone away, standing in for V7. Open Music Theory, "Substitutions", p. 558; Tagg, p. 270.
+fr: <strong>La substitution tritonique</strong> : l’accord de septième de dominante à un triton de distance, à la place de V7. Open Music Theory, « Substitutions », p. 558 ; Tagg, p. 270.
+
+en: <strong>The back door</strong>: ♭VII7 → I, which Rohrmeier calls the "backdoor dominant" (2020, p. 22, rule (19) on p. 23). "The back door" is the name players use for it with its ii; the books read have no term for the move.
+fr: <strong>La porte dérobée</strong> : ♭VII7 → I, que Rohrmeier appelle « backdoor dominant » (2020, p. 22, règle (19) p. 23). « The back door » (en français, la porte dérobée) est le nom que les musiciens lui donnent avec son ii ; les livres lus n’ont pas de terme pour cet enchaînement.
+
+en: <strong>The aeolian cadence</strong>: ♭VI → ♭VII → i, here with a major home chord, its form with a Picardy third. Open Music Theory, "Pop Schemas", p. 605, and "Modal Schemas", p. 631; Tagg, pp. 286 and 433.
+fr: <strong>La cadence éolienne</strong> : ♭VI → ♭VII → i, ici avec un accord de tonique majeur, c’est-à-dire sous sa forme avec tierce picarde. Open Music Theory, « Pop Schemas », p. 605, et « Modal Schemas », p. 631 ; Tagg, p. 286 et 433.
+
+en: <strong>Two-five into vi</strong> and <strong>Two-five into IV</strong>: an applied ii-V, the two-five-one aimed at another chord. Open Music Theory, "ii-V-I", p. 547.
+fr: <strong>Deux-cinq vers vi</strong> et <strong>Deux-cinq vers IV</strong> : un ii-V secondaire, le deux-cinq-un visant un autre accord. Open Music Theory, « ii-V-I », p. 547.
+
+en: <strong>The dominant's dominant</strong>: V/V, a secondary dominant. Open Music Theory, "Tonicization", p. 441.
+fr: <strong>La dominante de la dominante</strong> : V/V, une dominante secondaire. Open Music Theory, « Tonicization », p. 441.
+
+en: <strong>A dominant for ii</strong>: V/ii, read "five of two". Open Music Theory, "Tonicization", p. 440.
+fr: <strong>Une dominante pour ii</strong> : V/ii, qui se lit « cinq de deux ». Open Music Theory, « Tonicization », p. 440.
+
+en: <strong>The minor fourth</strong>: the minor iv, in the schema IV → iv → I. Open Music Theory, "Blues-Based Schemas", p. 609.
+fr: <strong>Le quatrième degré mineur</strong> : le iv mineur, dans le schéma IV → iv → I. Open Music Theory, « Blues-Based Schemas », p. 609.
+
+en: <strong>The Andalusian descent</strong>: the Andalusian (flamenco) cadence, Am G F E. Tagg, p. 131.
+fr: <strong>La descente andalouse</strong> : la cadence andalouse (flamenco), Am G F E. Tagg, p. 131.
+
+en: <strong>The chain of fifths</strong>: the circle-of-fifths schema, roots falling by fifths. Open Music Theory, "Classical Schemas (in a Pop Context)", p. 619; Tagg, p. 262.
+fr: <strong>La chaîne de quintes</strong> : le schéma du cycle des quintes, des fondamentales qui descendent de quinte en quinte. Open Music Theory, « Classical Schemas (in a Pop Context) », p. 619 ; Tagg, p. 262.
+
+en: The <a href="#applied-chords">applied chords</a>: any chord can be preceded by its applied dominant, which takes the first half of its time, and a dominant-quality chord by its applied ii, "the mi7 or ø7 chord a fifth above": Open Music Theory, "Embellishing Chords", pp. 551-552; a ii-V aimed at another chord, which need not resolve, and the turnaround's chain of them: "ii-V-I", pp. 547 and 549; the tritone substitute of an applied or a diatonic V7, and its own ii7: "Substitutions", pp. 558-559; a secondary dominant as a chord altered from the key: "Tonicization", p. 447; the leading-tone chord in place of V: p. 415. A turnaround with a partial tritone substitution: Tagg, p. 405. The applied dominant before any chord, the tritone substitution and the backdoor dominant as rules of a grammar of jazz chord sequences: Rohrmeier, 2020, pp. 18 and 22-23. A chord leading into a chord further on: in that grammar a chord can be prepared by the chord a fifth above it (rule (5), p. 18) and by its applied dominant (rule (9), p. 18), one rule after the other on the same chord, which puts G7's ii between D7 and G7 (D7 Dm7 G7); reading the marks along such chains is ours.
+fr: Les <a href="#applied-chords">accords secondaires</a> : tout accord peut être précédé de sa dominante secondaire, qui prend la première moitié de son temps, et un accord de qualité dominante de son ii secondaire, « the mi7 or ø7 chord a fifth above » : Open Music Theory, « Embellishing Chords », p. 551-552 ; un ii-V visant un autre accord, qui n’a pas besoin de se résoudre, et la chaîne qu’en fait le turnaround : « ii-V-I », p. 547 et 549 ; le substitut tritonique d’un V7 secondaire ou diatonique, et son propre ii7 : « Substitutions », p. 558-559 ; une dominante secondaire vue comme un accord altéré de la tonalité : « Tonicization », p. 447 ; l’accord de sensible à la place de V : p. 415. Un turnaround avec une substitution tritonique partielle : Tagg, p. 405. La dominante secondaire devant n’importe quel accord, la substitution tritonique et la dominante dérobée comme règles d’une grammaire des suites d’accords du jazz : Rohrmeier, 2020, p. 18 et 22-23. Un accord qui mène à un accord plus loin : dans cette grammaire, un accord peut être préparé par l’accord une quinte au-dessus (règle (5), p. 18) et par sa dominante secondaire (règle (9), p. 18), une règle après l’autre sur le même accord, ce qui place le ii de G7 entre D7 et G7 (D7 Dm7 G7) ; la lecture des marques le long de ces chaînes est la nôtre.
+
+en: The steps of <a href="#variations">making another progression</a>: the applied V7 of any chord, the applied ii of a dominant-quality chord, "the mi7 or ø7 chord a fifth above it" (both forms are offered, the one of the target's mode first), and the common-tone diminished seventh, which keeps the chord's root while its other notes move by step: Open Music Theory, "Embellishing Chords", pp. 551-553, and "Common-Tone Chords", pp. 473-474; the ii-V aimed at a chord, as the ii-V-I of its key (ø7 before a minor chord): "ii-V-I", pp. 546-547; applied chords as substitutions, mode mixture (ii7 to iiø7, V7 to V7♭9) and the tritone substitution: "Substitutions", pp. 556-558, with the minor iv: p. 609; the leading-tone chord in place of V or V7: "Prolongation at Phrase Beginnings using the Leading-Tone Chord", pp. 414-415; ii in place of IV: "Predominant Seventh Chords", p. 437, and "Four-Chord Schemas", pp. 612-613, where the rotation of a loop is too; V in place of VII in a minor key: p. 616; ♭VII with the dominant's role: "Modal Schemas", p. 628. The interrupted cadence, V → vi (in a minor key V → ♭VI): Tagg, p. 260; the eleven chord in place of a dominant, written IV or ii7 over the dominant's root: Tagg, pp. 306 and 350. The applied dominant before any chord, the diminished chord on the same root, the tritone substitution, the backdoor dominant and borrowing from the parallel key as rules of a grammar: Rohrmeier, 2020, rules (9), (10), (18), (19) and (20), pp. 18-23. From the same paper: the chord of the key a diatonic fifth above a chord, as in ii-V-I (rule (5), p. 18); IV and ♭VI before the dominant (rules (6) and (7), pp. 17-18); the diminished chord on a chord's leading note (rule (8), p. 18); and the plagal step, a chord's IV in front of it, which he finds rarer in jazz than in the blues (rule (13) and note 78, p. 19).
+fr: Les étapes pour <a href="#variations">tirer une nouvelle grille</a> : le V7 secondaire de n’importe quel accord, le ii secondaire d’un accord de qualité dominante, « the mi7 or ø7 chord a fifth above it » (les deux formes sont proposées, celle du mode de la cible d’abord), et la septième diminuée à note commune, qui garde la fondamentale de l’accord pendant que ses autres notes bougent par degrés conjoints : Open Music Theory, « Embellishing Chords », p. 551-553, et « Common-Tone Chords », p. 473-474 ; le ii-V visant un accord, comme le ii-V-I de sa tonalité (ø7 devant un accord mineur) : « ii-V-I », p. 546-547 ; les accords secondaires comme substitutions, l’emprunt modal (ii7 vers iiø7, V7 vers V7♭9) et la substitution tritonique : « Substitutions », p. 556-558, avec le iv mineur : p. 609 ; l’accord de sensible à la place de V ou V7 : « Prolongation at Phrase Beginnings using the Leading-Tone Chord », p. 414-415 ; ii à la place de IV : « Predominant Seventh Chords », p. 437, et « Four-Chord Schemas », p. 612-613, où se trouve aussi la rotation d’une boucle ; V à la place de VII en mineur : p. 616 ; ♭VII dans le rôle de la dominante : « Modal Schemas », p. 628. La cadence rompue, V → vi (en mineur V → ♭VI) : Tagg, p. 260 ; l’accord de onzième à la place d’une dominante, écrit IV ou ii7 sur la fondamentale de la dominante : Tagg, p. 306 et 350. La dominante secondaire devant n’importe quel accord, l’accord diminué sur la même fondamentale, la substitution tritonique, la dominante dérobée et l’emprunt à la tonalité homonyme comme règles d’une grammaire : Rohrmeier, 2020, règles (9), (10), (18), (19) et (20), p. 18-23. Du même article : l’accord de la tonalité une quinte diatonique au-dessus d’un accord, comme dans ii-V-I (règle (5), p. 18) ; IV et ♭VI avant la dominante (règles (6) et (7), p. 17-18) ; l’accord diminué sur la sensible d’un accord (règle (8), p. 18) ; et le pas plagal, le IV d’un accord placé devant lui, qu’il trouve plus rare dans le jazz que dans le blues (règle (13) et note 78, p. 19).
+
+en: The half-diminished seventh chord, written ø7, Cø7 or Cm7♭5 on C: Open Music Theory, "Seventh Chords", p. 163, and "Chord Symbols", p. 532.
+fr: L’accord de septième demi-diminuée, écrit ø7, Cø7 ou Cm7♭5 sur C : Open Music Theory, « Seventh Chords », p. 163, et « Chord Symbols », p. 532.
+
+en: The <a href="#tendency-tones">tendency tones</a> (active notes): the glossary of Open Music Theory, "active note", p. 1202. The tritone substitute sharing the dominant's tritone and working the same way, recognised by its fall of a half step: "Tritone Substitutions", p. 558. The leading note rising to the tonic and the chordal seventh falling to the third in V7 → I: "Strengthening Endings with V7", pp. 386-387; the leading note of a leading-tone chord (vii°7) rising, its diminished seventh falling: "Prolongation at Phrase Beginnings using the Leading-Tone Chord", pp. 415-416; a chordal seventh resolves down by step: "Predominant Seventh Chords", p. 436; an applied chord's secondary leading tone and seventh resolve as in their own key: "Tonicization", p. 444; on a dominant, the ninth down by step, the eleventh by common tone, the thirteenth leaping down a third, a raised fifth up by step: "Altered and Extended Dominant Chords", pp. 510-511; the suspended fourth falling to the third: "Chord Symbols", p. 535, and the suspension of "Fourth-Species Counterpoint", p. 229.
+fr: Les <a href="#tendency-tones">notes attractives</a> (« active notes ») : le glossaire d’Open Music Theory, « active note », p. 1202. Le substitut tritonique qui partage le triton de la dominante et fonctionne de la même façon, reconnu à sa chute d’un demi-ton : « Tritone Substitutions », p. 558. La sensible qui monte vers la tonique et la septième de l’accord qui descend vers la tierce dans V7 → I : « Strengthening Endings with V7 », p. 386-387 ; la sensible d’un accord de sensible (vii°7) qui monte, sa septième diminuée qui descend : « Prolongation at Phrase Beginnings using the Leading-Tone Chord », p. 415-416 ; une septième d’accord se résout en descendant par degré conjoint : « Predominant Seventh Chords », p. 436 ; la sensible secondaire et la septième d’un accord secondaire se résolvent comme dans leur propre tonalité : « Tonicization », p. 444 ; sur une dominante, la neuvième descend par degré conjoint, la onzième reste en note commune, la treizième saute d’une tierce vers le bas, une quinte augmentée monte par degré conjoint : « Altered and Extended Dominant Chords », p. 510-511 ; la quarte suspendue qui descend vers la tierce : « Chord Symbols », p. 535, et le retard du « Fourth-Species Counterpoint », p. 229.
+
+en: The other names are plain descriptions of what the chords do, or names players use, some translated from the Japanese names shown beside them; they are not terms from these books. One of them has a term there: <strong>The resolution</strong>, V → I, is the books' authentic cadence (Open Music Theory, "Introduction to Harmony, Cadences, and Phrase Endings", p. 378) or perfect cadence (Tagg, pp. 258-259).
+fr: Les autres noms sont de simples descriptions de ce que font les accords, ou des noms qu’emploient les musiciens, certains traduits des noms japonais affichés à côté ; ce ne sont pas des termes de ces livres. Un seul y a son terme : <strong>La résolution</strong>, V → I, est la cadence parfaite des livres (« authentic cadence », Open Music Theory, « Introduction to Harmony, Cadences, and Phrase Endings », p. 378, ou « perfect cadence », Tagg, p. 258-259).
+
+en: <small>Previous</small>Bright and dark
+fr: <small>Précédent</small>Clair et sombre
+
+en: <small>Next</small>The grid of chords
+fr: <small>Suivant</small>La grille des accords
+
+js: {note} stays
+fr: {note} reste
+
+js: bass {move}
+fr: basse : {move}
+
+js: {note} ends
+fr: {note} s’arrête
+
+js: the {kind} {note} {verb} {to}
+fr: la {kind} {note} {verb} {to}
+
+js: the {kind} {note} {outcome}
+fr: la {kind} {note} {outcome}
+
+js: {plain}; {run}
+fr: {plain} ; {run}
+
+js: {words}: {chords}
+fr: {words} : {chords}
+
+js: {key} major
+fr: {key} majeur
+
+js: {key} minor
+fr: {key} mineur
+
+js: Coming home
+fr: Rentrer à la maison
+
+js: A dominant for another chord
+fr: Une dominante pour un autre accord
+
+js: Colour on the spot
+fr: De la couleur sur place
+
+js: Bass lines and passing chords
+fr: Lignes de basse et accords de passage
+
+js: Famous chains
+fr: Enchaînements célèbres
+
+js: The resolution
+fr: La résolution
+
+js: The tense chord leans on home and falls into it: the ear hears “done”.
+fr: L’accord tendu penche vers la tonique et s’y pose : l’oreille entend « c’est fini ».
+
+js: Two-five-one
+fr: Deux-cinq-un
+
+js: One more strong step before home: two pulls in a row make the arrival feel earned.
+fr: Un pas fort de plus avant la tonique : deux appels de suite, et l’arrivée n’en paraît que plus méritée.
+
+js: The amen
+fr: L’amen
+
+js: Home from the other side: no leading note, a soft settling.
+fr: Le retour à la tonique par l’autre côté : pas de sensible, on se pose en douceur.
+
+js: The false ending
+fr: La fausse fin
+
+js: The dominant promises home and lands next door, on its sad neighbour.
+fr: La dominante promet le retour à la tonique et atterrit juste à côté, chez sa voisine triste.
+
+js: Dominant with no third
+fr: La dominante sans tierce
+
+js: The dominant without its leading note: a soft, open pull home instead of a sharp one.
+fr: La dominante sans sa sensible : un appel vers la tonique doux et ouvert, plutôt que tranchant.
+
+js: Held, then let go
+fr: Retenu, puis relâché
+
+js: The dominant holds back its third, then lets it fall into place.
+fr: La dominante retient sa tierce, puis la laisse tomber à sa place.
+
+js: The tritone substitution
+fr: La substitution tritonique
+
+js: The dominant's stand-in from a tritone away: the same two tense notes, over a bass that slides a half step down into home.
+fr: La doublure de la dominante, à un triton de distance : les deux mêmes notes tendues, sur une basse qui glisse d’un demi-ton jusqu’à la tonique.
+
+js: The back door
+fr: La porte dérobée
+
+js: Home reached from a whole step below, through chords borrowed from minor: warm instead of sharp.
+fr: On arrive à la tonique par un ton en dessous, avec des accords empruntés au mineur : chaleureux plutôt que tranchant.
+
+js: The aeolian cadence
+fr: La cadence éolienne
+
+js: Two major chords borrowed from minor step up into a major home, its form with a Picardy third: a bright, heroic arrival.
+fr: Deux accords majeurs empruntés au mineur montent vers une tonique majeure (la forme avec tierce picarde) : une arrivée lumineuse, héroïque.
+
+js: The crying turn
+fr: Le tour qui pleure
+
+js: A major chord from outside the key, whose raised note climbs a half step into the minor chord: a sudden, tearful lift.
+fr: Un accord majeur venu d’en dehors de la tonalité, dont la note haussée monte d’un demi-ton vers l’accord mineur : un élan soudain, au bord des larmes.
+
+js: Two-five into vi
+fr: Deux-cinq vers vi
+
+js: The crying turn with its own run-up: the two-five-one of the minor key.
+fr: Le tour qui pleure avec son propre élan : le deux-cinq-un de la tonalité mineure.
+
+js: Home turns dominant
+fr: La tonique devient dominante
+
+js: Home takes a lowered seventh and turns restless: now it leans into IV.
+fr: La tonique prend une septième abaissée et s’agite : désormais, elle penche vers IV.
+
+js: Two-five into IV
+fr: Deux-cinq vers IV
+
+js: Home borrows a seventh and becomes a dominant: the music tips forward into IV instead of resting.
+fr: La tonique emprunte une septième et devient une dominante : la musique file vers IV au lieu de se poser.
+
+js: The dominant's dominant
+fr: La dominante de la dominante
+
+js: A dominant aimed at the dominant: the pull home gets a pull of its own.
+fr: Une dominante qui vise la dominante : ce qui tire vers la tonique est tiré à son tour.
+
+js: A dominant for ii
+fr: Une dominante pour ii
+
+js: The vi chord turns major and pushes into ii: a lift where the ear expected calm.
+fr: L’accord vi devient majeur et pousse vers ii : un élan là où l’oreille attendait le calme.
+
+js: Major turns minor
+fr: Le majeur devient mineur
+
+js: Same root, one note sinks a half step: bright turns soft without going anywhere.
+fr: Même fondamentale, une note descend d’un demi-ton : le clair devient doux sans aller nulle part.
+
+js: The minor fourth
+fr: Le quatrième degré mineur
+
+js: IV darkens to minor; its lowered note sinks a half step into home: bittersweet.
+fr: IV passe en mineur et s’assombrit ; sa note abaissée descend d’un demi-ton vers la tonique : doux-amer.
+
+js: The line inside the chord
+fr: La ligne dans l’accord
+
+js: The chord stands still while one inner note walks down by half steps.
+fr: L’accord ne bouge pas pendant qu’une note intérieure descend de demi-ton en demi-ton.
+
+js: The bass walks down
+fr: La basse descend pas à pas
+
+js: The bass slides down the scale while the notes above barely move: one smooth singing line.
+fr: La basse descend la gamme pendant que les notes du dessus bougent à peine : une seule ligne souple qui chante.
+
+js: The passing diminished
+fr: Le diminué de passage
+
+js: A tense chord squeezed between two neighbours: the bass climbs by half steps.
+fr: Un accord tendu glissé entre deux voisins : la basse monte de demi-ton en demi-ton.
+
+js: The half-step slide
+fr: La glissade d’un demi-ton
+
+js: The whole chord sinks by half steps: everything moves together, nothing resolves.
+fr: Tout l’accord descend de demi-ton en demi-ton : tout bouge ensemble, rien ne se résout.
+
+js: Just the Two of Us
+fr: Just the Two of Us
+
+js: IV slips down a half step to a dominant that crowns the minor chord: smooth, wistful, urban.
+fr: IV glisse d’un demi-ton vers une dominante qui couronne l’accord mineur : souple, mélancolique, urbain.
+
+js: The royal road
+fr: La voie royale
+
+js: Up a step, a drop that dodges home, then a fall of a fifth: J-pop's favourite four chords.
+fr: Un ton plus haut, une chute qui esquive la tonique, puis une descente de quinte : les quatre accords préférés de la J-pop.
+
+js: The Komuro progression
+fr: La grille Komuro
+
+js: Start sad, end home: the minor chord opens the door and the resolution closes it.
+fr: On commence triste, on finit sur la tonique : l’accord mineur ouvre la porte et la résolution la referme.
+
+js: The Andalusian descent
+fr: La descente andalouse
+
+js: Four steps down the scale to a major chord that begs to climb back.
+fr: Quatre marches qui descendent la gamme jusqu’à un accord majeur qui ne demande qu’à remonter.
+
+js: The chain of fifths
+fr: La chaîne de quintes
+
+js: Every root falls a fifth: three strong moves in a row, each chord the target of the last.
+fr: Chaque fondamentale descend d’une quinte : trois mouvements forts de suite, chaque accord étant la cible du précédent.
+
+js: The bass steps down
+fr: La basse descend d’un cran
+
+js: Home's bass slips a half step down under the dominant: the leading note sings in the bass, and a line begins, wherever it goes next.
+fr: La basse de l’accord de tonique glisse d’un demi-ton vers le bas, sous la dominante : la sensible chante à la basse, et une ligne commence, où qu’elle aille ensuite.
+
+js: The dominant promises home and lands next door, a half step up, on the major chord of the sixth degree.
+fr: La dominante promet le retour à la tonique et atterrit juste à côté, un demi-ton plus haut, sur l’accord majeur du sixième degré.
+
+js: The Canon
+fr: Le Canon
+
+js: The Canon with two-fives
+fr: Le Canon avec des deux-cinq
+
+js: Home and IV, with applied chords
+fr: La tonique et IV, avec des accords secondaires
+
+js: Each dominant after its own V and ii
+fr: Chaque dominante précédée de son V et de son ii
+
+js: down a 4th: strong
+fr: descend d’une quarte : fort
+
+js: up a half step: strong
+fr: monte d’un demi-ton : fort
+
+js: up a 4th: strong
+fr: monte d’une quarte : fort
+
+js: up a step: strong
+fr: monte d’un ton : fort
+
+js: down a 3rd: weak
+fr: descend d’une tierce : faible
+
+js: down a step: strong
+fr: descend d’un ton : fort
+
+js: down a half step: strong
+fr: descend d’un demi-ton : fort
+
+js: major turns minor
+fr: le majeur devient mineur
+
+js: dominant turns minor
+fr: la dominante devient mineure
+
+js: no move
+fr: reste en place
+
+js: up a half step
+fr: monte d’un demi-ton
+
+js: up a step
+fr: monte d’un ton
+
+js: up a 3rd
+fr: monte d’une tierce
+
+js: up a 4th
+fr: monte d’une quarte
+
+js: a tritone
+fr: un triton
+
+js: down a 4th
+fr: descend d’une quarte
+
+js: down a 3rd
+fr: descend d’une tierce
+
+js: down a step
+fr: descend d’un ton
+
+js: down a half step
+fr: descend d’un demi-ton
+
+js: the bass line rises by step
+fr: la ligne de basse monte par degrés conjoints
+
+js: the bass line falls by step
+fr: la ligne de basse descend par degrés conjoints
+
+js: leading note
+fr: sensible
+
+js: rises to
+fr: monte vers
+
+js: seventh
+fr: septième
+
+js: falls to
+fr: descend vers
+
+js: fourth
+fr: quarte
+
+js: leaps down to
+fr: descend d’un saut vers
+
+js: raised fifth
+fr: quinte augmentée
+
+js: stays
+fr: reste
+
+js: does not resolve
+fr: ne se résout pas
+
+js: V of
+fr: V de
+
+js: tritone sub of V of
+fr: subst. tritonique de V de
+
+js: backdoor dominant of
+fr: dom. dérobée de
+
+js: ii of
+fr: ii de
+
+js: the applied dominant of
+fr: la dominante secondaire de
+
+js: the tritone substitute of the dominant of
+fr: le substitut tritonique de la dominante de
+
+js: the backdoor dominant of
+fr: la dominante dérobée de
+
+js: the ii of
+fr: le ii de
+
+js: Left without the applied chords
+fr: Ce qui reste sans les accords secondaires
+
+js: across
+fr: par-delà
+
+js: Home, then IV
+fr: La tonique, puis IV
+
+js: I vi IV V, as a loop
+fr: I vi IV V, en boucle
+
+js: ii V I
+fr: ii V I
+
+js: I V vi IV, as a loop
+fr: I V vi IV, en boucle
+
+js: i iv V in a minor key, as a loop
+fr: i iv V en mineur, en boucle
+
+js: ■ Stop
+fr: ■ Arrêter
+
+js: ▶ Play
+fr: ▶ Jouer
+
+js: Home, and two ways back
+fr: La tonique, et deux façons d’y revenir
+
+js: Long progressions
+fr: Longues grilles
+
+js: Another progression
+fr: Une autre grille
+
+js: Reading a chart
+fr: Lire une grille
+
+js: Reading a minor key
+fr: Lire une tonalité mineure
+
+js: Where the names come from
+fr: D’où viennent les noms
+
+js: strong
+fr: fort
+
+js: weak
+fr: faible
+
+js: Play {chord}: {notes}
+fr: Jouer {chord} : {notes}
+
+js: {key}: {numerals}
+fr: {key} : {numerals}
+
+js: No
+fr: Pas de
+
+js: One
+fr: Un
+
+js: Two
+fr: Deux
+
+js: Three
+fr: Trois
+
+js: Four
+fr: Quatre
+
+js: Five
+fr: Cinq
+
+js: Six
+fr: Six
+
+js: Seven
+fr: Sept
+
+js: Eight
+fr: Huit
+
+js: Nine
+fr: Neuf
+
+js: Ten
+fr: Dix
+
+js: Eleven
+fr: Onze
+
+js: strong: {move}
+fr: fort : {move}
+
+js: weak: {move}
+fr: faible : {move}
+
+js: {strong} and {weak}.
+fr: {strong} et {weak}.
+
+js: {n} strong move
+fr: {n} mouvement fort
+
+js: {n} strong moves
+fr: {n} mouvements forts
+
+js: {n} weak one
+fr: {n} faible
+
+js: {n} weak ones
+fr: {n} faibles
+
+js: Add in front of it
+fr: Ajouter devant lui
+
+js: Put in its place
+fr: Mettre à sa place
+
+js: Start the loop on it
+fr: Commencer la boucle sur lui
+
+js: in place
+fr: remplacé
+
+js: the chords typed
+fr: les accords tapés
+
+js: {chord}, {numeral}: {notes}
+fr: {chord}, {numeral} : {notes}
+
+js: ; {mark} by the last step
+fr:  ; {mark} par la dernière étape
+
+js: {key}, {how}: {count}. Pick one.
+fr: {key}, {how} : {count}. Choisis-en un.
+
+js: played as a loop
+fr: jouée en boucle
+
+js: played once through
+fr: jouée une fois
+
+js: {n} chord
+fr: {n} accord
+
+js: {n} chords
+fr: {n} accords
+
+js: The steps so far
+fr: Étapes effectuées
+
+js: Undo
+fr: Annuler
+
+js: None yet: pick a chord on the strip, then one of its steps.
+fr: Aucune pour l’instant : touche un accord sur la bande, puis une transformation.
+
+js: {numeral}, chord {at} of {count}
+fr: {numeral}, accord {at} sur {count}
+
+js: No step from {chord} here: pick another chord.
+fr: Aucune étape depuis {chord} ici : touche un autre accord.
+
+js: Not read: {names}
+fr: Non reconnu : {names}

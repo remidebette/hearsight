@@ -1,0 +1,211 @@
+# start.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Visualize Harmony · Hearsight guides
+fr: Voir l’Harmonie autrement · Guides Hearsight
+
+en: From the piano to the grid of chords
+fr: Du piano à la grille des accords
+
+en: The twelve notes of one octave of a piano, then the same notes on the grid of chords; every note and every triangle is a button that plays it
+fr: Les douze notes d’une octave de piano, puis les mêmes notes sur la grille des accords ; chaque note, chaque triangle est un bouton qui le fait entendre
+
+en: Steps of the story
+fr: Étapes de l’histoire
+
+en: ▶ Play a loop
+fr: ▶ Jouer une boucle
+
+en: Scroll
+fr: Défiler
+
+en: Hearsight · hear it, see it, play it
+fr: Hearsight · entendre, voir, jouer
+
+en: Visualize <em>Harmony</em>
+fr: Voir l’<em>Harmonie</em> autrement
+
+en: The piano notes unfold into a grid where every type of <a class="term" href="chords.html" data-term="chord">chord</a> has a unique shape.
+fr: Les notes du piano se déplient en une grille où chaque type d’<a class="term" href="chords.html" data-term="chord">accord</a> a une forme unique.
+
+en: Begin <span aria-hidden="true">↓</span>
+fr: Commencer <span aria-hidden="true">↓</span>
+
+en: Skip to the grid
+fr: Aller à la grille
+
+en: 1 · Notes
+fr: 1 · Notes
+
+en: Twelve <em>notes</em>
+fr: Douze <em>notes</em>
+
+en: Play a piano key, or several at once.
+fr: Joue une touche du piano, ou plusieurs à la fois.
+
+en: Explore: <a href="notes.html">Notes</a>
+fr: Explorer : <a href="notes.html">Notes</a>
+
+en: 2 · Together
+fr: 2 · Ensemble
+
+en: Notes <em>together</em>
+fr: Des notes <em>ensemble</em>
+
+en: A handful of notes at once makes a <a class="term" href="chords.html" data-term="chord">chord</a>. Tap these three:
+fr: Plusieurs notes à la fois forment un <a class="term" href="chords.html" data-term="chord">accord</a>. Écoute ces trois-là :
+
+en: Three chords of three notes
+fr: Trois accords de trois notes
+
+en: C major <small>C E G</small>
+fr: C majeur <small>C E G</small>
+
+en: E minor <small>E G B</small>
+fr: E mineur <small>E G B</small>
+
+en: E major <small>E G♯ B</small>
+fr: E majeur <small>E G♯ B</small>
+
+en: <a class="term" href="chords.html#three-notes" data-term="major">C major</a> sounds bright, <a class="term" href="chords.html#three-notes" data-term="minor">E minor</a> darker, <a class="term" href="chords.html#three-notes" data-term="major">E major</a> needs a black key. On a piano, the same type of <a class="term" href="chords.html" data-term="chord">chord</a> can change hand shape.
+fr: <a class="term" href="chords.html#three-notes" data-term="major">C majeur</a> sonne clair, <a class="term" href="chords.html#three-notes" data-term="minor">E mineur</a> plus sombre, <a class="term" href="chords.html#three-notes" data-term="major">E majeur</a> demande une touche noire. Au piano, le même type d’<a class="term" href="chords.html" data-term="chord">accord</a> peut changer de position.
+
+en: Explore: <a href="chords.html">Chords</a>
+fr: Explorer : <a href="chords.html">Accords</a>
+
+en: 3 · A loop
+fr: 3 · Une boucle
+
+en: Now, a <em>loop</em>
+fr: Puis une <em>boucle</em>
+
+en: Most songs rely on a loop of a few <a class="term" href="chords.html" data-term="chord">chords</a>. Pick one, let it play, and keep scrolling:
+fr: Beaucoup de morceaux reposent sur une boucle de quelques <a class="term" href="chords.html" data-term="chord">accords</a>. Choisis-en une, laisse-la tourner et continue de défiler :
+
+en: Four loops, each a button that plays it round
+fr: Quatre boucles : chaque bouton fait tourner la sienne
+
+en: Explore: <a href="loops.html">Loops</a>
+fr: Explorer : <a href="loops.html">Boucles</a>
+
+en: The notes leave the piano and line up
+fr: Les notes quittent le piano et se mettent en ligne
+
+en: The line of notes, cut in four, stands up
+fr: La ligne de notes, coupée en quatre, se dresse
+
+en: The four runs land on the grid
+fr: Les quatre morceaux se posent sur la grille
+
+en: 4 · The grid
+fr: 4 · La grille
+
+en: The same notes, <em>on a grid</em>
+fr: Les mêmes notes, <em>sur une grille</em>
+
+en: Right is a <a class="term" href="notes.html#steps" data-term="fifth">fifth</a>, up-right a <a class="term" href="notes.html#steps" data-term="third">major third</a>, down-right a <a class="term" href="notes.html#steps" data-term="third">minor third</a>. The notes now form a grid: the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
+fr: À droite : une <a class="term" href="notes.html#steps" data-term="fifth">quinte</a>. En haut à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce majeure</a>. En bas à droite : une <a class="term" href="notes.html#steps" data-term="third">tierce mineure</a>. Les notes forment maintenant une grille : le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>.
+
+en: Explore: <a href="change.html">The grid</a>
+fr: Explorer : <a href="change.html">La grille</a>
+
+en: 5 · Two shapes
+fr: 5 · Deux formes
+
+en: Two chords, two <em>triangles</em>
+fr: Deux accords, deux <em>triangles</em>
+
+en: <a class="term" href="chords.html#three-notes" data-term="major">Major</a> points up, <a class="term" href="chords.html#three-notes" data-term="minor">minor</a> down. You can also play by clicking on the grid.
+fr: Les <a class="term" href="chords.html#three-notes" data-term="major">majeurs</a> pointent vers le haut, les <a class="term" href="chords.html#three-notes" data-term="minor">mineurs</a> vers le bas. Tu peux aussi jouer en cliquant sur la grille.
+
+en: 6 · Your turn
+fr: 6 · À toi
+
+en: Tap, listen, <em>play</em>
+fr: Touche, écoute, <em>joue</em>
+
+en: Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.
+fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.
+
+en: Open Instrument
+fr: Ouvrir l’instrument
+
+en: Start the journey <span aria-hidden="true">→</span>
+fr: Commencer le parcours <span aria-hidden="true">→</span>
+
+en: The grid turned this way (fifths to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis give the fingers (<a href="proofs.html#sources">sources</a>).
+fr: La grille orientée ainsi (les quintes vers la droite, les tierces majeures en haut à droite) est celle de R. Cohn, <em>Audacious Euphony</em> (2012), p. 28 ; une seule forme pour tous les accords majeurs et une pour tous les mineurs, toute grille de ce genre le permet, et c’est ce que les pads hexagonaux d’un Exquis mettent sous les doigts (<a href="proofs.html#sources">sources</a>).
+
+en: <a href="#st-story">From the piano to the grid</a>
+fr: <a href="#st-story">Du piano à la grille</a>
+
+en: <a href="#guide-pages">The journey, tab by tab</a>
+fr: <a href="#guide-pages">Le parcours, onglet par onglet</a>
+
+en: <a href="#tools">Tools</a>
+fr: <a href="#tools">Outils</a>
+
+en: The journey, tab by tab
+fr: Le parcours, onglet par onglet
+
+en: The twelve notes and the distances between them.
+fr: Les douze notes et les écarts qui les séparent.
+
+en: Bright and dark <a class="term" href="chords.html" data-term="chord">chords</a> on any note, and all 24 on one grid.
+fr: Des <a class="term" href="chords.html" data-term="chord">accords</a> clairs ou sombres sur chaque note, et les 24 sur une seule grille.
+
+en: Build a loop, swap pieces live, and play it anywhere.
+fr: Crée ta boucle, échange les accords en direct et joue-la partout.
+
+en: Slide from bright to dark by shifting which note feels like home.
+fr: Glisse du clair au sombre en changeant la note de repos.
+
+en: Classic moves that resolve, lift or build tension.
+fr: Les enchaînements qui résolvent, relancent ou créent de la tension.
+
+en: See where to go next on the grid, one note at a time.
+fr: Vois où aller sur la grille, une note à la fois.
+
+en: Add one more note, a colour, or a new bass.
+fr: Ajoute une quatrième note, une couleur ou une nouvelle basse.
+
+en: Move a loop to a new home and see which homes are near.
+fr: Change de tonalité et repère les tonalités voisines.
+
+en: Loops that wrap round the grid, and music turned upside down.
+fr: Des boucles qui font le tour de la grille, et la musique en miroir.
+
+en: Machine-checked rules and the sources behind them.
+fr: Les règles vérifiées par ordinateur et leurs sources.
+
+en: <a href="../README.md#setup">The live listener</a>: names what your computer plays, live (runs locally).
+fr: <a href="../README.md#setup">Écoute en direct</a> : nomme en direct ce que joue ton ordinateur (en local).
+
+en: <a href="layouts.html">Exquis layouts</a>: compare pad layouts and hand shapes.
+fr: <a href="layouts.html">Grilles Exquis</a> : compare les grilles et les positions de main.
+
+en: <a href="sketch.html">Sketchpad</a>: write a loop, hear it, and test variations.
+fr: <a href="sketch.html">Atelier</a> : écris ta boucle, écoute-la et teste des variations.
+
+en: <a rel="next" href="notes.html"><small>Next</small>Notes</a>
+fr: <a rel="next" href="notes.html"><small>Suivant</small>Notes</a>
+
+js: {name} minor
+fr: {name} mineur
+
+js: {name} major
+fr: {name} majeur
+
+js: Step {n}
+fr: Étape {n}
+
+js: The title
+fr: Le titre
+
+js: Pop's four chords
+fr: Les quatre accords de la pop
+
+js: Andalusian descent
+fr: La descente andalouse
+
+js: Royal road
+fr: La voie royale

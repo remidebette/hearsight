@@ -479,16 +479,23 @@ process.stdin.on("end", () => {
       bassMidi: ch.bassMidi, voicing: ch.voicing.map((n) => [n.midi, n.pc, n.name]), label: noteLabel(ch), panel: M.panelChord(ch),
       applied: ch.applied === undefined ? null : ch.applied, appliedWords: ch.appliedWords === undefined ? null : ch.appliedWords })),
     left: got.left === undefined ? null : got.left,
+    tonnetz: tonnetz(got.chords, key.tonic),
     junctions: got.junctions.map((j) => ({ distance: j.distance, strong: j.strong, words: j.words, label: j.label, plain: j.plain,
       tendencies: j.tendencies, chips: j.chips.map((c) => [c.from, c.to, c.kind, c.point, c.text]) })),
   });
   function noteLabel(ch) { return [ch.bass.name, ...ch.voicing.map((n) => n.name)]; }
+  // the cards drawn on the Tonnetz (the bar's switch): the window's pads and each chord's notes, triangles and sides
+  function tonnetz(chords, tonic) {
+    const T = M.tonnetzCard(chords, tonic);
+    return { tonic, pads: T.pads.map((p) => [...p.pad, p.pc]), chords: T.chords.map((d) => ({ notes: d.notes.map((n) => [...n.pad, n.pc, n.role]),
+      tris: d.tris.map((t) => [t.pads, t.minor]), sides: d.sides })) };
+  }
   const t0 = Date.now();
   const out = { LO: M.LO, HI: M.HI, cards: cards.map(([k, id, level]) => slim(M.card(k, id, level), M.panelKey(k))),
     strips: strips.map(([k, p]) => slim(M.strip(k, p), M.panelKey(k))),
     minors: minors.map(([k, id, level]) => slim(M.minorCard(k, id, level), M.panelMinorKey(k))) };
   out.ms = Date.now() - t0;
-  // the triad level: the moves shown before "With richer chords" (the guides' glossary read as the page reads it), and
+  // the triad level: the moves shown before a richer level is picked (the guides' glossary read as the page reads it), and
   // Home and two ways back in each key: its tiles' names and numerals, its two moves' chords and the tiles they light
   const site = new Function(require("fs").readFileSync(shared.site, "utf-8") + "\nreturn GuideSite;")();
   out.glossary = site.GLOSSARY;
@@ -640,6 +647,52 @@ VARIATION_CHAINS = (
 TYPED_STARTS = (("CMaj7 => FMaj7", False, False), ("Am F C G", True, False), ("Am Dm E7", True, True),
                 ("Bb/D E7(b9) F#m7b5", False, False), ("Cmaj7 Am7 D7 Gm7 C7 Fmaj7", False, False),
                 ("D7 Dm7 G7 Cmaj7", False, False), ("C7 C7 Fmaj7 Fmaj7", False, False), ("Am7 D7 Bm7b5 E7", True, True))
+
+
+def check_tonnetz(cases, cards, minors, minor_cards, minor_chords) -> tuple[list[str], int]:
+    """The cards drawn on the Tonnetz (guideMusic's tonnetzCard), in every key at every level, the minor forms' too: each
+    chord's notes exactly moves.notes, each once, each on a pad whose note it is (a steps up a major third, b down a
+    minor third, from the tonic: pads.pitch), every pad lit inside the card's window; its root on a pad the fewest
+    grid steps from the tonic of all the pads of that note; a major or minor triad drawn as one triangle, pointing up
+    for major, and no other side; the window the same pads for every chord of the card (one drawing of it)."""
+    bad, n = [], 0
+
+    def steps(a, b):
+        return (abs(a) + abs(b) + abs(a + b)) // 2
+
+    def pitch(tonic, a, b):
+        return int(pads.note("tonnetz", PitchClass(tonic), (a, b)))
+
+    near = range(-7, 8)
+    all_cases = [(f"{moves.KEYS[k]} {m.id} {level}", m.at(level), k, got) for (k, m, level), got in zip(cases, cards)]
+    all_cases += [(f"{moves.KEYS[k]} minor {m.id} {level}", minor_chords[(k, m.id, level)], k, got)
+                  for (k, m, level), got in zip(minors, minor_cards)]
+    for where, chords, k, got in all_cases:
+        tz = got["tonnetz"]
+        tonic, window = tz["tonic"], {(a, b) for a, b, _ in tz["pads"]}
+        if any(pc != pitch(tonic, a, b) for a, b, pc in tz["pads"]):
+            bad.append(f"{where}: a pad of the window with another note than its own")
+        for c, g, d in zip(chords, got["chords"], tz["chords"], strict=True):
+            n += 1
+            name = g["name"]
+            want = {int(x) for x in moves.notes(PitchClass(k), c)}
+            pcs = [pc for _, _, pc, _ in d["notes"]]
+            if sorted(pcs) != sorted(want):
+                bad.append(f"{where} {name}: notes {sorted(pcs)} on the grid where moves.notes gives {sorted(want)}")
+            if any(pc != pitch(tonic, a, b) or (a, b) not in window for a, b, pc, _ in d["notes"]):
+                bad.append(f"{where} {name}: a note off its pad or outside the window {d['notes']}")
+            root = up(PitchClass(k), c.root)
+            placed = [(a, b) for a, b, pc, role in d["notes"] if role == "root"]
+            fewest = min(steps(a, b) for a in near for b in near if pitch(tonic, a, b) == int(root))
+            if len(placed) != 1 or steps(*placed[0]) != fewest:
+                bad.append(f"{where} {name}: root at {placed}, {fewest} grid steps from the tonic at best")
+            if c.bass is None and c.quality in ("", "m"):
+                (r,) = placed or [(0, 0)]
+                tri = [[r[0], r[1]], [r[0] + 1, r[1]], [r[0] + 1, r[1] - 1]] if c.quality == "" else \
+                    [[r[0], r[1]], [r[0], r[1] - 1], [r[0] + 1, r[1] - 1]]
+                if d["tris"] != [[tri, c.quality == "m"]] or d["sides"]:
+                    bad.append(f"{where} {name}: drawn {d['tris']} and sides {d['sides']}, not the one triangle {tri}")
+    return bad, n
 
 
 def chart_text(chart) -> str:
@@ -7094,12 +7147,13 @@ def check_lights_alone() -> tuple[list[str], int]:
 
 
 def check_triad_level(text: str, answer: dict) -> tuple[list[str], int]:
-    """The page at the triad level, before "With richer chords" is turned on: the moves it shows (guideMusic's
+    """The page at the triad level, before a richer level is picked in the bar: the moves it shows (guideMusic's
     triadMoves) are exactly those whose chords at the triad level are major or minor triads on their own root and whose
     name and words hold no word of a notion of the tab Richer chords (the guides' glossary, whole words, a capital
     exactly); Home and two ways back in each key: I, IV and V named as moves.spelled names the chords of The resolution
     and The amen at the triad level, V → I and IV → I their two chords, lighting the tiles of V then I, IV then I; the
-    switch off as the page opens, the parts after the cards inside what it shows."""
+    richer chords off as the page opens and on at any level past Triads, the parts after the cards inside what it
+    shows."""
     bad, n = [], 0
     words = [v for g in answer["glossary"] if g["home"] == "shapes.html" for v in g["variants"]]
     def named(t: str) -> bool:
@@ -7118,7 +7172,7 @@ def check_triad_level(text: str, answer: dict) -> tuple[list[str], int]:
         moves_want = [["V → I", [names[2], names[0]], [2, 0]], ["IV → I", [names[1], names[0]], [1, 0]]]
         if got["tiles"] != tiles or got["moves"] != moves_want:
             bad.append(f"{moves.KEYS[k]}: Home and two ways back {got}, not {tiles} {moves_want}")
-    for line in ('<input type="checkbox" id="richer">', '<div id="richer-part" data-switch hidden>', "setRicher(false);",
+    for line in ('setRicher(l !== "tri");', '<div id="richer-part" data-switch hidden>', "setRicher(false);",
                  'data-term="richer chord"', '<figure class="cad-fig" id="cad-fig">', "renderCadence();"):
         n += 1
         if line not in text:
@@ -7253,6 +7307,8 @@ def main():
             bad["voicings"].append(f"{where} {name}: bass {g['bassMidi']}, {midis} holds {sorted(held)}, "
                                    f"the chord {sorted(want)} (keyboard {lo}-{hi})")
 
+    tonnetz_bad, tonnetz_n = check_tonnetz(cases, answer["cards"], minors, answer["minors"], minor_chords)
+
     root_bad, stay_bad, stays = [], [], 0
     for where, j, (d, s), a, b, g in junctions:
         if (g["distance"], g["strong"], g["words"]) != (int(d), s, moves.root_words(d)):
@@ -7365,6 +7421,8 @@ def main():
         report("root moves", root_bad, len(junctions), " (junctions: distance, strong or weak, words)", args.verbose),
         report("voicings", bad["voicings"], len(shown), f" (exactly the chord's notes, the bass lowest, MIDI {lo} to {hi})",
                args.verbose),
+        report("tonnetz", tonnetz_bad, tonnetz_n, " (the cards on the Tonnetz: each note once on a pad of its own note, "
+               "the root nearest the tonic, a triad one triangle, every note inside the card's window)", args.verbose),
         report("stays", stay_bad, stays, " (chips of a note that stays)", args.verbose),
         report("points", point_bad, points, f" ({sum(len(m.points) for m in moves.CATALOGUE + moves.MINOR_FORMS)} points "
                f"× {len(moves.LEVELS)} levels × {len(keys)} keys, the minor forms' among them)", args.verbose),
@@ -7380,7 +7438,7 @@ def main():
                f"{len(keys)} keys × {len(moves.LEVELS)} levels, their names and the page's container)", args.verbose),
     ]
     passed.append(report("triad level", triad_bad, triad_n, f" ({len(answer['triads'])} of {n_moves} moves with triads alone; "
-                         f"Home and two ways back in {len(keys)} keys; the switch With richer chords, off)", args.verbose))
+                         f"Home and two ways back in {len(keys)} keys; richer chords off at Triads)", args.verbose))
     var_bad, var_n, var_extra = check_variations(node, page, data, code)
     passed.append(report("variations", var_bad, var_n, f" ({var_extra})", args.verbose))
     light_bad, light_n = check_lights(node, page.parent)

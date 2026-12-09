@@ -4,5 +4,8 @@
   "installCommand": "npm ci --no-audit --no-fund",
   "buildCommand": "sh scripts/vercel_build.sh",
   "outputDirectory": "out/site",
-  "redirects": [{ "source": "/start.html", "destination": "/", "permanent": false }]
+  "redirects": [
+    { "source": "/start.html", "destination": "/", "permanent": false },
+    { "source": "/fr/start.html", "destination": "/fr/", "permanent": false }
+  ]
 }

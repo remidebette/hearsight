@@ -206,13 +206,22 @@ GuideTheory.run(function () {
   // in all; and the words "keeps C and G, the root and the fifth; E moves down a half step to E♭: 1 half step in all".
   // Pure: run in Node with moveFigure.
   function noteMoves(a, b, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.chordNotes(...a), kept = Theory.held(a, b), total = Theory.halfSteps(a, b);
-    const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
     const moves = Theory.voiceLeading(a, b);
-    const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? "a half step" : n === 2 ? "a whole step" : n + " half steps");
-    const keeps = kept.length ? `keeps ${list(kept.map((p) => names[p]))}, ${list(kept.map((p) => "the " + role[notes.indexOf(p)]))}` : "keeps no note";
-    const went = moves.map((m, i) => `${names[m.from]} ${i ? "" : "moves "}${m.up ? "up" : "down"} ${how(m.steps)} to ${names[m.to]}`);
-    return { kept, moves, total, words: `${keeps}; ${list(went)}: ${total} half step${total === 1 ? "" : "s"} in all` };
+    const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? t("a half step") : n === 2 ? t("a whole step") : t("{n} half steps", { n }));
+    const the = { root: t("the root"), third: t("the third"), fifth: t("the fifth") };
+    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => names[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
+      : t("keeps no note");
+    const went = moves.map((m, i) => {
+      const v = { from: names[m.from], how: how(m.steps), to: names[m.to] };
+      if (i) return m.up ? t("{from} up {how} to {to}", v) : t("{from} down {how} to {to}", v);
+      return m.up ? t("{from} moves up {how} to {to}", v) : t("{from} moves down {how} to {to}", v);
+    });
+    const said = { keeps, went: list(went), total };
+    return { kept, moves, total, words: total === 1 ? t("{keeps}; {went}: 1 half step in all", said) : t("{keeps}; {went}: {total} half steps in all", said) };
   }
   // The chord a figure of moves starts from: the key's home chord, or the chord R of it when the other kind is
   // chosen ("from major", "from minor"); the figures of moves, H and the antiprism
@@ -236,8 +245,9 @@ GuideTheory.run(function () {
   // The bar's Tonnetz menu (GuideSound.tonnetz(), read at each press) narrows this, so that a slip does not play
   // something else: "triads", a sweep that names a chord of three notes (°, +, sus2, sus4 besides the triangles);
   // "sevenths" (the default), of up to four notes; "extensions", of any size; "all", everything, a lone note and
-  // notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed) and a
-  // lone note is a tap on the triangle it lies on. A tap on a side plays its two notes under every choice.
+  // notes that name nothing. Outside "all", a sweep keeps the longest start of it that names a chord (tzNamed). A tap
+  // on a note plays that note, and a tap on a side its two notes, under every choice. A note drawn on the Tonnetz
+  // takes the whole of its drawn circle, not only the zone round the corner (a finger's tap is wide).
   const HOLD = 180, TZ = { node: 0.17, band: 0.12 };
   const TZ_MOST = { triads: 3, sevenths: 4, extensions: Infinity, all: Infinity };
   const tzMode = () => (typeof GuideSound !== "undefined" && GuideSound.tonnetz ? GuideSound.tonnetz() : "sevenths");
@@ -367,7 +377,7 @@ GuideTheory.run(function () {
     const layer = document.createElementNS(ns, "g");
     layer.setAttribute("class", "tz-built");
     layer.setAttribute("aria-hidden", "true");
-    let geo = null, items = [], first = null, mode = "sevenths", swallowUntil = 0, start = null, timer = 0, held = false;
+    let geo = null, items = [], mode = "sevenths", swallowUntil = 0, start = null, timer = 0, held = false;
     const toSvg = (p) => { const m = svg.getScreenCTM().inverse(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]; };
     const mk = (tag, attrs) => { const e = layer.appendChild(document.createElementNS(ns, tag)); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
     function draw(label) {
@@ -415,14 +425,14 @@ GuideTheory.run(function () {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "tz-again";
-        button.title = "Play it again";
+        button.title = typeof GuideSite === "object" && GuideSite.t ? GuideSite.t("Play it again") : "Play it again";
         button.textContent = "▶ " + text;
         button.addEventListener("click", again);
         line.replaceChildren(button);
       });
     }
     function add(x, y) {
-      const h = tzHit(geo, x, y);
+      const h = tzDrawnNote(x, y) || tzHit(geo, x, y);
       if (!h || items.some((i) => i.id === h.id)) return;
       // a part that brings no new note is passed over (the way from a triangle to one of its corners)
       const before = new Set(items.flatMap((i) => i.notes)), fresh = h.notes.filter((p) => !before.has(p));
@@ -433,33 +443,41 @@ GuideTheory.run(function () {
     }
     // the name shown while sweeping: the chord that a release would play now
     function label() { const kept = tzNamed(items, mode); return kept.length ? tzBuilt(kept, names).name : ""; }
+    // A note drawn on the drawing (an element with data-pc) under the point, as the corner it stands on: the whole
+    // drawn circle is the note's, a finger's tap on its edge too; null when none is there
+    function tzDrawnNote(x, y) {
+      const el = document.elementFromPoint(x, y)?.closest("[data-pc]");
+      if (!el || !svg.contains(el) || el.matches(".tr")) return null;
+      const pc = +el.dataset.pc, near = (n) => Math.hypot(n.at[0] - x, n.at[1] - y);
+      const node = geo.nodes.filter((n) => n.pc === pc && near(n) < 0.35 * geo.size).sort((a, b) => near(a) - near(b))[0];
+      return node ? { kind: "note", id: "n" + node.at.join(","), notes: [node.pc], left: node.pc, at: [node.at] } : null;
+    }
     function begin(x, y) {
       mode = tzMode();
-      geo = tzGeometry(svg); clear(); first = [x, y]; add(x, y); return items.length > 0;
+      geo = tzGeometry(svg); clear(); add(x, y); return items.length > 0;
     }
     // the end of a press: a lone triangle is the drawing's own tap (its click, sent here when the press held it back);
     // anything else is a chord built
     function end(sendClick) {
       const got = items;
       if (!got.length) return;
-      // a lone triangle, or a lone note drawn as a button of its own, keeps the drawing's own tap; unless the menu
-      // says "all", a lone note is a tap on the triangle it lies on (a slip near a triangle's edge)
+      // a lone triangle, or a lone note drawn as a button of its own, keeps the drawing's own tap; another lone note
+      // plays alone (below)
       const button = got.length === 1 && got[0].kind === "note"
         ? document.elementFromPoint(...got[0].at[0])?.closest('[data-pc][role="button"]') : null;
-      const under = got.length === 1 && mode !== "all" && got[0].kind === "note" ? tzTri(geo, ...first) : null;
-      const lone = got.length > 1 ? null : got[0].kind === "triangle" ? got[0].tri.el : button || (under && under.el);
+      const lone = got.length > 1 ? null : got[0].kind === "triangle" ? got[0].tri.el : button;
       if (lone && svg.contains(lone)) {
         clear();
         // a mouse's own click lands on what is under it, maybe a note or a side drawn over the triangle: sent here
         // (and a click the browser still makes of a long touch is not a second tap)
-        if (sendClick || (under && lone === under.el)) {
+        if (sendClick) {
           lone.dispatchEvent(new MouseEvent("click", { bubbles: true }));
           swallowUntil = performance.now() + 500;
         }
         return;
       }
       swallowUntil = performance.now() + 500;
-      // a lone side plays its two notes whatever the menu; a sweep that names nothing plays nothing unless it says "all"
+      // a lone note or side plays its notes whatever the menu; a sweep that names nothing plays nothing unless it says "all"
       const kept = got.length > 1 ? tzNamed(got, mode) : got;
       if (!kept.length) { clear(); return; }
       items = kept;
@@ -575,8 +593,10 @@ GuideTheory.run(function () {
     const shape = loop.length === 4 ? Theory.shape(roots) : null;
     const at = shape ? [...new Set(loop.filter((c, i) => shape.roles[i] === "destination")
       .map((c) => label(c) + (mark ? " (" + mark(c) + ")" : "")))] : [];
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     return { home: Theory.positionsLine(roots, home.root, names, !!home.min), shape,
-      arrives: shape ? (at.length ? "arrives on " + at.join(" and ") : "keeps moving") : null };
+      arrives: shape ? (at.length ? t("arrives on {chords}", { chords: at.reduce((x, y) => t("{a} and {b}", { a: x, b: y })) }) : t("keeps moving")) : null };
   }
 
   // A clock of the twelve notes (docs/notes.html, chords.html, shapes.html): C at the top, round by half steps or, with `fifths`,

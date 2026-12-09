@@ -1,0 +1,10 @@
+# theory.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Hearsight guides
+fr: 
+
+en: The guides have moved
+fr: 
+
+en: What this page held is now on the pages of the guides: <a href="start.html">Start</a>, <a href="notes.html#clock">Notes</a>, <a href="change.html#exquis">On the Exquis</a> and <a href="proofs.html#sources">Sources</a>.
+fr: 

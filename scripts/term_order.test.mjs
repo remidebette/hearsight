@@ -148,7 +148,7 @@ describe("a chip", () => {
     const pop = document.querySelector(".term-pop");
     expect(pop.textContent).toContain(g.def);
     expect(pop.querySelector("a").getAttribute("href")).toBe("change.html#tonnetz");
-    expect(pop.querySelector("a").textContent).toContain("The map of chords");
+    expect(pop.querySelector("a").textContent).toContain("The grid of chords");
     expect(a.getAttribute("aria-expanded")).toBe("true");
     expect(tap()).toBe(false);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
