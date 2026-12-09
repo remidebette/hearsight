@@ -2197,6 +2197,10 @@ MUTANTS = [
      'role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 2 ? "three" : "two"',
      "figure 3f lights the chords keeping two notes as the one keeping three"),
     ("docs/chains.html", "      keep = keep === 3 ? 2 : 3;", "", "figure 3f's chain keeps three notes, or two, at every step"),
+    ("docs/chains.html", "!points.some((p) => hits(b, p.px)) && !tags.some", "!tags.some",
+     "figure 3f's name tags put over the notes"),
+    ("docs/chains.html", "box: free.find(inside) || free[0] || at([0, 0])", "box: at([0, 0])",
+     "figure 3f's name tags left where they fall, over each other"),
     # The ladder (hearsight/variations.py: key_seventh, ninth_of, ladder; theory.js's port)
     ("hearsight/variations.py", '        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"',
      '        q = "7" if after is not None and _dist(c.root, after.root) == FIFTH else "maj7"',

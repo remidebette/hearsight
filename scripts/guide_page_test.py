@@ -204,7 +204,8 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                (cut from the page with GOLLIN_EYE and run in Node with theory.js) from each of the 12 notes with
                nothing and each chord of the block chosen: the 27 notes (shapes.gollin_note), the 16 tetrahedra and
                their chords (gollin_chord), each tetrahedron's four notes its chord's, two sharing at most an edge, the
-               same block whatever is chosen; the chords lit (shapes.seventh_flips: three notes kept, then two), the
+               same block whatever is chosen; the name tags of the chords lit apart from each other and the
+               notes (first view); the chords lit (shapes.seventh_flips: three notes kept, then two), the
                three-note flip a whole step, the chain Play walks and the words
   dance        the theory guide's figure of the ring of augmented triads: its own danceFigure (cut from the page and
                run in Node with theory.js) with no chord, each of the 28 chords and every pair: the ring
@@ -2731,21 +2732,22 @@ def check_cycle_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     return bad, n, f"{at} cycles"
 
 
-# The theory guide's gollinFigure (sent as text, with GOLLIN_EYE) with theory.js: from each of the 12 notes, nothing
-# chosen and then each of the 16 chords of the block, at one angle, and nothing chosen straight on (turn and tilt 0)
+# The theory guide's gollinFigure (sent as text, with GOLLIN_EYE and the sizes beside it) with theory.js: from each of
+# the 12 notes, nothing chosen and then each of the 16 chords of the block, at the figure's first angles (turn, tilt),
+# and nothing chosen straight on (turn and tilt 0)
 GOLLIN_RUNNER = r"""
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names } = JSON.parse(input);
+  const { code, theory, names, turn, tilt } = JSON.parse(input);
   const Theory = require(theory);
   const gollinFigure = new Function("Theory", code + "\nreturn gollinFigure;")(Theory);
   const out = [];
   for (let o = 0; o < Theory.N; o++) {
-    const plain = gollinFigure(o, null, names, -0.55, 0.4);
+    const plain = gollinFigure(o, null, names, turn, tilt);
     out.push({ o, chosen: null, f: plain, flat: gollinFigure(o, null, names, 0, 0) });
-    for (const x of plain.tets) out.push({ o, chosen: x.chord, f: gollinFigure(o, x.chord, names, -0.55, 0.4) });
+    for (const x of plain.tets) out.push({ o, chosen: x.chord, f: gollinFigure(o, x.chord, names, turn, tilt) });
   }
   process.stdout.write(JSON.stringify(out));
 });
@@ -2762,21 +2764,25 @@ def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     chosen (none: the 7 on the home note), the 7 and ø7 of seventh_flips sharing three notes and those sharing two
     among the block's; the three-note flip first of seventh_flips, one note moving a whole step. The chain: from the
     chord chosen, inside the block, each chord once, the flips keeping three and two notes in turn (two first only
-    where the three-note flip is outside the block), stopping only where the block holds no next flip. The words."""
+    where the three-note flip is outside the block), stopping only where the block holds no next flip. The words.
+    The name tags, at the figure's first angles (GL_TURN, GL_TILT): one on each chord lit, none on the others; no two
+    overlapping, none over a note's circle (each tag a box GL_TAG high, its width from its name at GL_CHAR a letter,
+    and 2 px between), all inside the drawing's bounds, which are the same whatever is chosen."""
     text = theory_text(docs)
     found = re.search(FUNCTION.format("gollinFigure"), text, re.M | re.S)
-    eye = re.search(r"^  const GOLLIN_EYE = ([\d.]+);$", text, re.M)
-    if not found or not eye:
-        return ["the theory guide: no function gollinFigure or no GOLLIN_EYE in its main script"], 1, ""
+    eye = re.search(r"^  const GOLLIN_EYE = ([\d.]+), GL_R = [\d.]+, GL_NOTE = ([\d.]+), GL_TAG = ([\d.]+), GL_CHAR = ([\d.]+);$", text, re.M)
+    angles = re.search(r"^  const GL_TURN = (-?[\d.]+), GL_TILT = (-?[\d.]+);", text, re.M)
+    if not found or not eye or not angles:
+        return ["the theory guide: no function gollinFigure, GOLLIN_EYE with its sizes or GL_TURN in its main script"], 1, ""
     names = list(SHARP_NAMES)
     done = subprocess.run([node, "-e", GOLLIN_RUNNER], input=json.dumps({"code": eye.group(0) + "\n" + found.group(0),
-                          "theory": shared_files(docs)["theory"], "names": names}), capture_output=True, text=True,
-                          encoding="utf-8", cwd=ROOT)
+                          "theory": shared_files(docs)["theory"], "names": names, "turn": float(angles.group(1)),
+                          "tilt": float(angles.group(2))}), capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
         return [f"the theory guide's gollinFigure failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
     got = json.loads(done.stdout)
     from hearsight import shapes  # noqa: PLC0415
-    E = float(eye.group(1))
+    E, note_r, tag_h, char_w = (float(eye.group(k)) for k in (1, 2, 3, 4))
     bad: list[str] = []
     n = 0
     item = lambda c: [int(c.root), c.shape]  # noqa: E731
@@ -2813,8 +2819,8 @@ def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         if wrong:
             bad.append(f"{where}: {wrong}")
             continue
-        fixed = ([[p["at"], p["pc"], p["xy"], p["z"]] for p in f["points"]],
-                 [{k: v for k, v in x.items() if k != "role"} for x in f["tets"]])
+        fixed = ([[p["at"], p["pc"], p["xy"], p["px"], p["z"]] for p in f["points"]],
+                 [{k: v for k, v in x.items() if k != "role"} for x in f["tets"]], f["box"])
         if blocks.setdefault(int(o), fixed) != fixed:
             bad.append(f"{where}: the block differs from the one with another chord chosen (a tap moves the grid)")
         if "flat" in case:
@@ -2855,6 +2861,26 @@ def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         elif any(len(fl.kept) == (first if len(kept) % 2 == 0 else 5 - first) and fl.chord in block and fl.chord not in ch
                  for fl in shapes.seventh_flips(ch[-1]) or []):
             bad.append(f"{where}: the chain {[shapes.name(c) for c in ch]} stops where the block holds its next flip")
+        # the name tags: one on each chord lit, apart from each other and from the notes, inside the bounds
+        n += 1
+        tags = f["tags"]
+        bx, by, bw, bh = f["box"]
+        if sorted(u["id"] for u in tags) != sorted(i for i, r in want_roles.items() if r) or tags[0]["id"] != block[on]["id"]:
+            bad.append(f"{where}: name tags on {[u['id'] for u in tags]}, not on the chords lit (the chord chosen first)")
+        for u in tags:
+            x, y, w, h = u["box"]
+            if h != tag_h or w < len(u["name"]) * char_w:
+                bad.append(f"{where}: the tag {u['name']} is {w} by {h}, too small for its name")
+            if not (bx <= x - w / 2 and x + w / 2 <= bx + bw and by <= y - h / 2 and y + h / 2 <= by + bh):
+                bad.append(f"{where}: the tag {u['name']} at {u['box']} leaves the drawing {f['box']}")
+            for p in f["points"]:
+                px, py = p["px"]
+                if math.hypot(max(abs(px - x) - w / 2, 0), max(abs(py - y) - h / 2, 0)) < note_r + 2:
+                    bad.append(f"{where}: the tag {u['name']} at {u['box']} covers the note {names[p['pc']]} at {p['px']}")
+        for u, v in itertools.combinations(tags, 2):
+            (x1, y1, w1, h1), (x2, y2, w2, h2) = u["box"], v["box"]
+            if abs(x1 - x2) < (w1 + w2) / 2 + 2 and abs(y1 - y2) < (h1 + h2) / 2 + 2:
+                bad.append(f"{where}: the tags {u['name']} and {v['name']} overlap")
         # the words
         twos = [x["name"] for x in f["tets"] if want_roles[x["id"]] == "two"]
         listed = twos[0] if len(twos) == 1 else f"{', '.join(twos[:-1])} and {twos[-1]}"
@@ -7677,7 +7703,7 @@ def main():
     passed.append(report("gollin", gollin_bad, gollin_n, f" (the theory guide's gollinFigure on {gollin_size}: the block's "
                          "notes and tetrahedra (shapes.gollin_note, gollin_chord), its chords lit round the one chosen "
                          "(shapes.seventh_flips), the same block for every choice, two tetrahedra at most an edge apart, "
-                         "the chain three and two notes kept in turn, the words)", args.verbose))
+                         "the chain three and two notes kept in turn, the words, the name tags clear of each other and the notes)", args.verbose))
     dance_bad, dance_n, dance_size = check_dance_figure(node, page.parent)
     passed.append(report("dance", dance_bad, dance_n, f" (the theory guide's danceFigure on {dance_size}: the ring of "
                          "triads.ring, the 48 lines of triads.neighbours, the chords one half step from the one clicked, "
