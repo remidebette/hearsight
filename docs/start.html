@@ -255,6 +255,8 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     : `<a href="#${e.id}" aria-label="${i ? GuideSite.t("Step {n}", { n: ++n }) : GuideSite.t("The title")}"></a>`).join("");
   const marks = [...rail.children];
   const cards = steps.map((e) => e.querySelector(".st-card")).filter(Boolean);   // the gap (st-gap) has none
+  // the morph's ends: the loop's step and the map's, between them the page scrolls freely (the step player, below)
+  const FROM = 3, TO = 7;
   const cue = story.querySelector(".st-cue");
   const loopBtn = story.querySelector(".st-loop");
   // the top block lies over the stage (theory_pages.css): its height for the opening card
@@ -371,9 +373,15 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     // it) as their step's slide leaves
     const H = innerHeight, narrow = svg.getBoundingClientRect().left < 40;
     for (const c of cards) {
+      // the cards at the morph's ends stay where they are as the morph is scrolled, fading quickly, rather than
+      // floating over the drawing with the page
+      const st = c.closest(".st-step"), at = steps.indexOf(st), top = st.getBoundingClientRect().top;
+      const held = (at === FROM && top < 0 && top > -H) || (at === TO && top > 0 && top < H);
+      c.style.transform = held ? `translateY(${(-top).toFixed(1)}px)` : "";
       const r = c.getBoundingClientRect();
       // the opening card fades as the story starts, wherever it is
-      const o = c === cards[0] ? 1 - span(s, 0.3, 0.85)
+      const o = held ? clamp(1 - Math.abs(top) / (H * 0.2))
+        : c === cards[0] ? 1 - span(s, 0.3, 0.85)
         : narrow ? clamp(1 - Math.abs(c.closest(".st-step").getBoundingClientRect().top) / (H * 0.45))
         : clamp(Math.min(r.bottom / (H * 0.3), (H - r.top) / (H * 0.3)));
       c.style.opacity = o.toFixed(3);
@@ -404,7 +412,7 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // (the next card's slides then take over); a scroll that stops within a quarter screen of the card it was heading
   // for glides onto it. Below the story the page scrolls as any page; a scroll that ends between two card steps (the
   // scroll bar, scrolling up out of the page below) is carried to the nearer one.
-  const STEP = 700, MORPH = 1400, PAUSE = 450, FASTEST = 1.5, FROM = 3, TO = 7;
+  const STEP = 700, MORPH = 1400, PAUSE = 450, FASTEST = 1.5;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
   let moving = null, quietAt = 0, again = 0;
