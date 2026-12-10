@@ -351,7 +351,10 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
       step = now;
       // a new step starts with nothing lit (but C, E and G ringed, by the stylesheet)
       for (const n of svg.querySelectorAll(".snd, .tr.on")) n.classList.remove("snd", "on");
-      marks.forEach((m, i) => m.toggleAttribute("aria-current", i === step));
+      // the steps of the morph have no mark of their own: the last mark before them stays lit
+      let lit = step;
+      while (lit > 0 && marks[lit].hidden) lit--;
+      marks.forEach((m, i) => m.toggleAttribute("aria-current", i === lit));
       for (const t of tris.children) t.setAttribute("tabindex", step >= TRIS ? 0 : -1);
       const open = document.querySelector(".gx-open-btn");
       if (open) open.classList.toggle("st-call", step === steps.length - 1);
