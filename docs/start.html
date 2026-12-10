@@ -330,7 +330,7 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
       d.g.style.pointerEvents = o > 0.4 ? "auto" : "none";
     }
     for (const c of chroma) {
-      c.style.setProperty("--drawn", span(t, 3.55, 3.75).toFixed(3));
+      c.style.setProperty("--drawn", span(t, 3.4, 3.6).toFixed(3));   // whole when the runs have landed (step 6)
       c.style.opacity = gone.toFixed(3);
     }
     restIn.style.opacity = rest.toFixed(3);
@@ -397,10 +397,12 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // The steps are slides. Inside the story a wheel turn, a swipe or a key (arrows, Page Up and Down, space) goes one
   // step on or back, and the page itself moves there at a set pace, the drawing following: a step of the journey to
   // the map (steps 3 to 8) takes MORPH ms, any other STEP ms, so that the morph can be watched however hard the wheel
-  // is turned. Turns that come while a move plays are the same turn; the page then rests PAUSE ms on the step, and a
-  // wheel still turning after that (or a trackpad's glide) goes on to the next one. Below the story the page scrolls as any page; a scroll that ends between two steps (the
-  // scroll bar, scrolling up out of the page below) is carried to the nearer one.
-  const STEP = 700, MORPH = 1400, PAUSE = 450;
+  // is turned. The morph's own steps (no card) are passed through in one move from the loop's step to the map's,
+  // slowing down at each without stopping (GLIDE). Turns that come while a move plays are the same turn; the page then
+  // rests PAUSE ms on the step, and a wheel still turning after that (or a trackpad's glide) goes on to the next one.
+  // Below the story the page scrolls as any page; a scroll that ends between two steps (the scroll bar, scrolling up
+  // out of the page below) is carried to the nearer one.
+  const STEP = 700, MORPH = 1400, PAUSE = 450, GLIDE = 0.8;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
   let moving = null, quietAt = 0, again = 0;
@@ -409,17 +411,21 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     const y0 = scrollY, y1 = Math.round(topOf(i));
     if (Math.abs(y1 - y0) < 2) return;
     const morph = Math.max(i, from) >= 4 && Math.min(i, from) >= 3 && Math.max(i, from) <= 8;
-    const ms = still.matches ? 1 : (morph ? MORPH : STEP) * Math.min(2, Math.max(1, Math.abs(i - from)));
+    // across the morph's own steps (no card) the page slows down at each, without stopping: n segments, the speed
+    // at each step 1 - GLIDE of the mean (and the same at the ends, so as not to start with a jolt)
+    const n = Math.abs(i - from), through = n > 1 && steps.slice(Math.min(i, from) + 1, Math.max(i, from)).every((e) => e.classList.contains("st-gap"));
+    const ms = still.matches ? 1 : (morph ? MORPH : STEP) * (through ? n : Math.min(2, Math.max(1, n)));
     const t0 = performance.now(), go = { i, from, dir: Math.sign(i - from) };
     moving = go;
     const frame = (now) => {
       if (moving !== go) return;
-      const k = clamp((now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+      const k = clamp((now - t0) / ms), u = k * n;
+      const e = through ? (u - (GLIDE * Math.sin(2 * Math.PI * u)) / (2 * Math.PI)) / n : k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
       if (k < 1) { requestAnimationFrame(frame); return; }
       moving = null;
       // a swipe that came during the move goes on at once, as a finger swiping again and again expects
-      if (again) { const d = again; again = 0; playTo(i + d, i); } else quietAt = performance.now() + PAUSE;
+      if (again) { const d = again; again = 0; let j = i + d; while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += d; playTo(j, i); } else quietAt = performance.now() + PAUSE;
     };
     requestAnimationFrame(frame);
   }
@@ -438,7 +444,10 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     if (!inStory(dir)) return false;
     if (!swipe && performance.now() < quietAt) return true;
     const i = here(), at = Math.abs(topOf(i) - scrollY) < 3;
-    playTo(dir > 0 ? i + 1 : at ? i - 1 : i, i);
+    // the morph's steps (st-gap, no card) are passed through, slowing down, not stopped at
+    let j = dir > 0 ? i + 1 : at ? i - 1 : i;
+    while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += dir;
+    playTo(j, i);
     return true;
   }
   // only what happens over the story itself: the Instrument's panel and the page below scroll as their own
