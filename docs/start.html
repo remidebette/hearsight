@@ -400,30 +400,40 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   const STEP = 700, MORPH = 1400, PAUSE = 450;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
-  let moving = null, quietAt = 0;
+  let moving = null, quietAt = 0, again = 0;
   function playTo(i, from) {
     i = Math.max(0, Math.min(last, i));
     const y0 = scrollY, y1 = Math.round(topOf(i));
     if (Math.abs(y1 - y0) < 2) return;
     const morph = Math.max(i, from) >= 4 && Math.min(i, from) >= 3 && Math.max(i, from) <= 8;
     const ms = still.matches ? 1 : (morph ? MORPH : STEP) * Math.min(2, Math.max(1, Math.abs(i - from)));
-    const t0 = performance.now(), go = { i };
+    const t0 = performance.now(), go = { i, from, dir: Math.sign(i - from) };
     moving = go;
     const frame = (now) => {
       if (moving !== go) return;
       const k = clamp((now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
-      if (k < 1) requestAnimationFrame(frame); else { moving = null; quietAt = performance.now() + PAUSE; }
+      if (k < 1) { requestAnimationFrame(frame); return; }
+      moving = null;
+      // a swipe that came during the move goes on at once, as a finger swiping again and again expects
+      if (again) { const d = again; again = 0; playTo(i + d, i); } else quietAt = performance.now() + PAUSE;
     };
     requestAnimationFrame(frame);
   }
   // the step the page is on (or the last one above it) and whether a move from here stays in the story
   const here = () => { let i = 0; for (let k = 0; k <= last; k++) if (topOf(k) <= scrollY + 2) i = k; return i; };
   const inStory = (dir) => (dir > 0 ? scrollY < topOf(last) - 2 : scrollY > 2 && scrollY <= topOf(last) + 2);
-  function turn(dir) {
+  // dir: 1 down the story, -1 up; swipe: a finger's swipe, which a move under way never swallows: one the same way
+  // is kept for when it ends (one only), one the other way turns the move back
+  function turn(dir, swipe = false) {
+    if (moving && swipe) {
+      if (dir === moving.dir) again = dir;
+      else { again = 0; playTo(moving.from, moving.i); }
+      return true;
+    }
     if (moving) return true;
     if (!inStory(dir)) return false;
-    if (performance.now() < quietAt) return true;
+    if (!swipe && performance.now() < quietAt) return true;
     const i = here(), at = Math.abs(topOf(i) - scrollY) < 3;
     playTo(dir > 0 ? i + 1 : at ? i - 1 : i, i);
     return true;
@@ -439,10 +449,9 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     const dir = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (dir && (e.key !== " " || !e.target.closest("button, a, summary")) && turn(dir)) e.preventDefault();
   });
-  // a finger: a swipe is one step; a finger held still first on the map (a sweep) is not
+  // a finger: a swipe is one step, a new touch never stops a move; a finger held still first on the map (a sweep) is not
   let touch = null;
   addEventListener("touchstart", (e) => {
-    moving = null;
     // a finger held still on the map's triangles, once they are shown, sweeps a chord (docs/theory_pages.js); anywhere
     // else, the piano too, a slow swipe is still a swipe
     touch = e.touches.length === 1 && over(e) ? { y: e.touches[0].clientY, t: performance.now(), still: true, story: inStory(1) || inStory(-1),
@@ -463,7 +472,7 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     touch = null;
     if (!t || !t.story || t.still !== false) return;
     const dy = e.changedTouches[0].clientY - t.y;
-    if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1);
+    if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1, true);
   });
   // a scroll that stops between two steps (the scroll bar, the page below scrolled up into the story) is carried on
   let settle = 0;
