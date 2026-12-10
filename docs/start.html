@@ -394,15 +394,17 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   if (window.ResizeObserver) new ResizeObserver(() => { s = -1; later(); }).observe(svg);
   read();
 
-  // The steps are slides. Inside the story a wheel turn, a swipe or a key (arrows, Page Up and Down, space) goes one
-  // step on or back, and the page itself moves there at a set pace, the drawing following: a step of the journey to
-  // the map (steps 3 to 8) takes MORPH ms, any other STEP ms, so that the morph can be watched however hard the wheel
-  // is turned. The morph's own steps (no card) are passed through in one move from the loop's step to the map's,
-  // slowing down at each without stopping (GLIDE). Turns that come while a move plays are the same turn; the page then
-  // rests PAUSE ms on the step, and a wheel still turning after that (or a trackpad's glide) goes on to the next one.
-  // Below the story the page scrolls as any page; a scroll that ends between two steps (the scroll bar, scrolling up
-  // out of the page below) is carried to the nearer one.
-  const STEP = 700, MORPH = 1400, PAUSE = 450, GLIDE = 0.8, FASTEST = 2;
+  // The card steps are slides; the morph is scrolled. Inside the story a wheel turn, a swipe or a key (arrows, Page Up
+  // and Down, space) goes one card on or back, and the page itself moves there at a set pace (STEP ms, MORPH for the
+  // map's triangles, 7 to 8), the drawing following. Turns that come while a move plays are the same turn; the page
+  // then rests PAUSE ms on the step, and a wheel still turning after that (or a trackpad's glide) goes on.
+  // Between the loop's step (3) and the map's (7), the morph's own steps (st-gap, no card), the page scrolls as any
+  // page and the drawing follows the finger or the wheel both ways, a little scroll moving it a little: the morph can
+  // be watched at the reader's own pace and rested anywhere. A wheel that reaches 3 or 7 stops there for PAUSE ms
+  // (the next card's slides then take over); a scroll that stops within a quarter screen of the card it was heading
+  // for glides onto it. Below the story the page scrolls as any page; a scroll that ends between two card steps (the
+  // scroll bar, scrolling up out of the page below) is carried to the nearer one.
+  const STEP = 700, MORPH = 1400, PAUSE = 450, FASTEST = 1.5, FROM = 3, TO = 7;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
   let moving = null, quietAt = 0, again = 0;
@@ -413,10 +415,9 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     const y0 = scrollY, y1 = Math.round(topOf(i));
     if (Math.abs(y1 - y0) < 2) return;
     const morph = Math.max(i, from) >= 4 && Math.min(i, from) >= 3 && Math.max(i, from) <= 8;
-    // across the morph's own steps (no card) the page slows down at each, without stopping: n segments, the speed
-    // at each step 1 - GLIDE of the mean (and the same at the ends, so as not to start with a jolt)
-    const n = Math.abs(i - from), through = n > 1 && steps.slice(Math.min(i, from) + 1, Math.max(i, from)).every((e) => e.classList.contains("st-gap"));
-    const ms = still.matches ? 1 : (morph ? MORPH : STEP) * (through ? n : Math.min(2, Math.max(1, n)));
+    // a part of a step (a scroll carried on to where it was heading) takes its part of the time, not less than a third
+    const n = Math.abs(i - from), part = Math.max(0.35, Math.min(1, Math.abs(y1 - y0) / innerHeight));
+    const ms = still.matches ? 1 : (morph ? MORPH : STEP) * Math.min(2, Math.max(1, n)) * part;
     const go = { i, from, dir: Math.sign(i - from), rate: Math.min(FASTEST, rate) };
     let k = 0, then = performance.now();
     moving = go;
@@ -424,19 +425,23 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
       if (moving !== go) return;
       k = clamp(k + ((now - then) * go.rate) / ms);
       then = now;
-      const u = k * n;
-      const e = through ? (u - (GLIDE * Math.sin(2 * Math.PI * u)) / (2 * Math.PI)) / n : k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+      const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
       if (k < 1) { requestAnimationFrame(frame); return; }
       moving = null;
       // a swipe that came during the move goes on at once, as a finger swiping again and again expects
-      if (again) { const d = again; again = 0; let j = i + d; while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += d; playTo(j, i, go.rate); } else quietAt = performance.now() + PAUSE;
+      // (not into the morph, which is scrolled)
+      const d = again;
+      again = 0;
+      if (d && !free(d)) playTo(i + d, i, go.rate); else quietAt = performance.now() + PAUSE;
     };
     requestAnimationFrame(frame);
   }
   // the step the page is on (or the last one above it) and whether a move from here stays in the story
   const here = () => { let i = 0; for (let k = 0; k <= last; k++) if (topOf(k) <= scrollY + 2) i = k; return i; };
   const inStory = (dir) => (dir > 0 ? scrollY < topOf(last) - 2 : scrollY > 2 && scrollY <= topOf(last) + 2);
+  // whether a scroll that way from here is the morph's, scrolled freely
+  const free = (dir) => (dir > 0 ? scrollY >= topOf(FROM) - 2 && scrollY < topOf(TO) - 2 : scrollY > topOf(FROM) + 2 && scrollY <= topOf(TO) + 2);
   // dir: 1 down the story, -1 up; swipe: a finger's swipe, which a move under way never swallows: one the same way
   // is kept for when it ends (one only), one the other way turns the move back
   const hurry = (by) => { if (moving) moving.rate = Math.min(FASTEST, moving.rate * by); };
@@ -444,18 +449,16 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // is at its fastest, keeps the next step for when it ends
   function turn(dir, swipe = false, rate = 1) {
     if (moving && swipe) {
-      if (dir === moving.dir) { if (moving.rate >= FASTEST) again = dir; else hurry(1.5); }
+      if (dir === moving.dir) { if (moving.rate >= FASTEST) again = dir; else hurry(1.25); }
       else { again = 0; playTo(moving.from, moving.i); }
       return true;
     }
     if (moving) return true;
     if (!inStory(dir)) return false;
     if (!swipe && performance.now() < quietAt) return true;
+    if (free(dir)) return false;
     const i = here(), at = Math.abs(topOf(i) - scrollY) < 3;
-    // the morph's steps (st-gap, no card) are passed through, slowing down, not stopped at
-    let j = dir > 0 ? i + 1 : at ? i - 1 : i;
-    while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += dir;
-    playTo(j, i, rate);
+    playTo(dir > 0 ? i + 1 : at ? i - 1 : i, i, rate);
     return true;
   }
   // only what happens over the story itself: the Instrument's panel and the page below scroll as their own
@@ -463,8 +466,15 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   addEventListener("wheel", (e) => {
     if (!over(e) || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
     // a wheel turned on hard the same way while a move plays (a mouse's clicks, not a trackpad's soft glide) hurries it
-    if (moving && Math.sign(e.deltaY) === moving.dir && Math.abs(e.deltaY) >= 50) hurry(1.25);
-    if (turn(Math.sign(e.deltaY))) e.preventDefault();
+    const dir = Math.sign(e.deltaY);
+    if (moving && dir === moving.dir && Math.abs(e.deltaY) >= 50) hurry(1.25);
+    // a wheel scrolling the morph stops at its end, the card's step, rather than running past it
+    if (!moving && free(dir)) {
+      const end = topOf(dir > 0 ? TO : FROM), past = dir > 0 ? scrollY + e.deltaY >= end : scrollY + e.deltaY <= end;
+      if (past && performance.now() >= quietAt) { e.preventDefault(); scrollTo({ top: end, behavior: "instant" }); quietAt = performance.now() + PAUSE; }
+      return;
+    }
+    if (turn(dir)) e.preventDefault();
   }, { passive: false });
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
@@ -484,6 +494,9 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     const dy = e.touches[0].clientY - touch.y;
     if (touch.still === true && Math.abs(dy) > 10) touch.still = touch.drawing && performance.now() - touch.t >= 180 ? "held" : false;
     if (touch.still === "held") return;
+    // a finger in the morph scrolls it as any page (decided at its first move)
+    if (touch.free === undefined && dy) touch.free = free(dy < 0 ? 1 : -1);
+    if (touch.free) return;
     // the page's own scroll is held from the first move (once a phone has started scrolling, it no longer lets a
     // page stop it, and the swipe would scroll and then step too); not past the last step going down, nor going
     // up from the page below the story
@@ -492,22 +505,34 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   addEventListener("touchend", (e) => {
     const t = touch;
     touch = null;
-    if (!t || !t.story || t.still !== false) return;
+    if (t && t.free) settleSoon();   // its last scroll came while the finger was down
+    if (!t || !t.story || t.still !== false || t.free) return;
     const dy = e.changedTouches[0].clientY - t.y;
     // a flick's speed (px/ms): from 1.5 on, the move starts faster, up to FASTEST
     if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1, true, Math.max(1, Math.abs(dy) / Math.max(1, performance.now() - t.t) / 1.5));
   });
-  // a scroll that stops between two steps (the scroll bar, the page below scrolled up into the story) is carried on
-  let settle = 0;
+  // a scroll that stops between two card steps (the scroll bar, the page below scrolled up into the story) is carried
+  // to the nearer; one that stops in the morph rests there, unless within a quarter screen of the end it was heading for
+  let settle = 0, lastY = scrollY, heading = 0;
   addEventListener("scroll", () => {
+    if (Math.abs(scrollY - lastY) > 1) heading = Math.sign(scrollY - lastY);
+    lastY = scrollY;
+    if (!moving && !touch) settleSoon();
+  }, { passive: true });
+  function settleSoon() {
     clearTimeout(settle);
-    if (moving || touch) return;
     settle = setTimeout(() => {
       if (moving || touch || scrollY >= topOf(last) - 2) return;
+      const a = topOf(FROM), b = topOf(TO);
+      if (scrollY > a + 2 && scrollY < b - 2) {
+        const end = heading > 0 ? b : a;
+        if (Math.abs(end - scrollY) < innerHeight / 4) playTo(heading > 0 ? TO : FROM, heading > 0 ? TO - 1 : FROM + 1);
+        return;
+      }
       const i = here(), next = Math.min(last, i + 1);
       playTo(scrollY - topOf(i) < topOf(next) - scrollY ? i : next, i);
     }, 160);
-  }, { passive: true });
+  }
   document.getElementById("st-open").addEventListener("click", () => { const b = document.querySelector(".gx-open-btn"); if (b) b.click(); });
 
   TheoryPages.run(function (g) {
