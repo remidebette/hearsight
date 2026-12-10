@@ -449,7 +449,9 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   const here = () => { let i = 0; for (let k = 0; k <= last; k++) if (topOf(k) <= scrollY + 2) i = k; return i; };
   const inStory = (dir) => (dir > 0 ? scrollY < topOf(last) - 2 : scrollY > 2 && scrollY <= topOf(last) + 2);
   // whether a scroll that way from here is the morph's, scrolled freely
-  const free = (dir) => (dir > 0 ? scrollY >= topOf(FROM) - 2 && scrollY < topOf(TO) - 2 : scrollY > topOf(FROM) + 2 && scrollY <= topOf(TO) + 2);
+  // (a few pixels either side of an end count as on it: a phone's scroll is not always exactly on a step)
+  const edge = () => Math.max(3, innerHeight * 0.02);
+  const free = (dir) => (dir > 0 ? scrollY >= topOf(FROM) - edge() && scrollY < topOf(TO) - edge() : scrollY > topOf(FROM) + edge() && scrollY <= topOf(TO) + edge());
   // dir: 1 down the story, -1 up; swipe: a finger's swipe, which a move under way never swallows: one the same way
   // is kept for when it ends (one only), one the other way turns the move back
   const hurry = (by) => { if (moving) moving.rate = Math.min(FASTEST, moving.rate * by); };
@@ -523,6 +525,16 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // to the nearer; one that stops in the morph rests there, unless within a quarter screen of the end it was heading for
   let settle = 0, lastY = scrollY, heading = 0;
   addEventListener("scroll", () => {
+    // a fling of the morph (a finger let go, still gliding) stops at its end: the card steps past it are slides
+    const a = topOf(FROM), b = topOf(TO);
+    if (!moving && lastY > a && lastY < b && (scrollY > b || scrollY < a)) {
+      const end = scrollY > b ? b : a;
+      scrollTo({ top: end, behavior: "instant" });
+      quietAt = performance.now() + PAUSE;
+      heading = 0;
+      lastY = end;
+      return;
+    }
     if (Math.abs(scrollY - lastY) > 1) heading = Math.sign(scrollY - lastY);
     lastY = scrollY;
     if (!moving && !touch) settleSoon();
