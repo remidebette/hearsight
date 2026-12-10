@@ -783,12 +783,7 @@ html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
 .st-steps { position: relative; margin-top: -100vh; margin-top: -100svh; z-index: 1; pointer-events: none; }
 .st-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 0 max(4vw, 16px);
   scroll-margin-top: 0; }
-/* The story's steps are slides: the scroll stops at each (even a fast fling: scroll-snap-stop), the drawing moving
-   with the finger or the wheel between two; the page below the story is one long area, scrolled freely */
-html:has(body.st-page) { scroll-snap-type: y mandatory; }
-.st-step { scroll-snap-align: start; scroll-snap-stop: always; }
-.st-page .layout { scroll-snap-align: start; }
-@media (prefers-reduced-motion: reduce) { html:has(body.st-page) { scroll-snap-type: y proximity; } }
+/* The scroll drives the story, no CSS snap: a scroll that stops near a card is settled on it by start.html */
 .st-card { pointer-events: auto; width: min(30vw, 440px); font-size: 1.02rem; line-height: 1.6; }
 .st-card h1, .st-card h2 { font-family: var(--st-serif); font-weight: 500; letter-spacing: -0.01em; line-height: 1.08;
   color: var(--st-ink); margin: 0 0 14px; text-wrap: balance; }

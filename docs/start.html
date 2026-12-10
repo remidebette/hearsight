@@ -277,8 +277,8 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     const h = (340 * w) / 720;
     return { piano: [370 - w / 2, 220 - h / 2, w, h], map: MAP };
   };
-  // The drawing's own clock t, from the scroll s: each step a still picture where the scroll stops (the page snaps to
-  // the steps, theory_pages.css), t moving between them with the scroll. The loop's step (s = 3) holds the piano (t =
+  // The drawing's own clock t, from the scroll s: each step a still picture where the scroll stops (a scroll ending
+  // near a card settles on it, below), t moving between them with the scroll. The loop's step (s = 3) holds the piano (t =
   // 2); the journey to the map, the heart of the story, has three steps of its own with no card (st-gap): the notes
   // lined up and the piano gone (s = 4), the runs standing (5), landed (6); then the map whole (7), its triangles (8)
   const KEYS = [[0, 0], [1, 1], [2, 2], [3, 2], [4, 2.9], [5, 3.3], [6, 3.6], [7, 4.1], [8, 5], [9, 6]];
@@ -386,6 +386,26 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   let queued = false;
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; read(); }); } };
   addEventListener("scroll", later, { passive: true });
+  // A light snap: the scroll drives the drawing (a little scroll moves it a little, both ways), and a scroll that
+  // stops within a quarter of a screen of the card it was heading for glides onto it, so the card is read whole; one
+  // that is leaving a card is never pulled back to it, so even small wheel turns move on. The morph's steps
+  // (st-gap) have no card and are not settled on: it can rest anywhere. Written here, not as CSS proximity snap,
+  // which pulled small wheel turns back to the card they had just left.
+  let settleAt = 0, fingers = 0, lastY = scrollY, heading = 0;
+  const settle = () => {
+    if (fingers || reduceMotion) return;
+    const k = Math.round(s);
+    if (k < 0 || k >= steps.length || steps[k].classList.contains("st-gap")) return;
+    const off = steps[k].getBoundingClientRect().top;
+    if (Math.abs(s - k) < 0.25 && Math.abs(off) > 2 && Math.sign(off) === heading) scrollTo({ top: scrollY + off, behavior: "smooth" });
+  };
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  addEventListener("scroll", () => {
+    if (Math.abs(scrollY - lastY) > 1) heading = Math.sign(scrollY - lastY);
+    lastY = scrollY;
+    clearTimeout(settleAt); settleAt = setTimeout(settle, 220); }, { passive: true });
+  addEventListener("touchstart", (e) => { fingers = e.touches.length; }, { passive: true });
+  addEventListener("touchend", (e) => { fingers = e.touches.length; clearTimeout(settleAt); settleAt = setTimeout(settle, 220); }, { passive: true });
   addEventListener("resize", () => { s = -1; later(); });
   // the drawing's box changes without the window too: the Instrument's column opening or closing beside it
   if (window.ResizeObserver) new ResizeObserver(() => { s = -1; later(); }).observe(svg);
