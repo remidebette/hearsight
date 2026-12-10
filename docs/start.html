@@ -402,11 +402,13 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // rests PAUSE ms on the step, and a wheel still turning after that (or a trackpad's glide) goes on to the next one.
   // Below the story the page scrolls as any page; a scroll that ends between two steps (the scroll bar, scrolling up
   // out of the page below) is carried to the nearer one.
-  const STEP = 700, MORPH = 1400, PAUSE = 450, GLIDE = 0.8;
+  const STEP = 700, MORPH = 1400, PAUSE = 450, GLIDE = 0.8, FASTEST = 2;
   const topOf = (i) => steps[i].getBoundingClientRect().top + scrollY;
   const last = steps.length - 1;
   let moving = null, quietAt = 0, again = 0;
-  function playTo(i, from) {
+  // rate: how much faster than its set pace a move plays (1 to FASTEST): a fast flick starts it faster, and more
+  // scrolling the same way while it plays speeds it up (hurry), so that a reader in a hurry is not held back
+  function playTo(i, from, rate = 1) {
     i = Math.max(0, Math.min(last, i));
     const y0 = scrollY, y1 = Math.round(topOf(i));
     if (Math.abs(y1 - y0) < 2) return;
@@ -415,17 +417,20 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     // at each step 1 - GLIDE of the mean (and the same at the ends, so as not to start with a jolt)
     const n = Math.abs(i - from), through = n > 1 && steps.slice(Math.min(i, from) + 1, Math.max(i, from)).every((e) => e.classList.contains("st-gap"));
     const ms = still.matches ? 1 : (morph ? MORPH : STEP) * (through ? n : Math.min(2, Math.max(1, n)));
-    const t0 = performance.now(), go = { i, from, dir: Math.sign(i - from) };
+    const go = { i, from, dir: Math.sign(i - from), rate: Math.min(FASTEST, rate) };
+    let k = 0, then = performance.now();
     moving = go;
     const frame = (now) => {
       if (moving !== go) return;
-      const k = clamp((now - t0) / ms), u = k * n;
+      k = clamp(k + ((now - then) * go.rate) / ms);
+      then = now;
+      const u = k * n;
       const e = through ? (u - (GLIDE * Math.sin(2 * Math.PI * u)) / (2 * Math.PI)) / n : k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       scrollTo({ top: y0 + (y1 - y0) * e, behavior: "instant" });
       if (k < 1) { requestAnimationFrame(frame); return; }
       moving = null;
       // a swipe that came during the move goes on at once, as a finger swiping again and again expects
-      if (again) { const d = again; again = 0; let j = i + d; while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += d; playTo(j, i); } else quietAt = performance.now() + PAUSE;
+      if (again) { const d = again; again = 0; let j = i + d; while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += d; playTo(j, i, go.rate); } else quietAt = performance.now() + PAUSE;
     };
     requestAnimationFrame(frame);
   }
@@ -434,9 +439,12 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   const inStory = (dir) => (dir > 0 ? scrollY < topOf(last) - 2 : scrollY > 2 && scrollY <= topOf(last) + 2);
   // dir: 1 down the story, -1 up; swipe: a finger's swipe, which a move under way never swallows: one the same way
   // is kept for when it ends (one only), one the other way turns the move back
-  function turn(dir, swipe = false) {
+  const hurry = (by) => { if (moving) moving.rate = Math.min(FASTEST, moving.rate * by); };
+  // rate: a swipe's own (a fast flick starts faster); a swipe the same way during a move speeds it up, and once it
+  // is at its fastest, keeps the next step for when it ends
+  function turn(dir, swipe = false, rate = 1) {
     if (moving && swipe) {
-      if (dir === moving.dir) again = dir;
+      if (dir === moving.dir) { if (moving.rate >= FASTEST) again = dir; else hurry(1.5); }
       else { again = 0; playTo(moving.from, moving.i); }
       return true;
     }
@@ -447,13 +455,15 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     // the morph's steps (st-gap, no card) are passed through, slowing down, not stopped at
     let j = dir > 0 ? i + 1 : at ? i - 1 : i;
     while (j > 0 && j < last && steps[j].classList.contains("st-gap")) j += dir;
-    playTo(j, i);
+    playTo(j, i, rate);
     return true;
   }
   // only what happens over the story itself: the Instrument's panel and the page below scroll as their own
   const over = (e) => e.target instanceof Element && !!e.target.closest(".st-story");
   addEventListener("wheel", (e) => {
     if (!over(e) || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
+    // a wheel turned on hard the same way while a move plays (a mouse's clicks, not a trackpad's soft glide) hurries it
+    if (moving && Math.sign(e.deltaY) === moving.dir && Math.abs(e.deltaY) >= 50) hurry(1.25);
     if (turn(Math.sign(e.deltaY))) e.preventDefault();
   }, { passive: false });
   addEventListener("keydown", (e) => {
@@ -484,7 +494,8 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
     touch = null;
     if (!t || !t.story || t.still !== false) return;
     const dy = e.changedTouches[0].clientY - t.y;
-    if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1, true);
+    // a flick's speed (px/ms): from 1.5 on, the move starts faster, up to FASTEST
+    if (Math.abs(dy) > 30) turn(dy < 0 ? 1 : -1, true, Math.max(1, Math.abs(dy) / Math.max(1, performance.now() - t.t) / 1.5));
   });
   // a scroll that stops between two steps (the scroll bar, the page below scrolled up into the story) is carried on
   let settle = 0;
