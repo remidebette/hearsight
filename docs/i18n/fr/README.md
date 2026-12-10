@@ -38,5 +38,5 @@ French none of its words. Two choices to keep in mind:
 - "applied chord": « dominante secondaire » (« le II de… » for an applied ii).
 
 The tabs: Départ, Notes, Accords, Boucles, Modes (Clair et sombre), Enchaînements (Enchaînements clés),
-Grille (La grille des accords), Septièmes (Accords enrichis), Tonalités (Autres tonalités), Jazz, Maths (Côté maths),
+Grille (La grille des accords), Septièmes (Accords enrichis), Tonalités (Autres tonalités), Blues, Jazz, Maths (Côté maths),
 Preuves (Ce qui est prouvé). Tools: Atelier (Sketchpad), Grilles Exquis (Exquis layouts).

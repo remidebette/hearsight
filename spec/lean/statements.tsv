@@ -1500,6 +1500,17 @@ def	FifthSteps.fifthPath	propext, Classical.choice, Quot.sound	Triad → Triad �
 def	FifthSteps.fifthPath.go	propext, Classical.choice, Quot.sound	Triad → Triad → Nat → List (String × Triad)	9329074064472755672
 def	FifthSteps.follows	propext, Classical.choice, Quot.sound	Triad → List (String × Triad) → Bool	15134988894571869325
 theorem	FifthSteps.fifthPath_correct	propext, Classical.choice, Quot.sound	∀ (a : Triad), a ∈ triads → ∀ (b : Triad), b ∈ triads → (FifthSteps.fifthPath a b).length = FifthSteps.fifthSteps a b ∧ FifthSteps.follows a (FifthSteps.fifthPath a b) = true ∧ (Option.map (fun x => x.snd) (FifthSteps.fifthPath a b).getLast?).getD a = b
+def	Blues.bluesForms	propext	List (String × List (List Shapes.Shaped))	10210371682570031382
+def	Blues.bluesBars		List (List Shapes.Shaped) → PC → List (List Shapes.Shaped)	7281237200678551326
+theorem	Blues.forms_twelve_bars	propext	(Blues.bluesForms.all fun f => f.snd.length == 12 && f.snd.all fun b => b.length == 1 || b.length == 2) = true
+theorem	Blues.plain_blues_dominant	propext, Classical.choice, Quot.sound	((List.take 2 Blues.bluesForms).all fun f => f.snd.all fun x => x.all fun x => x.snd == "7") = true
+theorem	Blues.minor_blues_shapes	propext, Classical.choice, Quot.sound	((Blues.bluesForms.getD 2 ("", [])).snd.all fun x => x.all fun c => c.snd == "m7" || c.snd == "7") = true ∧ ((Blues.bluesForms.getD 2 ("", [])).snd.all fun x => x.all fun c => c.fst != 7 || c.snd == "7") = true
+def	Blues.bluesScale	propext, Classical.choice, Quot.sound	PC → String → List PC	3116067926311021933
+def	Blues.blueRole	propext, Classical.choice, Quot.sound	Shapes.Shaped → PC → String	10644120797911934059
+def	Blues.blueNotes	propext, Classical.choice, Quot.sound	Shapes.Shaped → List PC → List (PC × String)	14634448168001609263
+theorem	Blues.blue_notes_from_C	propext, Classical.choice, Quot.sound	List.map (fun d => Blues.blueNotes (d, "7") (Blues.bluesScale 0 "blues")) [0, 5, 7] = [[(0, "chord"), (3, "rub"), (5, "rub"), (6, "rub"), (7, "chord"), (10, "chord")], [(0, "chord"), (3, "chord"), (5, "chord"), (6, "rub"), (7, "tension"), (10, "rub")], [(0, "rub"), (3, "rub"), (5, "chord"), (6, "rub"), (7, "chord"), (10, "rub")]]
+theorem	Blues.blue_notes_shift	propext, Classical.choice, Quot.sound	∀ (r : PC), (["blues", "major blues"].all fun n => [0, 5, 7].all fun d => Blues.blueNotes (r + d, "7") (Blues.bluesScale r n) == List.map (fun p => (r + p.fst, p.snd)) (Blues.blueNotes (d, "7") (Blues.bluesScale 0 n))) = true
+theorem	Blues.blue_third_rubs	propext, Classical.choice, Quot.sound	∀ (r : PC), (Blues.bluesScale r "blues").contains (r + 3) = true ∧ (Shapes.notesOf (r, "7")).contains (r + 3 + 1) = true ∧ Blues.blueRole (r, "7") (r + 3) = "rub"
 def	LineOfFifths.lineNote		{n : Nat} → [NeZero n] → Fin n → Int → Fin n	8177991226993279563
 theorem	LineOfFifths.lineNote_period	propext	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (k : Int), LineOfFifths.lineNote g (k + ↑n) = LineOfFifths.lineNote g k
 def	LineOfFifths.linePos	propext, Classical.choice, Quot.sound	{n : Nat} → [NeZero n] → Fin n → Int → Fin n → Option Int	4738605769655096458

@@ -1,0 +1,187 @@
+# blues.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Blues · Hearsight guides
+fr: Blues · Guides Hearsight
+
+en: <a href="#twelve-bars">The twelve bars</a>
+fr: <a href="#twelve-bars">Les douze mesures</a>
+
+en: <a href="#blues-scale">The blues scale over the chords</a>
+fr: <a href="#blues-scale">La gamme blues sur les accords</a>
+
+en: <a href="#more-forms">More blues: minor, jazz, bebop, Bird</a>
+fr: <a href="#more-forms">D’autres blues : mineur, jazz, bebop, Bird</a>
+
+en: <a href="proofs.html#proved-blues">What is proved ↗</a>
+fr: <a href="proofs.html#proved-blues">Ce qui est démontré ↗</a>
+
+en: Three chords in twelve bars, and a scale of six notes that rubs against them.
+fr: Trois accords en douze mesures, et une gamme de six notes qui frotte contre eux.
+
+en: The twelve bars
+fr: Les douze mesures
+
+en: The <strong>twelve-bar blues</strong>: four bars of I, two of IV, two of I, then V, IV, I. Every chord is a dominant seventh, even I, so no chord sounds fully at rest.
+fr: Le <strong>blues à douze mesures</strong> : quatre mesures de I, deux de IV, deux de I, puis V, IV, I. Chaque accord est une septième de dominante, même I, si bien qu’aucun accord ne sonne tout à fait au repos.
+
+en: The form
+fr: La forme
+
+en: Basic
+fr: De base
+
+en: Quick change
+fr: Quick change
+
+en: The Tonnetz of the key, the chord of the bar lit and the one before it dimmed
+fr: Le Tonnetz de la tonalité, l’accord de la mesure allumé et celui d’avant estompé
+
+en: Play the twelve bars
+fr: Jouer les douze mesures
+
+en: <strong class="fig-n">Figure B1</strong> <b class="cap">Try</b> play the twelve bars as a loop, then switch to <em>Quick change</em>: IV7 comes in bar 2 and V7 in bar 12.<br><b class="cap cap-ear">Listen for</b> every chord is a dominant seventh: does bar 11 still sound like home?
+fr: <strong class="fig-n">Figure B1</strong> <b class="cap">Essaie</b> joue les douze mesures en boucle, puis passe en <em>Quick change</em> : IV7 arrive à la mesure 2 et V7 à la mesure 12.<br><b class="cap cap-ear">Écoute</b> chaque accord est une septième de dominante : la mesure 11 sonne-t-elle encore comme chez soi ?
+
+en: The basic blues, three dominant sevenths: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-2, p. 221; the I chord a dominant seventh, p. 219; the quick change, IV7 in bar 2 and V7 in bar 12, Fig. 10-3, p. 221. All dominant sevenths that fit no one key: Open Music Theory, version 2, “Blues Harmony”, p. 569. The chord symbols are written on the key's home note and spelled our way. That every chord of both is a dominant seventh is proved in the spec (<a href="proofs.html#proved-blues">proofs</a>).
+fr: Le blues de base, trois septièmes de dominante : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, fig. 10-2, p. 221 ; l’accord de I en septième de dominante, p. 219 ; le quick change, IV7 à la mesure 2 et V7 à la mesure 12, fig. 10-3, p. 221. Que des septièmes de dominante, qui n’entrent dans aucune tonalité : Open Music Theory, version 2, “Blues Harmony”, p. 569. Les symboles d’accords sont écrits sur la tonique de la tonalité et orthographiés à notre façon. Que chaque accord des deux soit une septième de dominante est démontré dans la spécification (<a href="proofs.html#proved-blues">preuves</a>).
+
+en: More: the bars on the grid
+fr: Pour aller plus loin : les mesures sur la grille
+
+en: On the Tonnetz, I7, IV7 and V7 are three triangles a fifth apart along one row, each with its ♭7 a minor third past its fifth. The form stays on I7 for four bars, moves to IV7 and back, then reaches V7 in bar 9 and comes down through IV7 to I7. With the quick change, bar 2 already visits IV7, and bar 12 turns round on V7 back to the top.
+fr: Sur le Tonnetz, I7, IV7 et V7 sont trois triangles à une quinte l’un de l’autre sur une même rangée, chacun avec sa ♭7 une tierce mineure après sa quinte. La forme reste sur I7 pendant quatre mesures, passe à IV7 et revient, puis atteint V7 à la mesure 9 et redescend par IV7 vers I7. Avec le quick change, la mesure 2 visite déjà IV7, et la mesure 12 repart sur V7 vers le début.
+
+en: The blues scale over the chords
+fr: La gamme blues sur les accords
+
+en: The <strong>blues scale</strong> is 1 ♭3 4 ♯4 5 ♭7: in C, C E♭ F F♯ G B♭. The same scale is played over all three chords, though some of its notes rub a half step against them. Those clashes are the <strong id="blue-notes">blue notes</strong>: above all ♭3 against the chord's 3.
+fr: La <strong>gamme blues</strong> est 1 ♭3 4 ♯4 5 ♭7 : en do, C E♭ F F♯ G B♭. La même gamme se joue sur les trois accords, même si certaines de ses notes frottent d’un demi-ton contre eux. Ces frottements sont les <strong id="blue-notes">notes bleues</strong> : avant tout la ♭3 contre la 3 de l’accord.
+
+en: The chord under the scale
+fr: L’accord sous la gamme
+
+en: The scale
+fr: La gamme
+
+en: Blues scale
+fr: Gamme blues
+
+en: Major blues scale
+fr: Gamme blues majeure
+
+en: The Tonnetz of the key, the chord lit and the scale's other notes ringed round it, those that rub dashed
+fr: Le Tonnetz de la tonalité, l’accord allumé et les autres notes de la gamme cerclées autour, en pointillés celles qui frottent
+
+en: A note of the scale over the chord
+fr: Une note de la gamme sur l’accord
+
+en: Play over the twelve bars
+fr: Jouer sur les douze mesures
+
+en: <strong class="fig-n">Figure B2</strong> <b class="cap">Try</b> on I7, tap ♭3 (E♭ in C): it rubs against the chord's E. Then pick IV7 and tap it again: now it is the chord's own ♭7.<br><b class="cap cap-ear">Listen for</b> over I7, play ♭3 then 5, and 1 alone: does the ♭3 sound wrong, or blue?
+fr: <strong class="fig-n">Figure B2</strong> <b class="cap">Essaie</b> sur I7, touche la ♭3 (E♭ en do) : elle frotte contre le E de l’accord. Puis choisis IV7 et touche-la à nouveau : c’est maintenant la ♭7 de l’accord lui-même.<br><b class="cap cap-ear">Écoute</b> sur I7, joue la ♭3 puis la 5, et la 1 seule : la ♭3 sonne-t-elle fausse, ou bleue ?
+
+en: The blues scale and its steps (minor third, whole step, half step, half step, minor third, whole step): M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, Fig. 10-1, p. 219, and Fig. 10-11, p. 231, with p. 230; one blues-scale line over C7, F7 and G7 alike, which theory does not explain, pp. 233–234. The minor pentatonic with a chromatic passing note, the major blues scale as its rotation, and blue notes as the clashes of ♭3 with 3 and ♭7 with 7: Open Music Theory, version 2, “Blues Melodies and the Blues Scale”, pp. 573–575. Blue notes pitched between ♭3 and 3, and no agreed definition of the blues scale: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press, 2018, §5.4, p. 105, and p. 21, n. 3. Blue notes clashing with the dominant seventh under them: D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.6, p. 374. Which notes rub (a half step from a note of the chord, either way) and their names above the root are our rule, proved in the spec on every home note (<a href="proofs.html#proved-blues">proofs</a>).
+fr: La gamme blues et ses pas (tierce mineure, ton, demi-ton, demi-ton, tierce mineure, ton) : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, fig. 10-1, p. 219, et fig. 10-11, p. 231, avec la p. 230 ; une même ligne de gamme blues sur C7, F7 et G7, que la théorie n’explique pas, pp. 233–234. La pentatonique mineure avec une note de passage chromatique, la gamme blues majeure comme sa rotation, et les notes bleues comme les frottements de la ♭3 avec la 3 et de la ♭7 avec la 7 : Open Music Theory, version 2, “Blues Melodies and the Blues Scale”, pp. 573–575. Des notes bleues placées entre ♭3 et 3, et pas de définition admise de la gamme blues : D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press, 2018, §5.4, p. 105, et p. 21, n. 3. Des notes bleues qui frottent contre la septième de dominante en dessous : D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.6, p. 374. Quelles notes frottent (à un demi-ton d’une note de l’accord, dans un sens ou dans l’autre) et leurs noms au-dessus de la fondamentale : notre règle, démontrée dans la spécification sur chaque tonique (<a href="proofs.html#proved-blues">preuves</a>).
+
+en: More: the three chords, note by note
+fr: Pour aller plus loin : les trois accords, note par note
+
+en: Over C7, the scale's C, G and B♭ are the chord's; E♭, F and F♯ rub. Over F7, C, E♭ and F are the chord's, G is a plain colour (the 9th), F♯ and B♭ rub. Over G7 only F and G belong; C, E♭, F♯ and B♭ all rub: the scale rubs most against V7.
+fr: Sur C7, les C, G et B♭ de la gamme sont ceux de l’accord ; E♭, F et F♯ frottent. Sur F7, C, E♭ et F sont à l’accord, G est une simple couleur (la 9), F♯ et B♭ frottent. Sur G7, seuls F et G en font partie ; C, E♭, F♯ et B♭ frottent tous : c’est contre V7 que la gamme frotte le plus.
+
+en: The <strong>major blues scale</strong>, 1 2 ♭3 3 5 6, holds the ♭3 and the 3 side by side: play them in a row for the classic slide. In rock melodies, the ♭3 tends to sit near 5 and the 3 near 1 and at the ends of lines (Temperley, pp. 101–104).
+fr: La <strong>gamme blues majeure</strong>, 1 2 ♭3 3 5 6, met la ♭3 et la 3 côte à côte : joue-les à la suite pour le glissé classique. Dans les mélodies rock, la ♭3 se tient plutôt près de la 5, et la 3 près de la 1 et en fin de phrase (Temperley, pp. 101–104).
+
+en: More blues: minor, jazz, bebop, Bird
+fr: D’autres blues : mineur, jazz, bebop, Bird
+
+en: Each variant keeps the twelve bars and the landmarks: I in bar 1, IV in bar 5, back home in bar 11. In between, the minor blues darkens the chords, and the jazz forms fill the bars with <a class="term" data-term="two-five" href="moves.html">two-fives</a>.
+fr: Chaque variante garde les douze mesures et les repères : I à la mesure 1, IV à la mesure 5, retour chez soi à la mesure 11. Entre les deux, le blues mineur assombrit les accords, et les formes jazz remplissent les mesures de <a class="term" data-term="two-five" href="moves.html">deux-cinq</a>.
+
+en: <strong class="fig-n">Figure B3</strong> <b class="cap">Try</b> play the minor blues, then the Bird blues, and watch its roots fall bar after bar through bars 1 to 9.<br><b class="cap cap-ear">Listen for</b> in the minor blues, bars 9 to 11 go ♭VI7 V7 i: does it land harder than V IV I?
+fr: <strong class="fig-n">Figure B3</strong> <b class="cap">Essaie</b> joue le blues mineur, puis le Bird blues, et regarde ses fondamentales descendre mesure après mesure, de la mesure 1 à la 9.<br><b class="cap cap-ear">Écoute</b> dans le blues mineur, les mesures 9 à 11 font ♭VI7 V7 i : l’arrivée est-elle plus forte que V IV I ?
+
+en: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10: the quick change, Fig. 10-3, p. 221; the bebop blues, Fig. 10-4, p. 222, its tritone sub in bar 4, its two-fives falling by half steps and its turnaround, p. 222; the minor blues, Fig. 10-5, p. 224, bars 9–11 ♭VI V I, p. 225; the descending blues, Fig. 10-9, p. 228 (“Bird blues” is its common name), its major seventh first chord, its falling roots and its two-fives, p. 228. The jazz blues built by the rules of a grammar of jazz chords: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, rules 0–3, pp. 61–64, and rule 6, p. 68. Minor sevenths on i and iv, V a dominant: Open Music Theory, version 2, “Blues Harmony”, p. 570; two-fives in the jazz blues, p. 571. Ours: the forms written on the key's home note, the minor blues' plain minor chords drawn as minor sevenths and its altered dominants as plain sevenths (<a href="proofs.html#proved-blues">proofs</a>).
+fr: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10 : le quick change, fig. 10-3, p. 221 ; le blues bebop, fig. 10-4, p. 222, sa substitution tritonique à la mesure 4, ses deux-cinq qui descendent par demi-tons et son turnaround, p. 222 ; le blues mineur, fig. 10-5, p. 224, mesures 9–11 ♭VI V I, p. 225 ; le blues descendant, fig. 10-9, p. 228 (« Bird blues » est son nom courant), son premier accord de septième majeure, ses fondamentales qui descendent et ses deux-cinq, p. 228. Le blues jazz construit par les règles d’une grammaire des accords de jazz : M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, règles 0–3, pp. 61–64, et règle 6, p. 68. Des septièmes mineures sur i et iv, V une dominante : Open Music Theory, version 2, “Blues Harmony”, p. 570 ; des deux-cinq dans le blues jazz, p. 571. Nos choix : les formes écrites sur la tonique, les accords mineurs simples du blues mineur dessinés en septièmes mineures et ses dominantes altérées en septièmes simples (<a href="proofs.html#proved-blues">preuves</a>).
+
+en: More: the forms, bar by bar
+fr: Pour aller plus loin : les formes, mesure par mesure
+
+en: <strong>Minor blues</strong>: i7 i7 i7 I7, iv7 iv7 i7 i7, ♭VI7 V7 i7 V7. Bar 4's I7 leads to iv as a V7 would.
+fr: <strong>Blues mineur</strong> : i7 i7 i7 I7, iv7 iv7 i7 i7, ♭VI7 V7 i7 V7. Le I7 de la mesure 4 mène à iv comme le ferait un V7.
+
+en: <strong>Jazz blues</strong> (Steedman's rules): I7, IV7, I7, v7 I7 (a two-five to IV), IV7, ♯IV°7 (a passing diminished chord), I7, VI7, ii7, V7, I7 VI7, ii7 V7.
+fr: <strong>Blues jazz</strong> (les règles de Steedman) : I7, IV7, I7, v7 I7 (un deux-cinq vers IV), IV7, ♯IV°7 (un accord diminué de passage), I7, VI7, ii7, V7, I7 VI7, ii7 V7.
+
+en: <strong>Bebop blues</strong>: the same frame, but bar 4 takes ♭ii7 ♭V7 (D♭m7 G♭7 in C), the tritone sub of v7 I7, and bars 6–8 fall by half steps, iv7 ♭VII7, iii7 vi7, ♭iii7 ♭VI7, down to ii7 in bar 9.
+fr: <strong>Blues bebop</strong> : le même cadre, mais la mesure 4 prend ♭ii7 ♭V7 (D♭m7 G♭7 en do), la substitution tritonique de v7 I7, et les mesures 6–8 descendent par demi-tons, iv7 ♭VII7, iii7 vi7, ♭iii7 ♭VI7, jusqu’à ii7 à la mesure 9.
+
+en: <strong>Bird blues</strong>: Imaj7, viiø7 III7, vi7 ♭VI7, v7 I7, IV7, iv7 ♭VII7, iii7 VI7, ♭iii7 ♭VI7, ii7, V7, I VI7, ii7 V7: a two-five in nearly every bar, each a step lower.
+fr: <strong>Bird blues</strong> : Imaj7, viiø7 III7, vi7 ♭VI7, v7 I7, IV7, iv7 ♭VII7, iii7 VI7, ♭iii7 ♭VI7, ii7, V7, I VI7, ii7 V7 : un deux-cinq dans presque chaque mesure, chacun un cran plus bas.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): in the jazz blues, is the ♯IV°7 in bar 6 a passing chord or a surprise?
+fr: <strong>Écoute</strong> (à écouter) : dans le blues jazz, le ♯IV°7 de la mesure 6 est-il un passage ou une surprise ?
+
+en: <small>Previous</small>Other keys
+fr: <small>Précédent</small>Autres tonalités
+
+en: <small>Next</small>Jazz
+fr: <small>Suivant</small>Jazz
+
+js: Every chord is a dominant seventh: {chords}.
+fr: Chaque accord est une septième de dominante : {chords}.
+
+js: {count} chords in twelve bars: {chords}.
+fr: {count} accords en douze mesures : {chords}.
+
+js: bar {n}
+fr: mesure {n}
+
+js: Bar {n} of 12: {chord} ({numeral}).
+fr: Mesure {n} sur 12 : {chord} ({numeral}).
+
+js: Stop
+fr: Arrêter
+
+js: Quick change
+fr: Quick change
+
+js: Minor blues
+fr: Blues mineur
+
+js: Jazz blues
+fr: Blues jazz
+
+js: Bebop blues
+fr: Blues bebop
+
+js: Bird blues
+fr: Bird blues
+
+js: the chord's {notes}
+fr: à l’accord {notes}
+
+js: colour {notes}
+fr: en couleur {notes}
+
+js: rubbing a half step {notes}
+fr: frottant d’un demi-ton {notes}
+
+js: {chord} under the blues scale: {parts}.
+fr: {chord} sous la gamme blues : {parts}.
+
+js: {chord} under the major blues scale: {parts}.
+fr: {chord} sous la gamme blues majeure : {parts}.
+
+js: {blue} against {third}: the blue third.
+fr: {blue} contre {third} : la tierce bleue.
+
+js: in the chord
+fr: dans l’accord
+
+js: colour
+fr: couleur
+
+js: rubs
+fr: frotte

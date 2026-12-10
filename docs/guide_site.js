@@ -38,7 +38,7 @@ var GuideSite = (function () {
     ["loops.html", "Loops", "progressions", "Loops"], ["keys.html", "Bright and dark", "keys and modes", "Modes"],
     ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The grid of chords", "Tonnetz", "Grid"],
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
-    ["jazz.html", "Jazz", "guide tones, two-five-one", "Jazz"],
+    ["blues.html", "Blues", "twelve bars, the blues scale", "Blues"], ["jazz.html", "Jazz", "guide tones, two-five-one", "Jazz"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
   const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
     ["scoring.html", "How the scoring works"]];
@@ -48,7 +48,7 @@ var GuideSite = (function () {
   const SITE_REPO = "https://github.com/remidebette/hearsight";
   // Each page of the public site in one sentence, its description for search engines (the journey's tabs, then the others)
   const ABOUT = {
-    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore eleven interactive guides.",
+    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore twelve interactive guides.",
     "notes.html": "Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.",
     "chords.html": "Build and hear major and minor triads on any note, the seven chords of a key, and all 24 triads on one grid.",
     "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
@@ -57,6 +57,7 @@ var GuideSite = (function () {
     "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
     "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
     "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
+    "blues.html": "Play the twelve-bar blues and its variants on the chord grid, and hear the blues scale rub against each chord.",
     "jazz.html": "Play seventh chords in a row: the two-five-one, its tritone sub, and the guide tones that lead each chord to the next.",
     "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
     "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
@@ -145,6 +146,9 @@ var GuideSite = (function () {
     {"term": "modulation", "variants": ["modulation", "modulations", "modulate", "modulates"], "home": "otherkeys.html", "id": "moving", "def": "Moving from one key to another inside a piece."},
     {"term": "transposition", "variants": ["transposition", "transpositions", "transpose", "transposed", "transposes", "transposing"], "home": "otherkeys.html", "id": "moving", "def": "Moving every note up or down by the same distance, which plays the same loop in another key."},
     {"term": "pentatonic", "variants": ["pentatonic"], "home": "otherkeys.html", "id": "pentatonic", "def": "A scale of five notes, such as C D E G A."},
+    {"term": "twelve-bar blues", "variants": ["twelve-bar blues", "12-bar blues", "twelve-bar form", "twelve-bar forms"], "home": "blues.html", "id": "twelve-bars", "def": "A form of twelve bars on three dominant seventh chords, I7, IV7 and V7: four bars of I, two of IV, two of I, then V, IV and I."},
+    {"term": "blues scale", "variants": ["blues scale", "blues scales", "major blues scale"], "home": "blues.html", "id": "blues-scale", "def": "A scale of six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭): the minor pentatonic with a passing note between 4 and 5."},
+    {"term": "blue note", "variants": ["blue note", "blue notes"], "home": "blues.html", "id": "blue-notes", "def": "A note of the blues that clashes with the chord under it, mostly ♭3 against 3 or ♭7 against 7, often sung or bent between the two."},
     {"term": "guide tone", "variants": ["guide tone", "guide tones", "guide-tone", "guide-tone line", "guide-tone lines"], "home": "jazz.html", "id": "guide-tones", "def": "The third and the seventh of a chord, the two notes that say what kind of chord it is; from one seventh chord to the next they mostly stay or move a half step."},
     {"term": "tension", "variants": ["tension note", "tension notes", "tensions"], "home": "jazz.html", "id": "tensions", "def": "A note of the key added above a seventh chord for colour, named by its distance above the root: the 9th, the 11th or the 13th."},
     {"term": "avoid note", "variants": ["avoid note", "avoid notes"], "home": "jazz.html", "id": "tensions", "def": "A tension a half step above a note of the chord: held over the chord it rubs and pulls back down, like F over Cmaj7."},
@@ -172,7 +176,8 @@ var GuideSite = (function () {
   // On an English page "A chord" is the article, "A minor" a note; French has no article A (« à » takes its accent)
   const ARTICLE = I18N.lang === "en" ? /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u : /(?!)/;
   const solfege = (text) => text.replace(NAME, (m, l, at, all) => (l === "A" && ARTICLE.test(all.slice(at, at + 12)) ? m : DO[l]));
-  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch";
+  // (.fig-n: a figure's number, "Figure B1", is no note)
+  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch, .fig-n";
   function convert(node) {
     if (node.nodeType === 3) {
       const p = node.parentElement;

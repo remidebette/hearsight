@@ -109,6 +109,8 @@ runs its `tables` executable, and compares each table with the Python on every r
   gollin     shapes.gollin_note and gollin_chord at the 8 first corners of a block from the 12 notes, and
              seventh_flips from the 24 dominant and half-diminished sevenths
   tensions   shapes.key_tensions on the 20 shapes on the 12 roots in the 7 modes on C
+  blues      shapes.BLUES_FORMS with blues_bars on the 12 home notes, and blue_notes of both blues scales on the 12
+             home notes over the 20 shapes on the 12 roots (spec/lean/MusicSpec/Blues.lean)
   torus      triads.torus_note on the 12 places of the torus, torus_cell of the major triad there and torus_position
              of the notes of its major and minor triad (spec/lean/MusicSpec/Torus.lean: the Tonnetz on a torus)
   octaveregions  regions.regions, groups, swaps, width and triangles: the count and the groups of the one-octave
@@ -1497,6 +1499,29 @@ def check_tensions():
     return report("tensions", len(rows), diffs, len(shapes.SHAPES) * 12 * len(modes.BRIGHTNESS))
 
 
+def check_blues():
+    """Lean's `bluesForms`, `bluesBars` and `blueNotes` against shapes.BLUES_FORMS, blues_bars and blue_notes: every form
+    on every home note, both blues scales on every home note over every shape on every root."""
+    rows, diffs = read("blues.tsv"), []
+    item = lambda c: f"{int(c.root)}:{c.shape}"  # noqa: E731
+    py = {("form", f.name, str(t)): " | ".join(" ".join(item(c) for c in bar) for bar in shapes.blues_bars(f, pc(t)))
+          for f in shapes.BLUES_FORMS for t in range(12)}
+    for n in shapes.BLUES_SCALES:
+        for t in range(12):
+            for s in shapes.SHAPES:
+                for r in range(12):
+                    c = shapes.Chord(pc(r), s)
+                    py[("notes", n, str(t), item(c))] = ",".join(f"{int(b.note)}:{b.role}" for b in shapes.blue_notes(c, pc(t), n))
+    seen = set()
+    for row in rows:
+        key, got = (tuple(row[:3]), row[3]) if row[0] == "form" else (tuple(row[:4]), row[4])
+        seen.add(key)
+        if py.get(key) != got:
+            diffs.append(f"{' '.join(key)}: Lean {got}, Python {py.get(key)}")
+    diffs += [f"{' '.join(k)}: not in Lean's table" for k in py if k not in seen]
+    return report("blues", len(rows), diffs, len(py))
+
+
 def check_bands():
     """Lean's `Pads.bands` against pads.bands on the eight settings, in pads.SETTINGS' order."""
     rows, diffs = read("bands.tsv"), []
@@ -1861,9 +1886,9 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane() + check_upper() + check_gollin()
+    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane() + check_upper() + check_gollin() + check_blues()
     stated = check_statements(statements(lake), args.accept)
-    print(f"\n{95 - fails}/95 tables agree, {2 - stated}/2 checks of what is stated pass")
+    print(f"\n{96 - fails}/96 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)
 
 

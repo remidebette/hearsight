@@ -63,6 +63,12 @@ fr: Autres tonalités : modulation
 en: Keys
 fr: Tonalités
 
+en: Blues: twelve bars, the blues scale
+fr: Blues : douze mesures, la gamme blues
+
+en: Blues
+fr: Blues
+
 en: Jazz: guide tones, two-five-one
 fr: Jazz : notes guides, deux-cinq-un
 
@@ -128,6 +134,9 @@ fr: Précédent et suivant
 
 en: not yet heard
 fr: à écouter
+
+en: Play the scale
+fr: Jouer la gamme
 
 en: B♭ minor
 fr: B♭ mineur
@@ -783,6 +792,12 @@ fr: modulation
 js: Keys
 fr: Tonalités
 
+js: Blues
+fr: Blues
+
+js: twelve bars, the blues scale
+fr: douze mesures, la gamme blues
+
 js: Jazz
 fr: Jazz
 
@@ -1032,6 +1047,15 @@ fr: Monter ou descendre toutes les notes du même écart, pour jouer la même bo
 js: A scale of five notes, such as C D E G A.
 fr: Une gamme de cinq notes, comme C D E G A.
 
+js: A form of twelve bars on three dominant seventh chords, I7, IV7 and V7: four bars of I, two of IV, two of I, then V, IV and I.
+fr: Une forme de douze mesures sur trois accords de septième de dominante, I7, IV7 et V7 : quatre mesures de I, deux de IV, deux de I, puis V, IV et I.
+
+js: A scale of six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭): the minor pentatonic with a passing note between 4 and 5.
+fr: Une gamme de six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭) : la pentatonique mineure avec une note de passage entre la 4 et la 5.
+
+js: A note of the blues that clashes with the chord under it, mostly ♭3 against 3 or ♭7 against 7, often sung or bent between the two.
+fr: Une note du blues qui frotte contre l’accord en dessous, surtout la ♭3 contre la 3 ou la ♭7 contre la 7, souvent chantée ou tirée entre les deux.
+
 js: The third and the seventh of a chord, the two notes that say what kind of chord it is; from one seventh chord to the next they mostly stay or move a half step.
 fr: La tierce et la septième d’un accord, les deux notes qui disent quel accord c’est ; d’une septième à la suivante, elles restent ou glissent d’un demi-ton.
 
@@ -1065,8 +1089,8 @@ fr: Un langage de programmation dans lequel un ordinateur vérifie des preuves m
 js: A statement proved true from definitions; here each one is checked by a computer.
 fr: Un énoncé démontré à partir de définitions ; ici, chacun est vérifié par un ordinateur.
 
-js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore eleven interactive guides.
-fr: Visualise l’harmonie : regarde les notes du piano se déplier en une grille d’accords jouable, essaie des boucles et explore onze guides interactifs.
+js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore twelve interactive guides.
+fr: Visualise l’harmonie : regarde les notes du piano se déplier en une grille d’accords jouable, essaie des boucles et explore douze guides interactifs.
 
 js: Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.
 fr: Douze notes sur une horloge jouable : demi-tons et tons, dièses et bémols, gammes, tonalités et cycle des quintes.
@@ -1091,6 +1115,9 @@ fr: Au-delà des triades : accords de septième, formes enrichies sur la grille
 
 js: Hear nearby keys, test cadences across keys, and see modulation and transposition.
 fr: Écoute les tonalités voisines, compare des cadences d’une tonalité à l’autre et découvre modulation et transposition.
+
+js: Play the twelve-bar blues and its variants on the chord grid, and hear the blues scale rub against each chord.
+fr: Joue le blues à douze mesures et ses variantes sur la grille d’accords, et entends la gamme blues frotter contre chaque accord.
 
 js: Play seventh chords in a row: the two-five-one, its tritone sub, and the guide tones that lead each chord to the next.
 fr: Enchaîne des accords de septième : le deux-cinq-un, sa substitution tritonique et les notes guides qui mènent chaque accord au suivant.

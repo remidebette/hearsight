@@ -2660,7 +2660,7 @@ def best_text(best, key):
 # counts of loops from the home chord, keys.html the loops of a mode's chords and the sample loops ("Loops in a mode"),
 # change.html the numbers on the best layout (section 4, "On the Exquis")
 THEORY_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "change.html", "shapes.html",
-                "otherkeys.html", "jazz.html", "chains.html")
+                "otherkeys.html", "blues.html", "jazz.html", "chains.html")
 RULE_BLOCK = re.compile(r'<script type="application/json" id="loop-rule">(.*?)</script>', re.S)
 
 

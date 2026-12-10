@@ -1,5 +1,5 @@
 /* What the pages of the guides share (docs/start.html, notes.html, chords.html, loops.html, keys.html, change.html,
-   shapes.html, otherkeys.html, jazz.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
+   shapes.html, otherkeys.html, blues.html, jazz.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
    the contents' highlight, then, once the music theory has loaded, the key chosen in the bar at the top and what the
    figures of several pages use. One copy, so that no page keeps its own (each page's own figures are in its own
    script).

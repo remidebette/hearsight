@@ -937,3 +937,20 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
 .st-rail a[hidden] { display: none; }
 /* The Jazz tab's ladder (figure J3): the chords a rung adds or changes, underlined */
 #ld-chords button.new { text-decoration: underline 2px var(--major); text-underline-offset: 4px; }
+/* The Blues tab (docs/blues.html: #tb-fig, #bs-fig, #mb-fig): the twelve bars, four to a line, each cell its bar's
+   number and its one or two chords; the chord sounding .snd; the scale's notes over a chord (figure B2) ringed round
+   it, those that rub a half step against a note of the chord dashed in the warning colour */
+#tb-fig button, #bs-fig button, #mb-fig button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 6px; padding: 4px 9px; margin: 3px 1px 0; cursor: pointer; min-height: 32px; }
+#tb-fig button:hover, #bs-fig button:hover, #mb-fig button:hover { border-color: var(--ink); }
+#tb-fig button[aria-pressed="true"], #bs-fig button[aria-pressed="true"], #mb-fig button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+#tb-fig button.snd, #bs-fig button.snd, #mb-fig button.snd { background: color-mix(in srgb, var(--band) 35%, var(--panel)); border-color: var(--ink); }
+#tb-fig button small, #bs-fig button small, #mb-fig button small { color: var(--muted); font-weight: 400; }
+.bl-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 6px 0 10px; }
+.bl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px 4px; min-width: 0; }
+.bl-bar > small { flex: 0 0 100%; color: var(--muted); font-size: 0.72rem; }
+.bl-bar button { flex: 1 1 auto; margin: 0; padding: 3px 4px; min-width: 0; white-space: nowrap; }
+.bl-bar button small { font-size: 0.75rem; }
+@media (max-width: 520px) { .bl-bar button small { display: none; } .bl-bar button { font-size: 0.8rem; padding: 3px 2px; } }
+.sh-wrap svg .nd.tension.rub circle { stroke: var(--warn); stroke-dasharray: 3 2; }
+#bs-notes button.rub small { color: var(--warn); }

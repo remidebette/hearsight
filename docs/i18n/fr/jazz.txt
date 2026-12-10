@@ -15,8 +15,8 @@ fr: <a href="#tensions">Tensions et notes à éviter</a>
 en: <a href="#ladder">Jazz up a loop</a>
 fr: <a href="#ladder">Jazzifie une boucle</a>
 
-en: <a href="#forms">Forms: turnarounds, blues, rhythm changes, Coltrane changes</a>
-fr: <a href="#forms">Formes : turnarounds, blues, rhythm changes, changements de Coltrane</a>
+en: <a href="#forms">Forms: turnarounds, rhythm changes, Coltrane changes</a>
+fr: <a href="#forms">Formes : turnarounds, rhythm changes, changements de Coltrane</a>
 
 en: <a href="#upper">Upper structures</a>
 fr: <a href="#upper">Structures supérieures</a>
@@ -147,11 +147,11 @@ fr: <strong>Substitutions tritoniques.</strong> Chaque dominante qui descend d�
 en: <strong>Ninths.</strong> maj7, m7 and dominant chords take their ninth when the key holds it, never an avoid note (<a href="#tensions">Tensions</a>); E7 and the subs keep a plain seventh.
 fr: <strong>Neuvièmes.</strong> Les accords maj7, m7 et de dominante prennent leur neuvième quand la tonalité la contient, jamais une note à éviter (<a href="#tensions">Tensions</a>) ; E7 et les substituts gardent une simple septième.
 
-en: Forms: turnarounds, blues, rhythm changes, Coltrane changes
-fr: Formes : turnarounds, blues, rhythm changes, changements de Coltrane
+en: Forms: turnarounds, rhythm changes, Coltrane changes
+fr: Formes : turnarounds, rhythm changes, changements de Coltrane
 
-en: A few stock forms build most jazz tunes: the <strong>turnaround</strong> (I vi ii V and its substitutes) leads home; the <strong>jazz blues</strong> fills twelve bars with two-fives; a <strong>chain of dominants</strong> falls by fifths; <strong>rhythm changes</strong> joins turnarounds to a bridge of dominants; the <strong>Coltrane changes</strong> pass through two keys a major third apart on their way home.
-fr: Quelques formes types bâtissent la plupart des standards : le <strong>turnaround</strong> (I vi ii V et ses substituts) ramène à la tonique ; le <strong>blues jazz</strong> remplit douze mesures de deux-cinq ; une <strong>chaîne de dominantes</strong> descend par quintes ; les <strong>rhythm changes</strong> enchaînent des turnarounds et un pont de dominantes ; les <strong>changements de Coltrane</strong> traversent deux tonalités à une tierce majeure l’une de l’autre avant de rentrer.
+en: A few stock forms build most jazz tunes: the <strong>turnaround</strong> (I vi ii V and its substitutes) leads home; a <strong>chain of dominants</strong> falls by fifths; <strong>rhythm changes</strong> joins turnarounds to a bridge of dominants; the <strong>Coltrane changes</strong> pass through two keys a major third apart on their way home. The jazz blues, twelve bars with two-fives, is on the <a href="blues.html#more-forms">Blues</a> tab.
+fr: Quelques formes types bâtissent la plupart des standards : le <strong>turnaround</strong> (I vi ii V et ses substituts) ramène à la tonique ; une <strong>chaîne de dominantes</strong> descend par quintes ; les <strong>rhythm changes</strong> enchaînent des turnarounds et un pont de dominantes ; les <strong>changements de Coltrane</strong> traversent deux tonalités à une tierce majeure l’une de l’autre avant de rentrer. Le blues jazz, douze mesures avec des deux-cinq, est dans l’onglet <a href="blues.html#more-forms">Blues</a>.
 
 en: The form
 fr: La forme
@@ -162,8 +162,8 @@ fr: Les accords de la forme
 en: <strong class="fig-n">Figure J4</strong> <b class="cap">Try</b> play the four turnarounds in turn, then the Coltrane changes and watch the three homes form a triangle of major thirds.<br><b class="cap cap-ear">Listen for</b> does each maj7 sound like home, or only the last?
 fr: <strong class="fig-n">Figure J4</strong> <b class="cap">Essaie</b> joue les quatre turnarounds l’un après l’autre, puis les changements de Coltrane : regarde les trois toniques former un triangle de tierces majeures.<br><b class="cap cap-ear">Écoute</b> chaque maj7 sonne-t-elle comme un retour au calme, ou seulement la dernière ?
 
-en: The turnaround I–vi–ii–V and the applied dominant on vi: Open Music Theory, version 2, “ii-V-I”, pp. 546–547; the tritone substitute: “Substitutions”, p. 558. The jazz blues and the chain of dominants as the stock forms a grammar of jazz chords derives by its rules: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, rules 0–3, pp. 61–64, and rule 6, p. 68. The Coltrane changes: D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, Example 10; its three homes as one augmented triad: M. Rohrmeier and F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Rhythm changes: M. Levine, <em>The Jazz Theory Book</em>, 1995, ch. 11: the A section, Fig. 11-1, p. 238; the bridge, p. 243 (the numerals and the sevenths ours). That the homes come round after three steps is stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
-fr: Le turnaround I–vi–ii–V et la dominante secondaire sur vi : Open Music Theory, version 2, “ii-V-I”, pp. 546–547 ; le substitut tritonique : “Substitutions”, p. 558. Le blues jazz et la chaîne de dominantes comme les formes types qu’une grammaire des accords de jazz dérive de ses règles : M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, règles 0–3, pp. 61–64, et règle 6, p. 68. Les changements de Coltrane : D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, exemple 10 ; ses trois toniques comme une seule triade augmentée : M. Rohrmeier et F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Les rhythm changes : M. Levine, <em>The Jazz Theory Book</em>, 1995, chap. 11 : la section A, fig. 11-1, p. 238 ; le pont, p. 243 (les chiffres romains et les septièmes sont les nôtres). Que les toniques reviennent après trois pas est énoncé et démontré dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>).
+en: The turnaround I–vi–ii–V and the applied dominant on vi: Open Music Theory, version 2, “ii-V-I”, pp. 546–547; the tritone substitute: “Substitutions”, p. 558. The chain of dominants as a stock form a grammar of jazz chords derives by its rules: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, rule 3, pp. 63–64. The Coltrane changes: D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, Example 10; its three homes as one augmented triad: M. Rohrmeier and F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Rhythm changes: M. Levine, <em>The Jazz Theory Book</em>, 1995, ch. 11: the A section, Fig. 11-1, p. 238; the bridge, p. 243 (the numerals and the sevenths ours). That the homes come round after three steps is stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Le turnaround I–vi–ii–V et la dominante secondaire sur vi : Open Music Theory, version 2, “ii-V-I”, pp. 546–547 ; le substitut tritonique : “Substitutions”, p. 558. La chaîne de dominantes comme forme type qu’une grammaire des accords de jazz dérive de ses règles : M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, règle 3, pp. 63–64. Les changements de Coltrane : D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, exemple 10 ; ses trois toniques comme une seule triade augmentée : M. Rohrmeier et F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Les rhythm changes : M. Levine, <em>The Jazz Theory Book</em>, 1995, chap. 11 : la section A, fig. 11-1, p. 238 ; le pont, p. 243 (les chiffres romains et les septièmes sont les nôtres). Que les toniques reviennent après trois pas est énoncé et démontré dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>).
 
 en: More: the forms, bar by bar
 fr: Pour aller plus loin : les formes, mesure par mesure
@@ -171,17 +171,11 @@ fr: Pour aller plus loin : les formes, mesure par mesure
 en: <strong>Turnarounds.</strong> I vi ii V; then VI7 for vi (the applied V of ii); then ♭III7 and ♭II7, tritone subs for vi and V. III7 VI7 II7 V7 is the chain of dominants: only the last lands in the key.
 fr: <strong>Turnarounds.</strong> I vi ii V ; puis VI7 à la place de vi (la dominante secondaire de ii) ; puis ♭III7 et ♭II7, substituts tritoniques de vi et de V. III7 VI7 II7 V7 est la chaîne de dominantes : seule la dernière tombe dans la tonalité.
 
-en: <strong>The jazz blues</strong>, a chord a bar unless two share it: I7, IV7, I7, v7 I7 (a two-five to IV); IV7, ♯IV°7, I7, VI7; ii7, V7; I7 VI7, ii7 V7 (back to the top). In the blues even I and IV are dominants.
-fr: <strong>Le blues jazz</strong>, un accord par mesure sauf quand deux la partagent : I7, IV7, I7, v7 I7 (un deux-cinq vers IV) ; IV7, ♯IV°7, I7, VI7 ; ii7, V7 ; I7 VI7, ii7 V7 (retour au début). Dans le blues, même I et IV sont des dominantes.
-
-en: <strong>Rhythm changes</strong>, after the blues the most common jazz form: an A section of turnarounds, I vi ii V twice, I I7 IV iv, I vi ii V; then the bridge, III7 VI7 II7 V7, each dominant falling a fifth to the next and the last one home. The whole tune is AABA: the A section twice, the bridge, the A again.
-fr: Les <strong>rhythm changes</strong>, après le blues la forme de jazz la plus courante : une section A de turnarounds, I vi ii V deux fois, I I7 IV iv, I vi ii V ; puis le pont, III7 VI7 II7 V7, chaque dominante tombant d’une quinte sur la suivante et la dernière sur la tonique. Le morceau entier est AABA : la section A deux fois, le pont, puis A à nouveau.
+en: <strong>Rhythm changes</strong>, after the <a href="blues.html#twelve-bars">blues</a> the most common jazz form: an A section of turnarounds, I vi ii V twice, I I7 IV iv, I vi ii V; then the bridge, III7 VI7 II7 V7, each dominant falling a fifth to the next and the last one home. The whole tune is AABA: the A section twice, the bridge, the A again.
+fr: Les <strong>rhythm changes</strong>, après le <a href="blues.html#twelve-bars">blues</a> la forme de jazz la plus courante : une section A de turnarounds, I vi ii V deux fois, I I7 IV iv, I vi ii V ; puis le pont, III7 VI7 II7 V7, chaque dominante tombant d’une quinte sur la suivante et la dernière sur la tonique. Le morceau entier est AABA : la section A deux fois, le pont, puis A à nouveau.
 
 en: <strong>The Coltrane changes</strong> on C: Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Three steps of a major third make twelve half steps, back home. The homes C, A♭, E are the augmented triad of <a href="chains.html#hubs">Math fun</a>, the hub between the <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> of major and minor chords.
 fr: <strong>Les changements de Coltrane</strong> sur C : Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Trois pas d’une tierce majeure font douze demi-tons : retour à la maison. Les toniques C, A♭, E forment la triade augmentée de <a href="chains.html#hubs">Côté maths</a>, le carrefour entre les <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> d’accords majeurs et mineurs.
-
-en: <strong>Listen for</strong> (not yet heard by anyone): in the blues, is the ♯IV°7 in bar 6 a passing chord or a surprise?
-fr: <strong>Écoute</strong> (à écouter) : dans le blues, le ♯IV°7 de la mesure 6 est-il un passage ou une surprise ?
 
 en: Upper structures
 fr: Structures supérieures
@@ -207,8 +201,8 @@ fr: Pour aller plus loin : les neuf triades
 en: Over C7 (C E G B♭): <strong>II</strong> D adds 9 ♯11 13; <strong>♭III</strong> E♭ adds ♯9; <strong>♭V</strong> G♭ adds ♭9 ♯11; <strong>♭VI</strong> A♭ adds ♯9 ♭13; <strong>VI</strong> A adds ♭9 13. Minor triads: <strong>i</strong> Cm adds ♯9; <strong>♭ii</strong> D♭m adds ♭9 ♭13; <strong>♭iii</strong> E♭m adds ♯9 ♯11; <strong>♯iv</strong> F♯m adds ♭9 ♯11 13. II and VI keep the natural 9 or 13 (bright); ♭III, ♭VI and the minor ones raise or lower them (altered, dark). II, ♭VI and VI are the ones most played; ♭V, ♭ii and ♭iii want the root in the bass. On the grid each is one triangle near the dominant's shape.
 fr: Sur C7 (C E G B♭) : <strong>II</strong> D ajoute 9 ♯11 13 ; <strong>♭III</strong> E♭ ajoute ♯9 ; <strong>♭V</strong> G♭ ajoute ♭9 ♯11 ; <strong>♭VI</strong> A♭ ajoute ♯9 ♭13 ; <strong>VI</strong> A ajoute ♭9 13. Triades mineures : <strong>i</strong> Cm ajoute ♯9 ; <strong>♭ii</strong> D♭m ajoute ♭9 ♭13 ; <strong>♭iii</strong> E♭m ajoute ♯9 ♯11 ; <strong>♯iv</strong> F♯m ajoute ♭9 ♯11 13. II et VI gardent la 9 ou la 13 naturelle (lumineux) ; ♭III, ♭VI et les mineures les haussent ou les baissent (altéré, sombre). II, ♭VI et VI sont les plus jouées ; ♭V, ♭ii et ♭iii veulent la fondamentale à la basse. Sur la grille, chacune est un triangle près de la forme de la dominante.
 
-en: <small>Previous</small>Other keys
-fr: <small>Précédent</small>Autres tonalités
+en: <small>Previous</small>Blues
+fr: <small>Précédent</small>Blues
 
 en: <small>Next</small>Math fun
 fr: <small>Suivant</small>Côté maths

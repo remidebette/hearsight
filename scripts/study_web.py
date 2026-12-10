@@ -9,7 +9,7 @@ http://localhost:8767 (hearsight/webui/home.html) leads to:
     with no GPU at all. The test songs have one more version, their test reference: the notes, beats,
     chords, key and loop shapes the scores read, played with the recording (study_report.py --test);
   - the guides (its menu's Guides: /docs/start.html, the first tab of the journey, with notes.html, chords.html,
-    loops.html, keys.html, moves.html, change.html, shapes.html, otherkeys.html, jazz.html, chains.html and the page of proofs,
+    loops.html, keys.html, moves.html, change.html, shapes.html, otherkeys.html, blues.html, jazz.html, chains.html and the page of proofs,
     proofs.html, text only; the sketchpad, sketch.html, and layouts.html in their Tools menu; theory.html, the old first page, sends its addresses
     on), served at their repository paths from a list of files, with the on-screen Exquis beside the text showing each chord played (docs/guide_exquis.js,
     the live page's own component). A guide served here is marked as inside the app: its <html lang="en" class="guide"> tag

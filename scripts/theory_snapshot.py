@@ -1350,6 +1350,9 @@ def snap_shapes():
     out["shapes.gollin_note"] = table([(q, h) for q in box for h in notes12], shapes.gollin_note)
     out["shapes.gollin_chord"] = table([(q, down, h) for q in box for down in (False, True) for h in notes12], shapes.gollin_chord)
     out["shapes.key_tensions"] = table([(c, h, m) for c, in four for h in homes for m in modes.BRIGHTNESS], shapes.key_tensions)
+    out["shapes.blues_bars"] = table([(f, h) for f in shapes.BLUES_FORMS for h in homes], shapes.blues_bars)
+    out["shapes.blues_scale"] = table([(h, n) for h in notes12 for n in shapes.BLUES_SCALES], shapes.blues_scale)
+    out["shapes.blue_notes"] = table([(c, h, n) for c in shapes.ALL[::3] for h in homes for n in shapes.BLUES_SCALES], shapes.blue_notes)
     out["modes.borrowing_notes"] = table([(shapes.notes(c), h, m) for c, in four for h in homes for m in modes.BRIGHTNESS],
                                          modes.borrowing_notes)
     return out

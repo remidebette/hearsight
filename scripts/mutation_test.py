@@ -2176,11 +2176,23 @@ MUTANTS = [
     # The forms (hearsight/shapes.py: coltrane_cycle, FORMS)
     ("hearsight/shapes.py", "        home = up(tonic, Interval(-4 * k))", "        home = up(tonic, Interval(4 * k))",
      "the major-third cycle's keys a major third above the last, not below"),
-    ("hearsight/shapes.py", '(5, "7"), (6, "dim7"), (0, "7"),', '(5, "7"), (5, "dim7"), (0, "7"),',
-     "the jazz blues' passing diminished seventh on IV, not ♯IV"),
     ("hearsight/shapes.py", '       (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),',
      '       (4, "7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),',
      "rhythm changes' bridge with a minor ii7, not the dominant II7"),
+    # The blues (hearsight/shapes.py: BLUES_FORMS, blue_notes; theory.js's blueNotes; docs/blues.html's figures)
+    ("hearsight/shapes.py", '_IV7, ((6, "dim7"),), _I7,', '_IV7, ((5, "dim7"),), _I7,',
+     "the jazz blues' passing diminished seventh on IV, not ♯IV"),
+    ("hearsight/shapes.py", '          ((0, "m7"),), ((8, "7"),), _V7, ((0, "m7"),), _V7),', '          ((0, "m7"),), ((9, "7"),), _V7, ((0, "m7"),), _V7),',
+     "the minor blues' ♭VI7 in bar 9 put on VI"),
+    ("hearsight/shapes.py", '"rub" if any(between(h, x) == Interval(1) or between(x, h) == Interval(1) for h in held) else "tension")',
+     '"rub" if any(between(h, x) == Interval(1) for h in held) else "tension")',
+     "a blues-scale note said to rub only a half step above a note of the chord, not below"),
+    ("hearsight/webui/theory.js", 'held.some((h) => between(h, x) === 1 || between(x, h) === 1) ? "rub" : "tension"',
+     'held.some((h) => between(h, x) === 1) ? "rub" : "tension"',
+     "the browser's blues-scale note said to rub only a half step above a note of the chord"),
+    ("docs/blues.html", "      const foot = place(c, tonic, prefer);\n      prefer = foot.at;",
+     "      const foot = place(c, tonic, prefer);",
+     "the Blues tab draws each chord of the twelve bars near the middle, not near the chord before"),
     # The upper structures (hearsight/shapes.py: UPPER_STRUCTURES, upper_structures)
     ("hearsight/shapes.py", '("♭VI", Interval(8), "")', '("♭VI", Interval(9), "")',
      "the upper structure ♭VI put on VI"),
@@ -2792,7 +2804,7 @@ def remove_copy(copy):
 # The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
 GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-               "otherkeys.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+               "otherkeys.html", "blues.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):

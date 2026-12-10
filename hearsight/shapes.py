@@ -471,13 +471,12 @@ def _from_home(name: str, cs: Sequence[Chord], tonic: PitchClass) -> Progression
     return Progression(name, tuple((between(tonic, c.root), c.shape) for c in cs))
 
 
-# The forms of the Jazz tab's figure J4, in a major key (on 12 notes). The turnaround I vi ii V and two of its
+# The forms of the Jazz tab's figure J4, in a major key (on 12 notes); the twelve-bar forms are the Blues tab's
+# (BLUES_FORMS). The turnaround I vi ii V and two of its
 # substitutes, the applied VI7 and the tritone substitutes of both dominants (Open Music Theory, version 2, "ii-V-I"
 # and "Substitutions", pp. 546-547, 558); a chain of dominants, each the V of the next, back to I (M. J. Steedman, "A
 # Generative Grammar for Jazz Chord Sequences", Music Perception 2(1), 1984, Rule 3 applied again and again, pp.
-# 63-64); a twelve-bar blues made from Steedman's skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61),
-# the ii-V before IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar
-# 6 (Rule 6, p. 68), sevenths throughout (the optional rules, p. 69), one chord per bar but two in bars 4, 11 and 12; the cycle of keys a major third apart
+# 63-64); the cycle of keys a major third apart
 # (`coltrane_cycle`); rhythm changes, an A section and the bridge of the 32-bar AABA form, after the blues the most
 # common changes (M. Levine, The Jazz Theory Book, Sher Music, 1995, ch. 11, p. 237): the A section I vi ii V, I vi ii V,
 # I I7 IV iv, I vi ii V (Fig. 11-1, p. 238), and the bridge, four dominants two bars each round the cycle of fifths
@@ -487,8 +486,6 @@ FORMS: tuple[Progression, ...] = (
     _p("Imaj7 VI7 ii7 V7", (0, "maj7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),
     _p("Imaj7 ♭III7 ii7 ♭II7", (0, "maj7"), (3, "7"), (2, "m7"), (1, "7"), (0, "maj7")),
     _p("III7 VI7 II7 V7 Imaj7", (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
-    _p("Jazz blues, twelve bars", (0, "7"), (5, "7"), (0, "7"), (7, "m7"), (0, "7"), (5, "7"), (6, "dim7"), (0, "7"),
-       (9, "7"), (2, "m7"), (7, "7"), (0, "7"), (9, "7"), (2, "m7"), (7, "7")),
     _from_home("Coltrane changes", coltrane_cycle(PitchClass(0)), PitchClass(0)),
     _p("Rhythm changes, A and bridge", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
        (0, "maj7"), (0, "7"), (5, "maj7"), (5, "m7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
@@ -671,4 +668,97 @@ def seventh_flips(c: Chord) -> list[Flip7] | None:
             kept = [x for x in own if x in notes(d)]
             if len(kept) == keep:
                 out.append(Flip7(d, kept, triads.voices(own, notes(d))))
+    return out
+
+
+# ---------- the blues ----------
+
+class BluesForm(NamedTuple):
+    """A twelve-bar form of the Blues tab: its name and its twelve bars, each one or two chords, every chord a distance
+    above the home note and a shape."""
+    name: str
+    bars: tuple[tuple[tuple[Interval, Shape], ...], ...]
+
+
+def _bars(name: str, *bars: tuple[tuple[int, Shape], ...]) -> BluesForm:
+    assert len(bars) == 12 and all(len(b) in (1, 2) for b in bars)
+    return BluesForm(name, tuple(tuple((Interval(d), s) for d, s in b) for b in bars))
+
+
+_I7, _IV7, _V7 = ((0, "7"),), ((5, "7"),), ((7, "7"),)
+# The Blues tab's twelve-bar forms (docs/blues.html), each chord a distance above the home note (on 12 notes), the
+# chord symbols those of the figures cited, transposed to the home note and spelled as the repository spells chords;
+# the forms are generic, the tunes the figures come from left out. M. Levine, The Jazz Theory Book, Sher Music, 1995,
+# ch. 10 "The Blues", pp. 219-236:
+#   - the basic blues, three dominant sevenths, I7 four bars, IV7 two, I7 two, V7 IV7 I7 I7 (Fig. 10-2, p. 221);
+#   - the quick change, as the blues of the 1930s: IV7 in bar 2 and V7 in bar 12 (Fig. 10-3, p. 221);
+#   - the minor blues (Fig. 10-5, p. 224): i i i I7 | iv iv i i | ♭VI7 V7 i V7, bars 9-11 ♭VI V I in place of V IV I
+#     (p. 225); his i and iv are plain minor chords and his I7 and last V7 altered: drawn here as m7 and plain 7 (ours);
+#   - the bebop blues (Fig. 10-4, p. 222): a tritone-sub two-five ♭ii7 ♭V7 to IV in bar 4, two-fives falling by half
+#     steps in bars 6-8 (iv7 ♭VII7, iii7 vi7, ♭iii7 ♭VI7), the ii-V-I of bars 9-11 and the turnaround I7 VI7 ii7 V7;
+#   - the descending blues, "Bird blues" by its common name (Fig. 10-9, p. 228, in F there): Imaj7 for the usual I7,
+#     roots falling through bars 1-9, two-fives throughout; its bar 11 is a plain major chord, as he writes it.
+# The jazz blues: Steedman's twelve bars (M. J. Steedman, "A Generative Grammar for Jazz Chord Sequences", Music
+# Perception 2(1), 1984) from his skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61), the ii-V before
+# IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar 6 (Rule 6,
+# p. 68), sevenths throughout (the optional rules, p. 69). It differs from the bebop blues in bar 4 (v7 I7, the plain
+# two-five to IV, not its tritone sub), bar 6 (the passing ♯iv°7, not iv7 ♭VII7) and bars 7-8 (I7 VI7, not the falling
+# two-fives). Open Music Theory, version 2, "Blues Harmony", pp. 569-572: all dominant sevenths that fit no one key
+# (p. 569), i and iv minor sevenths with V a dominant in the minor blues (p. 570), two-fives added in the jazz blues
+# (p. 571).
+BLUES_FORMS: tuple[BluesForm, ...] = (
+    _bars("Basic blues", _I7, _I7, _I7, _I7, _IV7, _IV7, _I7, _I7, _V7, _IV7, _I7, _I7),
+    _bars("Quick change", _I7, _IV7, _I7, _I7, _IV7, _IV7, _I7, _I7, _V7, _IV7, _I7, _V7),
+    _bars("Minor blues", ((0, "m7"),), ((0, "m7"),), ((0, "m7"),), _I7, ((5, "m7"),), ((5, "m7"),), ((0, "m7"),),
+          ((0, "m7"),), ((8, "7"),), _V7, ((0, "m7"),), _V7),
+    _bars("Jazz blues", _I7, _IV7, _I7, ((7, "m7"), (0, "7")), _IV7, ((6, "dim7"),), _I7, ((9, "7"),), ((2, "m7"),), _V7,
+          ((0, "7"), (9, "7")), ((2, "m7"), (7, "7"))),
+    _bars("Bebop blues", _I7, _IV7, _I7, ((1, "m7"), (6, "7")), _IV7, ((5, "m7"), (10, "7")), ((4, "m7"), (9, "m7")),
+          ((3, "m7"), (8, "7")), ((2, "m7"),), _V7, ((0, "7"), (9, "7")), ((2, "m7"), (7, "7"))),
+    _bars("Bird blues", ((0, "maj7"),), ((11, "m7♭5"), (4, "7")), ((9, "m7"), (8, "7")), ((7, "m7"), (0, "7")), _IV7,
+          ((5, "m7"), (10, "7")), ((4, "m7"), (9, "7")), ((3, "m7"), (8, "7")), ((2, "m7"),), _V7, ((0, ""), (9, "7")),
+          ((2, "m7"), (7, "7"))),
+)
+
+
+def blues_bars(f: BluesForm, tonic: PitchClass) -> list[list[Chord]]:
+    """The form's twelve bars on a home note, each its chords: the basic blues on C, C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7
+    C7, a chord a bar."""
+    return [[Chord(up(tonic, d), s) for d, s in bar] for bar in f.bars]
+
+
+# The scales the Blues tab plays over the changes, from scales.SCALES: the blues scale, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G
+# B♭: Levine, The Jazz Theory Book, Fig. 10-1, p. 219, and Fig. 10-11, p. 231; played over the I7, IV7 and V7 of the
+# basic blues alike, p. 233), and its rotation the major blues scale, 1 2 ♭3 3 5 6 (Open Music Theory, version 2,
+# "Blues Melodies and the Blues Scale", pp. 573-575).
+BLUES_SCALES: tuple[ScaleName, ...] = ("blues", "major blues")
+
+
+def blues_scale(tonic: PitchClass, name: ScaleName = "blues") -> list[PitchClass]:
+    """The scale on `tonic`, upwards from it: C blues C E♭ F F♯ G B♭."""
+    return [up(tonic, d) for d in scales.SCALES[name][0]]
+
+
+class BlueNote(NamedTuple):
+    """A note of a blues scale over a chord: the note, its name above the chord's root ("1" the root, else
+    TENSION_NAMES) and its role: "chord" (a note of the chord), "rub" (a half step from a note of the chord, either
+    way) or "tension" (neither)."""
+    note: PitchClass
+    name: str
+    role: str
+
+
+def blue_notes(c: Chord, tonic: PitchClass, name: ScaleName = "blues") -> list[BlueNote]:
+    """Each note of the blues scale on `tonic` (blues_scale), in its order, over the chord. Over C7 in C, C G B♭ are the
+    chord's; E♭ (♯9, a half step below its E), F (11, above E) and F♯ (♯11, below G) rub: Levine's dissonances
+    (The Jazz Theory Book, p. 233); over F7 only G (9) is a plain tension. Which notes rub is our rule, a half step
+    either way (Tymoczko's avoid note, A Geometry of Music, §10.1, p. 354, is only the half step above); the half step
+    is a step on any clock."""
+    held = notes(c)
+    out = []
+    for x in blues_scale(tonic, name):
+        d = int(between(c.root, x))
+        role = ("chord" if x in held else
+                "rub" if any(between(h, x) == Interval(1) or between(x, h) == Interval(1) for h in held) else "tension")
+        out.append(BlueNote(x, TENSION_NAMES.get(d, "1"), role))
     return out

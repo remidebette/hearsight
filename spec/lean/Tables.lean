@@ -5,7 +5,7 @@ import MusicSpec
 
     lake exe tables <folder>
 
-Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inputs:
+Writes ninety-four tab-separated files into `<folder>`. Sixty-seven on finite inputs:
 
   strong.tsv  a, b, strong a b                  for the 144 root pairs
   roles.tsv   in, out, role                     for the 4 strong/weak combinations
@@ -189,6 +189,10 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
               `root:shape` (`gollinNote`, `gollinChord`), for the 12 notes and the 8 corners; "flips", a 7 or ø7
               `root:shape` and the 7 and ø7 sharing three or two notes `root:shape:kept` (`seventhFlips`), for the 24
                                                 chords (Shapes.lean)
+  blues.tsv     "form", a form's name, a home note, its twelve bars `root:shape` space-separated, bars split by `|`
+              (`bluesForms`, `bluesBars`); "notes", a scale's name, a home note, a chord `root:shape`, each note of the
+              scale `note:role` (`blueNotes`), for the 6 forms and the 20 shapes on the 12 roots, both blues scales
+              on the 12 home notes (Blues.lean)
   tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
               "none" when the chord holds a note outside it)
                                                 for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
@@ -1425,6 +1429,16 @@ def gollinTable : String :=
 "
   String.join (cells ++ flips)
 
+/-- The blues: each form on each home note, then each note of both blues scales on each home note over every chord. -/
+def bluesTable : String :=
+  let forms := Blues.bluesForms.flatMap fun f => allPCs.map fun t =>
+    s!"form	{f.1}	{t}	{" | ".intercalate ((Blues.bluesBars f.2 t).map fun b => " ".intercalate (b.map shapedItem))}
+"
+  let notes := ["blues", "major blues"].flatMap fun n => allPCs.flatMap fun t => Shapes.names.flatMap fun s => allPCs.map fun r =>
+    s!"notes	{n}	{t}	{shapedItem (r, s)}	{",".intercalate ((Blues.blueNotes (r, s) (Blues.bluesScale t n)).map fun p => s!"{p.1}:{p.2}")}
+"
+  String.join (forms ++ notes)
+
 /-- Each shape on each root in each mode on C: its tensions. -/
 def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
   let ts := match Shapes.tensions (r, s) (modeSteps m) with
@@ -1525,6 +1539,7 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "modesevenths.tsv") modeSeventhsTable
     IO.FS.writeFile (dir / "guidetones.tsv") guideTonesTable
     IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
+    IO.FS.writeFile (dir / "blues.tsv") bluesTable
     IO.FS.writeFile (dir / "coltrane.tsv") coltraneTable
     IO.FS.writeFile (dir / "upper.tsv") upperTable
     IO.FS.writeFile (dir / "gollin.tsv") gollinTable

@@ -1774,7 +1774,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     Tymoczko (Bridges 2009, p. 33; MTO 2010), Cohn (*Audacious Euphony*, pp. 6, 150-158), Douthett and
     Steinbach's P(m,n). **Left:** not heard by anyone; shapes on other clocks proved for their distances only;
     chord-scale names and voicings (drop 2, shells) not built; Tymoczko's *A Geometry of Music* not cited for it.
-17b. **Jazz**, a tab after Other keys (`docs/jazz.html`): figure J1, the progressions of sevenths moved from Richer
+17b. **Jazz**, a tab after Blues (`docs/jazz.html`): figure J1, the progressions of sevenths moved from Richer
     chords (`shapes.html#progressions` forwards), with a switch "Whole chords | Guide tones only": each chord's third
     and seventh drawn and played over its root (`shapes.guide_tones`, `guide_steps`; `theory.js`'s `guideTones`,
     `guideSteps`; a suspended note or a sixth stands in where there is none, our rule). Source: Tymoczko, *A Geometry
@@ -1785,8 +1785,8 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     Tymoczko p. 354 after Levine, *The Jazz Piano Book*).
     Figure J3, jazz up a loop: a pop loop climbed a rung at a time, sevenths, two-fives, tritone subs, ninths
     (`variations.ladder`, `theory.js`'s `jazzLadder`; stated and checked in the spec). Figure J4, forms
-    (`shapes.FORMS`): four turnarounds, the chain of dominants, a twelve-bar jazz blues after Steedman (1984), the
-    Coltrane changes (`coltrane_cycle`, `Shapes.lean` `coltraneCycle`, its three homes an augmented triad, proved) and
+    (`shapes.FORMS`): four turnarounds, the chain of dominants (the twelve-bar jazz blues after Steedman, 1984, moved to
+    the Blues tab, 17c), the Coltrane changes (`coltrane_cycle`, `Shapes.lean` `coltraneCycle`, its three homes an augmented triad, proved) and
     rhythm changes, an A section and the bridge (Levine, *The Jazz Theory Book*, ch. 11, pp. 237-243; the sevenths ours). Figure J5, upper
     structures: the nine triads of the shorthand notation over the key's V7, each with the tensions it adds
     (`shapes.UPPER_STRUCTURES`, `upper_structures`; `Shapes.lean` `upperStructures`, `upperTensions`, `upper_from_C`,
@@ -1798,8 +1798,24 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     (`shapes.seventh_flips`, `gollin_note`, `gollin_chord`; `Shapes.lean` `seventhFlips`, `gollin_edges`,
     `one_three_note_flip`, `seventh_flips_shift`; `gollin.tsv`, 95 tables). In the lattice two tetrahedra share at
     most an edge, never a face, even where their chords share three notes. Not yet heard.
-    **Left:** not heard by anyone (J1-J5); voicings (drop 2, shells) and the
-    blues' variants not built; rhythm changes' A section only once, not the whole AABA.
+    **Left:** not heard by anyone (J1-J5); voicings (drop 2, shells) not built; rhythm changes' A section only once,
+    not the whole AABA.
+17c. **Blues**, a tab between Other keys and Jazz (`docs/blues.html`), on the fixed Tonnetz of the key. Figure B1,
+    the twelve bars as a loop (two steps a bar, a bar of one chord held for both), the basic blues or the quick change
+    (Levine, *The Jazz Theory Book*, ch. 10, Figs. 10-2 and 10-3, p. 221): every chord a dominant seventh, said and
+    proved. Figure B2, the blues scale or the major blues scale (`scales.SCALES`) over I7, IV7 or V7, each note the
+    chord's, a tension, or rubbing a half step against a note of the chord, either way (our rule; Levine pp. 219,
+    230-234; Open Music Theory v2, Lavengood, pp. 573-575; Temperley, *The Musical Language of Rock*, §5.4,
+    pp. 101-107; Tymoczko §10.6, p. 374); the pads show the scale's key; "Play over the twelve bars" follows B1's form.
+    Figure B3, presets: the quick change, minor blues (Fig. 10-5, p. 224; i and iv drawn as m7 and the altered
+    dominants as plain 7, ours), jazz blues (Steedman 1984, moved from Jazz J4), bebop blues (Fig. 10-4, p. 222) and
+    Bird blues, Levine's descending blues (Fig. 10-9, p. 228). `shapes.BLUES_FORMS`, `blues_bars`, `blues_scale`,
+    `blue_notes`; `MusicSpec/Blues.lean` (`bluesForms`, `blueNotes`; `forms_twelve_bars`, `plain_blues_dominant`,
+    `minor_blues_shapes`, `blue_notes_from_C`, `blue_notes_shift`, `blue_third_rubs`), `blues.tsv` (96 tables);
+    `theory.js`'s `bluesBars`, `blueNotes`; the page's `barsFigure` and `blueFigure` compared by
+    `guide_page_test.py` (kind "blues"); five planted mistakes. Glossary: twelve-bar blues, blues scale, blue note.
+    In French (`docs/i18n/fr/blues.txt`). **Left:** not heard by anyone (B1-B3); the blue notes between the keys
+    (bent, sung) cannot be played on the pads; no shuffle feel, the bars play straight.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step
     along the chain of a generator changes one note; on 12 notes each mode is a window of seven fifths; Locrian
