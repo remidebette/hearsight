@@ -238,11 +238,14 @@ TheoryPages.run(function (g) {
     $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
     $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
       : t("World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
+    const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
+    const nextUp = after < LEVELS.length && !locked(after) ? after
+      : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
     $("gm-levels").replaceChildren(...LEVELS.map((l, k) => {
       const li = document.createElement("li"), b = li.appendChild(document.createElement("button")), s = saved.levels[l.id] || {};
       b.type = "button";
       const shut = locked(k);
-      b.className = (s.done ? "done" : "") + (l.quiz ? " quiz" : "");
+      b.className = [s.done && "done", l.quiz && "quiz", k === nextUp && "now"].filter(Boolean).join(" ");
       b.disabled = shut;
       b.innerHTML = '<span class="gm-n"></span><span class="gm-t"><b></b><small></small></span>';
       // the circle's ring: the best share of first-try answers so far

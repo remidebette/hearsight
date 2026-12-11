@@ -935,7 +935,8 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-n { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
   font-weight: 700; background: radial-gradient(closest-side, var(--panel) 84%, transparent 86%),
   conic-gradient(var(--major) calc(var(--gm-p) * 1%), var(--line) 0); --gm-p: 0; }
-.gm-levels .quiz { border-style: dashed; border-color: var(--major); }
+.gm-levels .quiz { border-width: 2px; border-style: dashed; }
+.gm-levels .now { border-color: var(--major); }
 .gm-levels button:disabled { opacity: 0.5; cursor: default; border-color: var(--line); }
 .gm-world2 { margin: 14px 0 0; font-weight: 600; color: var(--muted); }
 .gm-levels .done .gm-n { color: var(--major); }
