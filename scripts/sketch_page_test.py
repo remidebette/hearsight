@@ -38,8 +38,7 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
   waits        what waits (waiting.py, through theory.js): each chord read on the chain from its name in the key
                (waiting.chord_of), the ring in the key of the bar, the home and its ring (waiting.home, ring), the
                piles read once (pile, waiting), the ending, what could come after the chosen chord (next_chords), on
-               12, 19 and 31 notes, without and with the pop steps; the chosen chord's notes on 19 and 31 notes (its
-               triad and seventh at waiting.semitones, the root from the bass's MIDI number, the others from G3)
+               12, 19 and 31 notes (the page shows 12), without and with the pop steps
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -108,7 +107,6 @@ process.stdin.on("end", async () => {
         const w = S.waits(st, n, pop);
         return { ...w, next: w.next && Object.fromEntries(Object.entries(w.next).map(([k, its]) => [k, its.map((i) => ({ ...i, chords: i.chords.map((x) => [x.root, x.q]) }))])) };
       })),
-      tuned: S.CLOCKS.map((n) => S.tunedMidis(S.keyOf(st), st.chords[st.sel], n)),
     };
   };
   const out = { lattices, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
@@ -510,17 +508,6 @@ def check_waits(cases, got) -> tuple[list[str], int]:
                     if got_w.get(field) != value:
                         bad.append(f"{here}: {field} {got_w.get(field)}, expected {value}")
                         break
-        # the chosen chord tuned: 12 notes as midisOf; 19 and 31 its triad and seventh at the clock's pitches
-        sel = wcs[case["sel"]]
-        for ci, size in enumerate(w.CLOCKS):
-            if size == 12:
-                continue
-            n += 1
-            want_t = None if sel is None else [36 + w.semitones(sel.place, w.CLOCKS[size])] + [
-                55 - 0.5 + (w.semitones(p, w.CLOCKS[size]) - 7 + 0.5) % 12 for p in sel.places()]
-            got_t = g["tuned"][ci]
-            if (want_t is None) != (got_t is None) or (want_t and any(abs(a - b) > 1e-9 for a, b in zip(got_t, want_t, strict=True))):
-                bad.append(f"{where}: on {size} notes the chord plays {got_t}, expected {want_t}")
     return bad, n
 
 

@@ -108,23 +108,11 @@ fr: Ce que fait la boucle
 en: What waits
 fr: Ce qui attend
 
-en: Read left to right, a chord can wait for a later one that settles it: a V waits for its I, a ii for its V. Round a loop, each step settles, holds or moves on. Every rule counts fifths, not half steps, so on 19 or 31 notes to the octave the same chords keep the same readings, and sound a little different.
-fr: Lu de gauche à droite, un accord peut attendre un accord plus loin qui le résout : un V attend son I, un ii attend son V. Dans une boucle, chaque pas résout, prolonge ou repart. Chaque règle compte en quintes, pas en demi-tons : avec 19 ou 31 notes par octave, les mêmes accords gardent la même lecture, et sonnent un peu autrement.
+en: Read left to right, a chord can wait for a later one that settles it: a V waits for its I, a ii for its V. Round a loop, each step settles, holds or moves on.
+fr: Lu de gauche à droite, un accord peut attendre un accord plus loin qui le résout : un V attend son I, un ii attend son V. Dans une boucle, chaque pas résout, prolonge ou repart.
 
-en: What waits: the note clock and the rules
-fr: Ce qui attend : l’horloge des notes et les règles
-
-en: Notes to the octave
-fr: Notes par octave
-
-en: 12 notes
-fr: 12 notes
-
-en: 19 notes
-fr: 19 notes
-
-en: 31 notes
-fr: 31 notes
+en: What waits: the rules
+fr: Ce qui attend : les règles
 
 en: pop and rock steps
 fr: pas de la pop et du rock
@@ -153,8 +141,8 @@ fr: Les accords en attente après chaque accord, le dernier lu en haut : touche
 en: What could come next
 fr: Ce qui pourrait suivre
 
-en: <b class="cap">Try</b> press Loop, then switch to 19 notes and to 31: the chords keep their names and their readings, only the tuning moves. <strong>Hear</strong> a way on from the chord chosen, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether the V still pulls home, and how the major thirds sit lower than on 12 notes.
-fr: <b class="cap">Essaie</b> clique sur En boucle, puis passe à 19 notes et à 31 : les accords gardent leurs noms et leur lecture, seul l’accord de l’instrument bouge. <strong>Écouter</strong> fait entendre une suite depuis l’accord choisi, <strong>Garder</strong> la place après lui.<br><b class="cap cap-ear">Écoute</b> si le V tire encore vers la tonique, et combien les tierces majeures sont plus basses qu’avec 12 notes.
+en: <b class="cap">Try</b> press Loop, then tap a chord in the piles: <strong>Hear</strong> a way on from it, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether each way on does what its heading says: a resolution lands, a new tension pulls.
+fr: <b class="cap">Essaie</b> clique sur En boucle, puis touche un accord dans les piles : <strong>Écouter</strong> fait entendre une suite depuis lui, <strong>Garder</strong> la place après lui.<br><b class="cap cap-ear">Écoute</b> si chaque suite fait ce que dit son titre : une résolution se pose, une nouvelle tension tire.
 
 en: What to try
 fr: À essayer
@@ -216,8 +204,8 @@ fr: La tonique et les positions : Philip Tagg, <em>Everyday Tonality II</em> (2
 en: The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.
 fr: Les sept modes et une boucle lue dans l’un d’eux : <a href="keys.html#mode-loops">Clair et sombre, « Des boucles dans un mode »</a>.
 
-en: What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444. The pile read left to right takes exactly what the grammar derives, and the readings stay the same on 19 and 31 notes: proved in Lean in the music-conjectures project. The ring's home score and the chords offered next are this program's own choices.
-fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (lu : fondamentales et familles seulement) ; les pas de la pop et du rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643 ; les fins de phrase : p. 386-387, 440-444. La pile lue de gauche à droite accepte exactement ce que la grammaire dérive, et la lecture reste la même avec 19 et 31 notes : prouvé en Lean dans le projet music-conjectures. Le score de tonique de l’anneau et les accords proposés ensuite sont des choix de ce programme.
+en: What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444. The pile read left to right closes exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.
+fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (lu : fondamentales et familles seulement) ; les pas de la pop et du rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643 ; les fins de phrase : p. 386-387, 440-444. La pile lue de gauche à droite se ferme exactement sur ce que la grammaire de ces règles dérive : prouvé en Lean avec le projet music-conjectures (<a href="proofs.html#tested">Ce qui est prouvé</a>). Le score de tonique de l’anneau et les accords proposés ensuite sont des choix de ce programme.
 
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
@@ -581,9 +569,6 @@ fr: , dont {c} en cadence vers la tonique
 
 js: With no key given, the loop leans to {home}.
 fr: Sans tonalité donnée, la boucle penche vers {home}.
-
-js: On {n} notes: the same readings; the instrument panel shows 12.
-fr: Avec {n} notes : la même lecture ; le panneau de l’instrument montre 12 notes.
 
 js: The rules: M. Rohrmeier, "The Syntax of Jazz Harmony", Music Theory and Analysis 7(1), 2020, pp. 16-19, read. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less).
 fr: Les règles : M. Rohrmeier, « The Syntax of Jazz Harmony », Music Theory and Analysis 7(1), 2020, p. 16-19, lu. La pente : un score de ce programme (une cadence vers la tonique 3, un autre pas qui résout 1, les accords du mode, un mode autre que majeur et mineur en moins).

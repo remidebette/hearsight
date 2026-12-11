@@ -24,7 +24,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1044 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 14 quick checks; 1043 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -177,7 +177,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1044 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1043 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1504,7 +1504,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1044 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1043 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1588,17 +1588,15 @@ author's published script. Ours, not his: reading the motion by the chord's root
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1044 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1043 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
 
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
-1. **Sketchpad, What waits, on 19 and 31 notes**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G at 12 notes, then at
-   19 and at 31. Do the chords still sound like the same progression? Does V⁷ still pull to I, and do the major thirds
-   sound lower and calmer? Then Hear each of "Resolve", "Open a new tension" and "Shortest way home" from G7 and from
-   Am: does each do what its heading says? (The readings are the same on the three clocks by the rules; the sound is
-   not yet heard.)
+1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
+   new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
+   stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
 1. **Chord moves, "Making another progression from one"**: from each start of the menu, pick a chord, take a
    step of each heading (add in front of it, put in its place, start the loop on it), Play after each; then
    chords typed by name ("Cmaj7 Fmaj7", "D7 Dm7 G7 Cmaj7", a loop, a minor key). Does each result sound like

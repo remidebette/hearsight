@@ -211,11 +211,9 @@ try {
 
 <h2 id="waits">What waits</h2>
 <p>Read left to right, a chord can wait for a later one that settles it: a V waits for its I, a ii for its V. Round a
-loop, each step settles, holds or moves on. Every rule counts fifths, not half steps, so on 19 or 31 notes to the
-octave the same chords keep the same readings, and sound a little different.</p>
+loop, each step settles, holds or moves on.</p>
 <figure id="wt-fig">
-<div class="sk-tools" role="group" aria-label="What waits: the note clock and the rules">
-  <span class="seg" id="wt-clock" role="group" aria-label="Notes to the octave"><button type="button" data-clock="12" aria-pressed="true">12 notes</button><button type="button" data-clock="19" aria-pressed="false">19 notes</button><button type="button" data-clock="31" aria-pressed="false">31 notes</button></span>
+<div class="sk-tools" role="group" aria-label="What waits: the rules">
   <label class="tick"><input type="checkbox" id="wt-pop"> pop and rock steps</label>
 </div>
 <p id="wt-verdict"></p>
@@ -225,7 +223,7 @@ octave the same chords keep the same readings, and sound a little different.</p>
 <div class="wt-piles" id="wt-piles" role="group" aria-label="The chords waiting after each chord, the last one read on top: tap one to choose its chord"></div>
 <h3 id="wt-next-h">What could come next</h3>
 <div class="sk-tries" id="wt-next"></div>
-<figcaption class="try"><span><b class="cap">Try</b> press Loop, then switch to 19 notes and to 31: the chords keep their names and their readings, only the tuning moves. <strong>Hear</strong> a way on from the chord chosen, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether the V still pulls home, and how the major thirds sit lower than on 12 notes.</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> press Loop, then tap a chord in the piles: <strong>Hear</strong> a way on from it, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether each way on does what its heading says: a resolution lands, a new tension pulls.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="try">What to try</h2>
@@ -265,9 +263,9 @@ octave the same chords keep the same readings, and sound a little different.</p>
   <li>The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.</li>
   <li>What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules
   (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2,
-  "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444. The pile read left to right takes
-  exactly what the grammar derives, and the readings stay the same on 19 and 31 notes: proved in Lean in the
-  music-conjectures project. The ring's home score and the chords offered next are this program's own choices.</li>
+  "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444. The pile read left to right closes
+  exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project
+  (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
 </ul>
@@ -614,14 +612,12 @@ function sketchMusic(T) {
     return groups.map((gr) => ({ ...gr, items: gr.items.filter((x) => x.chords) }));
   }
 
-  // ---- what waits: Theory's waiting rules (hearsight/waiting.py) on a note clock of 12, 19 or 31 notes. A chord is
-  // read on the chain of fifths from its name in the key (so C♯ and D♭ are two places), its triad's family and its
-  // seventh (Theory.waitChordOf); a chord holding no major, minor or diminished triad (sus, aug) is not read. Read in
-  // the key of the bar, and as a loop with no key given (Theory.waitHome). On 19 and 31 notes a chord sounds as its
-  // triad and seventh over its root, each note at the clock's pitch (Theory.clockSemitones): extensions and a bass of
-  // its own are left out there.
+  // ---- what waits: Theory's waiting rules (hearsight/waiting.py), written for any note clock whose fifth makes a
+  // chain; the page reads them on 12 notes (the tests on 12, 19 and 31). A chord is read on the chain of fifths from
+  // its name in the key (so C♯ and D♭ are two places), its triad's family and its seventh (Theory.waitChordOf); a chord
+  // holding no major, minor or diminished triad (sus, aug) is not read. Read in the key of the bar, and as a loop with
+  // no key given (Theory.waitHome).
   const CLOCKS = Object.keys(T.TABLES.waiting.clocks).map(Number);   // 12, 19, 31
-  const MIDI_OCTAVE = 12;   // MIDI numbers: twelve to the octave, whatever the note clock
   const clockOf = (n) => T.TABLES.waiting.clocks[String(n)];
   const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
   const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
@@ -645,16 +641,6 @@ function sketchMusic(T) {
   }
   // A key of the rules in words: "D major", "B♭ dorian" (Theory.placeName)
   const waitKeyName = (k) => T.placeName(k.tonic) + " " + k.mode;
-  // The MIDI numbers a chord plays on a note clock: midisOf on 12; else its triad and seventh over its root, the root
-  // from VOICE.bass, the others from VOICE.upper (above VOICE.from), at the clock's pitches; null for a chord not read
-  function tunedMidis(key, c, n = 12) {
-    if (n === 12) return midisOf(c);
-    const w = waitChord(key, c), cl = clockOf(n);
-    if (!w) return null;
-    // above VOICE.from less half a step: a note a hair under it (G on 19 notes, 6.95) stays at the bottom, not an octave up
-    const pitch = (p) => T.clockSemitones(p, cl), above = (x) => x - MIDI_OCTAVE * Math.floor(x / MIDI_OCTAVE);
-    return [VOICE.bass + pitch(w.place), ...T.waitPlaces(w).map((p) => VOICE.upper - 0.5 + above(pitch(p) - VOICE.from + 0.5))];
-  }
 
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
@@ -725,8 +711,7 @@ function sketchMusic(T) {
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, placeAt, place,
-    neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName,
-    tunedMidis };
+    neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;
 </script>
@@ -775,12 +760,12 @@ TheoryPages.run(function (g) {
 
   // ---- sound: chords struck by GuideSound (block or arpeggio), shown on the instrument panel; one sequence at a time
   let playing = null;   // {owner, timers, light}
-  // On 19 or 31 notes (What waits), a chord is struck at the clock's pitches; the instrument panel shows 12 notes only
-  let wclock = 12, wpop = false;
-  try { const v = +storage.getItem("transcriptor.sketchClock"); if (S.CLOCKS.includes(v)) wclock = v; wpop = storage.getItem("transcriptor.sketchPop") === "1"; } catch (e) { /* no storage */ }
+  // What waits' switch of the pop and rock steps, kept for the next visit
+  let wpop = false;
+  try { wpop = storage.getItem("transcriptor.sketchPop") === "1"; } catch (e) { /* no storage */ }
   function strike(c, len) {
-    const onsets = GuideSound.strike(S.tunedMidis(key(), c, wclock) || S.midisOf(c), len);
-    if (wclock === 12) GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });
+    const onsets = GuideSound.strike(S.midisOf(c), len);
+    GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });
   }
   function stop() {
     if (!playing) return;
@@ -1134,9 +1119,8 @@ TheoryPages.run(function (g) {
     if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
   }
   function renderWaits() {
-    for (const b of $("wt-clock").querySelectorAll("[data-clock]")) b.setAttribute("aria-pressed", String(+b.dataset.clock === wclock));
     $("wt-pop").checked = wpop;
-    const w = S.waits(st, wclock, wpop), k = key();
+    const w = S.waits(st, 12, wpop), k = key();
     if (w.unread.length) {
       $("wt-verdict").textContent = GuideSite.t("Not read here: {chords} (no major, minor or diminished triad).", { chords: w.unread.join(", ") });
       $("wt-ring").innerHTML = $("wt-piles").innerHTML = $("wt-next").innerHTML = "";
@@ -1148,7 +1132,6 @@ TheoryPages.run(function (g) {
     $("wt-verdict").innerHTML = esc(GuideSite.t("In {key}, {k} of {n} steps settle", { key: waitKeyWords(w.key), k: settle, n }))
       + (cad ? esc(GuideSite.t(", {c} as a cadence home", { c: cad })) : "") + ". "
       + esc(GuideSite.t("With no key given, the loop leans to {home}.", { home: waitKeyWords(w.home) }))
-      + (w.clock === 12 ? "" : " " + esc(GuideSite.t("On {n} notes: the same readings; the instrument panel shows 12.", { n: w.clock })))
       + " " + src(GuideSite.t("The rules: M. Rohrmeier, \"The Syntax of Jazz Harmony\", Music Theory and Analysis 7(1), 2020, pp. 16-19, read. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less)."));
     // the ring: the chords on a circle, each step an arc to the next
     const W = 440, H = 300, cx = W / 2, cy = H / 2, R = 108, at = (i) => [cx + R * Math.sin((2 * Math.PI * i) / n), cy - R * Math.cos((2 * Math.PI * i) / n)];
@@ -1201,13 +1184,6 @@ TheoryPages.run(function (g) {
         apply(next && { ...next, sel: at + it.chords.length - 1 }, GuideSite.t("kept {change}", { change: it.chords.map((x) => S.nameOf(k, x)).join(" ") }));
       });
     }
-  }
-  for (const b of $("wt-clock").querySelectorAll("[data-clock]")) {
-    b.addEventListener("click", () => {
-      wclock = +b.dataset.clock;
-      try { storage.setItem("transcriptor.sketchClock", String(wclock)); } catch (e) { /* no storage */ }
-      renderWaits();
-    });
   }
   $("wt-pop").addEventListener("change", () => {
     wpop = $("wt-pop").checked;
