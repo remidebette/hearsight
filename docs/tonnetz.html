@@ -69,7 +69,8 @@ try {
 // Middle lights them and names the notes played or asked about, Hard names only the note asked about. Quizzes are always
 // open, a shortcut for who already knows: each locks the levels after it until it is passed or the levels it covers are
 // done, and passing one counts for the quizzes before it (LEVELS, covered). After a wrong answer, a button below the grid replays
-// the Show (in a quiz, the Show of the level the question comes from), then the questions go on. The page keeps
+// the Show (in a quiz, the Show of the level the question comes from), then the same question comes back, still
+// counted as missed. The page keeps
 // its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
 // (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
 TheoryPages.run(function (g) {
@@ -136,6 +137,7 @@ TheoryPages.run(function (g) {
   let saved = { mode: "easy", levels: {} };
   try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* no storage */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  saved.runs = saved.runs || {};   // the answers so far of a level or quiz left halfway, to go on from when it is opened again
 
   // The grid: seven rows of notes, each row a line of fifths, the bar's home note in the middle of the middle row
   // (a column then holds four notes a half step apart)
@@ -233,8 +235,13 @@ TheoryPages.run(function (g) {
   let level = null, q = null, results = [], phase = "show";
   const word = (s) => ($("gm-say").textContent = s);
   const go = (label, f) => { const b = $("gm-go"); b.textContent = label; b.hidden = !label; b.onclick = f; };
+  // Keep a level left halfway: its answers so far, a question missed and not yet found counted as missed
+  function keep() {
+    if (!level || phase === "end" || !results.length && !(q && !q.done && !q.first)) return;
+    saved.runs[level.id] = results.concat(q && !q.done && !q.first ? [false] : []); save();
+  }
   function home() {
-    hush(true); level = null;
+    hush(true); keep(); level = null;
     if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
@@ -271,13 +278,15 @@ TheoryPages.run(function (g) {
   }
   function open(k) {
     hush(true);
-    level = LEVELS[k]; results = []; phase = "show"; q = null;
+    level = LEVELS[k]; results = saved.runs[level.id] || []; phase = "show"; q = null;
+    delete saved.runs[level.id]; save();
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
     $("gm-where").textContent = t("Chapter 1 · Level {n}", { n: k + 1 });
     $("gm-title").textContent = level.title;
     $("gm-task").textContent = level.sub;
-    if (level.quiz) { lit = none(); paint(); ask(); } else show();
+    // a quiz, or a level left halfway, goes straight to its questions
+    if (level.quiz || results.length) { phase = "ask"; lit = none(); paint(); ask(); } else show();
     window.scrollTo(0, 0);
   }
   // Show: the step played along the grid, each arrow drawn and each note lit in gold as it sounds
@@ -307,7 +316,7 @@ TheoryPages.run(function (g) {
       if (round) chain = chain.concat(along(round).slice(0, 3));
       lit.from = chain[0]; paint(); inTurn(chainSteps(chain), 600);
     }
-    // back from the lesson: the questions go on where they were (a new question, the scores so far kept)
+    // back from the lesson: the questions go on where they were (the question missed again, the scores so far kept)
     go(resume ? (level.quiz ? t("Back to the quiz") : t("Back to questions")) : t("Start questions"), ask);
   }
   // the lesson of the question asked: the level's own, or in a quiz the level the question's step comes from
@@ -316,7 +325,17 @@ TheoryPages.run(function (g) {
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
   function ask() {
     hush(true);
+    // back from the lesson in the middle of a question: the same question again, still missed on the first try
+    if (phase === "lesson" && q && !q.done) {
+      phase = "ask";
+      lit = Object.assign(none(), { from: q.from });
+      $("gm-task").textContent = t(ASK.get(q.step), { note: g.names[q.from.pc] });
+      word(""); go(t("Back to the lesson?"), () => show(lessonOf())); dots(); paint();
+      sound(q.from);
+      return;
+    }
     phase = "ask";
+    if (q && !q.done && !q.first) results.push(false);   // a question left after a miss (the key changed) stays missed
     if (results.length >= count(level)) return finish();
     const k = results.length, middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
     const steps = level.quiz ? covered(LEVELS.indexOf(level)).map((l) => l.steps[0]) : level.steps;
@@ -383,11 +402,14 @@ TheoryPages.run(function (g) {
     b.onclick = () => { saved.mode = b.dataset.mode; save(); home(); paint(); };
   }
   $("gm-back").onclick = home;
+  window.addEventListener("pagehide", keep);
   // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
   let resetAsk = 0;
   $("gm-reset").onclick = () => {
     if (Date.now() - resetAsk > 3000) { resetAsk = Date.now(); word(t("Tap ↺ again to reset this level's score.")); return; }
-    resetAsk = 0; delete saved.levels[level.id]; save(); word(t("Score reset.")); dots();
+    resetAsk = 0; delete saved.levels[level.id]; delete saved.runs[level.id]; save();
+    results = []; if (q) q.first = true;   // the questions start again from the one asked
+    word(t("Score reset.")); dots();
   };
   // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them
   // a level still fits the screen under them: its height less theirs
