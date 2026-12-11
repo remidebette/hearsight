@@ -877,13 +877,22 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
     backdrop-filter: none; -webkit-backdrop-filter: none; padding-bottom: 28px; }
   .st-card h2 { font-size: 1.65rem; }
   .st-rail { bottom: 22px; }
+  /* tight cards: the drawing's box ends above the tallest (docs/start.html, fit), so every line saved is drawing */
+  .st-card:not(.st-hero .st-card) { padding: 12px 16px 4px; line-height: 1.5; }
+  .st-card :is(p, h2) { margin: 0 0 8px; }
+  .st-card .st-eyebrow { margin: 0 0 4px; }
+  .st-card .st-try, .st-card .st-cta { margin: 8px 0 6px; }
+}
+@media (max-width: 899px) and (max-height: 720px), (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .st-card:not(.st-hero .st-card) { font-size: 0.92rem; }
+  .st-card h2 { font-size: 1.45rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gx-open-btn.st-call, .st-cue svg { animation: none; }
 }
-/* The story's loops: compact, so that the card fits under the piano on a phone */
-.st-card .st-try.st-loops { margin: 10px 0 4px; gap: 6px; }
-.st-card .st-try.st-loops button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
+/* The story's loops and chords: compact, the name over the notes, so that the card fits under the piano on a phone */
+.st-card .st-try.st-loops, #st-together .st-try { margin: 10px 0 4px; gap: 6px; }
+.st-card .st-try.st-loops button, #st-together .st-try button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
 /* The Start piano takes several fingers (docs/start.html): no pinch zoom on it, the page still scrolls; the chord held
    named above the keys */
 #st-story-svg .st-piano, #st-story-svg .st-dot { touch-action: pan-y; }
