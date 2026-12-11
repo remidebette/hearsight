@@ -45,6 +45,12 @@ fr: Prochains mondes : les accords en triangles, les enchaînements et les tona
 en: Back to levels
 fr: Retour aux niveaux
 
+en: Back to the lesson
+fr: Revoir la leçon
+
+en: Lesson
+fr: Leçon
+
 en: Reset level score
 fr: Réinitialiser le score du niveau
 
@@ -203,6 +209,12 @@ fr: record : {n}/{all}
 
 js: World 1 · Level {n}
 fr: Monde 1 · Niveau {n}
+
+js: Back to the quiz
+fr: Retour au quiz
+
+js: Back to questions
+fr: Retour aux questions
 
 js: Start questions
 fr: Passer aux questions
