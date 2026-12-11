@@ -69,8 +69,8 @@ fr: <i class="sw sounding"></i>qui sonne
 en: <i class="sw home"></i>the key's home chord
 fr: <i class="sw home"></i>l’accord de tonique
 
-en: <i class="sw dt"></i>notes of another chord
-fr: <i class="sw dt"></i>les notes d’un autre accord
+en: <i class="sw dt"></i>the notes of a chord of four (its triads filled)
+fr: <i class="sw dt"></i>les notes d’un accord de quatre notes (ses triades remplies)
 
 en: <b class="cap">Try</b> press Loop. Tap a triangle to preview, tap again to swap it in; press and slide to enrich it (C → B♭ = C7); drag slots to reorder.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?
 fr: <b class="cap">Essaie</b> clique sur En boucle. Touche un triangle pour l’écouter, touche encore pour le placer ; appuie et glisse pour l’enrichir (C → B♭ = C7) ; glisse les cases pour réordonner.<br><b class="cap cap-ear">Écoute</b> quel accord donne la sensation de repos ?

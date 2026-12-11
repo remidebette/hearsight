@@ -187,7 +187,7 @@ try {
 <div class="sk-wrap" id="sk-wrap"></div>
 <p class="legend" aria-label="What the grid shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
   <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R</span><span><i class="sw sounding"></i>sounding</span><span><i class="sw home"></i>the key's
-  home chord</span><span><i class="sw dt"></i>notes of another chord</span></p>
+  home chord</span><span><i class="sw dt"></i>the notes of a chord of four (its triads filled)</span></p>
 <div class="sk-picked" id="sk-picked" hidden></div>
 <figcaption class="try"><span><b class="cap">Try</b> press Loop. Tap a triangle to preview, tap again to swap it in; press and slide to enrich it (C → B♭ = C7); drag slots to reorder.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
@@ -502,25 +502,35 @@ function sketchMusic(T) {
   }
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const nearest = (items, at, pos) => items.reduce((best, it) => (!best || dist(pos(it), at) < dist(pos(best), at) - 1e-9 ? it : best), null);
-  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, its root's dot
-  // nearest and each other note's dot nearest that root
+  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, dots on its
+  // notes: those of a triangle it holds on its root (Dm7's Dm; else one holding the root; the copy nearest), each other note's dot
+  // nearest that triangle, so that the triangles the dots make (`inside`: Dm7's Dm and F, Cmaj7's C and Em) are filled as the
+  // loop's; with no such triangle, the root's dot nearest and each other note's dot nearest it
   function placeAt(lat, c, at) {
     const t = flipOf(c);
     if (t) {
       const tri = nearest(lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]), at, (x) => x.mid);
-      return { tri: tri.i, dots: null, mid: tri.mid };
+      return { tri: tri.i, dots: null, inside: [], mid: tri.mid };
     }
-    const root = nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
-    const dots = notesOf(c).map((pc) => (pc === c.root ? root : nearest(lat.points.filter((p) => p.pc === pc), root.at, (p) => p.at)));
+    const notes = notesOf(c), held0 = lat.tris.filter((x) => x.inner && x.notes.every((pc) => notes.includes(pc)));
+    const anchor = nearest(held0.filter((x) => x.root === c.root), at, (x) => x.mid)
+      || nearest(held0.filter((x) => x.notes.includes(c.root)), at, (x) => x.mid);
+    const point = (key) => lat.points.find((p) => p.c + "," + p.r === key);
+    const root = anchor ? point(anchor.corners[anchor.notes.indexOf(c.root)]) : nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
+    const from = anchor ? anchor.mid : root.at;
+    const dots = notes.map((pc) => (pc === c.root ? root : anchor && anchor.notes.includes(pc) ? point(anchor.corners[anchor.notes.indexOf(pc)])
+      : nearest(lat.points.filter((p) => p.pc === pc), from, (p) => p.at)));
     const mid = [0, 1].map((d) => dots.reduce((s, p) => s + p.at[d], 0) / dots.length);
-    return { tri: null, dots: dots.map((p) => [p.c, p.r]), mid };
+    const held = new Set(dots.map((p) => p.c + "," + p.r));
+    const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
+    return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
   // The loop's path: each chord at the copy nearest the chord before; the first chord's copy the one whose path stays
   // nearest the middle of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop
   // closing)
   function place(st) {
     const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
-    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, mid: x.mid }))
+    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
       : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
     let best = null;
     for (const s of starts) {
@@ -915,7 +925,9 @@ TheoryPages.run(function (g) {
     const k = key();
     placed = S.place(st);
     const { lattice, path, back } = placed, V = S.VIEW, nb = S.neighbours(st, placed, st.sel);
-    const onPath = new Map(path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null));
+    // a triad's own triangle, else a triangle inside a chord of four (a triad of the loop wins where both fall)
+    const onPath = new Map([...path.flatMap((p, i) => p.inside.map((t) => [t, i])),
+      ...path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null)]);
     const near = new Map(nb.map((x) => [x.tri, x.letter]));
     const f = (v) => v.toFixed(1);
     const pts = (t) => t.pts.map((p) => p.map(f).join(",")).join(" ");
@@ -935,7 +947,10 @@ TheoryPages.run(function (g) {
     const at = (c, r) => lattice.points.find((p) => p.c === c && p.r === r).at;
     path.forEach((p, i) => {
       if (p.tri !== null) { if (i === st.sel) over += `<polygon class="ov sel" points="${pts(triOf(p.tri))}"/>`; }
-      else for (const [c, r] of p.dots) over += `<circle class="dt" data-step="${i}" data-chord="${esc(S.chordId(st.chords[i]))}" cx="${f(at(c, r)[0])}" cy="${f(at(c, r)[1])}" r="11"/>`;
+      else {
+        if (i === st.sel) for (const t of p.inside) over += `<polygon class="ov sel" points="${pts(triOf(t))}"/>`;
+        for (const [c, r] of p.dots) over += `<circle class="dt" data-step="${i}" data-chord="${esc(S.chordId(st.chords[i]))}" cx="${f(at(c, r)[0])}" cy="${f(at(c, r)[1])}" r="11"/>`;
+      }
     });
     // the moves: an arrow from each chord to the next, and back from the last to the first (lighter)
     const arrow = (a, b, strong, extra) => {
