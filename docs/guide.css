@@ -56,10 +56,9 @@ html:not([data-app]) .appbar h1 a { pointer-events: none; cursor: default; }
 .guide-top { font: 15px/1.45 var(--font-app); margin: 0;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
 
-/* The tabs of the journey (docs/start.html to proofs.html, in order), one row under the bar, the current one
-   marked, each one word (its plain name and its classic term are its title); the Tools menu at the row's right end.
-   The tabs never scroll sideways: where the row is too narrow for them they wrap onto a second line, so every tab
-   is in sight. Each tab keeps a 44 px touch height */
+/* One row under the bar: the Tonnetz's tab and the Docs menu (the other pages of the journey, docs/notes.html to
+   proofs.html, in order, each one word; its plain name and its classic term are its title), the current one marked;
+   the Tools menu at the row's right end. Each keeps a 44 px touch height */
 .guide-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 12px; padding: 0 16px;
   border-bottom: 1px solid var(--line); }
 .guide-row nav.guides { display: flex; flex-wrap: wrap; gap: 0 16px; flex: 1 1 auto; min-width: 0; }
@@ -103,15 +102,34 @@ html:not([data-app]) .appbar h1 a { pointer-events: none; cursor: default; }
 }
 .guide-tools > summary::after { content: "▾"; margin-left: 4px; font-size: 0.8em; }
 .guide-tools[open] > summary, .guide-tools > summary:hover { color: var(--ink); }
-.guide-tools .gt-menu { position: absolute; right: 0; top: 100%; z-index: 40; width: max-content; max-width: min(19em, calc(100vw - 32px));
+:is(.guide-tools, .guide-docs) .gt-menu { position: absolute; right: 0; top: 100%; z-index: 40; width: max-content; max-width: min(19em, calc(100vw - 32px));
   margin-top: 1px; padding: 6px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
   box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
-.guide-tools .gt-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--ink); text-decoration: none; }
-.guide-tools .gt-menu a:hover { background: var(--pad); text-decoration: none; }
-.guide-tools .gt-menu a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--keys); }
-.guide-tools .gt-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+:is(.guide-tools, .guide-docs) .gt-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--ink); text-decoration: none; }
+:is(.guide-tools, .guide-docs) .gt-menu a:hover { background: var(--pad); text-decoration: none; }
+:is(.guide-tools, .guide-docs) .gt-menu a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--keys); }
+:is(.guide-tools, .guide-docs) .gt-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
 .guide-tools .gt-alone { margin: 0; padding: 6px 14px 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .guide-tools .gt-alone a { display: inline; min-height: 0; padding: 0; color: var(--shared); }
+/* The Docs menu: every page of the journey but the tutorial and the Tonnetz, in their order, opening under its word;
+   the page open named beside the word (docs/guide_site.js), the word then marked as the current tab */
+.guide-docs { position: relative; flex: none; }
+.guide-docs > summary { list-style: none; display: inline-flex; align-items: baseline; gap: 5px; min-height: 44px; padding-top: 12px;
+  color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
+.guide-docs > summary::-webkit-details-marker { display: none; }
+.guide-docs > summary::after { content: "▾"; font-size: 0.8em; }
+.guide-docs .gd-here::before { content: "· "; }
+.guide-docs[open] > summary, .guide-docs > summary:hover { color: var(--ink); }
+.guide-docs .gt-menu { left: 0; right: auto; }
+:is(.guide-top, .gt-peek) .guide-docs > summary { color: var(--g-dim); }
+:is(.guide-top, .gt-peek) .guide-docs:is([open], :has(a[aria-current])) > summary { color: var(--g-ink); }
+:is(.guide-top, .gt-peek) .guide-docs:has(a[aria-current]) > summary { border-bottom-color: var(--g-mark); }
+@media (max-width: 700px) { .guide-docs > summary { min-height: 38px; padding-top: 8px; } }
+/* its entries are a menu's, one a line, not tabs (nav.guides' own links are) */
+:is(.guide-top, .gt-peek) .guide-row nav.guides .guide-docs .gt-menu a { display: flex; min-height: 40px; padding: 0 14px;
+  color: var(--g-ink); border-bottom: 0; }
+:is(.guide-top, .gt-peek) .guide-row nav.guides .guide-docs .gt-menu a:hover { background: var(--pad); }
+:is(.guide-top, .gt-peek) .guide-row nav.guides .guide-docs .gt-menu a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--g-mark); }
 html:not([data-app]) .guide-tools .gt-app { display: none; }
 html[data-app] .guide-tools .gt-alone { display: none; }
 
@@ -214,8 +232,7 @@ main h2 { font-size: clamp(1.6rem, 3.6vw, 2.05rem); border-top: 0; padding-top: 
 main h3 { font-size: 1.3rem; }
 
 /* Phones: the bar on one line, the key at its left, the Chords and Sound menus folded behind one button at its right
-   (docs/guide_sound.js adds it), opened onto a second line; the tabs on one line that scrolls sideways, the current
-   one brought into view (docs/guide_site.js) */
+   (docs/guide_sound.js adds it), opened onto a second line; the tabs on one line */
 .guide-bar .gs-toggle { display: none; }
 @media (max-width: 560px) {
   .guide-bar .gs-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 14px;
@@ -227,10 +244,8 @@ main h3 { font-size: 1.3rem; }
 }
 @media (max-width: 700px) {
   :is(.guide-top, .gt-peek) .guide-row { flex-wrap: nowrap; }
-  :is(.guide-top, .gt-peek) .guide-row nav.guides { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 18px;
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
-    padding-right: 24px; }
-  :is(.guide-top, .gt-peek) .guide-row nav.guides::-webkit-scrollbar { display: none; }
+  /* two entries, the Tonnetz and the Docs menu: no sideways scroll (it would also cut the menu off) */
+  :is(.guide-top, .gt-peek) .guide-row nav.guides { display: flex; flex-wrap: nowrap; gap: 0 18px; }
 }
 
 /* A figure's caption: its number quiet, then what to try and what to listen for, each led by a small label (Try in the
@@ -258,3 +273,10 @@ html.gt-peeking .guide-bar { top: calc(env(safe-area-inset-top, 0px) + var(--gt-
    the element's bounding rectangle, covered its neighbours. Inherited, so it reaches every part of the drawings and
    the elements' own shadow trees; text links and buttons keep theirs */
 svg, canvas, exquis-view, piano-view, instrument-panel { -webkit-tap-highlight-color: transparent; }
+
+/* the Tonnetz game is new: every link to it carries a small "beta" mark (French: bêta) */
+a[href="tonnetz.html"]::after { content: "beta"; margin-left: 6px; padding: 1px 6px; border-radius: 999px; vertical-align: 2px;
+  font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--major);
+  border: 1px solid currentColor; }
+html[lang="fr"] a[href="tonnetz.html"]::after { content: "bêta"; }
+.st-btn[href="tonnetz.html"]::after { color: inherit; }

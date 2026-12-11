@@ -24,7 +24,7 @@ try {
 <body class="st-page" data-gx-low="36" data-gx-closed>
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" aria-current="page" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <section class="st-story" id="st-story" aria-label="From the piano to the grid of chords">
@@ -40,7 +40,7 @@ try {
 <h1>Visualize <em>Harmony</em></h1>
 <p class="st-lead">The piano notes unfold into a grid where every type of
 <a class="term" href="chords.html" data-term="chord">chord</a> has a unique shape.</p>
-<p class="st-cta"><a class="st-btn" href="#st-piano">Begin <span aria-hidden="true">↓</span></a><a class="st-btn st-quiet" href="#st-map">Skip to the grid</a></p>
+<p class="st-cta"><a class="st-btn" href="#st-piano">Tutorial <span aria-hidden="true">↓</span></a><a class="st-btn st-quiet" href="tonnetz.html">Play the game</a></p>
 </div></section>
 <section class="st-step" id="st-piano" data-step="1"><div class="st-card">
 <p class="st-eyebrow">1 · Notes</p>
@@ -88,7 +88,7 @@ try {
 <p class="st-eyebrow">6 · Your turn</p>
 <h2>Tap, listen, <em>play</em></h2>
 <p>Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.</p>
-<p class="st-try"><button type="button" id="st-open">Open Instrument</button><a class="st-btn" href="notes.html">Start the journey <span aria-hidden="true">→</span></a></p>
+<p class="st-try st-fork"><a class="st-btn" href="tonnetz.html">Play the game <span aria-hidden="true">→</span></a><a class="st-btn st-quiet" href="notes.html">Read the docs</a><button type="button" id="st-open" class="st-quiet">Open Instrument</button></p>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The grid turned this way (fifths
 to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for
 every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis
@@ -102,13 +102,17 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   <summary class="title">Contents</summary>
   <ol>
     <li><a href="#st-story">From the piano to the grid</a></li>
-    <li><a href="#guide-pages">The journey, tab by tab</a></li>
+    <li><a href="#guide-pages">The Tonnetz game and the docs</a></li>
     <li><a href="#tools">Tools</a></li>
   </ol>
 </details></nav>
 
 <main>
-<h2 id="guide-pages">The journey, tab by tab</h2>
+<h2 id="guide-pages">The <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> game and the docs</h2>
+<ol class="st-journey">
+<li><a href="tonnetz.html">Tonnetz Game</a><span>Short levels to learn the grid step by step, by ear and by eye.</span></li>
+</ol>
+<h3 class="st-docs-h">Docs</h3>
 <ol class="st-journey">
 <li><a href="notes.html">Notes</a><span>The twelve notes and the distances between them.</span></li>
 <li><a href="chords.html">Chords</a><span>Bright and dark <a class="term" href="chords.html" data-term="chord">chords</a> on any note, and all 24 on one grid.</span></li>

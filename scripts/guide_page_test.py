@@ -6580,7 +6580,9 @@ def check_appbar(docs: Path) -> tuple[list[str], int]:
                        f"{SITE_NAME} and home.html has {brand(home.group(1))} {button(home.group(1))}, or no #theme-btn")
         current = re.findall(r'<a href="([^"]+)" aria-current="page"[ >]', tabs.group(1))
         tools = re.findall(r'<a href="([^"]+)" aria-current="page">', block.split('class="guide-tools"', 1)[-1])
-        if (current, tools) != (([], [name]) if name in ("layouts.html", "sketch.html") else ([name], [])):
+        # the tutorial (start.html) has no tab of its own: the site's name leads to it
+        want = ([], [name]) if name in ("layouts.html", "sketch.html") else ([], []) if name == "start.html" else ([name], [])
+        if (current, tools) != want:
             bad.append(f"{name}: the row marks {current} as the current tab, the Tools menu {tools}")
         if "guide-sound" in block:
             bad.append(f"{name}: the Sound menu is in the top block, where it scrolls away (it belongs in the sticky bar)")

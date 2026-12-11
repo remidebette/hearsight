@@ -1,0 +1,268 @@
+# tonnetz.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Tonnetz Game · Hearsight
+fr: Jeu du Tonnetz · Hearsight
+
+en: Menus and settings
+fr: Menus et réglages
+
+en: Learn the note grid
+fr: Apprendre la grille des notes
+
+en: Short levels, unlocked by quizzes.<br>Tap any note to hear it.
+fr: Des niveaux courts, débloqués par des quiz.<br>Joue une note pour l’entendre.
+
+en: Difficulty
+fr: Difficulté
+
+en: Easy
+fr: Facile
+
+en: Medium
+fr: Moyen
+
+en: Hard
+fr: Difficile
+
+en: World 1 · The grid <small id="gm-count"></small>
+fr: Monde 1 · La grille <small id="gm-count"></small>
+
+en: Review
+fr: Révision
+
+en: Quick refreshers on levels you finished, right before they fade. Coming soon.
+fr: Quelques questions sur tes niveaux terminés, pour se rafraîchir la mémoire. Bientôt disponible.
+
+en: Train my ear
+fr: Entraîner mon oreille
+
+en: Hear a note, chord or loop, then find it on the grid. Coming soon.
+fr: Écoute une note, un accord ou une boucle, puis retrouve-les sur la grille. Bientôt disponible.
+
+en: Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.
+fr: Prochains mondes : les accords en triangles, les enchaînements et les tonalités en bandes. Envie de lire plutôt que jouer ? Ouvre <a href="change.html">la grille des accords</a> ou revois <a href="start.html">le tutoriel</a>.
+
+en: Back to levels
+fr: Retour aux niveaux
+
+en: Reset level score
+fr: Réinitialiser le score du niveau
+
+en: The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.
+fr: Le Tonnetz : les quintes vers la droite, les tierces en diagonale, les demi-tons verticalement. Joue une note pour l’entendre.
+
+en: Start questions
+fr: Passer aux questions
+
+js: Tap the note a half step above {note}
+fr: Touche la note un demi-ton au-dessus de {note}
+
+js: Tap the note a half step below {note}
+fr: Touche la note un demi-ton sous {note}
+
+js: Tap {note} one octave higher
+fr: Touche le {note} une octave plus haut
+
+js: Tap {note} one octave lower
+fr: Touche le {note} une octave plus bas
+
+js: Tap the note a fifth above {note}
+fr: Touche la note une quinte au-dessus de {note}
+
+js: Tap the note a fifth below {note}
+fr: Touche la note une quinte sous {note}
+
+js: Tap the note a major third above {note}
+fr: Touche la note une tierce majeure au-dessus de {note}
+
+js: Tap the note a major third below {note}
+fr: Touche la note une tierce majeure sous {note}
+
+js: Tap the note a minor third above {note}
+fr: Touche la note une tierce mineure au-dessus de {note}
+
+js: Tap the note a minor third below {note}
+fr: Touche la note une tierce mineure sous {note}
+
+js: Half steps up
+fr: Demi-tons montants
+
+js: The smallest step between two notes
+fr: Le plus petit écart entre deux notes
+
+js: Straight up is a half step. At the top edge, it wraps: five rows down, one column right. The grid is infinite, but only about 4 octaves are displayed.
+fr: Verticalement : un demi-ton. Au bord supérieur, le motif reprend cinq rangées plus bas, une colonne à droite. La grille est infinie, mais seules environ 4 octaves sont affichées.
+
+js: Half steps down
+fr: Demi-tons descendants
+
+js: The smallest step, going down
+fr: Le même petit écart, en descendant
+
+js: Straight down is a half step down. At the bottom edge, it wraps: five rows up, one column left.
+fr: Verticalement vers le bas : un demi-ton descendant. Au bord inférieur, il reprend cinq rangées plus haut, une colonne à gauche.
+
+js: Octaves up
+fr: Octaves montantes
+
+js: The same note, higher
+fr: La même note, plus aiguë
+
+js: Pitch rises to the right and upwards, so a higher octave is always further right or higher up. On one diagonal it is 4 steps, on the other it is 3. Follow the arrows from lowest to highest.
+fr: La hauteur monte vers la droite et vers le haut : une octave plus aiguë est donc toujours plus à droite ou plus haut. Sur une diagonale, il faut 4 pas ; sur l’autre, 3. Suis les flèches, de la plus grave à la plus aiguë.
+
+js: Octaves down
+fr: Octaves descendantes
+
+js: The same note, lower
+fr: La même note, plus grave
+
+js: Going down, a lower octave is always further left or lower down. Here is {note}, from highest to lowest.
+fr: En descendant, une octave plus grave est toujours plus à gauche ou plus bas. Voici {note}, de la plus aiguë à la plus grave.
+
+js: Quiz
+fr: Quiz
+
+js: 10 questions on half steps and octaves
+fr: 10 questions sur les demi-tons et les octaves
+
+js: Fifths up
+fr: Quintes montantes
+
+js: The most stable interval after the octave
+fr: L’intervalle le plus stable après l’octave
+
+js: One step right is a fifth, the most stable interval after the octave. Listen across the row.
+fr: Un pas à droite donne une quinte, l’intervalle le plus stable après l’octave. Écoute la rangée.
+
+js: Fifths down
+fr: Quintes descendantes
+
+js: The same stable interval, going down
+fr: Le même intervalle stable, en descendant
+
+js: One step left is a fifth down. Listen back down the row.
+fr: Un pas à gauche donne une quinte descendante. Écoute la rangée en descendant.
+
+js: Major thirds up
+fr: Tierces majeures montantes
+
+js: The wider third
+fr: La grande tierce
+
+js: Up-right is a major third (4 half steps). Three in a row complete an octave (4 + 4 + 4 = 12), landing back on the same note higher.
+fr: En haut à droite : une tierce majeure (4 demi-tons). Trois d’affilée forment une octave (4 + 4 + 4 = 12) et ramènent à la même note, plus aiguë.
+
+js: Major thirds down
+fr: Tierces majeures descendantes
+
+js: The wider third, going down
+fr: La grande tierce, en descendant
+
+js: Down-left is a major third down. Three in a row complete an octave lower.
+fr: En bas à gauche : une tierce majeure descendante. Trois d’affilée descendent d’une octave.
+
+js: Minor thirds up
+fr: Tierces mineures montantes
+
+js: The narrower third
+fr: La petite tierce
+
+js: Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.
+fr: En bas à droite : une tierce mineure montante (3 demi-tons). Quatre d’affilée forment une octave (3 + 3 + 3 + 3 = 12) et ramènent à la même note, plus aiguë.
+
+js: Minor thirds down
+fr: Tierces mineures descendantes
+
+js: The narrower third, going down
+fr: La petite tierce, en descendant
+
+js: Up-left drops by a minor third. Four in a row complete an octave lower.
+fr: En haut à gauche : une tierce mineure descendante. Quatre d’affilée descendent d’une octave.
+
+js: World 1 quiz
+fr: Quiz · Monde 1
+
+js: 10 questions on every interval of World 1
+fr: 10 questions sur tous les intervalles du Monde 1
+
+js: {done} of {all} done
+fr: {done} sur {all} terminés
+
+js: World 2 · Chords as triangles: unlocked, coming soon.
+fr: Monde 2 · Les accords en triangles : débloqué, bientôt disponible.
+
+js: World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.
+fr: Monde 2 · Les accords en triangles : 🔒 réussis le quiz final pour le débloquer.
+
+js: Pass the quiz above or finish the earlier levels
+fr: Réussis le quiz au-dessus ou termine les niveaux précédents
+
+js: best {n}/{all}
+fr: record : {n}/{all}
+
+js: World 1 · Level {n}
+fr: Monde 1 · Niveau {n}
+
+js: Start questions
+fr: Passer aux questions
+
+js: Octave up: three steps up-right, or four right and four rows down.
+fr: Octave montante : trois pas en haut à droite, ou quatre à droite et quatre rangées plus bas.
+
+js: Octave down: three steps down-left, or four left and four rows up.
+fr: Octave descendante : trois pas en bas à gauche, ou quatre à gauche et quatre rangées plus haut.
+
+js: At the top edge, the half step wraps: five rows down, one column right.
+fr: Au bord supérieur, le demi-ton reprend cinq rangées plus bas, une colonne à droite.
+
+js: At the bottom edge, the half step wraps: five rows up, one column left.
+fr: Au bord inférieur, le demi-ton reprend cinq rangées plus haut, une colonne à gauche.
+
+js: The arrow shows the interval you heard.
+fr: La flèche montre l’intervalle entendu.
+
+js: That's {got}, but in another octave. Listen: yours, then {from} to the target. Try again.
+fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis {from} vers la bonne. Réessaie.
+
+js: That's {got}. Listen: yours, then {from} to {want}. Try again.
+fr: C’est {got}. Écoute : ta note, puis {from} vers {want}. Réessaie.
+
+js: Yes, {want}.
+fr: Oui, {want}.
+
+js: That's it, {want}.
+fr: C’est bien {want}.
+
+js: Next
+fr: Suivant
+
+js: See results
+fr: Voir le résultat
+
+js: Done: {n} of {all} on the first try.
+fr: Terminé : {n} sur {all} du premier coup.
+
+js: Reach {pass} of {all} to unlock the next levels. Try again.
+fr: Il faut {pass} sur {all} pour débloquer la suite. Réessaie.
+
+js: Spot on. Try the next level, or step up to Hard.
+fr: Sans faute. Passe au niveau suivant, ou tente le mode Difficile.
+
+js: Play again to make the shapes second nature.
+fr: Rejoue-le pour ancrer ces repères.
+
+js: Try again
+fr: Réessayer
+
+js: Next level
+fr: Niveau suivant
+
+js: Back to levels
+fr: Retour aux niveaux
+
+js: Tap ↺ again to reset this level's score.
+fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
+
+js: Score reset.
+fr: Score réinitialisé.

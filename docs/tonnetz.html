@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonnetz Game · Hearsight</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36" data-gx-closed data-gx-icon class="gm-focus">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" aria-current="page" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<button type="button" id="gm-settings" aria-expanded="false" aria-label="Menus and settings" title="Menus and settings">⚙</button>
+<main class="game">
+<section id="gm-home">
+<header>
+  <h1>Learn the note grid</h1>
+  <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
+</header>
+<div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
+<h2 id="world-1">World 1 · The grid <small id="gm-count"></small></h2>
+<ol class="gm-levels" id="gm-levels"></ol>
+<p class="gm-world2" id="gm-world2"></p>
+<div class="gm-side">
+  <div class="gm-card"><b>Review</b><span>Quick refreshers on levels you finished, right before they fade. Coming soon.</span></div>
+  <div class="gm-card"><b>Train my ear</b><span>Hear a note, chord or loop, then find it on the grid. Coming soon.</span></div>
+</div>
+<p class="gm-more">Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try
+<a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.</p>
+</section>
+<section id="gm-level" hidden>
+<div class="gm-head"><button type="button" id="gm-back" aria-label="Back to levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-reset" aria-label="Reset level score" title="Reset level score">↺</button></div>
+<div class="gm-dots" id="gm-dots" aria-hidden="true"></div>
+<p class="gm-task" id="gm-task"></p>
+<svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.</title></svg>
+<p class="gm-say" id="gm-say" aria-live="polite"></p>
+<p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
+</section>
+</main>
+
+<script src="theory_pages.js"></script>
+<script>
+// The Tonnetz game (the site's Tonnetz tab): World 1, ten levels on the grid of notes, each step up then down, each a
+// short Show (the step played, its arrows drawn as the notes sound) then five questions, easy first: the plain step
+// twice, then the step going round the grid's edge, then from anywhere; never the other way. The grid is drawn
+// once per key round the bar's key (its home note in the
+// middle row) and never moved: a tap lights and plays; the notes asked about sit round its middle. Its axes: a fifth to
+// the right, a major third up-right, a minor third down-right, so a half step (a fifth back and two major thirds up)
+// goes straight up: the grid of docs/change.html, whose sources are cited there. Each place has its own pitch, so a
+// step right or up always sounds higher and an answer is right only at the step's height. Every sound the game makes
+// is lit on the grid as it plays. Three modes, all with home ringed: Easy names every note and lights the key's notes,
+// Middle lights them and names the notes played or asked about, Hard names only the note asked about. Quizzes lock the levels after them (LEVELS,
+// covered). The page keeps
+// its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
+// (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
+TheoryPages.run(function (g) {
+  const t = GuideSite.t, svg = document.getElementById("gm-grid");
+  const $ = (id) => document.getElementById(id);
+  const ns = "http://www.w3.org/2000/svg";
+  // Steps on the grid as [columns, rows] and the distance they make (a fifth is 7 half steps, a major third 4, a minor
+  // third 3: the note clock of 12). A half step goes straight up; where the top is reached it goes round the other way,
+  // three fifths right and five major thirds down (21 - 20 = 1 half step, the same pitch). An octave is three major
+  // thirds up, or four fifths right and four major thirds down (28 - 16 = 12). Each step's way back is its rev.
+  const FIFTH = [1, 0, 7], MAJ3 = [0, 1, 4], MIN3 = [1, -1, 3], HALF = [-1, 2, 1], OCT = [0, 3, 12];
+  HALF.alt = [3, -5, 1]; OCT.alt = [4, -4, 12];
+  const flip = (st) => {
+    const r = [-st[0], -st[1], -st[2]];
+    if (st.alt) r.alt = st.alt.map((v) => -v);
+    st.rev = r; r.rev = st;
+    return r;
+  };
+  const DOWN = flip(HALF);
+  flip(FIFTH); flip(MAJ3); flip(MIN3); flip(OCT);
+  const ASK = new Map([
+    [HALF, t("Tap the note a half step above {note}")], [DOWN, t("Tap the note a half step below {note}")],
+    [OCT, t("Tap {note} one octave higher")], [OCT.rev, t("Tap {note} one octave lower")],
+    [FIFTH, t("Tap the note a fifth above {note}")], [FIFTH.rev, t("Tap the note a fifth below {note}")],
+    [MAJ3, t("Tap the note a major third above {note}")], [MAJ3.rev, t("Tap the note a major third below {note}")],
+    [MIN3, t("Tap the note a minor third above {note}")], [MIN3.rev, t("Tap the note a minor third below {note}")],
+  ]);
+  // Each step twice, up then down: the way down plays and asks the same step backwards
+  const LEVELS = [
+    { id: "up", title: t("Half steps up"), sub: t("The smallest step between two notes"), steps: [HALF],
+      show: t("Straight up is a half step. At the top edge, it wraps: five rows down, one column right. The grid is infinite, but only about 4 octaves are displayed.") },
+    { id: "down", title: t("Half steps down"), sub: t("The smallest step, going down"), steps: [DOWN],
+      show: t("Straight down is a half step down. At the bottom edge, it wraps: five rows up, one column left.") },
+    { id: "octave", title: t("Octaves up"), sub: t("The same note, higher"), steps: [OCT], homes: true,
+      show: t("Pitch rises to the right and upwards, so a higher octave is always further right or higher up. On one diagonal it is 4 steps, on the other it is 3. Follow the arrows from lowest to highest.") },
+    { id: "octave-down", title: t("Octaves down"), sub: t("The same note, lower"), steps: [OCT.rev], homes: true, from: 7,
+      show: t("Going down, a lower octave is always further left or lower down. Here is {note}, from highest to lowest.") },
+    { id: "quiz-1", quiz: 4, title: t("Quiz"), sub: t("10 questions on half steps and octaves") },
+    { id: "right", title: t("Fifths up"), sub: t("The most stable interval after the octave"), steps: [FIFTH],
+      show: t("One step right is a fifth, the most stable interval after the octave. Listen across the row.") },
+    { id: "left", title: t("Fifths down"), sub: t("The same stable interval, going down"), steps: [FIFTH.rev],
+      show: t("One step left is a fifth down. Listen back down the row.") },
+    { id: "major", title: t("Major thirds up"), sub: t("The wider third"), steps: [MAJ3], chain: 4,
+      show: t("Up-right is a major third (4 half steps). Three in a row complete an octave (4 + 4 + 4 = 12), landing back on the same note higher.") },
+    { id: "major-down", title: t("Major thirds down"), sub: t("The wider third, going down"), steps: [MAJ3.rev], chain: 4,
+      show: t("Down-left is a major third down. Three in a row complete an octave lower.") },
+    { id: "minor", title: t("Minor thirds up"), sub: t("The narrower third"), steps: [MIN3], chain: 5,
+      show: t("Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.") },
+    { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
+      show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
+    { id: "quiz-2", quiz: 11, title: t("World 1 quiz"), sub: t("10 questions on every interval of World 1") },
+  ];
+  // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
+  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens World 2.
+  const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz);
+  const passed = (k) => (saved.levels[LEVELS[k].id] || {}).done || covered(k).every((l) => (saved.levels[l.id] || {}).done);
+  const locked = (k) => LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
+  const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
+
+  // Progress kept on the device: { mode, levels: { id: { done, best } } }
+  const KEY = "hearsight.game";
+  let saved = { mode: "easy", levels: {} };
+  try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* no storage */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+
+  // The grid: seven rows of notes, each row a line of fifths, the bar's home note in the middle of the middle row
+  // (a column then holds four notes a half step apart)
+  let nodes = [], at = new Map(), arrows = null;
+  function build() {
+    nodes = []; at = new Map();
+    for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) {
+      const x = 240 + 60 * i + 30 * (j - 3), y = 342 - 52 * j;
+      if (x < 28 || x > 452) continue;
+      const d = FIFTH[2] * i + MAJ3[2] * (j - 3);
+      // its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, every step left or down lower
+      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d };
+      nodes.push(n); at.set(i + "," + j, n);
+    }
+    const make = (tag, attrs, parent) => {
+      const el = document.createElementNS(ns, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return parent.appendChild(el);
+    };
+    svg.replaceChildren(...[...svg.childNodes].filter((n) => n.nodeName === "title"));
+    const lines = make("g", { class: "gm-lines" }, svg);
+    const head = make("marker", { id: "gm-head", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, make("defs", {}, svg));
+    make("path", { d: "M0,0 L10,5 L0,10 z" }, head);
+    for (const n of nodes) for (const [di, dj] of [FIFTH, MAJ3, MIN3]) {
+      const m = at.get((n.i + di) + "," + (n.j + dj));
+      if (m) make("line", { x1: n.x, y1: n.y, x2: m.x, y2: m.y }, lines);
+    }
+    arrows = make("g", { class: "gm-arrows" }, svg);
+    for (const n of nodes) {
+      n.el = make("g", { class: "gm-nd", tabindex: "0", role: "button" }, svg);
+      make("circle", { cx: n.x, cy: n.y, r: 19 }, n.el);
+      n.label = make("text", { x: n.x, y: n.y, "text-anchor": "middle", "dominant-baseline": "central" }, n.el);
+      n.el.addEventListener("click", () => tap(n));
+      n.el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(n); } });
+    }
+    paint();
+  }
+
+  // What is lit: from (the note asked about), ok / no (notes answered: green, red), snd (sounding), arrows (the steps
+  // heard, [from, to]); demo: the level's Show, its notes and arrows in gold
+  const none = () => ({ from: null, ok: new Set(), no: new Set(), snd: new Set(), arrows: [] });
+  let lit = none();
+  function paint() {
+    const mode = saved.mode, scale = Theory.keyScale(g.tonic, g.minor);
+    for (const n of nodes) {
+      const shown = n === lit.from || lit.ok.has(n) || lit.no.has(n) || lit.snd.has(n);
+      n.label.textContent = mode === "easy" || (mode === "middle" ? shown : n === lit.from) ? g.names[n.pc] : "";
+      n.el.setAttribute("aria-label", g.names[n.pc]);
+      const c = n.el.classList;
+      c.toggle("in", mode !== "hard" && scale.includes(n.pc));
+      c.toggle("home", n.pc === g.tonic);
+      c.toggle("from", n === lit.from); c.toggle("ok", lit.ok.has(n) && !lit.demo); c.toggle("demo", lit.ok.has(n) && !!lit.demo);
+      c.toggle("no", lit.no.has(n));
+      c.toggle("snd", lit.snd.has(n));
+    }
+    svg.classList.toggle("demo", !!lit.demo);
+    // each arrow stops short of both circles
+    arrows.replaceChildren(...lit.arrows.map(([a, b]) => {
+      const l = document.createElementNS(ns, "line"), d = Math.hypot(b.x - a.x, b.y - a.y), u = [(b.x - a.x) / d, (b.y - a.y) / d];
+      const set = { x1: a.x + 22 * u[0], y1: a.y + 22 * u[1], x2: b.x - 23 * u[0], y2: b.y - 23 * u[1], "marker-end": "url(#gm-head)" };
+      for (const k in set) l.setAttribute(k, set[k]);
+      return l;
+    }));
+  }
+
+  // Sound, always lit: one place of the grid at its own pitch (it glows while it sounds), or steps in turn: [place,
+  // the place it is reached from or null], each one's arrow drawn and its note lit as it sounds
+  let timers = [];
+  const hush = (stopAudio = false) => {
+    timers.forEach(clearTimeout); timers = [];
+    lit.snd = new Set();
+    if (stopAudio && GuideSound.stop) GuideSound.stop();
+  };
+  function sound(n) {
+    const k = g.playKey(), onsets = GuideSound.strike([n.midi], 1.1);
+    GuideExquis.show({ name: k.names[n.pc], root: n.pc, pcs: [n.pc], notes: [n.midi] }, k, { onsets });
+    lit.snd = new Set([n]); paint();
+    timers.push(setTimeout(() => { if (lit.snd.has(n)) { lit.snd = new Set(); paint(); } }, 700));
+  }
+  function inTurn(steps, gap = 560) {
+    hush(true);
+    steps.forEach(([n, from], k) => timers.push(setTimeout(() => {
+      if (from) { lit.arrows.push([from, n]); lit.ok.add(n); }
+      sound(n);
+    }, k * gap)));
+  }
+  const chainSteps = (chain) => chain.map((n, k) => [n, k ? chain[k - 1] : null]);
+
+  // The place a step leads to (none off the grid), and the step's place from a note: straight on, else round the other
+  // way (a half step at the top or the bottom, an octave)
+  const next = (n, st) => at.get((n.i + st[0]) + "," + (n.j + st[1]));
+  const reach = (n, st) => next(n, st) ? [next(n, st), false] : st.alt && next(n, st.alt) ? [next(n, st.alt), true] : [null, false];
+
+  // The game's state: the level, its questions, the one asked
+  let level = null, q = null, results = [], phase = "show";
+  const word = (s) => ($("gm-say").textContent = s);
+  const go = (label, f) => { const b = $("gm-go"); b.textContent = label; b.hidden = !label; b.onclick = f; };
+  function home() {
+    hush(true); level = null;
+    if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    $("gm-level").hidden = true; $("gm-home").hidden = false;
+    for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
+    const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
+    $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
+    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
+      : t("World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
+    const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
+    const nextUp = after < LEVELS.length && !locked(after) ? after
+      : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
+    $("gm-levels").replaceChildren(...LEVELS.map((l, k) => {
+      const li = document.createElement("li"), b = li.appendChild(document.createElement("button")), s = saved.levels[l.id] || {};
+      b.type = "button";
+      const shut = locked(k);
+      b.className = [s.done && "done", l.quiz && "quiz", k === nextUp && "now"].filter(Boolean).join(" ");
+      b.disabled = shut;
+      b.innerHTML = '<span class="gm-n"></span><span class="gm-t"><b></b><small></small></span>';
+      // the circle's ring: the best share of first-try answers so far
+      b.querySelector(".gm-n").style.setProperty("--gm-p", String(Math.round(100 * (s.best || 0) / count(l))));
+      b.querySelector(".gm-n").textContent = shut ? "🔒" : s.done ? "✓" : l.quiz ? "?" : String(k + 1);
+      b.querySelector("b").textContent = l.title;
+      b.querySelector("small").textContent = shut ? t("Pass the quiz above or finish the earlier levels")
+        : s.done ? l.sub + " · " + t("best {n}/{all}", { n: s.best, all: count(l) }) : l.sub;
+      b.onclick = () => open(k);
+      return li;
+    }));
+  }
+  function dots() {
+    $("gm-dots").replaceChildren(...Array.from({ length: count(level) }, (_, k) => {
+      const d = document.createElement("span");
+      d.className = k < results.length ? (results[k] ? "ok" : "no") : k === results.length && phase === "ask" ? "now" : "";
+      return d;
+    }));
+  }
+  function open(k) {
+    hush(true);
+    level = LEVELS[k]; results = []; phase = "show"; q = null;
+    try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
+    $("gm-home").hidden = true; $("gm-level").hidden = false;
+    $("gm-where").textContent = t("World 1 · Level {n}", { n: k + 1 });
+    $("gm-title").textContent = level.title;
+    $("gm-task").textContent = level.sub;
+    if (level.quiz) { lit = none(); paint(); ask(); } else show();
+    window.scrollTo(0, 0);
+  }
+  // Show: the step played along the grid, each arrow drawn and each note lit in gold as it sounds
+  function show() {
+    hush(true);
+    lit = Object.assign(none(), { demo: true });
+    dots(); word(t(level.show, { note: g.names[g.up(g.tonic, level.from || 0)] }));
+    const centre = at.get("0,3");   // the home note, in the middle of the grid
+    if (level.homes) {
+      // every copy of one note (the home note, or the level's other note), lowest to highest (highest to lowest going
+      // down), an arrow from each to the next
+      const way = Math.sign(level.steps[0][2]);
+      const pc = g.up(g.tonic, level.from || 0), homes = nodes.filter((n) => n.pc === pc).sort((a, b) => way * (a.midi - b.midi));
+      lit.from = homes[0]; paint(); inTurn(chainSteps(homes), 650);
+    } else {
+      // the step along the longest straight line the grid holds (the one whose middle is nearest the grid's middle);
+      // a step that can go round (a half step) then goes round and on along the next line
+      const st = level.steps[0];
+      const most = level.chain || 6;   // a third: just the thirds that make an octave
+      const along = (n) => { const c = [n]; for (let m; (m = next(c[c.length - 1], st)) && c.length < most;) c.push(m); return c; };
+      const off = (c) => Math.hypot((c[0].x + c[c.length - 1].x) / 2 - centre.x, (c[0].y + c[c.length - 1].y) / 2 - centre.y);
+      let chain = nodes.map(along).reduce((best, c) => (c.length > best.length || c.length === best.length && off(c) < off(best) ? c : best));
+      const round = st.alt && next(chain[chain.length - 1], st.alt);
+      if (round) chain = chain.concat(along(round).slice(0, 3));
+      lit.from = chain[0]; paint(); inTurn(chainSteps(chain), 600);
+    }
+    go(t("Start questions"), ask);
+  }
+  // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
+  // step that can go round, from a note where it must; then from anywhere near the middle, round or not
+  function ask() {
+    hush(true);
+    phase = "ask";
+    if (results.length >= count(level)) return finish();
+    const k = results.length, middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
+    const steps = level.quiz ? covered(LEVELS.indexOf(level)).map((l) => l.steps[0]) : level.steps;
+    let step = steps[Math.floor(Math.random() * steps.length)], pool;
+    if (level.quiz) pool = nodes.filter((n) => middle(n) && reach(n, step)[0]);
+    else if (k === 2 && step.alt) pool = nodes.filter((n) => !next(n, step) && next(n, step.alt)).sort((a, b) => Math.abs(a.x - 240) - Math.abs(b.x - 240)).slice(0, 4);
+    else if (k < 3) pool = nodes.filter((n) => middle(n) && next(n, step));
+    else pool = nodes.filter((n) => middle(n) && reach(n, step)[0]);
+    if (!pool.length) pool = nodes.filter((n) => reach(n, step)[0]);
+    let from = pool[Math.floor(Math.random() * pool.length)];
+    if (q && pool.length > 1) while (from.pc === q.from.pc) from = pool[Math.floor(Math.random() * pool.length)];
+    const [to, round] = reach(from, step);
+    q = { from, step, to, round, first: true };
+    lit = Object.assign(none(), { from });
+    $("gm-task").textContent = t(ASK.get(step), { note: g.names[from.pc] });
+    word(""); go("", null); dots(); paint();
+    sound(from);
+  }
+  // The step's words once found: how an octave lies, a half step that went round, else the arrow
+  function said() {
+    const s = q.step;
+    if (s === OCT) return t("Octave up: three steps up-right, or four right and four rows down.");
+    if (s === OCT.rev) return t("Octave down: three steps down-left, or four left and four rows up.");
+    if (q.round) return s[2] > 0 ? t("At the top edge, the half step wraps: five rows down, one column right.")
+      : t("At the bottom edge, the half step wraps: five rows up, one column left.");
+    return t("The arrow shows the interval you heard.");
+  }
+  function tap(n) {
+    if (!level || phase !== "ask" || !q || q.done) { hush(); sound(n); return; }
+    lit.no.clear();
+    // right: the note at the step's height (each place has its own pitch)
+    if (n.midi !== q.to.midi) {
+      q.first = false; lit.no.add(n); paint();
+      word(n.pc === q.to.pc ? t("That's {got}, but in another octave. Listen: yours, then {from} to the target. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc] })
+        : t("That's {got}. Listen: yours, then {from} to {want}. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc], want: g.names[q.to.pc] }));
+      inTurn([[n, null], [q.from, null], [q.to, null]]);
+      return;
+    }
+    lit.ok.add(n);
+    inTurn([[q.from, null], [q.to, q.from]]);   // the step itself, its arrow drawn as it sounds
+    q.done = true; results.push(q.first); paint(); dots();
+    word((q.first ? t("Yes, {want}.", { want: g.names[q.to.pc] }) : t("That's it, {want}.", { want: g.names[q.to.pc] })) + " " + said());
+    go(results.length < count(level) ? t("Next") : t("See results"), ask);
+  }
+  function finish() {
+    hush(true); lit = none(); paint();
+    phase = "end"; q = null;
+    const n = results.filter(Boolean).length, s = saved.levels[level.id] || {};
+    // a quiz is passed with 8 of 10 on the first try; a level is done once played through
+    const ok = !level.quiz || n >= PASS;
+    saved.levels[level.id] = { done: !!s.done || ok, best: Math.max(n, s.best || 0) }; save();
+    $("gm-task").textContent = t("Done: {n} of {all} on the first try.", { n, all: count(level) });
+    word(!ok ? t("Reach {pass} of {all} to unlock the next levels. Try again.", { pass: PASS, all: count(level) })
+      : n === count(level) ? t("Spot on. Try the next level, or step up to Hard.") : t("Play again to make the shapes second nature."));
+    dots();
+    const k = LEVELS.indexOf(level);
+    if (!ok) return go(t("Try again"), () => open(k));
+    go(k + 1 < LEVELS.length ? t("Next level") : t("Back to levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home()));
+  }
+
+  for (const b of document.querySelectorAll(".gm-modes button")) {
+    b.onclick = () => { saved.mode = b.dataset.mode; save(); home(); paint(); };
+  }
+  $("gm-back").onclick = home;
+  // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
+  let resetAsk = 0;
+  $("gm-reset").onclick = () => {
+    if (Date.now() - resetAsk > 3000) { resetAsk = Date.now(); word(t("Tap ↺ again to reset this level's score.")); return; }
+    resetAsk = 0; delete saved.levels[level.id]; save(); word(t("Score reset.")); dots();
+  };
+  // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them
+  // a level still fits the screen under them: its height less theirs
+  const main = document.querySelector("main.game");
+  const fit = () => main.style.setProperty("--gm-top", main.offsetTop + "px");
+  $("gm-settings").onclick = (e) => {
+    const on = document.documentElement.classList.toggle("gm-menus");
+    e.currentTarget.setAttribute("aria-expanded", String(on));
+    fit();
+    if (on) window.scrollTo(0, 0);
+  };
+  window.addEventListener("resize", fit);
+  g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : show()); });
+  build();
+  const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
+  if (atHash >= 0 && !locked(atHash)) open(atHash);
+  else home();
+});
+</script>
+</body>
+</html>

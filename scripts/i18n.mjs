@@ -43,7 +43,7 @@ const DOCS = join(ROOT, "docs");
 export const I18N = join(DOCS, "i18n");
 export const LANGS = { fr: "Français" };
 // The pages written in each language: the journey, the Tools menu's pages and the others the site carries
-export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html",
+export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html",
   "shapes.html", "otherkeys.html", "chains.html", "sketch.html", "layouts.html", "proofs.html", "theory.html",
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)

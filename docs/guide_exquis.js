@@ -480,7 +480,10 @@ var GuideExquis = (function () {
   };
   function named(i) { return (NAMED[store.get("instrument", "piano")] || NAMED.piano)()[i]; }   // the panel's FIRST
   function nameIt() {
-    button.textContent = t("Instrument");
+    // a page that keeps its screen bare (<body data-gx-icon>: the Tonnetz game) shows a keyboard in place of the word
+    const icon = document.body.hasAttribute("data-gx-icon");
+    button.textContent = icon ? "🎹" : t("Instrument");
+    if (icon) button.setAttribute("aria-label", t("Instrument"));
     button.title = t("The chords on an instrument: the Exquis pads or a piano's keys (the switch inside the panel)");
     panel.setAttribute("aria-label", named(0));
     panel.querySelector(".gx-close").setAttribute("aria-label", named(1));

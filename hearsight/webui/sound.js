@@ -229,16 +229,24 @@ export function SoundPlayer(options) {
     s.buffers.set(midi, p);
     return p;
   }
+  // The note whose sample plays a note (rounded to the nearest whole note): itself, or for a note the cut files do not
+  // hold the nearest one they hold, up to an octave away, retuned to the note's pitch (2^(cents/1200))
+  function near(s, note) {
+    const midi = Math.round(note);
+    if (!s.notes || s.notes[midi]) return midi;
+    for (let d = 1; d <= 12; d++) for (const m of [midi - d, midi + d]) if (s.notes[m]) return m;
+    return midi;
+  }
   async function load(s, midis) {
     await s.ready;
     if (s.state !== "ready") return false;
     if (s.sf) return true;   // smplr: every note decoded once ready
-    const got = await Promise.all(Array.from(midis, (m) => buffer(s, m)));
+    const got = await Promise.all(Array.from(midis, (m) => buffer(s, near(s, m))));
     return got.every(Boolean);
   }
   function has(s, midis) {
     if (s && s.sf) return s.state === "ready";
-    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(Math.round(m)); return !!b && !isPromise(b); });
+    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(near(s, m)); return !!b && !isPromise(b); });
   }
 
   // ---------------------------------------------------------------- the notes
@@ -292,13 +300,14 @@ export function SoundPlayer(options) {
       s.sf.start({ note: Math.round(midi), detune: cents, velocity, time: t, duration: seconds, ampRelease: opt.fade });
       return "sample";
     }
-    const b = buffer(s, midi);
+    const from = near(s, midi), shift = (midi - from) * 100;   // cents from the sample played to the note
+    const b = buffer(s, from);
     if (b === null) return synth();
-    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, cents); return "sample"; }
+    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, shift); return "sample"; }
     const gen = generation;
     b.then((got) => {   // at its time, or as soon as it can: then shorter by the time lost
       const at = Math.max(t, audio.ctx.currentTime + opt.ahead), late = at - t;
-      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, cents);
+      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, shift);
     });
     return "late";
   }
