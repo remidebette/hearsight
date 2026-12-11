@@ -35,7 +35,7 @@ try {
   <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
-<h2 id="world-1">World 1 · The grid <small id="gm-count"></small></h2>
+<h2 id="chapter-1">Chapter 1 · Intervals <small id="gm-count"></small></h2>
 <ol class="gm-levels" id="gm-levels"></ol>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
@@ -57,7 +57,7 @@ try {
 
 <script src="theory_pages.js"></script>
 <script>
-// The Tonnetz game (the site's Tonnetz tab): World 1, ten levels on the grid of notes, each step up then down, each a
+// The Tonnetz game (the site's Tonnetz tab): Chapter 1 (intervals), ten levels on the grid of notes, each step up then down, each a
 // short Show (the step played, its arrows drawn as the notes sound) then five questions, easy first: the plain step
 // twice, then the step going round the grid's edge, then from anywhere; never the other way. The grid is drawn
 // once per key round the bar's key (its home note in the
@@ -120,10 +120,10 @@ TheoryPages.run(function (g) {
       show: t("Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.") },
     { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
       show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
-    { id: "quiz-2", quiz: 11, title: t("World 1 quiz"), sub: t("10 questions on every interval of World 1") },
+    { id: "quiz-2", quiz: 11, title: t("Chapter 1 quiz"), sub: t("10 questions on every interval of Chapter 1") },
   ];
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
-  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens World 2.
+  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens Chapter 2.
   // A quiz itself is never locked, so who already knows can skip ahead: passing a later quiz passes the earlier ones.
   const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz);
   const isDone = (l) => !!(saved.levels[l.id] || {}).done;
@@ -240,8 +240,8 @@ TheoryPages.run(function (g) {
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
     $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
-    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
-      : t("World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
+    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("Chapter 2 · Chords as triangles: unlocked, coming soon.")
+      : t("Chapter 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
     const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
     const nextUp = after < LEVELS.length && !locked(after) ? after
       : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
@@ -275,7 +275,7 @@ TheoryPages.run(function (g) {
     $("gm-lesson").hidden = true;
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
-    $("gm-where").textContent = t("World 1 · Level {n}", { n: k + 1 });
+    $("gm-where").textContent = t("Chapter 1 · Level {n}", { n: k + 1 });
     $("gm-title").textContent = level.title;
     $("gm-task").textContent = level.sub;
     if (level.quiz) { lit = none(); paint(); ask(); } else show();
