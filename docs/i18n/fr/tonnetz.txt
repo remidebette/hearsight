@@ -45,12 +45,6 @@ fr: Prochains mondes : les accords en triangles, les enchaînements et les tona
 en: Back to levels
 fr: Retour aux niveaux
 
-en: Back to the lesson
-fr: Revoir la leçon
-
-en: Lesson
-fr: Leçon
-
 en: Reset level score
 fr: Réinitialiser le score du niveau
 
@@ -240,6 +234,9 @@ fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis {from
 js: That's {got}. Listen: yours, then {from} to {want}. Try again.
 fr: C’est {got}. Écoute : ta note, puis {from} vers {want}. Réessaie.
 
+js: Back to the lesson?
+fr: Revoir la leçon ?
+
 js: Yes, {want}.
 fr: Oui, {want}.
 
@@ -278,3 +275,11 @@ fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+en: Back to the lesson
+fr: Revoir la leçon
+
+en: Lesson
+fr: Leçon

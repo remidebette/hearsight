@@ -950,9 +950,7 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-head button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
 .gm-head h2 { margin: 0; }
 #gm-reset { margin-left: auto; }
-#gm-lesson { margin-left: auto; width: auto; padding: 0 14px; border-radius: 999px; font-size: 14px; }
-#gm-lesson:not([hidden]) + #gm-reset { margin-left: 0; }
-#gm-lesson[hidden] { display: none; } .gm-head small { color: var(--muted); font-size: 13px; }
+.gm-head small { color: var(--muted); font-size: 13px; }
 .gm-dots { display: flex; gap: 6px; margin: 6px 0 2px; }
 .gm-dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .gm-dots .ok { background: #4ade80; } .gm-dots .no { background: #f87171; } .gm-dots .now { background: color-mix(in srgb, var(--major) 45%, transparent); }

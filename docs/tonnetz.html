@@ -46,7 +46,7 @@ try {
 <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.</p>
 </section>
 <section id="gm-level" hidden>
-<div class="gm-head"><button type="button" id="gm-back" aria-label="Back to levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-lesson" hidden title="Back to the lesson">Lesson</button><button type="button" id="gm-reset" aria-label="Reset level score" title="Reset level score">↺</button></div>
+<div class="gm-head"><button type="button" id="gm-back" aria-label="Back to levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-reset" aria-label="Reset level score" title="Reset level score">↺</button></div>
 <div class="gm-dots" id="gm-dots" aria-hidden="true"></div>
 <p class="gm-task" id="gm-task"></p>
 <svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.</title></svg>
@@ -68,7 +68,7 @@ try {
 // is lit on the grid as it plays. Three modes, all with home ringed: Easy names every note and lights the key's notes,
 // Middle lights them and names the notes played or asked about, Hard names only the note asked about. Quizzes are always
 // open, a shortcut for who already knows: each locks the levels after it until it is passed or the levels it covers are
-// done, and passing one counts for the quizzes before it (LEVELS, covered). During questions the lesson button replays
+// done, and passing one counts for the quizzes before it (LEVELS, covered). After a wrong answer, a button below the grid replays
 // the Show (in a quiz, the Show of the level the question comes from), then the questions go on. The page keeps
 // its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
 // (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
@@ -272,7 +272,6 @@ TheoryPages.run(function (g) {
   function open(k) {
     hush(true);
     level = LEVELS[k]; results = []; phase = "show"; q = null;
-    $("gm-lesson").hidden = true;
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
     $("gm-where").textContent = t("Chapter 1 · Level {n}", { n: k + 1 });
@@ -287,7 +286,6 @@ TheoryPages.run(function (g) {
     const resume = phase === "ask" || phase === "lesson";
     phase = resume ? "lesson" : "show";
     lit = Object.assign(none(), { demo: true });
-    $("gm-lesson").hidden = true;
     if (resume) $("gm-task").textContent = of.title + " · " + of.sub;
     dots(); word(t(of.show, { note: g.names[g.up(g.tonic, of.from || 0)] }));
     const centre = at.get("0,3");   // the home note, in the middle of the grid
@@ -332,7 +330,6 @@ TheoryPages.run(function (g) {
     if (q && pool.length > 1) while (from.pc === q.from.pc) from = pool[Math.floor(Math.random() * pool.length)];
     const [to, round] = reach(from, step);
     q = { from, step, to, round, first: true };
-    $("gm-lesson").hidden = false;
     lit = Object.assign(none(), { from });
     $("gm-task").textContent = t(ASK.get(step), { note: g.names[from.pc] });
     word(""); go("", null); dots(); paint();
@@ -356,6 +353,8 @@ TheoryPages.run(function (g) {
       word(n.pc === q.to.pc ? t("That's {got}, but in another octave. Listen: yours, then {from} to the target. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc] })
         : t("That's {got}. Listen: yours, then {from} to {want}. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc], want: g.names[q.to.pc] }));
       inTurn([[n, null], [q.from, null], [q.to, null]]);
+      // unsure? the lesson again, in the button's place below the grid
+      go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
     lit.ok.add(n);
@@ -366,7 +365,6 @@ TheoryPages.run(function (g) {
   }
   function finish() {
     hush(true); lit = none(); paint();
-    $("gm-lesson").hidden = true;
     phase = "end"; q = null;
     const n = results.filter(Boolean).length, s = saved.levels[level.id] || {};
     // a quiz is passed with 8 of 10 on the first try; a level is done once played through
@@ -385,7 +383,6 @@ TheoryPages.run(function (g) {
     b.onclick = () => { saved.mode = b.dataset.mode; save(); home(); paint(); };
   }
   $("gm-back").onclick = home;
-  $("gm-lesson").onclick = () => show(lessonOf());
   // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
   let resetAsk = 0;
   $("gm-reset").onclick = () => {
