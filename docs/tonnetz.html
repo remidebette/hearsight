@@ -370,11 +370,16 @@ TheoryPages.run(function (g) {
     resetAsk = 0; delete saved.levels[level.id]; save(); word(t("Score reset.")); dots();
   };
   // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them
+  // a level still fits the screen under them: its height less theirs
+  const main = document.querySelector("main.game");
+  const fit = () => main.style.setProperty("--gm-top", main.offsetTop + "px");
   $("gm-settings").onclick = (e) => {
     const on = document.documentElement.classList.toggle("gm-menus");
     e.currentTarget.setAttribute("aria-expanded", String(on));
+    fit();
     if (on) window.scrollTo(0, 0);
   };
+  window.addEventListener("resize", fit);
   g.onKey(() => { hush(); build(); if (level) (phase === "ask" ? ask() : show()); });
   build(); home();
 });

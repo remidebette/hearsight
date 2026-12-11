@@ -226,16 +226,23 @@ export function SoundPlayer(options) {
     s.buffers.set(midi, p);
     return p;
   }
+  // The note whose sample plays a note: itself, or for a note the cut files do not hold the nearest one they hold,
+  // up to an octave away, played faster or slower (2^(steps/12) on the note clock of 12, so its pitch is the note's)
+  function near(s, midi) {
+    if (!s.notes || s.notes[midi]) return midi;
+    for (let d = 1; d <= 12; d++) for (const m of [midi - d, midi + d]) if (s.notes[m]) return m;
+    return midi;
+  }
   async function load(s, midis) {
     await s.ready;
     if (s.state !== "ready") return false;
     if (s.sf) return true;   // smplr: every note decoded once ready
-    const got = await Promise.all(Array.from(midis, (m) => buffer(s, m)));
+    const got = await Promise.all(Array.from(midis, (m) => buffer(s, near(s, m))));
     return got.every(Boolean);
   }
   function has(s, midis) {
     if (s && s.sf) return s.state === "ready";
-    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(m); return !!b && !isPromise(b); });
+    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(near(s, m)); return !!b && !isPromise(b); });
   }
 
   // ---------------------------------------------------------------- the notes
@@ -246,9 +253,10 @@ export function SoundPlayer(options) {
     voices.add(v);
     srcs[0].onended = () => voices.delete(v);
   }
-  function sampleNote(buf, seconds, level, t) {
+  function sampleNote(buf, seconds, level, t, rate) {
     const ctx = audio.ctx, src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
+    if (rate) src.playbackRate.value = rate;
     g.gain.setValueAtTime(level, t);
     g.gain.setValueAtTime(level, t + seconds);
     g.gain.linearRampToValueAtTime(0, t + seconds + opt.fade);
@@ -288,13 +296,14 @@ export function SoundPlayer(options) {
       s.sf.start({ note: midi, velocity, time: t, duration: seconds, ampRelease: opt.fade });
       return "sample";
     }
-    const b = buffer(s, midi);
+    const from = near(s, midi), rate = from === midi ? 0 : Math.pow(2, (midi - from) / 12);
+    const b = buffer(s, from);
     if (b === null) return synth();
-    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t); return "sample"; }
+    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, rate); return "sample"; }
     const gen = generation;
     b.then((got) => {   // at its time, or as soon as it can: then shorter by the time lost
       const at = Math.max(t, audio.ctx.currentTime + opt.ahead), late = at - t;
-      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at);
+      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, rate);
     });
     return "late";
   }

@@ -41,7 +41,7 @@ function soundWorld({ site = {}, beside = {}, noCache = false, noAudio = false }
     createGain() { return this.node("gain", { gain: 1 }); }
     createDynamicsCompressor() { return this.node("compressor", { threshold: -24, knee: 30, ratio: 12, attack: 0.003, release: 0.25 }); }
     createOscillator() { const n = this.node("oscillator", { frequency: 440 }); n.start = (t) => { n.started = t; }; n.stop = (t) => { n.stopped = t; }; return n; }
-    createBufferSource() { const n = this.node("source", {}); n.start = (t) => { n.started = t; }; n.stop = (t) => { n.stopped = t; }; return n; }
+    createBufferSource() { const n = this.node("source", { playbackRate: 1 }); n.start = (t) => { n.started = t; }; n.stop = (t) => { n.stopped = t; }; return n; }
   }
   class Off {
     decodeAudioData(bytes, ok, fail) {
@@ -88,6 +88,7 @@ function made(ctx, from = 0) {
     if (n.stopped !== undefined) o.stop = n.stopped;
     if (n.type) o.type = n.type;
     if (n.buffer) o.buffer = n.buffer.name;
+    if (n.playbackRate && n.playbackRate.value !== 1) o.rate = n.playbackRate.value;   // a sample played at another pitch
     for (const k of ["gain", "frequency", "threshold", "knee", "ratio", "attack", "release"]) {
       if (n[k]) o[k] = n[k].events.length ? n[k].events.slice() : n[k].value;   // as they are now
     }
