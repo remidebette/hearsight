@@ -52,11 +52,19 @@ tonic, else another chord of those notes over the tonic (F7/C), else none (a thi
 scale steps up: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7
 ♭VII7; their numerals are theory.numeral's, their borrowing modes.borrowing_notes'.
 
+**Guide tones** (`guide_tones`, `guide_steps`). A chord's third and seventh, the two notes a jazz player keeps in
+the left hand: from chord to chord of a two-five-one they hold or slide a half step (Dm7 G7 Cmaj7: C B B and F F E).
+Where there is no third the suspended note stands in, where there is no seventh the sixth or the diminished seventh.
+
+**Tensions** (`tensions`, `key_tensions`). The notes of the key a chord does not hold, named above its root (9, ♯11,
+♭13); an avoid note among them sits a half step above a note of the chord (F over Cmaj7, C over G7).
+
 The spec is spec/lean/MusicSpec/Shapes.lean (shapes.tsv, shapechange.tsv, compared by scripts/spec_test.py): what
 holds for every clock (a voice's step and a pairing's half steps unchanged by transposing and by a mirror; a shape
 mirrored is its distances turned round) and, on 12 notes by `decide`, the footprints, twins, same notes, triads
-inside, the flips' unions, the diminished sevenths' neighbours and the sevenths of the major and minor keys. The
-voices that move (`voices`) and the progressions' moves are tested only.
+inside, the flips' unions, the diminished sevenths' neighbours, the sevenths of the major and minor keys and the
+guide tones (guidetones.tsv), the tensions and avoid notes (tensions.tsv; their names are the Python's only). The voices that move (`voices`), the progressions' moves and the guide tones' steps
+through them are tested only.
 
 Limits: the shapes' distances and the grid's steps are the 12-note clock's (on 24 notes the same rules apply to
 other tables). Chords are sets of notes: no inversion, no voicing, no octave.
@@ -69,8 +77,8 @@ from collections.abc import Sequence
 from typing import NamedTuple
 
 from hearsight import modes, moves, pads, scales, theory, triads
-from hearsight.pitch import (SHARP_NAMES, TRIAD_QUALITY, Interval, Kind, PitchClass, ScaleName, between, reflect, up,
-                             upward)
+from hearsight.pitch import (SHARP_NAMES, TRIAD_QUALITY, Interval, Kind, PitchClass, ScaleName, between, interval, reflect,
+                             up, upward)
 
 Shape = str  # a chord quality as the repository spells it: "", "m", "maj7", "m7♭5", "m(maj7)", "9"
 Pad = pads.Pad  # (a, b): a steps up-right (a major third), b up-left (a minor third down)
@@ -442,6 +450,49 @@ PROGRESSIONS: tuple[Progression, ...] = (
     _p("Vsus4 V I", (7, "sus4"), (7, ""), (0, "")))
 
 
+
+def coltrane_cycle(tonic: PitchClass) -> list[Chord]:
+    """The ii-V-I of `tonic` with the home reached through two other keys, each a major third below the last: ii7, then
+    for ♭VI, III and I in turn the dominant seventh a fifth above it and its maj7 (in C: Dm7 E♭7 A♭maj7 B7 Emaj7 G7
+    Cmaj7). The three homes, A♭ E C, are an augmented triad: three equal steps of a major third close the octave
+    (`equal_steps_come_round` in spec/lean/MusicSpec/Clock.lean, on every note clock where three steps do). On 12 notes:
+    the distances (a major third, a fifth, the ii). The substitution of a ii-V-I by this cycle: D. Terefenko, "Jazz
+    Transformations of the ii7-V7-I Progression", Current Research in Jazz 1, 2009, Ex. 10; the cycle of keys a major
+    third apart as a hexatonic level above ii-Vs: M. Rohrmeier and F. C. Moss, "A Formal Model of Extended Tonal
+    Harmony", Proc. ISMIR 2021, p. 574."""
+    out = [Chord(up(tonic, Interval(2)), "m7")]
+    for k in (1, 2, 3):
+        home = up(tonic, Interval(-4 * k))
+        out += [Chord(up(home, Interval(7)), "7"), Chord(home, "maj7")]
+    return out
+
+
+def _from_home(name: str, cs: Sequence[Chord], tonic: PitchClass) -> Progression:
+    return Progression(name, tuple((between(tonic, c.root), c.shape) for c in cs))
+
+
+# The forms of the Jazz tab's figure J4, in a major key (on 12 notes); the twelve-bar forms are the Blues tab's
+# (BLUES_FORMS). The turnaround I vi ii V and two of its
+# substitutes, the applied VI7 and the tritone substitutes of both dominants (Open Music Theory, version 2, "ii-V-I"
+# and "Substitutions", pp. 546-547, 558); a chain of dominants, each the V of the next, back to I (M. J. Steedman, "A
+# Generative Grammar for Jazz Chord Sequences", Music Perception 2(1), 1984, Rule 3 applied again and again, pp.
+# 63-64); the cycle of keys a major third apart
+# (`coltrane_cycle`); rhythm changes, an A section and the bridge of the 32-bar AABA form, after the blues the most
+# common changes (M. Levine, The Jazz Theory Book, Sher Music, 1995, ch. 11, p. 237): the A section I vi ii V, I vi ii V,
+# I I7 IV iv, I vi ii V (Fig. 11-1, p. 238), and the bridge, four dominants two bars each round the cycle of fifths
+# (p. 243; its numerals III7 VI7 II7 V7 ours), back to I; sevenths ours: maj7 on I and IV, m7 on vi, ii and iv
+FORMS: tuple[Progression, ...] = (
+    _p("Imaj7 vi7 ii7 V7", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")),
+    _p("Imaj7 VI7 ii7 V7", (0, "maj7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),
+    _p("Imaj7 ♭III7 ii7 ♭II7", (0, "maj7"), (3, "7"), (2, "m7"), (1, "7"), (0, "maj7")),
+    _p("III7 VI7 II7 V7 Imaj7", (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
+    _from_home("Coltrane changes", coltrane_cycle(PitchClass(0)), PitchClass(0)),
+    _p("Rhythm changes, A and bridge", (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
+       (0, "maj7"), (0, "7"), (5, "maj7"), (5, "m7"), (0, "maj7"), (9, "m7"), (2, "m7"), (7, "7"),
+       (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),
+)
+
+
 def progression(p: Progression, tonic: PitchClass) -> list[Chord]:
     """The progression's chords on a home note."""
     return [Chord(up(tonic, d), s) for d, s in p.chords]
@@ -451,3 +502,263 @@ def steps(p: Progression, tonic: PitchClass) -> list[Change]:
     """Each move of the progression on `tonic`, as `change` gives it (chords of different sizes too)."""
     cs = progression(p, tonic)
     return [change(a, b) for a, b in itertools.pairwise(cs)]
+
+
+# ---------- guide tones ----------
+
+# The guide tones of a chord, as jazz players voice it: its third and its seventh, the two notes that say what kind of
+# chord it is and that move by the smallest steps from chord to chord (D. Tymoczko, A Geometry of Music, 2011, §10.1,
+# p. 353, the voicings of a ii-V-I). Where a
+# shape has no third, its suspended note takes the third's place (sus4 the fourth, sus2 the second); where it has no
+# seventh, the sixth does (C6: E and A, as jazz charts use a sixth chord in a seventh's place) or the diminished
+# seventh (C°7: E♭ and A). Distances on the 12-note clock, the first held of each list.
+GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3), Interval(5), Interval(2))
+GUIDE_SEVENTHS: tuple[Interval, ...] = (Interval(10), Interval(11), Interval(9))
+
+
+def guide_tones(c: Chord) -> list[PitchClass]:
+    """The chord's guide tones, its third then its seventh, those it has: C7 E B♭; Cmaj7 E B; Cm7 E♭ B♭; Cø7 E♭ B♭;
+    C°7 E♭ A; C6 E A; C9 E B♭ (the ninth is colour); Cadd9 and C E (no seventh); Csus4 F; Caug E."""
+    held = {between(c.root, x) for x in notes(c)}
+    picked = [next((d for d in ds if d in held), None) for ds in (GUIDE_THIRDS, GUIDE_SEVENTHS)]
+    return [up(c.root, d) for d in picked if d is not None]
+
+
+def guide_steps(p: Progression, tonic: PitchClass) -> list[list[triads.VoiceMove]]:
+    """Each move of the progression on `tonic`, guide tones only: the voices that move from one chord's guide tones
+    to the next's (triads.voices: a tone both hold stays). ii7 V7 Imaj7 in C: Dm7 F C to G7 F B, C→B down a half step,
+    F stays; then to Cmaj7 E B, F→E down a half step, B stays: the two lines C B B and F F E."""
+    cs = progression(p, tonic)
+    return [triads.voices(guide_tones(a), guide_tones(b)) for a, b in itertools.pairwise(cs)]
+
+
+# ---------- tensions and avoid notes ----------
+
+# A chord's tensions in a key: the notes of the key's scale that the chord does not hold, the colour a player may add
+# above it (the 9th, 11th and 13th, sharp or flat as the scale has them). An **avoid note** is one of them a half step
+# above a note of the chord: it rubs against the note under it and pulls to resolve onto it (F over Cmaj7, a half step
+# above E; C over G7, above B). The rule: D. Tymoczko, A Geometry of Music, 2011, §10.1, p. 354, after M. Levine,
+# The Jazz Piano Book, 1989. The scale of a chord here is the key's own (the chord's mode on its root, for a chord
+# of the key); a chord with a note outside the key gets none. The names of the distances above the root are for the
+# 12-note clock (TENSION_NAMES); the half step that makes an avoid note is a step on any clock.
+TENSION_NAMES: dict[int, str] = {1: "♭9", 2: "9", 3: "♯9", 4: "3", 5: "11", 6: "♯11", 7: "5", 8: "♭13", 9: "13", 10: "♭7",
+                                 11: "7"}
+
+
+class Tension(NamedTuple):
+    """A note of the scale the chord does not hold: the note, its name above the root (TENSION_NAMES) and whether it
+    is an avoid note (a half step above a note of the chord)."""
+    note: PitchClass
+    name: str
+    avoid: bool
+
+
+def tensions(c: Chord, scale: Sequence[PitchClass]) -> list[Tension] | None:
+    """The chord's tensions in the scale `scale`, by their distance above the root; None when the chord holds a note
+    outside the scale. In C major: Cmaj7 9, 11 (avoid), 13; Dm7 9, 11, 13; G7 9, 11 (avoid), 13; Em7 ♭9 (avoid),
+    11, ♭13 (avoid); Fmaj7 9, ♯11, 13; Am7 9, 11, ♭13 (avoid); Bø7 ♭9 (avoid), 11, ♭13."""
+    held = notes(c)
+    if not all(x in scale for x in held):
+        return None
+    out = [Tension(x, TENSION_NAMES[int(between(c.root, x))], any(between(h, x) == Interval(1) for h in held))
+           for x in scale if x not in held]
+    return sorted(out, key=lambda t: int(between(c.root, t.note)))
+
+
+def key_tensions(c: Chord, tonic: PitchClass, mode: ScaleName) -> list[Tension] | None:
+    """The chord's tensions in the mode on `tonic` (tensions over the mode's notes)."""
+    return tensions(c, [up(tonic, d) for d in scales.steps(mode)])
+
+
+# ---------- upper structures ----------
+
+# An **upper structure**: a major or minor triad played above a dominant seventh chord, the left hand on its root (or
+# its guide tones), so that the triad's notes the chord does not hold are its tensions. The nine of the shorthand
+# notation, each named by the triad's root above the dominant's (capitals major, small letters minor) with the triad's
+# distance above the root and its shape: over C7, USII is D (9, ♯11, 13), US♭III E♭ (♯9), US♭V G♭ (♭9, ♯11), US♭VI A♭
+# (♯9, ♭13), USVI A (♭9, 13), USi Cm (♯9), US♭ii D♭m (♭9, ♭13), US♭iii E♭m (♯9, ♯11), US♯iv F♯m (♭9, ♯11, 13).
+# Source: M. Levine, The Jazz Piano Book, Sher Music, 1989, ch. 14 "Upper Structures", pp. 109-124: a triad over the
+# dominant's tritone, named by its distance from the root, p. 109; the basic four II, ♭VI, VI, ♯iv, Fig. 14-2, p. 109
+# (II, ♭VI and VI the most played, p. 110); five more, ♭III, ♭V, i, ♭ii, ♭iii, Fig. 14-12, pp. 117-118 (♭V, ♭ii and ♭iii
+# want the root, p. 117); the chart Fig. 14-14, p. 119. The tensions are computed, not copied; they agree with his.
+# Distances on the 12-note clock.
+UPPER_STRUCTURES: tuple[tuple[str, Interval, Shape], ...] = (
+    ("II", Interval(2), ""), ("♭III", Interval(3), ""), ("♭V", Interval(6), ""), ("♭VI", Interval(8), ""),
+    ("VI", Interval(9), ""), ("i", Interval(0), "m"), ("♭ii", Interval(1), "m"), ("♭iii", Interval(3), "m"),
+    ("♯iv", Interval(6), "m"))
+
+
+class Upper(NamedTuple):
+    """An upper structure over a dominant seventh: its label (UPPER_STRUCTURES), the triad, and the triad's notes the
+    chord does not hold, by their distance above the chord's root (its tensions), with their names (TENSION_NAMES)."""
+    label: str
+    triad: Chord
+    tensions: list[PitchClass]
+    names: list[str]
+
+
+def upper_structures(root: PitchClass) -> list[Upper]:
+    """The nine upper structures over the dominant seventh on `root`, in UPPER_STRUCTURES' order. On C7: USII D, its
+    tensions D F♯ A (9 ♯11 13); US♭III E♭, only E♭ (♯9), its G and B♭ being the chord's fifth and seventh."""
+    dom = notes(Chord(root, "7"))
+    out = []
+    for label, d, shape in UPPER_STRUCTURES:
+        triad = Chord(up(root, d), shape)
+        extra = sorted((x for x in notes(triad) if x not in dom), key=lambda x: int(between(root, x)))
+        out.append(Upper(label, triad, extra, [TENSION_NAMES[int(between(root, x))] for x in extra]))
+    return out
+
+
+# ---------- Gollin's sevenths in three dimensions ----------
+
+# E. Gollin's three-dimensional Tonnetz ("Some Aspects of Three-Dimensional Tonnetze", Journal of Music Theory 42/2,
+# 1998, pp. 196-198): a lattice of points, each a note, three axes of a major third, a fifth and a minor seventh (4, 7
+# and 10 half steps), so that the point (i, j, k) from `origin` is the note 4i + 7j + 10k half steps above it. Each
+# point and its three neighbours up the axes make a tetrahedron "up", a dominant seventh (from C: C E G B♭, C7); in each
+# unit cube the four corners away from its first corner q, q + x + y, q + x + z, q + y + z and q + x + y + z, make one
+# "down", a half-diminished seventh on the note of q + x + y (from C: B D F A, Bø7). Gollin's moves between them are
+# flips across an edge or a corner (pp. 199-200); C7 to Eø7 keeps three notes, C up a whole step to D (S. Cannas, S.
+# Antonini, L. Pernazza, MCM 2017, Remark 3, p. 21, which calls it Gollin's flip that keeps three notes). The
+# axes are distances on the 12-note clock; in this lattice two tetrahedra share at most an edge
+# (two points), never a face, even where their chords share three notes (the figure's block, docs/chains.html).
+GOLLIN_AXES: tuple[Interval, Interval, Interval] = (Interval(4), Interval(7), Interval(10))
+GOLLIN_SHAPES: tuple[Shape, Shape] = ("7", "m7♭5")   # the tetrahedra up and down
+Point = tuple[int, int, int]
+
+
+def gollin_note(point: Point, origin: PitchClass) -> PitchClass:
+    """The note at `point` of Gollin's lattice from `origin` at (0, 0, 0): (1, 0, 0) E, (0, 1, 0) G, (0, 0, 1) B♭ from C,
+    (1, 1, 0) B; negative steps go down the axes."""
+    note = origin
+    for n, d in zip(point, GOLLIN_AXES, strict=True):
+        note = up(note, interval(int(d) * n))
+    return note
+
+
+def gollin_chord(corner: Point, down: bool, origin: PitchClass) -> Chord:
+    """The chord of a tetrahedron of the unit cube whose first corner is `corner`: up, the dominant seventh on the
+    corner's note (C7 at the origin from C); down, the half-diminished seventh on the note of corner + x + y (Bø7)."""
+    i, j, k = corner
+    if down:
+        return Chord(gollin_note((i + 1, j + 1, k), origin), GOLLIN_SHAPES[1])
+    return Chord(gollin_note(corner, origin), GOLLIN_SHAPES[0])
+
+
+class Flip7(NamedTuple):
+    """A dominant or half-diminished seventh reached from another of these: the chord, the notes kept (in the first
+    chord's order) and the voices that move (triads.voices: each by the shorter way round)."""
+    chord: Chord
+    kept: list[PitchClass]
+    moves: list[triads.VoiceMove]
+
+
+def seventh_flips(c: Chord) -> list[Flip7] | None:
+    """The dominant and half-diminished sevenths sharing three notes with `c`, then those sharing two, each group by
+    root counted up from c's, then 7 before ø7; None when `c` is neither a 7 nor a ø7. From C7: Eø7 keeps C's E G B♭,
+    C up a whole step to D; then E♭7, F♯7, A7, Cø7, C♯ø7, F♯ø7, Gø7, Aø7, B♭ø7 keep two. From Eø7: C7 alone keeps three
+    (D down a whole step to C), nine keep two."""
+    if c.shape not in GOLLIN_SHAPES:
+        return None
+    own = notes(c)
+    others = sorted((d for d in ALL if d.shape in GOLLIN_SHAPES and d != c),
+                    key=lambda d: (int(between(c.root, d.root)), GOLLIN_SHAPES.index(d.shape)))
+    out = []
+    for keep in (3, 2):
+        for d in others:
+            kept = [x for x in own if x in notes(d)]
+            if len(kept) == keep:
+                out.append(Flip7(d, kept, triads.voices(own, notes(d))))
+    return out
+
+
+# ---------- the blues ----------
+
+class BluesForm(NamedTuple):
+    """A twelve-bar form of the Blues tab: its name and its twelve bars, each one or two chords, every chord a distance
+    above the home note and a shape."""
+    name: str
+    bars: tuple[tuple[tuple[Interval, Shape], ...], ...]
+
+
+def _bars(name: str, *bars: tuple[tuple[int, Shape], ...]) -> BluesForm:
+    assert len(bars) == 12 and all(len(b) in (1, 2) for b in bars)
+    return BluesForm(name, tuple(tuple((Interval(d), s) for d, s in b) for b in bars))
+
+
+_I7, _IV7, _V7 = ((0, "7"),), ((5, "7"),), ((7, "7"),)
+# The Blues tab's twelve-bar forms (docs/blues.html), each chord a distance above the home note (on 12 notes), the
+# chord symbols those of the figures cited, transposed to the home note and spelled as the repository spells chords;
+# the forms are generic, the tunes the figures come from left out. M. Levine, The Jazz Theory Book, Sher Music, 1995,
+# ch. 10 "The Blues", pp. 219-236:
+#   - the basic blues, three dominant sevenths, I7 four bars, IV7 two, I7 two, V7 IV7 I7 I7 (Fig. 10-2, p. 221);
+#   - the quick change, as the blues of the 1930s: IV7 in bar 2 and V7 in bar 12 (Fig. 10-3, p. 221);
+#   - the minor blues (Fig. 10-5, p. 224): i i i I7 | iv iv i i | ♭VI7 V7 i V7, bars 9-11 ♭VI V I in place of V IV I
+#     (p. 225); his i and iv are plain minor chords and his I7 and last V7 altered: drawn here as m7 and plain 7 (ours);
+#   - the bebop blues (Fig. 10-4, p. 222): a tritone-sub two-five ♭ii7 ♭V7 to IV in bar 4, two-fives falling by half
+#     steps in bars 6-8 (iv7 ♭VII7, iii7 vi7, ♭iii7 ♭VI7), the ii-V-I of bars 9-11 and the turnaround I7 VI7 ii7 V7;
+#   - the descending blues, "Bird blues" by its common name (Fig. 10-9, p. 228, in F there): Imaj7 for the usual I7,
+#     roots falling through bars 1-9, two-fives throughout; its bar 11 is a plain major chord, as he writes it.
+# The jazz blues: Steedman's twelve bars (M. J. Steedman, "A Generative Grammar for Jazz Chord Sequences", Music
+# Perception 2(1), 1984) from his skeleton (Rule 0, p. 61) by his rules: IV in bar 2 (Rule 2, p. 61), the ii-V before
+# IV in bar 4 and the dominants before ii in bars 8 and 11 (Rule 3, p. 63), the passing ♯iv°7 in bar 6 (Rule 6,
+# p. 68), sevenths throughout (the optional rules, p. 69). It differs from the bebop blues in bar 4 (v7 I7, the plain
+# two-five to IV, not its tritone sub), bar 6 (the passing ♯iv°7, not iv7 ♭VII7) and bars 7-8 (I7 VI7, not the falling
+# two-fives). Open Music Theory, version 2, "Blues Harmony", pp. 569-572: all dominant sevenths that fit no one key
+# (p. 569), i and iv minor sevenths with V a dominant in the minor blues (p. 570), two-fives added in the jazz blues
+# (p. 571).
+BLUES_FORMS: tuple[BluesForm, ...] = (
+    _bars("Basic blues", _I7, _I7, _I7, _I7, _IV7, _IV7, _I7, _I7, _V7, _IV7, _I7, _I7),
+    _bars("Quick change", _I7, _IV7, _I7, _I7, _IV7, _IV7, _I7, _I7, _V7, _IV7, _I7, _V7),
+    _bars("Minor blues", ((0, "m7"),), ((0, "m7"),), ((0, "m7"),), _I7, ((5, "m7"),), ((5, "m7"),), ((0, "m7"),),
+          ((0, "m7"),), ((8, "7"),), _V7, ((0, "m7"),), _V7),
+    _bars("Jazz blues", _I7, _IV7, _I7, ((7, "m7"), (0, "7")), _IV7, ((6, "dim7"),), _I7, ((9, "7"),), ((2, "m7"),), _V7,
+          ((0, "7"), (9, "7")), ((2, "m7"), (7, "7"))),
+    _bars("Bebop blues", _I7, _IV7, _I7, ((1, "m7"), (6, "7")), _IV7, ((5, "m7"), (10, "7")), ((4, "m7"), (9, "m7")),
+          ((3, "m7"), (8, "7")), ((2, "m7"),), _V7, ((0, "7"), (9, "7")), ((2, "m7"), (7, "7"))),
+    _bars("Bird blues", ((0, "maj7"),), ((11, "m7♭5"), (4, "7")), ((9, "m7"), (8, "7")), ((7, "m7"), (0, "7")), _IV7,
+          ((5, "m7"), (10, "7")), ((4, "m7"), (9, "7")), ((3, "m7"), (8, "7")), ((2, "m7"),), _V7, ((0, ""), (9, "7")),
+          ((2, "m7"), (7, "7"))),
+)
+
+
+def blues_bars(f: BluesForm, tonic: PitchClass) -> list[list[Chord]]:
+    """The form's twelve bars on a home note, each its chords: the basic blues on C, C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7
+    C7, a chord a bar."""
+    return [[Chord(up(tonic, d), s) for d, s in bar] for bar in f.bars]
+
+
+# The scales the Blues tab plays over the changes, from scales.SCALES: the blues scale, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G
+# B♭: Levine, The Jazz Theory Book, Fig. 10-1, p. 219, and Fig. 10-11, p. 231; played over the I7, IV7 and V7 of the
+# basic blues alike, p. 233), and its rotation the major blues scale, 1 2 ♭3 3 5 6 (Open Music Theory, version 2,
+# "Blues Melodies and the Blues Scale", pp. 573-575).
+BLUES_SCALES: tuple[ScaleName, ...] = ("blues", "major blues")
+
+
+def blues_scale(tonic: PitchClass, name: ScaleName = "blues") -> list[PitchClass]:
+    """The scale on `tonic`, upwards from it: C blues C E♭ F F♯ G B♭."""
+    return [up(tonic, d) for d in scales.SCALES[name][0]]
+
+
+class BlueNote(NamedTuple):
+    """A note of a blues scale over a chord: the note, its name above the chord's root ("1" the root, else
+    TENSION_NAMES) and its role: "chord" (a note of the chord), "rub" (a half step from a note of the chord, either
+    way) or "tension" (neither)."""
+    note: PitchClass
+    name: str
+    role: str
+
+
+def blue_notes(c: Chord, tonic: PitchClass, name: ScaleName = "blues") -> list[BlueNote]:
+    """Each note of the blues scale on `tonic` (blues_scale), in its order, over the chord. Over C7 in C, C G B♭ are the
+    chord's; E♭ (♯9, a half step below its E), F (11, above E) and F♯ (♯11, below G) rub: Levine's dissonances
+    (The Jazz Theory Book, p. 233); over F7 only G (9) is a plain tension. Which notes rub is our rule, a half step
+    either way (Tymoczko's avoid note, A Geometry of Music, §10.1, p. 354, is only the half step above); the half step
+    is a step on any clock."""
+    held = notes(c)
+    out = []
+    for x in blues_scale(tonic, name):
+        d = int(between(c.root, x))
+        role = ("chord" if x in held else
+                "rub" if any(between(h, x) == Interval(1) or between(x, h) == Interval(1) for h in held) else "tension")
+        out.append(BlueNote(x, TENSION_NAMES.get(d, "1"), role))
+    return out

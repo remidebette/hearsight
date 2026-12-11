@@ -27,6 +27,7 @@ import MusicSpec.MoveNames
 import MusicSpec.Change
 import MusicSpec.FifthSteps
 import MusicSpec.Shapes
+import MusicSpec.Blues
 import MusicSpec.LineOfFifths
 import MusicSpec.Tours
 import MusicSpec.UTT

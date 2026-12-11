@@ -37,10 +37,18 @@ spells them).
   tritone substitute (`two_five_one`), the key's sevenths by falling fifths and ii7 ♭II7 Imaj7 (`falling_fifths`);
 - the triads in each shape (`triads_in_shapes`), a note added to C and Cm (`added_C`), and the two triads of a flip
   together (`flip_unions`): L a major seventh, R a minor seventh, P no shape (both thirds on one root);
-- the sevenths of the major and the natural minor scale (`key_sevenths`).
+- the sevenths of the major and the natural minor scale (`key_sevenths`);
+- for the Jazz tab: the guide tones (`guide_tones_from_C`), tensions and avoid notes (`major_avoid_notes`), the
+  major-third cycle (`coltrane_homes`) and the nine upper structures over a dominant seventh (`upper_from_C`,
+  `upper_shift`);
+- for Math fun: E. Gollin's lattice of sevenths in three dimensions (`gollinNote`, `gollinChord`): in a block of two
+  cubes each way its tetrahedra up are dominant sevenths and those down half-diminished ones (`gollin_tetrahedra`),
+  two of them sharing at most an edge (`gollin_edges`); the 7 and ø7 sharing three or two notes with one
+  (`seventhFlips`: `seventh_flips_from_C`, `seventh_flips_shift`), exactly one sharing three, its note that goes
+  moving a whole step (`one_three_note_flip`).
 
 Compared with the Python by scripts/spec_test.py (shapes.tsv, shapechange.tsv, shapetriads.tsv,
-modesevenths.tsv). The seventh chords round the diminished sevenths are drawn by R. Cohn, *Audacious Euphony*
+modesevenths.tsv, gollin.tsv). The seventh chords round the diminished sevenths are drawn by R. Cohn, *Audacious Euphony*
 (2012), pp. 150-158; the counts and footprints here are ours.
 -/
 
@@ -377,6 +385,56 @@ theorem falling_fifths :
     (kept (1, "7") (0, "maj7"), stepsApart (notesOf (1, "7")) (notesOf (0, "maj7")), largestApart (notesOf (1, "7")) (notesOf (0, "maj7"))) = (1, 3, 1) := by
   decide +kernel
 
+/-! ## Guide tones -/
+
+/-- Where a chord's third is looked for, in order: the major and the minor third, then the suspended fourth and second
+    standing in where there is no third (the Python's `shapes.GUIDE_THIRDS`). On 12 notes. -/
+def guideThirds : List PC := [4, 3, 5, 2]
+
+/-- Where its seventh is looked for: the minor and the major seventh, then the sixth (the diminished seventh's own
+    seventh, and the sixth chord's) (`shapes.GUIDE_SEVENTHS`). On 12 notes. -/
+def guideSevenths : List PC := [10, 11, 9]
+
+/-- A chord's guide tones, its third then its seventh, those it has: the first of each list that its shape holds,
+    above the root (`shapes.guide_tones`). The voicing of a ii-V-I on its guide tones: D. Tymoczko, *A Geometry of
+    Music*, 2011, §10.1, p. 353; the stand-ins where there is no third or no seventh are ours. -/
+def guideTones (c : Shaped) : List PC :=
+  [guideThirds, guideSevenths].filterMap (fun ds => ds.find? (tonesOf c.2).contains) |>.map (c.1 + ·)
+
+/-- From C, the guide tones of every shape: E B♭ for C7, E B for Cmaj7, E♭ B♭ for Cm7 and Cø7, E♭ A for C°7, E A for
+    C6, F for Csus4, D for Csus2, E alone where there is no seventh (C, Caug, Cadd9). -/
+theorem guide_tones_from_C : names.map (fun s => guideTones (0, s)) =
+    [[4], [3], [3], [4], [2], [5], [4, 11], [4, 10], [3, 10], [3, 10], [3, 9], [3, 11], [4, 9], [3, 9], [4],
+     [4, 10], [4, 11], [3, 10], [4, 10], [4, 10]] := by
+  decide
+
+/-- The guide tones move with the root: on any root, those from C moved up to it. -/
+theorem guide_tones_shift : ∀ r : PC, ∀ s ∈ names, guideTones (r, s) = (guideTones (0, s)).map (r + ·) := by
+  decide
+
+/-- A chord's guide tones are among its own notes. -/
+theorem guide_tones_held : ∀ r : PC, ∀ s ∈ names, (guideTones (r, s)).all (notesOf (r, s)).contains := by
+  decide
+
+/-- In C: the two-five-one Dm7 G7 Cmaj7 on its guide tones, F C, B F, E B: at each move one tone stays and the other
+    falls a half step (C to B, then F to E); G7 and its tritone substitute D♭7 hold the same two, B and F (C♭ and F). -/
+theorem guide_two_five_one :
+    (guideTones (2, "m7"), guideTones (7, "7"), guideTones (0, "maj7")) = ([5, 0], [11, 5], [4, 11]) ∧
+      stepsApart (guideTones (2, "m7")) (guideTones (7, "7")) = 1 ∧
+      stepsApart (guideTones (7, "7")) (guideTones (0, "maj7")) = 1 ∧
+      samePCs (guideTones (7, "7")) (guideTones (1, "7")) = true := by
+  decide
+
+/-- Along the seven sevenths of C major by falling fifths, Cmaj7 Fmaj7 Bø7 Em7 Am7 Dm7 G7 and back to Cmaj7, one guide
+    tone stays at each move and the other moves a step down: a whole step (B to A, E to D, A to G, D to C, G to F), then
+    a half step from Dm7 to G7 to Cmaj7 (C to B, F to E). -/
+theorem guide_falling_fifths :
+    ([((0 : PC), "maj7"), (5, "maj7"), (11, "m7♭5"), (4, "m7"), (9, "m7"), (2, "m7"), (7, "7")].zip
+        [((5 : PC), "maj7"), (11, "m7♭5"), (4, "m7"), (9, "m7"), (2, "m7"), (7, "7"), (0, "maj7")]).map
+        (fun (a, b) => (((guideTones a).filter (guideTones b).contains).length, stepsApart (guideTones a) (guideTones b))) =
+      [(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 1), (1, 1)] := by
+  decide
+
 /-! ## Triads inside -/
 
 /-- The four kinds of triad as shapes. -/
@@ -430,5 +488,153 @@ theorem key_sevenths :
     modeSevenths 5 = [some (0, "maj7"), some (2, "m7"), some (4, "m7"), some (5, "maj7"), some (7, "7"), some (9, "m7"), some (11, "m7♭5")] ∧
       modeSevenths 2 = [some (0, "m7"), some (2, "m7♭5"), some (3, "maj7"), some (5, "m7"), some (7, "m7"), some (8, "maj7"), some (10, "7")] := by
   decide +kernel
+
+/-! ## Tensions and avoid notes -/
+
+/-- A chord's tensions in a scale (`shapes.tensions`): the scale's notes the chord does not hold, by their distance
+    above the root, each with whether it is an avoid note, a half step above a note of the chord; none when the chord
+    holds a note outside the scale. The rule: D. Tymoczko, *A Geometry of Music*, 2011, §10.1, p. 354, after
+    M. Levine, *The Jazz Piano Book*, 1989. -/
+def tensions (c : Shaped) (scale : List PC) : Option (List (PC × Bool)) :=
+  if (notesOf c).all scale.contains then
+    some <| (allPCs.map (c.1 + ·)).filterMap fun x =>
+      if scale.contains x && !(notesOf c).contains x then some (x, (notesOf c).any (x - · == 1)) else none
+  else none
+
+/-- The avoid notes of a chord in a scale, from its tensions. -/
+def avoidNotes (c : Shaped) (scale : List PC) : Option (List PC) :=
+  (tensions c scale).map fun ts => (ts.filter (·.2)).map (·.1)
+
+/-- The seven sevenths of C major and their avoid notes: Cmaj7 F (above E), Dm7 none, Em7 F and C (above E and B),
+    Fmaj7 none, G7 C (above B), Am7 F (above E), Bø7 C (above B); each has three tensions. -/
+theorem major_avoid_notes :
+    (List.range 7).map (fun k => (seventhOn 5 k).bind fun c => avoidNotes c (modeSteps 5)) =
+      [some [5], some [], some [5, 0], some [], some [0], some [5], some [0]] ∧
+    (List.range 7).all (fun k => ((seventhOn 5 k).bind fun c => tensions c (modeSteps 5)).map List.length == some 3) = true := by
+  decide +kernel
+
+/-- A chord holding a note outside the scale has no tensions in it: D♭7 in C major. -/
+theorem tensions_outside : tensions (1, "7") (modeSteps 5) = none := by decide
+
+
+/-! ## The major-third cycle (the Jazz tab's figure J4) -/
+
+/-- On 12 notes: the ii-V-I of the home `r` with the home reached through two other keys, each a major third below the
+    last: ii7, then for ♭VI, III and I the dominant seventh a fifth above and the maj7 (in C: Dm7 E♭7 A♭maj7 B7 Emaj7
+    G7 Cmaj7). -/
+def coltraneCycle (r : PC) : List Shaped :=
+  (r + 2, "m7") :: [r + 8, r + 4, r].flatMap fun t => [(t + 7, "7"), (t, "maj7")]
+
+/-- The cycle's three homes are three equal steps of a major third down, and a fourth step would come back to the first:
+    an augmented triad (on every note clock, `Clock.equal_steps_come_round`). -/
+theorem coltrane_homes : ∀ r : PC,
+    ((coltraneCycle r).filter (·.2 == "maj7")).map (·.1) = [r + 8, r + 8 + 8, r + 8 + 8 + 8] ∧ r + 8 + 8 + 8 = r := by
+  decide
+
+/-- Every dominant seventh of the cycle is the V of the chord after it: each new home is reached by its own V7. -/
+theorem coltrane_dominants : ∀ r : PC,
+    ((coltraneCycle r).zip (coltraneCycle r).tail).all (fun (a, b) => a.2 != "7" || a.1 == b.1 + 7) = true := by
+  decide
+
+
+
+/-! ## Upper structures (the Jazz tab's figure J5) -/
+
+/-- The nine upper structures of the shorthand notation: a triad above a dominant seventh, named by its root above the
+    dominant's (capitals major, small letters minor), its distance above the root and its shape (the Python's
+    `shapes.UPPER_STRUCTURES`). On 12 notes. Source: M. Levine, *The Jazz Piano Book*, 1989, ch. 14,
+    pp. 109-124 (Fig. 14-2, p. 109; Fig. 14-12, pp. 117-118; the chart Fig. 14-14, p. 119). -/
+def upperStructures : List (String × PC × String) :=
+  [("II", 2, ""), ("♭III", 3, ""), ("♭V", 6, ""), ("♭VI", 8, ""), ("VI", 9, ""),
+   ("i", 0, "m"), ("♭ii", 1, "m"), ("♭iii", 3, "m"), ("♯iv", 6, "m")]
+
+/-- The tensions an upper structure adds over the dominant seventh on `r`: the notes of the triad `t` the chord does not
+    hold, by their distance above `r` (`shapes.upper_structures`). -/
+def upperTensions (r : PC) (t : Shaped) : List PC :=
+  (allPCs.map (r + ·)).filter fun x => (notesOf t).contains x && !(notesOf (r, "7")).contains x
+
+/-- Over C7: USII D adds 9 ♯11 13; US♭III E♭ ♯9; US♭V G♭ ♭9 ♯11; US♭VI A♭ ♯9 ♭13; USVI A ♭9 13; USi Cm ♯9; US♭ii D♭m
+    ♭9 ♭13; US♭iii E♭m ♯9 ♯11; US♯iv F♯m ♭9 ♯11 13. -/
+theorem upper_from_C : upperStructures.map (fun u => upperTensions 0 (u.2.1, u.2.2)) =
+    [[2, 6, 9], [3], [1, 6], [3, 8], [1, 9], [3], [1, 8], [3, 6], [1, 6, 9]] := by
+  decide
+
+/-- The tensions move with the root: over any dominant, those over C7 moved up to it. -/
+theorem upper_shift : ∀ r : PC, upperStructures.all
+    (fun u => upperTensions r (r + u.2.1, u.2.2) == (upperTensions 0 (u.2.1, u.2.2)).map (r + ·)) = true := by
+  decide
+
+/-! ## Gollin's sevenths in three dimensions (Math fun, figure 3f) -/
+
+/-- The two shapes of E. Gollin's lattice ("Some Aspects of Three-Dimensional Tonnetze", *Journal of Music Theory* 42/2,
+    1998, pp. 196-198): the tetrahedra pointing up are dominant sevenths, those pointing down half-diminished ones
+    (the Python's `shapes.GOLLIN_SHAPES`). -/
+def gollinShapes : List String := ["7", "m7♭5"]
+
+/-- The note at the point `(i, j, k)` of the lattice from `o`: its three axes a major third, a fifth and a minor
+    seventh, 4, 7 and 10 half steps (`shapes.gollin_note`, on 12 notes). -/
+def gollinNote (o : PC) (p : Nat × Nat × Nat) : PC :=
+  o + Fin.ofNat 12 (4 * p.1) + Fin.ofNat 12 (7 * p.2.1) + Fin.ofNat 12 (10 * p.2.2)
+
+/-- The corners of the tetrahedron up from `q`: `q` and its three neighbours up the axes. -/
+def gollinUp (q : Nat × Nat × Nat) : List (Nat × Nat × Nat) :=
+  [q, (q.1 + 1, q.2.1, q.2.2), (q.1, q.2.1 + 1, q.2.2), (q.1, q.2.1, q.2.2 + 1)]
+
+/-- The corners of the tetrahedron down in the unit cube from `q`: the four corners away from `q`. -/
+def gollinDown (q : Nat × Nat × Nat) : List (Nat × Nat × Nat) :=
+  [(q.1 + 1, q.2.1 + 1, q.2.2), (q.1 + 1, q.2.1, q.2.2 + 1), (q.1, q.2.1 + 1, q.2.2 + 1), (q.1 + 1, q.2.1 + 1, q.2.2 + 1)]
+
+/-- The chord of a tetrahedron of the unit cube from `q`: up, the dominant seventh on `q`'s note; down, the
+    half-diminished seventh on the note of `q + x + y` (`shapes.gollin_chord`). -/
+def gollinChord (o : PC) (q : Nat × Nat × Nat) (down : Bool) : Shaped :=
+  if down then (gollinNote o (q.1 + 1, q.2.1 + 1, q.2.2), "m7♭5") else (gollinNote o q, "7")
+
+/-- The eight first corners of a block of two cubes each way (the figure's). -/
+def gollinCorners : List (Nat × Nat × Nat) :=
+  [0, 1].flatMap fun i => [0, 1].flatMap fun j => [0, 1].map fun k => (i, j, k)
+
+/-- In the block, from any note: each tetrahedron's four notes are its chord's, up a dominant seventh (C E G B♭ from
+    C), down a half-diminished one (B D F A). -/
+theorem gollin_tetrahedra : ∀ o : PC, gollinCorners.all (fun q =>
+    samePCs ((gollinUp q).map (gollinNote o)) (notesOf (gollinChord o q false)) &&
+    samePCs ((gollinDown q).map (gollinNote o)) (notesOf (gollinChord o q true))) = true := by
+  decide
+
+/-- In the block two tetrahedra share at most two corners, an edge: never a face. -/
+theorem gollin_edges : (gollinCorners.flatMap fun q => [gollinUp q, gollinDown q]).all (fun a =>
+    (gollinCorners.flatMap fun q => [gollinUp q, gollinDown q]).all fun b =>
+      a == b || (a.filter b.contains).length ≤ 2) = true := by
+  decide
+
+/-- The dominant and half-diminished sevenths sharing `k` notes with `c`, by root counted up from `c`'s, 7 before ø7. -/
+def flipsSharing (k : Nat) (c : Shaped) : List Shaped :=
+  (allPCs.flatMap fun d => gollinShapes.map fun s => (c.1 + d, s)).filter fun e => kept c e == k
+
+/-- From a 7 or a ø7, those sharing three notes, then those sharing two (`shapes.seventh_flips`); none from another
+    shape. -/
+def seventhFlips (c : Shaped) : List Shaped :=
+  if gollinShapes.contains c.2 then flipsSharing 3 c ++ flipsSharing 2 c else []
+
+/-- From C7: Eø7 keeps three notes; E♭7, F♯7, A7, Cø7, C♯ø7, F♯ø7, Gø7, Aø7 and B♭ø7 two. From Eø7: C7 three, and nine
+    two. -/
+theorem seventh_flips_from_C :
+    seventhFlips (0, "7") = [(4, "m7♭5"), (0, "m7♭5"), (1, "m7♭5"), (3, "7"), (6, "7"), (6, "m7♭5"), (7, "m7♭5"),
+      (9, "7"), (9, "m7♭5"), (10, "m7♭5")] ∧
+    seventhFlips (4, "m7♭5") = [(0, "7"), (4, "7"), (6, "7"), (7, "7"), (7, "m7♭5"), (9, "7"), (10, "7"),
+      (10, "m7♭5"), (1, "m7♭5"), (3, "7")] := by
+  decide
+
+/-- The same from every root: the flips from C moved up to it. -/
+theorem seventh_flips_shift : ∀ r : PC, gollinShapes.all (fun s =>
+    seventhFlips (r, s) == (seventhFlips (0, s)).map fun e => (r + e.1, e.2)) = true := by
+  decide
+
+/-- Every dominant seventh has exactly one 7 or ø7 sharing three notes, the ø7 a major third up, and every ø7 one, the
+    7 a major third down; the note that goes moves a whole step: the root up to the ninth (C to D, from C7 to Eø7). -/
+theorem one_three_note_flip : ∀ r : PC,
+    flipsSharing 3 (r, "7") = [(r + 4, "m7♭5")] ∧ flipsSharing 3 (r + 4, "m7♭5") = [(r, "7")] ∧
+    (notesOf (r, "7")).filter (!(notesOf (r + 4, "m7♭5")).contains ·) = [r] ∧
+    (notesOf (r + 4, "m7♭5")).filter (!(notesOf (r, "7")).contains ·) = [r + 2] := by
+  decide
 
 end Shapes

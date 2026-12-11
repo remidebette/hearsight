@@ -45,7 +45,7 @@ its functions are ports of the Python's. This runs the file in Node, without a b
               ringed notes, twin, same notes and triads inside; every chord's names and notes; the mirrors; the 75
               chords of four notes, the 5,625 changes between them, the 74 others from each, ranked and the
               neighbours; the notes added to each triad and its flips' unions; the sevenths of the 7 modes on the 12
-              home notes with numerals and borrowing; figure C's progressions; step, pairings, steps_apart,
+              home notes with numerals and borrowing; the Jazz tab's progressions and their guide tones; every chord's tensions and avoid notes in the 7 modes; step, pairings, steps_apart,
               largest_apart and voices from each three- and four-note shape (shapes.tsv, shapechange.tsv,
               shapetriads.tsv, modesevenths.tsv)
   towers      the diminished seventh chords between the P and R cycles: each triad's chord, the eight notes of its P
@@ -217,13 +217,20 @@ def tables():
 def shape_tables():
     """What the port of hearsight/shapes.py needs: the groups the guide shows (GROUPS), how a shape is written after
     the root and in words (SHOWN, WORDS), its numeral's suffix and kind (theory.SUFFIX and kind), the pads searched for
-    a footprint (REACH) and figure C's progressions (PROGRESSIONS). The shapes' distances are TABLES.qualities."""
+    a footprint (REACH), the Jazz tab's progressions and forms (PROGRESSIONS, FORMS), upper structures
+    (UPPER_STRUCTURES), Gollin's lattice (GOLLIN_AXES, GOLLIN_SHAPES) and the Blues tab's twelve-bar forms and scales
+    (BLUES_FORMS, BLUES_SCALES). The shapes' distances are TABLES.qualities."""
     every = shapes.SHAPES
     return {
         "groups": {g: list(ss) for g, ss in shapes.GROUPS.items()}, "shown": dict(shapes.SHOWN), "words": dict(shapes.WORDS),
         "suffix": {s: theory.SUFFIX.get(s, s) for s in every}, "kind": {s: theory.kind(s) for s in every},
         "reach": shapes.REACH,
         "progressions": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.PROGRESSIONS],
+        "forms": [{"name": p.name, "chords": [[int(d), s] for d, s in p.chords]} for p in shapes.FORMS],
+        "upper": [[label, int(d), s] for label, d, s in shapes.UPPER_STRUCTURES],
+        "gollin": {"axes": [int(d) for d in shapes.GOLLIN_AXES], "shapes": list(shapes.GOLLIN_SHAPES)},
+        "blues": {"forms": [{"name": f.name, "bars": [[[int(d), s] for d, s in bar] for bar in f.bars]} for f in shapes.BLUES_FORMS],
+                  "scales": list(shapes.BLUES_SCALES)},
     }
 
 
@@ -280,7 +287,8 @@ TYPED_CHARTS = (("CMaj7 => FMaj7", 0), ("Cmaj7 Fmaj7", 0), ("Am, Dm, E7", 0), ("
 def variation_tables():
     """What the port of variations.py needs: the rules (RULES), their distances and degrees, the tables of qualities
     (MIXTURE, MINOR_OF, MAJOR_OF), the key's chords (DIATONIC, in the scale's order) and a diatonic fifth in scale steps,
-    the words (WHAT, BEFORE_V, OTHER_FORM); for a start typed by name, the letters' notes (pitch.NATURAL), the qualities
+    the words (WHAT, BEFORE_V, OTHER_FORM), the ladder's rungs and ninths (RUNG_IDS, NINTH_OF) and the
+    progressions it starts from (STARTS); for a start typed by name, the letters' notes (pitch.NATURAL), the qualities
     a name can have and the spellings read (moves.NAMED_QUALITIES, QUALITY_SPELLINGS, QUALITY_PREFIXES)."""
     v = variations
     return {
@@ -297,6 +305,7 @@ def variation_tables():
         "spellings": dict(chord_moves.QUALITY_SPELLINGS), "prefixes": [list(p) for p in chord_moves.QUALITY_PREFIXES],
         "mixture": {str(int(d)): dict(t) for d, t in v.MIXTURE.items()},
         "minorOf": dict(v.MINOR_OF), "majorOf": dict(v.MAJOR_OF), "what": dict(v.WHAT),
+        "rungs": list(v.RUNG_IDS), "ninthOf": dict(v.NINTH_OF), "starts": v.starts_data(),
     }
 
 
@@ -429,8 +438,20 @@ process.stdin.on("end", () => {
   out.modeSevenths = T.MODES.map((m) => T.sevenths(m.name).map(([d, s]) => d + ":" + s).join(","));
   out.keySevenths = R.flatMap((h) => T.MODES.map((m) => T.keySevenths(h, m.name).map((k) => sh(k.chord) + "/" + k.numeral + "/" + k.borrowed).join(",")));
   out.keyChord = T.SEVENTHS.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => { const k = T.keyChord(c, h, m.name); return k.numeral + "/" + k.borrowed; })));
-  out.progressions = T.PROGRESSIONS.flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
+  out.progressions = [...T.PROGRESSIONS, ...T.FORMS].flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
     T.progressionSteps(p, h).map((x) => [sh(x.chord), x.kept.join("."), x.halfSteps, x.largest, vs(x.moves)].join("/")).join(" ")));
+  out.guideTones = T.ALL_SHAPED.map((c) => T.guideTones(c).join(","));
+  out.guideSteps = [...T.PROGRESSIONS, ...T.FORMS].flatMap((p) => R.map((h) => T.guideSteps(p, h).map(vs).join(" ")));
+  out.tensionNames = JSON.stringify(T.TENSION_NAMES);
+  out.tensions = T.ALL_SHAPED.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => {
+    const ts = T.keyTensions(c, h, m.name); return ts === null ? "none" : ts.map((t) => t.note + ":" + t.name + (t.avoid ? "!" : "")).join(","); })));
+  out.upper = R.flatMap((r) => T.upperStructures(r).map((u) => [u.label, sh(u.triad), u.tensions.join(","), u.names.join(",")].join("/")));
+  out.bluesBars = T.BLUES_FORMS.flatMap((f) => R.map((h) => T.bluesBars(f, h).map((bar) => bar.map(sh).join(" ")).join(" | ")));
+  out.blueNotes = T.BLUES_SCALES.flatMap((n) => [0, 2, 6].flatMap((h) => T.ALL_SHAPED.map((c) =>
+    T.blueNotes(c, h, n).map((b) => b.note + ":" + b.name + ":" + b.role).join(","))));
+  const box = [-1, 0, 1, 2].flatMap((i) => [-1, 0, 1, 2].flatMap((j) => [-1, 0, 1, 2].map((k) => [i, j, k])));
+  out.gollin = R.flatMap((o) => box.map((q) => [T.gollinNote(q, o), sh(T.gollinChord(q, false, o)), sh(T.gollinChord(q, true, o))].join("/")));
+  out.seventhFlips = T.ALL_SHAPED.map((c) => { const fs = T.seventhFlips(c); return fs === null ? "none" : fs.map((f) => sh(f.chord) + ":" + f.kept.join(".") + ":" + vs(f.moves)).join(","); });
   const small = [...T.SHAPE_GROUPS["three notes"], ...T.FOUR];
   out.voices = small.flatMap((a) => T.ALL_SHAPED.filter((c) => c[0] % 5 === 0).map((b) => { const xs = T.shapeNotes([0, a]), ys = T.shapeNotes(b);
     return [T.stepsApart(xs, ys), T.largestApart(xs, ys), vs(T.voices(xs, ys)), T.pairings(xs, ys).length].join("\t"); }));
@@ -529,6 +550,8 @@ process.stdin.on("end", () => {
       return v.chart.map(chordText).join(" ") + "/" + v.changed.join(","); }).join(" | "),
       T.rotations(chart).map((r) => r.map(chordText).join(" ")).join(" | ")];
   });
+  out.ladder = varied.charts.map(([chart, minor, loop]) => T.jazzLadder(chart, minor, loop)
+    .map((r) => r.id + ":" + r.chart.map(chordText).join(" ") + "/" + r.changed.join(",")).join(" | "));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -632,11 +655,35 @@ def shape_checks(report, got, item, vl):
            "modes.borrowing_notes)", got["keyChord"],
            [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
             for n in modes.BRIGHTNESS])
-    report("the progressions of figure C on the 12 home notes, each move's notes kept, half steps and voices "
+    report("the progressions and forms of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
            "(shapes.progression, steps)", got["progressions"],
            [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
                "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
-               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
+    report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"],
+           [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL])
+    report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
+           got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
+    report("the names of the tensions above a root (shapes.TENSION_NAMES)", [got["tensionNames"]],
+           [json.dumps({str(k): v for k, v in shapes.TENSION_NAMES.items()}, ensure_ascii=False, separators=(",", ":"))])
+    tn = lambda ts: "none" if ts is None else ",".join(f"{t.note}:{t.name}{'!' if t.avoid else ''}" for t in ts)  # noqa: E731
+    report("every chord's tensions and avoid notes in the 7 modes on C, D and F♯ (shapes.key_tensions)", got["tensions"],
+           [tn(shapes.key_tensions(c, pitch.PitchClass(h), n)) for c in shapes.ALL for h in (0, 2, 6) for n in modes.BRIGHTNESS])
+    report("the nine upper structures over the dominant seventh on the 12 roots (shapes.upper_structures)", got["upper"],
+           ["/".join([u.label, sh(u.triad), ",".join(str(int(x)) for x in u.tensions), ",".join(u.names)])
+            for h in NOTES for u in shapes.upper_structures(pitch.PitchClass(h))])
+    report("the Blues tab's twelve-bar forms on the 12 home notes (shapes.blues_bars)", got["bluesBars"],
+           [" | ".join(" ".join(map(sh, bar)) for bar in shapes.blues_bars(f, pitch.PitchClass(h))) for f in shapes.BLUES_FORMS for h in NOTES])
+    report("both blues scales on C, D and F♯ over every chord, each note's name and role (shapes.blue_notes)", got["blueNotes"],
+           [",".join(f"{int(b.note)}:{b.name}:{b.role}" for b in shapes.blue_notes(c, pitch.PitchClass(h), n))
+            for n in shapes.BLUES_SCALES for h in (0, 2, 6) for c in shapes.ALL])
+    box = [(i, j, k) for i in range(-1, 3) for j in range(-1, 3) for k in range(-1, 3)]
+    report("Gollin's lattice: the note and the two tetrahedra at 64 points from the 12 notes (shapes.gollin_note, gollin_chord)",
+           got["gollin"], [f"{int(shapes.gollin_note(q, pitch.PitchClass(o)))}/{sh(shapes.gollin_chord(q, False, pitch.PitchClass(o)))}/"
+                           f"{sh(shapes.gollin_chord(q, True, pitch.PitchClass(o)))}" for o in NOTES for q in box])
+    fl = lambda fs: "none" if fs is None else ",".join(f"{sh(f.chord)}:{'.'.join(str(int(x)) for x in f.kept)}:{vl(f.moves)}" for f in fs)  # noqa: E731
+    report("the 7 and ø7 sharing three, then two notes with every chord (shapes.seventh_flips)", got["seventhFlips"],
+           [fl(shapes.seventh_flips(c)) for c in shapes.ALL])
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:
@@ -1669,6 +1716,10 @@ def main():
     where = lambda i: f"{chart_text(var_cases[i][0])} (minor {var_cases[i][1]}, loop {var_cases[i][2]})"  # noqa: E731
     report(f"options, the chart each gives and the rotations on {len(var_cases)} charts: the catalogue, the minor forms, "
            "the progressions, the guide's starts, 2,000 drawn (variations.options, apply, rotations)", got["varied"], want, where)
+    want_ladder = [" | ".join(f"{r.id}:{chart_text(r.chart)}/{','.join(map(str, r.changed))}"
+                              for r in variations.ladder(chart, minor, loop)) for chart, minor, loop in var_cases]
+    report(f"the ladder (sevenths, ii-Vs, tritone substitutes, ninths) on the same {len(var_cases)} charts "
+           "(variations.ladder)", got["ladder"], want_ladder, where)
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")

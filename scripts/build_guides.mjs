@@ -1,5 +1,5 @@
 // The guides (the journey's pages docs/start.html, notes.html, chords.html, loops.html, keys.html, moves.html,
-// change.html, shapes.html, otherkeys.html, chains.html, then the sketchpad sketch.html and layouts.html) built as one standalone HTML file each, for
+// change.html, shapes.html, otherkeys.html, blues.html, jazz.html, chains.html, then the sketchpad sketch.html and layouts.html) built as one standalone HTML file each, for
 // publishing or reading opened from disk: their stylesheets (hearsight/webui/tokens.css, docs/guide.css, the theory
 // pages' theory_pages.css), their classic scripts (guide_site.js, guide_theory.js, guide_sound.js, guide_exquis.js,
 // the theory pages' theory_pages.js) and their modules (the music theory, util.js, the notes' player, the instrument
@@ -44,7 +44,7 @@ import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
 export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-  "otherkeys.html", "chains.html", "sketch.html", "layouts.html"];
+  "otherkeys.html", "blues.html", "jazz.html", "chains.html", "sketch.html", "layouts.html"];
 // No module to bundle: their stylesheets and classic scripts inline, nothing else (the technical pages of the Tools
 // menu and the live listener's page of the public site among them)
 export const PLAIN = ["proofs.html", "theory.html", "architecture.html", "scoring.html", "live.html"];

@@ -36,9 +36,6 @@ fr: ◀ Plus sombre
 en: Brighter ▶
 fr: Plus clair ▶
 
-en: Play the scale
-fr: Jouer la gamme
-
 en: The line of fifths round the home note, the mode's window of seven and its centre of gravity
 fr: La ligne des quintes autour de la tonique, la fenêtre de sept notes du mode et son centre de gravité
 

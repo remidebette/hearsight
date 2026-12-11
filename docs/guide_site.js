@@ -38,6 +38,7 @@ var GuideSite = (function () {
     ["loops.html", "Loops", "progressions", "Loops"], ["keys.html", "Bright and dark", "keys and modes", "Modes"],
     ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The grid of chords", "Tonnetz", "Grid"],
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
+    ["blues.html", "Blues", "twelve bars, the blues scale", "Blues"], ["jazz.html", "Jazz", "guide tones, two-five-one", "Jazz"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
   const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
     ["scoring.html", "How the scoring works"]];
@@ -47,7 +48,7 @@ var GuideSite = (function () {
   const SITE_REPO = "https://github.com/remidebette/hearsight";
   // Each page of the public site in one sentence, its description for search engines (the journey's tabs, then the others)
   const ABOUT = {
-    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.",
+    "start.html": "Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore twelve interactive guides.",
     "notes.html": "Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.",
     "chords.html": "Build and hear major and minor triads on any note, the seven chords of a key, and all 24 triads on one grid.",
     "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
@@ -56,6 +57,8 @@ var GuideSite = (function () {
     "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
     "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
     "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
+    "blues.html": "Play the twelve-bar blues and its variants on the chord grid, and hear the blues scale rub against each chord.",
+    "jazz.html": "Play seventh chords in a row: the two-five-one, its tritone sub, and the guide tones that lead each chord to the next.",
     "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
     "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
     "sketch.html": "Write a chord loop on the Tonnetz or by name, hear it, and try variations.",
@@ -64,7 +67,7 @@ var GuideSite = (function () {
     "scoring.html": "How Transcriptor scores what it hears against known answers.",
     "live.html": "The live listener names chords as your computer plays; it runs locally on your machine.",
     "theory.html": "Redirects old theory-guide addresses to their current pages."};
-  const MOVED = {"theory.html":{"ids":{"start.html":["guide-pages"],"notes.html":["clock","f1-t"],"chords.html":["all-24","all-chords","all-chords-t"],"change.html":["best-layout","best-table","exquis","f5-t","f6-t","flips","loop-rule","mv-flips","mv-more","near","shared","tonnetz"],"chains.html":["ap-fig","ap-flat","ap-flat-t","ap-play","ap-say","ap-solid","ap-solid-t","ap-strip","ap-strip-t","chains","cy-fig","cy-notes","cy-play","cy-say","cy-svg","cy-t","cycles","dc-fig","dc-grid","dc-grid-t","dc-play","dc-say","dc-svg","dc-t","dim7","hp-fig","hp-oct","hp-oct-t","hp-play","hp-say","hp-solid","hp-solid-t","hp-strip","hp-strip-t","hubs","mi-axis","mi-clock","mi-clock-t","mi-fig","mi-play","mi-play-twin","mi-say","mi-scale","mi-svg","mi-t","mi-table","mi-turn","mirror","pole","to-fig","to-glue","to-play","to-roll","to-say","to-svg","to-t","torus","tw-fig","tw-grid","tw-grid-t","tw-play","tw-say","tw-svg","tw-t"],"loops.html":["ah-ink","ah-strong","ah-weak","both","both-loops","f3-t","f4-t","fam-guests","fam-kinds","fam-list","fam-once","fam-rule","families","families-fig","home","home-fig","home-list","loops","meet","model","model-limits","ord-0","ord-1","ord-2","ord-3","ord-all","ord-last","ord-list","ord-say","orders","orders-fig","pages","pl-clear","pl-from","pl-grid","pl-loop","pl-run","pl-say","play","play-board","playground","rest","roles","shuttles","strong","tagg","tagg-claims","tagg-limits","thumb","two-loops","weak-fig","wk-clock","wk-root"],"proofs.html":["sources"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]},"rest":"start.html"},"loops.html":{"ids":{"chords.html":["all-24","all-chords","all-chords-t"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]}},"keys.html":{"ids":{"otherkeys.html":["near","kn-fig","kn-svg","kn-t","kn-say","kn-play","kn-cad","kn-table"]}}};
+  const MOVED = {"theory.html":{"ids":{"start.html":["guide-pages"],"notes.html":["clock","f1-t"],"chords.html":["all-24","all-chords","all-chords-t"],"change.html":["best-layout","best-table","exquis","f5-t","f6-t","flips","loop-rule","mv-flips","mv-more","near","shared","tonnetz"],"chains.html":["ap-fig","ap-flat","ap-flat-t","ap-play","ap-say","ap-solid","ap-solid-t","ap-strip","ap-strip-t","chains","cy-fig","cy-notes","cy-play","cy-say","cy-svg","cy-t","cycles","dc-fig","dc-grid","dc-grid-t","dc-play","dc-say","dc-svg","dc-t","dim7","hp-fig","hp-oct","hp-oct-t","hp-play","hp-say","hp-solid","hp-solid-t","hp-strip","hp-strip-t","hubs","mi-axis","mi-clock","mi-clock-t","mi-fig","mi-play","mi-play-twin","mi-say","mi-scale","mi-svg","mi-t","mi-table","mi-turn","mirror","pole","to-fig","to-glue","to-play","to-roll","to-say","to-svg","to-t","torus","tw-fig","tw-grid","tw-grid-t","tw-play","tw-say","tw-svg","tw-t"],"loops.html":["ah-ink","ah-strong","ah-weak","both","both-loops","f3-t","f4-t","fam-guests","fam-kinds","fam-list","fam-once","fam-rule","families","families-fig","home","home-fig","home-list","loops","meet","model","model-limits","ord-0","ord-1","ord-2","ord-3","ord-all","ord-last","ord-list","ord-say","orders","orders-fig","pages","pl-clear","pl-from","pl-grid","pl-loop","pl-run","pl-say","play","play-board","playground","rest","roles","shuttles","strong","tagg","tagg-claims","tagg-limits","thumb","two-loops","weak-fig","wk-clock","wk-root"],"proofs.html":["sources"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]},"rest":"start.html"},"loops.html":{"ids":{"chords.html":["all-24","all-chords","all-chords-t"],"keys.html":["md-check","md-count","md-filters","md-guests","md-home","md-list","md-mode","md-more","md-notes","md-own","modes","modes-fig","pin-clear","pin-fig","pin-grid","pin-home","pin-loop","pin-say"]}},"keys.html":{"ids":{"otherkeys.html":["near","kn-fig","kn-svg","kn-t","kn-say","kn-play","kn-cad","kn-table"]}},"shapes.html":{"ids":{"jazz.html":["progressions","sc-fig","sc-presets","sc-svg","sc-t","sc-prev","sc-next","sc-play","sc-say","sc-steps","sc-key","sc-key-title"]}}};
   // The glossary: each notion of the journey, its words as the pages write them (variants; `patterns`: regular
   // expressions for symbols, the numerals and the flips' letters), its home (the tab that introduces it, and the id of
   // the element there when there is one) and a one-sentence definition for a beginner. A chip, <a class="term"
@@ -143,6 +146,12 @@ var GuideSite = (function () {
     {"term": "modulation", "variants": ["modulation", "modulations", "modulate", "modulates"], "home": "otherkeys.html", "id": "moving", "def": "Moving from one key to another inside a piece."},
     {"term": "transposition", "variants": ["transposition", "transpositions", "transpose", "transposed", "transposes", "transposing"], "home": "otherkeys.html", "id": "moving", "def": "Moving every note up or down by the same distance, which plays the same loop in another key."},
     {"term": "pentatonic", "variants": ["pentatonic"], "home": "otherkeys.html", "id": "pentatonic", "def": "A scale of five notes, such as C D E G A."},
+    {"term": "twelve-bar blues", "variants": ["twelve-bar blues", "12-bar blues", "twelve-bar form", "twelve-bar forms"], "home": "blues.html", "id": "twelve-bars", "def": "A form of twelve bars on three dominant seventh chords, I7, IV7 and V7: four bars of I, two of IV, two of I, then V, IV and I."},
+    {"term": "blues scale", "variants": ["blues scale", "blues scales", "major blues scale"], "home": "blues.html", "id": "blues-scale", "def": "A scale of six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭): the minor pentatonic with a passing note between 4 and 5."},
+    {"term": "blue note", "variants": ["blue note", "blue notes"], "home": "blues.html", "id": "blue-notes", "def": "A note of the blues that clashes with the chord under it, mostly ♭3 against 3 or ♭7 against 7, often sung or bent between the two."},
+    {"term": "guide tone", "variants": ["guide tone", "guide tones", "guide-tone", "guide-tone line", "guide-tone lines"], "home": "jazz.html", "id": "guide-tones", "def": "The third and the seventh of a chord, the two notes that say what kind of chord it is; from one seventh chord to the next they mostly stay or move a half step."},
+    {"term": "tension", "variants": ["tension note", "tension notes", "tensions"], "home": "jazz.html", "id": "tensions", "def": "A note of the key added above a seventh chord for colour, named by its distance above the root: the 9th, the 11th or the 13th."},
+    {"term": "avoid note", "variants": ["avoid note", "avoid notes"], "home": "jazz.html", "id": "tensions", "def": "A tension a half step above a note of the chord: held over the chord it rubs and pulls back down, like F over Cmaj7."},
     {"term": "cycle", "variants": ["cycle", "cycles"], "home": "chains.html", "id": "cycles", "def": "A chain of flips that comes back to the chord it started from."},
     {"term": "hexatonic", "variants": ["hexatonic"], "home": "chains.html", "id": "cycles", "def": "Of six notes: the cycle of P and L flips uses six notes only, two augmented triads."},
     {"term": "octatonic", "variants": ["octatonic"], "home": "chains.html", "id": "dim7", "def": "A scale of eight notes, half and whole steps in turn; the cycle of P and R flips stays inside one."},
@@ -167,7 +176,8 @@ var GuideSite = (function () {
   // On an English page "A chord" is the article, "A minor" a note; French has no article A (« à » takes its accent)
   const ARTICLE = I18N.lang === "en" ? /^A (?!(?:minor|major|flat|sharp|m)\b)\p{Ll}/u : /(?!)/;
   const solfege = (text) => text.replace(NAME, (m, l, at, all) => (l === "A" && ARTICLE.test(all.slice(at, at + 12)) ? m : DO[l]));
-  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch";
+  // (.fig-n: a figure's number, "Figure B1", is no note)
+  const SKIP = "script, style, code, textarea, input, details.src, cite, kbd, [data-letters], .lang-switch, .fig-n";
   function convert(node) {
     if (node.nodeType === 3) {
       const p = node.parentElement;

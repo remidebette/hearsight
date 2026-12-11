@@ -1,0 +1,307 @@
+# jazz.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Jazz · Hearsight guides
+fr: Jazz · Guides Hearsight
+
+en: <a href="#progressions">Progressions of sevenths</a>
+fr: <a href="#progressions">Grilles de septièmes</a>
+
+en: <a href="#guide-tone-lines">Guide-tone lines</a>
+fr: <a href="#guide-tone-lines">Lignes de notes guides</a>
+
+en: <a href="#tensions">Tensions and avoid notes</a>
+fr: <a href="#tensions">Tensions et notes à éviter</a>
+
+en: <a href="#ladder">Jazz up a loop</a>
+fr: <a href="#ladder">Jazzifie une boucle</a>
+
+en: <a href="#forms">Forms: turnarounds, rhythm changes, Coltrane changes</a>
+fr: <a href="#forms">Formes : turnarounds, rhythm changes, changements de Coltrane</a>
+
+en: <a href="#upper">Upper structures</a>
+fr: <a href="#upper">Structures supérieures</a>
+
+en: <a href="proofs.html#proved-shapes">What is proved ↗</a>
+fr: <a href="proofs.html#proved-shapes">Ce qui est démontré ↗</a>
+
+en: Jazz flows from seventh chord to seventh chord. Each chord's third and seventh, its <strong>guide tones</strong>, hold or slide a half step into the next. Step through a progression and hear them lead.
+fr: Le jazz coule d’accord de septième en accord de septième. La tierce et la septième de chaque accord, ses <strong>notes guides</strong>, restent ou glissent d’un demi-ton vers le suivant. Parcours une grille et écoute-les mener.
+
+en: Progressions of sevenths
+fr: Grilles de septièmes
+
+en: The progression
+fr: La grille
+
+en: What is drawn and played
+fr: Ce qui est dessiné et joué
+
+en: Whole chords
+fr: Accords entiers
+
+en: Guide tones only
+fr: Notes guides seules
+
+en: The Tonnetz of the key, the progression drawn chord after chord
+fr: Le Tonnetz de la tonalité, la grille dessinée accord après accord
+
+en: The chord before
+fr: L’accord précédent
+
+en: The next chord
+fr: L’accord suivant
+
+en: The moves
+fr: Les enchaînements
+
+en: <strong class="fig-n">Figure J1</strong> <b class="cap">Try</b> step through ii7 V7 Imaj7 and watch two notes hold while two slide down. Switch to <em>Guide tones only</em> and play again, then try ii7 ♭II7 Imaj7 (tritone sub).<br><b class="cap cap-ear">Listen for</b> with just two notes a chord, can you still hear the progression?
+fr: <strong class="fig-n">Figure J1</strong> <b class="cap">Essaie</b> parcours ii7 V7 Imaj7 : deux notes restent, deux glissent vers le bas. Passe en <em>Notes guides seules</em> et rejoue, puis essaie ii7 ♭II7 Imaj7 (substitution tritonique).<br><b class="cap cap-ear">Écoute</b> avec deux notes par accord, entends-tu encore la grille ?
+
+en: The moves' notes kept and half steps, and the seven sevenths of the key, are our own computations, proved in the spec for these progressions in C and transposed to every key (<a href="proofs.html#proved-shapes">proofs</a>); the measures are those of <a href="shapes.html#change-seventh">figure B on Sevenths</a>. Which chord is borrowed is read as in <a href="chains.html#mirror">figure 3c</a>. The guide tones as the notes a jazz pianist keeps in a ii-V-I: D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 353; which note stands in where a chord has no third or no seventh is our rule.
+fr: Les notes gardées et les demi-tons des enchaînements, et les sept septièmes de la tonalité, sont nos propres calculs, démontrés dans la spécification pour ces grilles en C et transposés dans chaque tonalité (<a href="proofs.html#proved-shapes">preuves</a>) ; les mesures sont celles de la <a href="shapes.html#change-seventh">figure B de Septièmes</a>. L’accord d’emprunt se lit comme dans la <a href="chains.html#mirror">figure 3c</a>. Les notes guides comme les notes qu’un pianiste de jazz garde dans un ii-V-I : D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 353 ; la note qui les remplace quand un accord n’a pas de tierce ou de septième est notre règle.
+
+en: More: the presets, and the sevenths of a key
+fr: Pour aller plus loin : les grilles proposées, et les septièmes d’une tonalité
+
+en: The presets, in major on the key's home note: ii7 V7 Imaj7 (the two-five-one); ii7 ♭II7 Imaj7 (its tritone substitute, a dominant a half step above I sharing V7's tritone); the key's seven sevenths by falling fifths; I ♯i°7 ii7 (a passing diminished seventh); Vsus4 V I (the fourth falling to the third). A chord outside the key is marked by the nearest mode on the same home note that holds it, darker or brighter.
+fr: Les grilles proposées, en majeur sur la tonique : ii7 V7 Imaj7 (le deux-cinq-un) ; ii7 ♭II7 Imaj7 (sa substitution tritonique, une dominante un demi-ton au-dessus de I qui partage le triton de V7) ; les sept septièmes de la tonalité par quintes descendantes ; I ♯i°7 ii7 (une septième diminuée de passage) ; Vsus4 V I (la quarte qui descend sur la tierce). Un accord hors de la tonalité est marqué par le mode le plus proche qui le contient, sur la même tonique, plus sombre ou plus clair.
+
+en: <strong>The sevenths of a key</strong> stack every other scale note: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it. Every other four-note chord is in <a href="shapes.html#change-seventh">Change a seventh chord</a>.
+fr: <strong>Les septièmes d’une tonalité</strong> empilent une note sur deux de la gamme : en majeur Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, en mineur naturel i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Touche-en une pour l’entendre. Tous les autres accords de quatre notes sont dans <a href="shapes.html#change-seventh">Changer un accord de septième</a>.
+
+en: <strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I, the fourth falls a half step to the third: where does the tension go?
+fr: <strong>Écoute</strong> (à écouter) : dans les quintes descendantes, suis la voix du haut. Descend-elle par degrés ? Dans I ♯i°7 ii7, la basse monte deux fois d’un demi-ton : le °7 sonne-t-il comme un passage ? Dans Vsus4 V I, où part la tension quand la quarte redescend sur la tierce ?
+
+en: Guide-tone lines
+fr: Lignes de notes guides
+
+en: The <strong>third</strong> and <strong>seventh</strong> define a chord's colour, so jazz players often play just those over the root. In Dm7 G7 Cmaj7 they form two lines, C B B and F F E: one note holds, the other falls a half step. These are the <a href="moves.html#tendency-tones">tendency tones</a> of Moves, drawn as lines.
+fr: La <strong>tierce</strong> et la <strong>septième</strong> donnent sa couleur à l’accord : les jazzmen jouent souvent juste ces deux-là sur la fondamentale. Dans Dm7 G7 Cmaj7, elles tracent deux lignes, C B B et F F E : une note reste, l’autre descend d’un demi-ton. Ce sont les <a href="moves.html#tendency-tones">notes attractives</a> d’Enchaînements, vues comme des lignes.
+
+en: More: which notes, and the tritone
+fr: Pour aller plus loin : quelles notes, et le triton
+
+en: No third? Take the suspended note (Gsus4: C). No seventh? Take the sixth (C6: E A), or for a diminished seventh the note in the seventh's place (C°7: E♭ A). G7 and its tritone substitute D♭7 share both guide tones, B and F (C♭ and F): that is why one can stand for the other. The diminished sevenths and augmented triads between whole families of chords are in <a href="chains.html#dim7">Math fun</a>, and so is G7 to Bø7, which keeps both guide tones and moves one note a whole step, <a href="chains.html#gollin">in three dimensions</a>; every seventh chord's shape on the grid is in <a href="shapes.html#shapes">Sevenths</a>.
+fr: Pas de tierce ? Prends la note suspendue (Gsus4 : C). Pas de septième ? Prends la sixte (C6 : E A), ou pour une septième diminuée la note à la place de la septième (C°7 : E♭ A). G7 et son substitut tritonique D♭7 partagent leurs deux notes guides, B et F (C♭ et F) : voilà pourquoi l’un peut remplacer l’autre. Les septièmes diminuées et les triades augmentées entre des familles entières d’accords sont dans <a href="chains.html#dim7">Côté maths</a>, tout comme le passage de G7 à Bø7, qui garde les deux notes guides et bouge une note d’un ton, <a href="chains.html#gollin">en trois dimensions</a> ; la forme de chaque accord de septième sur la grille est dans <a href="shapes.html#shapes">Septièmes</a>.
+
+en: Tensions and avoid notes
+fr: Tensions et notes à éviter
+
+en: A seventh chord of the key
+fr: Un accord de septième de la tonalité
+
+en: The Tonnetz of the key, the chord lit and the key's other notes ringed round it
+fr: Le Tonnetz de la tonalité, l’accord allumé et les autres notes de la tonalité cerclées autour
+
+en: Add a tension on top
+fr: Ajouter une tension au-dessus
+
+en: <strong class="fig-n">Figure J2</strong> <b class="cap">Try</b> on Imaj7, add the 9, then the 13, then the 11 (marked avoid). On V7, add the 11.<br><b class="cap cap-ear">Listen for</b> which tensions add colour, and which rub a half step above a chord note?
+fr: <strong class="fig-n">Figure J2</strong> <b class="cap">Essaie</b> sur Imaj7, ajoute la 9, puis la 13, puis la 11 (à éviter). Sur V7, ajoute la 11.<br><b class="cap cap-ear">Écoute</b> quelles tensions colorent, et lesquelles frottent un demi-ton au-dessus d’une note de l’accord ?
+
+en: A chord's tensions as the notes of its scale it does not hold, and an avoid note as one of them a half step above a note of the chord: D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354, after M. Levine, <em>The Jazz Piano Book</em>, 1989. The scale of each chord here is the key's own (<a href="keys.html">Bright and dark</a>: the mode on the chord's root), stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Les tensions d’un accord comme les notes de sa gamme qu’il ne contient pas, et une note à éviter comme l’une d’elles un demi-ton au-dessus d’une note de l’accord : D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354, d’après M. Levine, <em>The Jazz Piano Book</em>, 1989. La gamme de chaque accord est ici celle de la tonalité (<a href="keys.html">Clair et sombre</a> : le mode sur la fondamentale de l’accord), énoncée et démontrée dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>).
+
+en: More: the seven chords of a major key
+fr: Pour aller plus loin : les sept accords d’une tonalité majeure
+
+en: A seventh chord holds four of the key's seven notes; the other three are its <strong>tensions</strong>: the 9th, 11th and 13th, flat or sharp as the key has them. In major: Imaj7 avoids the 11; ii7 nothing; iii7 the ♭9 and ♭13; IVmaj7 nothing (its ♯11 is the bright note of <a href="keys.html">Lydian</a>); V7 the 11; vi7 the ♭13; viiø7 the ♭9. An avoid note isn't forbidden: fine in passing, it only changes the chord's sound when held.
+fr: Un accord de septième contient quatre des sept notes de la tonalité ; les trois autres sont ses <strong>tensions</strong> : la 9e, la 11e et la 13e, bémol ou dièse selon la tonalité. En majeur : Imaj7 évite la 11 ; ii7 rien ; iii7 la ♭9 et la ♭13 ; IVmaj7 rien (sa ♯11 est la note lumineuse du <a href="keys.html">lydien</a>) ; V7 la 11 ; vi7 la ♭13 ; viiø7 la ♭9. Une note à éviter n’est pas interdite : en passant, aucun souci ; tenue, elle change le son de l’accord.
+
+en: Jazz up a loop
+fr: Jazzifie une boucle
+
+en: Turn a pop loop into jazz in four rungs: sevenths, a two-five before each chord, tritone subs, then ninths. Climb one rung at a time and play each twice.
+fr: Transforme une boucle pop en jazz en quatre échelons : septièmes, un deux-cinq avant chaque accord, substitutions tritoniques, puis neuvièmes. Monte un échelon à la fois et joue chacun deux fois.
+
+en: The loop to start from
+fr: La boucle de départ
+
+en: The rung
+fr: L’échelon
+
+en: The Tonnetz of the key, the chord playing lit and the one before it dimmed
+fr: Le Tonnetz de la tonalité, l’accord joué allumé et le précédent estompé
+
+en: The chords of this rung
+fr: Les accords de cet échelon
+
+en: <strong class="fig-n">Figure J3</strong> <b class="cap">Try</b> on I vi IV V, play the triads, then climb rung by rung (new chords underlined), and back down.<br><b class="cap cap-ear">Listen for</b> on the tritone subs rung, does the bass now slide down by half steps?
+fr: <strong class="fig-n">Figure J3</strong> <b class="cap">Essaie</b> sur I vi IV V, joue les triades, puis monte échelon par échelon (nouveaux accords soulignés), et redescends.<br><b class="cap cap-ear">Écoute</b> à l’échelon des substitutions tritoniques, la basse glisse-t-elle maintenant par demi-tons ?
+
+en: Each rung is a rule of <a href="moves.html">Moves</a>, applied wherever it fits: the key's seventh chords; the applied ii-V, as a ii-V-I in the chord's own key (Open Music Theory, version 2, “ii-V-I”, pp. 546–547, and “Embellishing Chords”, pp. 551–552); the tritone substitution (“Substitutions”, p. 558; M. Rohrmeier, “The Syntax of Jazz Harmony”, <em>Music Theory and Analysis</em> 7(1), 2020, rule (18), p. 22); a ninth as one of the chord's tensions in the key (D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354). The order of the rungs is ours. Stated and checked in the spec (<a href="proofs.html#proved-loops">proofs</a>).
+fr: Chaque échelon est une règle d’<a href="moves.html">Enchaînements</a>, appliquée partout où elle s’applique : les accords de septième de la tonalité ; le ii-V secondaire, comme un ii-V-I dans la tonalité propre de l’accord (Open Music Theory, version 2, “ii-V-I”, pp. 546–547, et “Embellishing Chords”, pp. 551–552) ; la substitution tritonique (“Substitutions”, p. 558 ; M. Rohrmeier, “The Syntax of Jazz Harmony”, <em>Music Theory and Analysis</em> 7(1), 2020, règle (18), p. 22) ; une neuvième comme l’une des tensions de l’accord dans la tonalité (D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, §10.1, p. 354). L’ordre des échelons est le nôtre. Énoncé et vérifié dans la spécification (<a href="proofs.html#proved-loops">preuves</a>).
+
+en: More: what each rung does, exactly
+fr: Pour aller plus loin : ce que fait chaque échelon, précisément
+
+en: <strong>Sevenths.</strong> Each chord of the key takes the key's seventh (I: maj7, ii and vi: m7, V: 7, vii: ø7). A major chord from outside the key that falls a fifth becomes a dominant seventh, otherwise a maj7.
+fr: <strong>Septièmes.</strong> Chaque accord de la tonalité prend la septième de la tonalité (I : maj7, ii et vi : m7, V : 7, vii : ø7). Un accord majeur hors de la tonalité qui descend d’une quinte devient une septième de dominante, sinon une maj7.
+
+en: <strong>Two-fives.</strong> Each chord gets the m7 and dominant that lead to it (ø7 for a minor chord), unless the chord before is already its V or ii. In a loop, the first chord's two-five takes the last chord's time.
+fr: <strong>Deux-cinq.</strong> Chaque accord reçoit la m7 et la dominante qui y mènent (ø7 pour un accord mineur), sauf si l’accord d’avant est déjà son V ou son ii. Dans une boucle, le deux-cinq du premier accord prend le temps du dernier.
+
+en: <strong>Tritone subs.</strong> Each dominant that falls a fifth is swapped for the one a tritone away: the same <a href="#guide-tones">guide tones</a>, the bass sliding down a half step.
+fr: <strong>Substitutions tritoniques.</strong> Chaque dominante qui descend d’une quinte est remplacée par celle à un triton : les mêmes <a href="#guide-tones">notes guides</a>, la basse qui glisse d’un demi-ton vers le bas.
+
+en: <strong>Ninths.</strong> maj7, m7 and dominant chords take their ninth when the key holds it, never an avoid note (<a href="#tensions">Tensions</a>); E7 and the subs keep a plain seventh.
+fr: <strong>Neuvièmes.</strong> Les accords maj7, m7 et de dominante prennent leur neuvième quand la tonalité la contient, jamais une note à éviter (<a href="#tensions">Tensions</a>) ; E7 et les substituts gardent une simple septième.
+
+en: Forms: turnarounds, rhythm changes, Coltrane changes
+fr: Formes : turnarounds, rhythm changes, changements de Coltrane
+
+en: A few stock forms build most jazz tunes: the <strong>turnaround</strong> (I vi ii V and its substitutes) leads home; a <strong>chain of dominants</strong> falls by fifths; <strong>rhythm changes</strong> joins turnarounds to a bridge of dominants; the <strong>Coltrane changes</strong> pass through two keys a major third apart on their way home. The jazz blues, twelve bars with two-fives, is on the <a href="blues.html#more-forms">Blues</a> tab.
+fr: Quelques formes types bâtissent la plupart des standards : le <strong>turnaround</strong> (I vi ii V et ses substituts) ramène à la tonique ; une <strong>chaîne de dominantes</strong> descend par quintes ; les <strong>rhythm changes</strong> enchaînent des turnarounds et un pont de dominantes ; les <strong>changements de Coltrane</strong> traversent deux tonalités à une tierce majeure l’une de l’autre avant de rentrer. Le blues jazz, douze mesures avec des deux-cinq, est dans l’onglet <a href="blues.html#more-forms">Blues</a>.
+
+en: The form
+fr: La forme
+
+en: The chords of the form
+fr: Les accords de la forme
+
+en: <strong class="fig-n">Figure J4</strong> <b class="cap">Try</b> play the four turnarounds in turn, then the Coltrane changes and watch the three homes form a triangle of major thirds.<br><b class="cap cap-ear">Listen for</b> does each maj7 sound like home, or only the last?
+fr: <strong class="fig-n">Figure J4</strong> <b class="cap">Essaie</b> joue les quatre turnarounds l’un après l’autre, puis les changements de Coltrane : regarde les trois toniques former un triangle de tierces majeures.<br><b class="cap cap-ear">Écoute</b> chaque maj7 sonne-t-elle comme un retour au calme, ou seulement la dernière ?
+
+en: The turnaround I–vi–ii–V and the applied dominant on vi: Open Music Theory, version 2, “ii-V-I”, pp. 546–547; the tritone substitute: “Substitutions”, p. 558. The chain of dominants as a stock form a grammar of jazz chords derives by its rules: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, rule 3, pp. 63–64. The Coltrane changes: D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, Example 10; its three homes as one augmented triad: M. Rohrmeier and F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Rhythm changes: M. Levine, <em>The Jazz Theory Book</em>, 1995, ch. 11: the A section, Fig. 11-1, p. 238; the bridge, p. 243 (the numerals and the sevenths ours). That the homes come round after three steps is stated and proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Le turnaround I–vi–ii–V et la dominante secondaire sur vi : Open Music Theory, version 2, “ii-V-I”, pp. 546–547 ; le substitut tritonique : “Substitutions”, p. 558. La chaîne de dominantes comme forme type qu’une grammaire des accords de jazz dérive de ses règles : M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984, règle 3, pp. 63–64. Les changements de Coltrane : D. Terefenko, “Jazz Transformations of the ii7-V7-I Progression”, <em>Current Research in Jazz</em> 1, 2009, exemple 10 ; ses trois toniques comme une seule triade augmentée : M. Rohrmeier et F. C. Moss, “A Formal Model of Extended Tonal Harmony”, ISMIR 2021, p. 574. Les rhythm changes : M. Levine, <em>The Jazz Theory Book</em>, 1995, chap. 11 : la section A, fig. 11-1, p. 238 ; le pont, p. 243 (les chiffres romains et les septièmes sont les nôtres). Que les toniques reviennent après trois pas est énoncé et démontré dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>).
+
+en: More: the forms, bar by bar
+fr: Pour aller plus loin : les formes, mesure par mesure
+
+en: <strong>Turnarounds.</strong> I vi ii V; then VI7 for vi (the applied V of ii); then ♭III7 and ♭II7, tritone subs for vi and V. III7 VI7 II7 V7 is the chain of dominants: only the last lands in the key.
+fr: <strong>Turnarounds.</strong> I vi ii V ; puis VI7 à la place de vi (la dominante secondaire de ii) ; puis ♭III7 et ♭II7, substituts tritoniques de vi et de V. III7 VI7 II7 V7 est la chaîne de dominantes : seule la dernière tombe dans la tonalité.
+
+en: <strong>Rhythm changes</strong>, after the <a href="blues.html#twelve-bars">blues</a> the most common jazz form: an A section of turnarounds, I vi ii V twice, I I7 IV iv, I vi ii V; then the bridge, III7 VI7 II7 V7, each dominant falling a fifth to the next and the last one home. The whole tune is AABA: the A section twice, the bridge, the A again.
+fr: Les <strong>rhythm changes</strong>, après le <a href="blues.html#twelve-bars">blues</a> la forme de jazz la plus courante : une section A de turnarounds, I vi ii V deux fois, I I7 IV iv, I vi ii V ; puis le pont, III7 VI7 II7 V7, chaque dominante tombant d’une quinte sur la suivante et la dernière sur la tonique. Le morceau entier est AABA : la section A deux fois, le pont, puis A à nouveau.
+
+en: <strong>The Coltrane changes</strong> on C: Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Three steps of a major third make twelve half steps, back home. The homes C, A♭, E are the augmented triad of <a href="chains.html#hubs">Math fun</a>, the hub between the <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> of major and minor chords.
+fr: <strong>Les changements de Coltrane</strong> sur C : Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Trois pas d’une tierce majeure font douze demi-tons : retour à la maison. Les toniques C, A♭, E forment la triade augmentée de <a href="chains.html#hubs">Côté maths</a>, le carrefour entre les <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> d’accords majeurs et mineurs.
+
+en: Upper structures
+fr: Structures supérieures
+
+en: Keep the dominant's root and <a href="#guide-tones">guide tones</a> in the left hand and play a plain triad with the right: its notes the chord lacks become <a href="#tensions">tensions</a>. Pick a triad and hear what it adds.
+fr: Garde la fondamentale et les <a href="#guide-tones">notes guides</a> de la dominante à la main gauche, et joue une simple triade à la main droite : ses notes absentes de l’accord deviennent des <a href="#tensions">tensions</a>. Choisis une triade et écoute ce qu’elle ajoute.
+
+en: The triad on top
+fr: La triade au-dessus
+
+en: The Tonnetz of the key, the dominant seventh dimmed and the triad above it lit, the notes it adds ringed
+fr: Le Tonnetz de la tonalité, la septième de dominante estompée et la triade au-dessus allumée, les notes ajoutées cerclées
+
+en: <strong class="fig-n">Figure J5</strong> <b class="cap">Try</b> play II, then ♭III, then ♭VI over the same V7, and watch which notes of each triangle get ringed.<br><b class="cap cap-ear">Listen for</b> which triad sounds bright, and which dark and ready to fall home?
+fr: <strong class="fig-n">Figure J5</strong> <b class="cap">Essaie</b> joue II, puis ♭III, puis ♭VI sur le même V7, et regarde quelles notes de chaque triangle sont cerclées.<br><b class="cap cap-ear">Écoute</b> quelle triade sonne lumineuse, et laquelle sombre, prête à retomber sur la tonique ?
+
+en: The nine triads and their names: M. Levine, <em>The Jazz Piano Book</em>, 1989, ch. 14, pp. 109–124: the basic four, Fig. 14-2, p. 109; the five more, Fig. 14-12, pp. 117–118; the chart, Fig. 14-14, p. 119. The tensions each adds are computed: the triad's notes the dominant seventh does not hold, named above its root; stated and proved in the spec for every root (<a href="proofs.html#proved-shapes">proofs</a>).
+fr: Les neuf triades et leurs noms : M. Levine, <em>The Jazz Piano Book</em>, 1989, chap. 14, pp. 109–124 : les quatre de base, fig. 14-2, p. 109 ; les cinq autres, fig. 14-12, pp. 117–118 ; le tableau, fig. 14-14, p. 119. Les tensions qu’ajoute chacune sont calculées : les notes de la triade que la septième de dominante ne contient pas, nommées au-dessus de sa fondamentale ; énoncé et démontré dans la spécification pour chaque fondamentale (<a href="proofs.html#proved-shapes">preuves</a>).
+
+en: More: the nine triads
+fr: Pour aller plus loin : les neuf triades
+
+en: Over C7 (C E G B♭): <strong>II</strong> D adds 9 ♯11 13; <strong>♭III</strong> E♭ adds ♯9; <strong>♭V</strong> G♭ adds ♭9 ♯11; <strong>♭VI</strong> A♭ adds ♯9 ♭13; <strong>VI</strong> A adds ♭9 13. Minor triads: <strong>i</strong> Cm adds ♯9; <strong>♭ii</strong> D♭m adds ♭9 ♭13; <strong>♭iii</strong> E♭m adds ♯9 ♯11; <strong>♯iv</strong> F♯m adds ♭9 ♯11 13. II and VI keep the natural 9 or 13 (bright); ♭III, ♭VI and the minor ones raise or lower them (altered, dark). II, ♭VI and VI are the ones most played; ♭V, ♭ii and ♭iii want the root in the bass. On the grid each is one triangle near the dominant's shape.
+fr: Sur C7 (C E G B♭) : <strong>II</strong> D ajoute 9 ♯11 13 ; <strong>♭III</strong> E♭ ajoute ♯9 ; <strong>♭V</strong> G♭ ajoute ♭9 ♯11 ; <strong>♭VI</strong> A♭ ajoute ♯9 ♭13 ; <strong>VI</strong> A ajoute ♭9 13. Triades mineures : <strong>i</strong> Cm ajoute ♯9 ; <strong>♭ii</strong> D♭m ajoute ♭9 ♭13 ; <strong>♭iii</strong> E♭m ajoute ♯9 ♯11 ; <strong>♯iv</strong> F♯m ajoute ♭9 ♯11 13. II et VI gardent la 9 ou la 13 naturelle (lumineux) ; ♭III, ♭VI et les mineures les haussent ou les baissent (altéré, sombre). II, ♭VI et VI sont les plus jouées ; ♭V, ♭ii et ♭iii veulent la fondamentale à la basse. Sur la grille, chacune est un triangle près de la forme de la dominante.
+
+en: <small>Previous</small>Blues
+fr: <small>Précédent</small>Blues
+
+en: <small>Next</small>Math fun
+fr: <small>Suivant</small>Côté maths
+
+js: no mode here
+fr: aucun mode ici
+
+js: darker {n}
+fr: plus sombre de {n}
+
+js: brighter {n}
+fr: plus clair de {n}
+
+js: keeps {notes}
+fr: garde {notes}
+
+js: 1 half step
+fr: 1 demi-ton
+
+js: {count} half steps
+fr: {count} demi-tons
+
+js: {n} down
+fr: {n} vers le bas
+
+js: {n} up
+fr: {n} vers le haut
+
+js: {from} → {to}: {kept}; {voices}: {steps}, {ways}
+fr: {from} → {to} : {kept} ; {voices} : {steps}, {ways}
+
+js: {from} → {to}: {kept}: {steps}
+fr: {from} → {to} : {kept} : {steps}
+
+js: {from} → {to}, {a} to {b}: {kept}; {voices}
+fr: {from} → {to}, {a} vers {b} : {kept} ; {voices}
+
+js: {from} → {to}, {a} to {b}: {kept}
+fr: {from} → {to}, {a} vers {b} : {kept}
+
+js: , guide tones {notes}
+fr: , notes guides {notes}
+
+js: {chord}: one of the key's seven.
+fr: {chord} : l’une des sept de la tonalité.
+
+js: {n} of {total}: {chord} ({numeral}).
+fr: {n} sur {total} : {chord} ({numeral}).
+
+js: The key's sevenths ({key} minor):
+fr: Les septièmes de la tonalité ({key} mineur) :
+
+js: The key's sevenths ({key} major):
+fr: Les septièmes de la tonalité ({key} majeur) :
+
+js: Stop
+fr: Arrêter
+
+js: {chord} holds a note outside the key: no tensions here.
+fr: {chord} contient une note hors de la tonalité : pas de tensions ici.
+
+js: {chord}: tensions {tensions}; avoid {avoid}, a half step above a note of the chord.
+fr: {chord} : tensions {tensions} ; à éviter {avoid}, un demi-ton au-dessus d’une note de l’accord.
+
+js: {chord}: tensions {tensions}; no avoid note.
+fr: {chord} : tensions {tensions} ; aucune note à éviter.
+
+js: add {tension}
+fr: ajouter {tension}
+
+js: avoid
+fr: à éviter
+
+js: Triads
+fr: Triades
+
+js: Two-fives
+fr: Deux-cinq
+
+js: Tritone subs
+fr: Substitutions tritoniques
+
+js: Ninths
+fr: Neuvièmes
+
+js: The loop as written: {chords}.
+fr: La boucle telle qu’écrite : {chords}.
+
+js: Two-fives put in front: {chords}.
+fr: Deux-cinq ajoutés devant : {chords}.
+
+js: No chord takes a two-five here.
+fr: Aucun accord ne prend de deux-cinq ici.
+
+js: {rung}: {pairs}.
+fr: {rung} : {pairs}.
+
+js: {rung}: nothing changes here.
+fr: {rung} : rien ne change ici.
+
+js: {triad} over {dom} (US{label}): adds {added}.
+fr: {triad} sur {dom} (US{label}) : ajoute {added}.

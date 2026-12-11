@@ -103,6 +103,14 @@ runs its `tables` executable, and compares each table with the Python on every r
   shapechange  the notes kept, triads.steps_apart and largest_apart on the 5,625 pairs of shapes.SEVENTHS
   shapetriads  shapes.added and flip_union (L, R, P) on the 24 triads
   modesevenths  shapes.sevenths on the 7 modes
+  guidetones  shapes.guide_tones on the 20 shapes on the 12 roots
+  coltrane   shapes.coltrane_cycle on the 12 home notes
+  upper      shapes.upper_structures over the dominant seventh on the 12 roots
+  gollin     shapes.gollin_note and gollin_chord at the 8 first corners of a block from the 12 notes, and
+             seventh_flips from the 24 dominant and half-diminished sevenths
+  tensions   shapes.key_tensions on the 20 shapes on the 12 roots in the 7 modes on C
+  blues      shapes.BLUES_FORMS with blues_bars on the 12 home notes, and blue_notes of both blues scales on the 12
+             home notes over the 20 shapes on the 12 roots (spec/lean/MusicSpec/Blues.lean)
   torus      triads.torus_note on the 12 places of the torus, torus_cell of the major triad there and torus_position
              of the notes of its major and minor triad (spec/lean/MusicSpec/Torus.lean: the Tonnetz on a torus)
   octaveregions  regions.regions, groups, swaps, width and triangles: the count and the groups of the one-octave
@@ -196,6 +204,9 @@ for them the tables are a comparison on many inputs, not on all:
                         minor key as a loop (Variations.lean)
   variationcharts       variations.options and apply on 2,000 drawn charts of the catalogue's moves, the minor
                         forms and chords of every quality, some over one of their notes, the key and the loop drawn
+  ladder                variations.ladder (a chart jazzed up a rung at a time: sevenths, ii-Vs, tritone
+                        substitutes, ninths) on the 2,000 drawn charts and every pair of major, minor and diminished
+                        triads, in both keys, as a line and a loop (7,184)
   positions             loop_shape.positions (Tagg's home, outgoing, medial, incoming) on every cycle of 2 to 4
                         chords over C, E♭, F, G, A with each of the five as home (3,875; Positions.lean, where
                         more is proved by `decide` on cycles of up to five chords)
@@ -1420,6 +1431,97 @@ def check_mode_sevenths():
     return report("modesevenths", len(rows), diffs, len(modes.BRIGHTNESS))
 
 
+def check_guide_tones():
+    """Lean's `guideTones` against shapes.guide_tones on every shape on every root."""
+    rows, diffs = read("guidetones.tsv"), []
+    for chord, tones in rows:
+        root, shape = chord.split(":", 1)
+        py = ",".join(str(int(x)) for x in shapes.guide_tones(shapes.Chord(pc(int(root)), shape)))
+        if tones != py:
+            diffs.append(f"{chord}: Lean {tones}, Python {py}")
+    return report("guidetones", len(rows), diffs, len(shapes.SHAPES) * 12)
+
+
+def check_coltrane():
+    """Lean's `coltraneCycle` against shapes.coltrane_cycle on every home note."""
+    rows, diffs = read("coltrane.tsv"), []
+    for home, lean in rows:
+        py = " ".join(f"{int(c.root)}:{c.shape}" for c in shapes.coltrane_cycle(pc(int(home))))
+        if lean != py:
+            diffs.append(f"{home}: Lean {lean}, Python {py}")
+    return report("coltrane", len(rows), diffs, 12)
+
+
+def check_upper():
+    """Lean's `upperTensions` against shapes.upper_structures over the dominant seventh on every root."""
+    rows, diffs = read("upper.tsv"), []
+    py = {(str(r), u.label): (f"{int(u.triad.root)}:{u.triad.shape}", ",".join(str(int(x)) for x in u.tensions))
+          for r in range(12) for u in shapes.upper_structures(pc(r))}
+    for root, label, triad, tones in rows:
+        if py.get((root, label)) != (triad, tones):
+            diffs.append(f"{label} over {root}: Lean {triad} {tones}, Python {py.get((root, label))}")
+    return report("upper", len(rows), diffs, 12 * len(shapes.UPPER_STRUCTURES))
+
+
+def check_gollin():
+    """Lean's Gollin lattice (`gollinNote`, `gollinChord`) and `seventhFlips` against shapes.gollin_note, gollin_chord
+    and seventh_flips: every first corner of the block from every note, every 7 and ø7 on every root."""
+    rows, diffs = read("gollin.tsv"), []
+    item = lambda c: f"{int(c.root)}:{c.shape}"  # noqa: E731
+    corners = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+    py = {("cell", str(o), ",".join(map(str, q))): (str(int(shapes.gollin_note(q, pc(o)))),
+                                                   item(shapes.gollin_chord(q, False, pc(o))), item(shapes.gollin_chord(q, True, pc(o))))
+          for o in range(12) for q in corners}
+    for s in shapes.GOLLIN_SHAPES:
+        for r in range(12):
+            c = shapes.Chord(pc(r), s)
+            py[("flips", item(c))] = (",".join(f"{item(f.chord)}:{len(f.kept)}" for f in shapes.seventh_flips(c) or []),)
+    seen = set()
+    for row in rows:
+        key = tuple(row[:3]) if row[0] == "cell" else tuple(row[:2])
+        got = tuple(row[3:]) if row[0] == "cell" else (row[2] if len(row) > 2 else "",)
+        seen.add(key)
+        if py.get(key) != got:
+            diffs.append(f"{' '.join(key)}: Lean {got}, Python {py.get(key)}")
+    diffs += [f"{' '.join(k)}: not in Lean's table" for k in py if k not in seen]
+    return report("gollin", len(rows), diffs, len(py))
+
+
+def check_tensions():
+    """Lean's `tensions` against shapes.key_tensions in the mode on C, every shape on every root in the 7 modes."""
+    rows, diffs = read("tensions.tsv"), []
+    for chord, brightness, tones in rows:
+        root, shape = chord.split(":", 1)
+        ts = shapes.key_tensions(shapes.Chord(pc(int(root)), shape), pc(0), modes.BRIGHTNESS[int(brightness)])
+        py = "none" if ts is None else ",".join(f"{int(t.note)}:{'true' if t.avoid else 'false'}" for t in ts)
+        if tones != py:
+            diffs.append(f"{chord} in {modes.BRIGHTNESS[int(brightness)]}: Lean {tones}, Python {py}")
+    return report("tensions", len(rows), diffs, len(shapes.SHAPES) * 12 * len(modes.BRIGHTNESS))
+
+
+def check_blues():
+    """Lean's `bluesForms`, `bluesBars` and `blueNotes` against shapes.BLUES_FORMS, blues_bars and blue_notes: every form
+    on every home note, both blues scales on every home note over every shape on every root."""
+    rows, diffs = read("blues.tsv"), []
+    item = lambda c: f"{int(c.root)}:{c.shape}"  # noqa: E731
+    py = {("form", f.name, str(t)): " | ".join(" ".join(item(c) for c in bar) for bar in shapes.blues_bars(f, pc(t)))
+          for f in shapes.BLUES_FORMS for t in range(12)}
+    for n in shapes.BLUES_SCALES:
+        for t in range(12):
+            for s in shapes.SHAPES:
+                for r in range(12):
+                    c = shapes.Chord(pc(r), s)
+                    py[("notes", n, str(t), item(c))] = ",".join(f"{int(b.note)}:{b.role}" for b in shapes.blue_notes(c, pc(t), n))
+    seen = set()
+    for row in rows:
+        key, got = (tuple(row[:3]), row[3]) if row[0] == "form" else (tuple(row[:4]), row[4])
+        seen.add(key)
+        if py.get(key) != got:
+            diffs.append(f"{' '.join(key)}: Lean {got}, Python {py.get(key)}")
+    diffs += [f"{' '.join(k)}: not in Lean's table" for k in py if k not in seen]
+    return report("blues", len(rows), diffs, len(py))
+
+
 def check_bands():
     """Lean's `Pads.bands` against pads.bands on the eight settings, in pads.SETTINGS' order."""
     rows, diffs = read("bands.tsv"), []
@@ -1647,6 +1749,18 @@ def check_variations():
     return report("variations", len(rows), diffs, firsts * 12 * 8)
 
 
+def check_ladder():
+    """Lean's `ladder` against variations.ladder: each rung's chart and the places added or changed, with the key and
+    the loop each row says."""
+    rows, diffs = read("ladder.tsv"), []
+    for given, minor, loop, lean in rows:
+        rungs = variations.ladder(variation_chart(given), home_minor=minor == "true", loop=loop == "true")
+        py = " | ".join(f"{move_chords_text(r.chart)}/{','.join(map(str, r.changed))}" for r in rungs)
+        if lean != py:
+            diffs.append(f"{given} (minor {minor}, loop {loop}): Lean {lean}, Python {py}")
+    return report("ladder", len(rows), diffs, 2000 + 36 * 36 * 4)
+
+
 def check_variation_charts():
     """Lean's `varOptions` and `varApply` against variations.options and apply on the drawn charts, with the key and
     the loop each row says: the same options, and each gives the same chart and changes the same places."""
@@ -1761,7 +1875,7 @@ def main():
     fails += check_minor_forms() + check_moves_minor() + check_bass_runs()
     fails += check_tendencies() + check_tendency_junctions()
     fails += check_applied() + check_applied_charts() + check_applied_minor() + check_across()
-    fails += check_variations() + check_variation_charts()
+    fails += check_variations() + check_variation_charts() + check_ladder()
     fails += check_positions() + check_shuttles()
     fails += check_more() + check_half_steps() + check_regions() + check_ring() + check_dance() + check_walks()
     fails += check_tours() + check_utt()
@@ -1772,9 +1886,9 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths()
+    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths() + check_guide_tones() + check_tensions() + check_coltrane() + check_upper() + check_gollin() + check_blues()
     stated = check_statements(statements(lake), args.accept)
-    print(f"\n{93 - fails}/93 tables agree, {2 - stated}/2 checks of what is stated pass")
+    print(f"\n{96 - fails}/96 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)
 
 

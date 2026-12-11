@@ -7,7 +7,8 @@ a copy of the code gets the mistake and the quick checks are run on the copy. A 
 check lets through marks code that nothing holds: the place for a new test.
 
 The working tree is never changed: the copies live in out/mutation/tree1, tree2, ... (the Python, the
-scripts, the guides, the Exquis files, pyproject.toml and the npm tools' settings; spec/ and node_modules/ are
+scripts, the guides and their translations (docs/i18n), the Exquis files, pyproject.toml, vercel.json and the npm tools'
+settings; spec/ and node_modules/ are
 linked, not copied: no mistake is planted there). The checks are
 first run on one copy as it is, alone, and must all pass; then --jobs copies (default 8) each take the
 next mistake, plant it, run the checks and take it out again. The report keeps the list's order. The
@@ -767,8 +768,8 @@ MUTANTS = [
      "a card always one octave above pad 0: an octave lower than its pads two octaves up"),
     ("docs/layouts.html", "pcs = tonesOf(q).map((t) => mod(h + d + t));", "pcs = tonesOf(q).map((t) => h + d + t);",
      "a progression's note names not folded into the octave: the on-screen Exquis handed pitch classes above B"),
-    ("docs/layouts.html", "return panelChord(homeNote(layoutPlayed(), h, q.tones), q.tones,",
-     "return panelChord(GuideExquis.baseFor(h, +document.body.dataset.gxLow), q.tones,",
+    ("docs/layouts.html", "return panelChord(homeNote(layoutPlayed(), h, q.heard), q.heard,",
+     "return panelChord(GuideExquis.baseFor(h, +document.body.dataset.gxLow), q.heard,",
      "a card's chord played from pad 0 itself: on the Tonnetz layout its third on a note no pad plays"),
     ("docs/layouts.html", "(worst === best.worst && off <= best.off)", "(worst === best.worst && off < best.off)",
      "the last tie-break reversed, the higher window: the minor loop by thirds on C from A3, not F3"),
@@ -777,7 +778,7 @@ MUTANTS = [
      "a separate bass added back: each chord's root again an octave below its window"),
     ("docs/layouts.html", 'return LAYOUTS.includes(l) ? l : "exquis";', "return l;",
      "a layout the page does not draw taken as played by a card: no such board, no chord"),
-    ("docs/layouts.html", "for (let m = 39; m <= 74; m++) played.push(m);", "for (let m = 39; m <= 73; m++) played.push(m);",
+    ("docs/layouts.html", "for (let m = 37; m <= 78; m++) played.push(m);", "for (let m = 37; m <= 77; m++) played.push(m);",
      "the notes decoded ahead stop a half step short: the highest chord note is not ready for the first tap"),
     ("docs/layouts.html", "sound(progChord(card.pr, i, keyHome), beats * BEAT + 0.3,", "sound(progChord(card.pr, 0, keyHome), beats * BEAT + 0.3,",
      "the loop plays its first chord over and over"),
@@ -2158,6 +2159,78 @@ MUTANTS = [
     ("hearsight/webui/theory.js", "const keyOf = (/** @type {Pad[]} */ ps) => [spread(ps), -ps.reduce((t, [a, b]) => t + a - b, 0),",
      "const keyOf = (/** @type {Pad[]} */ ps) => [spread(ps), ps.reduce((t, [a, b]) => t + a - b, 0),",
      "the browser's footprints reaching left on a tie"),
+    ("hearsight/shapes.py", "GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3), Interval(5), Interval(2))",
+     "GUIDE_THIRDS: tuple[Interval, ...] = (Interval(4), Interval(3))",
+     "a suspended chord given no guide tone in place of its third"),
+    ("hearsight/shapes.py", "    return [triads.voices(guide_tones(a), guide_tones(b)) for a, b in itertools.pairwise(cs)]",
+     "    return [triads.voices(guide_tones(a), guide_tones(a)) for a, b in itertools.pairwise(cs)]",
+     "the guide tones' steps taken from a chord to itself"),
+    ("hearsight/webui/theory.js", "export const GUIDE_THIRDS = [4, 3, 5, 2], GUIDE_SEVENTHS = [10, 11, 9];",
+     "export const GUIDE_THIRDS = [4, 3], GUIDE_SEVENTHS = [10, 11, 9];",
+     "the browser's suspended chords given no guide tone in place of their third"),
+    ("hearsight/shapes.py", "TENSION_NAMES[int(between(c.root, x))], any(between(h, x) == Interval(1) for h in held))",
+     "TENSION_NAMES[int(between(c.root, x))], any(between(x, h) == Interval(1) for h in held))",
+     "an avoid note taken a half step below a note of the chord, not above"),
+    ("hearsight/shapes.py", "    if not all(x in scale for x in held):\n        return None\n", "",
+     "a chord with a note outside the key given tensions all the same"),
+    # The forms (hearsight/shapes.py: coltrane_cycle, FORMS)
+    ("hearsight/shapes.py", "        home = up(tonic, Interval(-4 * k))", "        home = up(tonic, Interval(4 * k))",
+     "the major-third cycle's keys a major third above the last, not below"),
+    ("hearsight/shapes.py", '       (4, "7"), (9, "7"), (2, "7"), (7, "7"), (0, "maj7")),',
+     '       (4, "7"), (9, "7"), (2, "m7"), (7, "7"), (0, "maj7")),',
+     "rhythm changes' bridge with a minor ii7, not the dominant II7"),
+    # The blues (hearsight/shapes.py: BLUES_FORMS, blue_notes; theory.js's blueNotes; docs/blues.html's figures)
+    ("hearsight/shapes.py", '_IV7, ((6, "dim7"),), _I7,', '_IV7, ((5, "dim7"),), _I7,',
+     "the jazz blues' passing diminished seventh on IV, not ♯IV"),
+    ("hearsight/shapes.py", '          ((0, "m7"),), ((8, "7"),), _V7, ((0, "m7"),), _V7),', '          ((0, "m7"),), ((9, "7"),), _V7, ((0, "m7"),), _V7),',
+     "the minor blues' ♭VI7 in bar 9 put on VI"),
+    ("hearsight/shapes.py", '"rub" if any(between(h, x) == Interval(1) or between(x, h) == Interval(1) for h in held) else "tension")',
+     '"rub" if any(between(h, x) == Interval(1) for h in held) else "tension")',
+     "a blues-scale note said to rub only a half step above a note of the chord, not below"),
+    ("hearsight/webui/theory.js", 'held.some((h) => between(h, x) === 1 || between(x, h) === 1) ? "rub" : "tension"',
+     'held.some((h) => between(h, x) === 1) ? "rub" : "tension"',
+     "the browser's blues-scale note said to rub only a half step above a note of the chord"),
+    ("docs/blues.html", "      const foot = place(c, tonic, prefer);\n      prefer = foot.at;",
+     "      const foot = place(c, tonic, prefer);",
+     "the Blues tab draws each chord of the twelve bars near the middle, not near the chord before"),
+    # The upper structures (hearsight/shapes.py: UPPER_STRUCTURES, upper_structures)
+    ("hearsight/shapes.py", '("♭VI", Interval(8), "")', '("♭VI", Interval(9), "")',
+     "the upper structure ♭VI put on VI"),
+    ("hearsight/shapes.py", "        extra = sorted((x for x in notes(triad) if x not in dom),",
+     "        extra = sorted((x for x in notes(triad)),",
+     "an upper structure's tensions counting the notes the dominant already holds"),
+    # Gollin's sevenths in three dimensions (hearsight/shapes.py: gollin_chord, seventh_flips; chains.html's gollinFigure)
+    ("hearsight/shapes.py", "        return Chord(gollin_note((i + 1, j + 1, k), origin), GOLLIN_SHAPES[1])",
+     "        return Chord(gollin_note((i + 1, j, k + 1), origin), GOLLIN_SHAPES[1])",
+     "Gollin's tetrahedron down named from the corner q + x + z, not q + x + y"),
+    ("hearsight/shapes.py", "    for keep in (3, 2):", "    for keep in (2, 3):",
+     "the sevenths keeping two notes put before the one keeping three"),
+    ("docs/chains.html", 'role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 3 ? "three" : "two"',
+     'role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 2 ? "three" : "two"',
+     "figure 3f lights the chords keeping two notes as the one keeping three"),
+    ("docs/chains.html", "      keep = keep === 3 ? 2 : 3;", "", "figure 3f's chain keeps three notes, or two, at every step"),
+    ("docs/chains.html", "!points.some((p) => hits(b, p.px)) && !tags.some", "!tags.some",
+     "figure 3f's name tags put over the notes"),
+    ("docs/chains.html", "box: free.find(inside) || free[0] || at([0, 0])", "box: at([0, 0])",
+     "figure 3f's name tags left where they fall, over each other"),
+    # The ladder (hearsight/variations.py: key_seventh, ninth_of, ladder; theory.js's port)
+    ("hearsight/variations.py", '        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"',
+     '        q = "7" if after is not None and _dist(c.root, after.root) == FIFTH else "maj7"',
+     "the ladder's sevenths: a major triad off the key made a dominant before a chord a fifth above it, not below"),
+    ("hearsight/variations.py", "    if q is None or _plus(c.root, WHOLE_STEP) not in SCALE:", "    if q is None:",
+     "the ladder's ninths added where the key does not hold them (Em9, E9 in C major)"),
+    ("hearsight/variations.py", "        if not (loop and i == 0):\n            items += [(a, True) for a in adds[i]]",
+     "        items += [(a, True) for a in adds[i]]",
+     "the ladder's ii-V of a loop's first chord put at the start, and at the end again"),
+    ("hearsight/variations.py", "        fifth_down = after is not None and _dist(c.root, after.root) == FOURTH",
+     "        fifth_down = after is not None",
+     "the ladder's tritone substitute put in place of every dominant, wherever it goes"),
+    ("hearsight/webui/theory.js", "  if (q === undefined || !VT.diatonic.some((d) => d[0] === up(c[0], VS.wholeStep))) return c;",
+     "  if (q === undefined) return c;", "the browser's ladder adds ninths the key does not hold"),
+    ("hearsight/webui/theory.js", "    if (!(loop && i === 0)) for (const a of adds[i]) items.push([a, true]);",
+     "    for (const a of adds[i]) items.push([a, true]);", "the browser's ladder puts a loop's first ii-V twice"),
+    ("hearsight/webui/theory.js", "avoid: held.some((h) => between(h, x) === 1) }))", "avoid: held.some((h) => between(h, x) <= 2) }))",
+     "the browser's avoid notes a whole step above a note of the chord too"),
     ("hearsight/webui/theory.js", "    if (held.every((x) => own.includes(x)) && !found.some((t) => sameSet(chordNotes(...t), held))) found.push([r, kind]);",
      "    if (held.every((x) => own.includes(x))) found.push([r, kind]);",
      "the browser's triads inside: an augmented triad named three times"),
@@ -2176,11 +2249,11 @@ MUTANTS = [
      "the page of shapes centres figure A's grid on the chord, not the key: the grid moves when a chord is picked"),
     ("docs/shapes.html", '    const mode = minor ? "minor" : "major", foot = place(c, tonic, at);', '    const mode = "major", foot = place(c, tonic, at);',
      "the page of shapes reads figure B's numerals in the major key in a minor key too"),
-    ("docs/shapes.html", "cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));",
+    ("docs/jazz.html", "cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));",
      "cs.forEach((c) => feet.push(place(c, tonic, CENTRE)));",
-     "the page of shapes draws each chord of a progression near the middle, not near the chord before"),
-    ("docs/shapes.html", '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`', '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↓" : "↑"}${size(m.steps)}`',
-     "the page of shapes says a voice going up goes down"),
+     "the Jazz tab draws each chord of a progression near the middle, not near the chord before"),
+    ("docs/jazz.html", '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`', '`${nm[m.from]}→${nm[m.to]} ${m.up ? "↓" : "↑"}${size(m.steps)}`',
+     "the Jazz tab says a voice going up goes down"),
     # keys and modes (hearsight/modes.py: the chain, the modes one note apart, a loop as a mode or a mixture; theory.js's port)
     ("hearsight/modes.py", "    return [generator * (start + j) % clock for j in range(size)]",
      "    return [generator * (start + j + 1) % clock for j in range(size)]",
@@ -2670,6 +2743,15 @@ MUTANTS = [
      "a note's fill goes out at once at its end, with no fade (the live page and the guides)"),
     ("hearsight/webui/instrument_panel.js", 'export const FIRST = "piano";', 'export const FIRST = "exquis";',
      "a first visit shows the Exquis's pads, not the piano everyone knows"),
+    # The Jazz tab's guide tones (docs/jazz.html, figure J1)
+    ("docs/jazz.html", "foot: feet[i], guides: Theory.guideTones(c) }; });", "foot: feet[i], guides: Theory.shapeNotes(c) }; });",
+     "the Jazz figure's guide tones every note of the chord"),
+    ("docs/jazz.html", "const a = chords[i], b = chords[i + 1], kept = a.guides.filter((x) => b.guides.includes(x));",
+     "const a = chords[i], b = chords[i + 1], kept = a.guides;",
+     "the Jazz figure's guide tones all said kept"),
+    ("docs/jazz.html", "        if (d < best) { best = d; at = [x, y]; }\n      }\n      return at; };",
+     "        if (at === null) { best = d; at = [x, y]; }\n      }\n      return at; };",
+     "the Jazz figure's tension drawn on the first copy of its note, not the nearest"),
     # Richer chords' new figures (docs/shapes.html)
     ("docs/shapes.html", 'const a = chord([tonic, Theory.TABLES.shapeTables.kind[shape] === "min" ? "m" : ""]), b = chord([tonic, shape]);',
      'const a = chord([tonic, ""]), b = chord([tonic, shape]);',
@@ -2722,16 +2804,16 @@ def remove_copy(copy):
 # The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
 GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+               "otherkeys.html", "blues.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):
     """A copy of what the quick checks read, with spec/ and node_modules/ linked to the real ones."""
     remove_copy(copy)
-    for folder in ("hearsight", "scripts", "exquis"):
+    for folder in ("hearsight", "scripts", "exquis", "docs/i18n"):
         shutil.copytree(ROOT / folder, copy / folder, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     band = [f"models/band/{f.name}" for f in (ROOT / "models" / "band").glob("*.py")]  # live.py and what it imports
-    for file in ("pyproject.toml", "package.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
+    for file in ("pyproject.toml", "package.json", "vercel.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
                  "custom-elements.json", "custom-elements-manifest.config.mjs", *(f"docs/{p}" for p in GUIDE_PAGES),
                  "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js",
                  "docs/guide.css", "docs/guide_site.js", "docs/guide_sound.js", "docs/guide_exquis.js", "docs/guide_theory.js", "docs/guide_modules.js", *band):

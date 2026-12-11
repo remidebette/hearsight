@@ -5,7 +5,7 @@ import MusicSpec
 
     lake exe tables <folder>
 
-Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inputs:
+Writes ninety-four tab-separated files into `<folder>`. Sixty-seven on finite inputs:
 
   strong.tsv  a, b, strong a b                  for the 144 root pairs
   roles.tsv   in, out, role                     for the 4 strong/weak combinations
@@ -181,6 +181,21 @@ Writes ninety-three tab-separated files into `<folder>`. Sixty-six on finite inp
                                                 for the 24 triads (Shapes.lean)
   modesevenths.tsv  a mode's brightness, its seven sevenths `root:shape` (`modeSevenths`)
                                                 for the 7 modes (Shapes.lean)
+  guidetones.tsv  a chord `root:shape`, its guide tones, third then seventh (`guideTones`)
+                                                for the 20 shapes on the 12 roots (Shapes.lean)
+  coltrane.tsv  a home note, the major-third cycle on it, each chord `root:shape` (`coltraneCycle`)
+  upper.tsv     a root, an upper structure's label, its triad `root:shape` and its tensions (`upperTensions`)
+  gollin.tsv    "cell", a note, a first corner `i,j,k` of the block, its note and its tetrahedra up and down
+              `root:shape` (`gollinNote`, `gollinChord`), for the 12 notes and the 8 corners; "flips", a 7 or ø7
+              `root:shape` and the 7 and ø7 sharing three or two notes `root:shape:kept` (`seventhFlips`), for the 24
+                                                chords (Shapes.lean)
+  blues.tsv     "form", a form's name, a home note, its twelve bars `root:shape` space-separated, bars split by `|`
+              (`bluesForms`, `bluesBars`); "notes", a scale's name, a home note, a chord `root:shape`, each note of the
+              scale `note:role` (`blueNotes`), for the 6 forms and the 20 shapes on the 12 roots, both blues scales
+              on the 12 home notes (Blues.lean)
+  tensions.tsv  a chord `root:shape`, a mode's brightness, its tensions in the mode on C `note:avoid` (`tensions`;
+              "none" when the chord holds a note outside it)
+                                                for the 20 shapes on the 12 roots in the 7 modes (Shapes.lean)
   torus.tsv   a place on the torus (a, b), the note there (`Torus.noteAt`), the square of the major triad on it
               (`Torus.cell`), the places of the notes of the major and of the minor triad on it (`Torus.pos`)
                                                 for the 12 places (Torus.lean)
@@ -255,6 +270,9 @@ three for the variations (Variations.lean), a chord `root:quality:bass` (`-` for
                                                 their third, then eight qualities at each root move: 26,496 rows
   variationcharts.tsv  the chords, minor, loop, the options, then for each the chart it gives and the places
                   changed (`varApply`)          2,000 charts of moves and chords (`drawnVariation`)
+  ladder.tsv      the chords, minor, loop, then each rung's chart and the places added or changed (`ladder`)
+                                                the 2,000 drawn charts, and every pair of major, minor and
+                                                diminished triads in both keys, as a line and a loop: 7,184 rows
 
 one for a loop read as a mode or a mixture (ModeChain.lean), on loops of two chords and the guide's:
 
@@ -996,6 +1014,20 @@ def variationChartsTable : String := String.join <| (List.range 2000).map fun i 
   s!"{moveChordsText cs}	{boolText minor}	{boolText loop}	{varOptionsText os}	{applied}
 "
 
+/-- A ladder as ladder.tsv writes it: each rung's chart and places, `chords/places`, ` | ` between two. -/
+def ladderText (rs : List (List Moves.MoveChord × List Nat)) : String :=
+  " | ".intercalate (rs.map fun (cs, ch) => s!"{moveChordsText cs}/{",".intercalate (ch.map toString)}")
+
+/-- `ladder` on the 2,000 drawn charts (`drawnVariation`, with their key and loop), then on every pair of major, minor
+    and diminished triads in a major and a minor key, as a line and as a loop: the chords, minor, loop, the rungs. -/
+def ladderTable : String :=
+  let triads : List Moves.MoveChord := [Moves.Quality.maj, .min, .dim].flatMap fun q => allPCs.map fun r => ⟨r, q, none⟩
+  let pairs : List (List Moves.MoveChord × Bool × Bool) := triads.flatMap fun a => triads.flatMap fun b =>
+    [false, true].flatMap fun minor => [false, true].map fun loop => ([a, b], minor, loop)
+  String.join <| ((List.range 2000).map drawnVariation ++ pairs).map fun (cs, minor, loop) =>
+    s!"{moveChordsText cs}	{boolText minor}	{boolText loop}	{ladderText (Variations.ladder minor loop cs)}
+"
+
 /-- `appliedIn true` and `appliedLoopIn true` (the key told minor) on the 2,000 lists drawn for a minor key
     (`drawnMinor`): the chords, the kinds without and with the loop. -/
 def appliedMinorTable : String := String.join <| (List.range 2000).map fun i =>
@@ -1372,6 +1404,48 @@ def shapeTriadsTable : String := String.join <| triads.map fun t =>
 def modeSeventhsTable : String := String.join <| (List.range 7).map fun m =>
   s!"{m}\t{",".intercalate ((Shapes.modeSevenths m).map fun c => (c.map shapedItem).getD "-")}\n"
 
+/-- Each shape on each root: its guide tones. -/
+def guideTonesTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.map fun r =>
+  s!"{shapedItem (r, s)}\t{",".intercalate ((Shapes.guideTones (r, s)).map toString)}\n"
+
+/-- The major-third cycle on each home note. -/
+def coltraneTable : String := String.join <| allPCs.map fun r =>
+  s!"{r}\t{" ".intercalate ((Shapes.coltraneCycle r).map shapedItem)}\n"
+
+/-- The nine upper structures over the dominant seventh on each root: the label, the triad and its tensions. -/
+def upperTable : String := String.join <| allPCs.flatMap fun r => Shapes.upperStructures.map fun u =>
+  s!"{r}	{u.1}	{shapedItem (r + u.2.1, u.2.2)}	{",".intercalate ((Shapes.upperTensions r (r + u.2.1, u.2.2)).map toString)}
+"
+
+/-- Gollin's lattice: each block's first corners from each note, their notes and tetrahedra; then the 7 and ø7 sharing
+    three or two notes with each 7 and ø7. -/
+def gollinTable : String :=
+  let corner := fun (q : Nat × Nat × Nat) => s!"{q.1},{q.2.1},{q.2.2}"
+  let cells := allPCs.flatMap fun o => Shapes.gollinCorners.map fun q =>
+    s!"cell	{o}	{corner q}	{Shapes.gollinNote o q}	{shapedItem (Shapes.gollinChord o q false)}	{shapedItem (Shapes.gollinChord o q true)}
+"
+  let flips := Shapes.gollinShapes.flatMap fun s => allPCs.map fun r =>
+    s!"flips	{shapedItem (r, s)}	{",".intercalate ((Shapes.seventhFlips (r, s)).map fun e => s!"{shapedItem e}:{Shapes.kept (r, s) e}")}
+"
+  String.join (cells ++ flips)
+
+/-- The blues: each form on each home note, then each note of both blues scales on each home note over every chord. -/
+def bluesTable : String :=
+  let forms := Blues.bluesForms.flatMap fun f => allPCs.map fun t =>
+    s!"form	{f.1}	{t}	{" | ".intercalate ((Blues.bluesBars f.2 t).map fun b => " ".intercalate (b.map shapedItem))}
+"
+  let notes := ["blues", "major blues"].flatMap fun n => allPCs.flatMap fun t => Shapes.names.flatMap fun s => allPCs.map fun r =>
+    s!"notes	{n}	{t}	{shapedItem (r, s)}	{",".intercalate ((Blues.blueNotes (r, s) (Blues.bluesScale t n)).map fun p => s!"{p.1}:{p.2}")}
+"
+  String.join (forms ++ notes)
+
+/-- Each shape on each root in each mode on C: its tensions. -/
+def tensionsTable : String := String.join <| Shapes.names.flatMap fun s => allPCs.flatMap fun r => (List.range 7).map fun m =>
+  let ts := match Shapes.tensions (r, s) (modeSteps m) with
+    | none => "none"
+    | some ts => ",".intercalate (ts.map fun (xa : PC × Bool) => s!"{xa.1}:{boolText xa.2}")
+  s!"{shapedItem (r, s)}\t{m}\t{ts}\n"
+
 /-- For each setting, the most sides in a row with both triangles on the device, per direction. -/
 def bandsTable : String := String.join <|
   [((4 : Int), (3 : Int), (0 : Int)), (7, 4, 1), (4, -3, 0), (-3, -7, -1), (1, 4, 1), (5, -4, 1), (6, 5, 0), (3, -1, -1)].map
@@ -1463,11 +1537,18 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "shapechange.tsv") shapeChangeTable
     IO.FS.writeFile (dir / "shapetriads.tsv") shapeTriadsTable
     IO.FS.writeFile (dir / "modesevenths.tsv") modeSeventhsTable
+    IO.FS.writeFile (dir / "guidetones.tsv") guideTonesTable
+    IO.FS.writeFile (dir / "tensions.tsv") tensionsTable
+    IO.FS.writeFile (dir / "blues.tsv") bluesTable
+    IO.FS.writeFile (dir / "coltrane.tsv") coltraneTable
+    IO.FS.writeFile (dir / "upper.tsv") upperTable
+    IO.FS.writeFile (dir / "gollin.tsv") gollinTable
     IO.FS.writeFile (dir / "torus.tsv") torusTable
     IO.FS.writeFile (dir / "octaveregions.tsv") octaveRegionsTable
     IO.FS.writeFile (dir / "bands.tsv") bandsTable
     IO.FS.writeFile (dir / "variations.tsv") variationsTable
     IO.FS.writeFile (dir / "variationcharts.tsv") variationChartsTable
+    IO.FS.writeFile (dir / "ladder.tsv") ladderTable
     IO.FS.writeFile (dir / "appliedminor.tsv") appliedMinorTable
     IO.FS.writeFile (dir / "line.tsv") lineTable
     IO.FS.writeFile (dir / "lineset.tsv") lineSetTable

@@ -200,6 +200,13 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                of the 24 chords: the chords (triads.tour), the words of each step with its key stretch
                (triads.key_stretch) and numerals, the 24 chords once on a patch the tours share, each arrow across
                the side of the notes kept (whole, or in two halves at the patch's opposite edges)
+  gollin       the theory guide's figure of Gollin's sevenths in three dimensions (figure 3f): its own gollinFigure
+               (cut from the page with GOLLIN_EYE and run in Node with theory.js) from each of the 12 notes with
+               nothing and each chord of the block chosen: the 27 notes (shapes.gollin_note), the 16 tetrahedra and
+               their chords (gollin_chord), each tetrahedron's four notes its chord's, two sharing at most an edge, the
+               same block whatever is chosen; the name tags of the chords lit apart from each other and the
+               notes (first view); the chords lit (shapes.seventh_flips: three notes kept, then two), the
+               three-note flip a whole step, the chain Play walks and the words
   dance        the theory guide's figure of the ring of augmented triads: its own danceFigure (cut from the page and
                run in Node with theory.js) with no chord, each of the 28 chords and every pair: the ring
                (triads.ring), the 48 lines (triads.neighbours), the chords one half step away and the words, the way
@@ -271,8 +278,13 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
   sevenths     figure B, seventhFigure: from each chord of four notes under both measures, the groups and rows of
                shapes.ranked with notes kept, half steps, largest voice, voices, numeral and borrowing
                (shapes.key_chord), each row's drawing on the patch; one grid per key
-  shape paths  figure C, progressionFigure: each preset in the 24 keys, its chords, numerals and drawings, each move
-               of shapes.steps and its words, the key's own sevenths (shapes.key_sevenths); one grid per key
+  shape paths  the Jazz tab (docs/jazz.html), figure J1, progressionFigure: each preset in the 24 keys, its chords,
+               numerals, guide tones and drawings, each move of shapes.steps and shapes.guide_steps and its words, the
+               key's own sevenths (shapes.key_sevenths); one grid per key
+  blues        the Blues tab (docs/blues.html), figures B1 and B3, barsFigure: every form of shapes.BLUES_FORMS on the 12
+               home notes, its bars, names, numerals and drawings, each near the one before; figure B2, blueFigure:
+               both blues scales over I7, IV7 and V7 on the 12 home notes and over every chord of the forms in C, each
+               note's name and role (shapes.blue_notes) and place; one grid per key
   key modes    the page of keys and modes (docs/keys.html), figure 1: its own modeFigure (cut from the page with
                gridNote, gridPatch, place and the strip's cells and run in Node with theory.js) for every mode on the
                12 home notes after each mode and none, against hearsight/modes.py: the notes, the strip of fifths -6
@@ -455,7 +467,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from hearsight import best_layout, exquis_lights, loop_shape, modes, moves, pads, regions, scales, triads, variations  # noqa: E402
 from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
-                             chord_tones, interval, up)
+                             Interval, chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
@@ -1627,10 +1639,10 @@ def check_guide_chords(node: str, docs: Path) -> tuple[list[str], int]:
 
 # The pages of the journey that share a stylesheet and a script (THEORY_SHARED: the music helpers, the key, the
 # sound): Start, Notes, Chords, Loops, Bright and dark (keys and modes), The map of chords (change.html), Richer chords
-# (shapes.html), Other keys, Math fun (chains.html); then the chord moves guide (Moves that work) and the Exquis
+# (shapes.html), Other keys, Blues, Jazz, Math fun (chains.html); then the chord moves guide (Moves that work) and the Exquis
 # layouts, which have their own; the sketchpad (sketch.html), a tool, runs on the same shared code
 THEORY = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "change.html", "shapes.html", "otherkeys.html",
-          "chains.html", "sketch.html")
+          "blues.html", "jazz.html", "chains.html", "sketch.html")
 THEORY_SHARED = ("theory_pages.css", "theory_pages.js")
 GUIDES = (*THEORY, "layouts.html", "moves.html")
 # The theory guide's page of proofs: the guides' top block, tokens, stylesheet and stored theme, but no sound, no key,
@@ -2722,6 +2734,172 @@ def check_cycle_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
     return bad, n, f"{at} cycles"
+
+
+# The theory guide's gollinFigure (sent as text, with GOLLIN_EYE and the sizes beside it) with theory.js: from each of
+# the 12 notes, nothing chosen and then each of the 16 chords of the block, at the figure's first angles (turn, tilt),
+# and nothing chosen straight on (turn and tilt 0)
+GOLLIN_RUNNER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { code, theory, names, turn, tilt } = JSON.parse(input);
+  const Theory = require(theory);
+  const gollinFigure = new Function("Theory", code + "\nreturn gollinFigure;")(Theory);
+  const out = [];
+  for (let o = 0; o < Theory.N; o++) {
+    const plain = gollinFigure(o, null, names, turn, tilt);
+    out.push({ o, chosen: null, f: plain, flat: gollinFigure(o, null, names, 0, 0) });
+    for (const x of plain.tets) out.push({ o, chosen: x.chord, f: gollinFigure(o, x.chord, names, turn, tilt) });
+  }
+  process.stdout.write(JSON.stringify(out));
+});
+"""
+
+
+def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
+    """The theory guide's figure of Gollin's sevenths in three dimensions (figure 3f): its own gollinFigure (cut from the
+    page with GOLLIN_EYE and run in Node with theory.js) from each of the 12 notes, with nothing and each chord of the
+    block chosen, against hearsight/shapes.py. The block: the 27 points' notes (gollin_note), the 16 tetrahedra up
+    and down in its 8 cubes with their chords (gollin_chord), each tetrahedron's four notes its chord's notes, the 16
+    chords different, two tetrahedra sharing at most two corners (an edge, never a face), and the same block (places
+    and chords) whatever is chosen; straight on, each point where the perspective puts it. The lights: the chord
+    chosen (none: the 7 on the home note), the 7 and ø7 of seventh_flips sharing three notes and those sharing two
+    among the block's; the three-note flip first of seventh_flips, one note moving a whole step. The chain: from the
+    chord chosen, inside the block, each chord once, the flips keeping three and two notes in turn (two first only
+    where the three-note flip is outside the block), stopping only where the block holds no next flip. The words.
+    The name tags, at the figure's first angles (GL_TURN, GL_TILT): one on each chord lit, none on the others; no two
+    overlapping, none over a note's circle (each tag a box GL_TAG high, its width from its name at GL_CHAR a letter,
+    and 2 px between), all inside the drawing's bounds, which are the same whatever is chosen."""
+    text = theory_text(docs)
+    found = re.search(FUNCTION.format("gollinFigure"), text, re.M | re.S)
+    eye = re.search(r"^  const GOLLIN_EYE = ([\d.]+), GL_R = [\d.]+, GL_NOTE = ([\d.]+), GL_TAG = ([\d.]+), GL_CHAR = ([\d.]+);$", text, re.M)
+    angles = re.search(r"^  const GL_TURN = (-?[\d.]+), GL_TILT = (-?[\d.]+);", text, re.M)
+    if not found or not eye or not angles:
+        return ["the theory guide: no function gollinFigure, GOLLIN_EYE with its sizes or GL_TURN in its main script"], 1, ""
+    names = list(SHARP_NAMES)
+    done = subprocess.run([node, "-e", GOLLIN_RUNNER], input=json.dumps({"code": eye.group(0) + "\n" + found.group(0),
+                          "theory": shared_files(docs)["theory"], "names": names, "turn": float(angles.group(1)),
+                          "tilt": float(angles.group(2))}), capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        return [f"the theory guide's gollinFigure failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
+    got = json.loads(done.stdout)
+    from hearsight import shapes  # noqa: PLC0415
+    E, note_r, tag_h, char_w = (float(eye.group(k)) for k in (1, 2, 3, 4))
+    bad: list[str] = []
+    n = 0
+    item = lambda c: [int(c.root), c.shape]  # noqa: E731
+    chord = lambda c: shapes.Chord(PitchClass(c[0]), c[1])  # noqa: E731
+    blocks: dict[int, list] = {}
+    for case in got:
+        o, f = PitchClass(case["o"]), case["f"]
+        on = chord(case["chosen"]) if case["chosen"] else shapes.gollin_chord((0, 0, 0), False, o)
+        where = f"the theory guide, gollinFigure from {names[o]} with {shapes.name(on)} chosen"
+        n += 1
+        # the block: its notes, tetrahedra and chords
+        if len(f["points"]) != 27 or any(PitchClass(p["pc"]) != shapes.gollin_note(tuple(p["at"]), o) for p in f["points"]):
+            bad.append(f"{where}: the 27 notes are not shapes.gollin_note's")
+            continue
+        notes_at = {tuple(p["at"]): PitchClass(p["pc"]) for p in f["points"]}
+        wrong = ""
+        for x in f["tets"]:
+            i, j, k = x["corner"]
+            want = ([(i + 1, j + 1, k), (i + 1, j, k + 1), (i, j + 1, k + 1), (i + 1, j + 1, k + 1)] if x["down"]
+                    else [(i, j, k), (i + 1, j, k), (i, j + 1, k), (i, j, k + 1)])
+            c = shapes.gollin_chord((i, j, k), x["down"], o)
+            if [tuple(q) for q in x["corners"]] != want or x["chord"] != item(c) or x["name"] != shapes.name(c):
+                wrong = f"the tetrahedron {x['id']} is {x['name']} on {x['corners']}, not {shapes.name(c)} on {want}"
+            elif {notes_at[q] for q in want} != set(shapes.notes(c)):
+                wrong = f"the notes of {x['id']} are not those of {shapes.name(c)}"
+            if wrong:
+                break
+        sets = [{tuple(q) for q in x["corners"]} for x in f["tets"]]
+        if not wrong and (len(f["tets"]) != 16 or len({tuple(x["chord"]) for x in f["tets"]}) != 16
+                          or {(i, j, k) for x in f["tets"] for i, j, k in [x["corner"]]} != {(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)}):
+            wrong = "not the 16 tetrahedra of the 8 cubes, each a different chord"
+        if not wrong and any(len(a & b) > 2 for a, b in itertools.combinations(sets, 2)):
+            wrong = "two tetrahedra share a face"
+        if wrong:
+            bad.append(f"{where}: {wrong}")
+            continue
+        fixed = ([[p["at"], p["pc"], p["xy"], p["px"], p["z"]] for p in f["points"]],
+                 [{k: v for k, v in x.items() if k != "role"} for x in f["tets"]], f["box"])
+        if blocks.setdefault(int(o), fixed) != fixed:
+            bad.append(f"{where}: the block differs from the one with another chord chosen (a tap moves the grid)")
+        if "flat" in case:
+            for p in case["flat"]["points"]:
+                i, j, k = p["at"]
+                x, y, z = i - 1, k - 1, j - 1
+                if any(abs(a - b) > 1e-3 for a, b in zip(p["xy"], (x * E / (E - z), y * E / (E - z)), strict=True)):
+                    bad.append(f"{where}: straight on, the point {p['at']} drawn at {p['xy']}, not where the perspective puts it")
+                    break
+        # the lights
+        flips = shapes.seventh_flips(on) or []
+        block = {shapes.Chord(PitchClass(x["chord"][0]), x["chord"][1]): x for x in f["tets"]}
+        roles = {x["id"]: x["role"] for x in f["tets"]}
+        want_roles = {x["id"]: "" for x in f["tets"]}
+        want_roles[block[on]["id"]] = "on"
+        for fl in flips:
+            if fl.chord in block:
+                want_roles[block[fl.chord]["id"]] = "three" if len(fl.kept) == 3 else "two"
+        if f["chord"] != item(on) or roles != want_roles:
+            bad.append(f"{where}: lit {sorted((r, i) for i, r in roles.items() if r)}, where shapes.seventh_flips lights "
+                       f"{sorted((r, i) for i, r in want_roles.items() if r)}")
+            continue
+        by3 = flips[0]
+        mv = by3.moves[0]
+        if (len(by3.kept) != 3 or f["three"]["chord"] != item(by3.chord) or f["three"]["here"] != (by3.chord in block)
+                or (f["three"]["move"]["from"], f["three"]["move"]["to"], f["three"]["move"]["steps"], f["three"]["move"]["up"]) != (int(mv.start), int(mv.to), 2, mv.up)):
+            bad.append(f"{where}: the flip keeping three notes is {f['three']}, not {shapes.name(by3.chord)} with {mv}")
+            continue
+        # the chain
+        n += 1
+        ch = [chord(c["chord"]) for c in f["chain"]]
+        kept = [len([x for x in shapes.notes(a) if x in shapes.notes(b)]) for a, b in itertools.pairwise(ch)]
+        first = 3 if by3.chord in block else 2
+        if (ch[0] != on or len(set(ch)) != len(ch) or any(c not in block for c in ch)
+                or kept != [first if k % 2 == 0 else 5 - first for k in range(len(kept))]
+                or [c["id"] for c in f["chain"]] != [block[c]["id"] for c in ch]):
+            bad.append(f"{where}: the chain {[shapes.name(c) for c in ch]} keeps {kept} notes in turn")
+        elif any(len(fl.kept) == (first if len(kept) % 2 == 0 else 5 - first) and fl.chord in block and fl.chord not in ch
+                 for fl in shapes.seventh_flips(ch[-1]) or []):
+            bad.append(f"{where}: the chain {[shapes.name(c) for c in ch]} stops where the block holds its next flip")
+        # the name tags: one on each chord lit, apart from each other and from the notes, inside the bounds
+        n += 1
+        tags = f["tags"]
+        bx, by, bw, bh = f["box"]
+        if sorted(u["id"] for u in tags) != sorted(i for i, r in want_roles.items() if r) or tags[0]["id"] != block[on]["id"]:
+            bad.append(f"{where}: name tags on {[u['id'] for u in tags]}, not on the chords lit (the chord chosen first)")
+        for u in tags:
+            x, y, w, h = u["box"]
+            if h != tag_h or w < len(u["name"]) * char_w:
+                bad.append(f"{where}: the tag {u['name']} is {w} by {h}, too small for its name")
+            if not (bx <= x - w / 2 and x + w / 2 <= bx + bw and by <= y - h / 2 and y + h / 2 <= by + bh):
+                bad.append(f"{where}: the tag {u['name']} at {u['box']} leaves the drawing {f['box']}")
+            for p in f["points"]:
+                px, py = p["px"]
+                if math.hypot(max(abs(px - x) - w / 2, 0), max(abs(py - y) - h / 2, 0)) < note_r + 2:
+                    bad.append(f"{where}: the tag {u['name']} at {u['box']} covers the note {names[p['pc']]} at {p['px']}")
+        for u, v in itertools.combinations(tags, 2):
+            (x1, y1, w1, h1), (x2, y2, w2, h2) = u["box"], v["box"]
+            if abs(x1 - x2) < (w1 + w2) / 2 + 2 and abs(y1 - y2) < (h1 + h2) / 2 + 2:
+                bad.append(f"{where}: the tags {u['name']} and {v['name']} overlap")
+        # the words
+        twos = [x["name"] for x in f["tets"] if want_roles[x["id"]] == "two"]
+        listed = twos[0] if len(twos) == 1 else f"{', '.join(twos[:-1])} and {twos[-1]}"
+        goes = f"{names[mv.start]} goes {'up' if mv.up else 'down'} a whole step to {names[mv.to]}"
+        said = (f"{shapes.name(on)}: {shapes.name(by3.chord)} keeps three of its notes, {goes}"
+                + ("." if by3.chord in block else "; it lies outside this block.")
+                + f" Lit pale, the {len(twos)} chords of the block that keep two: {listed}.")
+        if f["say"] != said:
+            bad.append(f"{where}: says {f['say']!r}, where {said!r}")
+    page = guide_page(docs, "chains.html")
+    for line in ('<figure id="gl-fig">', 'id="gl-play"', 'id="gl-centre"', 'aria-live="polite"></p>', "f = gollinFigure(tonic, gl.chosen, names, gl.turn, gl.tilt);"):
+        n += 1
+        if line not in page:
+            bad.append(f"docs/chains.html: no {line!r} (figure 3f's drawing, Play, Re-centre, words)")
+    return bad, n, f"{len(got)} cases"
 
 
 def check_tour_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
@@ -4304,13 +4482,13 @@ TAP_RUNS = [{"page": p, "key": k, "setup": su} for k in ({"tonic": 0, "minor": F
             for p, su in (("change.html", []), ("change.html", ["#cc-fig [data-measure=halfSteps]"]),
                           ("change.html", ["#cc-fig [data-measure=withFifths]"]), ("chains.html", []),
                           ("shapes.html", []), ("keys.html", []), ("loops.html", []), ("start.html", []), ("chords.html", []),
-                          ("otherkeys.html", []), ("notes.html", []), ("sketch.html", []))]
+                          ("otherkeys.html", []), ("blues.html", []), ("jazz.html", []), ("notes.html", []), ("sketch.html", []))]
 # a trail of three chords in "Where can I go from this chord?" (two rows' "go" first), so that Play the trail plays a sequence
 TAP_RUNS.append({"page": "change.html", "key": {"tonic": 0, "minor": False}, "setup": ["#cc-fig .cc-go", "#cc-fig .cc-go"]})
 # The same pages with the bar's Chords menu on arpeggios: the guides' own sound on a stand-in player (guide_taps.mjs)
 TAP_ARP_RUNS = [{"page": p, "key": {"tonic": 0, "minor": False}, "setup": [], "chords": "arpeggio"}
                 for p in ("change.html", "chains.html", "shapes.html", "keys.html", "loops.html", "start.html", "chords.html", "otherkeys.html",
-                          "notes.html", "sketch.html")]
+                          "blues.html", "jazz.html", "notes.html", "sketch.html")]
 
 
 def step_bad(what: str, s: dict, before: dict | None, earlier: dict | None) -> list[str]:
@@ -4530,24 +4708,40 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, shapes, sevenths, paths } = JSON.parse(input);
+  const { code, theory, names, shapes, sevenths, paths, tensions, ladders, uppers, bars, blues } = JSON.parse(input);
   const Theory = require(theory);
-  const f = new Function("Theory", code + "\nreturn { shapeFigure, seventhFigure, progressionFigure };")(Theory);
+  // the page's own figures (docs/shapes.html: A and B; docs/jazz.html: J1; docs/blues.html: B1 to B3), each list run on
+  // the page that holds its figure
+  const f = new Function("Theory", code + "\nreturn { " + ["shapeFigure", "seventhFigure", "progressionFigure", "tensionFigure", "ladderFigure", "upperFigure",
+    "barsFigure", "blueFigure"].map((n) =>
+    `${n}: typeof ${n} === "undefined" ? null : ${n}`).join(", ") + " };")(Theory);
   process.stdout.write(JSON.stringify({
     shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
     sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
-    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)) }));
+    paths: paths.map(([p, tonic, minor]) => f.progressionFigure([...Theory.PROGRESSIONS, ...Theory.FORMS][p], tonic, minor, names)),
+    tensions: tensions.map(([c, tonic, minor]) => f.tensionFigure(c, tonic, minor, names)),
+    ladders: ladders.map(([i, tonic, minor]) => f.ladderFigure(Theory.TABLES.variations.starts[i], tonic, minor, names)),
+    uppers: uppers.map(([k, tonic, minor]) => f.upperFigure(k, tonic, minor, names)),
+    bars: bars.map(([i, tonic]) => f.barsFigure(Theory.BLUES_FORMS[i], tonic, names)),
+    blues: blues.map(([c, tonic, scale]) => f.blueFigure(c, tonic, scale, names)) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
-SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "list", "size", "CENTRE", "voicesText")
-SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure", "progressionFigure")
+SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "size", "CENTRE", "voicesText")
+SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure")
+# The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): the same drawing helpers, its own figure
+JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText", "VT", "RUNG_LABELS")
+JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure", "ladderFigure", "upperFigure")
+# The Blues tab's (docs/blues.html, figures B1 to B3): the same drawing helpers, its two pure figures
+BLUES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "CENTRE")
+BLUES_FUNCTIONS = ("gridPatch", "place", "barsFigure", "blueFigure")
 SHAPE_MEASURES = {"halfSteps": "half_steps", "kept": "kept"}
 
 
 def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, str]]:
-    """The page of shapes (docs/shapes.html): its own shapeFigure, seventhFigure and progressionFigure, cut from the
-    page with gridNote, gridPatch, place and the patch SH_BOX and run in Node with theory.js, against
+    """The page of shapes (docs/shapes.html): its own shapeFigure and seventhFigure, and the Jazz tab's progressionFigure
+    (docs/jazz.html), each cut from its page with gridNote, gridPatch, place and the patch SH_BOX and run in Node with
+    theory.js, against
     hearsight/shapes.py. "shapes": every shape on every root in the 24 keys, put near the middle (and near a corner in C
     major and A minor):
     the notes, name, chords of the same notes, triads inside, twin, image in the key's mirror (the home note and its
@@ -4556,20 +4750,27 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     patch, the triangles of shapes.triangles with their triads, the lines and ringed notes. "sevenths": from each
     chord of four notes under both measures in C major, and from the home chord's m7 or maj7 in the 24 keys: the groups and rows of shapes.ranked with each row's notes kept, half steps, largest voice, voices
     (triads.voices), numeral and borrowing in the key (shapes.key_chord), other names among the four-note shapes,
-    and a drawing that fits. "shape paths": each preset in the 24 keys: shapes.progression's chords with their
-    numerals in the major key, each drawn on the patch near the one before, the moves of shapes.steps, the words,
-    the key's own sevenths (shapes.key_sevenths). For all three, the patch the key's: one grid for every chord of a
+    and a drawing that fits. "shape paths" (Jazz): each preset in the 24 keys: shapes.progression's chords with their
+    numerals in the major key and guide tones (shapes.guide_tones), each drawn on the patch near the one before, the
+    moves of shapes.steps and of shapes.guide_steps, the words, the key's own sevenths (shapes.key_sevenths). For all three, the patch the key's: one grid for every chord of a
     key (only the light moves), every triangle's corners its triad's notes."""
     from hearsight import shapes  # noqa: PLC0415
     text = theory_text(docs)
     page = guide_page(docs, "shapes.html")
-    parts = [re.search(FUNCTION.format("gridNote"), text, re.M | re.S)]
-    parts += [re.search(rf"^  const {c} = .*$", page, re.M) for c in SHAPES_CONSTS]
-    parts += [re.search(FUNCTION.format(f), page, re.M | re.S) for f in SHAPES_FUNCTIONS]
-    kinds = ("shapes", "sevenths", "shape paths")
-    if not all(parts):
-        missing = [n for n, m in zip(("gridNote", *SHAPES_CONSTS, *SHAPES_FUNCTIONS), parts, strict=True) if not m]
-        return {k: ([f"docs/shapes.html: no {', '.join(missing)} in its main script"], 1, "") for k in kinds}
+    jazz = guide_page(docs, "jazz.html")
+    blues = guide_page(docs, "blues.html")
+    kinds = ("shapes", "sevenths", "shape paths", "blues")
+    cut = {}
+    for name, whole, consts, functions in (("shapes.html", page, SHAPES_CONSTS, SHAPES_FUNCTIONS),
+                                           ("jazz.html", jazz, JAZZ_CONSTS, JAZZ_FUNCTIONS),
+                                           ("blues.html", blues, BLUES_CONSTS, BLUES_FUNCTIONS)):
+        parts = [re.search(FUNCTION.format("gridNote"), text, re.M | re.S)]
+        parts += [re.search(rf"^  const {c} = .*$", whole, re.M) for c in consts]
+        parts += [re.search(FUNCTION.format(f), whole, re.M | re.S) for f in functions]
+        if not all(parts):
+            missing = [n for n, m in zip(("gridNote", *consts, *functions), parts, strict=True) if not m]
+            return {k: ([f"docs/{name}: no {', '.join(missing)} in its main script"], 1, "") for k in kinds}
+        cut[name] = "\n".join(m.group(0) for m in parts)
     names = list(SHARP_NAMES)
     keys = [(t, minor) for t in range(12) for minor in (False, True)]
     corner = [5, 3]
@@ -4577,15 +4778,30 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                    for at in ([0, 0], corner) if at != corner or t in (0, 9)]
     seventh_cases = [((r, s), [0, 0], m, 0, False) for s in shapes.FOUR for r in range(12) for m in SHAPE_MEASURES]
     seventh_cases += [((t, "m7" if minor else "maj7"), [0, 0], m, t, minor) for t, minor in keys for m in SHAPE_MEASURES]
-    path_cases = [(p, t, minor) for t, minor in keys for p in range(len(shapes.PROGRESSIONS))]
-    done = subprocess.run([node, "-e", SHAPES_RUNNER], input=json.dumps({
-        "code": "\n".join(m.group(0) for m in parts), "theory": shared_files(docs)["theory"], "names": names,
-        "shapes": shape_cases, "sevenths": seventh_cases, "paths": path_cases}),
-        capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        return {k: ([f"docs/shapes.html's figures failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, "")
-                for k in kinds}
-    got = json.loads(done.stdout)
+    path_cases = [(p, t, minor) for t, minor in keys for p in range(len(shapes.PROGRESSIONS + shapes.FORMS))]
+    got: dict = {}
+    tension_cases = [([int(k.chord.root), k.chord.shape], t, minor) for t, minor in keys
+                     for k in shapes.key_sevenths(PitchClass(t), "minor" if minor else "major")]
+    ladder_cases = [(i, t, minor) for t, minor in keys for i in range(len(variations.STARTS))]
+    upper_cases = [(k, t, minor) for t, minor in keys for k in range(len(shapes.UPPER_STRUCTURES))]
+    bar_cases = [(i, t) for t in range(12) for i in range(len(shapes.BLUES_FORMS))]
+    under = sorted({(int(c.root), c.shape) for t in range(12) for f in shapes.BLUES_FORMS
+                    for bar in shapes.blues_bars(f, PitchClass(t)) for c in bar})
+    blue_cases = [([int(up(PitchClass(t), Interval(d))), "7"], t, sc) for t in range(12) for d in (0, 5, 7)
+                  for sc in shapes.BLUES_SCALES]
+    blue_cases += [([r, s], 0, sc) for r, s in under for sc in shapes.BLUES_SCALES]
+    none = {"shapes": [], "sevenths": [], "paths": [], "tensions": [], "ladders": [], "uppers": [], "bars": [], "blues": []}
+    for name, runs in (("shapes.html", none | {"shapes": shape_cases, "sevenths": seventh_cases}),
+                       ("jazz.html", none | {"paths": path_cases, "tensions": tension_cases, "ladders": ladder_cases,
+                                             "uppers": upper_cases}),
+                       ("blues.html", none | {"bars": bar_cases, "blues": blue_cases})):
+        done = subprocess.run([node, "-e", SHAPES_RUNNER], input=json.dumps({
+            "code": cut[name], "theory": shared_files(docs)["theory"], "names": names, **runs}),
+            capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        if done.returncode:
+            return {k: ([f"docs/{name}'s figures failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, "")
+                    for k in kinds}
+        got |= {k: v for k, v in json.loads(done.stdout).items() if v}
     box = (-6, 6, -3, 3)
 
     def grid(tonic: int, at: list[int]) -> PitchClass:   # the note at [x, y] of the key's grid, by pads.note's steps
@@ -4701,11 +4917,11 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             bad.append(f"{where}: numeral {fig['numeral']}")
     more, m = one_grid("seventhFigure", seventh_cases, got["sevenths"], lambda x: (x[3], x[4]))
     out["sevenths"] = (bad + more, n + m, f"{len(seventh_cases)} figures")
-    # Figure C
+    # Figure J1 (Jazz)
     bad, n = [], 0
     for fig, (p, t, minor) in zip(got["paths"], path_cases, strict=True):
-        pr, tonic = shapes.PROGRESSIONS[p], PitchClass(t)
-        where = f"docs/shapes.html, progressionFigure {pr.name} in {names[t]} {'minor' if minor else 'major'}"
+        pr, tonic = (shapes.PROGRESSIONS + shapes.FORMS)[p], PitchClass(t)
+        where = f"docs/jazz.html, progressionFigure {pr.name} in {names[t]} {'minor' if minor else 'major'}"
         n += 1
         cs = shapes.progression(pr, tonic)
         if fig["name"] != pr.name or [c["chord"] for c in fig["chords"]] != [[int(c.root), c.shape] for c in cs]:
@@ -4715,6 +4931,8 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             k = memo["key_chord"](c, tonic, "major")
             if (row["name"], row["numeral"], row["borrowed"]) != (shapes.name(c, names), k.numeral, k.borrowed):
                 bad.append(f"{where}: chord {i + 1} {row['name']} {row['numeral']} {row['borrowed']}")
+            if row["guides"] != [int(x) for x in shapes.guide_tones(c)]:
+                bad.append(f"{where}: chord {i + 1}'s guide tones {row['guides']}, not shapes.guide_tones'")
             bad += foot_bad(f"{where}, chord {i + 1}", row["foot"], c, t, fig["chords"][i - 1]["foot"]["at"] if i else [0, 0])
         for mv, x in zip(fig["moves"], shapes.steps(pr, tonic), strict=True):
             exp = {"kept": [int(y) for y in x.kept], "halfSteps": x.half_steps, "largest": x.largest, "moves": moves_of(x.moves)}
@@ -4722,16 +4940,125 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             if any(mv[k] != v for k, v in exp.items()) or f"{x.half_steps} half step" not in mv["words"] or \
                     not all(v in mv["words"] for v in said):
                 bad.append(f"{where}: the move {mv['words']!r}, not shapes.steps' {exp}")
+        for i, (mv, ms) in enumerate(zip(fig["guideMoves"], shapes.guide_steps(pr, tonic), strict=True)):
+            a, b = shapes.guide_tones(cs[i]), shapes.guide_tones(cs[i + 1])
+            said = [f"{names[m.start]}→{names[m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in ms]
+            if mv["moves"] != moves_of(ms) or mv["kept"] != [int(x) for x in a if x in b] or not all(v in mv["words"] for v in said):
+                bad.append(f"{where}: the guide tones' move {mv['words']!r}, not shapes.guide_steps' {moves_of(ms)}")
         own = [([int(k.chord.root), k.chord.shape], k.numeral) for k in shapes.key_sevenths(tonic, "minor" if minor else "major")]
         if [(k["chord"], k["numeral"]) for k in fig["own"]] != own:
             bad.append(f"{where}: the key's sevenths {fig['own']}")
         bad += patch_bad(where, fig["patch"], t)
     more, m = one_grid("progressionFigure", path_cases, got["paths"], lambda x: (x[1], x[2]))
-    if len(re.findall(r'class="unheard"', page)) < 3:
-        bad.append("docs/shapes.html: a figure without its mark not yet heard")
+    # Figure J2 (Jazz): each of the key's sevenths, its tensions and their places
+    for fig, (c, t, minor) in zip(got["tensions"], tension_cases, strict=True):
+        n += 1
+        chord, mode = shapes.Chord(PitchClass(c[0]), c[1]), "minor" if minor else "major"
+        where = f"docs/jazz.html, tensionFigure {shapes.name(chord)} in {names[t]} {mode}"
+        want = shapes.key_tensions(chord, PitchClass(t), mode)
+        got_ts = fig["tensions"]
+        if want is None or got_ts is None or [(x["note"], x["name"], x["avoid"]) for x in got_ts] != \
+                [(int(w.note), w.name, w.avoid) for w in want]:
+            bad.append(f"{where}: tensions {got_ts}, not shapes.key_tensions' {want}")
+            continue
+        bad += foot_bad(where, fig["foot"], chord, t, [0, 0])
+        root = fig["foot"]["at"]
+        for x in got_ts:
+            d = lambda q: (q[0] - root[0]) ** 2 + 3 * (q[1] - root[1]) ** 2  # noqa: E731
+            fits = [[a, b] for b in range(box[3], box[2] - 1, -1) for a in range(box[0], box[1] + 1)
+                    if inside([a, b]) and grid(t, [a, b]) == x["note"]]
+            if x["at"] not in fits or d(x["at"]) != min(map(d, fits)):
+                bad.append(f"{where}: the tension {x['name']} drawn at {x['at']}, not the nearest copy of its note")
+        if all(not x["avoid"] for x in got_ts) != ("no avoid note" in fig["say"]):
+            bad.append(f"{where}: the words {fig['say']!r} do not say its avoid notes")
+    # Figure J3 (Jazz): each start up the ladder in the 24 keys, against variations.ladder written from the major home
+    for fig, (i, t, minor) in zip(got["ladders"], ladder_cases, strict=True):
+        n += 1
+        st = variations.STARTS[i]
+        home = next(PitchClass(h) for h in range(12) if up(PitchClass(h), moves.MINOR_HOME) == t) if minor else PitchClass(t)
+        where = f"docs/jazz.html, ladderFigure {st.name} in {names[t]} {'minor' if minor else 'major'}"
+        want = variations.ladder(st.tri, st.minor, st.loop)
+        if [r["id"] for r in fig["rungs"]] != [r.id for r in want]:
+            bad.append(f"{where}: rungs {[r['id'] for r in fig['rungs']]}")
+            continue
+        for r, w in zip(fig["rungs"], want, strict=True):
+            chords = [[int(up(home, c.root)), c.quality] for c in w.chart]
+            if [c["chord"] for c in r["chords"]] != chords or [k for k, c in enumerate(r["chords"]) if c["added"]] != list(w.changed):
+                bad.append(f"{where}, {r['id']}: {[c['chord'] for c in r['chords']]}, not variations.ladder's {chords} {w.changed}")
+                continue
+            for k, c in enumerate(r["chords"]):
+                bad += foot_bad(f"{where}, {r['id']} chord {k + 1}", c["foot"], shapes.Chord(PitchClass(c["chord"][0]), c["chord"][1]), t,
+                                r["chords"][k - 1]["foot"]["at"] if k else [0, 0])
+        bad += patch_bad(where, fig["patch"], t)
+    # Figure J5 (Jazz): the nine upper structures over the key's V7 in the 24 keys, against shapes.upper_structures
+    for fig, (k, t, minor) in zip(got["uppers"], upper_cases, strict=True):
+        n += 1
+        root = up(PitchClass(t), Interval(7))
+        u = shapes.upper_structures(root)[k]
+        where = f"docs/jazz.html, upperFigure {u.label} in {names[t]} {'minor' if minor else 'major'}"
+        if (fig["label"], fig["dom"], fig["triad"], fig["tensions"], fig["names"]) !=                 (u.label, [int(root), "7"], [int(u.triad.root), u.triad.shape], [int(x) for x in u.tensions], u.names):
+            bad.append(f"{where}: {fig['label']} {fig['triad']} {fig['tensions']}, not shapes.upper_structures' {u}")
+            continue
+        bad += foot_bad(f"{where}, the dominant", fig["domFoot"], shapes.Chord(root, "7"), t, [0, 0])
+        bad += foot_bad(f"{where}, the triad", fig["triadFoot"], u.triad, t, fig["domFoot"]["at"])
+        if not all(f"{nm} ({names[int(x)]})" in fig["say"] for nm, x in zip(u.names, u.tensions, strict=True)):
+            bad.append(f"{where}: the words {fig['say']!r} do not name what it adds")
+        bad += patch_bad(where, fig["patch"], t)
+    if len(re.findall(r'class="unheard"', page)) < 2 or 'class="unheard"' not in jazz:
+        bad.append("docs/shapes.html or jazz.html: a figure without its mark not yet heard")
     if ".sh-wrap svg .mv-dots { pointer-events: auto; }" not in page:   # the other figures' dots let clicks through
         bad.append("docs/shapes.html: its notes are not buttons (the shared .mv-dots pass clicks through)")
     out["shape paths"] = (bad + more, n + m + 1, f"{len(path_cases)} figures")
+    # Figures B1 and B3 (Blues): every form on the 12 home notes, against shapes.blues_bars and key_chord
+    bad, n = [], 0
+    for fig, (i, t) in zip(got["bars"], bar_cases, strict=True):
+        n += 1
+        f, tonic = shapes.BLUES_FORMS[i], PitchClass(t)
+        where = f"docs/blues.html, barsFigure {f.name} on {names[t]}"
+        want = shapes.blues_bars(f, tonic)
+        if fig["name"] != f.name or [[c["chord"] for c in bar] for bar in fig["bars"]] != \
+                [[[int(c.root), c.shape] for c in bar] for bar in want]:
+            bad.append(f"{where}: the bars {[[c['chord'] for c in bar] for bar in fig['bars']]}, not shapes.blues_bars'")
+            continue
+        flat = [c for bar in fig["bars"] for c in bar]
+        for k, (row, c) in enumerate(zip(flat, [c for bar in want for c in bar], strict=True)):
+            if (row["name"], row["numeral"]) != (shapes.name(c, names), memo["key_chord"](c, tonic, "major").numeral):
+                bad.append(f"{where}: chord {k + 1} {row['name']} {row['numeral']}")
+            bad += foot_bad(f"{where}, chord {k + 1}", row["foot"], c, t, flat[k - 1]["foot"]["at"] if k else [0, 0])
+        if all(c.shape == "7" for bar in want for c in bar) != fig["say"].startswith("Every chord is a dominant seventh"):
+            bad.append(f"{where}: the words {fig['say']!r} do not say whether every chord is a dominant seventh")
+        bad += patch_bad(where, fig["patch"], t)
+    more, m = one_grid("barsFigure", bar_cases, got["bars"], lambda x: (x[1], False))
+    bad += more
+    n += m
+    # Figure B2 (Blues): the notes of both blues scales over I7, IV7 and V7 in the 12 keys and over every chord of the
+    # forms in C, against shapes.blue_notes; each note of the chord where the drawing has it, another at the nearest copy
+    for fig, (c, t, sc) in zip(got["blues"], blue_cases, strict=True):
+        n += 1
+        chord = shapes.Chord(PitchClass(c[0]), c[1])
+        where = f"docs/blues.html, blueFigure {shapes.name(chord)} under the {sc} scale on {names[t]}"
+        want = shapes.blue_notes(chord, PitchClass(t), sc)
+        if [(x["note"], x["name"], x["role"]) for x in fig["notes"]] != [(int(w.note), w.name, w.role) for w in want]:
+            bad.append(f"{where}: notes {fig['notes']}, not shapes.blue_notes' {want}")
+            continue
+        bad += foot_bad(where, fig["foot"], chord, t, [0, 0])
+        root = fig["foot"]["at"]
+        own = {n_["pc"]: n_["at"] for n_ in fig["foot"]["notes"]}
+        for x in fig["notes"]:
+            d = lambda q: (q[0] - root[0]) ** 2 + 3 * (q[1] - root[1]) ** 2  # noqa: E731
+            fits = [[a, b] for b in range(box[3], box[2] - 1, -1) for a in range(box[0], box[1] + 1)
+                    if inside([a, b]) and grid(t, [a, b]) == x["note"]]
+            if x["note"] in own and x["at"] != own[x["note"]]:
+                bad.append(f"{where}: the chord's note {x['name']} drawn at {x['at']}, not where the chord has it")
+            elif x["note"] not in own and (x["at"] not in fits or d(x["at"]) != min(map(d, fits))):
+                bad.append(f"{where}: the note {x['name']} drawn at {x['at']}, not the nearest copy of its note")
+        blue = up(chord.root, Interval(4)) in shapes.notes(chord) and any(w.role == "rub" and w.name == "♯9" for w in want)
+        if blue != ("the blue third" in fig["say"]):
+            bad.append(f"{where}: the words {fig['say']!r} do not name the blue third")
+        bad += patch_bad(where, fig["patch"], t)
+    if blues.count('class="unheard"') < 3:
+        bad.append("docs/blues.html: a figure without its mark not yet heard")
+    out["blues"] = (bad, n, f"{len(bar_cases)} forms and {len(blue_cases)} chords under a scale")
     return out
 
 
@@ -7442,6 +7769,11 @@ def main():
                          f"{tours_size}: the chords of triads.tour from every chord, what each step says with the key "
                          "stretch of triads.key_stretch and its numerals, the 24 chords once on a patch that no tour "
                          "moves, each arrow across the side of the notes kept; drawn as buttons, Play once)", args.verbose))
+    gollin_bad, gollin_n, gollin_size = check_gollin_figure(node, page.parent)
+    passed.append(report("gollin", gollin_bad, gollin_n, f" (the theory guide's gollinFigure on {gollin_size}: the block's "
+                         "notes and tetrahedra (shapes.gollin_note, gollin_chord), its chords lit round the one chosen "
+                         "(shapes.seventh_flips), the same block for every choice, two tetrahedra at most an edge apart, "
+                         "the chain three and two notes kept in turn, the words, the name tags clear of each other and the notes)", args.verbose))
     dance_bad, dance_n, dance_size = check_dance_figure(node, page.parent)
     passed.append(report("dance", dance_bad, dance_n, f" (the theory guide's danceFigure on {dance_size}: the ring of "
                          "triads.ring, the 48 lines of triads.neighbours, the chords one half step from the one clicked, "
@@ -7499,8 +7831,11 @@ def main():
                         "mirror; the drawing of shapes.footprint on the key's patch, nearest the place asked"),
                        ("sevenths", "the others of shapes.ranked under each measure, with notes kept, half steps, largest voice, "
                         "voices, numeral and borrowing (shapes.key_chord)"),
-                       ("shape paths", "the presets' chords, numerals, drawings and moves (shapes.progression, steps), the "
-                        "key's sevenths")):
+                       ("shape paths", "the Jazz tab's presets: chords, numerals, guide tones, drawings and moves "
+                        "(shapes.progression, steps, guide_tones, guide_steps), the key's sevenths; its tensions "
+                        "(shapes.key_tensions), each at the nearest copy of its note; its upper structures over V7 (shapes.upper_structures)"),
+                       ("blues", "the Blues tab's twelve-bar forms on the 12 home notes (shapes.blues_bars, key_chord), each chord "
+                        "drawn near the one before; both blues scales over each chord (shapes.blue_notes), each note at its place")):
         bad_, n_, size_ = shapes_runs[kind]
         passed.append(report(kind, bad_, n_, f" (docs/shapes.html on {size_}: {what}; one grid per key)", args.verbose))
     keys_runs = check_keys_page(node, page.parent)

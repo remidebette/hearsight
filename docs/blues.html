@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blues · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" aria-current="page" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#twelve-bars">The twelve bars</a></li>
+    <li><a href="#blues-scale">The blues scale over the chords</a></li>
+    <li><a href="#more-forms">More blues: minor, jazz, bebop, Bird</a></li>
+    <li><a href="proofs.html#sources">Sources ↗</a></li>
+    <li><a href="proofs.html#proved-blues">What is proved ↗</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Blues</h1>
+  <p class="sub">Three chords in twelve bars, and a scale of six notes that rubs against them.</p>
+</header>
+
+<h2 id="twelve-bars">The twelve bars</h2>
+<p>The <strong>twelve-bar blues</strong>: four bars of I, two of IV, two of I, then V, IV, I. Every chord is a dominant
+seventh, even I, so no chord sounds fully at rest.</p>
+<figure id="tb-fig">
+<p class="loopbar" id="tb-view" role="group" aria-label="The form"><button type="button" data-quick="0" aria-pressed="true">Basic</button><button type="button" data-quick="1" aria-pressed="false">Quick change</button></p>
+<div class="bl-bars" id="tb-bars" role="group" aria-label="The twelve bars"></div>
+<div class="sh-wrap"><svg id="tb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="tb-t"><title id="tb-t">The Tonnetz of the key, the chord of the bar lit and the one before it dimmed</title></svg></div>
+<p class="keybar"><button type="button" id="tb-play" data-seq data-label="Play the twelve bars">Play the twelve bars</button></p>
+<p class="say" id="tb-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure B1</strong> <b class="cap">Try</b> play the twelve bars as a loop, then switch to <em>Quick change</em>: IV7 comes in bar 2 and V7 in bar 12.<br><b class="cap cap-ear">Listen for</b> every chord is a dominant seventh: does bar 11 still sound like home?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The basic blues, three dominant
+sevenths: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-2, p. 221; the I chord a dominant
+seventh, p. 219; the quick change, IV7 in bar 2 and V7 in bar 12, Fig. 10-3, p. 221. All dominant sevenths that fit
+no one key: Open Music Theory, version 2, “Blues Harmony”, p. 569. The chord symbols are written on the key's home
+note and spelled our way. That every chord of both is a dominant seventh is proved in the spec
+(<a href="proofs.html#proved-blues">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the bars on the grid</summary>
+<p>On the Tonnetz, I7, IV7 and V7 are three triangles a fifth apart along one row, each with its ♭7 a minor third past
+its fifth. The form stays on I7 for four bars, moves to IV7 and back, then reaches V7 in bar 9 and comes down through
+IV7 to I7. With the quick change, bar 2 already visits IV7, and bar 12 turns round on V7 back to the top.</p>
+</details>
+
+<h2 id="blues-scale">The blues scale over the chords</h2>
+<p>The <strong>blues scale</strong> is 1 ♭3 4 ♯4 5 ♭7: in C, C E♭ F F♯ G B♭. The same scale is played over all three
+chords, though some of its notes rub a half step against them. Those clashes are the <strong id="blue-notes">blue
+notes</strong>: above all ♭3 against the chord's 3.</p>
+<figure id="bs-fig">
+<p class="keybar" id="bs-chords" role="group" aria-label="The chord under the scale"></p>
+<p class="loopbar" id="bs-scales" role="group" aria-label="The scale"><button type="button" data-scale="blues" aria-pressed="true">Blues scale</button><button type="button" data-scale="major blues" aria-pressed="false">Major blues scale</button></p>
+<div class="sh-wrap"><svg id="bs-svg" viewBox="0 0 356 314" role="group" aria-labelledby="bs-t"><title id="bs-t">The Tonnetz of the key, the chord lit and the scale's other notes ringed round it, those that rub dashed</title></svg></div>
+<p class="keybar" id="bs-notes" role="group" aria-label="A note of the scale over the chord"></p>
+<p class="keybar"><button type="button" id="bs-run" data-seq data-label="Play the scale">Play the scale</button><button type="button" id="bs-bars" data-seq data-label="Play over the twelve bars">Play over the twelve bars</button></p>
+<p class="say" id="bs-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure B2</strong> <b class="cap">Try</b> on I7, tap ♭3 (E♭ in C): it rubs against the chord's E. Then pick IV7 and tap it again: now it is the chord's own ♭7.<br><b class="cap cap-ear">Listen for</b> over I7, play ♭3 then 5, and 1 alone: does the ♭3 sound wrong, or blue?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The blues scale and its steps
+(minor third, whole step, half step, half step, minor third, whole step): M. Levine, <em>The Jazz Theory Book</em>, Sher
+Music, 1995, Fig. 10-1, p. 219, and Fig. 10-11, p. 231, with p. 230; one blues-scale line over C7, F7 and G7 alike,
+which theory does not explain, pp. 233–234. The minor pentatonic with a chromatic passing note, the major blues scale
+as its rotation, and blue notes as the clashes of ♭3 with 3 and ♭7 with 7: Open Music Theory, version 2, “Blues
+Melodies and the Blues Scale”, pp. 573–575. Blue notes pitched between ♭3 and 3, and no agreed definition of the blues
+scale: D. Temperley, <em>The Musical Language of Rock</em>, Oxford University Press, 2018, §5.4, p. 105, and p. 21,
+n. 3. Blue notes clashing with the dominant seventh under them: D. Tymoczko, <em>A Geometry of Music</em>, Oxford
+University Press, 2011, §10.6, p. 374. Which notes rub (a half step from a note of the chord, either way) and their
+names above the root are our rule, proved in the spec on every home note
+(<a href="proofs.html#proved-blues">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the three chords, note by note</summary>
+<p>Over C7, the scale's C, G and B♭ are the chord's; E♭, F and F♯ rub. Over F7, C, E♭ and F are the chord's, G is a
+plain colour (the 9th), F♯ and B♭ rub. Over G7 only F and G belong; C, E♭, F♯ and B♭ all rub: the scale rubs most
+against V7.</p>
+<p>The <strong>major blues scale</strong>, 1 2 ♭3 3 5 6, holds the ♭3 and the 3 side by side: play them in a row for the
+classic slide. In rock melodies, the ♭3 tends to sit near 5 and the 3 near 1 and at the ends of lines (Temperley,
+pp. 101–104).</p>
+</details>
+
+<h2 id="more-forms">More blues: minor, jazz, bebop, Bird</h2>
+<p>Each variant keeps the twelve bars and the landmarks: I in bar 1, IV in bar 5, back home in bar 11. In between, the
+minor blues darkens the chords, and the jazz forms fill the bars with <a class="term" data-term="two-five" href="moves.html">two-fives</a>.</p>
+<figure id="mb-fig">
+<p class="keybar" id="mb-presets" role="group" aria-label="The form"></p>
+<div class="bl-bars" id="mb-bars" role="group" aria-label="The twelve bars"></div>
+<div class="sh-wrap"><svg id="mb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="mb-t"><title id="mb-t">The Tonnetz of the key, the chord of the bar lit and the one before it dimmed</title></svg></div>
+<p class="keybar"><button type="button" id="mb-play" data-seq data-label="Play the twelve bars">Play the twelve bars</button></p>
+<p class="say" id="mb-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure B3</strong> <b class="cap">Try</b> play the minor blues, then the Bird blues, and watch its roots fall bar after bar through bars 1 to 9.<br><b class="cap cap-ear">Listen for</b> in the minor blues, bars 9 to 11 go ♭VI7 V7 i: does it land harder than V IV I?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>M. Levine, <em>The Jazz Theory
+Book</em>, Sher Music, 1995, ch. 10: the quick change, Fig. 10-3, p. 221; the bebop blues, Fig. 10-4, p. 222, its
+tritone sub in bar 4, its two-fives falling by half steps and its turnaround, p. 222; the minor blues, Fig. 10-5,
+p. 224, bars 9–11 ♭VI V I, p. 225; the descending blues, Fig. 10-9, p. 228 (“Bird blues” is its common name), its
+major seventh first chord, its falling roots and its two-fives, p. 228. The jazz blues built by the rules of a grammar
+of jazz chords: M. J. Steedman, “A Generative Grammar for Jazz Chord Sequences”, <em>Music Perception</em> 2(1), 1984,
+rules 0–3, pp. 61–64, and rule 6, p. 68. Minor sevenths on i and iv, V a dominant: Open Music Theory, version 2,
+“Blues Harmony”, p. 570; two-fives in the jazz blues, p. 571. Ours: the forms written on the key's home note, the
+minor blues' plain minor chords drawn as minor sevenths and its altered dominants as plain sevenths
+(<a href="proofs.html#proved-blues">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the forms, bar by bar</summary>
+<p><strong>Minor blues</strong>: i7 i7 i7 I7, iv7 iv7 i7 i7, ♭VI7 V7 i7 V7. Bar 4's I7 leads to iv as a V7 would.</p>
+<p><strong>Jazz blues</strong> (Steedman's rules): I7, IV7, I7, v7 I7 (a two-five to IV), IV7, ♯IV°7 (a passing
+diminished chord), I7, VI7, ii7, V7, I7 VI7, ii7 V7.</p>
+<p><strong>Bebop blues</strong>: the same frame, but bar 4 takes ♭ii7 ♭V7 (D♭m7 G♭7 in C), the tritone sub of v7 I7, and bars 6–8
+fall by half steps, iv7 ♭VII7, iii7 vi7, ♭iii7 ♭VI7, down to ii7 in bar 9.</p>
+<p><strong>Bird blues</strong>: Imaj7, viiø7 III7, vi7 ♭VI7, v7 I7, IV7, iv7 ♭VII7, iii7 VI7, ♭iii7 ♭VI7, ii7, V7,
+I VI7, ii7 V7: a two-five in nearly every bar, each a step lower.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): in the jazz blues, is the ♯IV°7 in bar 6 a passing chord or
+a surprise?</p>
+</details>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="jazz.html"><small>Next</small>Jazz</a></nav>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script>
+// The figures of the Blues tab: the twelve bars (B1, Theory.BLUES_FORMS' basic blues and quick change), the blues scale
+// over the chords (B2, Theory.bluesScale and blueNotes) and more twelve-bar forms (B3). The music theory is
+// hearsight/webui/theory.js's (Theory: BLUES_FORMS, bluesBars, BLUES_SCALES, bluesScale, blueNotes, keyChord,
+// footprint, shapeTriangles, shapeLines, ringed, keyOfScale); the key, the sound and the grid's notes are
+// docs/theory_pages.js's (g); this page's own rules are its drawings, the same as those of docs/jazz.html: the patch of
+// the grid round the key's home note (SH_BOX) and where a chord's drawing is put on it (place).
+TheoryPages.run(function (g) {
+  const { sound, playKey, stopExtra, playSeq, gridNote, homeMarks } = g;
+  let names = g.names;
+  const SH = Theory.TABLES.shapeTables;
+  // The patch of the grid: [half edges across, rows up], the key's home note at [0, 0]; it holds every shape on every
+  // root (checked): the same grid whatever chord is chosen
+  const SH_BOX = { left: -6, right: 6, bottom: -3, top: 3 };
+  const W = 54, H = 47, M = 16;
+  const asGrid = (p) => [p[0] - p[1], p[0] + p[1]];   // a pad (up-right, up-left) as [half edges across, rows up]
+  const keyOf = (ps) => ps.map((a) => a.join(",")).sort().join(" ");
+  const inBox = (p) => p[0] >= SH_BOX.left && p[0] <= SH_BOX.right && p[1] >= SH_BOX.bottom && p[1] <= SH_BOX.top;
+  const list = (xs, and = (a, b) => `${a} and ${b}`) => (xs.length < 2 ? xs.join("") : and(xs.slice(0, -1).join(", "), xs[xs.length - 1]));
+  // A chord for the shared sound: its root, shape and whether minor or diminished (theory.kind of the shape)
+  const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
+  // The grid of the key: its triangles (major up, minor down) and its notes, by gridNote
+  function gridPatch(tonic) {
+    const tris = [], notes = [], b = SH_BOX;
+    for (let y = b.bottom; y < b.top; y++) for (let x = b.left; x + 2 <= b.right; x++) {
+      const up = (x - y) % 2 === 0;
+      tris.push({ root: gridNote(tonic, up ? [x, y] : [x, y + 1]), min: !up,
+        corners: up ? [[x, y], [x + 1, y + 1], [x + 2, y]] : [[x, y + 1], [x + 1, y], [x + 2, y + 1]] });
+    }
+    for (let y = b.bottom; y <= b.top; y++) for (let x = b.left; x <= b.right; x++) if ((x - y) % 2 === 0) notes.push({ pc: gridNote(tonic, [x, y]), at: [x, y] });
+    return { box: b, tris, notes };
+  }
+  // Where the chord c ([root, shape]) is drawn on the key's grid: the copy of its root, with its whole drawing
+  // (Theory.footprint) on the patch, nearest the place `prefer` (rows weigh as the drawing's height), the first from
+  // the top left on a tie. Its notes [{pc, at, root, ringed}], the triangles inside it and its other sides
+  // (Theory.shapeTriangles, shapeLines, ringed), as places on the grid
+  function place(c, tonic, prefer) {
+    const offs = Theory.footprint(c[1]).map(asGrid);
+    let at = null, best = Infinity;
+    for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+      if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== c[0] || !offs.every((o) => inBox([x + o[0], y + o[1]]))) continue;
+      const d = (x - prefer[0]) ** 2 + 3 * (y - prefer[1]) ** 2;
+      if (d < best) { best = d; at = [x, y]; }
+    }
+    const move = (p) => { const q = asGrid(p); return [at[0] + q[0], at[1] + q[1]]; };
+    const ring = new Set(Theory.ringed(c[1]).map((p) => move(p).join(",")));
+    return { at, notes: Theory.footprint(c[1]).map((p, i) => ({ pc: Theory.shapeNotes(c)[i], at: move(p), root: i === 0, ringed: ring.has(move(p).join(",")) })),
+      tris: Theory.shapeTriangles(c[1]).map((t) => ({ key: keyOf(Theory.triangleCorners(t).map(move)), triad: [Theory.up(c[0], t.triad[0]), t.triad[1]] })),
+      lines: Theory.shapeLines(c[1]).map(([p, q]) => [move(p), move(q)]) };
+  }
+  const CENTRE = [0, 0];
+  const px = (a) => M + (a[0] - SH_BOX.left) * W / 2, py = (a) => M + (SH_BOX.top - a[1]) * H;
+  // The grid drawn: every triangle and note; `lit`: drawings [{foot, cls}] painted over it (cls "on" the chord, "past"
+  // the one before, "snd" sounding)
+  function drawGrid(svgEl, patch, lit, title) {
+    const width = 2 * M + (SH_BOX.right - SH_BOX.left) * W / 2, height = 2 * M + (SH_BOX.top - SH_BOX.bottom) * H;
+    svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const filled = new Map(), notes = new Map();
+    const first = (cls) => cls === "on" || cls === "snd";   // over the others (snd, sounding, drawn last, over on)
+    for (const { foot, cls } of lit) {
+      for (const t of foot.tris) if (!filled.has(t.key) || first(cls)) filled.set(t.key, cls);
+      for (const n of foot.notes) if (!notes.has(n.at.join(",")) || first(cls)) notes.set(n.at.join(","), { cls, n });
+    }
+    let tris = "", lines = "", dots = "";
+    patch.tris.forEach((t, k) => {
+      const key = keyOf(t.corners), cls = filled.has(key) ? ` fp ${filled.get(key)}` : "";
+      tris += `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="tr${t.min ? " min" : ""}${cls}" ` +
+        `data-k="${k}" data-chord="${t.root}${t.min ? "m" : "M"}"/>`;
+    });
+    for (const { foot, cls } of lit) for (const [p, q] of foot.lines)
+      lines += `<line x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}" class="sh-line ${cls}"/>`;
+    for (const n of patch.notes) {
+      const k = n.at.join(","), on = notes.get(k), cls = on ? ` in ${on.cls}${on.n.root ? " root" : ""}${on.n.ringed ? " ringed" : ""}` : "";
+      dots += `<g class="nd${cls}" data-pc="${n.pc}" data-at="${k}" role="button" tabindex="0" aria-label="${names[n.pc]}"><circle cx="${px(n.at)}" cy="${py(n.at)}" r="12"/>` +
+        `<text x="${px(n.at)}" y="${py(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
+    }
+    svgEl.innerHTML = `<title>${Util.esc(title)}</title><g>${tris}</g><g>${lines}</g><g class="mv-dots">${dots}</g>`;
+    homeMarks(svgEl);
+  }
+
+  // ---------------------------------------------------------------- the twelve bars (figures B1 and B3)
+  // barsFigure: the form f of Theory.BLUES_FORMS on the home note `tonic`, named with `names`: its twelve bars
+  // (Theory.bluesBars), each chord with its name, its numeral in the major key on `tonic` (Theory.keyChord) and its
+  // drawing (the first near the middle, each next near the one before: place), and the words: whether every chord is
+  // a dominant seventh, and the chords it uses. Pure: scripts/guide_page_test.py runs it in Node for every form in the
+  // 24 keys against shapes.blues_bars and key_chord.
+  function barsFigure(f, tonic, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+    const and = (a, b) => t("{a} and {b}", { a, b });
+    let prefer = CENTRE;
+    const bars = Theory.bluesBars(f, tonic).map((bar) => bar.map((c) => {
+      const foot = place(c, tonic, prefer);
+      prefer = foot.at;
+      return { chord: c, name: Theory.shapeName(c, names), numeral: Theory.keyChord(c, tonic, "major").numeral, foot };
+    }));
+    const all = bars.flat(), used = [...new Set(all.map((c) => c.name))];
+    const say = all.every((c) => c.chord[1] === "7") ? t("Every chord is a dominant seventh: {chords}.", { chords: list(used, and) })
+      : t("{count} chords in twelve bars: {chords}.", { count: used.length, chords: used.join(" ") });
+    return { name: f.name, bars, patch: gridPatch(tonic), say };
+  }
+  // Half a bar's time: a bar of one chord sounds it for the whole bar, a bar of two chords one each half
+  const HALF = 650;
+  // The steps of the twelve bars for playSeq, two a bar (each step's bar and chord in it), played in `key`
+  const barSteps = (f, key) => f.bars.flatMap((bar, b) => (bar.length === 2
+    ? bar.map((c, k) => ({ chord: chordObj(c.chord), key, bar: b, k }))
+    : [{ chord: chordObj(bar[0].chord), key, bar: b, k: 0, play: () => sound(chordObj(bar[0].chord), key, 2 * HALF / 1000) },
+       { chord: chordObj(bar[0].chord), key, bar: b, k: 0, play: () => {} }]));
+  // A figure of twelve bars: its bar buttons, the grid (the chord of the bar lit, the one before dimmed), Play as a loop.
+  // `id` the prefix of its elements, formOf() its form
+  function twelveBars(id, formOf) {
+    const st = { bar: 0, k: 0, fig: null, playing: false };
+    const el = (s) => document.getElementById(`${id}-${s}`);
+    const flat = () => st.fig.bars.flatMap((bar, b) => bar.map((c, k) => ({ c, b, k })));
+    function render() {
+      const f = barsFigure(formOf(), g.tonic, names);
+      st.fig = f;
+      if (!f.bars[st.bar][st.k]) st.k = 0;
+      el("bars").innerHTML = f.bars.map((bar, b) => `<div class="bl-bar"><small>${b + 1}</small>` + bar.map((c, k) => {
+        const now = b === st.bar && k === st.k;
+        return `<button type="button" data-bar="${b}" data-k="${k}" class="${st.playing && now ? "snd" : ""}" aria-pressed="${now}">` +
+          `${Util.esc(c.name)} <small>${Util.esc(c.numeral)}</small></button>`; }).join("") + "</div>").join("");
+      const order = flat(), i = order.findIndex((x) => x.b === st.bar && x.k === st.k), before = order[(i + order.length - 1) % order.length].c;
+      const now = f.bars[st.bar][st.k], lit = [];
+      if (before.name !== now.name) lit.push({ foot: before.foot, cls: "past" });
+      lit.push({ foot: now.foot, cls: "on" });
+      if (st.playing) lit.push({ foot: now.foot, cls: "snd" });
+      drawGrid(el("svg"), f.patch, lit, `${f.name}: ${GuideSite.t("bar {n}", { n: st.bar + 1 })}, ${now.name}`);
+      el("say").textContent = GuideSite.t("Bar {n} of 12: {chord} ({numeral}).", { n: st.bar + 1, chord: now.name, numeral: now.numeral }) + " " + f.say;
+    }
+    const playBtn = el("play");
+    el("fig").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b && b === playBtn) {
+        if (g.extra && g.extra[id]) { stopExtra(); return; }
+        playSeq(barSteps(st.fig, playKey()), true, (s) => { st.playing = true; st.bar = s.bar; st.k = s.k; render(); },
+          () => { st.playing = false; render(); playBtn.textContent = playBtn.dataset.label; }, HALF);
+        g.extra[id] = true;
+        playBtn.textContent = GuideSite.t("Stop");
+        return;
+      }
+      stopExtra();   // a tap elsewhere on the figure stops what plays (one sequence at a time on the page)
+      if (!b || b.dataset.bar === undefined) return;
+      st.bar = +b.dataset.bar; st.k = +b.dataset.k;
+      render();
+      sound(chordObj(st.fig.bars[st.bar][st.k].chord), playKey());
+    });
+    return { st, render, reset() { st.bar = 0; st.k = 0; } };
+  }
+  // Figure B1: the basic blues, or with the quick change
+  const BF = Theory.BLUES_FORMS;
+  let quick = false;
+  const tb = twelveBars("tb", () => BF[quick ? 1 : 0]);
+  document.getElementById("tb-view").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.quick === undefined) return;
+    stopExtra();
+    quick = b.dataset.quick === "1";
+    for (const x of document.querySelectorAll("#tb-view [data-quick]")) x.setAttribute("aria-pressed", String((x.dataset.quick === "1") === quick));
+    tb.render();
+  });
+  // Figure B3: the other forms
+  let preset = 1;
+  const mb = twelveBars("mb", () => BF[preset]);
+  function renderPresets() {
+    // the forms' names (shapes.BLUES_FORMS) in the page's language
+    const label = { "Quick change": GuideSite.t("Quick change"), "Minor blues": GuideSite.t("Minor blues"), "Jazz blues": GuideSite.t("Jazz blues"),
+      "Bebop blues": GuideSite.t("Bebop blues"), "Bird blues": GuideSite.t("Bird blues") };
+    document.getElementById("mb-presets").innerHTML = BF.slice(1).map((f, i) =>
+      `<button type="button" data-preset="${i + 1}" aria-pressed="${i + 1 === preset}">${Util.esc(label[f.name] || f.name)}</button>`).join("");
+  }
+  document.getElementById("mb-presets").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.preset === undefined) return;
+    stopExtra();
+    preset = +b.dataset.preset;
+    mb.reset();
+    renderPresets(); mb.render();
+  });
+
+  // ---------------------------------------------------------------- figure B2: the blues scale over the chords
+  // blueFigure: the chord c ([root, shape]) under the scale `scale` (Theory.BLUES_SCALES) on the home note `tonic`,
+  // named with `names`: the chord's drawing near the middle (place), each note of the scale (Theory.blueNotes) with
+  // its name above the root, its role (chord, tension, rub) and its place: a note of the chord where the drawing has
+  // it, another the copy on the patch nearest the chord's root (rows weighing as in place; the first from the top left
+  // on a tie); and the words, the blue third named where the chord has a major third the scale rubs against. Pure:
+  // scripts/guide_page_test.py runs it in Node for I7, IV7 and V7 and every chord of the forms, both scales, in the 24
+  // keys, against shapes.blue_notes.
+  function blueFigure(c, tonic, scale, names) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+    const and = (a, b) => t("{a} and {b}", { a, b });
+    const foot = place(c, tonic, CENTRE);
+    const near = (pc) => { let at = null, best = Infinity;
+      for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+        if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== pc) continue;
+        const d = (x - foot.at[0]) ** 2 + 3 * (y - foot.at[1]) ** 2;
+        if (d < best) { best = d; at = [x, y]; }
+      }
+      return at; };
+    const notes = Theory.blueNotes(c, tonic, scale).map((b) => { const own = foot.notes.find((n) => n.pc === b.note);
+      return { note: b.note, name: b.name, role: b.role, at: own ? own.at : near(b.note) }; });
+    const name = Theory.shapeName(c, names), said = (b) => `${names[b.note]} (${b.name})`;
+    const of = (role) => list(notes.filter((b) => b.role === role).map(said), and);
+    const has = (role) => notes.some((b) => b.role === role);
+    const parts = [has("chord") ? t("the chord's {notes}", { notes: of("chord") }) : "", has("tension") ? t("colour {notes}", { notes: of("tension") }) : "",
+      has("rub") ? t("rubbing a half step {notes}", { notes: of("rub") }) : ""].filter(Boolean).join("; ");
+    const third = Theory.up(c[0], 4), blue = notes.find((b) => b.role === "rub" && b.name === "♯9" && Theory.shapeNotes(c).includes(third));
+    return { chord: c, name, scale, notes, foot, patch: gridPatch(tonic),
+      say: (scale === "blues" ? t("{chord} under the blues scale: {parts}.", { chord: name, parts }) : t("{chord} under the major blues scale: {parts}.", { chord: name, parts })) +
+        (blue ? " " + t("{blue} against {third}: the blue third.", { blue: names[blue.note], third: names[third] }) : "") };
+  }
+  const bs = { chord: null, scale: "blues", fig: null, playing: -1, over: false };
+  // The key the pads show for this figure: the scale on the home note (Theory.keyOfScale)
+  const bluesKey = () => Theory.keyOfScale(g.tonic, Theory.bluesScale(g.tonic, bs.scale));
+  const threeChords = () => [0, 5, 7].map((d) => /** @type {[number, string]} */ ([Theory.up(g.tonic, d), "7"]));
+  function renderBlue() {
+    if (!bs.chord) bs.chord = threeChords()[0];
+    const f = blueFigure(bs.chord, g.tonic, bs.scale, names);
+    bs.fig = f;
+    document.getElementById("bs-chords").innerHTML = threeChords().map((c, i) => `<button type="button" data-bs-chord="${i}" aria-pressed="${c.join() === bs.chord.join()}">` +
+      `${["I7", "IV7", "V7"][i]} <small>${Util.esc(Theory.shapeName(c, names))}</small></button>`).join("");
+    for (const x of document.querySelectorAll("#bs-scales [data-scale]")) x.setAttribute("aria-pressed", String(x.dataset.scale === bs.scale));
+    const svg = document.getElementById("bs-svg");
+    drawGrid(svg, f.patch, [{ foot: f.foot, cls: "on" }, ...(bs.over ? [{ foot: f.foot, cls: "snd" }] : [])], f.say);
+    for (const b of f.notes) {
+      const dot = svg.querySelector(`.nd[data-at="${b.at.join(",")}"]`);
+      if (dot) dot.classList.add("scale", ...(b.role === "chord" ? [] : ["tension"]), ...(b.role === "rub" ? ["rub"] : []));
+    }
+    const role = { chord: GuideSite.t("in the chord"), tension: GuideSite.t("colour"), rub: GuideSite.t("rubs") };
+    document.getElementById("bs-notes").innerHTML = f.notes.map((b, i) => `<button type="button" data-bs-note="${i}" class="${b.role}${bs.playing === i ? " snd" : ""}">` +
+      `${Util.esc(names[b.note])} <small>${Util.esc(b.name)} · ${role[b.role]}</small></button>`).join("");
+    document.getElementById("bs-say").textContent = f.say;
+  }
+  // The chord with one note of the scale on top, its root low, on the pads in the scale's key
+  function hearNote(c, note) {
+    g.soundBuilt({ notes: [...new Set([...Theory.shapeNotes(c), note])], chord: { chord: c, bass: null }, tonic: c[0],
+      name: `${Theory.shapeName(c, names)} + ${names[note]}` }, bluesKey());
+  }
+  const bsRun = document.getElementById("bs-run"), bsBars = document.getElementById("bs-bars");
+  const bsDone = (btn) => () => { bs.playing = -1; bs.over = false; renderBlue(); btn.textContent = btn.dataset.label; };
+  document.getElementById("bs-fig").addEventListener("click", (e) => {
+    const dot = e.target.closest(".nd"), b = e.target.closest("button");
+    if (b !== bsRun && b !== bsBars) stopExtra();   // a tap elsewhere stops what plays
+    if (dot && !b) {
+      const i = bs.fig.notes.findIndex((x) => x.at.join(",") === dot.dataset.at);
+      if (i >= 0) hearNote(bs.fig.chord, bs.fig.notes[i].note);
+      return;
+    }
+    if (!b) return;
+    if (b === bsRun) {
+      if (g.extra && g.extra.scale) { stopExtra(); return; }
+      const c = bs.fig.chord;
+      playSeq(bs.fig.notes.map((x, i) => ({ chord: chordObj(c), key: bluesKey(), i, play: () => hearNote(c, x.note) })), false,
+        (s) => { bs.playing = s.i; renderBlue(); }, bsDone(bsRun));
+      g.extra.scale = true;
+      bsRun.textContent = GuideSite.t("Stop");
+      return;
+    }
+    if (b === bsBars) {
+      if (g.extra && g.extra.overBars) { stopExtra(); return; }
+      playSeq(barSteps(tb.st.fig, bluesKey()), true, (s) => { bs.over = true; bs.chord = tb.st.fig.bars[s.bar][s.k].chord; renderBlue(); }, bsDone(bsBars), HALF);
+      g.extra.overBars = true;
+      bsBars.textContent = GuideSite.t("Stop");
+      return;
+    }
+    if (b.dataset.bsChord !== undefined) { bs.chord = threeChords()[+b.dataset.bsChord]; renderBlue(); sound(chordObj(bs.chord), bluesKey()); return; }
+    if (b.dataset.scale !== undefined) { bs.scale = b.dataset.scale; renderBlue(); return; }
+    if (b.dataset.bsNote !== undefined) hearNote(bs.fig.chord, bs.fig.notes[+b.dataset.bsNote].note);
+  });
+
+  // A new key: the figures start again from the key's home note
+  function keyChanged() {
+    names = g.names;
+    tb.reset(); mb.reset();
+    bs.chord = null;
+    tb.render(); renderPresets(); mb.render(); renderBlue();
+  }
+  g.onKey(keyChanged);
+  keyChanged();
+});
+</script>
+</body>
+</html>

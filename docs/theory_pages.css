@@ -236,13 +236,50 @@ svg .dc-line.tw-r { stroke-dasharray: 5 4; }
 svg .tr.aug { fill: var(--shared-soft); stroke: var(--shared); }
 svg .tr.again { fill-opacity: 0.5; stroke-dasharray: 4 3; }
 svg .hp-axis { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+/* Gollin's lattice (chains.html, figure 3f): drawn at its own size (smaller only on a narrow screen), the lattice's
+   lines pale, the edges of the chords lit in the major colour (7s) or the minor one (ø7s) and every other edge faint,
+   the tetrahedra round the chord chosen filled (amber the chord, green three notes kept, pale green two), a dot at
+   each tetrahedron's middle (its name on hover and focus), name tags on the chords lit, the notes on top */
+#gl-svg { touch-action: none; flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; height: auto; overflow: visible; }
+#gl-svg .gl-grid { stroke: var(--line); stroke-width: 1; opacity: 0.35; }
+#gl-svg .gl-edge { stroke-width: 1.6; fill: none; }
+#gl-svg .gl-edge.up { stroke: var(--major); }
+#gl-svg .gl-edge.down { stroke: var(--minor); stroke-dasharray: 5 3; }
+#gl-svg .gl-edge.dim { opacity: 0.15; stroke-width: 1.2; }
+#gl-svg .gl-edge.two { opacity: 0.6; }
+#gl-svg .gl-edge.on, #gl-svg .gl-edge.three { stroke-width: 2.6; }
+#gl-svg .gl-face { pointer-events: none; fill-opacity: 0.22; stroke: none; }
+#gl-svg .gl-face.on { fill: var(--band); fill-opacity: 0.3; }
+#gl-svg .gl-face.three { fill: var(--page); fill-opacity: 0.3; }
+#gl-svg .gl-face.two { fill: var(--page-soft); }
+#gl-svg .gl-face.snd { fill-opacity: 0.5; }
+#gl-svg .nd.back { opacity: 0.75; }
+#gl-svg .gl-note { cursor: pointer; outline: none; }
+#gl-svg .gl-note:focus-visible circle { stroke: var(--ink); stroke-width: 2.5; }
+#gl-svg .gl-cell { cursor: pointer; outline: none; }
+#gl-svg .gl-cell circle { stroke: var(--panel); stroke-width: 3; paint-order: stroke; }
+#gl-svg .gl-cell.up circle { fill: var(--major); }
+#gl-svg .gl-cell.down circle { fill: var(--minor); }
+#gl-svg .gl-cell.on circle { fill: var(--band); }
+#gl-svg .gl-cell.three circle { fill: var(--page); }
+#gl-svg .gl-cell:hover circle, #gl-svg .gl-cell:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
+#gl-svg .gl-hint { font-size: 11px; font-weight: 600; fill: var(--ink); pointer-events: none; visibility: hidden;
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+#gl-svg .gl-cell:hover .gl-hint, #gl-svg .gl-cell:focus-visible .gl-hint { visibility: visible; }
+#gl-svg .gl-lead { stroke: var(--muted); stroke-width: 1; }
+#gl-svg .gl-tag { cursor: pointer; }
+#gl-svg .gl-tag rect { fill: var(--page-soft); stroke: var(--page); stroke-width: 1.2; }
+#gl-svg .gl-tag text { font-size: 12px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+#gl-svg .gl-tag.three rect { stroke-width: 2.4; }
+#gl-svg .gl-tag.on rect { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.4; }
+#gl-svg .gl-tag.snd rect, #gl-svg .gl-cell.snd circle { stroke: var(--ink); stroke-width: 3; }
 svg .hp-rim, svg .hp-again { fill: var(--muted); }
 #hp-fig .mv-words text { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 #hp-fig .keybar > span { margin-right: 10px; display: inline-block; }
 .mv-fig .keybar > span[hidden] { display: none; }   /* the chain's buttons, until Show the chain */
-#cy-fig button, #dc-fig button, .mv-fig button, #hp-fig button, #mi-fig button, #tr-fig button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
+#cy-fig button, #dc-fig button, .mv-fig button, #hp-fig button, #mi-fig button, #tr-fig button, #gl-fig button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
   color: var(--ink); border-radius: 6px; padding: 2px 7px; margin: 3px 1px 0; cursor: pointer; }
-#cy-fig button:hover, #dc-fig button:hover, .mv-fig button:hover, #hp-fig button:hover, #mi-fig button:hover, #tr-fig button:hover { border-color: var(--ink); }
+#cy-fig button:hover, #dc-fig button:hover, .mv-fig button:hover, #hp-fig button:hover, #mi-fig button:hover, #tr-fig button:hover, #gl-fig button:hover { border-color: var(--ink); }
 #dc-fig button:disabled, #tr-fig button:disabled { color: var(--muted); cursor: default; border-color: var(--line); }
 #cy-fig button[aria-pressed="true"], #tr-fig button[aria-pressed="true"], .mv-fig button[aria-pressed="true"], #hp-fig button[aria-pressed="true"], #mi-fig button[aria-pressed="true"], #tri-fig button[aria-pressed="true"], #num-keys button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
 /* The tours of all 24 chords (#tr-fig): the chords met so far tinted, the one the tour is on outlined, its steps as
@@ -606,6 +643,10 @@ details.more[open] > summary { margin-bottom: 6px; }
 .sc-steps li.on { color: var(--ink); font-weight: 600; }
 .sc-key { margin: 8px 0 0; font-size: 0.9rem; }
 .sc-chips button small { color: var(--muted); }
+/* Jazz's tensions (figure J2): the key's other notes round the chord, ringed blue; an avoid note dashed, in the warning colour */
+.sh-wrap svg .nd.tension circle { stroke: var(--minor); stroke-width: 2.6; }
+.sh-wrap svg .nd.tension.avoid circle { stroke: var(--warn); stroke-dasharray: 3 2; }
+#tn-tensions button.avoid small { color: var(--warn); }
 /* Keys and modes (docs/keys.html: #ka-fig, #kb-fig): the strip of fifths .ks-wrap (a cell per place .ks-cell, .in the
    mode's, .edge the second places of ♭V/♯IV and ♭II/♯I, the mode's window .ks-win, the centre of gravity .ks-centre,
    major and minor's ten places .ks-super, figure 2's rows .ks-row, one per chord, .now the one sounding, .past one
@@ -890,3 +931,22 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
 
 .st-rail a[hidden] { display: none; }
+/* The Jazz tab's ladder (figure J3): the chords a rung adds or changes, underlined */
+#ld-chords button.new { text-decoration: underline 2px var(--major); text-underline-offset: 4px; }
+/* The Blues tab (docs/blues.html: #tb-fig, #bs-fig, #mb-fig): the twelve bars, four to a line, each cell its bar's
+   number and its one or two chords; the chord sounding .snd; the scale's notes over a chord (figure B2) ringed round
+   it, those that rub a half step against a note of the chord dashed in the warning colour */
+#tb-fig button, #bs-fig button, #mb-fig button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 6px; padding: 4px 9px; margin: 3px 1px 0; cursor: pointer; min-height: 32px; }
+#tb-fig button:hover, #bs-fig button:hover, #mb-fig button:hover { border-color: var(--ink); }
+#tb-fig button[aria-pressed="true"], #bs-fig button[aria-pressed="true"], #mb-fig button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+#tb-fig button.snd, #bs-fig button.snd, #mb-fig button.snd { background: color-mix(in srgb, var(--band) 35%, var(--panel)); border-color: var(--ink); }
+#tb-fig button small, #bs-fig button small, #mb-fig button small { color: var(--muted); font-weight: 400; }
+.bl-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 6px 0 10px; }
+.bl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px 4px; min-width: 0; }
+.bl-bar > small { flex: 0 0 100%; color: var(--muted); font-size: 0.72rem; }
+.bl-bar button { flex: 1 1 auto; margin: 0; padding: 3px 4px; min-width: 0; white-space: nowrap; }
+.bl-bar button small { font-size: 0.75rem; }
+@media (max-width: 520px) { .bl-bar button small { display: none; } .bl-bar button { font-size: 0.8rem; padding: 3px 2px; } }
+.sh-wrap svg .nd.tension.rub circle { stroke: var(--warn); stroke-dasharray: 3 2; }
+#bs-notes button.rub small { color: var(--warn); }

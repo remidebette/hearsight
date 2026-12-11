@@ -21,7 +21,7 @@ answer is remembered for it). Standard library only.
 
 Usage:
   uv run scripts/guides.py                      # the first tab, on http://127.0.0.1:8790/start.html
-  uv run scripts/guides.py --page moves         # or notes, chords, loops, keys, change, shapes, otherkeys, chains,
+  uv run scripts/guides.py --page moves         # or notes, chords, loops, keys, change, shapes, otherkeys, blues, jazz, chains,
                                                 # proofs (the journey's tabs), sketch (the sketchpad), layouts
   uv run scripts/guides.py --port 8791 --no-browser
 """
@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-PAGES = {name: f"{name}.html" for name in ("start", "notes", "chords", "loops", "keys", "moves", "change", "shapes", "otherkeys",
+PAGES = {name: f"{name}.html" for name in ("start", "notes", "chords", "loops", "keys", "moves", "change", "shapes", "otherkeys", "blues", "jazz",
                                           "chains", "proofs", "sketch", "layouts")}
 # The instrument panel (its host, the on-screen Exquis and the link to the keyboard), the notes' player, the music
 # theory, the copy of Lit their import map names (and smplr's, which the player's trial imports) and the design

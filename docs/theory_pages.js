@@ -1,5 +1,5 @@
 /* What the pages of the guides share (docs/start.html, notes.html, chords.html, loops.html, keys.html, change.html,
-   shapes.html, otherkeys.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
+   shapes.html, otherkeys.html, blues.html, jazz.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
    the contents' highlight, then, once the music theory has loaded, the key chosen in the bar at the top and what the
    figures of several pages use. One copy, so that no page keeps its own (each page's own figures are in its own
    script).
@@ -165,7 +165,8 @@ GuideTheory.run(function () {
 
   // What the figures play: one sequence of chords at a time on a page, never together with "Play the loop" (loops.html).
   // steps: [{chord, key, ...}], one a beat, round and round or once (key: the figure's, for the on-screen Exquis;
-  // none: the key the pads already show); show(step) lights what sounds, done() clears it.
+  // none: the key the pads already show; `play`: a step's own sound in place of the chord's, as Jazz's guide tones);
+  // show(step) lights what sounds, done() clears it.
   let extra = null;
   function stopExtra() {
     if (!extra) return;
@@ -185,7 +186,7 @@ GuideTheory.run(function () {
         i = 0;
       }
       show(steps[i]);   // lit first, so that what is lit is what sounds
-      sound(steps[i].chord, steps[i].key, ms / 1000);
+      if (steps[i].play) steps[i].play(); else sound(steps[i].chord, steps[i].key, ms / 1000);
       i += 1;
     };
     extra = { timer: setInterval(tick, ms), done };
