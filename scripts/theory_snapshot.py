@@ -278,7 +278,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import (analysis, best_layout, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+from hearsight import (analysis, best_layout, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
                       offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
                       variations)
@@ -1817,6 +1817,39 @@ def snap_best():
             "pads.later settings": later_settings()}
 
 
+def snap_waiting():
+    """Chords left waiting (waiting.py) on made-up chords: the rules on pairs of a pool of chords in two keys, the piles
+    and the next chords after made-up progressions, loops' rings and homes, endings, names and spellings, on 12, 19 and
+    31 notes, without and with the pop steps."""
+    w = waiting
+    pool = [w.Chord(p, f, v) for p in (-6, -5, -4, -2, -1, 0, 1, 2, 3, 4, 5, 7)
+            for f, v in (("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", "m7"), ("dim", ""), ("dim", "°7"))]
+    keys = [w.Key(0, "major"), w.Key(3, "minor"), w.Key(-2, "dorian")]
+    clocks = list(w.CLOCKS.values())
+    rng = random.Random(11)
+    progs = [[rng.choice(pool) for _ in range(rng.randint(1, 6))] for _ in range(40)]
+    return {
+        "waiting.dep": table([(y, x, k, cl, pop) for y in pool[::5] for x in pool[::3] for k in keys for cl in clocks
+                              for pop in (False, True)], w.dep),
+        "waiting.in_mode": table([(c, k, cl) for c in pool for k in keys for cl in clocks], w.in_mode),
+        "waiting.pile": table([(p, k, cl, pop) for p in progs[:20] for k in keys[:2] for cl in clocks for pop in (False, True)], w.pile),
+        "waiting.waiting": table([(p, k, cl) for p in progs for k in keys for cl in clocks], w.waiting),
+        "waiting.ring": table([(p, k, cl, pop) for p in progs[::2] for k in keys for cl in clocks for pop in (False, True)], w.ring),
+        "waiting.home": table([(p, cl, pop, 0) for p in progs[::2] for cl in clocks for pop in (False, True)], w.home),
+        "waiting.ending": table([(a, b, k, cl) for a in pool[::4] for b in pool[::4] for k in keys[:2] for cl in clocks], w.ending),
+        "waiting.candidates": table([(w.Key(t, m), cl) for t in (-3, 0, 2) for m in w.MODES for cl in clocks], w.candidates),
+        "waiting.next_chords": table([(w.pile(p, keys[0], cl)[-1], keys[0], cl, pop) for p in progs[:15] for cl in clocks
+                                      for pop in (False, True)], w.next_chords),
+        "waiting.way_home": table([(w.pile(p, keys[1], cl)[-1], keys[1], cl) for p in progs[15:30] for cl in clocks], w.way_home),
+        "waiting.name": table([(p,) for p in range(-22, 23)], w.name),
+        "waiting.place_of_name": table([(w.name(p),) for p in range(-22, 23)], w.place_of_name),
+        "waiting.chord_of": table([(r, list(ts)) for r in ("C", "F♯", "B♭") for ts in ((0, 4, 7), (0, 4, 7, 10), (0, 4, 7, 11),
+                                   (0, 3, 7, 10), (0, 3, 6), (0, 3, 6, 10), (0, 3, 6, 9), (0, 5, 7), (0, 4, 8), (0, 3, 7, 11))], w.chord_of),
+        "waiting.semitones": table([(p, cl) for p in range(-12, 13) for cl in clocks], w.semitones),
+        "waiting.place_of": table([(x,) for x in range(-13, 14)], w.place_of),
+    }
+
+
 def later_settings():
     """The settings added after the digests were first pinned (the counter-tilted Exquis): every function above that
     takes a setting, on each."""
@@ -3193,7 +3226,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

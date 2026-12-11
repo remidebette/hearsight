@@ -239,7 +239,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import best_layout, loop_shape, modes, moves, pads, pitch, regions, scales, shapes, theory, triads, utt, variations  # noqa: E402
+from hearsight import best_layout, loop_shape, waiting, modes, moves, pads, pitch, regions, scales, shapes, theory, triads, utt, variations  # noqa: E402
 from hearsight.harmony import FLAT_NAMES, SHARP_NAMES  # noqa: E402
 from hearsight.pitch import Interval, between, pc  # noqa: E402
 
@@ -676,6 +676,65 @@ def check_comes_back():
         if lean != py:
             diffs.append(f"{k} on {n} notes: Lean {lean}, Python {py}")
     return report("comesback", len(rows), diffs, 4 * 61)
+
+
+def wait_chord(text):
+    """A chord as the waiting tables write it: place:family:seventh, `-` for no seventh."""
+    place, family, seventh = text.split(":")
+    return waiting.Chord(int(place), family, "" if seventh == "-" else seventh)
+
+
+def wait_text(c):
+    return f"{c.place}:{c.family}:{c.seventh or '-'}"
+
+
+def check_wait_dep():
+    """Lean's `Waiting.dep` and `ending` against waiting.dep and ending, keys on C in six modes, on 12, 19, 31 notes."""
+    rows, diffs = read("waitdep.tsv"), []
+    for n, g, mode, y, x, lean_dep, lean_pop, lean_end in rows:
+        cl, k, cy, cx = waiting.Clock(int(n), int(g)), waiting.Key(0, mode), wait_chord(y), wait_chord(x)
+        py = [waiting.dep(cy, cx, k, cl) or "-", waiting.dep(cy, cx, k, cl, True) or "-", waiting.ending(cy, cx, k, cl) or "-"]
+        if [lean_dep, lean_pop, lean_end] != py:
+            diffs.append(f"{y} then {x} in {mode} on {n} notes: Lean {[lean_dep, lean_pop, lean_end]}, Python {py}")
+    return report("waitdep", len(rows), diffs, 3 * 6 * 120 * 75)
+
+
+def check_wait_pile():
+    """Lean's `Waiting.piles` and `waiting` against waiting.pile and waiting (Lean writes the piles top first)."""
+    rows, diffs = read("waitpile.tsv"), []
+    for n, tonic, mode, chords_in, *lean in rows:
+        cl, k = waiting.CLOCKS[int(n)], waiting.Key(int(tonic), mode)
+        cs = [wait_chord(t) for t in chords_in.split(" ")]
+        py = []
+        for pop in (False, True):
+            ps = waiting.pile(cs, k, cl, pop)
+            py += ["/".join(" ".join(wait_text(c) for c in reversed(p)) for p in ps),
+                   ",".join(str(waiting.waiting(p, k, cl)) for p in ps)]
+        if lean != py:
+            diffs.append(f"{chords_in} in {tonic} {mode} on {n} notes: Lean {lean}, Python {py}")
+    return report("waitpile", len(rows), diffs, 3 * 2 * 9 ** 4)
+
+
+def check_wait_ring():
+    """Lean's `Waiting.home` and `ring` against waiting.home (ties to C) and ring; Lean's score is in half points."""
+    rows, diffs = read("waitring.tsv"), []
+    for n, loop_in, *lean in rows:
+        cl, loop = waiting.CLOCKS[int(n)], [wait_chord(t) for t in loop_in.split(" ")]
+        py = []
+        for pop in (False, True):
+            k, sc = waiting.home(loop, cl, pop, 0)
+            py += [",".join(r or "-" for r in waiting.ring(loop, k, cl, pop)), str(k.tonic), k.mode, str(round(2 * sc))]
+        if lean != py:
+            diffs.append(f"{loop_in} on {n} notes: Lean {lean}, Python {py}")
+    return report("waitring", len(rows), diffs, 3 * 9 ** 3)
+
+
+def check_wait_names():
+    rows, diffs = read("waitnames.tsv"), []
+    for p, lean in rows:
+        if lean != waiting.name(int(p)):
+            diffs.append(f"place {p}: Lean {lean}, Python {waiting.name(int(p))}")
+    return report("waitnames", len(rows), diffs, 43)
 
 
 def check_best():
@@ -1772,9 +1831,10 @@ def main():
     fails += check_mirror_readings() + check_borrowing() + check_slides()
     fails += check_chain() + check_mode_chain() + check_mixture()
     fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
+    fails += check_wait_dep() + check_wait_pile() + check_wait_ring() + check_wait_names()
     fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths()
     stated = check_statements(statements(lake), args.accept)
-    print(f"\n{93 - fails}/93 tables agree, {2 - stated}/2 checks of what is stated pass")
+    print(f"\n{97 - fails}/97 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)
 
 

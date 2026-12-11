@@ -530,5 +530,20 @@
 "variations.rotations": [394, "2e21f8aa3422f0b4"],
 "variations.starts_data": [1, "d01b63b69dacfeab"],
 "variations.typed_chart": [36, "ad42534b24c2d94e"],
-"variations.words": [36652, "3ac178b65451cb82"]
+"variations.words": [36652, "3ac178b65451cb82"],
+"waiting.candidates": [54, "241369bb1b9a2f15"],
+"waiting.chord_of": [30, "25e7b8e95020b029"],
+"waiting.dep": [6480, "0d44a1d8f1ab43e0"],
+"waiting.ending": [1944, "01fb13e4a4c6a00b"],
+"waiting.home": [120, "3596d56c177416bd"],
+"waiting.in_mode": [648, "d4a58a93b1d1ca9e"],
+"waiting.name": [45, "42128dcd8bd0ee0f"],
+"waiting.next_chords": [90, "5dc38a4f28351535"],
+"waiting.pile": [240, "2bbb51a7457ef7a7"],
+"waiting.place_of": [27, "d85e11c86f414512"],
+"waiting.place_of_name": [45, "36df9918413e9b9c"],
+"waiting.ring": [360, "7c63ef2f0de8613a"],
+"waiting.semitones": [75, "5e19cc9292b04c94"],
+"waiting.waiting": [360, "be052e7faeb264e0"],
+"waiting.way_home": [45, "8191ca7574dfca1e"]
 }

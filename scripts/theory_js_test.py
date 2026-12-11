@@ -128,7 +128,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from hearsight import loop_shape as ls, modes, pads, pitch, regions, scales, shapes, theory, triads, variations  # noqa: E402
+from hearsight import loop_shape as ls, modes, pads, pitch, regions, scales, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
 from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
@@ -203,6 +203,7 @@ def tables():
                       for q in every_quality()},
         "variations": variation_tables(),
         "applied": applied_tables(),
+        "waiting": waiting_tables(),
         "shapeTables": shape_tables(),
         "modeTables": {"references": list(modes.REFERENCES),
                        "mixtureLoops": [{"name": n, "chords": [[d, sh] for d, sh in cs]} for n, cs in modes.MIXTURE_LOOPS],
@@ -212,6 +213,18 @@ def tables():
                        "lerdahlRegions": [list(r) for r in modes.LERDAHL_REGIONS],
                        "kkQuoted": [list(q) for q in modes.KK_QUOTED], "cohnLerdahl": [list(q) for q in modes.COHN_LERDAHL]},
     }
+
+
+def waiting_tables():
+    """What the port of waiting.py needs: its places, families, sevenths, modes, the pop steps and the three clocks."""
+    w = waiting
+    return {"places": w.PLACES, "familyPlaces": {k: list(v) for k, v in w.FAMILY_PLACES.items()},
+            "seventhPlace": w.SEVENTH_PLACE, "modes": w.MODES, "tonicFamily": w.TONIC_FAMILY,
+            "popSteps": [[a, b, n] for (a, b), n in w.POP_STEPS.items()], "cadential": list(w.CADENTIAL),
+            "clocks": {str(n): [c.n, c.g] for n, c in w.CLOCKS.items()}, "letters": w.LETTERS,
+            "familySevenths": {k: list(v) for k, v in w.FAMILY_SEVENTHS.items()},
+            "quality": {f"{f}:{v}": q for (f, v), q in w.QUALITY.items()},
+            "twelveTriads": {k: list(v) for k, v in w.TWELVE_TRIADS.items()}}
 
 
 def shape_tables():
@@ -1051,6 +1064,88 @@ def chart_of_tones(text, by_tones):
     return out
 
 
+# The port of waiting.py on the cases sent: {path, pairs: [[y, x, key, clock, pop]], piles: [[chords, key, clock, pop]],
+# loops: [[loop, clock, pop]], names: [place], twelve: [semitones]}
+WAITING_DRIVER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { path, pairs, piles, loops, names, twelve, nexts, spelled, qualities, pitches } = JSON.parse(input);
+  const T = require(path);
+  const ch = (c) => ({ place: c[0], family: c[1], seventh: c[2] }), ky = (k) => ({ tonic: k[0], mode: k[1] });
+  const txt = (p) => p.map((c) => c.place + c.family + c.seventh).join(" ");
+  process.stdout.write(JSON.stringify({
+    pairs: pairs.map(([y, x, k, cl, pop]) => [T.waitDep(ch(y), ch(x), ky(k), cl, pop) ?? "-", T.waitEnding(ch(y), ch(x), ky(k), cl) ?? "-"]),
+    piles: piles.map(([cs, k, cl, pop]) => T.waitPile(cs.map(ch), ky(k), cl, pop).map((p) => txt(p) + "/" + T.waitCount(p, ky(k), cl)).join(" | ")),
+    loops: loops.map(([lp, cl, pop]) => { const [k, sc] = T.waitHome(lp.map(ch), cl, pop, 0);
+      return [k.tonic + " " + k.mode + " " + sc, T.waitRing(lp.map(ch), k, cl, pop).map((w) => w ?? "-").join(",")]; }),
+    names: names.map(T.placeName), twelve: twelve.map(T.placeOf), spelled: spelled.map(T.placeOfName),
+    qualities: qualities.map(([r, ts]) => { const c = T.waitChordOf(r, ts); return c ? txt([c]) + ">" + T.waitQuality(c) : "-"; }),
+    pitches: pitches.map(([p, cl]) => T.clockSemitones(p, cl).toFixed(9)),
+    nexts: nexts.map(([cs, k, cl, pop]) => { const p = T.waitPile(cs.map(ch), ky(k), cl, pop).at(-1), got = T.nextChords(p, ky(k), cl, pop);
+      return [txt(T.waitCandidates(ky(k), cl)), ...["resolve", "prolong", "tension", "home"].map((g) => got[g].map((it) => txt(it.chords) + "/" + it.why + "/" + it.waits).join(" | "))]; }),
+  }));
+});
+"""
+
+
+def check_waiting(node, report):
+    """waiting.py and its port in theory.js on drawn chords, progressions and loops, on 12, 19 and 31 notes."""
+    w = waiting
+    rng = random.Random(7)
+    kinds = [("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", ""), ("min", "m7"), ("dim", ""), ("dim", "ø7"), ("dim", "°7")]
+    draw = lambda: (rng.randint(-7, 7), *rng.choice(kinds))  # noqa: E731
+    keys = [(0, m) for m in w.MODES] + [(-3, "major"), (3, "minor"), (6, "dorian")]
+    clocks = [[c.n, c.g] for c in w.CLOCKS.values()]
+    C = lambda t: w.Chord(t[0], t[1], t[2])  # noqa: E731
+    K = lambda k: w.Key(k[0], k[1])  # noqa: E731
+    Cl = lambda c: w.Clock(c[0], c[1])  # noqa: E731
+    pairs = [[draw(), draw(), rng.choice(keys), cl, pop] for cl in clocks for pop in (False, True) for _ in range(1500)]
+    piles = [[[draw() for _ in range(rng.randint(1, 10))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(300)]
+    loops = [[[draw() for _ in range(rng.randint(2, 6))], cl, rng.random() < 0.5] for cl in clocks for _ in range(60)]
+    names, twelve = list(range(-21, 22)), list(range(12))
+    spelled = [w.name(p) for p in names]
+    qualities = [[r, [int(i) for i in chord_moves.tones(q)]] for q in every_quality() for r in ("C", "F♯", "B♭", "E", "D♭", "G", "A♯", "C♭", "E♯")]
+    pitches = [[p, cl] for p in range(-20, 21) for cl in clocks]
+    nexts = [[[draw() for _ in range(rng.randint(1, 5))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(40)]
+    done = subprocess.run([node, "-e", WAITING_DRIVER], input=json.dumps({"path": str(THEORY), "pairs": pairs, "piles": piles,
+                          "loops": loops, "names": names, "twelve": twelve,
+                          "nexts": nexts, "spelled": spelled, "qualities": qualities, "pitches": pitches}, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        print(f"FAIL the port of waiting.py in Node (code {done.returncode}): {done.stderr.strip()[-800:]}")
+        report.failed += 1
+        return
+    got = json.loads(done.stdout)
+    txt = lambda p: " ".join(f"{c.place}{c.family}{c.seventh}" for c in p)  # noqa: E731
+    report("waitDep and waitEnding on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending)",
+           got["pairs"], [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-"]
+                          for y, x, k, cl, pop in pairs])
+    report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"],
+           [" | ".join(f"{txt(p)}/{w.waiting(p, K(k), Cl(cl))}" for p in w.pile([C(c) for c in cs], K(k), Cl(cl), pop))
+            for cs, k, cl, pop in piles])
+    want_loops = []
+    for lp, cl, pop in loops:
+        k, sc = w.home([C(c) for c in lp], Cl(cl), pop, 0)
+        want_loops.append([f"{k.tonic} {k.mode} {sc:g}", ",".join(r or "-" for r in w.ring([C(c) for c in lp], k, Cl(cl), pop))])
+    report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)",
+           got["loops"], want_loops)
+    report("placeName, placeOf and placeOfName (waiting.name, place_of, place_of_name)", [got["names"], got["twelve"], got["spelled"]],
+           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names])
+    report("waitChordOf and waitQuality on every quality of the tables on 9 roots (waiting.chord_of, QUALITY)", got["qualities"],
+           [(lambda c: f"{txt([c])}>{w.QUALITY[(c.family, c.seventh)]}" if c else "-")(w.chord_of(r, ts)) for r, ts in qualities])
+    report("clockSemitones (waiting.semitones)", got["pitches"], [f"{w.semitones(p, Cl(cl)):.9f}" for p, cl in pitches])
+    want_next = []
+    for cs, k, cl, pop in nexts:
+        p = w.pile([C(c) for c in cs], K(k), Cl(cl), pop)[-1]
+        nx = w.next_chords(p, K(k), Cl(cl), pop)
+        want_next.append([txt(w.candidates(K(k), Cl(cl)))] + [" | ".join(f"{txt(ch)}/{why}/{n}" for ch, why, n in nx[g])
+                                                              for g in ("resolve", "prolong", "tension", "home")])
+    report("waitCandidates and nextChords (resolve, prolong, tension, wayHome) after 120 drawn progressions (waiting.candidates, next_chords)",
+           got["nexts"], want_next)
+
+
 def check_applied(node, report, var_cases, chain_charts):
     """The port of the applied chords against moves.py and the spec's tables (applied.tsv, appliedcharts.tsv,
     appliedminor.tsv, across.tsv)."""
@@ -1701,6 +1796,7 @@ def main():
     report(f"progressions typed by name, {len(TYPED_CHARTS)}: the separators, the key, names not read "
            "(variations.typed_chart)", got["typed"], want_typed, lambda i: TYPED_CHARTS[i][0])
     check_applied(node, report, var_cases, reached)
+    check_waiting(node, report)
     report("Util.esc: text made safe in HTML and its quoted attributes (html.escape), null and undefined empty",
            got["esc"], [html.escape(x).replace("&#x27;", "&#39;") if isinstance(x, str) else "" if x is None else str(x) for x in ESCAPED] + [""])
     if not SPEC.exists():
