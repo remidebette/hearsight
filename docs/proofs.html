@@ -616,6 +616,7 @@ these are proved by <code>grind</code>, a tactic that reasons with the arithmeti
   <tr><td>The 12 notes are the even steps of a 24-note clock, and distances add the same way</td><td><code>twelve_inside_24</code></td></tr>
   <tr><td>On 24 notes, fifths reach only the 12 usual notes, and so do the pads' two thirds; neutral thirds reach all 24</td><td><code>fifths_reach_half_of_24</code>, <code>thirds_reach_half_of_24</code>, <code>neutral_thirds_reach_all_24</code></td></tr>
 </table></div>
+<p>These last facts can be played on <a href="tonnetz24.html">a first Tonnetz for 24 notes</a>: the 12 usual notes where they always are, the 12 new ones half way along each fifth, and the neutral triads, between major and minor, along its rows. Its own rules are listed in <a href="#tested">section 3</a> as neither proved nor tested.</p>
 
 <h3 id="tie">How the proofs reach the Python</h3>
 <p>A proof about the Lean definitions says nothing about the Python until the two are shown to agree. The spec comes
@@ -1014,6 +1015,7 @@ together.</p>
   <tr><td>The other name the guide <a href="layouts.html">Pad layouts</a> gives a quality of its map of chord shapes: m7♭5 is the half-diminished seventh chord, written ø7 (Cø7), as in Open Music Theory ("Seventh Chords", p. 163)</td><td>the page's alone, not in the Python nor in <code>theory.js</code>: tested by <code>scripts/guide_page_test.py</code> on the 12 home notes against the name typed from the book</td></tr>
   <tr><td>The chord tracker, the key tracker, the scale choice, study mode's beat and section finding</td><td><span class="tag none">pinned</span></td></tr>
   <tr><td>Band mode's reading of the models' probabilities: a beat's labels grouped by root and triad, a move favoured by how often the loops of 1,226 public chord-label songs make it after the last one (the loop's pull, counted by <code>hearsight/chord_prior.py</code>), a major chord shown minor, the bars from the downbeat probabilities</td><td><span class="tag none">pinned</span>, in Python only <span class="tag none">not in the spec</span>: counts and a model's habits, not facts of music; the moves are <code>loop_shape</code>'s, which are proved</td></tr>
+  <tr><td>The page <a href="tonnetz24.html">A Tonnetz for 24 notes</a>: where it draws the quarter-tone notes (half way along each fifth), its names for them (C↑ a quarter tone above C, D↓ a quarter tone below D), the neutral triad (root, 7 and 14 quarter tones up) as a stretch of a row between the major and minor triangles, and the moves its buttons play (Wyschnegradsky's major to minor by quarter tones, a walk by neutral thirds)</td><td>the page's alone, in neither the Python nor <code>theory.js</code>: not proved, not tested, not yet heard. Only the facts it rests on are proved, for 24 notes, in <a href="#proved-clock">A clock of any size</a> (fifths reach the 12 usual notes, neutral thirds all 24)</td></tr>
 </table></div>
 <p>The property test can list a known defect with the exact inputs that fail, so that it stays green and says so
 when the defect is fixed. It lists none today. Four were found that way and are fixed. A loop that starts partway

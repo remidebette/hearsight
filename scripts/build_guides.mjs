@@ -47,7 +47,7 @@ export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "
   "otherkeys.html", "chains.html", "sketch.html", "layouts.html"];
 // No module to bundle: their stylesheets and classic scripts inline, nothing else (the technical pages of the Tools
 // menu and the live listener's page of the public site among them)
-export const PLAIN = ["proofs.html", "theory.html", "architecture.html", "scoring.html", "live.html"];
+export const PLAIN = ["proofs.html", "theory.html", "architecture.html", "scoring.html", "live.html", "tonnetz24.html"];
 export const ENTRY = "guide_modules.js";
 const LIT = join(ROOT, "hearsight", "webui", "vendor", "lit-core.min.js");
 const SOUNDS = join(ROOT, "out", "guide_sounds");   // guide_sounds.py's default output
