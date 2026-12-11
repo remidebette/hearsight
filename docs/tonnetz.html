@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tonnetz · Hearsight</title>
+<title>Tonnetz Game · Hearsight</title>
 <link rel="stylesheet" href="../hearsight/webui/tokens.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="theory_pages.css">
@@ -31,28 +31,28 @@ try {
 <main class="game">
 <section id="gm-home">
 <header>
-  <h1>Learn the map of notes</h1>
-  <p class="sub">Short levels; a quiz opens the next ones. Every tap plays its note.</p>
+  <h1>Learn the note grid</h1>
+  <p class="sub">Short levels, unlocked by quizzes. Tap any note to hear it.</p>
 </header>
-<div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Middle</button><button type="button" data-mode="hard">Hard</button></div>
+<div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
 <p class="gm-hint" id="gm-hint"></p>
 <h2 id="world-1">World 1 · The grid <small id="gm-count"></small></h2>
 <ol class="gm-levels" id="gm-levels"></ol>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
-  <div class="gm-card"><b>Review</b><span>A few questions on the levels you played, back just before you forget them. Coming soon.</span></div>
-  <div class="gm-card"><b>Train my ear</b><span>Hear a note, a chord or a loop, then find it on the grid. Coming soon.</span></div>
+  <div class="gm-card"><b>Review</b><span>Quick refreshers on levels you finished, right before they fade. Coming soon.</span></div>
+  <div class="gm-card"><b>Train my ear</b><span>Hear a note, chord or loop, then find it on the grid. Coming soon.</span></div>
 </div>
-<p class="gm-more">Next worlds: chords are triangles, moves between chords, keys are strips. To read rather than play:
-<a href="change.html">the grid of chords</a> in the docs, or <a href="start.html">the tutorial</a> again.</p>
+<p class="gm-more">Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try
+<a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.</p>
 </section>
 <section id="gm-level" hidden>
-<div class="gm-head"><button type="button" id="gm-back" aria-label="Back to the levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-reset" aria-label="Reset this level's score" title="Reset this level's score">↺</button></div>
+<div class="gm-head"><button type="button" id="gm-back" aria-label="Back to levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-reset" aria-label="Reset level score" title="Reset level score">↺</button></div>
 <div class="gm-dots" id="gm-dots" aria-hidden="true"></div>
 <p class="gm-task" id="gm-task"></p>
-<svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: a fifth to the right, thirds on the slants, a half step straight up; tap a note to hear it</title></svg>
+<svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.</title></svg>
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
-<p class="gm-act"><button type="button" id="gm-go">Begin the questions</button></p>
+<p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
 </section>
 </main>
 
@@ -91,7 +91,7 @@ TheoryPages.run(function (g) {
   flip(FIFTH); flip(MAJ3); flip(MIN3); flip(OCT);
   const ASK = new Map([
     [HALF, t("Tap the note a half step above {note}")], [DOWN, t("Tap the note a half step below {note}")],
-    [OCT, t("Tap the {note} an octave above this one")], [OCT.rev, t("Tap the {note} an octave below this one")],
+    [OCT, t("Tap {note} one octave higher")], [OCT.rev, t("Tap {note} one octave lower")],
     [FIFTH, t("Tap the note a fifth above {note}")], [FIFTH.rev, t("Tap the note a fifth below {note}")],
     [MAJ3, t("Tap the note a major third above {note}")], [MAJ3.rev, t("Tap the note a major third below {note}")],
     [MIN3, t("Tap the note a minor third above {note}")], [MIN3.rev, t("Tap the note a minor third below {note}")],
@@ -99,27 +99,27 @@ TheoryPages.run(function (g) {
   // Each step twice, up then down: the way down plays and asks the same step backwards
   const LEVELS = [
     { id: "up", title: t("Half steps up"), sub: t("The smallest step between two notes"), steps: [HALF],
-      show: t("A half step is one step straight up the grid. At the top it goes round: five rows down, three to the right. The grid goes on forever: a column extended all the way up would reach the octave after 12 half steps. Here you see a part of it, about four octaves.") },
-    { id: "down", title: t("Half steps down"), sub: t("The same small step, the other way"), steps: [DOWN],
-      show: t("A half step down is one step straight down the grid. At the bottom it goes round: five rows up, three to the left.") },
+      show: t("Straight up is a half step. At the top edge, it wraps: five rows down, three steps right. You're seeing about four octaves of an infinite grid.") },
+    { id: "down", title: t("Half steps down"), sub: t("The smallest step, going down"), steps: [DOWN],
+      show: t("Straight down is a half step down. At the bottom edge, it wraps: five rows up, three steps left.") },
     { id: "octave", title: t("Octaves up"), sub: t("The same note, higher"), steps: [OCT], homes: true,
-      show: t("On this grid the pitch only ever rises to the right and upwards: a half step is a step up, a fifth a step right. So the same note higher is always further right or further up. Every home note here is the same note at another height; the arrows go from the lowest to the highest.") },
+      show: t("Pitch rises to the right and upwards, so a higher octave is always further right or higher up. Follow the arrows from lowest to highest.") },
     { id: "octave-down", title: t("Octaves down"), sub: t("The same note, lower"), steps: [OCT.rev], homes: true, from: 7,
-      show: t("Going down, the same note lower is always further left or further down. Here every copy of the key's fifth, from the highest to the lowest.") },
-    { id: "quiz-1", quiz: 4, title: t("Quiz me"), sub: t("10 questions on half steps and octaves, up and down") },
-    { id: "right", title: t("Fifths up"), sub: t("The steadiest step after the octave"), steps: [FIFTH],
-      show: t("One step to the right is a fifth: the most stable step after the octave. Listen to the row.") },
-    { id: "left", title: t("Fifths down"), sub: t("The same steady step, the other way"), steps: [FIFTH.rev],
-      show: t("One step to the left is a fifth down. Listen to the row, going down.") },
-    { id: "major", title: t("Major thirds up"), sub: t("The larger third"), steps: [MAJ3], chain: 4,
-      show: t("Up and to the right is a major third: 4 half steps, the larger third. Three of them make an octave (4 + 4 + 4 = 12): the last note is the first one again, higher.") },
-    { id: "major-down", title: t("Major thirds down"), sub: t("The larger third, the other way"), steps: [MAJ3.rev], chain: 4,
-      show: t("Down and to the left is a major third down. Three of them make an octave down: the last note is the first one again, lower.") },
-    { id: "minor", title: t("Minor thirds up"), sub: t("The smaller third"), steps: [MIN3], chain: 5,
-      show: t("Down and to the right is a minor third: 3 half steps, the smaller third. Four of them make an octave (3 + 3 + 3 + 3 = 12): the last note is the first one again, higher.") },
-    { id: "minor-down", title: t("Minor thirds down"), sub: t("The smaller third, the other way"), steps: [MIN3.rev], chain: 5,
-      show: t("Up and to the left is a minor third down. Four of them make an octave down: the last note is the first one again, lower.") },
-    { id: "quiz-2", quiz: 11, title: t("Quiz me: World 1"), sub: t("10 questions on every step of World 1") },
+      show: t("Going down, a lower octave is always further left or lower down. Here is the key's fifth, from highest to lowest.") },
+    { id: "quiz-1", quiz: 4, title: t("Quiz"), sub: t("10 questions on half steps and octaves") },
+    { id: "right", title: t("Fifths up"), sub: t("The most stable interval after the octave"), steps: [FIFTH],
+      show: t("One step right is a fifth, the most stable interval after the octave. Listen across the row.") },
+    { id: "left", title: t("Fifths down"), sub: t("The same stable interval, going down"), steps: [FIFTH.rev],
+      show: t("One step left is a fifth down. Listen back down the row.") },
+    { id: "major", title: t("Major thirds up"), sub: t("The wider third"), steps: [MAJ3], chain: 4,
+      show: t("Up-right is a major third (4 half steps). Three in a row complete an octave (4 + 4 + 4 = 12), landing back on the same note higher.") },
+    { id: "major-down", title: t("Major thirds down"), sub: t("The wider third, going down"), steps: [MAJ3.rev], chain: 4,
+      show: t("Down-left is a major third down. Three in a row complete an octave lower.") },
+    { id: "minor", title: t("Minor thirds up"), sub: t("The narrower third"), steps: [MIN3], chain: 5,
+      show: t("Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.") },
+    { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
+      show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
+    { id: "quiz-2", quiz: 11, title: t("World 1 quiz"), sub: t("10 questions on every interval of World 1") },
   ];
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
   // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens World 2.
@@ -127,9 +127,9 @@ TheoryPages.run(function (g) {
   const passed = (k) => (saved.levels[LEVELS[k].id] || {}).done || covered(k).every((l) => (saved.levels[l.id] || {}).done);
   const locked = (k) => LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
-  const HINTS = { easy: t("Every note named, the notes of the key glow, home is ringed."),
-    middle: t("No names: the notes of the key glow, home is ringed. A note is named once played."),
-    hard: t("Only home is ringed: just the note asked about is named.") };
+  const HINTS = { easy: t("All notes named, key notes lit, home ringed."),
+    middle: t("No names until played. Key notes lit, home ringed."),
+    hard: t("Only home is ringed, and only the starting note is named.") };
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
   const KEY = "hearsight.game";
@@ -236,8 +236,8 @@ TheoryPages.run(function (g) {
     $("gm-hint").textContent = HINTS[saved.mode];
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
     $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
-    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords are triangles: open, coming soon.")
-      : t("World 2 · Chords are triangles: 🔒 pass the last quiz to open it.");
+    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
+      : t("World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
     $("gm-levels").replaceChildren(...LEVELS.map((l, k) => {
       const li = document.createElement("li"), b = li.appendChild(document.createElement("button")), s = saved.levels[l.id] || {};
       b.type = "button";
@@ -249,8 +249,8 @@ TheoryPages.run(function (g) {
       b.querySelector(".gm-n").style.setProperty("--gm-p", String(Math.round(100 * (s.best || 0) / count(l))));
       b.querySelector(".gm-n").textContent = shut ? "🔒" : s.done ? "✓" : l.quiz ? "?" : String(k + 1);
       b.querySelector("b").textContent = l.title;
-      b.querySelector("small").textContent = shut ? t("Pass the quiz above, or finish every level before it")
-        : s.done ? l.sub + " · " + t("best {n} of {all}", { n: s.best, all: count(l) }) : l.sub;
+      b.querySelector("small").textContent = shut ? t("Pass the quiz above or finish the earlier levels")
+        : s.done ? l.sub + " · " + t("best {n}/{all}", { n: s.best, all: count(l) }) : l.sub;
       b.onclick = () => open(k);
       return li;
     }));
@@ -294,7 +294,7 @@ TheoryPages.run(function (g) {
       if (round) chain = chain.concat(along(round).slice(0, 3));
       lit.from = chain[0]; paint(); inTurn(chainSteps(chain), 600);
     }
-    go(t("Begin the questions"), ask);
+    go(t("Start questions"), ask);
   }
   // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
@@ -321,11 +321,11 @@ TheoryPages.run(function (g) {
   // The step's words once found: how an octave lies, a half step that went round, else the arrow
   function said() {
     const s = q.step;
-    if (s === OCT) return t("An octave up: three slants up and to the right, or four steps right and four rows down.");
-    if (s === OCT.rev) return t("An octave down: three slants down and to the left, or four steps left and four rows up.");
-    if (q.round) return s[2] > 0 ? t("The top is reached, so the half step goes round: five rows down, three to the right.")
-      : t("The bottom is reached, so the half step goes round: five rows up, three to the left.");
-    return t("The arrow shows the step you heard.");
+    if (s === OCT) return t("Octave up: three steps up-right, or four right and four rows down.");
+    if (s === OCT.rev) return t("Octave down: three steps down-left, or four left and four rows up.");
+    if (q.round) return s[2] > 0 ? t("At the top edge, the half step wraps: five rows down, three steps right.")
+      : t("At the bottom edge, the half step wraps: five rows up, three steps left.");
+    return t("The arrow shows the interval you heard.");
   }
   function tap(n) {
     if (!level || phase !== "ask" || !q || q.done) { hush(); sound(n); return; }
@@ -333,16 +333,16 @@ TheoryPages.run(function (g) {
     // right: the note at the step's height (each place has its own pitch)
     if (n.midi !== q.to.midi) {
       q.first = false; lit.no.add(n); paint();
-      word(n.pc === q.to.pc ? t("That is {got}, but at another height. Listen: yours, then {from} and the right one. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc] })
-        : t("That is {got}. Listen: yours, then {from} and the right note, {want}. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc], want: g.names[q.to.pc] }));
+      word(n.pc === q.to.pc ? t("That's {got}, but in another octave. Listen: yours, then {from} to the target. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc] })
+        : t("That's {got}. Listen: yours, then {from} to {want}. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc], want: g.names[q.to.pc] }));
       inTurn([[n, null], [q.from, null], [q.to, null]]);
       return;
     }
     lit.ok.add(n);
     inTurn([[q.from, null], [q.to, q.from]]);   // the step itself, its arrow drawn as it sounds
     q.done = true; results.push(q.first); paint(); dots();
-    word((q.first ? t("Yes, {want}.", { want: g.names[q.to.pc] }) : t("There it is, {want}.", { want: g.names[q.to.pc] })) + " " + said());
-    go(results.length < count(level) ? t("Next") : t("See the result"), ask);
+    word((q.first ? t("Yes, {want}.", { want: g.names[q.to.pc] }) : t("That's it, {want}.", { want: g.names[q.to.pc] })) + " " + said());
+    go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   function finish() {
     phase = "end"; q = null;
@@ -350,13 +350,13 @@ TheoryPages.run(function (g) {
     // a quiz is passed with 8 of 10 on the first try; a level is done once played through
     const ok = !level.quiz || n >= PASS;
     saved.levels[level.id] = { done: !!s.done || ok, best: Math.max(n, s.best || 0) }; save();
-    $("gm-task").textContent = t("Level done: {n} of {all} on the first try.", { n, all: count(level) });
-    word(!ok ? t("{pass} of {all} open the next levels: try again.", { pass: PASS, all: count(level) })
-      : n === count(level) ? t("All of them. Try the next level, or Hard mode.") : t("Play it again to see the moves come faster."));
+    $("gm-task").textContent = t("Done: {n} of {all} on the first try.", { n, all: count(level) });
+    word(!ok ? t("Reach {pass} of {all} to unlock the next levels. Try again.", { pass: PASS, all: count(level) })
+      : n === count(level) ? t("Spot on. Try the next level, or step up to Hard.") : t("Play again to make the shapes second nature."));
     dots();
     const k = LEVELS.indexOf(level);
     if (!ok) return go(t("Try again"), () => open(k));
-    go(k + 1 < LEVELS.length ? t("Next level") : t("Back to the levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home()));
+    go(k + 1 < LEVELS.length ? t("Next level") : t("Back to levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home()));
   }
 
   for (const b of document.querySelectorAll(".gm-modes button")) {

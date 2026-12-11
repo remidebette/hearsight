@@ -31,7 +31,7 @@ en: Tutorial <span aria-hidden="true">↓</span>
 fr: Tutoriel <span aria-hidden="true">↓</span>
 
 en: Play the game
-fr: Jouer au jeu
+fr: Lancer le jeu
 
 en: 1 · Notes
 fr: 1 · Notes
@@ -127,7 +127,7 @@ en: Across the whole site, you can play with the elements and hear the result. T
 fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.
 
 en: Play the game <span aria-hidden="true">→</span>
-fr: Jouer au jeu <span aria-hidden="true">→</span>
+fr: Lancer le jeu <span aria-hidden="true">→</span>
 
 en: Read the docs
 fr: Lire les docs

@@ -13,7 +13,7 @@ en: Switch light / dark
 fr: Thème clair / sombre
 
 en: The Tonnetz game: levels, quiz
-fr: Le jeu du Tonnetz : niveaux, quiz
+fr: Le jeu du Tonnetz : niveaux, quiz
 
 en: Tonnetz Game
 fr: Jeu du Tonnetz
@@ -1065,8 +1065,8 @@ fr: Glisse entre les sept modes, du plus clair au plus sombre, et écoute les bo
 js: Hear cadences and classic chord moves in any key, on piano or Tonnetz.
 fr: Écoute cadences et enchaînements clés dans chaque tonalité, au piano ou sur le Tonnetz.
 
-js: A game on the Tonnetz: short levels to learn where fifths, thirds and half steps lie on the grid of notes, by ear and by eye.
-fr: Un jeu sur le Tonnetz : des niveaux courts pour apprendre où sont les quintes, les tierces et les demi-tons sur la grille des notes, à l’oreille et à l’œil.
+js: Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.
+fr: Apprends le Tonnetz en niveaux courts : repère demi-tons, octaves, quintes et tierces à l’oreille et à l’œil.
 
 js: Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.
 fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois bascules d’une note mènent aux voisins.

@@ -59,7 +59,7 @@ var GuideSite = (function () {
     "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
     "keys.html": "Slide between the seven modes from brightest to darkest and hear loops that live in each.",
     "moves.html": "Hear cadences and classic chord moves in any key, on piano or Tonnetz.",
-    "tonnetz.html": "A game on the Tonnetz: short levels to learn where fifths, thirds and half steps lie on the grid of notes, by ear and by eye.",
+    "tonnetz.html": "Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.",
     "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
     "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
     "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
