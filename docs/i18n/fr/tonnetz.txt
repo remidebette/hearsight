@@ -117,8 +117,8 @@ fr: Octaves descendantes
 js: The same note, lower
 fr: La même note, plus grave
 
-js: Going down, a lower octave is always further left or lower down. Here is the key's fifth, from highest to lowest.
-fr: En descendant, une octave plus grave est toujours plus à gauche ou plus bas. Voici la quinte de la tonalité, de la plus aiguë à la plus grave.
+js: Going down, a lower octave is always further left or lower down. Here is {note}, from highest to lowest.
+fr: En descendant, une octave plus grave est toujours plus à gauche ou plus bas. Voici {note}, de la plus aiguë à la plus grave.
 
 js: Quiz
 fr: Quiz

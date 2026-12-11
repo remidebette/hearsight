@@ -104,7 +104,7 @@ TheoryPages.run(function (g) {
     { id: "octave", title: t("Octaves up"), sub: t("The same note, higher"), steps: [OCT], homes: true,
       show: t("Pitch rises to the right and upwards, so a higher octave is always further right or higher up. On one diagonal it is 4 steps, on the other it is 3. Follow the arrows from lowest to highest.") },
     { id: "octave-down", title: t("Octaves down"), sub: t("The same note, lower"), steps: [OCT.rev], homes: true, from: 7,
-      show: t("Going down, a lower octave is always further left or lower down. Here is the key's fifth, from highest to lowest.") },
+      show: t("Going down, a lower octave is always further left or lower down. Here is {note}, from highest to lowest.") },
     { id: "quiz-1", quiz: 4, title: t("Quiz"), sub: t("10 questions on half steps and octaves") },
     { id: "right", title: t("Fifths up"), sub: t("The most stable interval after the octave"), steps: [FIFTH],
       show: t("One step right is a fifth, the most stable interval after the octave. Listen across the row.") },
@@ -269,7 +269,7 @@ TheoryPages.run(function (g) {
   // Show: the step played along the grid, each arrow drawn and each note lit in gold as it sounds
   function show() {
     lit = Object.assign(none(), { demo: true });
-    dots(); word(level.show);
+    dots(); word(t(level.show, { note: g.names[g.up(g.tonic, level.from || 0)] }));
     const centre = at.get("0,3");   // the home note, in the middle of the grid
     if (level.homes) {
       // every copy of one note (the home note, or the level's other note), lowest to highest (highest to lowest going
