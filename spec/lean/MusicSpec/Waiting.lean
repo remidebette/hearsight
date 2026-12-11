@@ -32,9 +32,10 @@ tonic and can wait for it, −1½ for a mode other than major and minor.
 Phrygian half, deceptive, ending on IV or on vi.
 
 On 12, 19 and 31 notes (fifths of 7, 11 and 18 steps) the cadence ii⁷ V⁷ I closes, and a loop ii⁷ V⁷ Imaj⁷ reads the
-same ring (`examples`). That the same holds for every progression of the music-conjectures project's ranges, and for
-endings on every clock whose fifth needs at least 4 steps to come back, is proved there (ProgressionClock,
-HarmonyClock, FormClock, EndingsByOrder). Compared with the Python by scripts/spec_test.py: `waitdep.tsv`,
+same ring (`examples`). The pile is the music-conjectures project's general pile (`Pile.pileOf`) for this relation, so
+it closes on a chord exactly when the head-final grammar of these rules derives the progression from it: proved with
+Mathlib in `spec/bridge/Bridge.lean` (`waiting_greedy_sound`, `waiting_greedy_complete`). music-conjectures' own rules
+on the chain (ProgressionClock, a larger set) are not these, so its results on them are not carried over. Compared with the Python by scripts/spec_test.py: `waitdep.tsv`,
 `waitpile.tsv`, `waitring.tsv`, `waitending.tsv`, `waitnames.tsv`. What depends on there being 12 notes: nothing here
 but the letters' seven (`name`).
 -/
