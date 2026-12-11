@@ -12,6 +12,9 @@ M3 P4 TT P5 m6 M6 m7 M7>, one flag (0 or 1) for each distance above the home not
   readme    the README's span and different-notes columns are pads.span and pads.distinct of the file's
             steps, and of the notes stored; "(each note once)" means 61, "(every note in the span)" span + 1
   names     the name stored inside each file is its file name
+  24 notes  the layouts for 24 notes to the octave (layouts-24/, MIDI notes read as quarter tones by
+            docs/tonnetz24.html): the README's steps, each pad's note pad 0's plus pads.device_pitch, each note once,
+            MIDI 60 (C4) on the middle pad, all within MIDI's 0-127, the colours (C, the quarter-tone notes, the rest)
   scales    each scale file's notes are a scale of hearsight/scales.py (SYMMETRIC or SCALES, named by the
             file name) and the README's "Notes on C"
   strips    the README's "On the tilted Tonnetz" column: on the Tonnetz layout (pads.pitch "tonnetz", the
@@ -124,6 +127,47 @@ def check_layouts():
             + report("names", checked, "the name inside each file is its file name", problems["names"]))
 
 
+# The 24-note layouts: a MIDI note is a quarter tone, MIDI 60 is C4 (docs/tonnetz24.html reads them so). A fact of
+# 24 notes to the octave, not of the 12-note settings of pads.py, so these steps are not among pads.SETTINGS
+C4, MIDDLE_PAD = 60, 30
+COLOURS = {"C": "FFFFBF7F", "quarter tone": "FFAE46CE", "usual": "00000000"}
+
+
+def kind_24(note):
+    """What a MIDI note is on the 24-note layouts: C, a quarter-tone note (odd steps from C) or one of the usual notes."""
+    step = (note - C4) % 24
+    return "C" if step == 0 else "quarter tone" if step % 2 else "usual"
+
+
+def check_layouts_24():
+    """The 24-note layouts: one line."""
+    table = readme_table("## Layouts for 24 notes")
+    files = sorted(FOLDER.glob("layouts-24/*.xqilayout"))
+    problems = []
+    for path in files:
+        root = ET.parse(path).getroot()
+        steps = (int(root.get("topRightInterval")), int(root.get("topLeftInterval")))
+        notes = [(int(n.get("noteNumber")), n.get("colour")) for n in root.iter("NOTE")]
+        stored = [n for n, _ in notes]
+        row = table.get(path.stem)
+        if row is None or (number(row["4st"]), number(row["3st"])) != steps:
+            problems.append((path.name, "not in the README's table with these steps"))
+        if len(stored) != len(pads.WINDOW) or stored != [stored[0] + n for n in pads.window_notes(steps)]:
+            problems.append((path.name, "the notes are not pad 0's plus pads.device_pitch of the file's steps"))
+        elif len(set(stored)) != len(stored):
+            problems.append((path.name, "a note on two pads: the page could not tell them apart"))
+        elif stored[MIDDLE_PAD] != C4 or min(stored) < 0 or max(stored) > 127:
+            problems.append((path.name, f"middle pad {stored[MIDDLE_PAD]}, notes {min(stored)} to {max(stored)}"))
+        wrong = [n for n, c in notes if c != "argb:" + COLOURS[kind_24(n)]]
+        if wrong:
+            problems.append((path.name, f"colours of notes {wrong[:6]}"))
+        if root.get("name") != path.stem:
+            problems.append((path.name, f"named {root.get('name')!r} inside"))
+    problems += [(name, "in the README's table, no such file") for name in sorted(set(table) - {p.stem for p in files})]
+    return report("24 notes", [p.name for p in files], "each pad its own note, pad 0's plus pads.device_pitch, C4 in the "
+                  "middle, coloured as the README says", problems)
+
+
 def scale_name(stem):
     """The scale of scales.py a file is named for: "Augmented inverse (hexatonic)" -> "augmented inverse"."""
     name = re.sub(r"\s*\((hexatonic|octatonic)\)$", "", stem)
@@ -198,7 +242,7 @@ def check_scales():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    fails = check_layouts() + check_scales()
+    fails = check_layouts() + check_layouts_24() + check_scales()
     sys.exit(fails)
 
 

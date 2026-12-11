@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Tonnetz for 24 notes</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, as the guides keep it), set before the page is drawn
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<style>
+/* A first figure for a note clock of 24 notes (quarter tones), not yet in the guides' journey nor their Tools menu:
+   the 12-note Tonnetz (right a fifth, 14 steps; up-right a major third, 8; up-left a minor third down, 6) with the
+   other 12 notes at the middle of every fifth, so each row is a chain of neutral thirds (7 steps). The page's 24-note
+   rules (where a note sits, the three triad shapes 8+6, 6+8 and 7+7, the names with ↑ and ↓) are its own: listed in
+   proofs.html, section 3, as neither proved nor tested. Sources in the page's "i" fold. Not yet heard. */
+:root{--neutral:#a8429a;--new:#a8429a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--neutral:#e27ad3;--new:#e27ad3}}
+:root[data-theme="dark"]{--neutral:#e27ad3;--new:#e27ad3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-guide);overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1.t{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0 0 12px;max-width:70ch;color:var(--muted)}
+.fig{position:relative;height:clamp(330px,52vw,470px);border:1px solid var(--line);border-radius:14px;background:var(--panel);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg *{-webkit-tap-highlight-color:transparent;outline:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.band button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.band button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.band button:focus-visible{outline:2px solid var(--neutral);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.band .seg button{border:0;border-radius:0}
+.lab{font-size:14px;color:var(--muted);margin-right:4px}
+.band #played{font-size:22px;font-weight:700;border:0;background:none;padding:0;min-height:36px}
+#detail{color:var(--muted);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:8px}
+.cols p{margin:6px 0}
+details{margin-top:14px;font-size:14px;color:var(--muted)}
+summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
+.tag{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="appbar"><h1><a href="start.html">Hearsight</a></h1><nav><a href="proofs.html#proved-clock">24 notes in What is proved</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="band">
+<h1 class="t">A Tonnetz for 24 notes</h1>
+<p class="lead">The usual grid of major and minor triads, with a quarter-tone note at the middle of every fifth. Each row is then a chain of neutral thirds: two of them make a fifth. Tap a note, a triangle, or a row between two notes (a neutral triad).</p>
+
+<div class="fig" id="fig"><svg id="svg" aria-label="Tonnetz of 24 notes"></svg></div>
+
+<div class="row">
+  <button id="played" title="Play again">C</button>
+  <span id="detail"></span>
+</div>
+
+<div class="row">
+  <span class="lab">Triangles of</span>
+  <span class="seg"><button id="l0" aria-pressed="true">the 12 notes</button><button id="l1" aria-pressed="false">the quarter-tone notes</button></span>
+  <button id="arp" aria-pressed="false">Arpeggio</button>
+</div>
+
+<div class="row">
+  <button id="midi" aria-pressed="false">Play from a MIDI keyboard</button>
+  <button id="setc" hidden title="The next note you play becomes C4">My C pad</button>
+  <span id="midi-text" class="lab"></span>
+</div>
+
+<div class="row">
+  <span class="lab">Listen</span>
+  <button data-seq="half">C → Cn → Cm</button>
+  <button data-seq="cross">C → Cn → C↑m</button>
+  <button data-seq="wy">C → C↑m, C → F↓m</button>
+  <button data-seq="walk">24 neutral triads</button>
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="background:var(--major)"></i>major (triangle up)</span>
+  <span><i class="sw" style="background:var(--minor)"></i>minor (triangle down)</span>
+  <span><i class="sw" style="background:var(--neutral)"></i>neutral (three notes on a row)</span>
+  <span><i class="sw" style="background:var(--ink);border-radius:50%"></i>the 12 usual notes</span>
+  <span><i class="sw" style="background:var(--new);border-radius:50%"></i>a quarter tone between (↑ up, ↓ down)</span>
+</div>
+
+<div class="cols">
+  <div>
+    <p><b>What the grid shows.</b> Right is a fifth (14 of the 24 steps), up-right a major third (8), up-left a minor third down (6). These reach only the 12 usual notes, so the 24 notes make two copies of the usual Tonnetz, a quarter tone apart. The second copy's notes sit exactly halfway along each fifth, because half a fifth (7 steps, 350 cents) is the neutral third.</p>
+    <p><b>The neutral triad</b> (root, neutral third, fifth) lies on the edge between C major and C minor: between the two in shape and in sound. Moving one note a quarter tone takes C to Cn, a second step takes it to Cm.</p>
+  </div>
+  <div>
+    <p><b>What to listen for</b> (not yet heard): does Cn sound like a colour between C and Cm, or like an out-of-tune chord? In C → Cn → C↑m, the last chord is in the other copy of the grid, a new key no 12-note chord shares a note with. The walk moves the neutral triad up a neutral third 24 times: along the rows, through all 24 neutral triads.</p>
+    <p><b>On an Exquis.</b> Load the layout <code>Tonnetz 24 tilted</code> from Hearsight's <code>exquis/layouts-24/</code> in the Exquis app, hold the keyboard tilted, then press "Play from a MIDI keyboard" (Chrome or Edge, on the computer the keyboard is plugged into). Each pad sends a note of its own, which this page plays as a quarter tone: a neutral third to the right, a major third up-right, a quarter tone up-left. C is gold, the quarter-tone pads purple. If C sounds elsewhere, press "My C pad" and then the gold pad.</p>
+    <p class="tag">A first figure for 24 notes, not yet heard. Sound: equal steps of 50 cents from C4, a soft synth. The grid stays put; only the highlight moves. C stays outlined as home.</p>
+  </div>
+</div>
+
+<details><summary>i Sources</summary>
+<p>I. Wyschnegradsky, <i>Manual of Quarter-Tone Harmony</i> (trans. R. Kaplan, 2017; 1932): the neutral third halves the fifth and its cycle is two cycles of fifths a neutral third apart (§10, p. 5); the "neutral fifth chord" between major and minor (§16, p. 8); major to minor with every voice moving a quarter tone, to the minor a quarter tone or nine quarter tones higher (§22, p. 10; §40, p. 17).</p>
+<p>V. Flynn, C. Rovi, "Algebraic structures in microtonal music", arXiv:2506.17778 (2025): the neutral triad ⟨x, x+7, x+14⟩; L moves it up 7 and generates all 24 (Thm 5.7, pp. 14–15); L and R on major and minor triads give two groups of 24 chords, a quarter tone apart (Thm 5.8, p. 15).</p>
+<p>M. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5(2) (2011), arXiv:1612.03519: a Tonnetz whose steps share a factor splits into identical copies (Cor. 15, Thm 16, p. 11).</p>
+<p>Placing the quarter-tone notes at the midpoints of the fifths is our drawing, not taken from a source.</p>
+</details>
+</div>
+
+<script>
+{
+const N=24, NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'], NAT=[1,0,1,0,1,1,0,1,0,1,0,1];
+const mod=x=>((x%N)+N)%N;
+const nm=p=>{p=mod(p);if(p%2===0)return NAMES[p/2];const up=(p+1)/2%12;return NAT[up]?NAMES[up]+'↓':NAMES[(p-1)/2]+'↑'};
+const SHAPE={M:[0,8,14],m:[0,6,14],n:[0,7,14]}, SUF={M:'',m:'m',n:'n'};
+const chordName=c=>nm(c.r)+SUF[c.t];
+const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
+const HOME={r:0,t:'M'};
+let layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
+const svg=document.getElementById('svg'), fig=document.getElementById('fig');
+let G=null;
+
+function build(){
+  const Wd=fig.clientWidth, Hd=fig.clientHeight;
+  const L=Math.max(62,Math.min(100,Wd/6.2)), Hh=L*0.866;
+  const R=Math.max(3,Math.floor((Hd-40)/Hh)+1);
+  const y0=(Hd+(R-1)*Hh)/2, jc=Math.floor((R-1)/2);
+  const xc=Wd/2-jc*L/2-L/2;
+  const pts=new Map(), P=[];
+  const key=(i,j)=>i+','+j;
+  for(let j=0;j<R;j++){
+    for(let k=-40;k<=40;k++){
+      const i=k/2, x=xc+i*L+j*L/2;
+      if(x<22||x>Wd-22)continue;
+      const p={i,j,x,y:y0-j*Hh,pc:mod(14*i+8*(j-jc)),odd:k%2!==0};
+      pts.set(key(i,j),p);P.push(p);
+    }
+  }
+  const get=(i,j)=>pts.get(key(i,j));
+  const tris=[];
+  for(const p of P){
+    const a=p, b=get(p.i+1,p.j), c=get(p.i,p.j+1), d=get(p.i+1,p.j+1);
+    if(b&&c)tris.push({v:[a,b,c],c:{r:a.pc,t:'M'},odd:p.odd});
+    if(b&&c&&d)tris.push({v:[b,c,d],c:{r:c.pc,t:'m'},odd:p.odd});
+  }
+  const segs=[];
+  for(const p of P){const l=get(p.i-0.5,p.j), r=get(p.i+0.5,p.j);if(l&&r)segs.push({v:[l,p,r],c:{r:l.pc,t:'n'}});}
+  G={L,Hh,R,P,tris,segs,Wd,Hd,y0};
+}
+
+const same=(a,b)=>a.r===b.r&&a.t===b.t;
+function draw(){
+  build();
+  const {L,P,tris,segs,R,Wd,y0,Hh}=G, rad=Math.max(11,L*0.17), fs=Math.max(11,L*0.15);
+  const poly=v=>v.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  let s='';
+  for(const t of tris){
+    const act=(t.odd?1:0)===layer;
+    if(!act)continue;
+    s+=`<polygon class="tri" data-r="${t.c.r}" data-t="${t.c.t}" points="${poly(t.v)}" fill="${t.c.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity=".10" stroke="var(--line)" stroke-width="1"/>`;
+  }
+  for(let j=0;j<R;j++)s+=`<rect class="band" data-j="${j}" x="0" y="${(y0-j*Hh-9).toFixed(1)}" width="${Wd}" height="18" fill="transparent"/>`;
+  for(const t of tris)if(same(t.c,HOME))s+=`<polygon points="${poly(t.v)}" fill="none" stroke="var(--major)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
+  for(const t of tris)if(same(t.c,cur))s+=`<polygon points="${poly(t.v)}" fill="${cur.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity=".55" stroke="${cur.t==='M'?'var(--major)':'var(--minor)'}" stroke-width="3" pointer-events="none"/>`;
+  for(const g of segs)if(same(g.c,cur))s+=`<line x1="${g.v[0].x}" y1="${g.v[0].y}" x2="${g.v[2].x}" y2="${g.v[2].y}" stroke="var(--neutral)" stroke-width="${rad*1.3}" stroke-linecap="round" opacity=".55" pointer-events="none"/>`;
+  const on=new Set(heldLit||pcs(cur));
+  for(const p of P){
+    const lit=on.has(p.pc), dim=(p.odd?1:0)!==layer;
+    const fill=lit?(heldLit&&cur.t==='_'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
+    const stroke=p.odd?'var(--new)':'var(--ink)';
+    const r=p.odd?rad*0.82:rad;
+    s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
+       `<text x="${p.x.toFixed(1)}" y="${(p.y+fs*0.36).toFixed(1)}" text-anchor="middle" font-size="${(p.odd?fs*0.82:fs).toFixed(1)}" font-weight="600" fill="${lit?'#16181c':stroke}" pointer-events="none">${nm(p.pc)}</text></g>`;
+  }
+  svg.innerHTML=s;
+}
+
+let ctx=null;
+function tone(f,t0,dur,g){
+  const o=ctx.createOscillator(), o2=ctx.createOscillator(), v=ctx.createGain();
+  o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+  const g2=ctx.createGain();g2.gain.value=.25;
+  o.connect(v);o2.connect(g2);g2.connect(v);v.connect(ctx.destination);
+  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(g*.5,t0+.4);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05);
+}
+function sound(steps,dur=1.3){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return}
+  const t=ctx.currentTime+.02;
+  steps.forEach((s,k)=>tone(261.63*Math.pow(2,s/24),t+(arp?k*.16:0),dur,.18/Math.sqrt(steps.length)));
+}
+const voicing=c=>{const r=c.r>17?c.r-24:c.r;return SHAPE[c.t].map(s=>r+s)};
+let lastV=null;
+function nearV(c,prev){
+  const tg=pcs(c);let best=null,bd=1e9;
+  const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  for(const q of perms){let v=[],d=0;for(let k=0;k<3;k++){const a=prev[k];let b=tg[q[k]];b=b+24*Math.round((a-b)/24);v.push(b);d+=Math.abs(b-a)}if(d<bd){bd=d;best=v}}
+  return best.sort((a,b)=>a-b);
+}
+function show(c,play=true,lead=false){
+  cur=c;draw();
+  const pl=document.getElementById('played');pl.textContent=chordName(c);
+  const st=SHAPE[c.t];
+  document.getElementById('detail').textContent=pcs(c).map(nm).join(' ')+' · steps '+st[1]+' + '+(st[2]-st[1])+' quarter tones · third '+st[1]*50+' cents';
+  const v=lead&&lastV?nearV(c,lastV):voicing(c);lastV=v;
+  if(play)sound(v);
+}
+function showNote(pc){
+  cur={r:pc,t:'_'};
+  draw();
+  document.getElementById('played').textContent=nm(pc);
+  document.getElementById('detail').textContent=(pc%2?'a quarter-tone note':'one of the 12 usual notes')+' · '+pc*50+' cents above C';
+  sound([pc>17?pc-24:pc],1);
+}
+SHAPE._=[0];
+svg.addEventListener('click',e=>{
+  stopSeq();
+  const n=e.target.closest('.note');
+  if(n){showNote(+n.dataset.pc);return}
+  if(e.target.classList.contains('band')){
+    const j=+e.target.dataset.j, r=svg.getBoundingClientRect(), x=e.clientX-r.left;
+    let best=null,bd=1e9;
+    for(const g of G.segs){if(g.v[1].j!==j)continue;const d=Math.abs(g.v[1].x-x);if(d<bd){bd=d;best=g}}
+    if(best)show(best.c);return;
+  }
+  const t=e.target.closest('.tri');
+  if(t)show({r:+t.dataset.r,t:t.dataset.t});
+});
+document.getElementById('played').addEventListener('click',()=>{if(cur.t==='_')sound([cur.r>17?cur.r-24:cur.r],1);else sound(lastV||voicing(cur))});
+const setLayer=l=>{layer=l;document.getElementById('l0').setAttribute('aria-pressed',l===0);document.getElementById('l1').setAttribute('aria-pressed',l===1);draw()};
+document.getElementById('l0').onclick=()=>setLayer(0);
+document.getElementById('l1').onclick=()=>setLayer(1);
+document.getElementById('arp').onclick=e=>{arp=!arp;e.currentTarget.setAttribute('aria-pressed',arp)};
+const SEQ={
+  half:[{r:0,t:'M'},{r:0,t:'n'},{r:0,t:'m'}],
+  cross:[{r:0,t:'M'},{r:0,t:'n'},{r:1,t:'m'}],
+  wy:[{r:0,t:'M'},{r:1,t:'m'},{r:0,t:'M'},{r:9,t:'m'}],
+  walk:Array.from({length:25},(_,k)=>({r:mod(7*k),t:'n'}))
+};
+function stopSeq(){if(seqTimer){clearTimeout(seqTimer);seqTimer=null}}
+function run(name){
+  stopSeq();const list=SEQ[name], gap=name==='walk'?520:1300;let k=0;
+  const step=()=>{const c=list[k];if(c.r%2!==layer&&c.t!=='n')setLayer(c.r%2);show(c,true,k>0);if(++k<list.length)seqTimer=setTimeout(step,gap);else seqTimer=null};
+  step();
+}
+document.querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>run(b.dataset.seq));
+
+// Play from a MIDI keyboard: this page's own listener (Web MIDI, notes only, nothing sent back), apart from
+// hearsight/webui/exquis_link.js, which plays 12 notes. A MIDI note is read as a quarter tone: MIDI 60 is C4 unless
+// "My C pad" moved it (kept in localStorage). Every pad of exquis/layouts-24/ sends a note of its own.
+const MIDI_C='hearsight.tonnetz24.c';
+let midiC=60, midiOn=false, midiAccess=null, settingC=false;
+try{const v=+localStorage.getItem(MIDI_C);if(Number.isInteger(v)&&v>0&&v<128)midiC=v}catch(e){}
+const voices=new Map();
+function noteOn(s,vel){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return null}
+  const f=261.63*Math.pow(2,s/24), t0=ctx.currentTime, g=.06+.14*vel/127;
+  const o=ctx.createOscillator(), o2=ctx.createOscillator(), v=ctx.createGain(), g2=ctx.createGain();
+  o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;
+  o.connect(v);o2.connect(g2);g2.connect(v);v.connect(ctx.destination);
+  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(g*.6,t0+.5);
+  o.start(t0);o2.start(t0);
+  return ()=>{const t=ctx.currentTime;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.exponentialRampToValueAtTime(.0001,t+.25);o.stop(t+.3);o2.stop(t+.3)};
+}
+function heldShown(){
+  const steps=[...voices.keys()].map(n=>n-midiC).sort((a,b)=>a-b);
+  if(!steps.length){heldLit=null;draw();return}
+  heldLit=steps.map(mod);
+  const set=[...new Set(heldLit)];
+  let found=null;
+  for(const t of ['M','m','n'])for(const r of set){const want=SHAPE[t].map(x=>mod(r+x));if(want.length===set.length&&want.every(x=>set.includes(x)))found={r,t}}
+  if(found){cur=found;document.getElementById('played').textContent=chordName(found)}
+  else{cur={r:heldLit[0],t:'_'};document.getElementById('played').textContent=steps.map(nm).join(' ')}
+  document.getElementById('detail').textContent=steps.map(s=>nm(s)+(s%2?' (quarter tone)':'')).join(' · ');
+  if(found){const keep=heldLit;heldLit=null;draw();heldLit=keep}else draw();
+}
+function midiMessage(e){
+  const d=e.data;if(!d||d.length<3)return;
+  const kind=d[0]&0xF0, n=d[1];
+  if(kind===0x90&&d[2]>0){
+    if(settingC){settingC=false;midiC=n;try{localStorage.setItem(MIDI_C,String(n))}catch(e){}midiStatus()}
+    stopSeq();if(voices.has(n))voices.get(n)();
+    voices.set(n,noteOn(n-midiC,d[2])||(()=>{}));heldShown();
+  }else if(kind===0x80||kind===0x90){const off=voices.get(n);if(off){off();voices.delete(n);heldShown()}}
+}
+function midiStatus(text){
+  const names=midiAccess?[...midiAccess.inputs.values()].filter(i=>i.state!=='disconnected').map(i=>i.name):[];
+  document.getElementById('midi-text').textContent=text||(!midiOn?'':settingC?'Play the pad that should be C4.':
+    names.length?`Hearing ${names.join(', ')}; C4 is MIDI ${midiC}.`:'No MIDI keyboard found: plug one in.');
+  document.getElementById('midi').setAttribute('aria-pressed',midiOn);
+  document.getElementById('setc').hidden=!midiOn;
+}
+function midiListen(){if(midiAccess)for(const i of midiAccess.inputs.values())i.onmidimessage=midiOn?midiMessage:null;midiStatus()}
+document.getElementById('midi').onclick=async()=>{
+  midiOn=!midiOn;
+  if(!midiOn){for(const off of voices.values())off();voices.clear();heldShown();midiListen();return}
+  if(!navigator.requestMIDIAccess){midiOn=false;midiStatus('This browser has no Web MIDI: use Chrome or Edge on a computer.');return}
+  if(!midiAccess){
+    midiStatus('The browser asks to use MIDI devices: allow it to hear your keyboard.');
+    try{midiAccess=await navigator.requestMIDIAccess({sysex:false});midiAccess.onstatechange=midiListen}
+    catch(e){midiOn=false;midiStatus('MIDI was not allowed.');return}
+  }
+  midiListen();
+};
+document.getElementById('setc').onclick=()=>{settingC=!settingC;midiStatus()};
+document.getElementById('theme-btn').onclick=()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('transcriptor.theme',JSON.stringify(root.dataset.theme))}catch(e){}};
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+show(HOME,false);
+}
+</script>
+</body>
+</html>
