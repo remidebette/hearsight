@@ -9,8 +9,8 @@ fr: Menus et réglages
 en: Learn the note grid
 fr: Apprendre la grille des notes
 
-en: Short levels, unlocked by quizzes. Tap any note to hear it.
-fr: Des niveaux courts, débloqués par des quiz. Touche une note pour l’entendre.
+en: Short levels, unlocked by quizzes.<br>Tap any note to hear it.
+fr: Des niveaux courts, débloqués par des quiz.<br>Joue une note pour l’entendre.
 
 en: Difficulty
 fr: Difficulté
@@ -49,7 +49,7 @@ en: Reset level score
 fr: Réinitialiser le score du niveau
 
 en: The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.
-fr: Le Tonnetz : les quintes vers la droite, les tierces en diagonale, les demi-tons vers le haut. Touche une note pour l’entendre.
+fr: Le Tonnetz : les quintes vers la droite, les tierces en diagonale, les demi-tons verticalement. Joue une note pour l’entendre.
 
 en: Start questions
 fr: Passer aux questions
@@ -90,8 +90,8 @@ fr: Demi-tons montants
 js: The smallest step between two notes
 fr: Le plus petit écart entre deux notes
 
-js: Straight up is a half step. At the top edge, it wraps: five rows down, three steps right. You're seeing about four octaves of an infinite grid.
-fr: Tout droit vers le haut : un demi-ton. Au bord supérieur, le motif reprend cinq rangées plus bas, trois pas à droite. Tu vois ici environ quatre octaves d’une grille infinie.
+js: Straight up is a half step. At the top edge, it wraps: five rows down, one column right. The grid is infinite, but only about 4 octaves are displayed.
+fr: Verticalement : un demi-ton. Au bord supérieur, le motif reprend cinq rangées plus bas, une colonne à droite. La grille est infinie, mais seules environ 4 octaves sont affichées.
 
 js: Half steps down
 fr: Demi-tons descendants
@@ -99,8 +99,8 @@ fr: Demi-tons descendants
 js: The smallest step, going down
 fr: Le même petit écart, en descendant
 
-js: Straight down is a half step down. At the bottom edge, it wraps: five rows up, three steps left.
-fr: Tout droit vers le bas : un demi-ton descendant. Au bord inférieur, il reprend cinq rangées plus haut, trois pas à gauche.
+js: Straight down is a half step down. At the bottom edge, it wraps: five rows up, one column left.
+fr: Verticalement vers le bas : un demi-ton descendant. Au bord inférieur, il reprend cinq rangées plus haut, une colonne à gauche.
 
 js: Octaves up
 fr: Octaves montantes
@@ -186,15 +186,6 @@ fr: Quiz · Monde 1
 js: 10 questions on every interval of World 1
 fr: 10 questions sur tous les intervalles du Monde 1
 
-js: All notes named, key notes lit, home ringed.
-fr: Toutes les notes nommées, celles de la tonalité éclairées, la tonique entourée.
-
-js: No names until played. Key notes lit, home ringed.
-fr: Noms masqués jusqu’au jeu. Notes de la tonalité éclairées, tonique entourée.
-
-js: Only home is ringed, and only the starting note is named.
-fr: Seule la tonique est entourée, et seule la note de départ est nommée.
-
 js: {done} of {all} done
 fr: {done} sur {all} terminés
 
@@ -222,11 +213,11 @@ fr: Octave montante : trois pas en haut à droite, ou quatre à droite et quatr
 js: Octave down: three steps down-left, or four left and four rows up.
 fr: Octave descendante : trois pas en bas à gauche, ou quatre à gauche et quatre rangées plus haut.
 
-js: At the top edge, the half step wraps: five rows down, three steps right.
-fr: Au bord supérieur, le demi-ton reprend cinq rangées plus bas, trois pas à droite.
+js: At the top edge, the half step wraps: five rows down, one column right.
+fr: Au bord supérieur, le demi-ton reprend cinq rangées plus bas, une colonne à droite.
 
-js: At the bottom edge, the half step wraps: five rows up, three steps left.
-fr: Au bord inférieur, le demi-ton reprend cinq rangées plus haut, trois pas à gauche.
+js: At the bottom edge, the half step wraps: five rows up, one column left.
+fr: Au bord inférieur, le demi-ton reprend cinq rangées plus haut, une colonne à gauche.
 
 js: The arrow shows the interval you heard.
 fr: La flèche montre l’intervalle entendu.

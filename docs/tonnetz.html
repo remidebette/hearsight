@@ -32,10 +32,9 @@ try {
 <section id="gm-home">
 <header>
   <h1>Learn the note grid</h1>
-  <p class="sub">Short levels, unlocked by quizzes. Tap any note to hear it.</p>
+  <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
-<p class="gm-hint" id="gm-hint"></p>
 <h2 id="world-1">World 1 · The grid <small id="gm-count"></small></h2>
 <ol class="gm-levels" id="gm-levels"></ol>
 <p class="gm-world2" id="gm-world2"></p>
@@ -99,9 +98,9 @@ TheoryPages.run(function (g) {
   // Each step twice, up then down: the way down plays and asks the same step backwards
   const LEVELS = [
     { id: "up", title: t("Half steps up"), sub: t("The smallest step between two notes"), steps: [HALF],
-      show: t("Straight up is a half step. At the top edge, it wraps: five rows down, three steps right. You're seeing about four octaves of an infinite grid.") },
+      show: t("Straight up is a half step. At the top edge, it wraps: five rows down, one column right. The grid is infinite, but only about 4 octaves are displayed.") },
     { id: "down", title: t("Half steps down"), sub: t("The smallest step, going down"), steps: [DOWN],
-      show: t("Straight down is a half step down. At the bottom edge, it wraps: five rows up, three steps left.") },
+      show: t("Straight down is a half step down. At the bottom edge, it wraps: five rows up, one column left.") },
     { id: "octave", title: t("Octaves up"), sub: t("The same note, higher"), steps: [OCT], homes: true,
       show: t("Pitch rises to the right and upwards, so a higher octave is always further right or higher up. Follow the arrows from lowest to highest.") },
     { id: "octave-down", title: t("Octaves down"), sub: t("The same note, lower"), steps: [OCT.rev], homes: true, from: 7,
@@ -127,9 +126,6 @@ TheoryPages.run(function (g) {
   const passed = (k) => (saved.levels[LEVELS[k].id] || {}).done || covered(k).every((l) => (saved.levels[l.id] || {}).done);
   const locked = (k) => LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
-  const HINTS = { easy: t("All notes named, key notes lit, home ringed."),
-    middle: t("No names until played. Key notes lit, home ringed."),
-    hard: t("Only home is ringed, and only the starting note is named.") };
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
   const KEY = "hearsight.game";
@@ -233,7 +229,6 @@ TheoryPages.run(function (g) {
     hush(); level = null;
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
-    $("gm-hint").textContent = HINTS[saved.mode];
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
     $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
     $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
@@ -323,8 +318,8 @@ TheoryPages.run(function (g) {
     const s = q.step;
     if (s === OCT) return t("Octave up: three steps up-right, or four right and four rows down.");
     if (s === OCT.rev) return t("Octave down: three steps down-left, or four left and four rows up.");
-    if (q.round) return s[2] > 0 ? t("At the top edge, the half step wraps: five rows down, three steps right.")
-      : t("At the bottom edge, the half step wraps: five rows up, three steps left.");
+    if (q.round) return s[2] > 0 ? t("At the top edge, the half step wraps: five rows down, one column right.")
+      : t("At the bottom edge, the half step wraps: five rows up, one column left.");
     return t("The arrow shows the interval you heard.");
   }
   function tap(n) {
