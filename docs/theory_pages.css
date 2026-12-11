@@ -118,6 +118,8 @@ svg .tr:hover, svg .tr:focus-visible { stroke: var(--ink); outline: none; }
 svg .tr:focus, svg [data-pc]:focus, svg [role="button"]:focus { outline: none; }
 /* A chord built by hand on the Tonnetz (theory_pages.js, touch): the notes, sides and triangles touched, and its name */
 svg.tz-touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* one finger on it plays (a sweep starts at once), two scroll: theory_pages.js */
+svg.tz-sweep { touch-action: none; }
 svg .tz-built { pointer-events: none; }
 /* the last chord played on a Tonnetz, under it */
 .tz-played { margin: 4px 0 0; text-align: center; min-height: 2.2em; }
