@@ -31,13 +31,13 @@ en: Review
 fr: Révision
 
 en: Quick refreshers on levels you finished, right before they fade. Coming soon.
-fr: Quelques questions sur tes niveaux terminés, juste avant de les oublier. Bientôt.
+fr: Quelques questions sur tes niveaux terminés, pour se rafraîchir la mémoire. Bientôt disponible.
 
 en: Train my ear
 fr: Entraîner mon oreille
 
 en: Hear a note, chord or loop, then find it on the grid. Coming soon.
-fr: Écoute une note, un accord ou une boucle, puis retrouve-les sur la grille. Bientôt.
+fr: Écoute une note, un accord ou une boucle, puis retrouve-les sur la grille. Bientôt disponible.
 
 en: Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.
 fr: Prochains mondes : les accords en triangles, les enchaînements et les tonalités en bandes. Envie de lire plutôt que jouer ? Ouvre <a href="change.html">la grille des accords</a> ou revois <a href="start.html">le tutoriel</a>.
