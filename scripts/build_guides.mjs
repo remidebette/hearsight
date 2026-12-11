@@ -151,7 +151,7 @@ export function langLinks(page, lang = "en") {
   const name = { en: "English", ...LANGS };
   const bar = all.filter((l) => l !== lang).map((l) =>
     `<a class="lang-switch" href="${at(l) || "./"}" hreflang="${l}" lang="${l}" title="${name[l]}" ` +
-    `onclick="try{localStorage.setItem('${LANG_KEY}','${l}')}catch(e){}">${l.toUpperCase()}</a>`).join("");
+    `onclick="try{localStorage.setItem('${LANG_KEY}','${l}')}catch(e){}if(location.hash)this.href=this.getAttribute('href').split('#')[0]+location.hash">${l.toUpperCase()}</a>`).join("");
   const head = all.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l) || "./"}">`).join("\n");
   const go = lang !== "en" ? "" : `<script>try{(function(){var k=localStorage.getItem("${LANG_KEY}"),` +
     `w=k||((navigator.languages&&navigator.languages[0])||navigator.language||"").slice(0,2).toLowerCase(),` +

@@ -231,6 +231,7 @@ TheoryPages.run(function (g) {
   const go = (label, f) => { const b = $("gm-go"); b.textContent = label; b.hidden = !label; b.onclick = f; };
   function home() {
     hush(true); level = null;
+    if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
@@ -264,6 +265,7 @@ TheoryPages.run(function (g) {
   function open(k) {
     hush(true);
     level = LEVELS[k]; results = []; phase = "show"; q = null;
+    try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
     $("gm-where").textContent = t("World 1 · Level {n}", { n: k + 1 });
     $("gm-title").textContent = level.title;
@@ -384,7 +386,10 @@ TheoryPages.run(function (g) {
   };
   window.addEventListener("resize", fit);
   g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : show()); });
-  build(); home();
+  build();
+  const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
+  if (atHash >= 0 && !locked(atHash)) open(atHash);
+  else home();
 });
 </script>
 </body>

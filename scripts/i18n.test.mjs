@@ -122,5 +122,6 @@ describe("the language switch", () => {
     expect(langLinks("start.html", "fr").bar).toContain('href="./" hreflang="en"'.replace("./", "../"));
     expect(langLinks("notes.html", "fr").head).not.toContain("<script>");
     expect(langLinks("notes.html").head).toContain("localStorage");
+    expect(langLinks("tonnetz.html").bar).toContain("location.hash");
   });
 });
