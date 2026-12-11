@@ -539,12 +539,14 @@ GuideTheory.run(function () {
       if (hold) timer = setTimeout(grab, HOLD); else grab();
     }, { passive: true });
     // the page's scroll by two fingers, which touch-action none leaves to us: sideways the nearest box that scrolls
-    // sideways (a drawing wider than the screen), up and down the page
+    // sideways (a drawing wider than the screen), up and down the page; at once, each step following the fingers
+    // (the pages' smooth scrolling would start an animation that the next move cuts short: a scroll far slower
+    // than the fingers)
     function scrollBy2(dx, dy) {
       let box = svg.parentElement;
       while (box && !(box.scrollWidth > box.clientWidth && /auto|scroll/.test(getComputedStyle(box).overflowX))) box = box.parentElement;
-      if (box && dx) box.scrollLeft -= dx;
-      if (dy) window.scrollBy(0, -dy);
+      if (box && dx) box.scrollBy({ left: -dx, behavior: "instant" });
+      if (dy) window.scrollBy({ top: -dy, behavior: "instant" });
     }
     svg.addEventListener("touchmove", (e) => {
       if (pan) {
