@@ -1,0 +1,277 @@
+# tonnetz.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: Tonnetz · Hearsight
+fr: Tonnetz · Hearsight
+
+en: Menus and settings
+fr: Menus et réglages
+
+en: Learn the map of notes
+fr: Apprendre la carte des notes
+
+en: Short levels; a quiz opens the next ones. Every tap plays its note.
+fr: Des niveaux courts ; un quiz ouvre les suivants. Chaque touche joue sa note.
+
+en: Difficulty
+fr: Difficulté
+
+en: Easy
+fr: Facile
+
+en: Middle
+fr: Moyen
+
+en: Hard
+fr: Difficile
+
+en: World 1 · The grid <small id="gm-count"></small>
+fr: Monde 1 · La grille <small id="gm-count"></small>
+
+en: Review
+fr: Révision
+
+en: A few questions on the levels you played, back just before you forget them. Coming soon.
+fr: Quelques questions sur les niveaux joués, qui reviennent juste avant l’oubli. Bientôt.
+
+en: Train my ear
+fr: Entraîner mon oreille
+
+en: Hear a note, a chord or a loop, then find it on the grid. Coming soon.
+fr: Écoutez une note, un accord ou une boucle, puis trouvez-le sur la grille. Bientôt.
+
+en: Next worlds: chords are triangles, moves between chords, keys are strips. To read rather than play: <a href="change.html">the grid of chords</a> in the docs, or <a href="start.html">the tutorial</a> again.
+fr: Mondes suivants : les accords sont des triangles, les passages d’un accord à l’autre, les tonalités sont des bandes. Pour lire plutôt que jouer : <a href="change.html">la grille des accords</a> dans les docs, ou <a href="start.html">le tutoriel</a> à nouveau.
+
+en: Back to the levels
+fr: Retour aux niveaux
+
+en: Reset this level's score
+fr: Remettre à zéro le score de ce niveau
+
+en: The Tonnetz: a fifth to the right, thirds on the slants, a half step straight up; tap a note to hear it
+fr: Le Tonnetz : une quinte vers la droite, les tierces en biais, un demi-ton tout droit vers le haut ; touchez une note pour l’entendre
+
+en: Begin the questions
+fr: Commencer les questions
+
+js: Tap the note a half step above {note}
+fr: Touchez la note un demi-ton au-dessus de {note}
+
+js: Tap the note a half step below {note}
+fr: Touchez la note un demi-ton sous {note}
+
+js: Tap the {note} an octave above this one
+fr: Touchez le {note} une octave au-dessus de celui-ci
+
+js: Tap the {note} an octave below this one
+fr: Touchez le {note} une octave au-dessous de celui-ci
+
+js: Tap the note a fifth above {note}
+fr: Touchez la note une quinte au-dessus de {note}
+
+js: Tap the note a fifth below {note}
+fr: Touchez la note une quinte sous {note}
+
+js: Tap the note a major third above {note}
+fr: Touchez la note une tierce majeure au-dessus de {note}
+
+js: Tap the note a major third below {note}
+fr: Touchez la note une tierce majeure sous {note}
+
+js: Tap the note a minor third above {note}
+fr: Touchez la note une tierce mineure au-dessus de {note}
+
+js: Tap the note a minor third below {note}
+fr: Touchez la note une tierce mineure sous {note}
+
+js: Half steps up
+fr: Demi-tons vers le haut
+
+js: The smallest step between two notes
+fr: Le plus petit pas entre deux notes
+
+js: A half step is one step straight up the grid. At the top it goes round: five rows down, three to the right. The grid goes on forever: a column extended all the way up would reach the octave after 12 half steps. Here you see a part of it, about four octaves.
+fr: Un demi-ton, c’est un pas tout droit vers le haut de la grille. En haut, il fait le tour : cinq rangées plus bas, trois vers la droite. La grille continue sans fin : une colonne prolongée tout en haut atteindrait l’octave après 12 demi-tons. Ici, vous en voyez une partie, environ quatre octaves.
+
+js: Half steps down
+fr: Demi-tons vers le bas
+
+js: The same small step, the other way
+fr: Le même petit pas, dans l’autre sens
+
+js: A half step down is one step straight down the grid. At the bottom it goes round: five rows up, three to the left.
+fr: Un demi-ton vers le bas, c’est un pas tout droit vers le bas de la grille. En bas, il fait le tour : cinq rangées plus haut, trois vers la gauche.
+
+js: Octaves up
+fr: Octaves vers le haut
+
+js: The same note, higher
+fr: La même note, plus aiguë
+
+js: On this grid the pitch only ever rises to the right and upwards: a half step is a step up, a fifth a step right. So the same note higher is always further right or further up. Every home note here is the same note at another height; the arrows go from the lowest to the highest.
+fr: Sur cette grille, la hauteur ne fait que monter vers la droite et vers le haut : un demi-ton est un pas vers le haut, une quinte un pas vers la droite. La même note plus aiguë est donc toujours plus à droite ou plus haut. Chaque note de départ ici est la même note à une autre hauteur ; les flèches vont de la plus grave à la plus aiguë.
+
+js: Octaves down
+fr: Octaves vers le bas
+
+js: The same note, lower
+fr: La même note, plus grave
+
+js: Going down, the same note lower is always further left or further down. Here every copy of the key's fifth, from the highest to the lowest.
+fr: En descendant, la même note plus grave est toujours plus à gauche ou plus bas. Ici, toutes les copies de la quinte de la tonalité, de la plus aiguë à la plus grave.
+
+js: Quiz me
+fr: Quiz
+
+js: 10 questions on half steps and octaves, up and down
+fr: 10 questions sur les demi-tons et les octaves, vers le haut et vers le bas
+
+js: Fifths up
+fr: Quintes vers le haut
+
+js: The steadiest step after the octave
+fr: Le pas le plus stable après l’octave
+
+js: One step to the right is a fifth: the most stable step after the octave. Listen to the row.
+fr: Un pas vers la droite est une quinte : le pas le plus stable après l’octave. Écoutez la rangée.
+
+js: Fifths down
+fr: Quintes vers le bas
+
+js: The same steady step, the other way
+fr: Le même pas stable, dans l’autre sens
+
+js: One step to the left is a fifth down. Listen to the row, going down.
+fr: Un pas vers la gauche, c’est une quinte vers le bas. Écoutez la rangée, en descendant.
+
+js: Major thirds up
+fr: Tierces majeures vers le haut
+
+js: The larger third
+fr: La grande tierce
+
+js: Up and to the right is a major third: 4 half steps, the larger third. Three of them make an octave (4 + 4 + 4 = 12): the last note is the first one again, higher.
+fr: En haut à droite, une tierce majeure : 4 demi-tons, la grande tierce. Trois font une octave (4 + 4 + 4 = 12) : la dernière note est la première, plus aiguë.
+
+js: Major thirds down
+fr: Tierces majeures vers le bas
+
+js: The larger third, the other way
+fr: La grande tierce, dans l’autre sens
+
+js: Down and to the left is a major third down. Three of them make an octave down: the last note is the first one again, lower.
+fr: En bas à gauche, une tierce majeure vers le bas. Trois font une octave vers le bas : la dernière note est la première, plus grave.
+
+js: Minor thirds up
+fr: Tierces mineures vers le haut
+
+js: The smaller third
+fr: La petite tierce
+
+js: Down and to the right is a minor third: 3 half steps, the smaller third. Four of them make an octave (3 + 3 + 3 + 3 = 12): the last note is the first one again, higher.
+fr: En bas à droite, une tierce mineure : 3 demi-tons, la petite tierce. Quatre font une octave (3 + 3 + 3 + 3 = 12) : la dernière note est la première, plus aiguë.
+
+js: Minor thirds down
+fr: Tierces mineures vers le bas
+
+js: The smaller third, the other way
+fr: La petite tierce, dans l’autre sens
+
+js: Up and to the left is a minor third down. Four of them make an octave down: the last note is the first one again, lower.
+fr: En haut à gauche, une tierce mineure vers le bas. Quatre font une octave vers le bas : la dernière note est la première, plus grave.
+
+js: Quiz me: World 1
+fr: Quiz : Monde 1
+
+js: 10 questions on every step of World 1
+fr: 10 questions sur tous les pas du Monde 1
+
+js: Every note named, the notes of the key glow, home is ringed.
+fr: Toutes les notes nommées, les notes de la tonalité brillent, la note de départ est cerclée.
+
+js: No names: the notes of the key glow, home is ringed. A note is named once played.
+fr: Sans noms : les notes de la tonalité brillent, la note de départ est cerclée. Une note jouée est nommée.
+
+js: Only home is ringed: just the note asked about is named.
+fr: Seule la note de départ est cerclée : seule la note de la question est nommée.
+
+js: {done} of {all} done
+fr: {done} sur {all} faits
+
+js: World 2 · Chords are triangles: open, coming soon.
+fr: Monde 2 · Les accords sont des triangles : ouvert, bientôt disponible.
+
+js: World 2 · Chords are triangles: 🔒 pass the last quiz to open it.
+fr: Monde 2 · Les accords sont des triangles : 🔒 réussissez le dernier quiz pour l’ouvrir.
+
+js: Pass the quiz above, or finish every level before it
+fr: Réussissez le quiz au-dessus, ou finissez tous les niveaux d’avant
+
+js: best {n} of {all}
+fr: meilleur : {n} sur {all}
+
+js: World 1 · Level {n}
+fr: Monde 1 · Niveau {n}
+
+js: Begin the questions
+fr: Commencer les questions
+
+js: An octave up: three slants up and to the right, or four steps right and four rows down.
+fr: Une octave plus haut : trois pas en biais vers le haut à droite, ou quatre pas à droite et quatre rangées plus bas.
+
+js: An octave down: three slants down and to the left, or four steps left and four rows up.
+fr: Une octave plus bas : trois pas en biais vers le bas à gauche, ou quatre pas à gauche et quatre rangées plus haut.
+
+js: The top is reached, so the half step goes round: five rows down, three to the right.
+fr: Le haut est atteint, alors le demi-ton fait le tour : cinq rangées plus bas, trois vers la droite.
+
+js: The bottom is reached, so the half step goes round: five rows up, three to the left.
+fr: Le bas est atteint, alors le demi-ton fait le tour : cinq rangées plus haut, trois vers la gauche.
+
+js: The arrow shows the step you heard.
+fr: La flèche montre le pas entendu.
+
+js: That is {got}, but at another height. Listen: yours, then {from} and the right one. Try again.
+fr: C’est {got}, mais à une autre hauteur. Écoutez : la vôtre, puis {from} et la bonne. Réessayez.
+
+js: That is {got}. Listen: yours, then {from} and the right note, {want}. Try again.
+fr: C’est {got}. Écoutez : la vôtre, puis {from} et la bonne note, {want}. Réessayez.
+
+js: Yes, {want}.
+fr: Oui, {want}.
+
+js: There it is, {want}.
+fr: La voilà, {want}.
+
+js: Next
+fr: Suivant
+
+js: See the result
+fr: Voir le résultat
+
+js: Level done: {n} of {all} on the first try.
+fr: Niveau fini : {n} sur {all} du premier coup.
+
+js: {pass} of {all} open the next levels: try again.
+fr: {pass} sur {all} ouvrent les niveaux suivants : réessayez.
+
+js: All of them. Try the next level, or Hard mode.
+fr: Tout juste. Essayez le niveau suivant, ou le mode Difficile.
+
+js: Play it again to see the moves come faster.
+fr: Rejouez-le : les pas viendront plus vite.
+
+js: Try again
+fr: Réessayer
+
+js: Next level
+fr: Niveau suivant
+
+js: Back to the levels
+fr: Retour aux niveaux
+
+js: Tap ↺ again to reset this level's score.
+fr: Touchez ↺ encore pour remettre à zéro le score de ce niveau.
+
+js: Score reset.
+fr: Score remis à zéro.

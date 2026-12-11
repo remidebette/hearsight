@@ -19,7 +19,7 @@ en: Piano
 fr: Piano
 
 en: Tonnetz
-fr: Tonnetz
+fr: 
 
 en: Moves that work
 fr: Enchaînements clés

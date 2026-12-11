@@ -42,7 +42,7 @@ const DOCS = join(ROOT, "docs");
 export const BASELINE = join(ROOT, "scripts", "term_order_baseline.json");
 export const SITE = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
 export const PAGES = SITE.JOURNEY.map((p) => p[0]);
-const TAB_NAMES = new Set(SITE.JOURNEY.map((p) => p[1]));   // a link with one of these as its text names a tab
+const TAB_NAMES = new Set(SITE.JOURNEY.flatMap((p) => [p[1], p[3]]));   // a link with one of these (a plain name, a one-word tab) as its text names a tab
 
 // Elements whose text is never counted, and those that end a run of text (a word never runs across them)
 const SKIP = "script, style, template, title, desc, .guide-top, .appbar, .guide-bar, nav.guide-pager, nav.toc, details.src, .i-mark, a.term";

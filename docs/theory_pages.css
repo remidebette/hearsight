@@ -735,6 +735,7 @@ details.more[open] > summary { margin-bottom: 6px; }
 .st-journey a { font-weight: 600; }
 .st-journey span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
+h3.st-docs-h { font-size: 1rem; margin: 22px 0 0; }
 .st-tools { padding-left: 1.2em; margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
 .st-tools li { margin: 4px 0; }
 
@@ -804,7 +805,7 @@ html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
   color: var(--st-ink) !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 0; }
 .st-btn:hover, .st-card .st-try button:hover { background: color-mix(in srgb, var(--major) 24%, transparent); }
 .st-card .st-try button small { font-weight: 400; font-size: 0.85em; color: var(--st-dim); }
-.st-btn.st-quiet { border-color: var(--st-line); background: transparent; }
+.st-btn.st-quiet, .st-card .st-try button.st-quiet { border-color: var(--st-line); background: transparent; }
 .st-arrow { color: var(--st-major); font-weight: 700; }
 .st-card details.src > summary { color: var(--st-dim); border-color: var(--st-dim); }
 .st-card details.src > div { color: var(--st-dim); }
@@ -899,3 +900,78 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
 
 .st-rail a[hidden] { display: none; }
+
+/* The Tonnetz game (docs/tonnetz.html): the levels' list, the mode switch and the grid of notes, on the stage's dark
+   hall in both themes like the Start page's drawing (gold for the note asked about and the move shown, green for a right
+   answer, red for a wrong one) */
+/* focus: the menus and the bar hidden until ⚙ shows them; ⚙ at the bottom left, the Instrument button at the right */
+html:not(.gm-menus) body.gm-focus :is(.guide-top, .guide-bar, .gt-peek) { display: none; }
+/* a level fits one screen: the grid takes the height left over by the title, the question and the text, so nothing
+   needs scrolling (the page's bottom space is for the ⚙ and keyboard buttons, which sit beside the action button) */
+body.gm-focus main.game:has(#gm-level:not([hidden])) { padding-bottom: 8px; }
+body.gm-focus:has(#gm-level:not([hidden])) .site-foot { display: none; }
+#gm-level:not([hidden]) { display: flex; flex-direction: column; height: calc(100svh - 16px); }
+#gm-level #gm-grid { flex: 1 1 auto; min-height: 0; height: 0; width: 100%; }
+#gm-level .gm-act { display: flex; justify-content: center; padding: 0 56px; min-height: 52px; align-items: center; }
+#gm-settings { position: fixed; left: 14px; bottom: 14px; z-index: 30; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 22px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+#gm-settings[aria-expanded="true"] { background: var(--major); color: var(--bg); }
+main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
+.game h1 { font-family: var(--font-display, Georgia, serif); font-size: clamp(30px, 7vw, 42px); line-height: 1.05; margin: 12px 0 6px; }
+.game h2 { font-family: var(--font-display, Georgia, serif); }
+.game #world-1 { margin-top: 22px; }
+.game h2 small { font: 13px system-ui, sans-serif; color: var(--muted); margin-left: 8px; }
+.gm-modes { display: flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); margin: 18px 0 6px; }
+.gm-modes button { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.gm-modes button[aria-pressed="true"] { background: var(--major); color: var(--bg); }
+.gm-hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.gm-levels button:hover, .gm-levels button:focus-visible { border-color: var(--major); }
+/* the circle's ring fills with the level's best score (--p, a percentage) */
+.gm-n { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  font-weight: 700; background: radial-gradient(closest-side, var(--panel) 84%, transparent 86%),
+  conic-gradient(var(--major) calc(var(--gm-p) * 1%), var(--line) 0); --gm-p: 0; }
+.gm-levels .quiz { border-style: dashed; border-color: var(--major); }
+.gm-levels button:disabled { opacity: 0.5; cursor: default; border-color: var(--line); }
+.gm-world2 { margin: 14px 0 0; font-weight: 600; color: var(--muted); }
+.gm-levels .done .gm-n { color: var(--major); }
+.gm-t { display: flex; flex-direction: column; }
+.gm-t small { color: var(--muted); font-size: 13px; }
+.gm-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.gm-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; border: 1px dashed var(--line); }
+.gm-card span { font-size: 13px; color: var(--muted); }
+.gm-more { font-size: 14px; color: var(--muted); }
+.gm-head { display: flex; align-items: center; gap: 10px; }
+.gm-head button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
+.gm-head h2 { margin: 0; }
+#gm-reset { margin-left: auto; } .gm-head small { color: var(--muted); font-size: 13px; }
+.gm-dots { display: flex; gap: 6px; margin: 6px 0 2px; }
+.gm-dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.gm-dots .ok { background: #4ade80; } .gm-dots .no { background: #f87171; } .gm-dots .now { background: color-mix(in srgb, var(--major) 45%, transparent); }
+.gm-task { font-family: var(--font-display, Georgia, serif); font-size: clamp(21px, 5.5vw, 26px); line-height: 1.2; margin: 6px 0; min-height: 2.4em; }
+#gm-grid { display: block; width: 100%; height: auto; border-radius: 16px; background: #0e0f13; touch-action: manipulation; }
+#gm-grid .gm-lines line { stroke: rgba(236, 230, 218, 0.16); stroke-width: 1.5; }
+#gm-grid .gm-arrows line { stroke: #f0b45a; stroke-width: 3; }
+#gm-grid:not(.demo) .gm-arrows line { stroke: #4ade80; }
+#gm-head path { fill: #f0b45a; }
+#gm-grid:not(.demo) #gm-head path { fill: #4ade80; }
+.gm-nd { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.gm-nd circle { fill: #17181e; stroke: rgba(236, 230, 218, 0.35); stroke-width: 1.5; }
+.gm-nd text { fill: #ece6da; font: 600 14px system-ui, sans-serif; pointer-events: none; }
+.gm-nd:focus-visible circle { stroke: #fff; stroke-width: 3; }
+.gm-nd.in circle { fill: #2e2414; stroke: rgba(240, 180, 90, 0.55); }
+.gm-nd.home circle { stroke: #fb923c; stroke-width: 2.5; }
+.gm-nd.from circle, .gm-nd.demo circle { fill: #f0b45a; stroke: #fff3d6; }
+.gm-nd.ok circle { fill: #4ade80; stroke: #dcfce7; }
+.gm-nd.from text, .gm-nd.demo text, .gm-nd.ok text, .gm-nd.no text { fill: #0e0f13; }
+.gm-nd.no circle { fill: #f87171; stroke: #fee2e2; }
+.gm-nd.snd circle { filter: drop-shadow(0 0 8px #f0b45a); stroke: #fff3d6; stroke-width: 3; }
+.gm-say { min-height: 3em; margin: 8px 0 4px; font-size: 15px; line-height: 1.4; }
+.gm-act { margin: 4px 0; }
+#gm-go { min-height: 48px; padding: 0 20px; white-space: nowrap; border-radius: 999px; border: 0; background: var(--major); color: var(--bg);
+  font: 700 16px system-ui, sans-serif; cursor: pointer; }
+.gm-act button[hidden] { display: none; }
+@media (max-width: 420px) { .gm-side { grid-template-columns: minmax(0, 1fr); } }

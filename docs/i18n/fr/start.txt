@@ -27,11 +27,11 @@ fr: Voir l’<em>Harmonie</em> autrement
 en: The piano notes unfold into a grid where every type of <a class="term" href="chords.html" data-term="chord">chord</a> has a unique shape.
 fr: Les notes du piano se déplient en une grille où chaque type d’<a class="term" href="chords.html" data-term="chord">accord</a> a une forme unique.
 
-en: Begin <span aria-hidden="true">↓</span>
-fr: Commencer <span aria-hidden="true">↓</span>
+en: Tutorial <span aria-hidden="true">↓</span>
+fr: Tutoriel <span aria-hidden="true">↓</span>
 
-en: Skip to the grid
-fr: Aller à la grille
+en: Play the game
+fr: Jouer au jeu
 
 en: 1 · Notes
 fr: 1 · Notes
@@ -126,11 +126,14 @@ fr: Touche, écoute, <em>joue</em>
 en: Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.
 fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.
 
+en: Play the game <span aria-hidden="true">→</span>
+fr: Jouer au jeu <span aria-hidden="true">→</span>
+
+en: Read the docs
+fr: Lire les docs
+
 en: Open Instrument
 fr: Ouvrir l’instrument
-
-en: Start the journey <span aria-hidden="true">→</span>
-fr: Commencer le parcours <span aria-hidden="true">→</span>
 
 en: The grid turned this way (fifths to the right, major thirds up to the right) is R. Cohn's, <em>Audacious Euphony</em> (2012), p. 28; one shape for every major chord and one for every minor chord is what any such grid gives, and what the hexagonal pads of an Exquis give the fingers (<a href="proofs.html#sources">sources</a>).
 fr: La grille orientée ainsi (les quintes vers la droite, les tierces majeures en haut à droite) est celle de R. Cohn, <em>Audacious Euphony</em> (2012), p. 28 ; une seule forme pour tous les accords majeurs et une pour tous les mineurs, toute grille de ce genre le permet, et c’est ce que les pads hexagonaux d’un Exquis mettent sous les doigts (<a href="proofs.html#sources">sources</a>).
@@ -138,14 +141,17 @@ fr: La grille orientée ainsi (les quintes vers la droite, les tierces majeures 
 en: <a href="#st-story">From the piano to the grid</a>
 fr: <a href="#st-story">Du piano à la grille</a>
 
-en: <a href="#guide-pages">The journey, tab by tab</a>
-fr: <a href="#guide-pages">Le parcours, onglet par onglet</a>
+en: <a href="#guide-pages">The Tonnetz game and the docs</a>
+fr: <a href="#guide-pages">Le jeu du Tonnetz et les docs</a>
 
 en: <a href="#tools">Tools</a>
 fr: <a href="#tools">Outils</a>
 
-en: The journey, tab by tab
-fr: Le parcours, onglet par onglet
+en: The <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> game and the docs
+fr: Le jeu du <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les docs
+
+en: Short levels to learn the grid step by step, by ear and by eye.
+fr: Des niveaux courts pour apprendre la grille pas à pas, à l’oreille et à l’œil.
 
 en: The twelve notes and the distances between them.
 fr: Les douze notes et les écarts qui les séparent.

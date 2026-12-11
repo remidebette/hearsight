@@ -43,7 +43,7 @@ import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
-export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
+export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
   "otherkeys.html", "chains.html", "sketch.html", "layouts.html"];
 // No module to bundle: their stylesheets and classic scripts inline, nothing else (the technical pages of the Tools
 // menu and the live listener's page of the public site among them)
