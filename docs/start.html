@@ -274,10 +274,14 @@ give the fingers (<a href="proofs.html#sources">sources</a>).</div></details>
   // map's frame is the tall one, and the piano's is widened to match, the piano smaller in it), and the view only moves
   // while the notes are still travelling: from the moment they land, nothing that stays moves
   const MAP = [20, -195, 720, 795];
+  // On a phone (the drawing above the cards, theory_pages.css) the piano's frame starts at the top of the drawing's box
+  // (y = 8, the chord's name above the keys) instead of its middle: the space under the keys is the card's
+  const phone = matchMedia("(max-width: 899px), (max-aspect-ratio: 1/1)");
   const frames = () => {
     const r = svg.getBoundingClientRect(), w = Math.max(MAP[2], (MAP[3] * r.width) / Math.max(1, r.height));
     const h = (340 * w) / 720;
-    return { piano: [370 - w / 2, 220 - h / 2, w, h], map: MAP };
+    return { piano: phone.matches ? [370 - w / 2, 8, w, (Math.max(1, r.height) * w) / Math.max(1, r.width)]
+      : [370 - w / 2, 220 - h / 2, w, h], map: MAP };
   };
   // The drawing's own clock t, from the scroll s: each step a still picture where the scroll stops (the page snaps to
   // the steps, theory_pages.css), t moving between them with the scroll. The loop's step (s = 3) holds the piano (t =
