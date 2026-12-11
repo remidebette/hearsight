@@ -235,9 +235,11 @@ GuideTheory.run(function () {
   // middle, away from its sides: a major or minor chord). A quick tap on a triangle is left to the drawing's own
   // click, as before; a tap on a note or a side, or a press held and swept over more of them, builds a chord of every
   // note touched, named from the left note of the first thing touched (Theory.builtChord: C triangle then the side
-  // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse the sweep starts at
-  // once; on a touch screen after a hold (HOLD ms without moving; 260 was felt as too long), so that a finger moving at once still scrolls the
-  // page. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
+  // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse or a finger the sweep
+  // starts at once: one finger on the drawing plays it, as on an instrument (touch-action none, set before the first
+  // press), and two fingers scroll the page, or the drawing's box when it is wider than the screen. A hold of 180 ms
+  // was too long for a quick sweep: a finger moving sooner scrolled the page. Start's story (data-tz-hold) keeps that
+  // hold (HOLD ms without moving), since a swipe there turns its steps. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
   // once: the drawing's own onBuilt(b) runs, with b: {tonic,
   // notes, items, chord: builtChord's answer or null, name} (set by onBuilt(svg, f)), or, without one, the chord plays and its name shows.
   // The touched parts are drawn over the triangles (.tz-built) until the next tap. Pure geometry: tzGeometry, tzHit.
@@ -365,12 +367,18 @@ GuideTheory.run(function () {
   const onBuilt = (svg, f) => { builtBy.set(svg, f); };
   // Every flat Tonnetz of the page takes the touch, from its first press (the drawings are made by the pages' own
   // scripts, some after a key or a choice)
+  // scripts, some after a key or a choice), and each is marked as soon as it is drawn, so that a finger's first press
+  // already finds it taking the touch (touch-action is read when a finger lands)
+  const take = (svg) => { if (svg && !touched.has(svg) && tzFlat(svg)) { touched.add(svg); touch(svg); } };
   for (const type of ["pointerdown", "touchstart"]) {
-    document.addEventListener(type, (e) => {
-      const svg = e.target instanceof Element ? e.target.closest("svg") : null;
-      if (svg && !touched.has(svg) && tzFlat(svg)) { touched.add(svg); touch(svg); }
-    }, { capture: true, passive: true });
+    document.addEventListener(type, (e) => take(e.target instanceof Element ? e.target.closest("svg") : null),
+      { capture: true, passive: true });
   }
+  let scan = 0;
+  const scanAll = () => { scan = 0; for (const svg of document.querySelectorAll("svg")) take(svg); };
+  new MutationObserver(() => { if (!scan) scan = requestAnimationFrame(scanAll); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanAll); else scanAll();
   function touch(svg) {
     const ns = "http://www.w3.org/2000/svg";
     const layer = document.createElementNS(ns, "g");
@@ -506,21 +514,47 @@ GuideTheory.run(function () {
       addEventListener("pointermove", move);
       addEventListener("pointerup", up);
     });
-    // touch: a hold starts the sweep; a finger that moves first scrolls
+    // touch: one finger sweeps at once (Start's story: after a hold, a finger that moves first scrolls); two scroll
+    const hold = svg.closest("[data-tz-hold]") !== null;
+    let pan = null;
+    const grab = () => {
+      held = true;
+      // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
+      if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
+      draw(items.length > 1 ? label() : "");
+    };
+    const mid = (ts) => ({ x: (ts[0].clientX + ts[1].clientX) / 2, y: (ts[0].clientY + ts[1].clientY) / 2 });
     svg.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) { start = null; clearTimeout(timer); return; }
+      clearTimeout(timer);
+      if (e.touches.length !== 1) {
+        // a second finger: what the first had started is let go, and the two scroll
+        start = null; held = false; clear();
+        pan = !hold && e.touches.length === 2 ? mid(e.touches) : null;
+        return;
+      }
       const t = e.touches[0];
       start = { x: t.clientX, y: t.clientY };
       held = false;
       if (!begin(t.clientX, t.clientY)) { start = null; return; }
-      timer = setTimeout(() => {
-        held = true;
-        // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
-        if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
-        draw(items.length > 1 ? label() : "");
-      }, HOLD);
+      if (hold) timer = setTimeout(grab, HOLD); else grab();
     }, { passive: true });
+    // the page's scroll by two fingers, which touch-action none leaves to us: sideways the nearest box that scrolls
+    // sideways (a drawing wider than the screen), up and down the page
+    function scrollBy2(dx, dy) {
+      let box = svg.parentElement;
+      while (box && !(box.scrollWidth > box.clientWidth && /auto|scroll/.test(getComputedStyle(box).overflowX))) box = box.parentElement;
+      if (box && dx) box.scrollLeft -= dx;
+      if (dy) window.scrollBy(0, -dy);
+    }
     svg.addEventListener("touchmove", (e) => {
+      if (pan) {
+        if (e.touches.length !== 2) return;
+        e.preventDefault();
+        const m = mid(e.touches);
+        scrollBy2(m.x - pan.x, m.y - pan.y);
+        pan = m;
+        return;
+      }
       if (!start) return;
       const t = e.touches[0];
       if (!held) {
@@ -532,6 +566,7 @@ GuideTheory.run(function () {
     }, { passive: false });
     svg.addEventListener("touchend", (e) => {
       clearTimeout(timer);
+      if (pan) { if (e.touches.length < 2) pan = null; e.preventDefault(); return; }
       if (!start) return;
       start = null;
       // the press is ours: no click is made of it (a lone triangle gets its own, sent by `end`)
@@ -542,6 +577,7 @@ GuideTheory.run(function () {
     // a browser that takes a long touch for itself cancels it: a press already held still ends as one
     svg.addEventListener("touchcancel", () => {
       clearTimeout(timer);
+      pan = null;
       const was = held && start;
       start = null; held = false;
       if (was) end(true); else clear();
@@ -549,6 +585,7 @@ GuideTheory.run(function () {
     // no menu nor selection from a long touch on the drawing
     svg.addEventListener("contextmenu", (e) => e.preventDefault());
     svg.classList.add("tz-touch");
+    if (!hold) svg.classList.add("tz-sweep");
     return { clear };
   }
 

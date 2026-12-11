@@ -253,3 +253,8 @@ html.gt-peeking .gt-peek { transform: none; visibility: visible; }
 .guide-bar { transition: top 0.2s; }
 html.gt-peeking .guide-bar { top: calc(env(safe-area-inset-top, 0px) + var(--gt-peek, 0px)); }
 @media (prefers-reduced-motion: reduce) { .gt-peek, .guide-bar { transition: none; } }
+/* No tap highlight (the grey or blue box a phone draws round what a finger taps) on the drawings and the on-screen
+   instruments: a Tonnetz triangle, a note, a pad, a key is lit by the page itself when played, and the box, drawn round
+   the element's bounding rectangle, covered its neighbours. Inherited, so it reaches every part of the drawings and
+   the elements' own shadow trees; text links and buttons keep theirs */
+svg, canvas, exquis-view, piano-view, instrument-panel { -webkit-tap-highlight-color: transparent; }

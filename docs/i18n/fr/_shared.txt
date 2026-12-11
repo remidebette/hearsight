@@ -240,8 +240,8 @@ fr: Son
 js: Chords
 fr: Accords
 
-js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes
-fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (maintiens et balaie un accord connu, jusqu’à quatre notes), extensions (tout accord connu), ou tout (note seule ou n’importe quelles notes balayées). Toucher un côté joue ses deux notes
+js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes. On a touch screen one finger on the Tonnetz plays, two fingers scroll
+fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (balaie un accord connu, jusqu’à quatre notes), extensions (tout accord connu), ou tout (note seule ou n’importe quelles notes balayées). Toucher un côté joue ses deux notes. Sur un écran tactile, un doigt sur le Tonnetz joue, deux doigts font défiler
 
 js: major
 fr: majeur
