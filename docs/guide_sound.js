@@ -165,7 +165,8 @@ var GuideSound = (function () {
     if (!quiet || loadingSaid) say("");
     return { name };
   }
-  const cleanNotes = (midis) => [...new Set(Array.from(midis, Number))].filter((m) => Number.isInteger(m) && m >= 0 && m < 128);
+  // the MIDI numbers to load: a note between two (on 19 or 31 notes) plays the nearest one's sample, retuned
+  const cleanNotes = (midis) => [...new Set(Array.from(midis, (m) => Math.round(Number(m))))].filter((m) => Number.isInteger(m) && m >= 0 && m < 128);
   function ready(midis) {
     const ms = cleanNotes(midis);
     ms.forEach((m) => asked.add(m));

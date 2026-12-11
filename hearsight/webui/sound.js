@@ -55,7 +55,9 @@
      "sample"; "late", a note still being decoded, which starts once it is (at its time if that is still to come),
      for what is left of its length, unless stop() came meanwhile; "silent", the instrument
      still downloading (a page that would rather hear the synth asks has() first, the guides do); "synth", for an
-     instrument that failed, a note outside its range or ins null; "none" without Web Audio.
+     instrument that failed, a note outside its range or ins null; "none" without Web Audio. A note between two
+     MIDI numbers (a note of a 19- or 31-note clock: 60.63) plays the nearest one's sample retuned, the synth at
+     its own frequency; load and has ask for the nearest one's.
    - player.send(midi, seconds, {ch, program, vel}): the note to the MIDI output, now: false with none, or when it
      fails. Never ahead: a Note On timed for later can't be taken back where the browser has no MIDIOutput.clear().
    - player.midi(output): the MIDI output (null: none); another one silences the one before.
@@ -207,7 +209,8 @@ export function SoundPlayer(options) {
   function retry() { for (const [url, s] of instruments) if (s.state === "failed") instruments.delete(url); }
   // A note's AudioBuffer, a promise of it while it is decoded, or null: outside the instrument's range, or nothing
   // to decode with yet (then not kept: asked again later)
-  function buffer(s, midi) {
+  function buffer(s, note) {
+    const midi = Math.round(note);   // a note between two plays the nearest one's sample, retuned
     if (s.buffers.has(midi)) return s.buffers.get(midi);
     if (!s.notes) return null;
     const data = s.notes[midi], ctx = data ? decoder() : null;
@@ -235,7 +238,7 @@ export function SoundPlayer(options) {
   }
   function has(s, midis) {
     if (s && s.sf) return s.state === "ready";
-    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(m); return !!b && !isPromise(b); });
+    return !!s && s.state === "ready" && Array.from(midis).every((m) => { const b = s.buffers.get(Math.round(m)); return !!b && !isPromise(b); });
   }
 
   // ---------------------------------------------------------------- the notes
@@ -246,9 +249,10 @@ export function SoundPlayer(options) {
     voices.add(v);
     srcs[0].onended = () => voices.delete(v);
   }
-  function sampleNote(buf, seconds, level, t) {
+  function sampleNote(buf, seconds, level, t, cents = 0) {
     const ctx = audio.ctx, src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
+    if (cents) src.playbackRate.value = 2 ** (cents / 1200);   // retuned (playbackRate: also where detune is missing)
     g.gain.setValueAtTime(level, t);
     g.gain.setValueAtTime(level, t + seconds);
     g.gain.linearRampToValueAtTime(0, t + seconds + opt.fade);
@@ -279,22 +283,22 @@ export function SoundPlayer(options) {
   }
   function play(s, midi, seconds, level, delay) {
     if (!start()) return "none";
-    const t = audio.ctx.currentTime + opt.ahead + (delay || 0);
+    const t = audio.ctx.currentTime + opt.ahead + (delay || 0), cents = (midi - Math.round(midi)) * 100;
     const synth = () => { synthNote(midi, seconds, level.synth, t); return "synth"; };
     if (!s || s.state === "failed") return synth();
     if (s.state === "loading") return "silent";
     if (s.sf) {   // smplr: its gain is velocity² / 127² times SMPLR_GAIN
       const velocity = Math.min(127, 127 * Math.sqrt(Math.max(0, level.sample) / SMPLR_GAIN));
-      s.sf.start({ note: midi, velocity, time: t, duration: seconds, ampRelease: opt.fade });
+      s.sf.start({ note: Math.round(midi), detune: cents, velocity, time: t, duration: seconds, ampRelease: opt.fade });
       return "sample";
     }
     const b = buffer(s, midi);
     if (b === null) return synth();
-    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t); return "sample"; }
+    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, cents); return "sample"; }
     const gen = generation;
     b.then((got) => {   // at its time, or as soon as it can: then shorter by the time lost
       const at = Math.max(t, audio.ctx.currentTime + opt.ahead), late = at - t;
-      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at);
+      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, cents);
     });
     return "late";
   }

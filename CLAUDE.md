@@ -168,7 +168,7 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1021 mistakes, about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1044 mistakes, about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules

@@ -1657,3 +1657,52 @@ theorem	Regions.block_width	propext, Classical.choice, Quot.sound	Regions.width 
 theorem	Regions.periods_twelve	propext, Classical.choice, Quot.sound	Regions.periodBasis 12 (4, -3) = ((3, 0), 0, 4) ∧ Regions.periodBasis 12 (4, 3) = ((3, 0), 0, 4) ∧ Regions.periodBasis 12 (7, 4) = ((4, 2), 0, 3) ∧ ((List.flatMap (fun a => List.map (fun b => (↑a - 12, ↑b - 12)) (List.range 25)) (List.range 25)).all fun d => (Regions.noteAt 12 (4, -3) d == 0) == (d.fst % 3 == 0 && d.snd % 4 == 0)) = true
 theorem	Regions.block_pavement	propext, Classical.choice, Quot.sound	((List.flatMap (fun a => List.map (fun b => (↑a - 4, ↑b - 4)) (List.range 12)) (List.range 12)).all fun p =>     [(4, -3), (4, 3)].all fun s =>       (List.filter (fun c => Regions.noteAt 12 s c == Regions.noteAt 12 s p) Regions.block).length == 1 &&         match Regions.copyOf 12 s Regions.block p with         | some d => Regions.noteAt 12 s d == 0 && Regions.block.contains (p.fst - d.fst, p.snd - d.snd)         | none => false) =   true
 theorem	Regions.regions_seven	propext, Classical.choice, Quot.sound	(Regions.regions 7 (2, 1) Regions.Touching.thirds).length = 44 ∧ (Regions.regions 7 (2, 1) Regions.Touching.thirds).all (Regions.isRegion 7 (2, 1) Regions.Touching.thirds) = true
+type	Waiting.Clock		Waiting.Clock.mk : Nat → Nat → Waiting.Clock
+def	Waiting.instDecidableEqClock.decEq		(x x_1 : Waiting.Clock) → Decidable (x = x_1)	8034692380799680248
+def	Waiting.clocks		List Waiting.Clock	2050581357067135718
+def	Waiting.note		Waiting.Clock → Int → Int	3987790158165052059
+def	Waiting.sameNote	propext, Classical.choice, Quot.sound	Waiting.Clock → Int → Int → Bool	9511728902116544311
+def	Waiting.fifth		Int	631425121691394544
+def	Waiting.fourth		Int	17473756914012168856
+def	Waiting.leadingTone		Int	8205403955989537350
+def	Waiting.flatTwo		Int	15446638304925735104
+def	Waiting.flatSix		Int	8637440761082930153
+type	Waiting.Family		Waiting.Family.maj : Waiting.Family | Waiting.Family.min : Waiting.Family | Waiting.Family.dim : Waiting.Family
+type	Waiting.Seventh		Waiting.Seventh.none : Waiting.Seventh | Waiting.Seventh.dom : Waiting.Seventh | Waiting.Seventh.maj7 : Waiting.Seventh | Waiting.Seventh.m7 : Waiting.Seventh | Waiting.Seventh.half : Waiting.Seventh | Waiting.Seventh.dim7 : Waiting.Seventh
+def	Waiting.Family.places		Waiting.Family → List Int	4512777840919676401
+def	Waiting.Family.name		Waiting.Family → String	17032295202019410695
+def	Waiting.Seventh.name		Waiting.Seventh → String	10667259391110166106
+type	Waiting.Chord		Waiting.Chord.mk : Int → Waiting.Family → Waiting.Seventh → Waiting.Chord
+def	Waiting.instDecidableEqChord.decEq		(x x_1 : Waiting.Chord) → Decidable (x = x_1)	14002000713972676181
+def	Waiting.Chord.majorLike		Waiting.Chord → Bool	11640621151201127289
+def	Waiting.Chord.dominant		Waiting.Chord → Bool	8796603804918777205
+type	Waiting.Mode		Waiting.Mode.lydian : Waiting.Mode | Waiting.Mode.major : Waiting.Mode | Waiting.Mode.mixolydian : Waiting.Mode | Waiting.Mode.dorian : Waiting.Mode | Waiting.Mode.minor : Waiting.Mode | Waiting.Mode.phrygian : Waiting.Mode
+def	Waiting.modes		List Waiting.Mode	11770894900912503431
+def	Waiting.Mode.low		Waiting.Mode → Int	18132531525004485313
+def	Waiting.Mode.tonicFamily		Waiting.Mode → Waiting.Family	1008468851151302377
+def	Waiting.Mode.name		Waiting.Mode → String	13353802003638998675
+type	Waiting.Key		Waiting.Key.mk : Int → Waiting.Mode → Waiting.Key
+def	Waiting.instDecidableEqKey.decEq		(x x_1 : Waiting.Key) → Decidable (x = x_1)	13151182603134935116
+def	Waiting.Key.tonicChord		Waiting.Key → Waiting.Chord	7818646476846729721
+def	Waiting.inMode	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Key → Bool	18417728173287530163
+def	Waiting.isTonic	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Key → Bool	9326928940298862401
+type	Waiting.Rule		Waiting.Rule.prolongs : Waiting.Rule | Waiting.Rule.applied : Waiting.Rule | Waiting.Rule.diatonicFifth : Waiting.Rule | Waiting.Rule.leadingTone : Waiting.Rule | Waiting.Rule.iiV : Waiting.Rule | Waiting.Rule.tritoneSub : Waiting.Rule | Waiting.Rule.ivV : Waiting.Rule | Waiting.Rule.flatSixV : Waiting.Rule | Waiting.Rule.plagal : Waiting.Rule | Waiting.Rule.flatSevenI : Waiting.Rule | Waiting.Rule.flatSixFlatSeven : Waiting.Rule | Waiting.Rule.twoFour : Waiting.Rule | Waiting.Rule.flatSevenFour : Waiting.Rule
+def	Waiting.Rule.name		Waiting.Rule → String	13003897285108121462
+def	Waiting.Rule.cadential	propext	Waiting.Rule → Bool	14530588827963960862
+def	Waiting.popSteps		List (Int × Int × Waiting.Rule)	2244473950841093740
+def	Waiting.dep	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Chord → Waiting.Key → Bool → Option Waiting.Rule	7304139736801339185
+def	Waiting.push	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → Bool → Waiting.Chord → List Waiting.Chord → List Waiting.Chord	8716892643417417257
+def	Waiting.piles	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → Bool → List Waiting.Chord → List (List Waiting.Chord)	9132809066273628539
+def	Waiting.waiting	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → List Waiting.Chord → Nat	13095040329358433992
+def	Waiting.steps		List Waiting.Chord → List (Waiting.Chord × Waiting.Chord)	10295973579708182799
+def	Waiting.ring	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → Bool → List Waiting.Chord → List (Option Waiting.Rule)	7585487518078368628
+def	Waiting.homeScore2	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → Bool → List Waiting.Chord → Int	6555373962975164628
+def	Waiting.tonics		List Int	16851262226046697633
+def	Waiting.home	propext, Classical.choice, Quot.sound	Waiting.Clock → Bool → Int → List Waiting.Chord → Waiting.Key × Int	3040648660510456153
+def	Waiting.ending	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Chord → Waiting.Key → Option String	16319178037653578311
+def	Waiting.name	propext, Classical.choice, Quot.sound	Int → String	17592063815692263854
+def	Waiting.Chord.shift		Int → Waiting.Chord → Waiting.Chord	11446577012950652610
+def	Waiting.Key.shift		Int → Waiting.Key → Waiting.Key	13556878427404994399
+theorem	Waiting.dep_shift	propext, Classical.choice, Quot.sound	∀ (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (t : Int), Waiting.dep cl (Waiting.Chord.shift t y) (Waiting.Chord.shift t x) (Waiting.Key.shift t k) pop = Waiting.dep cl y x k pop
+theorem	Waiting.push_top	propext, Classical.choice, Quot.sound	∀ (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (x : Waiting.Chord) (p : List Waiting.Chord), (Waiting.push cl k pop x p).head? = some x
+theorem	Waiting.examples	propext, Classical.choice, Quot.sound	(Waiting.clocks.all fun cl => (Waiting.piles cl { tonic := 0, mode := Waiting.Mode.major } false [{ place := 0, family := Waiting.Family.maj }, { place := 2, family := Waiting.Family.min, seventh := Waiting.Seventh.m7 }, { place := 1, family := Waiting.Family.maj, seventh := Waiting.Seventh.dom }, { place := 0, family := Waiting.Family.maj }]).getLast? == some [{ place := 0, family := Waiting.Family.maj }] && Waiting.ring cl { tonic := 0, mode := Waiting.Mode.major } false [{ place := 2, family := Waiting.Family.min, seventh := Waiting.Seventh.m7 }, { place := 1, family := Waiting.Family.maj, seventh := Waiting.Seventh.dom }, { place := 0, family := Waiting.Family.maj, seventh := Waiting.Seventh.maj7 }] == [some Waiting.Rule.diatonicFifth, some Waiting.Rule.applied, none]) = true
