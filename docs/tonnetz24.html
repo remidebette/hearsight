@@ -68,6 +68,12 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 </div>
 
 <div class="row">
+  <button id="midi" aria-pressed="false">Play from a MIDI keyboard</button>
+  <button id="setc" hidden title="The next note you play becomes C4">My C pad</button>
+  <span id="midi-text" class="lab"></span>
+</div>
+
+<div class="row">
   <span class="lab">Listen</span>
   <button data-seq="half">C → Cn → Cm</button>
   <button data-seq="cross">C → Cn → C↑m</button>
@@ -90,6 +96,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
   </div>
   <div>
     <p><b>What to listen for</b> (not yet heard): does Cn sound like a colour between C and Cm, or like an out-of-tune chord? In C → Cn → C↑m, the last chord is in the other copy of the grid, a new key no 12-note chord shares a note with. The walk moves the neutral triad up a neutral third 24 times: along the rows, through all 24 neutral triads.</p>
+    <p><b>On an Exquis.</b> Load the layout <code>Tonnetz 24 tilted</code> from Hearsight's <code>exquis/layouts-24/</code> in the Exquis app, hold the keyboard tilted, then press "Play from a MIDI keyboard" (Chrome or Edge, on the computer the keyboard is plugged into). Each pad sends a note of its own, which this page plays as a quarter tone: a neutral third to the right, a major third up-right, a quarter tone up-left. C is gold, the quarter-tone pads purple. If C sounds elsewhere, press "My C pad" and then the gold pad.</p>
     <p class="tag">A first figure for 24 notes, not yet heard. Sound: equal steps of 50 cents from C4, a soft synth. The grid stays put; only the highlight moves. C stays outlined as home.</p>
   </div>
 </div>
@@ -111,7 +118,7 @@ const SHAPE={M:[0,8,14],m:[0,6,14],n:[0,7,14]}, SUF={M:'',m:'m',n:'n'};
 const chordName=c=>nm(c.r)+SUF[c.t];
 const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
 const HOME={r:0,t:'M'};
-let layer=0, arp=false, cur=HOME, seqTimer=null;
+let layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
 const svg=document.getElementById('svg'), fig=document.getElementById('fig');
 let G=null;
 
@@ -158,10 +165,10 @@ function draw(){
   for(const t of tris)if(same(t.c,HOME))s+=`<polygon points="${poly(t.v)}" fill="none" stroke="var(--major)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
   for(const t of tris)if(same(t.c,cur))s+=`<polygon points="${poly(t.v)}" fill="${cur.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity=".55" stroke="${cur.t==='M'?'var(--major)':'var(--minor)'}" stroke-width="3" pointer-events="none"/>`;
   for(const g of segs)if(same(g.c,cur))s+=`<line x1="${g.v[0].x}" y1="${g.v[0].y}" x2="${g.v[2].x}" y2="${g.v[2].y}" stroke="var(--neutral)" stroke-width="${rad*1.3}" stroke-linecap="round" opacity=".55" pointer-events="none"/>`;
-  const on=new Set(pcs(cur));
+  const on=new Set(heldLit||pcs(cur));
   for(const p of P){
     const lit=on.has(p.pc), dim=(p.odd?1:0)!==layer;
-    const fill=lit?(cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
+    const fill=lit?(heldLit&&cur.t==='_'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
     const stroke=p.odd?'var(--new)':'var(--ink)';
     const r=p.odd?rad*0.82:rad;
     s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
@@ -239,6 +246,65 @@ function run(name){
   step();
 }
 document.querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>run(b.dataset.seq));
+
+// Play from a MIDI keyboard: this page's own listener (Web MIDI, notes only, nothing sent back), apart from
+// hearsight/webui/exquis_link.js, which plays 12 notes. A MIDI note is read as a quarter tone: MIDI 60 is C4 unless
+// "My C pad" moved it (kept in localStorage). Every pad of exquis/layouts-24/ sends a note of its own.
+const MIDI_C='hearsight.tonnetz24.c';
+let midiC=60, midiOn=false, midiAccess=null, settingC=false;
+try{const v=+localStorage.getItem(MIDI_C);if(Number.isInteger(v)&&v>0&&v<128)midiC=v}catch(e){}
+const voices=new Map();
+function noteOn(s,vel){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return null}
+  const f=261.63*Math.pow(2,s/24), t0=ctx.currentTime, g=.06+.14*vel/127;
+  const o=ctx.createOscillator(), o2=ctx.createOscillator(), v=ctx.createGain(), g2=ctx.createGain();
+  o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;
+  o.connect(v);o2.connect(g2);g2.connect(v);v.connect(ctx.destination);
+  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(g*.6,t0+.5);
+  o.start(t0);o2.start(t0);
+  return ()=>{const t=ctx.currentTime;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.exponentialRampToValueAtTime(.0001,t+.25);o.stop(t+.3);o2.stop(t+.3)};
+}
+function heldShown(){
+  const steps=[...voices.keys()].map(n=>n-midiC).sort((a,b)=>a-b);
+  if(!steps.length){heldLit=null;draw();return}
+  heldLit=steps.map(mod);
+  const set=[...new Set(heldLit)];
+  let found=null;
+  for(const t of ['M','m','n'])for(const r of set){const want=SHAPE[t].map(x=>mod(r+x));if(want.length===set.length&&want.every(x=>set.includes(x)))found={r,t}}
+  if(found){cur=found;document.getElementById('played').textContent=chordName(found)}
+  else{cur={r:heldLit[0],t:'_'};document.getElementById('played').textContent=steps.map(nm).join(' ')}
+  document.getElementById('detail').textContent=steps.map(s=>nm(s)+(s%2?' (quarter tone)':'')).join(' · ');
+  if(found){const keep=heldLit;heldLit=null;draw();heldLit=keep}else draw();
+}
+function midiMessage(e){
+  const d=e.data;if(!d||d.length<3)return;
+  const kind=d[0]&0xF0, n=d[1];
+  if(kind===0x90&&d[2]>0){
+    if(settingC){settingC=false;midiC=n;try{localStorage.setItem(MIDI_C,String(n))}catch(e){}midiStatus()}
+    stopSeq();if(voices.has(n))voices.get(n)();
+    voices.set(n,noteOn(n-midiC,d[2])||(()=>{}));heldShown();
+  }else if(kind===0x80||kind===0x90){const off=voices.get(n);if(off){off();voices.delete(n);heldShown()}}
+}
+function midiStatus(text){
+  const names=midiAccess?[...midiAccess.inputs.values()].filter(i=>i.state!=='disconnected').map(i=>i.name):[];
+  document.getElementById('midi-text').textContent=text||(!midiOn?'':settingC?'Play the pad that should be C4.':
+    names.length?`Hearing ${names.join(', ')}; C4 is MIDI ${midiC}.`:'No MIDI keyboard found: plug one in.');
+  document.getElementById('midi').setAttribute('aria-pressed',midiOn);
+  document.getElementById('setc').hidden=!midiOn;
+}
+function midiListen(){if(midiAccess)for(const i of midiAccess.inputs.values())i.onmidimessage=midiOn?midiMessage:null;midiStatus()}
+document.getElementById('midi').onclick=async()=>{
+  midiOn=!midiOn;
+  if(!midiOn){for(const off of voices.values())off();voices.clear();heldShown();midiListen();return}
+  if(!navigator.requestMIDIAccess){midiOn=false;midiStatus('This browser has no Web MIDI: use Chrome or Edge on a computer.');return}
+  if(!midiAccess){
+    midiStatus('The browser asks to use MIDI devices: allow it to hear your keyboard.');
+    try{midiAccess=await navigator.requestMIDIAccess({sysex:false});midiAccess.onstatechange=midiListen}
+    catch(e){midiOn=false;midiStatus('MIDI was not allowed.');return}
+  }
+  midiListen();
+};
+document.getElementById('setc').onclick=()=>{settingC=!settingC;midiStatus()};
 document.getElementById('theme-btn').onclick=()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('transcriptor.theme',JSON.stringify(root.dataset.theme))}catch(e){}};
 const ro=new ResizeObserver(()=>draw());ro.observe(fig);
 show(HOME,false);

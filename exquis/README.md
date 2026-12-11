@@ -29,6 +29,22 @@ tilted Tonnetz is the one the study page draws (its *Tonnetz layout*), and the t
 (`docs/change.html`, "Which layout is best") compares the layouts (what is proved about them: `docs/proofs.html`). The note list stored in each file is what the app saved
 with it: the pads' notes from 3st, 4st and the transpose at the time.
 
+## Layouts for 24 notes (`layouts-24/*.xqilayout`)
+
+For 24 notes to the octave (quarter tones), read by the page `docs/tonnetz24.html`: there a MIDI note is a quarter
+tone, not a semitone, and MIDI 60 is still C4. The keyboard sends its notes as usual; the page plays them (Chrome
+or Edge, "Play from a MIDI keyboard"). Each pad has a note of its own, so the page can tell every pad apart.
+The steps below are in quarter tones. C is gold, the quarter-tone notes purple, the 12 usual notes unlit.
+
+| File | 3st | 4st | Held | To the player | Span (quarter tones) | Different notes |
+|---|---|---|---|---|---|---|
+| Tonnetz 24 tilted | 8 | 7 | tilted | neutral 3rd right (two make a 5th), major 3rd up-right, quarter tone up-left | 80 | 61 (each note once) |
+
+Every other pad along a row is one of the 12 usual notes, and those make the usual Tonnetz, stretched: a 5th is two
+pads right, a major 3rd one pad up-right. The pads between are the quarter-tone notes, half way along each 5th: the
+same neighbours as on the page's figure, whose rows sit half a pad further right. `octaveTransposeSteps` is 24, so Up and Down should move an octave; not yet tried on the
+keyboard.
+
 ## Scales (`scales/*.xqiscale`)
 
 Scales the keyboard's built-in list lacks: the ones that run along the Tonnetz's 3rd axes. Each
