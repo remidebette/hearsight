@@ -200,7 +200,11 @@ TheoryPages.run(function (g) {
   // Sound, always lit: one place of the grid at its own pitch (it glows while it sounds), or steps in turn: [place,
   // the place it is reached from or null], each one's arrow drawn and its note lit as it sounds
   let timers = [];
-  const hush = () => { timers.forEach(clearTimeout); timers = []; };
+  const hush = (stopAudio = false) => {
+    timers.forEach(clearTimeout); timers = [];
+    lit.snd = new Set();
+    if (stopAudio && GuideSound.stop) GuideSound.stop();
+  };
   function sound(n) {
     const k = g.playKey(), onsets = GuideSound.strike([n.midi], 1.1);
     GuideExquis.show({ name: k.names[n.pc], root: n.pc, pcs: [n.pc], notes: [n.midi] }, k, { onsets });
@@ -208,7 +212,7 @@ TheoryPages.run(function (g) {
     timers.push(setTimeout(() => { if (lit.snd.has(n)) { lit.snd = new Set(); paint(); } }, 700));
   }
   function inTurn(steps, gap = 560) {
-    hush();
+    hush(true);
     steps.forEach(([n, from], k) => timers.push(setTimeout(() => {
       if (from) { lit.arrows.push([from, n]); lit.ok.add(n); }
       sound(n);
@@ -226,7 +230,7 @@ TheoryPages.run(function (g) {
   const word = (s) => ($("gm-say").textContent = s);
   const go = (label, f) => { const b = $("gm-go"); b.textContent = label; b.hidden = !label; b.onclick = f; };
   function home() {
-    hush(); level = null;
+    hush(true); level = null;
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
@@ -258,6 +262,7 @@ TheoryPages.run(function (g) {
     }));
   }
   function open(k) {
+    hush(true);
     level = LEVELS[k]; results = []; phase = "show"; q = null;
     $("gm-home").hidden = true; $("gm-level").hidden = false;
     $("gm-where").textContent = t("World 1 · Level {n}", { n: k + 1 });
@@ -268,6 +273,7 @@ TheoryPages.run(function (g) {
   }
   // Show: the step played along the grid, each arrow drawn and each note lit in gold as it sounds
   function show() {
+    hush(true);
     lit = Object.assign(none(), { demo: true });
     dots(); word(t(level.show, { note: g.names[g.up(g.tonic, level.from || 0)] }));
     const centre = at.get("0,3");   // the home note, in the middle of the grid
@@ -294,6 +300,7 @@ TheoryPages.run(function (g) {
   // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
   function ask() {
+    hush(true);
     phase = "ask";
     if (results.length >= count(level)) return finish();
     const k = results.length, middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
@@ -340,6 +347,7 @@ TheoryPages.run(function (g) {
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   function finish() {
+    hush(true); lit = none(); paint();
     phase = "end"; q = null;
     const n = results.filter(Boolean).length, s = saved.levels[level.id] || {};
     // a quiz is passed with 8 of 10 on the first try; a level is done once played through
@@ -375,7 +383,7 @@ TheoryPages.run(function (g) {
     if (on) window.scrollTo(0, 0);
   };
   window.addEventListener("resize", fit);
-  g.onKey(() => { hush(); build(); if (level) (phase === "ask" ? ask() : show()); });
+  g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : show()); });
   build(); home();
 });
 </script>
