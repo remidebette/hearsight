@@ -108,8 +108,8 @@ fr: Octaves montantes
 js: The same note, higher
 fr: La même note, plus aiguë
 
-js: Pitch rises to the right and upwards, so a higher octave is always further right or higher up. Follow the arrows from lowest to highest.
-fr: La hauteur monte vers la droite et vers le haut : une octave plus aiguë est donc toujours plus à droite ou plus haut. Suis les flèches, de la plus grave à la plus aiguë.
+js: Pitch rises to the right and upwards, so a higher octave is always further right or higher up. On one diagonal it is 4 steps, on the other it is 3. Follow the arrows from lowest to highest.
+fr: La hauteur monte vers la droite et vers le haut : une octave plus aiguë est donc toujours plus à droite ou plus haut. Sur une diagonale, il faut 4 pas ; sur l’autre, 3. Suis les flèches, de la plus grave à la plus aiguë.
 
 js: Octaves down
 fr: Octaves descendantes
