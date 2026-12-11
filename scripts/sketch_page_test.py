@@ -35,6 +35,10 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
   keeping      the kept list on a stand-in storage: kept, listed by name, marked heard and noted, kept again
                (heard taken back), deleted; a storage that throws, none, and one holding something else give an
                empty list and refuse to keep, never an error
+  waits        what waits (waiting.py, through theory.js): each chord read on the chain from its name in the key
+               (waiting.chord_of), the ring in the key of the bar, the home and its ring (waiting.home, ring), the
+               piles read once (pile, waiting), the ending, what could come after the chosen chord (next_chords), on
+               12, 19 and 31 notes (the page shows 12), without and with the pop steps
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -64,7 +68,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import loop_shape, modes, moves, pads, shapes, theory, triads, variations  # noqa: E402
+from hearsight import loop_shape, modes, moves, pads, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
@@ -98,6 +102,11 @@ process.stdin.on("end", async () => {
       suggestions: S.suggestions(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ label: i.label, words: i.words,
         chords: i.chords.map((x) => [x.root, x.q, x.bass, x.bars]), sel: i.sel })) })),
       ear: S.earTips(st),
+      names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
+      waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
+        const w = S.waits(st, n, pop);
+        return { ...w, next: w.next && Object.fromEntries(Object.entries(w.next).map(([k, its]) => [k, its.map((i) => ({ ...i, chords: i.chords.map((x) => [x.root, x.q]) }))])) };
+      })),
     };
   };
   const out = { lattices, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
@@ -454,6 +463,59 @@ def check_suggestions(cases, got) -> tuple[list[str], int]:
     return bad, n
 
 
+def check_waits(cases, got) -> tuple[list[str], int]:
+    """What waits, on each loop, on 12, 19 and 31 notes, without and with the pop steps, against hearsight/waiting.py."""
+    bad, n = [], 0
+    w = waiting
+    for case, g in zip(cases, got["cases"], strict=True):
+        where = f"{g['line']} (chord {case['sel'] + 1})"
+        names, cs = g["names"], case["chords"]
+        key = w.Key(w.place_of_name(names[case["tonic"]]), "minor" if case["minor"] else "major")
+        wcs = [w.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])]) for c in cs]
+        as_list = lambda c: None if c is None else {"place": c.place, "family": c.family, "seventh": c.seventh}  # noqa: E731
+        n += 2
+        if g["waitKey"] != {"tonic": key.tonic, "mode": key.mode}:
+            bad.append(f"{where}: the key {g['waitKey']}, expected {key}")
+        if g["waitChords"] != [as_list(c) for c in wcs]:
+            bad.append(f"{where}: the chords read {g['waitChords']}, expected {[as_list(c) for c in wcs]}")
+        for ci, size in enumerate(w.CLOCKS):
+            cl = w.CLOCKS[size]
+            for pi, pop in enumerate((False, True)):
+                got_w, n = g["waits"][ci][pi], n + 1
+                here = f"{where} on {size} notes{' with pop' if pop else ''}"
+                if None in wcs:
+                    if not got_w["unread"]:
+                        bad.append(f"{here}: a chord not read, and no word of it")
+                    continue
+                home, score = w.home(wcs, cl, pop, key.tonic)
+                piles = w.pile(wcs, key, cl, pop)
+                ring = w.ring(wcs, key, cl, pop)
+                kind = lambda why, nxt, k: ("on" if not why else "holds" if why == "prolongs"  # noqa: E731
+                                            else "cadence" if why in w.CADENTIAL and w.is_tonic(nxt, k, cl) else "settles")
+                nx = w.next_chords(piles[case["sel"]], key, cl, pop)
+                back = lambda c: [cl_note12(c.place), w.QUALITY[(c.family, c.seventh)]]  # noqa: E731
+                want = {
+                    "home": {"tonic": home.tonic, "mode": home.mode}, "score": score,
+                    "steps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], key)} for i, r in enumerate(ring)],
+                    "homeSteps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], home)}
+                                  for i, r in enumerate(w.ring(wcs, home, cl, pop))],
+                    "piles": [{"chords": [w.name(c.place) + w.QUALITY[(c.family, c.seventh)] for c in p], "waits": w.waiting(p, key, cl)}
+                              for p in piles],
+                    "ending": w.ending(wcs[-2] if len(wcs) > 1 else wcs[0], wcs[-1], key, cl),
+                    "next": {k: [{"chords": [back(c) for c in chs], "why": why, "waits": m} for chs, why, m in its] for k, its in nx.items()},
+                }
+                for field, value in want.items():
+                    if got_w.get(field) != value:
+                        bad.append(f"{here}: {field} {got_w.get(field)}, expected {value}")
+                        break
+    return bad, n
+
+
+def cl_note12(place: int) -> int:
+    """A place as the pitch class of 12 notes (waiting.CLOCKS[12])."""
+    return waiting.CLOCKS[12].note(place)
+
+
 def check_text(cases, got) -> tuple[list[str], int]:
     bad, n = [], 0
     for case, g in zip(cases, got["cases"], strict=True):
@@ -597,6 +659,7 @@ def main():
             ("junctions", check_junctions(cases, got), " (root moves, the flip named, notes held and moving)"),
             ("readings", check_readings(cases, got), " (names, numerals, shape, modes, reading, pairings)"),
             ("suggestions", check_suggestions(cases, got), " (flips, the key's chords, other orders, the variations' steps)"),
+            ("waits", check_waits(cases, got), " (what waits on 12, 19 and 31 notes: ring, home, piles, next chords, tuning)"),
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),

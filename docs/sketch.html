@@ -117,6 +117,33 @@ try {
 .shelf textarea { font: inherit; width: 100%; min-height: 3em; resize: vertical; margin: 4px 0 0; padding: 4px 8px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .ear li { margin: 8px 0; }
+/* What waits: the ring of steps, the piles read once, what could come next */
+.wt-ring { margin: 8px 0 0; }
+.wt-ring svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+.wt-ring .nd circle { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.wt-ring .nd.home circle { stroke: var(--keys); stroke-width: 4; }
+.wt-ring .nd.sel circle { fill: var(--shared-soft); }
+.wt-ring .nd.snd circle { fill: var(--band-soft); stroke: var(--band); }
+.wt-ring .nd text { font-size: 13px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.wt-ring .nd { cursor: pointer; }
+.wt-ring .why { font-size: 11px; fill: var(--muted); }
+.wt-ring .cadence { stroke: var(--keys); stroke-width: 6; }
+.wt-ring .settles { stroke: var(--keys); stroke-width: 2.5; }
+.wt-ring .holds { stroke: var(--muted); stroke-width: 2.5; }
+.wt-ring .on { stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 5; }
+.sw.st-cad { background: var(--keys); border-color: var(--keys); }
+.sw.st-set { background: var(--keys-soft); border-color: var(--keys); }
+.sw.st-hold { background: var(--line); }
+.sw.st-on { border-style: dashed; }
+.wt-piles { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin: 6px 0 0; }
+.wt-piles button { font: inherit; font-size: 0.85rem; display: flex; flex-direction: column-reverse; gap: 2px; align-items: stretch;
+  min-width: 4.2em; min-height: 40px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  color: var(--ink); cursor: pointer; }
+.wt-piles button[aria-pressed="true"] { border-color: var(--ink); border-width: 2px; }
+.wt-piles button.snd { border-color: var(--band); background: var(--band-soft); }
+.wt-piles .pc { border-radius: 4px; padding: 1px 4px; background: var(--shared-soft); }
+.wt-piles .pc.top { background: var(--keys-soft); font-weight: 600; }
+.wt-piles small { color: var(--muted); order: -1; }
 </style>
 </head>
 <body data-gx-low="36">
@@ -133,6 +160,7 @@ try {
     <li><a href="#type">Type chords</a></li>
     <li><a href="#moves">Between the chords</a></li>
     <li><a href="#readings">What the loop does</a></li>
+    <li><a href="#waits">What waits</a></li>
     <li><a href="#try">What to try</a></li>
     <li><a href="#ear">By ear</a></li>
     <li><a href="#keep">Keeping sketches</a></li>
@@ -159,7 +187,7 @@ try {
 <div class="sk-wrap" id="sk-wrap"></div>
 <p class="legend" aria-label="What the grid shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
   <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R</span><span><i class="sw sounding"></i>sounding</span><span><i class="sw home"></i>the key's
-  home chord</span><span><i class="sw dt"></i>notes of another chord</span></p>
+  home chord</span><span><i class="sw dt"></i>the notes of a chord of four (its triads filled)</span></p>
 <div class="sk-picked" id="sk-picked" hidden></div>
 <figcaption class="try"><span><b class="cap">Try</b> press Loop. Tap a triangle to preview, tap again to swap it in; press and slide to enrich it (C → B♭ = C7); drag slots to reorder.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
@@ -180,6 +208,23 @@ try {
 
 <h2 id="readings">What the loop does</h2>
 <ul class="reads" id="sk-reads"></ul>
+
+<h2 id="waits">What waits</h2>
+<p>Read left to right, a chord can wait for a later one that settles it: a V waits for its I, a ii for its V. Round a
+loop, each step settles, holds or moves on.</p>
+<figure id="wt-fig">
+<div class="sk-tools" role="group" aria-label="What waits: the rules">
+  <label class="tick"><input type="checkbox" id="wt-pop"> pop and rock steps</label>
+</div>
+<p id="wt-verdict"></p>
+<div class="wt-ring" id="wt-ring"></div>
+<p class="legend" aria-label="What the ring shows"><span><i class="sw st-cad"></i>a cadence home</span><span><i class="sw st-set"></i>settles</span><span><i class="sw st-hold"></i>holds</span><span><i class="sw st-on"></i>moves on</span><span><i class="sw home"></i>the key's home chord</span></p>
+<h3>Read once from the first chord</h3>
+<div class="wt-piles" id="wt-piles" role="group" aria-label="The chords waiting after each chord, the last one read on top: tap one to choose its chord"></div>
+<h3 id="wt-next-h">What could come next</h3>
+<div class="sk-tries" id="wt-next"></div>
+<figcaption class="try"><span><b class="cap">Try</b> press Loop, then tap a chord in the piles: <strong>Hear</strong> a way on from it, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether each way on does what its heading says: a resolution lands, a new tension pulls.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
 
 <h2 id="try">What to try</h2>
 <figure id="try-fig">
@@ -216,6 +261,11 @@ try {
   <li>Home and the positions: Philip Tagg, <em>Everyday Tonality II</em> (2014), the positions pp. 414-415 and
   424-425, the shuttles pp. 371-400 (read); <a href="loops.html#tagg">Loops</a>.</li>
   <li>The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.</li>
+  <li>What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules
+  (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2,
+  "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444. The pile read left to right closes
+  exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project
+  (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
 </ul>
@@ -450,25 +500,35 @@ function sketchMusic(T) {
   }
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const nearest = (items, at, pos) => items.reduce((best, it) => (!best || dist(pos(it), at) < dist(pos(best), at) - 1e-9 ? it : best), null);
-  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, its root's dot
-  // nearest and each other note's dot nearest that root
+  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, dots on its
+  // notes: those of a triangle it holds on its root (Dm7's Dm; else one holding the root; the copy nearest), each other note's dot
+  // nearest that triangle, so that the triangles the dots make (`inside`: Dm7's Dm and F, Cmaj7's C and Em) are filled as the
+  // loop's; with no such triangle, the root's dot nearest and each other note's dot nearest it
   function placeAt(lat, c, at) {
     const t = flipOf(c);
     if (t) {
       const tri = nearest(lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]), at, (x) => x.mid);
-      return { tri: tri.i, dots: null, mid: tri.mid };
+      return { tri: tri.i, dots: null, inside: [], mid: tri.mid };
     }
-    const root = nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
-    const dots = notesOf(c).map((pc) => (pc === c.root ? root : nearest(lat.points.filter((p) => p.pc === pc), root.at, (p) => p.at)));
+    const notes = notesOf(c), held0 = lat.tris.filter((x) => x.inner && x.notes.every((pc) => notes.includes(pc)));
+    const anchor = nearest(held0.filter((x) => x.root === c.root), at, (x) => x.mid)
+      || nearest(held0.filter((x) => x.notes.includes(c.root)), at, (x) => x.mid);
+    const point = (key) => lat.points.find((p) => p.c + "," + p.r === key);
+    const root = anchor ? point(anchor.corners[anchor.notes.indexOf(c.root)]) : nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
+    const from = anchor ? anchor.mid : root.at;
+    const dots = notes.map((pc) => (pc === c.root ? root : anchor && anchor.notes.includes(pc) ? point(anchor.corners[anchor.notes.indexOf(pc)])
+      : nearest(lat.points.filter((p) => p.pc === pc), from, (p) => p.at)));
     const mid = [0, 1].map((d) => dots.reduce((s, p) => s + p.at[d], 0) / dots.length);
-    return { tri: null, dots: dots.map((p) => [p.c, p.r]), mid };
+    const held = new Set(dots.map((p) => p.c + "," + p.r));
+    const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
+    return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
   // The loop's path: each chord at the copy nearest the chord before; the first chord's copy the one whose path stays
   // nearest the middle of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop
   // closing)
   function place(st) {
     const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
-    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, mid: x.mid }))
+    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
       : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
     let best = null;
     for (const s of starts) {
@@ -552,6 +612,36 @@ function sketchMusic(T) {
     return groups.map((gr) => ({ ...gr, items: gr.items.filter((x) => x.chords) }));
   }
 
+  // ---- what waits: Theory's waiting rules (hearsight/waiting.py), written for any note clock whose fifth makes a
+  // chain; the page reads them on 12 notes (the tests on 12, 19 and 31). A chord is read on the chain of fifths from
+  // its name in the key (so C♯ and D♭ are two places), its triad's family and its seventh (Theory.waitChordOf); a chord
+  // holding no major, minor or diminished triad (sus, aug) is not read. Read in the key of the bar, and as a loop with
+  // no key given (Theory.waitHome).
+  const CLOCKS = Object.keys(T.TABLES.waiting.clocks).map(Number);   // 12, 19, 31
+  const clockOf = (n) => T.TABLES.waiting.clocks[String(n)];
+  const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
+  const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
+  const fromWait = (w) => chord(T.clockNote(w.place, clockOf(12)), T.waitQuality(w));   // a sketch's chord, one bar
+  // A step of the ring: "cadence" (into the tonic by V/X, vii°/X or a tritone substitute), "settles", "holds", "on"
+  const stepKind = (why, next, key, cl) => (!why ? "on" : why === "prolongs" ? "holds"
+    : T.TABLES.waiting.cadential.includes(why) && T.isTonic(next, key, cl) ? "cadence" : "settles");
+  function waits(st, n = 12, pop = false) {
+    const key = keyOf(st), wk = waitKey(st), cl = clockOf(n), ws = st.chords.map((c) => waitChord(key, c));
+    const unread = st.chords.filter((c, i) => !ws[i]).map((c) => nameOf(key, c));
+    if (unread.length) return { key: wk, clock: n, unread };
+    const ring = T.waitRing(ws, wk, cl, pop), [home, score] = T.waitHome(ws, cl, pop, wk.tonic);
+    const piles = T.waitPile(ws, wk, cl, pop), nx = T.nextChords(piles[st.sel], wk, cl, pop);
+    const item = (it) => ({ chords: it.chords.map(fromWait), why: it.why, waits: it.waits });
+    return { key: wk, clock: n, unread, chords: ws, home, score,
+      steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl) })),
+      homeSteps: T.waitRing(ws, home, cl, pop).map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], home, cl) })),
+      piles: piles.map((p) => ({ chords: p.map((w) => T.placeName(w.place) + T.waitQuality(w)), waits: T.waitCount(p, wk, cl) })),
+      ending: T.waitEnding(ws[ws.length - 2] || ws[0], ws[ws.length - 1], wk, cl),
+      next: { resolve: nx.resolve.map(item), prolong: nx.prolong.map(item), tension: nx.tension.map(item), home: nx.home.map(item) } };
+  }
+  // A key of the rules in words: "D major", "B♭ dorian" (Theory.placeName)
+  const waitKeyName = (k) => T.placeName(k.tonic) + " " + k.mode;
+
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
     const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], tri = flipOf(c);
@@ -621,7 +711,7 @@ function sketchMusic(T) {
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, placeAt, place,
-    neighbours, readings, suggestions, earTips, serial, unserial, shelf };
+    neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;
 </script>
@@ -670,6 +760,9 @@ TheoryPages.run(function (g) {
 
   // ---- sound: chords struck by GuideSound (block or arpeggio), shown on the instrument panel; one sequence at a time
   let playing = null;   // {owner, timers, light}
+  // What waits' switch of the pop and rock steps, kept for the next visit
+  let wpop = false;
+  try { wpop = storage.getItem("transcriptor.sketchPop") === "1"; } catch (e) { /* no storage */ }
   function strike(c, len) {
     const onsets = GuideSound.strike(S.midisOf(c), len);
     GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });
@@ -710,6 +803,7 @@ TheoryPages.run(function (g) {
   function lightLoop(i) {
     for (const el of $("sk-strip").querySelectorAll(".slot")) el.classList.toggle("snd", i >= 0 && +el.dataset.i === i);
     for (const el of $("sk-wrap").querySelectorAll("[data-step]")) el.classList.toggle("snd", i >= 0 && +el.dataset.step === i);
+    for (const el of $("wt-fig").querySelectorAll("[data-wi]")) el.classList.toggle("snd", i >= 0 && +el.dataset.wi === i);
   }
   function playLoop(loop) {
     const owner = loop ? "loop" : "once";
@@ -816,7 +910,9 @@ TheoryPages.run(function (g) {
     const k = key();
     placed = S.place(st);
     const { lattice, path, back } = placed, V = S.VIEW, nb = S.neighbours(st, placed, st.sel);
-    const onPath = new Map(path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null));
+    // a triad's own triangle, else a triangle inside a chord of four (a triad of the loop wins where both fall)
+    const onPath = new Map([...path.flatMap((p, i) => p.inside.map((t) => [t, i])),
+      ...path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null)]);
     const near = new Map(nb.map((x) => [x.tri, x.letter]));
     const f = (v) => v.toFixed(1);
     const pts = (t) => t.pts.map((p) => p.map(f).join(",")).join(" ");
@@ -836,7 +932,10 @@ TheoryPages.run(function (g) {
     const at = (c, r) => lattice.points.find((p) => p.c === c && p.r === r).at;
     path.forEach((p, i) => {
       if (p.tri !== null) { if (i === st.sel) over += `<polygon class="ov sel" points="${pts(triOf(p.tri))}"/>`; }
-      else for (const [c, r] of p.dots) over += `<circle class="dt" data-step="${i}" data-chord="${esc(S.chordId(st.chords[i]))}" cx="${f(at(c, r)[0])}" cy="${f(at(c, r)[1])}" r="11"/>`;
+      else {
+        if (i === st.sel) for (const t of p.inside) over += `<polygon class="ov sel" points="${pts(triOf(t))}"/>`;
+        for (const [c, r] of p.dots) over += `<circle class="dt" data-step="${i}" data-chord="${esc(S.chordId(st.chords[i]))}" cx="${f(at(c, r)[0])}" cy="${f(at(c, r)[1])}" r="11"/>`;
+      }
     });
     // the moves: an arrow from each chord to the next, and back from the last to the first (lighter)
     const arrow = (a, b, strong, extra) => {
@@ -1003,6 +1102,95 @@ TheoryPages.run(function (g) {
     }
   }
 
+  // ---- what waits: the ring of steps in the bar's key, the piles read once, what could come after the chosen chord
+  const WHY = { prolongs: () => GuideSite.t("holds") };
+  const whyWords = (why) => (WHY[why] ? WHY[why]() : why);
+  const WAIT_HEADS = { resolve: [GuideSite.t("Resolve"), GuideSite.t("takes the top of the pile off, and maybe more")],
+    prolong: [GuideSite.t("Prolong"), GuideSite.t("the same chord in another colour: the pile stays")],
+    tension: [GuideSite.t("Open a new tension"), GuideSite.t("a chord that will wait, then the chord that settles it")],
+    home: [GuideSite.t("Shortest way home"), GuideSite.t("the fewest chords until nothing waits")] };
+  const MODE_WORDS = { lydian: () => GuideSite.t("lydian"), major: () => GuideSite.t("major"), mixolydian: () => GuideSite.t("mixolydian"),
+    dorian: () => GuideSite.t("dorian"), minor: () => GuideSite.t("minor"), phrygian: () => GuideSite.t("phrygian") };
+  const waitKeyWords = (k) => GuideSite.t("{note} {mode}", { note: Theory.placeName(k.tonic), mode: MODE_WORDS[k.mode]() });
+  let waitShown = [];
+  function selectWait(i) {
+    const next = S.edits.select(st, i);
+    if (next) { st = next; picked = null; render(); }
+    if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
+  }
+  function renderWaits() {
+    $("wt-pop").checked = wpop;
+    const w = S.waits(st, 12, wpop), k = key();
+    if (w.unread.length) {
+      $("wt-verdict").textContent = GuideSite.t("Not read here: {chords} (no major, minor or diminished triad).", { chords: w.unread.join(", ") });
+      $("wt-ring").innerHTML = $("wt-piles").innerHTML = $("wt-next").innerHTML = "";
+      waitShown = [];
+      return;
+    }
+    const n = st.chords.length, settle = w.steps.filter((x) => x.kind === "settles" || x.kind === "cadence").length;
+    const cad = w.steps.filter((x) => x.kind === "cadence").length;
+    $("wt-verdict").innerHTML = esc(GuideSite.t("In {key}, {k} of {n} steps settle", { key: waitKeyWords(w.key), k: settle, n }))
+      + (cad ? esc(GuideSite.t(", {c} as a cadence home", { c: cad })) : "") + ". "
+      + esc(GuideSite.t("With no key given, the loop leans to {home}.", { home: waitKeyWords(w.home) }))
+      + " " + src(GuideSite.t("The rules: M. Rohrmeier, \"The Syntax of Jazz Harmony\", Music Theory and Analysis 7(1), 2020, pp. 16-19, read. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less)."));
+    // the ring: the chords on a circle, each step an arc to the next
+    const W = 440, H = 300, cx = W / 2, cy = H / 2, R = 108, at = (i) => [cx + R * Math.sin((2 * Math.PI * i) / n), cy - R * Math.cos((2 * Math.PI * i) / n)];
+    const f = (x) => x.toFixed(1);
+    let svg = `<defs><marker id="wt-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>`;
+    w.steps.forEach((x, i) => {
+      const [x1, y1] = at(i), [x2, y2] = at((i + 1) % n), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, u = 30 / L;
+      const a = [x1 + dx * u, y1 + dy * u], b = [x2 - dx * u, y2 - dy * u];
+      const mx = (a[0] + b[0]) / 2 + (cy - (y1 + y2) / 2) * 0.12, my = (a[1] + b[1]) / 2 - (cx - (x1 + x2) / 2) * 0.12;
+      svg += `<path class="${x.kind}" d="M${f(a[0])},${f(a[1])}Q${f(mx)},${f(my)} ${f(b[0])},${f(b[1])}" fill="none" marker-end="url(#wt-ah)"/>`;
+      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(whyWords(x.why))}</text>`;
+    });
+    st.chords.forEach((c, i) => {
+      const [x, y] = at(i), nm = S.nameOf(k, c), home = Theory.isTonic(w.chords[i], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);
+      svg += `<g class="nd${home ? " home" : ""}${i === st.sel ? " sel" : ""}" data-wi="${i}" role="button" tabindex="0" aria-label="${esc(GuideSite.t("Chord {n}: {name}", { n: i + 1, name: nm }))}">`
+        + `<circle cx="${f(x)}" cy="${f(y)}" r="26"/><text x="${f(x)}" y="${f(y + 5)}" text-anchor="middle">${esc(nm)}</text></g>`;
+    });
+    $("wt-ring").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(GuideSite.t("The loop as a ring of steps"))}">${svg}</svg>`;
+    // the piles: after each chord, the chords waiting, the last read on top
+    $("wt-piles").innerHTML = w.piles.map((p, i) => `<button type="button" data-wi="${i}" aria-pressed="${i === st.sel}" aria-label="${esc(GuideSite.t("After chord {n}: {chords}; {w} waiting", { n: i + 1, chords: p.chords.join(" "), w: p.waits }))}">`
+      + p.chords.map((nm, j) => `<span class="pc${j === p.chords.length - 1 ? " top" : ""}">${esc(nm)}</span>`).join("")
+      + `<small>${esc(GuideSite.t("{w} waiting", { w: p.waits }))}</small></button>`).join("");
+    for (const el of $("wt-fig").querySelectorAll("[data-wi]")) {
+      el.addEventListener("click", () => selectWait(+el.dataset.wi));
+      if (el.tagName.toLowerCase() === "g") el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectWait(+el.dataset.wi); } });
+    }
+    // what could come next
+    const c = st.chords[st.sel];
+    $("wt-next-h").textContent = GuideSite.t("What could come after {chord} (chord {n})", { chord: S.nameOf(k, c), n: st.sel + 1 });
+    waitShown = [];
+    $("wt-next").innerHTML = Object.keys(WAIT_HEADS).map((gid) => {
+      const items = w.next[gid];
+      return `<h3>${esc(WAIT_HEADS[gid][0])}: <small>${esc(WAIT_HEADS[gid][1])}</small></h3>` + (items.length ? `<ul>${items.map((it) => {
+        const i = waitShown.push(it) - 1;
+        return `<li><span class="txt"><b>${esc(it.chords.map((x) => S.nameOf(k, x)).join(" → "))}</b> ${esc(whyWords(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}</span>`
+          + `<button type="button" data-whear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button><button type="button" data-wkeep="${i}"${st.chords.length + it.chords.length > S.MAX ? " disabled" : ""}>${esc(GuideSite.t("Keep"))}</button></li>`;
+      }).join("")}</ul>` : `<p class="none">${esc((gid === "resolve" || gid === "home") && !w.piles[st.sel].waits ? GuideSite.t("Nothing waits: the pile holds only home.") : GuideSite.t("None among the key's chords and their dominants."))}</p>`);
+    }).join("");
+    for (const b of $("wt-next").querySelectorAll("[data-whear]")) {
+      b.addEventListener("click", () => {
+        const it = waitShown[+b.dataset.whear], owner = "hearw" + b.dataset.whear, row = b.closest("li");
+        if (playing && playing.owner === owner) { stop(); return; }
+        play([st.chords[st.sel], ...it.chords], { owner, light: (j) => { b.setAttribute("aria-pressed", String(j >= 0)); row.classList.toggle("now", j >= 0); } });
+      });
+    }
+    for (const b of $("wt-next").querySelectorAll("[data-wkeep]")) {
+      b.addEventListener("click", () => {
+        const it = waitShown[+b.dataset.wkeep], at = st.sel + 1;
+        const next = it.chords.reduce((s2, x, j) => s2 && S.edits.insert(s2, at + j, x), st);
+        apply(next && { ...next, sel: at + it.chords.length - 1 }, GuideSite.t("kept {change}", { change: it.chords.map((x) => S.nameOf(k, x)).join(" ") }));
+      });
+    }
+  }
+  $("wt-pop").addEventListener("change", () => {
+    wpop = $("wt-pop").checked;
+    try { storage.setItem("transcriptor.sketchPop", wpop ? "1" : "0"); } catch (e) { /* no storage */ }
+    renderWaits();
+  });
+
   // ---- by ear, keeping
   function renderEar() {
     $("sk-ear").innerHTML = S.earTips(st).map((t) => `<li>${esc(GuideSite.t("Try: {play} Listen for: {listen}", t))} <span class="unheard">${esc(GuideSite.t("not yet heard"))}</span></li>`).join("");
@@ -1060,12 +1248,12 @@ TheoryPages.run(function (g) {
   function render() {
     stopIfChanged();
     $("sk-tempo").value = String(st.tempo);
-    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderReadings(); renderTry(); renderEar();
+    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderReadings(); renderWaits(); renderTry(); renderEar();
     $("sk-export").value = S.line(st);
     try { storage.setItem(DRAFT, JSON.stringify(S.serial(st))); } catch (e) { /* no storage: the draft is not kept */ }
   }
   // A Hear playing stops when what to try is drawn again (its rows are gone); the loop goes on
-  function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }
+  function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }   // the Hear of What waits too
   if (!barKey(st.tonic, st.minor)) render();
   renderShelf();
   scrollMap();

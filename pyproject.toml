@@ -50,7 +50,7 @@ files = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py",
          "hearsight/analysis.py", "hearsight/songs.py", "hearsight/paths.py", "hearsight/reference.py", "hearsight/chordname.py",
          "hearsight/note_stream.py", "hearsight/piano_engine.py", "hearsight/live_piano.py", "hearsight/evalstats.py",
          "hearsight/capture.py", "hearsight/mac_capture.py", "hearsight/wsl.py", "hearsight/webui/events.py", "hearsight/webui/server.py",
-         "hearsight/modes.py", "hearsight/pads.py", "hearsight/best_layout.py", "hearsight/audio_window.py", "hearsight/gm.py", "hearsight/midi_out.py", "hearsight/chord_prior.py", "hearsight/moves.py", "hearsight/variations.py", "hearsight/exquis_lights.py", "hearsight/placement.py", "models/band/live.py"]
+         "hearsight/modes.py", "hearsight/pads.py", "hearsight/best_layout.py", "hearsight/audio_window.py", "hearsight/gm.py", "hearsight/midi_out.py", "hearsight/chord_prior.py", "hearsight/moves.py", "hearsight/variations.py", "hearsight/exquis_lights.py", "hearsight/placement.py", "hearsight/waiting.py", "models/band/live.py"]
 mypy_path = "models/band"  # live.py imports its neighbours by their bare names
 
 # Packages without type information: what they return is unchecked (Any)
