@@ -182,6 +182,9 @@ found are listed in KNOWN with the exact inputs that fail: a property failing on
 `known`; any other failing input is a FAIL; a known input that passes again is reported so the entry
 can be removed. Exit code: the number of FAIL lines.
 
+The groups of properties (SECTIONS) run side by side in processes, one per CPU at most 8 (HEARSIGHT_JOBS sets it),
+and print in the run's order; the small functions they ask a million times are answered once (scripts/search_memo.py).
+
 Limits: this checks that the theory helpers agree with themselves and with music's symmetries, not
 that they are right on music (the evaluation scripts do that). The spelling rule is a convention:
 "seven letters" is only expected where a spelling without C♭, F♭, E♯, B♯ or a double accidental
@@ -195,6 +198,7 @@ Usage:
                                                  out/pad_layouts.json, to put into docs/layouts.html
 """
 
+import contextlib
 import importlib.util
 import io
 import itertools
@@ -205,6 +209,7 @@ import re
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mido
@@ -212,6 +217,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 # Hypothesis keeps a cache even without its example database: in out/, not in a .hypothesis folder
 os.environ.setdefault("HYPOTHESIS_STORAGE_DIRECTORY", str(ROOT / "out" / "hypothesis"))
 from hypothesis import given, settings, strategies as st  # noqa: E402
@@ -222,6 +228,9 @@ from hearsight.harmony import CHORDS, EXTENDED, FLAT_MAJOR, FLAT_NAMES, MATCHED,
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, TRIAD_QUALITY, Interval, PitchClass, between, chord_notes,  # noqa: E402
                             interval, is_minor, note, pc, reflect, up, upward)
 from hearsight.reference import parse_name  # noqa: E402
+import search_memo  # noqa: E402
+
+search_memo.keep()   # the small functions asked a million times for a few thousand inputs, answered once (search_memo.py)
 
 # models/band/worker_pipe.py by its path (band mode's folder is not on this path): standard library and numpy only
 _spec = importlib.util.spec_from_file_location("worker_pipe", ROOT / "models" / "band" / "worker_pipe.py")
@@ -4035,56 +4044,87 @@ def pipe_props():
     report("frames and resets read back in order, up to the end frame", bad, cases)
 
 
+# The run, in order: a heading (text) or a group of properties (a function of this module). The groups share
+# nothing (each reads the code and the pages, and prints), so `main` runs them side by side in processes
+SECTIONS = (
+    "Loop shape",
+    strong_moves,
+    four_root_loops,
+    uneven_loops,
+    "Home, and the way out and back (Tagg's positions and shuttles)",
+    tagg_props,
+    "Theory: degrees, numerals, outside notes",
+    theory_props,
+    "Harmony: chord names and kinds",
+    harmony_props,
+    "Scales and spelling",
+    scale_props,
+    "Modes, and loops read from a home chord",
+    mode_props,
+    mode_chain_props,
+    "Chord moves (hearsight/moves.py)",
+    moves_props,
+    "The guides (docs/start.html and the other tabs)",
+    guide_tables,
+    "Pads: the two layouts and chord shapes, and the layouts guide (docs/layouts.html)",
+    pad_props,
+    device_props,
+    room_props,
+    cycle_props,
+    tour_props,
+    utt_props,
+    aug_props,
+    sharing_props,
+    pole_props,
+    near_props,
+    move_name_props,
+    change_props,
+    shape_props,
+    best_props,
+    home_props,
+    layouts_guide,
+    "Study: very short songs",
+    study_props,
+    "Shared pieces: General MIDI families, repeats in tabs and scores, the audio window, feeding a recording as live, "
+    "MIDI files, the worker pipe",
+    gm_props,
+    repeat_props,
+    window_props,
+    feed_live_props,
+    midi_props,
+    pipe_props,
+)
+# The longest groups, longest first
+LONG = ["moves_props", "shape_props", "tour_props", "repeat_props", "theory_props", "four_root_loops", "tagg_props", "guide_tables"]
+
+
+def section(name):
+    """Run one group of properties in this process -> (what it printed, its failing properties)."""
+    global fails
+    fails = 0
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        globals()[name]()
+    return out.getvalue(), fails
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    print("Loop shape")
-    strong_moves()
-    four_root_loops()
-    uneven_loops()
-    print("\nHome, and the way out and back (Tagg's positions and shuttles)")
-    tagg_props()
-    print("\nTheory: degrees, numerals, outside notes")
-    theory_props()
-    print("\nHarmony: chord names and kinds")
-    harmony_props()
-    print("\nScales and spelling")
-    scale_props()
-    print("\nModes, and loops read from a home chord")
-    mode_props()
-    mode_chain_props()
-    print("\nChord moves (hearsight/moves.py)")
-    moves_props()
-    print("\nThe guides (docs/start.html and the other tabs)")
-    guide_tables()
-    print("\nPads: the two layouts and chord shapes, and the layouts guide (docs/layouts.html)")
-    pad_props()
-    device_props()
-    room_props()
-    cycle_props()
-    tour_props()
-    utt_props()
-    aug_props()
-    sharing_props()
-    pole_props()
-    near_props()
-    move_name_props()
-    change_props()
-    shape_props()
-    best_props()
-    home_props()
-    layouts_guide()
-    print("\nStudy: very short songs")
-    study_props()
-    print("\nShared pieces: General MIDI families, repeats in tabs and scores, the audio window, feeding a recording as live, "
-          "MIDI files, the worker pipe")
-    gm_props()
-    repeat_props()
-    window_props()
-    feed_live_props()
-    midi_props()
-    pipe_props()
-    print(f"\n{fails} failing properties")
-    sys.exit(fails)
+    jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+    groups = [s.__name__ for s in SECTIONS if callable(s)]
+    with ProcessPoolExecutor(max(1, min(jobs, len(groups)))) as pool:
+        # the longest first, so that they start at once; each read in the run's order below
+        waiting = {g: pool.submit(section, g) for g in sorted(groups, key=lambda g: LONG.index(g) if g in LONG else len(LONG))}
+        total = 0
+        for i, s in enumerate(SECTIONS):
+            if callable(s):
+                said, failed = waiting[s.__name__].result()
+                print(said, end="")
+                total += failed
+            else:
+                print(("\n" if i else "") + s)
+    print(f"\n{total} failing properties")
+    sys.exit(total)
 
 
 if __name__ == "__main__":
