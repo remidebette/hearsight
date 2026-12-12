@@ -17,7 +17,7 @@ GUIDE_SOUNDS[name] = {midi note: base64 mp3}; nothing of it is committed.
 
 Usage:
   uv run scripts/guide_sounds.py                      # piano, electric piano, strings -> out/guide_sounds/
-  uv run scripts/guide_sounds.py --low 36 --high 79   # the notes kept, the default (MIDI numbers; C4 = 60)
+  uv run scripts/guide_sounds.py --low 24 --high 96   # the notes kept, the default (MIDI numbers; C4 = 60)
   uv run scripts/guide_sounds.py --out DIR --sounds piano
 """
 
@@ -79,8 +79,9 @@ def cut(notes: dict[str, str], low: int, high: int) -> dict[int, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "out" / "guide_sounds")
-    ap.add_argument("--low", type=int, default=36)
-    ap.add_argument("--high", type=int, default=79)
+    # C1 to C7, for the game's moved grid; the pages decode 36 to 79 when they load (docs/guide_sound.js KEPT)
+    ap.add_argument("--low", type=int, default=24)
+    ap.add_argument("--high", type=int, default=96)
     ap.add_argument("--sounds", nargs="+", choices=sorted(SOUNDS), default=sorted(SOUNDS))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
