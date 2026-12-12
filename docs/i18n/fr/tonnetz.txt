@@ -84,6 +84,9 @@ fr: Remettre la tonique au centre
 en: Hold to keep this place as my favourite
 fr: Appuyer longtemps pour garder cette position en favori
 
+en: Hold the star to keep this grid's place as your favourite
+fr: Appuie longtemps sur l’étoile pour garder cette position de la grille en favori
+
 en: Start questions
 fr: Passer aux questions
 
@@ -569,8 +572,3 @@ fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-en: Keep this place as my favourite
-fr: Garder cette position en favori

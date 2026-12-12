@@ -63,6 +63,7 @@ try {
 <button type="button" data-sh="1,-1" aria-label="A minor third up" title="A minor third up"></button>
 <button type="button" id="gm-shift0" aria-label="Back to the key in the middle" title="Back to the key in the middle">↺</button>
 <button type="button" id="gm-fav" aria-label="Hold to keep this place as my favourite" title="Hold to keep this place as my favourite">☆</button>
+<span class="gm-tip" id="gm-favtip" role="status" hidden>Hold the star to keep this grid's place as your favourite</span>
 </div>
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
@@ -825,7 +826,13 @@ TheoryPages.run(function (g) {
     fav.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(keep, 550); });
     for (const type of ["pointerup", "pointerleave", "pointercancel"]) fav.addEventListener(type, () => clearTimeout(timer));
     fav.addEventListener("contextmenu", (e) => e.preventDefault());
-    fav.onclick = () => { if (held) { held = false; return; } if (saved.fav) moveGrid(saved.fav.slice()); };
+    // a tap with no favourite yet says how to keep one (a bubble by the star, a few seconds)
+    let tipTimer = 0;
+    const tip = (on) => { clearTimeout(tipTimer); $("gm-favtip").hidden = !on; if (on) tipTimer = setTimeout(() => tip(false), 3200); };
+    fav.onclick = () => {
+      if (held) { held = false; tip(false); return; }
+      if (saved.fav) moveGrid(saved.fav.slice()); else tip(true);
+    };
   }
   $("gm-shift0").onclick = () => moveGrid([0, 0]);
   favLook();
