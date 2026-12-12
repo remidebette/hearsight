@@ -161,6 +161,8 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
             except ValueError:
                 bad.append(f"{where}: a link out of the site's folder ({v})")
                 continue
+            if rel.startswith("_vercel/"):
+                continue   # served by the host itself (Vercel Web Analytics), not part of the build
             if not target.exists():
                 bad.append(f"{where}: no such file ({v})")
                 continue
