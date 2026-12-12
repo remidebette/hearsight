@@ -1059,6 +1059,8 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   #gm-level .gm-task { font-size: 22px; }
   #gm-level .gm-say { font-size: 16px; }
   #gm-level .gm-shift { zoom: 1.35; margin: 12px 0 0 8px; }
-  /* drawn up to 1.75 times the page's 480 units, centred: room is left round it for a bigger grid later */
-  #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; }
+  /* drawn up to 1.75 times the page's 480 units, centred: room is left round it for a bigger grid later. The dark
+     stage still fills the whole column, behind it, so the grid shows no box of its own */
+  #gm-level:not([hidden])::before { content: ""; grid-column: 1; grid-row: 1 / -1; border-radius: 16px; background: #0e0f13; }
+  #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; background: none; }
 }
