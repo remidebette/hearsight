@@ -8,6 +8,11 @@ every page reads as one site.
 
 - *Tu* in prose, captions and tips (« Touche une note », « Écoute », « Choisis un accord »); infinitive on action
   buttons and menu labels (« Jouer », « Arrêter », « Effacer », « Ouvrir l’instrument »).
+- Playing is « jouer », never « toucher »: English "tap" is « joue » (« Joue une note pour l’entendre », « Joue-en un »).
+  When the tap does not sound but picks (a cell, a place, a second chord), « choisis »; a control, « clique sur » or
+  « appuie sur ». « Touche » stays a noun (a piano key, « touche noire ») and « se toucher » means shapes meeting.
+- Action labels are infinitives even where the English is imperative: buttons, menus, the game's level titles
+  (« Jouer librement », « Jouer un air », « Passer aux questions », « Revoir la leçon ? »).
 - Engaging, crisp, idiomatic French (never a word-for-word translation). Every word earns its place; let the playable
   figure do the explaining. Avoid em dashes (`—`).
 - French typography: a no-break space (U+00A0) before `:` `;` `?` `!`, the typographic apostrophe `’`, « guillemets »

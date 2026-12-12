@@ -38,7 +38,7 @@ try {
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
 <div class="gm-opts"><label>Key <select id="gm-key"></select></label><label>Scale shown <select id="gm-scale"></select></label></div>
 </div>
-<button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and triangles, no questions.</span></button>
+<button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and chords, no questions.</span></button>
 <div id="gm-chapters"></div>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
@@ -152,7 +152,7 @@ TheoryPages.run(function (g) {
   const CHAPTERS = [{ n: 1, title: t("Chapter 1 · Intervals") }, { n: 2, title: t("Chapter 2 · Chords") }];
   const chOf = (l) => l.ch || 1;
   // Just play: no questions, every note and triangle a tap away
-  const FREE = { id: "play", free: true, title: t("Just play"), sub: t("Tap a note or a triangle to hear it.") };
+  const FREE = { id: "play", free: true, title: t("Just play"), sub: t("Tap a note or a chord to hear it.") };
   // The scales the grid can light (scales.SCALES' names; "key": the key's own, major or minor as the bar says)
   const SCALES = [["key", t("The key's own")], ["major", t("Major")], ["minor", t("Minor")], ["Dorian", t("Dorian")],
     ["Phrygian", t("Phrygian")], ["Lydian", t("Lydian")], ["Mixolydian", t("Mixolydian")], ["Locrian", t("Locrian")],
@@ -166,7 +166,9 @@ TheoryPages.run(function (g) {
   const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz && !l.tune && !l.prog);
   const isDone = (l) => !!(saved.levels[l.id] || {}).done;
   const passed = (k) => LEVELS.some((l, b) => b >= k && l.quiz && isDone(l)) || covered(k).every(isDone);
-  const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
+  // locked: a lesson after a quiz of its own chapter not yet passed (each chapter opens up to its first quiz; quizzes are
+  // always open)
+  const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && chOf(l) === chOf(LEVELS[k]) && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
   // a level that asks for chords (a chord level, or a quiz over them): its triangles answer taps
   const chordy = (l) => !!(l.free || l.chord || l.prog || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));

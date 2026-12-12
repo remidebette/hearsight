@@ -46,13 +46,13 @@ en: Build a triad on each note of a key: three major, three minor, and one <a cl
 fr: Construis une triade sur chaque note de la tonalité : trois majeures, trois mineures et une <a class="term" href="shapes.html#shapes" data-term="diminished">diminuée</a> (B° en C).
 
 en: The seven chords of the key: tap one to hear it
-fr: Les sept accords de la tonalité : touche-en un pour l’entendre
+fr: Les sept accords de la tonalité : joue-en un pour l’entendre
 
 en: Play them in turn
 fr: Les jouer à la suite
 
 en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap any chord or play them in turn, then switch key up top.<br><b class="cap cap-ear">Listen for</b> which chord feels like home?
-fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> touche un accord ou joue-les à la suite, puis change de tonalité en haut.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y poser ?
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> joue un accord, ou tous à la suite, puis change de tonalité en haut.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y poser ?
 
 en: All 24 chords on one grid
 fr: Les 24 accords sur une seule grille
@@ -133,7 +133,7 @@ en: minor 3rd
 fr: 3ce mineure
 
 en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap any triangle; the middle band holds C's chords.<br><b class="cap cap-ear">Listen for</b> compare two neighbours with two triangles far apart.
-fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> touche n’importe quel triangle ; la bande du milieu rassemble les accords de C.<br><b class="cap cap-ear">Écoute</b> compare deux voisins avec deux triangles éloignés.
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> joue n’importe quel triangle ; la bande du milieu rassemble les accords de C.<br><b class="cap cap-ear">Écoute</b> compare deux voisins avec deux triangles éloignés.
 
 en: More: why the grid closes on itself, and the sound
 fr: En détail : pourquoi la grille se referme, et le son

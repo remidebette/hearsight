@@ -30,8 +30,8 @@ fr: Gamme affichée
 en: Just play
 fr: Jouer librement
 
-en: A free Tonnetz to practise on: tap notes and triangles, no questions.
-fr: Un Tonnetz libre pour s’exercer : touche des notes et des triangles, sans questions.
+en: A free Tonnetz to practise on: tap notes and chords, no questions.
+fr: Un Tonnetz libre pour s’exercer : joue des notes et des accords, sans questions.
 
 en: Review
 fr: Révision
@@ -61,34 +61,34 @@ en: Start questions
 fr: Passer aux questions
 
 js: Tap the note a half step above {note}
-fr: Touche la note un demi-ton au-dessus de {note}
+fr: Joue la note un demi-ton au-dessus de {note}
 
 js: Tap the note a half step below {note}
-fr: Touche la note un demi-ton sous {note}
+fr: Joue la note un demi-ton sous {note}
 
 js: Tap {note} one octave higher
-fr: Touche le {note} une octave plus haut
+fr: Joue le {note} une octave plus haut
 
 js: Tap {note} one octave lower
-fr: Touche le {note} une octave plus bas
+fr: Joue le {note} une octave plus bas
 
 js: Tap the note a fifth above {note}
-fr: Touche la note une quinte au-dessus de {note}
+fr: Joue la note une quinte au-dessus de {note}
 
 js: Tap the note a fifth below {note}
-fr: Touche la note une quinte sous {note}
+fr: Joue la note une quinte sous {note}
 
 js: Tap the note a major third above {note}
-fr: Touche la note une tierce majeure au-dessus de {note}
+fr: Joue la note une tierce majeure au-dessus de {note}
 
 js: Tap the note a major third below {note}
-fr: Touche la note une tierce majeure sous {note}
+fr: Joue la note une tierce majeure sous {note}
 
 js: Tap the note a minor third above {note}
-fr: Touche la note une tierce mineure au-dessus de {note}
+fr: Joue la note une tierce mineure au-dessus de {note}
 
 js: Tap the note a minor third below {note}
-fr: Touche la note une tierce mineure sous {note}
+fr: Joue la note une tierce mineure sous {note}
 
 js: Half steps up
 fr: Demi-tons montants
@@ -282,8 +282,8 @@ fr: Chapitre 2 · Les accords
 js: Just play
 fr: Jouer librement
 
-js: Tap a note or a triangle to hear it.
-fr: Touche une note ou un triangle pour l’entendre.
+js: Tap a note or a chord to hear it.
+fr: Joue une note ou un accord pour l’entendre.
 
 js: The key's own
 fr: Celle de la tonalité
@@ -385,31 +385,31 @@ js: Play the chords {chords}
 fr: Joue les accords {chords}
 
 js: Tap the major chord with {note} as its root
-fr: Touche l’accord majeur dont {note} est la fondamentale
+fr: Joue l’accord majeur dont {note} est la fondamentale
 
 js: Tap the major chord with {note} as its third
-fr: Touche l’accord majeur dont {note} est la tierce
+fr: Joue l’accord majeur dont {note} est la tierce
 
 js: Tap the major chord with {note} as its fifth
-fr: Touche l’accord majeur dont {note} est la quinte
+fr: Joue l’accord majeur dont {note} est la quinte
 
 js: Tap the minor chord with {note} as its root
-fr: Touche l’accord mineur dont {note} est la fondamentale
+fr: Joue l’accord mineur dont {note} est la fondamentale
 
 js: Tap the minor chord with {note} as its third
-fr: Touche l’accord mineur dont {note} est la tierce
+fr: Joue l’accord mineur dont {note} est la tierce
 
 js: Tap the minor chord with {note} as its fifth
-fr: Touche l’accord mineur dont {note} est la quinte
+fr: Joue l’accord mineur dont {note} est la quinte
 
 js: Major or minor? Tap the chord you hear on {note}
-fr: Majeur ou mineur ? Touche l’accord que tu entends sur {note}
+fr: Majeur ou mineur ? Joue l’accord que tu entends sur {note}
 
 js: Tap the minor chord on {note}
-fr: Touche l’accord mineur sur {note}
+fr: Joue l’accord mineur sur {note}
 
 js: Tap the major chord on {note}
-fr: Touche l’accord majeur sur {note}
+fr: Joue l’accord majeur sur {note}
 
 js: Hear it again
 fr: Réécouter
@@ -502,12 +502,15 @@ js: Back to levels
 fr: Retour aux niveaux
 
 js: Tap ↺ again to reset this level's score.
-fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
+fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
 
 # Gone from the page: translations kept for reuse, dropped at the next update
 
-js: Pass the quiz above or finish the earlier levels
-fr: Réussis le quiz au-dessus ou termine les niveaux précédents
+en: A free Tonnetz to practise on: tap notes and triangles, no questions.
+fr: Un Tonnetz libre pour s’exercer : joue des notes et des accords, sans questions.
+
+js: Tap a note or a triangle to hear it.
+fr: Joue une note ou un accord pour l’entendre.
