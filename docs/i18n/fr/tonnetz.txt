@@ -60,20 +60,8 @@ fr: Le Tonnetz : les quintes vers la droite, les tierces en diagonale, les demi
 en: Move the grid
 fr: Déplacer la grille
 
-en: A fifth down
-fr: Une quinte plus bas
-
-en: Fifth
-fr: Quinte
-
 en: A fifth up
 fr: Une quinte plus haut
-
-en: A major third down
-fr: Une tierce majeure plus bas
-
-en: Major third
-fr: Tierce majeure
 
 en: A major third up
 fr: Une tierce majeure plus haut
@@ -81,8 +69,11 @@ fr: Une tierce majeure plus haut
 en: A minor third down
 fr: Une tierce mineure plus bas
 
-en: Minor third
-fr: Tierce mineure
+en: A fifth down
+fr: Une quinte plus bas
+
+en: A major third down
+fr: Une tierce majeure plus bas
 
 en: A minor third up
 fr: Une tierce mineure plus haut
@@ -569,3 +560,14 @@ fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+en: Fifth
+fr: Quinte
+
+en: Major third
+fr: Tierce majeure
+
+en: Minor third
+fr: Tierce mineure
