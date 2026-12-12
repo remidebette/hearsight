@@ -166,12 +166,16 @@ def watched(pattern, path):
     return path.startswith(pattern) if pattern.endswith("/") else fnmatch.fnmatch(path, pattern)
 
 
+def everything(changed):
+    """The first of the files `changed` that runs every check (EVERYTHING), or None."""
+    return next((f for f in changed for p in EVERYTHING if watched(p, f)), None)
+
+
 def concerned(changed):
     """The checks that the files `changed` (paths from the root, with /) concern, in CHECKS' order, and why each runs:
     {name: the first file it watches that changed}."""
-    every = next((f for f in changed for p in EVERYTHING if watched(p, f)), None)
-    if every:
-        return {name: every for name in CHECKS}
+    if everything(changed):
+        return {name: everything(changed) for name in CHECKS}
     why = {}
     for name, args in CHECKS.items():
         own = set() if args[0] == "-m" else imports(args[0])   # (mypy: its files are among WATCH's *.py)
@@ -238,6 +242,8 @@ def main():
         files = pushed(sys.stdin.read().splitlines()) if args.push else changed_since(args.changed or None)
         if files is None:
             print("every check: a push to main, or nothing to compare the changes with")
+        elif everything(files):
+            print(f"every check: {everything(files)} changed")
         else:
             why = concerned(files)
             names = [n for n in names if n in why]

@@ -7189,6 +7189,8 @@ def main():
         print("Node is not installed (no node on PATH): the guide's code is not checked")
         sys.exit(0)
     start = time.perf_counter()
+    # the figures' taps run in Node on their own (the longest part): started first, beside the rest, and read in turn
+    taps = ThreadPoolExecutor(1).submit(check_taps, node, page.parent)
     block, code = page_parts(page)
     data = json.loads(block)
     keys = range(len(moves.KEYS))
@@ -7521,7 +7523,7 @@ def main():
                          "steps the nine of triads.near with change_label's names, each the nearest copy round the copy "
                          "of the chord nearest the tap whose zone fits the box, as cc_zone finds them; docs/move_counts.js "
                          "has move_count's rows, and the earlier figures' \"Heard in\" numbers are its own)", args.verbose))
-    taps_bad, taps_n, taps_size = check_taps(node, page.parent)
+    taps_bad, taps_n, taps_size = taps.result()
     passed.append(report("taps", taps_bad, taps_n, f" (the theory guide's figures pressed in happy-dom, {taps_size}: a tap "
                          "plays the one chord tapped, a press not marked data-seq at most one; the key's home chord marked "
                          "on every drawing after each; a tap, play or go leaves the grid, a tap in #cc-fig the chord you "
