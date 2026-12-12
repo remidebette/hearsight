@@ -936,6 +936,29 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-opts select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
 .gm-play .gm-modes { margin: 4px 0; }
 #gm-dots[hidden], #gm-reset[hidden], #gm-level .gm-act[hidden] { display: none; }
+/* Just play's arrows that move the grid a fifth or a third, round ↺, under it: each placed and turned by its angle --a */
+.gm-shift { position: relative; width: 132px; height: 116px; margin: 4px auto 0; }
+.gm-shift[hidden] { display: none; }
+.gm-shift button { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; padding: 0;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer;
+  font: 600 18px system-ui, sans-serif; transform: rotate(var(--a, 0deg)) translateX(44px) rotate(calc(-1 * var(--a, 0deg))); }
+.gm-shift button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  stroke-linejoin: round; transform: rotate(var(--a, 0deg)); }
+.gm-shift button:hover, .gm-shift button:focus-visible { background: var(--line); outline: none; }
+.gm-shift #gm-shift0 { transform: none; }
+.gm-shift #gm-fav { left: auto; right: -34px; top: 0; margin: 0; transform: none; color: var(--major); font-size: 20px;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.gm-shift #gm-fav.here { border-color: var(--major); }
+.gm-shift #gm-fav.kept { background: var(--major); color: var(--bg); }
+.gm-tip { position: absolute; z-index: 5; right: -40px; bottom: calc(100% - 4px); width: 190px; padding: 8px 10px;
+  border-radius: 12px; background: var(--ink); color: var(--bg); font: 13px/1.35 system-ui, sans-serif; text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.gm-tip::after { content: ""; position: absolute; right: 50px; top: 100%; border: 7px solid transparent; border-top-color: var(--ink); }
+.gm-tip[hidden] { display: none; }
+.gm-shift button:disabled { opacity: .4; cursor: default; }
+/* Just play: places too low or too high for the sounds, greyed and silent */
+#gm-grid .gm-nd.gm-off { opacity: .22; pointer-events: none; }
+#gm-grid.chords .gm-tri.gm-off { pointer-events: none; cursor: default; }
 .gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
@@ -1026,4 +1049,5 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   #gm-level .gm-act { padding: 0; justify-content: flex-start; }
   #gm-level.gm-play #gm-task { display: none; }
   #gm-level.gm-play .gm-opts { flex-direction: column; align-items: flex-start; }
+  #gm-level .gm-shift { margin: 4px 0 0; }
 }

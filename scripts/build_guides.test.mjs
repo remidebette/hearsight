@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildGuides, footer, inlinePage, PAGES, PLAIN, publicPage } from "./build_guides.mjs";
+import { appHead, buildGuides, footer, inlinePage, manifest, PAGES, PLAIN, publicPage, serviceWorker } from "./build_guides.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf-8");
@@ -149,5 +149,29 @@ describe("docs/guide_theory.js in a single-file guide", () => {
     const G = loader();
     document.dispatchEvent(new Event("DOMContentLoaded"));
     expect(await G.ready).toBe(false);
+  });
+});
+
+// The site as an app (a PWA): the manifest per language, the worker, each page linked to both, all addresses relative
+describe("the installable app", () => {
+  it("has a manifest opening on the game, its icons from the language's folder", () => {
+    const en = JSON.parse(manifest("en")), fr = JSON.parse(manifest("fr", () => "mot"));
+    expect([en.start_url, en.scope, en.display, en.lang]).toEqual(["tonnetz.html", "./", "standalone", "en"]);
+    expect([fr.id, fr.scope, fr.description, fr.icons[0].src]).toEqual(["fr/tonnetz.html", "../", "mot", "../icons/icon-192.png"]);
+    expect(en.icons.map((i) => i.sizes)).toEqual(["192x192", "512x512", "512x512"]);
+    expect(en.icons.some((i) => i.purpose === "maskable")).toBe(true);
+  });
+  it("links each page to its manifest and registers one worker at the site's root", () => {
+    expect(appHead("")).toContain('href="manifest.webmanifest"');
+    expect(appHead("../")).toContain('register("../sw.js",{scope:"../"})');
+    const html = publicPage(read("docs/tonnetz.html"), "tonnetz.html", "https://example.org/repo");
+    expect(html).toContain('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">');
+    expect(html).not.toMatch(/(href|src|register\()="?\//);
+  });
+  it("keeps what it is given under a cache named by the build", () => {
+    const sw = serviceWorker("abc123", ["./", "tonnetz.html"]);
+    expect(sw).toContain('const CACHE = "hearsight-abc123"');
+    expect(sw).toContain('const KEEP = ["./","tonnetz.html"]');
+    expect(sw).not.toMatch(/["'`]\/[a-z]/);   // nothing on the server's root
   });
 });

@@ -16,7 +16,7 @@ what comes next.
 | Tool | State | Next (one thread each) |
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
-| Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties; not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
+| Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
 | Composing | The sketchpad (`docs/sketch.html`, Tools menu: a loop of your own on the map of chords, its moves, readings and what to try) and "another progression from one" in the chord moves guide; not yet heard | Listening to the sketchpad with the user; a loop played in from the Exquis |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
@@ -2254,7 +2254,11 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
   chord progression; Chapter 2 quiz. Chords are the grid's triangles, which answer taps only in chord levels.
 - Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
 - **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
-  its grid.
+  its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
+  transpose; each arrow moves the window the way it points, a fifth higher to the right), and ↺ brings it back to the key's grid; a hold on ☆ keeps the place as the favourite (kept with the progress), a tap
+  on ★ goes back to it; pitch goes with the grid (no octave
+  fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
+  files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
 - Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
   the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
   builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
@@ -2282,11 +2286,15 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
 - Tunes (public-domain melodies) are played at their exact height; progressions take any copy of a chord. Neither
   goes into quizzes.
 
+**Installable app (PWA).** The site builds a manifest per language (opening on the game, icons drawn by `scripts/app_icons.mjs`) and
+one service worker, `sw.js` (`scripts/build_guides.mjs`, `writeApp`): the game, Start and the samples are kept from
+the install on, every other page once opened; pages are fetched first when online. Not yet tried on a phone.
+
 **Not yet heard**: the whole game; Major or minor?; the resampled top C. **Known**: key spelling can show D♭ where
 C♯ is meant in third questions.
 
 **Next**: Review (spaced repetition, Leitner boxes 0/1/3/7/21 days); Train my ear; Chapter 3, chord moves (P, L, R);
-composing endings; the Exquis lights following the difficulty; installable as an app (PWA).
+composing endings; the Exquis lights following the difficulty.
 
 ### Keys mode on perfect notes and the study pages
 

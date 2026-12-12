@@ -54,6 +54,17 @@ try {
 <p class="gm-task" id="gm-task"></p>
 <div id="gm-optslot"></div>
 <svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.</title></svg>
+<div class="gm-shift" id="gm-shift" role="group" aria-label="Move the grid" hidden>
+<button type="button" data-sh="1,0" aria-label="A fifth up" title="A fifth up"></button>
+<button type="button" data-sh="0,1" aria-label="A major third up" title="A major third up"></button>
+<button type="button" data-sh="-1,1" aria-label="A minor third down" title="A minor third down"></button>
+<button type="button" data-sh="-1,0" aria-label="A fifth down" title="A fifth down"></button>
+<button type="button" data-sh="0,-1" aria-label="A major third down" title="A major third down"></button>
+<button type="button" data-sh="1,-1" aria-label="A minor third up" title="A minor third up"></button>
+<button type="button" id="gm-shift0" aria-label="Back to the key in the middle" title="Back to the key in the middle">↺</button>
+<button type="button" id="gm-fav" aria-label="Hold to keep this place as my favourite" title="Hold to keep this place as my favourite">☆</button>
+<span class="gm-tip" id="gm-favtip" role="status" hidden>Hold the star to keep this grid's place as your favourite</span>
+</div>
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
 </section>
@@ -190,14 +201,26 @@ TheoryPages.run(function (g) {
   let nodes = [], at = new Map(), arrows = null, tris = [], triAt = new Map();
   const BIG = 19, SMALL = 8;
   const triKey = (n, minor) => n.i + "," + n.j + "," + (minor ? 1 : 0);
+  // Just play may move the grid (its buttons, like the Exquis's transpose): every place then holds the note a fifth or
+  // a third higher or lower, the window sliding over the endless grid, its pitch going with it (no octave fold: a
+  // place left of another is always lower). At most SHIFT_MAX half steps either way, so every note stays audible.
+  let shift = [0, 0];
+  const SHIFT_MAX = 48;
+  // the notes the guides' sound files hold, the whole piano (scripts/guide_sounds.py: A0 to C8, MIDI 21 to 108): in
+  // Just play a place outside them is greyed and stays silent, as are the chords through it; those beyond the ones
+  // every page decodes (36 to 79) are decoded when the moved grid shows them
+  const PLAYABLE = [21, 108];
+  const moved = (sh) => FIFTH[2] * sh[0] + MAJ3[2] * sh[1];
   function build() {
     nodes = []; at = new Map(); tris = []; triAt = new Map();
+    const sh = level && level.free ? shift : [0, 0];
     for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) {
       const x = 240 + 60 * i + 30 * (j - 3), y = 342 - 52 * j;
       if (x < 28 || x > 452) continue;
-      const d = FIFTH[2] * i + MAJ3[2] * (j - 3);
+      const d = FIFTH[2] * (i + sh[0]) + MAJ3[2] * (j - 3 + sh[1]);
       // its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, every step left or down lower
       const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d };
+      n.off = !!(level && level.free) && (n.midi < PLAYABLE[0] || n.midi > PLAYABLE[1]);
       nodes.push(n); at.set(i + "," + j, n);
     }
     const make = (tag, attrs, parent) => {
@@ -220,7 +243,7 @@ TheoryPages.run(function (g) {
       const third = next(n, minor ? MIN3 : MAJ3), fifth = next(n, FIFTH);
       if (!third || !fifth) continue;
       const tr = { root: n, minor, nodes: [n, third, fifth] };
-      tr.midis = tr.nodes.map((m) => m.midi); tr.pcs = tr.nodes.map((m) => m.pc);
+      tr.midis = tr.nodes.map((m) => m.midi); tr.pcs = tr.nodes.map((m) => m.pc); tr.off = tr.nodes.some((m) => m.off);
       tr.name = minor ? t("{note} minor", { note: g.names[n.pc] }) : t("{note} major", { note: g.names[n.pc] });
       tr.short = g.names[n.pc] + (minor ? "m" : "");
       tr.el = make("polygon", { points: tr.nodes.map((m) => m.x + "," + m.y).join(" "), class: "gm-tri", role: "button", "aria-label": tr.name, "data-root": n.pc, "data-min": minor ? "1" : "0" }, tg);
@@ -260,10 +283,12 @@ TheoryPages.run(function (g) {
       c.toggle("from", n === lit.from); c.toggle("ok", lit.ok.has(n) && !lit.demo); c.toggle("demo", lit.ok.has(n) && !!lit.demo);
       c.toggle("no", lit.no.has(n));
       c.toggle("snd", lit.snd.has(n));
+      c.toggle("gm-off", !!n.off);
     }
     for (const tr of tris) {
       const c = tr.el.classList, ok = lit.tOk.has(tr), on = ok || lit.tNo.has(tr) || lit.tSnd.has(tr);
-      c.toggle("tr", !!level && chordy(level));   // the site's touch: sides and sweeps (theory_pages.js)
+      c.toggle("tr", !!level && chordy(level) && !tr.off);   // the site's touch: sides and sweeps (theory_pages.js)
+      c.toggle("gm-off", !!tr.off);
       c.toggle("ok", ok && !lit.demo); c.toggle("demo", ok && !!lit.demo); c.toggle("no", lit.tNo.has(tr)); c.toggle("snd", lit.tSnd.has(tr));
       tr.label.textContent = on && mode !== "hard" ? tr.short : "";
     }
@@ -413,6 +438,7 @@ TheoryPages.run(function (g) {
     const box = $("gm-optbox");
     if (inPlay) $("gm-optslot").appendChild(box); else $("gm-free").before(box);
     for (const el of [$("gm-dots"), $("gm-reset"), $("gm-go").parentElement]) el.hidden = inPlay;   // no questions to count
+    $("gm-shift").hidden = !inPlay;
     $("gm-level").classList.toggle("gm-play", inPlay);
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
     const bar = $("pl-tonic"), key = $("gm-key");
@@ -422,7 +448,7 @@ TheoryPages.run(function (g) {
   }
   function openFree() {
     hush(true); keep();
-    level = FREE; results = []; phase = "free"; q = null;
+    level = FREE; results = []; phase = "free"; q = null; build();
     try { history.replaceState(null, "", "#" + FREE.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
     $("gm-where").textContent = ""; $("gm-title").textContent = FREE.title; $("gm-task").textContent = FREE.sub;
@@ -433,6 +459,7 @@ TheoryPages.run(function (g) {
     hush(true);
     options(false);
     level = LEVELS[k]; results = saved.runs[level.id] || []; phase = "show"; q = null;
+    if (shift[0] || shift[1]) build();
     delete saved.runs[level.id]; save();
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
@@ -636,7 +663,8 @@ TheoryPages.run(function (g) {
     return nodes.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a));
   };
   g.onBuilt(svg, (b) => {
-    const placed = [...new Set(b.items.flatMap((h) => h.at.map(nodeOn)))];
+    const placed = [...new Set(b.items.flatMap((h) => h.at.map(nodeOn)))].filter((n) => !n.off);
+    if (!placed.length) return;
     if (!(level && phase === "ask" && q && q.dyad && !q.done)) { hush(); playNodes(placed); return; }
     hush(true); lit.no.clear();
     const want = [q.from.pc, q.to.pc], pair = g.names[q.from.pc] + " " + g.names[q.to.pc];
@@ -693,6 +721,7 @@ TheoryPages.run(function (g) {
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   function tapTri(tr) {
+    if (tr.off) return;
     if (level && phase === "ask" && q && q.prog && !q.done) return tapProg(tr);
     if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr); return; }
     hush(true); lit.tNo.clear();
@@ -719,6 +748,7 @@ TheoryPages.run(function (g) {
     return t("The arrow shows the interval you heard.");
   }
   function tap(n) {
+    if (n.off) return;
     if (level && phase === "ask" && q && q.ear && !q.done && n === q.from) { hush(); playChord(q.want, true); return; }
     if (level && phase === "ask" && q && q.tune && !q.done) return tapTune(n);
     if (!level || phase !== "ask" || !q || q.done || q.chord || q.dyad || q.prog) { hush(); sound(n); return; }
@@ -759,6 +789,53 @@ TheoryPages.run(function (g) {
     b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(chapterShown()); paint(); };
   }
   $("gm-free").onclick = openFree;
+  const moveGrid = (to) => {
+    hush(true); shift = to; build(); paint(); favLook();
+    const far = nodes.filter((n) => !n.off && (n.midi < 36 || n.midi > 79)).map((n) => n.midi);
+    if (far.length) GuideSound.ready(far);   // within the tap: the outer octaves' samples, so their first note is sampled
+    for (const b of document.querySelectorAll("#gm-shift [data-sh]")) {   // an arrow that would go past the limit rests
+      const [a, c] = b.dataset.sh.split(",").map(Number);
+      b.disabled = Math.abs(moved([shift[0] + a, shift[1] + c])) > SHIFT_MAX;
+    }
+  };
+  // Six arrows round ↺, as on the Exquis's pad bar: each moves the window the way it points over the endless grid
+  // (→: each place now holds the note a fifth higher, the notes sliding left); its angle comes from the grid's own
+  // geometry
+  for (const b of document.querySelectorAll("#gm-shift [data-sh]")) {
+    const [a, c] = b.dataset.sh.split(",").map(Number), deg = Math.atan2(-52 * c, 60 * a + 30 * c) * 180 / Math.PI;
+    b.style.setProperty("--a", deg + "deg");
+    b.innerHTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4.5 0H3M0.5 -3.5L4.5 0L0.5 3.5"/></svg>';
+    b.onclick = () => moveGrid([shift[0] + a, shift[1] + c]);
+  }
+  // A favourite place, kept with the progress: a hold on ☆ keeps where the grid is as the favourite (★ then), a tap on
+  // ★ goes back to it; ↺ always goes back to the grid of the key, its home note in the middle
+  const isFav = () => !!saved.fav && saved.fav[0] === shift[0] && saved.fav[1] === shift[1];
+  function favLook() {
+    const fav = $("gm-fav"), f = saved.fav ? t("Back to my favourite place (hold to keep this one instead)")
+      : t("Hold to keep this place as my favourite");
+    fav.textContent = saved.fav ? "★" : "☆";
+    fav.classList.toggle("here", isFav());
+    fav.title = f; fav.setAttribute("aria-label", f);
+    $("gm-shift0").disabled = !(shift[0] || shift[1]);
+  }
+  {
+    const fav = $("gm-fav");
+    let timer = 0, held = false;
+    const keep = () => { held = true; saved.fav = shift.slice(); save(); favLook(); fav.classList.add("kept");
+      setTimeout(() => fav.classList.remove("kept"), 400); };
+    fav.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(keep, 550); });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) fav.addEventListener(type, () => clearTimeout(timer));
+    fav.addEventListener("contextmenu", (e) => e.preventDefault());
+    // a tap with no favourite yet says how to keep one (a bubble by the star, a few seconds)
+    let tipTimer = 0;
+    const tip = (on) => { clearTimeout(tipTimer); $("gm-favtip").hidden = !on; if (on) tipTimer = setTimeout(() => tip(false), 3200); };
+    fav.onclick = () => {
+      if (held) { held = false; tip(false); return; }
+      if (saved.fav) moveGrid(saved.fav.slice()); else tip(true);
+    };
+  }
+  $("gm-shift0").onclick = () => moveGrid([0, 0]);
+  favLook();
   $("gm-scale").replaceChildren(...SCALES.map(([v, label]) => new Option(label, v)));
   $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); paint(); };
   // the key: the bar's, changed from here too
