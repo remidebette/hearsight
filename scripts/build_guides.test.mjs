@@ -164,6 +164,7 @@ describe("the installable app", () => {
   it("links each page to its manifest and registers one worker at the site's root", () => {
     expect(appHead("")).toContain('href="manifest.webmanifest"');
     expect(appHead("../")).toContain('register("../sw.js",{scope:"../"})');
+    expect(appHead("../")).toContain('src="../_vercel/insights/script.js"');
     const html = publicPage(read("docs/tonnetz.html"), "tonnetz.html", "https://example.org/repo");
     expect(html).toContain('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">');
     expect(html).not.toMatch(/(href|src|register\()="?\//);
@@ -173,5 +174,8 @@ describe("the installable app", () => {
     expect(sw).toContain('const CACHE = "hearsight-abc123"');
     expect(sw).toContain('const KEEP = ["./","tonnetz.html"]');
     expect(sw).not.toMatch(/["'`]\/[a-z]/);   // nothing on the server's root
+    // only samples and icons come from the cache first: a page, its style and scripts are fetched when online
+    expect(sw).toContain("/\\/(sounds|icons)\\//.test");
+    expect(() => new Function(sw)).not.toThrow();
   });
 });

@@ -197,6 +197,9 @@ export function appHead(prefix) {
   // and the browser then offers no install
   return `<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">\n` +
     `<link rel="apple-touch-icon" href="${prefix}icons/apple-touch-icon.png">\n` +
+    // Vercel Web Analytics (no cookies); the script only exists on Vercel's servers, elsewhere it fails quietly
+    `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>\n` +
+    `<script defer src="${prefix}_vercel/insights/script.js"></script>\n` +
     `<script>if("serviceWorker"in navigator&&window.isSecureContext)` +
     `addEventListener("load",function(){navigator.serviceWorker.register("${prefix}sw.js",{scope:"${scope}"}).catch(function(){})})</script>`;
 }
@@ -228,19 +231,16 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  if (r.mode === "navigate") {
-    // a page: the newest when online (kept for later), else the kept copy
-    e.respondWith(fetch(r).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
-      return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || caches.match("${APP_START}"))));
+  const keep = (res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); } return res; };
+  if (/\\/(sounds|icons)\\//.test(new URL(r.url).pathname)) {
+    // a sample, an icon (never changed in place): the kept copy, else fetched and kept
+    e.respondWith(caches.match(r).then((m) => m || fetch(r).then(keep)));
     return;
   }
-  // a sample, an icon: the kept copy, else fetched and kept
-  e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
-    return res;
-  })));
+  // a page, its style and scripts: the newest when online (kept for later), else the kept copy, so a new
+  // version shows on the first visit after it is published
+  e.respondWith(fetch(r).then(keep).catch(() => caches.match(r, { ignoreSearch: true })
+    .then((m) => m || (r.mode === "navigate" ? caches.match("${APP_START}") : Response.error()))));
 });
 `;
 }
