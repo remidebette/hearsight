@@ -796,11 +796,11 @@ TheoryPages.run(function (g) {
       b.disabled = Math.abs(moved([shift[0] + a, shift[1] + c])) > SHIFT_MAX;
     }
   };
-  // Six arrows round ↺, as on the Exquis's pad bar: each points the way the notes slide, as if the grid were dragged
-  // that way (→: every note goes one place right, so each place now holds the note a fifth lower); its angle comes
-  // from the grid's own geometry
+  // Six arrows round ↺, as on the Exquis's pad bar: each moves the window the way it points over the endless grid
+  // (→: each place now holds the note a fifth higher, the notes sliding left); its angle comes from the grid's own
+  // geometry
   for (const b of document.querySelectorAll("#gm-shift [data-sh]")) {
-    const [a, c] = b.dataset.sh.split(",").map(Number), deg = Math.atan2(52 * c, -(60 * a + 30 * c)) * 180 / Math.PI;
+    const [a, c] = b.dataset.sh.split(",").map(Number), deg = Math.atan2(-52 * c, 60 * a + 30 * c) * 180 / Math.PI;
     b.style.setProperty("--a", deg + "deg");
     b.innerHTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4.5 0H3M0.5 -3.5L4.5 0L0.5 3.5"/></svg>';
     b.onclick = () => moveGrid([shift[0] + a, shift[1] + c]);

@@ -2255,7 +2255,7 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
 - Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
 - **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
   its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
-  transpose; each arrow slides the notes the way it points), and ↺ brings it back; pitch goes with the grid (no octave
+  transpose; each arrow moves the window the way it points, a fifth higher to the right), and ↺ brings it back; pitch goes with the grid (no octave
   fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
   files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
 - Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
