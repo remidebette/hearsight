@@ -187,7 +187,7 @@ js: Up-left drops by a minor third. Four in a row complete an octave lower.
 fr: En haut à gauche : une tierce mineure descendante. Quatre d’affilée descendent d’une octave.
 
 js: Play a tune
-fr: Joue un air
+fr: Jouer un air
 
 js: Short tunes, note by note
 fr: Des airs courts, note par note
@@ -259,7 +259,7 @@ js: Every note is a corner of six triangles, three major and three minor. In eac
 fr: Chaque note est le coin de six triangles, trois majeurs et trois mineurs. Dans chacun, elle est la fondamentale, la tierce ou la quinte.
 
 js: Play a chord progression
-fr: Joue une suite d’accords
+fr: Jouer une suite d’accords
 
 js: A few chords, triangle by triangle
 fr: Quelques accords, triangle par triangle
