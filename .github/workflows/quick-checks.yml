@@ -1,4 +1,4 @@
-# All 14 quick checks (scripts/quick_check.py) on every pull request and every push to main: the pre-push hook runs
+# All 14 quick checks (scripts/quick_check.py) on every pull request and every push to main, in three jobs: the pre-push hook runs
 # only those a change concerns, so the whole set runs here. As in a cloud container: PyTorch from PyPI (its types for
 # mypy; the CUDA index of pyproject.toml is not needed), no Lean (the spec check says so and passes), Node for the
 # browser checks.
@@ -14,11 +14,25 @@ concurrency:
   cancel-in-progress: true
 jobs:
   checks:
+    name: checks (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The 14 checks in three jobs side by side, each about as long: one runner's CPUs are full with a few of them
+        include:
+          - name: guides
+            checks: guide types exquis "loop shape"
+          - name: theory
+            checks: '"theory js" snapshot scale libraries spec'
+          - name: pages
+            checks: properties page npm sketch scorers
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,4 +45,11 @@ jobs:
       - name: Node packages
         run: npm ci
       - name: Quick checks
-        run: uv run --no-sync scripts/quick_check.py
+        run: uv run --no-sync scripts/quick_check.py --only ${{ matrix.checks }}
+  # Every check of scripts/quick_check.py is in one of the jobs above: a check added there and not here fails this
+  listed:
+    name: every check listed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/quick_check.py --listed .github/workflows/quick-checks.yml
