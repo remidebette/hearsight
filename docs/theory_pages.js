@@ -393,8 +393,14 @@ GuideTheory.run(function () {
       const hit = new Set(items.flatMap((h) => h.at.map((p) => p.join(","))));
       for (const tr of geo.tris.filter((x) => x.cs.every((c) => hit.has(c.at.join(",")))))
         mk("polygon", { points: tr.cs.map((c) => toSvg(c.at).join(",")).join(" "), class: "tz-tri" });
-      for (const h of items.filter((x) => x.kind === "side")) {
-        const [a, b] = h.at.map(toSvg);
+      // and every side whose two ends are touched, swept or not (C then G draws the fifth C-G)
+      const sides = new Set();
+      for (const tr of geo.tris) for (let k = 0; k < 3; k++) {
+        const ends = [tr.cs[k].at, tr.cs[(k + 1) % 3].at], ks = ends.map((p) => p.join(","));
+        const key = ks.slice().sort().join("|");
+        if (sides.has(key) || !ks.every((x) => hit.has(x))) continue;
+        sides.add(key);
+        const [a, b] = ends.map(toSvg);
         mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "tz-side" });
       }
       const seen = new Set();

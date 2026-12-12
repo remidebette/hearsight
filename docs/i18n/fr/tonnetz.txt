@@ -57,6 +57,36 @@ fr: Réinitialiser le score du niveau
 en: The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.
 fr: Le Tonnetz : les quintes vers la droite, les tierces en diagonale, les demi-tons verticalement. Joue une note pour l’entendre.
 
+en: Move the grid
+fr: Déplacer la grille
+
+en: A fifth up
+fr: Une quinte plus haut
+
+en: A major third up
+fr: Une tierce majeure plus haut
+
+en: A minor third down
+fr: Une tierce mineure plus bas
+
+en: A fifth down
+fr: Une quinte plus bas
+
+en: A major third down
+fr: Une tierce majeure plus bas
+
+en: A minor third up
+fr: Une tierce mineure plus haut
+
+en: Back to the key in the middle
+fr: Remettre la tonique au centre
+
+en: Hold to keep this place as my favourite
+fr: Appuyer longtemps pour garder cette position en favori
+
+en: Hold the star to keep this grid's place as your favourite
+fr: Appuie longtemps sur l’étoile pour garder cette position de la grille en favori
+
 en: Start questions
 fr: Passer aux questions
 
@@ -531,13 +561,14 @@ fr: Niveau suivant
 js: Back to levels
 fr: Retour aux niveaux
 
+js: Back to my favourite place (hold to keep this one instead)
+fr: Revenir à ma position favorite (appuyer longtemps pour garder celle-ci à la place)
+
+js: Hold to keep this place as my favourite
+fr: Appuyer longtemps pour garder cette position en favori
+
 js: Tap ↺ again to reset this level's score.
 fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-js: 10 questions on major and minor chords
-fr: 10 questions sur les accords majeurs et mineurs
