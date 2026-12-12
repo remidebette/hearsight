@@ -865,13 +865,16 @@ TheoryPages.run(function (g) {
     results = []; if (q) q.first = true;   // the questions start again from the one asked
     word(t("Score reset.")); dots();
   };
-  // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them, above the
-  // level: the level keeps its screen's height (the grid does not shrink), the page scrolls down to it
+  // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them, floating over
+  // the top of the level on a see-through ground: nothing under them moves or shrinks (the bar sits under the menus)
+  const top = document.querySelector(".guide-top"), bar = document.querySelector(".guide-bar");
+  const under = () => { if (bar) bar.style.top = (top ? top.offsetHeight : 0) + "px"; };
   $("gm-settings").onclick = (e) => {
     const on = document.documentElement.classList.toggle("gm-menus");
     e.currentTarget.setAttribute("aria-expanded", String(on));
-    if (on) window.scrollTo(0, 0);
+    if (on) under(); else if (bar) bar.style.top = "";
   };
+  window.addEventListener("resize", () => { if (document.documentElement.classList.contains("gm-menus")) under(); });
   window.addEventListener("resize", () => { if (dotScale()) paint(); });
   g.onKey(() => { hush(true); build(); if (level && level.free) { options(true); return; }
     if (!level) options(false); if (level) (phase === "ask" ? ask() : phase === "lesson" ? show(lessonOf()) : show()); });

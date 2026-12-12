@@ -906,6 +906,12 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
    right answer, red for a wrong one) */
 /* focus: the menus and the bar hidden until ⚙ shows them; ⚙ at the bottom left, the Instrument button at the right */
 html:not(.gm-menus) body.gm-focus :is(.guide-top, .guide-bar, .gt-peek) { display: none; }
+/* shown, they float over the game's top on a see-through, blurred ground (the level under them keeps its place) */
+html.gm-menus body.gm-focus :is(.guide-top, .guide-bar) { position: fixed; left: 0; right: 0; z-index: 40; }
+html.gm-menus body.gm-focus .guide-top { top: 0; }
+html.gm-menus body.gm-focus :is(.guide-top, .guide-top .appbar, .guide-bar) {
+  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.gm-menus body.gm-focus .gt-peek { display: none; }
 /* a level fits one screen: the grid takes the height left over by the title, the question and the text, so nothing
    needs scrolling (the page's bottom space is for the ⚙ and keyboard buttons, which sit beside the action button) */
 body.gm-focus main.game:has(#gm-level:not([hidden])) { padding-bottom: 8px; }
