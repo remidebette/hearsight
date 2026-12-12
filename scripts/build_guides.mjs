@@ -37,8 +37,10 @@
 import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ICONS, iconPng } from "./app_icons.mjs";
 import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -174,11 +176,89 @@ export function publicPage(html, page, repo = SITE.SITE_REPO, about = SITE.ABOUT
   out = out.replace(/<a href="http:\/\/localhost:(\d+)">localhost:\d+<\/a>/g, (_, port) => t("port {port} of your computer", { port }));
   if (!/<meta name="description" content=/.test(out)) out = out.replace(/(<title>[^<]*<\/title>)/, (m) => `${m}\n<meta name="description" content="${esc(t(about[page]))}">`);
   if (!/<link rel="icon"/.test(out)) out = out.replace("</head>", () => `${ICON}\n</head>`);
+  out = out.replace("</head>", () => `${appHead(lang === "en" ? "" : "../")}\n</head>`);
   const links = langLinks(page, lang);
   out = out.replace("</head>", () => `${links.head}\n</head>`)
     .replace(/(<span class="spacer"><\/span>)/, (m) => `${m}${links.bar}`);
   const end = out.lastIndexOf("</body>");
   return end < 0 ? out : out.slice(0, end) + footer(repo, t) + out.slice(end);
+}
+// The site as an app that can be installed (a PWA) and played offline: a manifest per language (the English one at the
+// root, each other language's in its folder: its words, the same icons, drawn by scripts/app_icons.mjs), opening on the Tonnetz game, and
+// one service worker for the whole site, sw.js at the root. The worker keeps the game, Start (the site's address) and the samples from the
+// install on; every other page once it has been opened. A page asked for is fetched first, so the newest one is shown
+// when online, and the kept copy otherwise; a sample or an icon is read from what is kept. Its cache is named by a
+// hash of the whole site, so that a new build replaces the old copies. Every page links its manifest and registers
+// the worker (where the page is a secure context: HTTPS, or this computer to try it); prefix: the way from the page's folder to the site's root.
+const APP_START = "tonnetz.html", APP_BG = "#0e0f13";
+export function appHead(prefix) {
+  const scope = prefix || "./";
+  return `<link rel="manifest" href="manifest.webmanifest">\n` +
+    `<link rel="apple-touch-icon" href="${prefix}icons/apple-touch-icon.png">\n` +
+    `<script>if("serviceWorker"in navigator&&window.isSecureContext)` +
+    `addEventListener("load",function(){navigator.serviceWorker.register("${prefix}sw.js",{scope:"${scope}"}).catch(function(){})})</script>`;
+}
+export function manifest(lang, words = (s) => s) {
+  const up = lang === "en" ? "" : "../";
+  return JSON.stringify({
+    id: (lang === "en" ? "" : `${lang}/`) + APP_START, name: "Hearsight", short_name: "Hearsight",
+    description: words(SITE.ABOUT[APP_START]), lang, dir: "ltr",
+    start_url: APP_START, scope: up || "./", display: "standalone", orientation: "any",
+    background_color: APP_BG, theme_color: APP_BG,
+    icons: [
+      { src: `${up}icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { src: `${up}icons/icon-512.png`, sizes: "512x512", type: "image/png" },
+      { src: `${up}icons/maskable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  }, null, 2) + "\n";
+}
+export function serviceWorker(version, keep) {
+  return `// Hearsight's service worker (scripts/build_guides.mjs, appHead): written by the build, not by hand
+const CACHE = "hearsight-${version}";
+const KEEP = ${JSON.stringify(keep)};
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(KEEP.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("hearsight-") && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  if (r.mode === "navigate") {
+    // a page: the newest when online (kept for later), else the kept copy
+    e.respondWith(fetch(r).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
+      return res;
+    }).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || caches.match("${APP_START}"))));
+    return;
+  }
+  // a sample, an icon: the kept copy, else fetched and kept
+  e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
+    return res;
+  })));
+});
+`;
+}
+function writeApp(out) {
+  mkdirSync(join(out, "icons"), { recursive: true });
+  for (const [file, size, pad] of ICONS) writeFileSync(join(out, "icons", file), iconPng(size, pad));
+  writeFileSync(join(out, "manifest.webmanifest"), manifest("en"));
+  for (const lang of Object.keys(LANGS)) {
+    const d = dictionary(lang, APP_START), words = (s) => d.js[s] ?? d.text.get(s) ?? s;
+    writeFileSync(join(out, lang, "manifest.webmanifest"), manifest(lang, words));
+  }
+  const all = [];
+  const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else all.push(p); } };
+  walk(out);
+  const hash = createHash("sha256");
+  for (const p of all.filter((p) => !p.endsWith("sw.js")).sort()) hash.update(relative(out, p)).update(readFileSync(p));
+  const sounds = existsSync(join(out, "sounds")) ? readdirSync(join(out, "sounds")).map((f) => `sounds/${f}`) : [];
+  const keep = ["./", APP_START, ...Object.keys(LANGS).flatMap((l) => [`${l}/`, `${l}/${APP_START}`]), ...sounds,
+    "icons/icon-192.png"];
+  writeFileSync(join(out, "sw.js"), serviceWorker(hash.digest("hex").slice(0, 12), keep));
 }
 // Each other language (scripts/i18n.mjs's LANGS) in its folder, <lang>/, the same pages translated as far as their
 // catalogues go, their own index.html, the samples shared at the root
@@ -197,6 +277,7 @@ export async function buildSite(out) {
     copyFileSync(join(dir, "start.html"), join(dir, "index.html"));
     done.built.push([`${lang}/index.html`, statSync(join(dir, "index.html")).size]);
   }
+  writeApp(out);
   return done;
 }
 
