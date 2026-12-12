@@ -177,6 +177,15 @@ fr: La petite tierce, en descendant
 js: Up-left drops by a minor third. Four in a row complete an octave lower.
 fr: En haut à gauche : une tierce mineure descendante. Quatre d’affilée descendent d’une octave.
 
+js: Play a tune
+fr: Joue un air
+
+js: Short tunes, note by note
+fr: Des airs courts, note par note
+
+js: A tune is a path on the grid. Listen to this one, then play each tune from its first note, every note at its own height.
+fr: Un air est un chemin sur la grille. Écoute celui-ci, puis joue chaque air depuis sa première note, chaque note à sa hauteur.
+
 js: Chapter 1 quiz
 fr: Quiz · Chapitre 1
 
@@ -213,6 +222,24 @@ fr: Écoute un accord, trouve sa forme
 js: The same root, major (pointing up) then minor (pointing down). Only the third moves, by a half step.
 fr: La même fondamentale, en majeur (pointe en haut) puis en mineur (pointe en bas). Seule la tierce bouge, d’un demi-ton.
 
+js: Thirds of chords
+fr: Les tierces des accords
+
+js: Find the chord from its third
+fr: Trouve l’accord à partir de sa tierce
+
+js: In a major chord the third is up-right of the root, so from the third the root is down-left. In a minor chord the third is down-right of the root: the root is up-left.
+fr: Dans un accord majeur, la tierce est en haut à droite de la fondamentale : depuis la tierce, la fondamentale est en bas à gauche. Dans un accord mineur, la tierce est en bas à droite de la fondamentale : la fondamentale est en haut à gauche.
+
+js: Fifths of chords
+fr: Les quintes des accords
+
+js: Find the chord from its fifth
+fr: Trouve l’accord à partir de sa quinte
+
+js: The fifth is always right of the root, major or minor: the root is one step left. From there, the triangle pointing up is major, the one pointing down minor.
+fr: La quinte est toujours à droite de la fondamentale, en majeur comme en mineur : la fondamentale est un pas à gauche. De là, le triangle pointe en haut est majeur, celui pointe en bas mineur.
+
 js: Around one note
 fr: Autour d’une note
 
@@ -221,6 +248,15 @@ fr: Six accords partagent chaque note
 
 js: Every note is a corner of six triangles, three major and three minor. In each it is the root, the third or the fifth.
 fr: Chaque note est le coin de six triangles, trois majeurs et trois mineurs. Dans chacun, elle est la fondamentale, la tierce ou la quinte.
+
+js: Play a chord progression
+fr: Joue une suite d’accords
+
+js: A few chords, triangle by triangle
+fr: Quelques accords, triangle par triangle
+
+js: A progression is a walk between triangles. Listen to this one: each chord shares notes with the next, so the triangles stay close. Any copy of a chord will do.
+fr: Une suite d’accords est une promenade entre triangles. Écoute celle-ci : chaque accord partage des notes avec le suivant, alors les triangles restent proches. N’importe quelle copie d’un accord convient.
 
 js: Chapter 2 quiz
 fr: Quiz · Chapitre 2
@@ -264,8 +300,29 @@ fr: Retour aux questions
 js: Start questions
 fr: Passer aux questions
 
+js: Twinkle, Twinkle, Little Star
+fr: Ah ! vous dirai-je, maman
+
+js: Au clair de la lune
+fr: Au clair de la lune
+
+js: Frère Jacques
+fr: Frère Jacques
+
+js: Twinkle, Twinkle, the end
+fr: Ah ! vous dirai-je, maman, la fin
+
+js: Ode to Joy
+fr: L’Hymne à la joie
+
 js: Back to the lesson?
 fr: Revoir la leçon ?
+
+js: Play {name}: {notes}
+fr: Joue {name} : {notes}
+
+js: Play the chords {chords}
+fr: Joue les accords {chords}
 
 js: Tap the major chord with {note} as its root
 fr: Touche l’accord majeur dont {note} est la fondamentale
@@ -297,6 +354,33 @@ fr: Touche l’accord majeur sur {note}
 js: Hear it again
 fr: Réécouter
 
+js: That's {got}, but in another octave. Listen: yours, then the next note. Try again.
+fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis la suivante. Réessaie.
+
+js: That's {got}. The next note is {want}. Listen: yours, then it. Try again.
+fr: C’est {got}. La note suivante est {want}. Écoute : ta note, puis elle. Réessaie.
+
+js: Yes, the whole tune.
+fr: Oui, tout l’air.
+
+js: That's it, the whole tune.
+fr: C’est ça, tout l’air.
+
+js: Next
+fr: Suivant
+
+js: See results
+fr: Voir le résultat
+
+js: That's {got}. The next chord is {want}. Listen: yours, then it. Try again.
+fr: C’est {got}. L’accord suivant est {want}. Écoute : le tien, puis lui. Réessaie.
+
+js: Yes, the whole progression.
+fr: Oui, toute la suite.
+
+js: That's it, the whole progression.
+fr: C’est ça, toute la suite.
+
 js: That's {got}. Listen: yours, then {want}. Try again.
 fr: C’est {got}. Écoute : le tien, puis {want}. Réessaie.
 
@@ -314,12 +398,6 @@ fr: Il pointe en bas : fondamentale, tierce mineure en bas à droite, quinte à 
 
 js: It points up: root, major third up-right, fifth to the right.
 fr: Il pointe en haut : fondamentale, tierce majeure en haut à droite, quinte à droite.
-
-js: Next
-fr: Suivant
-
-js: See results
-fr: Voir le résultat
 
 js: Octave up: three steps up-right, or four right and four rows down.
 fr: Octave montante : trois pas en haut à droite, ou quatre à droite et quatre rangées plus bas.

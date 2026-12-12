@@ -123,7 +123,9 @@ TheoryPages.run(function (g) {
       show: t("Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.") },
     { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
       show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
-    { id: "quiz-2", quiz: 11, title: t("Chapter 1 quiz"), sub: t("10 questions on every interval of Chapter 1") },
+    { id: "tune", tune: true, title: t("Play a tune"), sub: t("Short tunes, note by note"),
+      show: t("A tune is a path on the grid. Listen to this one, then play each tune from its first note, every note at its own height.") },
+    { id: "quiz-2", quiz: 12, title: t("Chapter 1 quiz"), sub: t("10 questions on every interval of Chapter 1") },
     { id: "major-chords", ch: 2, chord: "major", title: t("Major chords"), sub: t("Three notes that sound bright"),
       show: t("A major chord is a triangle pointing up: its root, the major third up-right, the fifth to the right. Slide the triangle to any note and it stays major.") },
     { id: "minor-chords", ch: 2, chord: "minor", title: t("Minor chords"), sub: t("Three notes that sound darker"),
@@ -131,9 +133,15 @@ TheoryPages.run(function (g) {
     { id: "quiz-3", ch: 2, quiz: 2, title: t("Quiz"), sub: t("10 questions on major and minor chords") },
     { id: "hear-chords", ch: 2, chord: "ear", title: t("Major or minor?"), sub: t("Hear a chord, find its shape"),
       show: t("The same root, major (pointing up) then minor (pointing down). Only the third moves, by a half step.") },
+    { id: "thirds", ch: 2, chord: "third", title: t("Thirds of chords"), sub: t("Find the chord from its third"),
+      show: t("In a major chord the third is up-right of the root, so from the third the root is down-left. In a minor chord the third is down-right of the root: the root is up-left.") },
+    { id: "fifths", ch: 2, chord: "fifth", title: t("Fifths of chords"), sub: t("Find the chord from its fifth"),
+      show: t("The fifth is always right of the root, major or minor: the root is one step left. From there, the triangle pointing up is major, the one pointing down minor.") },
     { id: "around", ch: 2, chord: "around", title: t("Around one note"), sub: t("Six chords share each note"),
       show: t("Every note is a corner of six triangles, three major and three minor. In each it is the root, the third or the fifth.") },
-    { id: "quiz-4", ch: 2, quiz: 5, title: t("Chapter 2 quiz"), sub: t("10 questions on every chord of Chapter 2") },
+    { id: "progression", ch: 2, prog: true, title: t("Play a chord progression"), sub: t("A few chords, triangle by triangle"),
+      show: t("A progression is a walk between triangles. Listen to this one: each chord shares notes with the next, so the triangles stay close. Any copy of a chord will do.") },
+    { id: "quiz-4", ch: 2, quiz: 8, title: t("Chapter 2 quiz"), sub: t("10 questions on every chord of Chapter 2") },
   ];
   const CHAPTERS = [{ n: 1, title: t("Chapter 1 · Intervals") }, { n: 2, title: t("Chapter 2 · Chords") }];
   const chOf = (l) => l.ch || 1;
@@ -141,13 +149,14 @@ TheoryPages.run(function (g) {
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
   // after a quiz stay locked until the quiz is done or every level it covers is done; a chapter's last opens the next.
   // A quiz itself is never locked, so who already knows can skip ahead: passing a later quiz passes the earlier ones.
-  const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz);
+  // (the tune and progression levels are played, not quizzed)
+  const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz && !l.tune && !l.prog);
   const isDone = (l) => !!(saved.levels[l.id] || {}).done;
   const passed = (k) => LEVELS.some((l, b) => b >= k && l.quiz && isDone(l)) || covered(k).every(isDone);
   const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
   // a level that asks for chords (a chord level, or a quiz over them): its triangles answer taps
-  const chordy = (l) => !!(l.chord || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));
+  const chordy = (l) => !!(l.chord || l.prog || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
   const KEY = "hearsight.game";
@@ -370,12 +379,25 @@ TheoryPages.run(function (g) {
         lit.from = centre; paint();
         [["0,3", 0], ["0,2", 0], ["-1,3", 0], ["0,3", 1], ["-1,4", 1], ["-1,3", 1]].map(([k, m]) => tri(k, m)).filter(Boolean)
           .forEach((tr, k) => later(k * 1000, () => { lit.tOk.add(tr); playChord(tr); }));
+      } else if (of.chord === "third" || of.chord === "fifth") {
+        // the home note as the third (the root down-left in major, up-left in minor) or as the fifth (the root left)
+        lit.from = centre; paint();
+        (of.chord === "third" ? [tri("0,2", 0), tri("-1,4", 1)] : [tri("-1,3", 0), tri("-1,3", 1)])
+          .filter(Boolean).reduce((t0, tr) => buildUp(tr, t0), 0);
       } else {
         const list = of.chord === "ear" ? [tri("0,3", 0), tri("0,3", 1)]
           : ["0,3", "1,3", "-1,3"].map((k) => tri(k, of.chord === "minor"));
         paint();
         list.filter(Boolean).reduce((t0, tr) => buildUp(tr, t0), 0);
       }
+    } else if (of.tune) {
+      // the first tune, each note lit at its own height with an arrow from the one before
+      const path = tunePath(TUNES[0].notes);
+      lit.from = path[0]; paint(); inTurn(chainSteps(path), 420);
+    } else if (of.prog) {
+      // the first progression, each chord on the copy nearest the one before
+      hush(true); paint();
+      progPath(PROGS[0]).forEach((tr, k) => later(k * 1100, () => { lit.tOk.add(tr); playChord(tr); }));
     } else if (of.homes) {
       // every copy of one note (the home note, or the level's other note), lowest to highest (highest to lowest going
       // down), an arrow from each to the next
@@ -401,6 +423,31 @@ TheoryPages.run(function (g) {
   const lessonOf = () => (level.quiz && q && q.level) || level;
   // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
+  // Tunes in the public domain, as half steps above the home note (a major key's notes): Twinkle, Twinkle (Ah ! vous
+  // dirai-je, maman, both halves), Au clair de la lune, Frère Jacques, Ode to Joy (Beethoven). Each pitch has one
+  // place on the grid, so a tune is one path.
+  const TUNES = [
+    { name: t("Twinkle, Twinkle, Little Star"), notes: [0, 0, 7, 7, 9, 9, 7] },
+    { name: t("Au clair de la lune"), notes: [0, 0, 0, 2, 4, 2, 0, 4, 2, 2, 0] },
+    { name: t("Frère Jacques"), notes: [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7] },
+    { name: t("Twinkle, Twinkle, the end"), notes: [5, 5, 4, 4, 2, 2, 0] },
+    { name: t("Ode to Joy"), notes: [4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2] },
+  ];
+  const tunePath = (notes) => notes.map((d) => nodes.find((n) => n.midi === at.get("0,3").midi + d));
+  // Progressions, as [half steps above the home note, minor] (a major key's chords): I V vi IV, I IV V I, vi IV I V,
+  // I vi IV V, ii V I
+  const PROGS = [[[0, 0], [7, 0], [9, 1], [5, 0]], [[0, 0], [5, 0], [7, 0], [0, 0]], [[9, 1], [5, 0], [0, 0], [7, 0]],
+    [[0, 0], [9, 1], [5, 0], [7, 0]], [[2, 1], [7, 0], [0, 0]]];
+  const chordIs = (tr, [d, m]) => tr.root.pc === g.up(g.tonic, d) && tr.minor === !!m;
+  const progName = (pr) => pr.map(([d, m]) => g.names[g.up(g.tonic, d)] + (m ? "m" : "")).join(" ");
+  // each chord on the copy nearest the one before, the first nearest the middle
+  function progPath(pr) {
+    let at0 = { x: 240, y: 186 };
+    return pr.map((c) => {
+      const tr = tris.filter((x) => chordIs(x, c)).sort((a, b) => Math.hypot(a.root.x - at0.x, a.root.y - at0.y) - Math.hypot(b.root.x - at0.x, b.root.y - at0.y))[0];
+      at0 = tr.root; return tr;
+    });
+  }
   function ask() {
     hush(true);
     // back from the lesson in the middle of a question: the same question again, still missed on the first try
@@ -416,6 +463,18 @@ TheoryPages.run(function (g) {
     // a quiz asks the question of one of its levels, drawn at random
     const lvs = level.quiz ? covered(LEVELS.indexOf(level)) : [level], lv = lvs[Math.floor(Math.random() * lvs.length)];
     if (lv.chord) return askChord(lv);
+    // a tune or a progression: the k-th, easy first
+    if (lv.tune) {
+      const tune = TUNES[k % TUNES.length], path = tunePath(tune.notes);
+      q = { level: lv, tune: true, path, from: path[0], first: true,
+        task: t("Play {name}: {notes}", { name: tune.name, notes: path.map((n) => g.names[n.pc]).join(" ") }) };
+      pose(); go("", null); return;
+    }
+    if (lv.prog) {
+      const pr = PROGS[k % PROGS.length];
+      q = { level: lv, prog: true, chords: pr, from: null, first: true, task: t("Play the chords {chords}", { chords: progName(pr) }) };
+      pose(); go("", null); return;
+    }
     const steps = lv.steps;
     let step = steps[Math.floor(Math.random() * steps.length)], pool;
     if (level.quiz) pool = nodes.filter((n) => middle(n) && reach(n, step)[0]);
@@ -435,7 +494,8 @@ TheoryPages.run(function (g) {
     lit = Object.assign(none(), { from: q.from });
     $("gm-task").textContent = q.task;
     word(""); dots(); paint();
-    if (q.ear) playChord(q.want, true); else sound(q.from);
+    q.pos = q.tune ? 1 : 0; q.prev = q.from;   // a tune or progression starts again from its start
+    if (q.ear) playChord(q.want, true); else if (q.from) sound(q.from);
   }
   // A chord question: the major or minor chord on a lit note; by ear, the one heard on it; or a chord holding the lit
   // note as its root, third or fifth (the root of the chord holding it: itself, a fifth left, or a third back)
@@ -446,7 +506,8 @@ TheoryPages.run(function (g) {
   };
   function askChord(lv) {
     const minor = lv.chord === "minor" || lv.chord !== "major" && Math.random() < 0.5;
-    const role = lv.chord === "around" ? ["root", "third", "fifth"][Math.floor(Math.random() * 3)] : "root";
+    const role = lv.chord === "around" ? ["root", "third", "fifth"][Math.floor(Math.random() * 3)]
+      : lv.chord === "third" || lv.chord === "fifth" ? lv.chord : "root";
     const rootOf = (n) => (role === "root" ? n : role === "fifth" ? next(n, FIFTH.rev) : next(n, (minor ? MIN3 : MAJ3).rev));
     const holding = (n) => rootOf(n) && triAt.get(triKey(rootOf(n), minor));
     let pool = nodes.filter((n) => middle(n) && holding(n));
@@ -455,14 +516,53 @@ TheoryPages.run(function (g) {
     if (q && pool.length > 1) while (from.pc === q.from.pc) from = pool[Math.floor(Math.random() * pool.length)];
     const note = { note: g.names[from.pc] };
     const task = lv.chord === "ear" ? t("Major or minor? Tap the chord you hear on {note}", note)
-      : lv.chord === "around" ? AROUND[(minor ? 1 : 0) + role](note)
+      : role !== "root" || lv.chord === "around" ? AROUND[(minor ? 1 : 0) + role](note)
       : minor ? t("Tap the minor chord on {note}", note) : t("Tap the major chord on {note}", note);
     q = { level: lv, chord: true, ear: lv.chord === "ear", from, want: holding(from), first: true, task };
     pose();
     go(q.ear ? t("Hear it again") : "", q.ear ? () => playChord(q.want, true) : null);
   }
   // A triangle tapped: in a chord question, right only at the place asked (each place its own pitches); else it plays
+  // A tune, note by note: right at its own height only; a miss plays yours, then the note wanted
+  function tapTune(n) {
+    const want = q.path[q.pos];
+    hush(n !== want); lit.no.clear();   // a right note lets the one before ring on
+    if (n !== want) {
+      q.first = false; lit.no.add(n); paint();
+      word(n.pc === want.pc ? t("That's {got}, but in another octave. Listen: yours, then the next note. Try again.", { got: g.names[n.pc] })
+        : t("That's {got}. The next note is {want}. Listen: yours, then it. Try again.", { got: g.names[n.pc], want: g.names[want.pc] }));
+      sound(n); later(600, () => sound(want));
+      go(t("Back to the lesson?"), () => show(lessonOf()));
+      return;
+    }
+    if (q.prev !== n) lit.arrows.push([q.prev, n]);
+    lit.ok.add(n); q.prev = n; q.pos++; sound(n);
+    if (q.pos < q.path.length) { word(""); return; }
+    q.done = true; results.push(q.first); dots();
+    word(q.first ? t("Yes, the whole tune.") : t("That's it, the whole tune."));
+    later(700, () => inTurn(chainSteps(q.path), 380));   // the tune once more, from its start
+    go(results.length < count(level) ? t("Next") : t("See results"), ask);
+  }
+  // A progression, chord by chord: any copy of the chord asked
+  function tapProg(tr) {
+    const want = q.chords[q.pos];
+    hush(true); lit.tNo.clear();
+    if (!chordIs(tr, want)) {
+      q.first = false; lit.tNo.add(tr);
+      const copy = progPath([want])[0];
+      word(t("That's {got}. The next chord is {want}. Listen: yours, then it. Try again.", { got: tr.name, want: copy.name }));
+      playChord(tr); later(1100, () => playChord(copy));
+      go(t("Back to the lesson?"), () => show(lessonOf()));
+      return;
+    }
+    lit.tOk.add(tr); q.pos++; playChord(tr);
+    if (q.pos < q.chords.length) { word(""); return; }
+    q.done = true; results.push(q.first); dots();
+    word(q.first ? t("Yes, the whole progression.") : t("That's it, the whole progression."));
+    go(results.length < count(level) ? t("Next") : t("See results"), ask);
+  }
   function tapTri(tr) {
+    if (level && phase === "ask" && q && q.prog && !q.done) return tapProg(tr);
     if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr); return; }
     hush(true); lit.tNo.clear();
     if (tr !== q.want) {
@@ -489,7 +589,8 @@ TheoryPages.run(function (g) {
   }
   function tap(n) {
     if (level && phase === "ask" && q && q.ear && !q.done && n === q.from) { hush(); playChord(q.want, true); return; }
-    if (!level || phase !== "ask" || !q || q.done || q.chord) { hush(); sound(n); return; }
+    if (level && phase === "ask" && q && q.tune && !q.done) return tapTune(n);
+    if (!level || phase !== "ask" || !q || q.done || q.chord || q.prog) { hush(); sound(n); return; }
     lit.no.clear();
     // right: the note at the step's height (each place has its own pitch)
     if (n.midi !== q.to.midi) {
