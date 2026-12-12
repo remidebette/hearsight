@@ -901,9 +901,9 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
 
 .st-rail a[hidden] { display: none; }
 
-/* The Tonnetz game (docs/tonnetz.html): the levels' list, the mode switch and the grid of notes, on the stage's dark
-   hall in both themes like the Start page's drawing (gold for the note asked about and the move shown, green for a right
-   answer, red for a wrong one) */
+/* The Tonnetz game (docs/tonnetz.html): the levels' list, the mode switch and the grid of notes, straight on the page in
+   the site's colours, paper or dark hall with the theme (gold for the note asked about and the move shown, green for a
+   right answer, red for a wrong one) */
 /* focus: the menus and the bar hidden until ⚙ shows them; ⚙ at the bottom left, the Instrument button at the right */
 html:not(.gm-menus) body.gm-focus :is(.guide-top, .guide-bar, .gt-peek) { display: none; }
 /* a level fits one screen: the grid takes the height left over by the title, the question and the text, so nothing
@@ -995,41 +995,41 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .gm-dots .ok { background: #4ade80; } .gm-dots .no { background: #f87171; } .gm-dots .now { background: color-mix(in srgb, var(--major) 45%, transparent); }
 .gm-task { font-family: var(--font-display, Georgia, serif); font-size: clamp(21px, 5.5vw, 26px); line-height: 1.2; margin: 6px 0; min-height: 2.4em; }
-#gm-grid { display: block; width: 100%; height: auto; border-radius: 16px; background: #0e0f13; touch-action: manipulation; }
-#gm-grid .gm-lines line { stroke: rgba(236, 230, 218, 0.16); stroke-width: 1.5; }
-#gm-grid .gm-arrows line { stroke: #f0b45a; stroke-width: 3; }
+#gm-grid { display: block; width: 100%; height: auto; touch-action: manipulation; }
+#gm-grid .gm-lines line { stroke: var(--stage-line); stroke-width: 1.5; }
+#gm-grid .gm-arrows line { stroke: var(--major); stroke-width: 3; }
 #gm-grid:not(.demo) .gm-arrows line { stroke: #4ade80; }
-#gm-head path { fill: #f0b45a; }
+#gm-head path { fill: var(--major); }
 #gm-grid:not(.demo) #gm-head path { fill: #4ade80; }
 .gm-nd { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-.gm-nd circle { fill: #17181e; stroke: rgba(236, 230, 218, 0.35); stroke-width: 1.5; }
-.gm-nd text { fill: #ece6da; font: 600 14px system-ui, sans-serif; pointer-events: none; }
-.gm-nd:focus-visible circle { stroke: #fff; stroke-width: 3; }
-.gm-nd.in circle { fill: #2e2414; stroke: rgba(240, 180, 90, 0.55); }
-.gm-nd.home circle { stroke: #fb923c; stroke-width: 2.5; }
-.gm-nd.from circle, .gm-nd.demo circle { fill: #f0b45a; stroke: #fff3d6; }
+.gm-nd circle { fill: var(--panel); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1.5; }
+.gm-nd text { fill: var(--ink); font: 600 14px system-ui, sans-serif; pointer-events: none; }
+.gm-nd:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+.gm-nd.in circle { fill: var(--major-soft); stroke: color-mix(in srgb, var(--major) 55%, transparent); }
+.gm-nd.home circle { stroke: var(--keys); stroke-width: 2.5; }
+.gm-nd.from circle, .gm-nd.demo circle { fill: var(--major); stroke: var(--stage-glow); }
 .gm-nd.ok circle { fill: #4ade80; stroke: #dcfce7; }
 .gm-nd.from text, .gm-nd.demo text, .gm-nd.ok text, .gm-nd.no text { fill: #0e0f13; }
 .gm-nd.no circle { fill: #f87171; stroke: #fee2e2; }
-.gm-nd.snd circle { filter: drop-shadow(0 0 8px #f0b45a); stroke: #fff3d6; stroke-width: 3; }
+.gm-nd.snd circle { filter: drop-shadow(0 0 8px var(--major)); stroke: var(--ink); stroke-width: 3; }
 /* the unseen ring that takes a note's taps (its drawn circle is small without a name) */
 .gm-nd circle.gm-hit { fill: transparent; stroke: none; filter: none; }
 .gm-nd circle:not(.gm-hit) { transition: r 0.15s ease; }
 /* the site's touch on the game's grid (theory_pages.js): its sides and name on the dark grid; the line under the grid
    that names the chord is the game's own words instead */
-#gm-grid .tz-built .tz-side { stroke: #f0b45a; }
-#gm-grid .tz-built .tz-tri { fill: rgba(240, 180, 90, 0.3); stroke: #f0b45a; }
-#gm-grid .tz-built .tz-note { stroke: #f0b45a; }
-#gm-grid .tz-built .tz-name { fill: #ece6da; stroke: #0e0f13; }
+#gm-grid .tz-built .tz-side { stroke: var(--major); }
+#gm-grid .tz-built .tz-tri { fill: color-mix(in srgb, var(--major) 30%, transparent); stroke: var(--major); }
+#gm-grid .tz-built .tz-note { stroke: var(--major); }
+#gm-grid .tz-built .tz-name { fill: var(--ink); stroke: var(--bg); }
 .game .tz-played { display: none; }
 /* Chapter 2's triangles: they answer taps only in a level that asks for chords; lit like the notes */
 #gm-grid .gm-tri { fill: transparent; stroke: none; pointer-events: none; outline: none; -webkit-tap-highlight-color: transparent; }
 #gm-grid.chords .gm-tri { pointer-events: auto; cursor: pointer; }
-@media (hover: hover) { #gm-grid.chords .gm-tri:hover { fill: rgba(240, 180, 90, 0.12); } }
-#gm-grid .gm-tri.demo, #gm-grid .gm-tri.snd { fill: rgba(240, 180, 90, 0.38); }
+@media (hover: hover) { #gm-grid.chords .gm-tri:hover { fill: color-mix(in srgb, var(--major) 12%, transparent); } }
+#gm-grid .gm-tri.demo, #gm-grid .gm-tri.snd { fill: color-mix(in srgb, var(--major) 38%, transparent); }
 #gm-grid .gm-tri.ok { fill: rgba(74, 222, 128, 0.38); }
 #gm-grid .gm-tri.no { fill: rgba(248, 113, 113, 0.38); }
-.gm-tri-t { fill: #ece6da; font: 700 12px system-ui, sans-serif; pointer-events: none; }
+.gm-tri-t { fill: var(--ink); font: 700 12px system-ui, sans-serif; pointer-events: none; }
 .gm-say { min-height: 3em; margin: 8px 0 4px; font-size: 15px; line-height: 1.4; }
 .gm-act { margin: 4px 0; }
 #gm-go { min-height: 48px; padding: 0 20px; white-space: nowrap; border-radius: 999px; border: 0; background: var(--major); color: var(--bg);
@@ -1053,19 +1053,15 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 }
 /* a wide screen: the column of words and buttons keeps a reading width, the game centred, the arrows bigger */
 @media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  main.game:has(#gm-level:not([hidden])) { max-width: 1600px; padding: 12px 24px 12px 72px; }
+  main.game:has(#gm-level:not([hidden])) { max-width: 1360px; padding: 12px 24px 12px 72px; }
   #gm-level:not([hidden]) { height: calc(100svh - 24px - var(--gm-top)); }
   #gm-level:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 28px; }
   #gm-level .gm-task { font-size: 22px; }
   #gm-level .gm-say { font-size: 16px; }
   #gm-level .gm-shift { zoom: 1.35; margin: 12px 0 0 8px; }
-  /* drawn up to 1.75 times the page's 480 units, centred: room is left round it for a bigger grid later. The dark
-     stage still fills the whole column, behind it, so the grid shows no box of its own */
-  #gm-level:not([hidden])::before { content: ""; grid-column: 1; grid-row: 1 / -1; border-radius: 16px; background: #0e0f13; }
-  #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; background: none; }
-  /* in the dark theme the page itself is the stage: no box at all (the light theme keeps it, its lines are pale) */
-  :root.guide[data-theme="dark"] #gm-level::before { background: none; }
-}
-@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (prefers-color-scheme: dark) {
-  :root.guide:not([data-theme="light"]) #gm-level::before { background: none; }
+  /* drawn up to 1.75 times the page's 480 units: room is left round it for a bigger grid later */
+  #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; }
+  /* ⚙ and the Instrument button at the game's own edges, not the window's */
+  #gm-settings { left: max(14px, calc(50vw - 666px)); }
+  body.gm-focus .gx-open-btn { right: max(16px, calc(50vw - 664px)); }
 }
