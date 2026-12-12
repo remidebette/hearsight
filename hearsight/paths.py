@@ -133,7 +133,7 @@ def counts() -> dict[str, int]:
 
 
 def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]  # ty: ignore[missing-union-attribute]
     how = HOW + (f" ({SETTING_FILE})" if SETTING_FILE else "")
     rows = [("ROOT", ROOT, ""), ("DATA", DATA, ""), ("PRIVATE", PRIVATE, how), ("SONGS", SONGS, ""),
             ("NOTES", NOTES, ""), ("RESULTS", RESULTS, ""), ("PRIVATE_TERMS", PRIVATE_TERMS, ""), ("BOOKS", BOOKS, ""), ("OUT", OUT, "")]

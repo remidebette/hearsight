@@ -154,9 +154,9 @@ class StreamingBand(AudioWindow):
         for i in range(max(0, nf - self.look_f - max(hops * self.hop_f, self.revise_f)), nf - self.look_f):
             if first + i >= 0:
                 self.labels[first + i] = int(pred[i])
-                if self.chords.keep_probs:
+                if self.chords.keep_probs and self.chords.last_probs is not None:
                     self.probs[first + i] = top_labels(self.chords.last_probs[i])
-                if self.trace is not None:
+                if self.trace is not None and self.chords.last_probs is not None:
                     self.trace["frames"].append((first + i, self.chords.last_probs[i]))
 
         # Beats: Beat This! on the last beat window, commit logits before the lookahead
@@ -1610,8 +1610,9 @@ def main() -> None:
             load[:] = [0.0, now]
         if notes:
             if args.file and not web and hasattr(notes, "sync"):  # faster than real time: the notes as they'd arrive live
-                notes.sync(now)
-                taken = notes.take(now)
+                live_notes = cast(Any, notes)
+                live_notes.sync(now)
+                taken = live_notes.take(now)
             else:
                 taken = notes.take()
             for n in taken:

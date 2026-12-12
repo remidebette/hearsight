@@ -4,7 +4,7 @@ For the minute after an edit: the checks run side by side on the CPU and each ge
 last line of its own output; a check that fails also prints the end of its output. They are the checks
 CLAUDE.md asks for before and after a change to theory code:
 
-  types       uv run mypy: the typed modules of pyproject.toml, strict
+  types       uv run ty check: the typed modules of pyproject.toml
   properties  scripts/theory_props_test.py: laws that hold for every input, and the guide's tables
   spec        scripts/spec_test.py: the Lean proofs build, and the Python tables equal the spec's
               (says so and passes when Lean is not installed)
@@ -85,7 +85,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = {
-    "types": ["-m", "mypy"],
+    "types": ["-m", "ty", "check"],
     "properties": ["scripts/theory_props_test.py"],
     "spec": ["scripts/spec_test.py"],
     "libraries": ["scripts/theory_libs_test.py"],
@@ -128,11 +128,15 @@ COUNT = re.compile(r"(\d+)/(\d+) as expected")  # a count a script prints: short
 TAIL = 25  # lines of a failing check's output shown
 
 
-def run(name):
+def run(name, shared_jobs=None):
     """-> (name, passed, seconds, the line that sums it up, output lines)"""
     start = time.perf_counter()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    if shared_jobs is not None:
+        env.setdefault("HEARSIGHT_JOBS", shared_jobs)
+        env.setdefault("SNAPSHOT_WORKERS", shared_jobs)
     done = subprocess.run([sys.executable, *CHECKS[name]], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                          errors="replace", env=env)
     said = [line for line in done.stdout.splitlines() if line.strip()]
     counts = [line.strip() for line in said if COUNT.search(line)]
     short = any(m[1] != m[2] for line in counts for m in COUNT.finditer(line))
@@ -193,7 +197,7 @@ def concerned(changed):
         return {name: everything(changed) for name in CHECKS}
     why = {}
     for name, args in CHECKS.items():
-        own = set() if args[0] == "-m" else imports(args[0])   # (mypy: its files are among WATCH's *.py)
+        own = set() if args[0] == "-m" else imports(args[0])   # (ty: its files are among WATCH's *.py)
         hit = next((f for f in changed if f in own or any(watched(p, f) for p in WATCH[name])), None)
         if hit:
             why[name] = hit
@@ -325,8 +329,10 @@ def main():
         if args.dry_run or not names:
             sys.exit(0)
     start = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=1 if args.one_by_one else len(names)) as pool:
-        results = list(pool.map(run, names))
+    workers = 1 if args.one_by_one else min(len(names), max(4, os.cpu_count() or 4))
+    shared_jobs = str(max(2, (os.cpu_count() or 4) // 2)) if (not args.one_by_one and len(names) > 1) else None
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(lambda n: run(n, shared_jobs), names))
     fails = 0
     for name, passed, seconds, summary, lines in results:
         fails += not passed

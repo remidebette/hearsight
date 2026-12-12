@@ -206,6 +206,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import guide_sounds  # noqa: E402
+import search_memo  # noqa: E402
+search_memo.keep()
 from hearsight import modes, pads, scales, theory  # noqa: E402
 from hearsight.harmony import FLAT_MAJOR, TONALITY_NAMES  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, LETTERS, MINOR_THIRD, SHARP_NAMES, TRIAD_QUALITY,  # noqa: E402

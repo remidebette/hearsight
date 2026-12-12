@@ -56,7 +56,7 @@ class LiveServer:
         server = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, *args: Any) -> None:  # keep the terminal for the music
+            def log_message(self, format: str, *args: Any) -> None:  # keep the terminal for the music
                 pass
 
             def do_GET(self) -> None:

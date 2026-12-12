@@ -61,8 +61,8 @@ class State(TypedDict):
 class Lights:
     """The keyboard's lights, shared by the server's request threads."""
 
-    def __init__(self, open_output: Callable[[str], Output] = mido.open_output,
-                 list_outputs: Callable[[], list[str]] = mido.get_output_names) -> None:
+    def __init__(self, open_output: Callable[[str], Output] = mido.open_output,  # ty: ignore[missing-attribute]
+                 list_outputs: Callable[[], list[str]] = mido.get_output_names) -> None:  # ty: ignore[missing-attribute]
         self._open, self._list = open_output, list_outputs
         self._lock = threading.Lock()
         self._port: Output | None = None

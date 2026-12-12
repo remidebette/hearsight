@@ -14,7 +14,7 @@ next mistake, plant it, run the checks and take it out again. The report keeps t
 scorers' check is not run: its result never was part of the report.
 
 Side by side without collisions: everything a check writes goes under its own copy (out/ of the copy:
-the spec tables, the snapshot's cases, Hypothesis' cache; mypy's cache in the copy), except Lean's
+the spec tables, the snapshot's cases, Hypothesis' cache; ty runs read-only), except Lean's
 build, which lives in the one spec/lean linked from every copy. So Lean runs once, in the unchanged
 run, before anything runs beside it, even that run's other checks (which read the tables): it builds the
 project and writes the tables and what the spec states into that copy's out/spec, which is copied to

@@ -38,29 +38,18 @@ explicit = true
 [dependency-groups]
 dev = [
     "hypothesis>=6.170.15",
-    "mypy>=2.4.1",
     "pychord>=1.4.3",
+    "ty>=1.4.0",
 ]
 
-# `uv run mypy`: the theory modules that are typed, checked strictly; add a module here once it passes
-[tool.mypy]
-strict = true
-files = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py", "hearsight/scales.py", "hearsight/harmony.py",
-         "hearsight/offchord.py", "hearsight/chordfile.py", "hearsight/study.py", "hearsight/triads.py", "hearsight/utt.py", "hearsight/shapes.py", "hearsight/regions.py", "hearsight/rhythm.py",
-         "hearsight/analysis.py", "hearsight/songs.py", "hearsight/paths.py", "hearsight/reference.py", "hearsight/chordname.py",
-         "hearsight/note_stream.py", "hearsight/piano_engine.py", "hearsight/live_piano.py", "hearsight/evalstats.py",
-         "hearsight/capture.py", "hearsight/mac_capture.py", "hearsight/wsl.py", "hearsight/webui/events.py", "hearsight/webui/server.py",
-         "hearsight/modes.py", "hearsight/pads.py", "hearsight/best_layout.py", "hearsight/audio_window.py", "hearsight/gm.py", "hearsight/midi_out.py", "hearsight/chord_prior.py", "hearsight/moves.py", "hearsight/variations.py", "hearsight/exquis_lights.py", "hearsight/placement.py", "hearsight/waiting.py", "models/band/live.py"]
-mypy_path = "models/band"  # live.py imports its neighbours by their bare names
+# `uv run ty check`: the typed modules, checked with ty; add a module here once it passes
+[tool.ty.src]
+include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py", "hearsight/scales.py", "hearsight/harmony.py",
+           "hearsight/offchord.py", "hearsight/chordfile.py", "hearsight/study.py", "hearsight/triads.py", "hearsight/utt.py", "hearsight/shapes.py", "hearsight/regions.py", "hearsight/rhythm.py",
+           "hearsight/analysis.py", "hearsight/songs.py", "hearsight/paths.py", "hearsight/reference.py", "hearsight/chordname.py",
+           "hearsight/note_stream.py", "hearsight/piano_engine.py", "hearsight/live_piano.py", "hearsight/evalstats.py",
+           "hearsight/capture.py", "hearsight/mac_capture.py", "hearsight/wsl.py", "hearsight/webui/events.py", "hearsight/webui/server.py",
+           "hearsight/modes.py", "hearsight/pads.py", "hearsight/best_layout.py", "hearsight/audio_window.py", "hearsight/gm.py", "hearsight/midi_out.py", "hearsight/chord_prior.py", "hearsight/moves.py", "hearsight/variations.py", "hearsight/exquis_lights.py", "hearsight/placement.py", "hearsight/waiting.py", "models/band/live.py"]
 
-# Packages without type information: what they return is unchecked (Any)
-[[tool.mypy.overrides]]
-module = ["mido.*", "guitarpro.*", "soundcard.*", "soundfile.*", "soxr.*", "piano_transcription_inference.*",
-          "onnxruntime.*"]  # onnxruntime: installed on macOS only
-ignore_missing_imports = true
-
-# Band mode's other files are not typed yet, and their models are not in this environment: what
-# live.py takes from them is unchecked (Any)
-[[tool.mypy.overrides]]
-module = ["run", "notes", "notes_worker", "piano_notes", "corrector", "feeder", "ymt3_graph", "ymt3_habits"]
-follow_imports = "skip"
+[tool.ty.environment]
+extra-paths = ["models/band"]  # live.py imports its neighbours by their bare names

@@ -2670,7 +2670,7 @@ fr:
 en: The Lean spec. <code>lake build</code> checks every proof; <code>uv run scripts/spec_test.py</code> builds it and compares it with the Python.
 fr: 
 
-en: <code>uv run mypy</code>
+en: <code>uv run ty check</code>
 fr: 
 
 en: Checks that the typed modules never use a distance where a note is expected, or the reverse.

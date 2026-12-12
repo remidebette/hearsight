@@ -57,7 +57,7 @@ def record_graph(model: torch.nn.Module, static_in: torch.Tensor) -> tuple[torch
     runs the recorded pass in one call, on what `static_in` holds then, into the same output tensors. Three
     warm-up runs on a side stream first, as PyTorch asks before recording."""
     with torch.no_grad():
-        side = torch.cuda.Stream()  # type: ignore[no-untyped-call]  # torch leaves Stream() unannotated
+        side = torch.cuda.Stream()  # torch leaves Stream() unannotated
         side.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(side):
             for _ in range(3):
@@ -128,7 +128,7 @@ class CoreMLModel:
     It uses PyTorch's TorchScript exporter (dynamo=False): it handles the GRUs with no extra package."""
 
     def __init__(self, checkpoint: str | os.PathLike[str], win: int) -> None:
-        import onnxruntime as ort  # macOS only: a dependency there
+        import onnxruntime as ort  # ty: ignore[import-not-found]  # macOS only: a dependency there
 
         ckpt = Path(checkpoint)
         path = ckpt.with_name(f"{ckpt.stem}.notes-{win}.onnx")

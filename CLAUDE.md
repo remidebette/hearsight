@@ -139,7 +139,7 @@ the octave, quarter tones).
   The theory guide's JSON blocks `loop-rule` (in `loops.html`, its `best_layouts` in `change.html`) hold counts and
   sample loops only (checked by `scripts/theory_props_test.py`).
 - **Notes and distances stay apart.** Use `PitchClass`, `Interval`, `up(note, distance)` and
-  `between(low, high)` from `hearsight/pitch.py`; never add two notes. `uv run mypy` must stay clean
+  `between(low, high)` from `hearsight/pitch.py`; never add two notes. `uv run ty check` must stay clean
   on the modules listed in `pyproject.toml`.
 - **No new bare 12.** In theory code, wrap with `up` and `between`, not with `% 12`. A fact that
   depends on there being 12 notes (the strong root moves, the chord and scale tables, the pads'
@@ -150,7 +150,7 @@ the octave, quarter tones).
   `spec/lean/README.md`) so a later move to it is mechanical. Adding Mathlib is a download of
   several GB: ask first, and put that work in a second, optional Lean project.
 - **Checks before and after** a change to theory code: `scripts/quick_check.py` (about 30 s, no
-  GPU) runs 14 checks: `uv run mypy`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
+  GPU) runs 14 checks: `uv run ty check`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
   `scripts/theory_libs_test.py`, the loop shape and scale tests and `scripts/theory_snapshot.py
   --check` (behaviour unchanged, or each difference explained, then `--accept`: the digests file
   changes in the same commit as the behaviour), `scripts/theory_js_test.py` (the browser's music theory,

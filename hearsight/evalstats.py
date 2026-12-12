@@ -63,7 +63,8 @@ def holm(ps: Sequence[float]) -> list[float]:
     """Holm-adjusted p values, in the order given."""
     order = np.argsort(ps)
     out, top = [0.0] * len(ps), 0.0
-    for rank, i in enumerate(order):
+    for rank, idx in enumerate(order):
+        i = int(idx)
         top = max(top, min(1.0, (len(ps) - rank) * ps[i]))
         out[i] = top
     return out

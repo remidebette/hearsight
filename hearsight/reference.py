@@ -535,7 +535,7 @@ def place_chart(ref: Reference, folder: str | Path) -> tuple[list[tuple[float, f
             b1 = b0 + int(length)
             if b1 >= len(ref.beats):
                 continue
-            placed.append((ref.beats[b0], ref.beats[b1], chord))
+            placed.append((ref.beats[int(b0)], ref.beats[int(b1)], chord))
         fits = [f for s, e, c in placed if (f := chord_fit(ref.notes, s, e, c)) is not None]
         if len(fits) >= 0.5 * len(spans):
             score = float(np.mean(fits))
@@ -676,7 +676,7 @@ def load(song: str | Path, chords: str = "sheet") -> Reference:
     ticks, pos, per_bar = beat_grid(tmap, sigs, end_tick)
     beats = np.array([tmap(t) for t in ticks])
     unit =np.diff(ticks, append=ticks[-1] + (ticks[-1] - ticks[-2] if len(ticks) > 1 else tpq))
-    bpm = np.array([tmap.bpm(t) * tpq / u for t, u in zip(ticks, unit)])
+    bpm = np.array([tmap.bpm(float(t)) * tpq / float(u) for t, u in zip(ticks, unit)])
     ref = Reference(folder.name, notes, drums, beats, pos, per_bar, bpm, meter_source=meter_source,
                     ticks_per_beat=tpq, tick_to_s=tmap, key_signature=key_sig,
                     markers=[(tmap(t), name) for t, name in sorted(markers.items())])

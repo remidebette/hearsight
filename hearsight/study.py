@@ -33,7 +33,7 @@ which instruments carry the harmony.
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import NotRequired, Protocol, TypedDict
+from typing import NotRequired, Protocol, TypedDict, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -42,9 +42,6 @@ from hearsight import harmony
 from hearsight.harmony import CHORDS, MATCHED, Chord, Key, KeyTracker, extend
 from hearsight.pitch import Interval, Pitch, PitchClass, Quality, between, pc, up
 from hearsight.theory import NoteRole
-
-# mypy: allow-redefinition
-# (a few locals change type once: the beats found become an array, the grid's bar lengths their most common one)
 
 FPS = 100
 CHANGE = 0.6  # cost of each chord segment (score units of harmony.chord_score, times beats)
@@ -470,8 +467,8 @@ def bar_chart(study: Study, notes: Iterable[Note]) -> list[Bar]:
                 cells[-1] = (cells[-1][0] + 1, cells[-1][1], cells[-1][2])
             else:
                 cells.append((1, c, run_of.get(j)))
-        bars.append({"start": float(edges[a]), "end": float(edges[b]), "beats": b - a, "first_beat": a,
-                     "chords": cells})
+        bars.append({"start": float(edges[a]), "end": float(edges[b]), "beats": cast(int | np.intp, b - a),
+                     "first_beat": a, "chords": cells})
     return bars
 
 
@@ -597,7 +594,7 @@ def bass_role(notes: Sequence[Note], study: Study, bars: Sequence[Bar], first: i
     top_pc, top_n = Counter(pc(n.pitch) for n in line).most_common(1)[0]
     last = bars[min(first + count, len(bars)) - 1]
     b0, b1 = bars[first]["first_beat"], last["first_beat"] + last["beats"]
-    roots = {c.root for c in study.chords[b0:b1] if c}
+    roots = {c.root for c in study.chords[int(b0):int(b1)] if c}
     if top_n / len(line) >= 0.7 and roots - {top_pc}:
         role = f"pedal: {study.names[top_pc]} held under the changing chords"
     elif per_beat >= 0.9 and stepwise >= 0.45:

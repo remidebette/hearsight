@@ -14,7 +14,7 @@ Times are global: frame index / 100.
 """
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -80,7 +80,8 @@ class NoteStream:
                 vel = self._row("velocity_output", f)
                 for p in np.flatnonzero(ok):
                     self.announced[p] = f
-                    events.append(("on", p + BEGIN_NOTE, int(vel[p] * VELOCITY_SCALE), (f + shift[p]) / FPS))
+                    events.append(("on", cast(np.integer[Any], p + BEGIN_NOTE), int(vel[p] * VELOCITY_SCALE),
+                                   float((f + shift[p]) / FPS)))
             self.next_onset += 1
 
         # Note state machine: frame i needs its offset peak test (i + OFF_N committed) and its onset test
@@ -93,7 +94,7 @@ class NoteStream:
                 ok, shift = on
                 again = ok & (self.bgn >= 0)  # consecutive onsets: close the previous note
                 for p in np.flatnonzero(again):
-                    events.append(("off", p + BEGIN_NOTE, 0, (i - 1) / FPS))
+                    events.append(("off", cast(np.integer[Any], p + BEGIN_NOTE), 0, (i - 1) / FPS))
                 vel = self._row("velocity_output", i)
                 self.bgn = np.where(ok, i, self.bgn)
                 self.bgn_shift = np.where(ok, shift, self.bgn_shift)
@@ -113,10 +114,10 @@ class NoteStream:
                     fin, sh = o, self.offset_shift[p]
                 else:
                     fin, sh = d, 0.0  # the package reads the offset shift at `fin`, which is 0 off a peak
-                events.append(("off", p + BEGIN_NOTE, 0, (fin + sh) / FPS))
+                events.append(("off", cast(np.integer[Any], p + BEGIN_NOTE), 0, float((fin + sh) / FPS)))
             too_long = active & ~done & (i - self.bgn >= MAX_LEN)
             for p in np.flatnonzero(too_long):
-                events.append(("off", p + BEGIN_NOTE, 0, i / FPS))
+                events.append(("off", cast(np.integer[Any], p + BEGIN_NOTE), 0, i / FPS))
             closed = done | too_long
             self.bgn = np.where(closed, -1, self.bgn)
             self.disappear = np.where(closed, -1, self.disappear)
