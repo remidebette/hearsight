@@ -1013,3 +1013,17 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   font: 700 16px system-ui, sans-serif; cursor: pointer; }
 .gm-act button[hidden] { display: none; }
 @media (max-width: 420px) { .gm-side { grid-template-columns: minmax(0, 1fr); } }
+/* A phone on its side: the grid takes the whole height on the left, the words and buttons a column on the right;
+   in Just play the line of words goes (the grid says it all) */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.game:has(#gm-level:not([hidden])) { max-width: none; padding: 6px 12px 6px 64px; }
+  #gm-level:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); column-gap: 14px;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px - var(--gm-top)); }
+  #gm-level > * { grid-column: 2; }
+  #gm-level #gm-grid { grid-column: 1; grid-row: 1 / -1; height: 100%; }
+  #gm-level .gm-task { font-size: 18px; min-height: 0; }
+  #gm-level .gm-say { min-height: 0; font-size: 14px; }
+  #gm-level .gm-act { padding: 0; justify-content: flex-start; }
+  #gm-level.gm-play #gm-task { display: none; }
+  #gm-level.gm-play .gm-opts { flex-direction: column; align-items: flex-start; }
+}
