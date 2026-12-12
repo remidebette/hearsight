@@ -193,7 +193,9 @@ export function publicPage(html, page, repo = SITE.SITE_REPO, about = SITE.ABOUT
 const APP_START = "tonnetz.html", APP_BG = "#0e0f13";
 export function appHead(prefix) {
   const scope = prefix || "./";
-  return `<link rel="manifest" href="manifest.webmanifest">\n` +
+  // with the page's cookies: a Vercel preview behind its sign-in answers a manifest fetched without them with 401,
+  // and the browser then offers no install
+  return `<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">\n` +
     `<link rel="apple-touch-icon" href="${prefix}icons/apple-touch-icon.png">\n` +
     `<script>if("serviceWorker"in navigator&&window.isSecureContext)` +
     `addEventListener("load",function(){navigator.serviceWorker.register("${prefix}sw.js",{scope:"${scope}"}).catch(function(){})})</script>`;
