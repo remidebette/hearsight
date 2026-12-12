@@ -389,7 +389,10 @@ GuideTheory.run(function () {
     const mk = (tag, attrs) => { const e = layer.appendChild(document.createElementNS(ns, tag)); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
     function draw(label) {
       layer.replaceChildren();
-      for (const h of items.filter((x) => x.kind === "triangle")) mk("polygon", { points: h.at.map((p) => toSvg(p).join(",")).join(" "), class: "tz-tri" });
+      // every triangle whose three notes are all touched, by its middle or by two of its sides (C-E then E-G draws C)
+      const hit = new Set(items.flatMap((h) => h.at.map((p) => p.join(","))));
+      for (const tr of geo.tris.filter((x) => x.cs.every((c) => hit.has(c.at.join(",")))))
+        mk("polygon", { points: tr.cs.map((c) => toSvg(c.at).join(",")).join(" "), class: "tz-tri" });
       for (const h of items.filter((x) => x.kind === "side")) {
         const [a, b] = h.at.map(toSvg);
         mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "tz-side" });

@@ -927,6 +927,15 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-modes { display: flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); margin: 18px 0 6px; }
 .gm-modes button { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
 .gm-modes button[aria-pressed="true"] { background: var(--major); color: var(--bg); }
+/* Just play: its card on the home screen, the options (difficulty, key, scale lit) there and above its grid */
+.gm-free { width: 100%; display: grid; gap: 2px; text-align: left; margin: 18px 0 4px; padding: 14px 18px; border-radius: 18px;
+  border: 2px solid var(--major); background: var(--panel); color: var(--ink); cursor: pointer; }
+.gm-free b { font-size: 18px; } .gm-free span { font-size: 14px; color: var(--muted); }
+.gm-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 2px 0; font-size: 14px; color: var(--muted); }
+.gm-opts label { display: flex; align-items: center; gap: 6px; }
+.gm-opts select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
+.gm-play .gm-modes { margin: 4px 0; }
+#gm-dots[hidden], #gm-reset[hidden], #gm-level .gm-act[hidden] { display: none; }
 .gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
@@ -938,6 +947,14 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-levels .quiz { border-width: 2px; border-style: dashed; }
 .gm-levels .now { border-color: var(--major); }
 .gm-levels button:disabled { opacity: 0.5; cursor: default; border-color: var(--line); }
+/* a chapter opened: its levels alone, a way back to the chapters */
+.gm-inch > header, .gm-inch .gm-free, .gm-inch .gm-optbox, .gm-inch .gm-side, .gm-inch .gm-more, .gm-inch .gm-world2 { display: none; }
+.gm-chhead { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+.gm-chhead h2 { margin: 0; }
+.gm-chhead button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font-size: 20px; cursor: pointer; }
+.gm-chaps { margin-top: 14px; }
+.gm-chaps .gm-t b { font-size: 17px; }
 .gm-world2 { margin: 14px 0 0; font-weight: 600; color: var(--muted); }
 .gm-levels .done .gm-n { color: var(--major); }
 .gm-t { display: flex; flex-direction: column; }
@@ -972,9 +989,41 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-nd.from text, .gm-nd.demo text, .gm-nd.ok text, .gm-nd.no text { fill: #0e0f13; }
 .gm-nd.no circle { fill: #f87171; stroke: #fee2e2; }
 .gm-nd.snd circle { filter: drop-shadow(0 0 8px #f0b45a); stroke: #fff3d6; stroke-width: 3; }
+/* the unseen ring that takes a note's taps (its drawn circle is small without a name) */
+.gm-nd circle.gm-hit { fill: transparent; stroke: none; filter: none; }
+.gm-nd circle:not(.gm-hit) { transition: r 0.15s ease; }
+/* the site's touch on the game's grid (theory_pages.js): its sides and name on the dark grid; the line under the grid
+   that names the chord is the game's own words instead */
+#gm-grid .tz-built .tz-side { stroke: #f0b45a; }
+#gm-grid .tz-built .tz-tri { fill: rgba(240, 180, 90, 0.3); stroke: #f0b45a; }
+#gm-grid .tz-built .tz-note { stroke: #f0b45a; }
+#gm-grid .tz-built .tz-name { fill: #ece6da; stroke: #0e0f13; }
+.game .tz-played { display: none; }
+/* Chapter 2's triangles: they answer taps only in a level that asks for chords; lit like the notes */
+#gm-grid .gm-tri { fill: transparent; stroke: none; pointer-events: none; outline: none; -webkit-tap-highlight-color: transparent; }
+#gm-grid.chords .gm-tri { pointer-events: auto; cursor: pointer; }
+@media (hover: hover) { #gm-grid.chords .gm-tri:hover { fill: rgba(240, 180, 90, 0.12); } }
+#gm-grid .gm-tri.demo, #gm-grid .gm-tri.snd { fill: rgba(240, 180, 90, 0.38); }
+#gm-grid .gm-tri.ok { fill: rgba(74, 222, 128, 0.38); }
+#gm-grid .gm-tri.no { fill: rgba(248, 113, 113, 0.38); }
+.gm-tri-t { fill: #ece6da; font: 700 12px system-ui, sans-serif; pointer-events: none; }
 .gm-say { min-height: 3em; margin: 8px 0 4px; font-size: 15px; line-height: 1.4; }
 .gm-act { margin: 4px 0; }
 #gm-go { min-height: 48px; padding: 0 20px; white-space: nowrap; border-radius: 999px; border: 0; background: var(--major); color: var(--bg);
   font: 700 16px system-ui, sans-serif; cursor: pointer; }
 .gm-act button[hidden] { display: none; }
 @media (max-width: 420px) { .gm-side { grid-template-columns: minmax(0, 1fr); } }
+/* A phone on its side: the grid takes the whole height on the left, the words and buttons a column on the right;
+   in Just play the line of words goes (the grid says it all) */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.game:has(#gm-level:not([hidden])) { max-width: none; padding: 6px 12px 6px 64px; }
+  #gm-level:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); column-gap: 14px;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px - var(--gm-top)); }
+  #gm-level > * { grid-column: 2; }
+  #gm-level #gm-grid { grid-column: 1; grid-row: 1 / -1; height: 100%; }
+  #gm-level .gm-task { font-size: 18px; min-height: 0; }
+  #gm-level .gm-say { min-height: 0; font-size: 14px; }
+  #gm-level .gm-act { padding: 0; justify-content: flex-start; }
+  #gm-level.gm-play #gm-task { display: none; }
+  #gm-level.gm-play .gm-opts { flex-direction: column; align-items: flex-start; }
+}

@@ -183,6 +183,11 @@ the octave, quarter tones).
   Never skip them with `--no-verify` without the user's go-ahead. The terms it looks for live in
   the private folder (the song folders, `<private>/private_terms.txt`), never in the repository.
 
+- **Other languages.** Every page and script string shown on the site is translated in `docs/i18n/<lang>/` (method in
+  `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow
+  that language's own rules, `docs/i18n/<lang>/README.md` (in French: *tu* in prose, the infinitive on buttons, menus
+  and level titles, French typography, note names as letters) and its words for each notion, `docs/i18n/terms.tsv`.
+  A script's string is the literal first argument of `t(...)`, or it is not found.
 - No reproduction of copyrighted material: no song lyrics, no published scores or chord charts. For
   reference charts, the user types their own from a source they own (planned: bars + chords file
   and an aligner).

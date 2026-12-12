@@ -121,7 +121,7 @@ en: 6 · Your turn
 fr: 6 · À toi
 
 en: Tap, listen, <em>play</em>
-fr: Touche, écoute, <em>joue</em>
+fr: Écoute, essaie, <em>joue</em>
 
 en: Across the whole site, you can play with the elements and hear the result. To keep seeing the notes on a piano, click <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Or plug in a MIDI keyboard to play live.
 fr: Sur tout le site, tu peux jouer avec les éléments et entendre le résultat. Si tu veux continuer de voir les notes sur un piano, tu peux cliquer sur <strong>Instrument</strong> <span class="st-arrow" aria-hidden="true">↘</span>. Ou branche un clavier MIDI pour jouer en direct.

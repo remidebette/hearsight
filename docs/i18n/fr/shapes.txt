@@ -61,7 +61,7 @@ en: The shapes
 fr: Les formes
 
 en: Every chord is a root plus a <strong>shape</strong> on the Tonnetz. Tap any shape below, or tap a note to move its root.
-fr: Chaque accord est une fondamentale plus une <strong>forme</strong> sur le Tonnetz. Choisis une forme ci-dessous ou touche une note pour déplacer sa fondamentale.
+fr: Chaque accord est une fondamentale plus une <strong>forme</strong> sur le Tonnetz. Choisis une forme ci-dessous ou choisis une note pour déplacer sa fondamentale.
 
 en: More: the grid never moves
 fr: Pour aller plus loin : la grille ne bouge jamais
@@ -73,13 +73,13 @@ en: The shape
 fr: La forme
 
 en: The Tonnetz of the key, the chord chosen lit; tap a note to put the root there
-fr: Le Tonnetz de la tonalité, accord choisi éclairé ; touche une note pour y placer la fondamentale
+fr: Le Tonnetz de la tonalité, accord choisi éclairé ; choisis une note pour y placer la fondamentale
 
 en: Play
 fr: Jouer
 
 en: <strong class="fig-n">Figure A</strong> <b class="cap">Try</b> click maj7, 7, ø7, °7 and watch the shapes shift. Tap any note to move the root; try <em>Arpeggios</em> up top.
-fr: <strong class="fig-n">Figure A</strong> <b class="cap">Essaie</b> clique sur maj7, 7, ø7, °7 et regarde la forme se transformer. Touche une note pour déplacer la fondamentale ; teste <em>Arpèges</em> en haut.
+fr: <strong class="fig-n">Figure A</strong> <b class="cap">Essaie</b> clique sur maj7, 7, ø7, °7 et regarde la forme se transformer. Choisis une note pour déplacer la fondamentale ; teste <em>Arpèges</em> en haut.
 
 en: Seventh chords drawn as solids of a Tonnetz in three dimensions: E. Gollin, “Some Aspects of Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and 10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the moves between them as flips across an edge or a corner (pp. 199-200). The dominant and the half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009, p. 33. The flat drawing here and the rule that picks the most compact one (the least spread, then reaching right, then up) are our own drawing rule: no published standard for drawing a seventh chord on the flat grid was found; the nearest idea is HexaChord's, which draws a chord as the part of the grid its notes cover and places it to be compact and to move little from the chord before (L. Bigo, D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, read; their measure of compactness is not given there). The mirror twins and the triads inside are our own computations; all of it is proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>); the mirror is that of <a href="chains.html#mirror">figure 3c</a>.
 fr: Les accords de septième dessinés comme des solides d’un Tonnetz en trois dimensions : E. Gollin, « Some Aspects of Three-Dimensional Tonnetze », <em>Journal of Music Theory</em> 42/2 (1998), p. 196-198 (lu) : trois axes de 4, 7 et 10 demi-tons, les septièmes de dominante comme tétraèdres pointe en haut, les septièmes demi-diminuées pointe en bas, les mouvements entre eux comme des bascules à travers une arête ou un sommet (p. 199-200). La septième de dominante et la septième demi-diminuée qui partagent une arête : D. Tymoczko, « Three Conceptions of Musical Distance », <em>Bridges</em> 2009, p. 33. Le dessin à plat de cette page et la règle qui choisit le plus compact (le moins étalé, puis le plus à droite, puis le plus haut) sont notre propre règle de dessin : aucune norme publiée pour dessiner un accord de septième sur la grille plane n’a été trouvée ; l’idée la plus proche est celle d’HexaChord, qui dessine un accord comme la partie de la grille que couvrent ses notes et le place de façon compacte et en bougeant peu depuis l’accord précédent (L. Bigo, D. Ghisi, A. Spicher, M. Andreatta, <em>Computer Music Journal</em> 39/3, 2015, p. 16, lu ; leur mesure de compacité n’y est pas donnée). Les jumeaux en miroir et les triades contenues sont nos propres calculs ; tout cela est démontré dans la spécification (<a href="proofs.html#proved-shapes">preuves</a>) ; le miroir est celui de la <a href="chains.html#mirror">figure 3c</a>.
@@ -139,7 +139,7 @@ en: Notes kept
 fr: Notes gardées
 
 en: The Tonnetz of the key, the chord you are on lit; tap a note to put its root there
-fr: Le Tonnetz de la tonalité, accord en cours éclairé ; touche une note pour y placer sa fondamentale
+fr: Le Tonnetz de la tonalité, accord en cours éclairé ; choisis une note pour y placer sa fondamentale
 
 en: The chords you went through
 fr: Les accords parcourus
@@ -271,7 +271,7 @@ en: More: the measures, and what the voices do
 fr: Pour aller plus loin : les mesures, et ce que font les voix
 
 en: The lit shape is the chord you are on; it starts on the key's home seventh (Imaj7, or i7 in a minor key). Tap a note to move its root there, a shape button to change its shape, a row's “go” to make it the chord you are on: the new chord is drawn near the old one, so the arrows of ▶ show where each voice goes. ▶ plays that chord alone: play the one you are on first yourself to hear the change. The key's home chord keeps an orange outline inside its triangles. <strong>Half steps</strong> pairs each note with a note of the other chord, moved the shorter way, the pairing that moves least, and groups by the voice that moves most: first the chords where no voice moves more than a half step. Inside a group, by the half steps in all. <strong>Notes kept</strong> counts what the two share. A row's voices say each move (“B♭→A ↓½”); a note that both chords hold stays and is not listed.
-fr: La forme éclairée est l’accord en cours (au départ Imaj7, ou i7 en mineur). Touche une note pour déplacer la fondamentale, un bouton pour changer la forme, ou « aller » pour avancer ; ▶ écoute l’accord seul et montre le mouvement des voix. <strong>Demi-tons</strong> classe par le plus grand mouvement d’une voix, puis par total de demi-tons. <strong>Notes gardées</strong> compte les notes communes.
+fr: La forme éclairée est l’accord en cours (au départ Imaj7, ou i7 en mineur). Choisis une note pour déplacer la fondamentale, un bouton pour changer la forme, ou « aller » pour avancer ; ▶ écoute l’accord seul et montre le mouvement des voix. <strong>Demi-tons</strong> classe par le plus grand mouvement d’une voix, puis par total de demi-tons. <strong>Notes gardées</strong> compte les notes communes.
 
 en: The 75 chords are every set of four notes of the shapes maj7, 7, m7, m7♭5, °7, m(maj7) and add9 (a sixth is a minor seventh, a minor sixth a half-diminished seventh, so they are not counted twice). From C, the chords one voice a half step away (the others kept): Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1; two voices a half step each: 3, 13, 6, 13, 12, 6 and 6. These numbers are the same from every root.
 fr: Les 75 accords sont tous les ensembles de quatre notes des formes maj7, 7, m7, m7♭5, °7, m(maj7) et add9 (une sixte est une septième mineure, une sixte mineure une septième demi-diminuée, elles ne sont donc pas comptées deux fois). Depuis C, les accords à une voix d’un demi-ton (les autres gardées) : Cmaj7 3, C7 4 (Cmaj7, Cm7, Am7 = C6, C♯°7), Cm7 6, Cø7 4, C°7 8, Cm(maj7) 2, Cadd9 1 ; à deux voix d’un demi-ton chacune : 3, 13, 6, 13, 12, 6 et 6. Ces nombres sont les mêmes depuis chaque fondamentale.
@@ -310,7 +310,7 @@ en: The presets are written in a major key on the key's home note: ii7 V7 Imaj7 
 fr: Les grilles proposées sont écrites dans une tonalité majeure, sur sa tonique : ii7 V7 Imaj7 (le deux-cinq-un) ; ii7 ♭II7 Imaj7 (le même avec la substitution tritonique, la septième de dominante un demi-ton au-dessus de I qui partage le triton de V7) ; les sept septièmes de la tonalité l’une après l’autre par quintes descendantes, jusqu’à revenir à I ; I ♯i°7 ii7 (une septième diminuée de passage qui monte entre I et ii) ; Vsus4 V I (la quarte suspendue qui descend vers la tierce). Chaque enchaînement dit les notes gardées et le chemin de chaque autre voix ; un accord hors des sept notes de la tonalité est marqué par le mode le plus proche qui le contient, sur la même tonique, plus sombre ou plus clair de tant de degrés (aucun : aucun mode sur cette tonique ne le contient).
 
 en: <strong>The sevenths of a key</strong> stack every other note of the scale four times: in major Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, in natural minor i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Tap one to hear it and see it on the grid.
-fr: <strong>Les septièmes d’une tonalité</strong> empilent une note sur deux de la gamme : en majeur Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, en mineur naturel i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Touche-en une pour l’entendre et la voir sur la grille.
+fr: <strong>Les septièmes d’une tonalité</strong> empilent une note sur deux de la gamme : en majeur Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7, en mineur naturel i7 iiø7 ♭IIImaj7 iv7 v7 ♭VImaj7 ♭VII7. Joue-en une pour l’entendre et la voir sur la grille.
 
 en: <strong>Listen for</strong> (not yet heard by anyone): in the falling fifths, follow the top voice: does the line go down by steps? In I ♯i°7 ii7, the bass rises a half step twice; does the °7 sound like a passing chord? In Vsus4 V I, the fourth falls a half step to the third: where does the tension go?
 fr: <strong>Écoute</strong> (à écouter) : dans les quintes descendantes, suis la voix du haut. Descend-elle par degrés ? Dans I ♯i°7 ii7, le °7 sonne-t-il comme un passage ? Dans Vsus4 V I, où part la tension quand la quarte redescend sur la tierce ?
@@ -382,7 +382,7 @@ js: {chord}, {words}: {notes}.
 fr: {chord}, {words} : {notes}.
 
 js: {say} Tap a note to put the root there.
-fr: {say} Touche une note pour y placer la fondamentale.
+fr: {say} Choisis une note pour y placer la fondamentale.
 
 js: 1 note kept
 fr: 1 note gardée

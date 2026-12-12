@@ -24,8 +24,14 @@ fr: Moyen
 en: Hard
 fr: Difficile
 
-en: Chapter 1 · Intervals <small id="gm-count"></small>
-fr: Chapitre 1 · Les intervalles <small id="gm-count"></small>
+en: Scale shown
+fr: Gamme affichée
+
+en: Just play
+fr: Jouer librement
+
+en: A free Tonnetz to practise on: tap notes and chords, no questions.
+fr: Un Tonnetz libre pour s’exercer : joue des notes et des accords, sans questions.
 
 en: Review
 fr: Révision
@@ -39,8 +45,8 @@ fr: Entraîner mon oreille
 en: Hear a note, chord or loop, then find it on the grid. Coming soon.
 fr: Écoute une note, un accord ou une boucle, puis retrouve-les sur la grille. Bientôt disponible.
 
-en: Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.
-fr: Prochains mondes : les accords en triangles, les enchaînements et les tonalités en bandes. Envie de lire plutôt que jouer ? Ouvre <a href="change.html">la grille des accords</a> ou revois <a href="start.html">le tutoriel</a>.
+en: Coming next: chord moves, and keys as strips. Prefer to read? Try <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.
+fr: Prochains chapitres : les enchaînements et les tonalités en bandes. Envie de lire plutôt que jouer ? Ouvre <a href="change.html">la grille des accords</a> ou revois <a href="start.html">le tutoriel</a>.
 
 en: Back to levels
 fr: Retour aux niveaux
@@ -55,34 +61,34 @@ en: Start questions
 fr: Passer aux questions
 
 js: Tap the note a half step above {note}
-fr: Touche la note un demi-ton au-dessus de {note}
+fr: Joue la note un demi-ton au-dessus de {note}
 
 js: Tap the note a half step below {note}
-fr: Touche la note un demi-ton sous {note}
+fr: Joue la note un demi-ton sous {note}
 
 js: Tap {note} one octave higher
-fr: Touche le {note} une octave plus haut
+fr: Joue le {note} une octave plus haut
 
 js: Tap {note} one octave lower
-fr: Touche le {note} une octave plus bas
+fr: Joue le {note} une octave plus bas
 
 js: Tap the note a fifth above {note}
-fr: Touche la note une quinte au-dessus de {note}
+fr: Joue la note une quinte au-dessus de {note}
 
 js: Tap the note a fifth below {note}
-fr: Touche la note une quinte sous {note}
+fr: Joue la note une quinte sous {note}
 
 js: Tap the note a major third above {note}
-fr: Touche la note une tierce majeure au-dessus de {note}
+fr: Joue la note une tierce majeure au-dessus de {note}
 
 js: Tap the note a major third below {note}
-fr: Touche la note une tierce majeure sous {note}
+fr: Joue la note une tierce majeure sous {note}
 
 js: Tap the note a minor third above {note}
-fr: Touche la note une tierce mineure au-dessus de {note}
+fr: Joue la note une tierce mineure au-dessus de {note}
 
 js: Tap the note a minor third below {note}
-fr: Touche la note une tierce mineure sous {note}
+fr: Joue la note une tierce mineure sous {note}
 
 js: Half steps up
 fr: Demi-tons montants
@@ -180,29 +186,188 @@ fr: La petite tierce, en descendant
 js: Up-left drops by a minor third. Four in a row complete an octave lower.
 fr: En haut à gauche : une tierce mineure descendante. Quatre d’affilée descendent d’une octave.
 
+js: Play a tune
+fr: Jouer un air
+
+js: Short tunes, note by note
+fr: Des airs courts, note par note
+
+js: A tune is a path on the grid. Listen to this one, then play each tune from its first note, every note at its own height.
+fr: Un air est un chemin sur la grille. Écoute celui-ci, puis joue chaque air depuis sa première note, chaque note à sa hauteur.
+
 js: Chapter 1 quiz
 fr: Quiz · Chapitre 1
 
 js: 10 questions on every interval of Chapter 1
 fr: 10 questions sur tous les intervalles du chapitre 1
 
-js: {done} of {all} done
-fr: {done} sur {all} terminés
+js: Power chords
+fr: Accords de quinte
 
-js: Chapter 2 · Chords as triangles: unlocked, coming soon.
-fr: Chapitre 2 · Les accords en triangles : débloqué, bientôt disponible.
+js: A note and its fifth, together
+fr: Une note et sa quinte, ensemble
 
-js: Chapter 2 · Chords as triangles: 🔒 pass the final quiz to unlock.
-fr: Chapitre 2 · Les accords en triangles : 🔒 réussis le quiz final pour le débloquer.
+js: Two notes a fifth apart, played together: a power chord, neither major nor minor. On the grid it is a side going right. Tap a side to play its two notes.
+fr: Deux notes à une quinte, jouées ensemble : un accord de quinte (le power chord des guitaristes), ni majeur ni mineur. Sur la grille, c’est un côté vers la droite. Joue un côté pour entendre ses deux notes.
 
-js: Pass the quiz above or finish the earlier levels
-fr: Réussis le quiz au-dessus ou termine les niveaux précédents
+js: Two notes together
+fr: Deux notes ensemble
+
+js: A fifth, a major third, a minor third
+fr: Une quinte, une tierce majeure, une tierce mineure
+
+js: Every side of the grid is two notes that sound together: right a fifth, up-right a major third, down-right a minor third. Two sides joined make a triangle: a chord.
+fr: Chaque côté de la grille, ce sont deux notes qui sonnent ensemble : à droite une quinte, en haut à droite une tierce majeure, en bas à droite une tierce mineure. Deux côtés réunis forment un triangle : un accord.
+
+js: Major chords
+fr: Accords majeurs
+
+js: Three notes that sound bright
+fr: Trois notes qui sonnent clair
+
+js: A major chord is a triangle pointing up: its root, the major third up-right, the fifth to the right. Slide the triangle to any note and it stays major.
+fr: Un accord majeur est un triangle pointe en haut : sa fondamentale, la tierce majeure en haut à droite, la quinte à droite. Fais glisser le triangle sur n’importe quelle note : il reste majeur.
+
+js: Minor chords
+fr: Accords mineurs
+
+js: Three notes that sound darker
+fr: Trois notes qui sonnent plus sombre
+
+js: A minor chord is a triangle pointing down: its root, the minor third down-right, the fifth to the right. The same shape on any note is minor.
+fr: Un accord mineur est un triangle pointe en bas : sa fondamentale, la tierce mineure en bas à droite, la quinte à droite. La même forme sur n’importe quelle note est mineure.
+
+js: 10 questions on two notes, major and minor chords
+fr: 10 questions sur les paires de notes et les accords majeurs et mineurs
+
+js: Major or minor?
+fr: Majeur ou mineur ?
+
+js: Hear a chord, find its shape
+fr: Écoute un accord, trouve sa forme
+
+js: The same root, major (pointing up) then minor (pointing down). Only the third moves, by a half step.
+fr: La même fondamentale, en majeur (pointe en haut) puis en mineur (pointe en bas). Seule la tierce bouge, d’un demi-ton.
+
+js: Thirds of chords
+fr: Les tierces des accords
+
+js: Find the chord from its third
+fr: Trouve l’accord à partir de sa tierce
+
+js: In a major chord the third is up-right of the root, so from the third the root is down-left. In a minor chord the third is down-right of the root: the root is up-left.
+fr: Dans un accord majeur, la tierce est en haut à droite de la fondamentale : depuis la tierce, la fondamentale est en bas à gauche. Dans un accord mineur, la tierce est en bas à droite de la fondamentale : la fondamentale est en haut à gauche.
+
+js: Fifths of chords
+fr: Les quintes des accords
+
+js: Find the chord from its fifth
+fr: Trouve l’accord à partir de sa quinte
+
+js: The fifth is always right of the root, major or minor: the root is one step left. From there, the triangle pointing up is major, the one pointing down minor.
+fr: La quinte est toujours à droite de la fondamentale, en majeur comme en mineur : la fondamentale est un pas à gauche. De là, le triangle pointe en haut est majeur, celui pointe en bas mineur.
+
+js: Around one note
+fr: Autour d’une note
+
+js: Six chords share each note
+fr: Six accords partagent chaque note
+
+js: Every note is a corner of six triangles, three major and three minor. In each it is the root, the third or the fifth.
+fr: Chaque note est le coin de six triangles, trois majeurs et trois mineurs. Dans chacun, elle est la fondamentale, la tierce ou la quinte.
+
+js: Play a chord progression
+fr: Jouer un enchaînement d’accords
+
+js: A few chords, triangle by triangle
+fr: Quelques accords, triangle par triangle
+
+js: A progression is a walk between triangles. Listen to this one: each chord shares notes with the next, so the triangles stay close. Any copy of a chord will do.
+fr: Un enchaînement d’accords est une promenade entre triangles. Écoute celle-ci : chaque accord partage des notes avec le suivant, alors les triangles restent proches. N’importe quelle copie d’un accord convient.
+
+js: Chapter 2 quiz
+fr: Quiz · Chapitre 2
+
+js: 10 questions on every chord of Chapter 2
+fr: 10 questions sur tous les accords du chapitre 2
+
+js: Chapter 1 · Intervals
+fr: Chapitre 1 · Les intervalles
+
+js: Chapter 2 · Chords
+fr: Chapitre 2 · Les accords
+
+js: Just play
+fr: Jouer librement
+
+js: Tap a note or a chord to hear it.
+fr: Joue une note ou un accord pour l’entendre.
+
+js: The key's own
+fr: Celle de la tonalité
+
+js: Major
+fr: Majeure
+
+js: Minor
+fr: Mineure
+
+js: Dorian
+fr: Dorien
+
+js: Phrygian
+fr: Phrygien
+
+js: Lydian
+fr: Lydien
+
+js: Mixolydian
+fr: Mixolydien
+
+js: Locrian
+fr: Locrien
+
+js: Harmonic minor
+fr: Mineure harmonique
+
+js: Melodic minor
+fr: Mineure mélodique
+
+js: Major pentatonic
+fr: Pentatonique majeure
+
+js: Minor pentatonic
+fr: Pentatonique mineure
+
+js: Blues
+fr: Blues
+
+js: Whole tone
+fr: Par tons
+
+js: {note} minor
+fr: {note} mineur
+
+js: {note} major
+fr: {note} majeur
+
+js: Pass the quiz before it, or finish the earlier levels
+fr: Réussis le quiz qui le précède, ou termine les niveaux d’avant
 
 js: best {n}/{all}
 fr: record : {n}/{all}
 
-js: Chapter 1 · Level {n}
-fr: Chapitre 1 · Niveau {n}
+js: Back to the chapters
+fr: Retour aux chapitres
+
+js: {done} of {all} done
+fr: {done} sur {all} terminés
+
+js: Chapter 3 · Chord moves: coming soon.
+fr: Chapitre 3 · Les enchaînements d’accords : bientôt disponible.
+
+js: Chapter {c} · Level {n}
+fr: Chapitre {c} · Niveau {n}
 
 js: Back to the quiz
 fr: Retour au quiz
@@ -212,6 +377,117 @@ fr: Retour aux questions
 
 js: Start questions
 fr: Passer aux questions
+
+js: Twinkle, Twinkle, Little Star
+fr: Ah ! vous dirai-je, maman
+
+js: Au clair de la lune
+fr: Au clair de la lune
+
+js: Frère Jacques
+fr: Frère Jacques
+
+js: Twinkle, Twinkle, the end
+fr: Ah ! vous dirai-je, maman, la fin
+
+js: Ode to Joy
+fr: L’Hymne à la joie
+
+js: Back to the lesson?
+fr: Revoir la leçon ?
+
+js: Play {name}: {notes}
+fr: Joue {name} : {notes}
+
+js: Play the chords {chords}
+fr: Joue les accords {chords}
+
+js: Tap the major chord with {note} as its root
+fr: Joue l’accord majeur dont {note} est la fondamentale
+
+js: Tap the major chord with {note} as its third
+fr: Joue l’accord majeur dont {note} est la tierce
+
+js: Tap the major chord with {note} as its fifth
+fr: Joue l’accord majeur dont {note} est la quinte
+
+js: Tap the minor chord with {note} as its root
+fr: Joue l’accord mineur dont {note} est la fondamentale
+
+js: Tap the minor chord with {note} as its third
+fr: Joue l’accord mineur dont {note} est la tierce
+
+js: Tap the minor chord with {note} as its fifth
+fr: Joue l’accord mineur dont {note} est la quinte
+
+js: Major or minor? Tap the chord you hear on {note}
+fr: Majeur ou mineur ? Joue l’accord que tu entends sur {note}
+
+js: Tap the minor chord on {note}
+fr: Joue l’accord mineur sur {note}
+
+js: Tap the major chord on {note}
+fr: Joue l’accord majeur sur {note}
+
+js: Hear it again
+fr: Réécouter
+
+js: Play the power chord on {note}
+fr: Joue l’accord de quinte sur {note}
+
+js: Play {note} with the fifth above it
+fr: Joue {note} avec sa quinte au-dessus
+
+js: Play {note} with the major third above it
+fr: Joue {note} avec sa tierce majeure au-dessus
+
+js: Play {note} with the minor third above it
+fr: Joue {note} avec sa tierce mineure au-dessus
+
+js: That's {got}. Listen: yours, then {want}. Try again.
+fr: C’est {got}. Écoute : le tien, puis {want}. Réessaie.
+
+js: Yes, {want}.
+fr: Oui, {want}.
+
+js: That's it, {want}.
+fr: C’est bien {want}.
+
+js: Next
+fr: Suivant
+
+js: See results
+fr: Voir le résultat
+
+js: That's {got}, but in another octave. Listen: yours, then the next note. Try again.
+fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis la suivante. Réessaie.
+
+js: That's {got}. The next note is {want}. Listen: yours, then it. Try again.
+fr: C’est {got}. La note suivante est {want}. Écoute : ta note, puis elle. Réessaie.
+
+js: Yes, the whole tune.
+fr: Oui, tout l’air.
+
+js: That's it, the whole tune.
+fr: C’est ça, tout l’air.
+
+js: That's {got}. The next chord is {want}. Listen: yours, then it. Try again.
+fr: C’est {got}. L’accord suivant est {want}. Écoute : le tien, puis lui. Réessaie.
+
+js: Yes, the whole progression.
+fr: Oui, tout l’enchaînement.
+
+js: That's it, the whole progression.
+fr: C’est ça, tout l’enchaînement.
+
+js: the chord you heard
+fr: l’accord entendu
+
+js: It points down: root, minor third down-right, fifth to the right.
+fr: Il pointe en bas : fondamentale, tierce mineure en bas à droite, quinte à droite.
+
+js: It points up: root, major third up-right, fifth to the right.
+fr: Il pointe en haut : fondamentale, tierce majeure en haut à droite, quinte à droite.
 
 js: Octave up: three steps up-right, or four right and four rows down.
 fr: Octave montante : trois pas en haut à droite, ou quatre à droite et quatre rangées plus bas.
@@ -233,21 +509,6 @@ fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis {from
 
 js: That's {got}. Listen: yours, then {from} to {want}. Try again.
 fr: C’est {got}. Écoute : ta note, puis {from} vers {want}. Réessaie.
-
-js: Back to the lesson?
-fr: Revoir la leçon ?
-
-js: Yes, {want}.
-fr: Oui, {want}.
-
-js: That's it, {want}.
-fr: C’est bien {want}.
-
-js: Next
-fr: Suivant
-
-js: See results
-fr: Voir le résultat
 
 js: Done: {n} of {all} on the first try.
 fr: Terminé : {n} sur {all} du premier coup.
@@ -271,15 +532,12 @@ js: Back to levels
 fr: Retour aux niveaux
 
 js: Tap ↺ again to reset this level's score.
-fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
+fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
 
 # Gone from the page: translations kept for reuse, dropped at the next update
 
-en: Back to the lesson
-fr: Revoir la leçon
-
-en: Lesson
-fr: Leçon
+js: 10 questions on major and minor chords
+fr: 10 questions sur les accords majeurs et mineurs
