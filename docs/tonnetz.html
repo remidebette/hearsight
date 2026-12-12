@@ -62,7 +62,7 @@ try {
 <button type="button" data-sh="0,-1" aria-label="A major third down" title="A major third down"></button>
 <button type="button" data-sh="1,-1" aria-label="A minor third up" title="A minor third up"></button>
 <button type="button" id="gm-shift0" aria-label="Back to the key in the middle" title="Back to the key in the middle">↺</button>
-<button type="button" id="gm-fav" aria-pressed="false" aria-label="Keep this place as my favourite" title="Keep this place as my favourite">☆</button>
+<button type="button" id="gm-fav" aria-label="Hold to keep this place as my favourite" title="Hold to keep this place as my favourite">☆</button>
 </div>
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
@@ -806,22 +806,28 @@ TheoryPages.run(function (g) {
     b.innerHTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4.5 0H3M0.5 -3.5L4.5 0L0.5 3.5"/></svg>';
     b.onclick = () => moveGrid([shift[0] + a, shift[1] + c]);
   }
-  // A favourite place (☆, kept with the progress): ↺ then goes back to it rather than to the middle; ★ again forgets it
+  // A favourite place, kept with the progress: a hold on ☆ keeps where the grid is as the favourite (★ then), a tap on
+  // ★ goes back to it; ↺ always goes back to the grid of the key, its home note in the middle
   const isFav = () => !!saved.fav && saved.fav[0] === shift[0] && saved.fav[1] === shift[1];
-  const home0 = () => saved.fav || [0, 0];
   function favLook() {
-    const on = isFav(), back = home0(), fav = $("gm-fav"), zero = $("gm-shift0");
-    fav.textContent = on ? "★" : "☆";
-    fav.setAttribute("aria-pressed", String(on));
-    const f = on ? t("Forget this favourite place") : t("Keep this place as my favourite");
+    const fav = $("gm-fav"), f = saved.fav ? t("Back to my favourite place (hold to keep this one instead)")
+      : t("Hold to keep this place as my favourite");
+    fav.textContent = saved.fav ? "★" : "☆";
+    fav.classList.toggle("here", isFav());
     fav.title = f; fav.setAttribute("aria-label", f);
-    const z = saved.fav ? t("Back to my favourite place") : t("Back to the key in the middle");
-    zero.title = z; zero.setAttribute("aria-label", z);
-    zero.disabled = shift[0] === back[0] && shift[1] === back[1];
+    $("gm-shift0").disabled = !(shift[0] || shift[1]);
   }
-  $("gm-fav").onclick = () => { saved.fav = isFav() ? null : shift.slice(); save(); favLook(); };
-  $("gm-shift0").onclick = () => moveGrid(home0());
-  if (saved.fav) shift = saved.fav.slice();   // Just play opens on the favourite place
+  {
+    const fav = $("gm-fav");
+    let timer = 0, held = false;
+    const keep = () => { held = true; saved.fav = shift.slice(); save(); favLook(); fav.classList.add("kept");
+      setTimeout(() => fav.classList.remove("kept"), 400); };
+    fav.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(keep, 550); });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) fav.addEventListener(type, () => clearTimeout(timer));
+    fav.addEventListener("contextmenu", (e) => e.preventDefault());
+    fav.onclick = () => { if (held) { held = false; return; } if (saved.fav) moveGrid(saved.fav.slice()); };
+  }
+  $("gm-shift0").onclick = () => moveGrid([0, 0]);
   favLook();
   $("gm-scale").replaceChildren(...SCALES.map(([v, label]) => new Option(label, v)));
   $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); paint(); };
