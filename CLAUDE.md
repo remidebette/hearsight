@@ -180,7 +180,8 @@ the octave, quarter tones).
 - The git hooks check this on every commit and push (`.githooks/`, `git config core.hooksPath
   .githooks` once per clone): `scripts/commit_guard.py` on the staged changes and the message, the
   quick checks the pushed changes concern before a push (`quick_check.py --push`; all of them for a push to main,
-  `HEARSIGHT_ALL_CHECKS=1` for all on a branch). Run all of them before a milestone or a merge. Run `commit_guard.py --range main..BRANCH` before merging a branch.
+  `HEARSIGHT_ALL_CHECKS=1` for all on a branch; a check whose files are as when it last passed is not run again,
+  `--fresh` runs it). Run all of them before a milestone or a merge. Run `commit_guard.py --range main..BRANCH` before merging a branch.
   Never skip them with `--no-verify` without the user's go-ahead. The terms it looks for live in
   the private folder (the song folders, `<private>/private_terms.txt`), never in the repository.
 
