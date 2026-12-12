@@ -65,6 +65,8 @@ Usage:
   uv run scripts/quick_check.py --push [--dry-run] < (git's pre-push lines)
       the pre-push hook's: only the checks concerned by what is pushed (--dry-run: say which, run none)
   --fresh with either: run also the checks whose files are as when they last passed
+  python3 scripts/quick_check.py --listed .github/workflows/quick-checks.yml
+      whether the workflow's jobs name every check once (its own job; needs no package)
 """
 
 import argparse
@@ -287,7 +289,17 @@ def main():
     ap.add_argument("--push", action="store_true", help="the pre-push hook's: git's lines on stdin, only the checks concerned")
     ap.add_argument("--dry-run", action="store_true", help="with --changed or --push: say which checks would run, run none")
     ap.add_argument("--fresh", action="store_true", help="with --changed or --push: run also what passed on the same files")
+    ap.add_argument("--listed", type=Path, metavar="WORKFLOW",
+                    help="say whether every check is named once on the `checks:` lines of a workflow file, and stop")
     args = ap.parse_args()
+    if args.listed:
+        words = re.findall(r'"([^"]+)"|([\w-]+)', " ".join(m[1] for m in re.finditer(
+            r"^[ \t]*checks:[ \t]*(\S.*)$", args.listed.read_text(encoding="utf-8"), re.M)).replace("'", " "))
+        found = sorted(a or b for a, b in words)
+        print(f"{args.listed}: {len(found)} checks named" + ("" if found == sorted(CHECKS) else
+              f", not each of the {len(CHECKS)} once (missing: {sorted(set(CHECKS) - set(found))}, "
+              f"unknown or twice: {sorted(x for x in found if x not in CHECKS or found.count(x) > 1)})"))
+        sys.exit(found != sorted(CHECKS))
     names = args.only or list(CHECKS)
     now = digests(names)   # before anything runs: what the checks are about to read
     if (args.changed is not None or args.push) and not os.environ.get("HEARSIGHT_ALL_CHECKS"):
