@@ -17,7 +17,7 @@ GUIDE_SOUNDS[name] = {midi note: base64 mp3}; nothing of it is committed.
 
 Usage:
   uv run scripts/guide_sounds.py                      # piano, electric piano, strings -> out/guide_sounds/
-  uv run scripts/guide_sounds.py --low 24 --high 96   # the notes kept, the default (MIDI numbers; C4 = 60)
+  uv run scripts/guide_sounds.py --low 21 --high 108  # the notes kept, the default (MIDI numbers; C4 = 60)
   uv run scripts/guide_sounds.py --out DIR --sounds piano
 """
 
@@ -62,10 +62,13 @@ def table(text: str) -> dict[str, str]:
 
 
 def cut(notes: dict[str, str], low: int, high: int) -> dict[int, str]:
-    """{midi: base64 mp3} for the notes low..high, each checked to decode to an mp3."""
+    """{midi: base64 mp3} for the notes low..high the soundfont has (a missing one is left out: the player plays it on
+    the nearest one, retuned), each checked to decode to an mp3."""
     kept = {}
     for midi in range(low, high + 1):
-        uri = notes[NAMES[midi % len(NAMES)] + str(midi // len(NAMES) - 1)]
+        uri = notes.get(NAMES[midi % len(NAMES)] + str(midi // len(NAMES) - 1))
+        if uri is None:
+            continue
         if not uri.startswith(PREFIX):
             raise ValueError(f"note {midi}: not an mp3 data URI")
         data = uri[len(PREFIX):]
@@ -79,9 +82,10 @@ def cut(notes: dict[str, str], low: int, high: int) -> dict[int, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "out" / "guide_sounds")
-    # C1 to C7, for the game's moved grid; the pages decode 36 to 79 when they load (docs/guide_sound.js KEPT)
-    ap.add_argument("--low", type=int, default=24)
-    ap.add_argument("--high", type=int, default=96)
+    # the whole soundfont (A0 to C8), for the game's moved grid; the pages decode 36 to 79 when they load
+    # (docs/guide_sound.js KEPT), and the player plays a note up to an octave past either end on the nearest one, retuned
+    ap.add_argument("--low", type=int, default=21)
+    ap.add_argument("--high", type=int, default=108)
     ap.add_argument("--sounds", nargs="+", choices=sorted(SOUNDS), default=sorted(SOUNDS))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -93,7 +97,7 @@ def main() -> None:
                 f"window.GUIDE_SOUNDS[{json.dumps(name)}] = {json.dumps(notes, separators=(',', ':'))};\n")
         path = args.out / f"{name}.js"
         path.write_text(text, encoding="utf-8", newline="\n")
-        print(f"{name}: {len(notes)} notes, {len(text) // 1024} KB -> {path}")
+        print(f"{name}: {len(notes)} notes ({min(notes)} to {max(notes)}), {len(text) // 1024} KB -> {path}")
 
 
 if __name__ == "__main__":

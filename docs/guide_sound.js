@@ -82,7 +82,7 @@ var GuideSound = (function () {
   const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["synth", "Simple synth"]];
   const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
   // The notes decoded when a page loads, among those the cut files beside the pages hold (scripts/guide_sounds.py's
-  // default, --low 24 --high 96: the octave or so beyond either end only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
+  // default, --low 21 --high 108, the whole soundfont: the outer notes only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
   // not outlive the page, and a note not yet decoded plays its chord on the synth
   const KEPT = Array.from({ length: 79 - 36 + 1 }, (_, i) => 36 + i);
   // Bass, the other notes. These samples peak near -20 dB: set so that a chord is about as loud as the synth's

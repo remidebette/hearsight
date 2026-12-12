@@ -2256,7 +2256,8 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
 - **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
   its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
   transpose; each arrow slides the notes the way it points), and ↺ brings it back; pitch goes with the grid (no octave
-  fold), at most three octaves either way; places outside the sounds' notes (MIDI 24 to 96, C1 to C7; the files hold that, pages still decode only 36 to 79 on load, the rest when the moved grid shows it) are greyed and silent.
+  fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
+  files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
 - Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
   the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
   builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.

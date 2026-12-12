@@ -203,11 +203,11 @@ TheoryPages.run(function (g) {
   // a third higher or lower, the window sliding over the endless grid, its pitch going with it (no octave fold: a
   // place left of another is always lower). At most SHIFT_MAX half steps either way, so every note stays audible.
   let shift = [0, 0];
-  const SHIFT_MAX = 36;
-  // the notes the guides' sound files hold (scripts/guide_sounds.py, MIDI 24 to 96, C1 to C7): in Just play a place
-  // outside them is greyed and stays silent, as are the chords through it; those beyond the ones every page decodes
-  // (36 to 79) are decoded when the moved grid shows them
-  const PLAYABLE = [24, 96];
+  const SHIFT_MAX = 48;
+  // the notes the guides' sound files hold, the whole piano (scripts/guide_sounds.py: A0 to C8, MIDI 21 to 108): in
+  // Just play a place outside them is greyed and stays silent, as are the chords through it; those beyond the ones
+  // every page decodes (36 to 79) are decoded when the moved grid shows them
+  const PLAYABLE = [21, 108];
   const moved = (sh) => FIFTH[2] * sh[0] + MAJ3[2] * sh[1];
   function build() {
     nodes = []; at = new Map(); tris = []; triAt = new Map();
