@@ -136,7 +136,7 @@ language, are in `docs/i18n/terms.tsv`; `terms fr` lists the translations that u
 `scripts/commit_guard.py` checks the staged changes and the message against the content rules (the
 private song folders' names in `<private>/songs/`, the terms of `<private>/private_terms.txt`, your e-mail address,
 data and binary files); before each push, `scripts/quick_check.py --push` runs the checks the pushed changes concern (all of them for a push to
-main, or with `HEARSIGHT_ALL_CHECKS=1`). Before merging a branch:
+main, or with `HEARSIGHT_ALL_CHECKS=1`), less those whose files are as when they last passed (noted in `out/quick_check_passed.json`). Before merging a branch:
 `uv run --no-sync scripts/commit_guard.py --range main..BRANCH`.
 
 **The private folder** (optional). The real test songs and everything that names or scores them stay apart from

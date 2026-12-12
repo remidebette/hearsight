@@ -48,6 +48,14 @@ it what is pushed, and each branch is compared with what the remote already has 
 origin/main). A push to main runs them all, as does anything it cannot compare, and HEARSIGHT_ALL_CHECKS=1.
 Before a milestone, a merge or when in doubt: run it with no option (all 14).
 
+Not again what already passed (--changed, --push). A check that passes is noted in out/quick_check_passed.json with
+a digest of what it read: the content of every file it watches (as above, in the working tree), of the files that
+run every check, and the Python, Node and Lean found. With --changed or --push, a check concerned by the change whose
+digest is still the one noted is not run again ("same as when it last passed"): a second push after a small fix runs
+only what the fix touches. A run with no option runs every check whatever is noted (and notes those that pass);
+--fresh does so with --changed or --push too. What it cannot see: a file a check reads that is neither imported nor
+in WATCH (then add it there), and packages installed by hand at other versions than the lock files'.
+
 Usage:
   uv run scripts/quick_check.py [--only NAME ...] [--one-by-one]
       exit code: the number of checks that fail
@@ -56,6 +64,7 @@ Usage:
       working tree's changes and new files included
   uv run scripts/quick_check.py --push [--dry-run] < (git's pre-push lines)
       the pre-push hook's: only the checks concerned by what is pushed (--dry-run: say which, run none)
+  --fresh with either: run also the checks whose files are as when they last passed
   python3 scripts/quick_check.py --listed .github/workflows/quick-checks.yml
       whether the workflow's jobs name every check once (its own job; needs no package)
 """
@@ -63,8 +72,11 @@ Usage:
 import argparse
 import ast
 import fnmatch
+import hashlib
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -110,6 +122,7 @@ WATCH = {
 # A change to these runs every check: how they are run, and what they run with
 EVERYTHING = ["scripts/quick_check.py", ".githooks/", "pyproject.toml", "uv.lock", "package.json", "package-lock.json"]
 PATHS = [ROOT, ROOT / "scripts", ROOT / "models" / "band", ROOT / "models" / "sep"]   # where `import x` finds ours
+PASSED = ROOT / "out" / "quick_check_passed.json"   # {check: the digest of what it read when it last passed}
 ZERO = "0" * 40   # git's name for no commit (a branch created or deleted)
 COUNT = re.compile(r"(\d+)/(\d+) as expected")  # a count a script prints: short of its total, the check fails
 TAIL = 25  # lines of a failing check's output shown
@@ -229,6 +242,43 @@ def pushed(lines):
     return sorted(files)
 
 
+def digests(names):
+    """{check: a digest of what it reads now}: the content of each file of the working tree it watches (its script's
+    imports and WATCH) or that runs every check, with its path, and the tools found (this Python, node, lake). None
+    for all when git cannot list the files."""
+    files = git("ls-files", "--cached", "--others", "--exclude-standard")
+    if files is None:
+        return dict.fromkeys(names)
+    tools = f"{sys.version}|{shutil.which('node')}|{shutil.which('lake')}"
+    content: dict[str, bytes] = {}
+
+    def of(path):
+        if path not in content:
+            try:
+                content[path] = hashlib.sha256((ROOT / path).read_bytes()).digest()
+            except OSError:   # listed but deleted in the working tree
+                content[path] = b"gone"
+        return content[path]
+    out = {}
+    for name in names:
+        own = set() if CHECKS[name][0] == "-m" else imports(CHECKS[name][0])
+        h = hashlib.sha256(tools.encode())
+        for f in sorted(set(files)):
+            if f in own or any(watched(p, f) for p in WATCH[name] + EVERYTHING):
+                h.update(f.encode() + b"\0" + of(f))
+        out[name] = h.hexdigest()
+    return out
+
+
+def noted():
+    """What PASSED holds, {} when it is missing or unreadable."""
+    try:
+        got = json.loads(PASSED.read_text(encoding="utf-8"))
+        return got if isinstance(got, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -238,6 +288,7 @@ def main():
                     help="only the checks concerned by the files changed since REV (default: the merge base with origin/main)")
     ap.add_argument("--push", action="store_true", help="the pre-push hook's: git's lines on stdin, only the checks concerned")
     ap.add_argument("--dry-run", action="store_true", help="with --changed or --push: say which checks would run, run none")
+    ap.add_argument("--fresh", action="store_true", help="with --changed or --push: run also what passed on the same files")
     ap.add_argument("--listed", type=Path, metavar="WORKFLOW",
                     help="say whether every check is named once on the `checks:` lines of a workflow file, and stop")
     args = ap.parse_args()
@@ -250,6 +301,7 @@ def main():
               f"unknown or twice: {sorted(x for x in found if x not in CHECKS or found.count(x) > 1)})"))
         sys.exit(found != sorted(CHECKS))
     names = args.only or list(CHECKS)
+    now = digests(names)   # before anything runs: what the checks are about to read
     if (args.changed is not None or args.push) and not os.environ.get("HEARSIGHT_ALL_CHECKS"):
         files = pushed(sys.stdin.read().splitlines()) if args.push else changed_since(args.changed or None)
         if files is None:
@@ -264,6 +316,12 @@ def main():
                   + (f" (skipped: {', '.join(skipped)})" if skipped else ""))
             for n in names:
                 print(f"     {n:<11}{why[n]}")
+        if not args.fresh:
+            before = noted()
+            same = [n for n in names if now[n] and before.get(n) == now[n]]
+            names = [n for n in names if n not in same]
+            if same:
+                print(f"same as when it last passed, not run again: {', '.join(same)}")
         if args.dry_run or not names:
             sys.exit(0)
     start = time.perf_counter()
@@ -275,6 +333,11 @@ def main():
         print(f"{'ok  ' if passed else 'FAIL'} {name:<11}{seconds:>6.1f} s  {summary}")
         if not passed:
             print("\n".join("       " + line for line in lines[-TAIL:]))
+    after = digests(names)   # a file edited during the run: its check's pass is not noted
+    ok = {name: now[name] for name, passed, *_ in results if passed and now[name] and after[name] == now[name]}
+    kept = {n: d for n, d in noted().items() if n in CHECKS and n not in names}
+    PASSED.parent.mkdir(exist_ok=True)
+    PASSED.write_text(json.dumps({**kept, **ok}, indent=1) + "\n", encoding="utf-8")
     print(f"{len(names) - fails}/{len(names)} checks pass ({time.perf_counter() - start:.0f} s)")
     sys.exit(fails)
 
