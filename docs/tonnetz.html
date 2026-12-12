@@ -34,11 +34,11 @@ try {
   <h1>Learn the note grid</h1>
   <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
-<button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and triangles, no questions.</span></button>
 <div class="gm-optbox" id="gm-optbox">
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
 <div class="gm-opts"><label>Key <select id="gm-key"></select></label><label>Scale shown <select id="gm-scale"></select></label></div>
 </div>
+<button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and triangles, no questions.</span></button>
 <div id="gm-chapters"></div>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
@@ -320,14 +320,18 @@ TheoryPages.run(function (g) {
     if (!level || phase === "end" || !results.length && !(q && !q.done && !q.first)) return;
     saved.runs[level.id] = results.concat(q && !q.done && !q.first ? [false] : []); save();
   }
-  function home() {
+  // Home: the chapters as cards; a chapter opened (ch) shows its levels, with a way back to the chapters
+  function home(ch) {
     hush(true); keep(); level = null;
-    if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    const tag = ch ? "#chapter-" + ch : "";
+    if (location.hash !== tag) try { history.replaceState(null, "", location.pathname + location.search + tag); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
+    $("gm-home").classList.toggle("gm-inch", !!ch);
     options(false);
     const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
     const nextUp = after < LEVELS.length && !locked(after) ? after
       : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
+    const levelsOf = (n) => LEVELS.map((l, k) => k).filter((k) => chOf(LEVELS[k]) === n);
     const item = (l, k) => {
       const li = document.createElement("li"), b = li.appendChild(document.createElement("button")), s = saved.levels[l.id] || {};
       b.type = "button";
@@ -339,21 +343,43 @@ TheoryPages.run(function (g) {
       b.querySelector(".gm-n").style.setProperty("--gm-p", String(Math.round(100 * (s.best || 0) / count(l))));
       b.querySelector(".gm-n").textContent = shut ? "🔒" : s.done ? "✓" : l.quiz ? "?" : String(inCh(k));
       b.querySelector("b").textContent = l.title;
-      b.querySelector("small").textContent = shut ? t("Pass the quiz above or finish the earlier levels")
+      b.querySelector("small").textContent = shut ? t("Pass the quiz before it, or finish the earlier levels")
         : s.done ? l.sub + " · " + t("best {n}/{all}", { n: s.best, all: count(l) }) : l.sub;
       b.onclick = () => open(k);
       return li;
     };
-    // each chapter: its title, how many of its levels are done, its levels
-    $("gm-chapters").replaceChildren(...CHAPTERS.flatMap((ch) => {
-      const ks = LEVELS.map((l, k) => k).filter((k) => chOf(LEVELS[k]) === ch.n);
-      const h = document.createElement("h2"), ol = document.createElement("ol");
-      h.id = "chapter-" + ch.n; h.textContent = ch.title + " ";
+    if (ch) {
+      // one chapter: back to the chapters, its title, its levels
+      const c = CHAPTERS.find((x) => x.n === ch), ks = levelsOf(ch);
+      const head = document.createElement("div"), back = head.appendChild(document.createElement("button"));
+      const h = head.appendChild(document.createElement("h2")), ol = document.createElement("ol");
+      head.className = "gm-chhead"; back.type = "button"; back.textContent = "←";
+      back.setAttribute("aria-label", t("Back to the chapters")); back.onclick = () => home();
+      h.id = "chapter-" + ch; h.textContent = c.title + " ";
       h.appendChild(document.createElement("small")).textContent = t("{done} of {all} done", { done: ks.filter((k) => isDone(LEVELS[k])).length, all: ks.length });
       ol.className = "gm-levels"; ol.replaceChildren(...ks.map((k) => item(LEVELS[k], k)));
-      return [h, ol];
-    }));
-    $("gm-world2").textContent = t("Chapter 3 · Chord moves: coming soon.");
+      $("gm-chapters").replaceChildren(head, ol);
+      $("gm-world2").textContent = "";
+    } else {
+      // the chapters: each a card with how many of its levels are done, filling its circle
+      const ol = document.createElement("ol");
+      ol.className = "gm-levels gm-chaps";
+      ol.replaceChildren(...CHAPTERS.map((c) => {
+        const ks = levelsOf(c.n), done = ks.filter((k) => isDone(LEVELS[k])).length;
+        const li = document.createElement("li"), b = li.appendChild(document.createElement("button"));
+        b.type = "button";
+        b.className = [done === ks.length && "done", ks.includes(nextUp) && "now"].filter(Boolean).join(" ");
+        b.innerHTML = '<span class="gm-n"></span><span class="gm-t"><b></b><small></small></span>';
+        b.querySelector(".gm-n").style.setProperty("--gm-p", String(Math.round(100 * done / ks.length)));
+        b.querySelector(".gm-n").textContent = done === ks.length ? "✓" : String(c.n);
+        b.querySelector("b").textContent = c.title;
+        b.querySelector("small").textContent = t("{done} of {all} done", { done, all: ks.length });
+        b.onclick = () => { home(c.n); window.scrollTo(0, 0); };
+        return li;
+      }));
+      $("gm-chapters").replaceChildren(ol);
+      $("gm-world2").textContent = t("Chapter 3 · Chord moves: coming soon.");
+    }
   }
   function dots() {
     $("gm-dots").replaceChildren(...Array.from({ length: count(level) }, (_, k) => {
@@ -365,7 +391,7 @@ TheoryPages.run(function (g) {
   // The options (difficulty, key, scale lit): on the home screen, and above the grid in Just play
   function options(inPlay) {
     const box = $("gm-optbox");
-    if (inPlay) $("gm-optslot").appendChild(box); else $("gm-free").after(box);
+    if (inPlay) $("gm-optslot").appendChild(box); else $("gm-free").before(box);
     for (const el of [$("gm-dots"), $("gm-reset"), $("gm-go").parentElement]) el.hidden = inPlay;   // no questions to count
     $("gm-level").classList.toggle("gm-play", inPlay);
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
@@ -657,18 +683,21 @@ TheoryPages.run(function (g) {
     dots();
     const k = LEVELS.indexOf(level);
     if (!ok) return go(t("Try again"), () => open(k));
-    go(k + 1 < LEVELS.length ? t("Next level") : t("Back to levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home()));
+    go(k + 1 < LEVELS.length ? t("Next level") : t("Back to levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home(chOf(LEVELS[k]))));
   }
 
   for (const b of document.querySelectorAll(".gm-modes button")) {
-    b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(); paint(); };
+    b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(chapterShown()); paint(); };
   }
   $("gm-free").onclick = openFree;
   $("gm-scale").replaceChildren(...SCALES.map(([v, label]) => new Option(label, v)));
   $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); paint(); };
   // the key: the bar's, changed from here too
   $("gm-key").onchange = (e) => { const bar = $("pl-tonic"); bar.value = e.target.value; bar.dispatchEvent(new Event("change")); };
-  $("gm-back").onclick = home;
+  // the chapter on screen (home), from the address
+  const chapterShown = () => { const m = /^#chapter-(\d+)$/.exec(location.hash); return m && CHAPTERS.some((c) => c.n === +m[1]) ? +m[1] : null; };
+  // back from a level: to its chapter; from Just play: to the chapters
+  $("gm-back").onclick = () => home(level && !level.free ? chOf(level) : null);
   window.addEventListener("pagehide", keep);
   // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
   let resetAsk = 0;
@@ -695,7 +724,7 @@ TheoryPages.run(function (g) {
   const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
   if (location.hash === "#" + FREE.id) openFree();
   else if (atHash >= 0 && !locked(atHash)) open(atHash);
-  else home();
+  else home(chapterShown());
 });
 </script>
 </body>

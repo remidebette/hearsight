@@ -947,6 +947,14 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-levels .quiz { border-width: 2px; border-style: dashed; }
 .gm-levels .now { border-color: var(--major); }
 .gm-levels button:disabled { opacity: 0.5; cursor: default; border-color: var(--line); }
+/* a chapter opened: its levels alone, a way back to the chapters */
+.gm-inch > header, .gm-inch .gm-free, .gm-inch .gm-optbox, .gm-inch .gm-side, .gm-inch .gm-more, .gm-inch .gm-world2 { display: none; }
+.gm-chhead { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+.gm-chhead h2 { margin: 0; }
+.gm-chhead button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font-size: 20px; cursor: pointer; }
+.gm-chaps { margin-top: 14px; }
+.gm-chaps .gm-t b { font-size: 17px; }
 .gm-world2 { margin: 14px 0 0; font-weight: 600; color: var(--muted); }
 .gm-levels .done .gm-n { color: var(--major); }
 .gm-t { display: flex; flex-direction: column; }

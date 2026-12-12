@@ -12,12 +12,6 @@ fr: Apprendre la grille des notes
 en: Short levels, unlocked by quizzes.<br>Tap any note to hear it.
 fr: Des niveaux courts, débloqués par des quiz.<br>Joue une note pour l’entendre.
 
-en: Just play
-fr: Jouer librement
-
-en: A free Tonnetz to practise on: tap notes and triangles, no questions.
-fr: Un Tonnetz libre pour s’exercer : touche des notes et des triangles, sans questions.
-
 en: Difficulty
 fr: Difficulté
 
@@ -32,6 +26,12 @@ fr: Difficile
 
 en: Scale shown
 fr: Gamme affichée
+
+en: Just play
+fr: Jouer librement
+
+en: A free Tonnetz to practise on: tap notes and triangles, no questions.
+fr: Un Tonnetz libre pour s’exercer : touche des notes et des triangles, sans questions.
 
 en: Review
 fr: Révision
@@ -333,11 +333,14 @@ fr: {note} mineur
 js: {note} major
 fr: {note} majeur
 
-js: Pass the quiz above or finish the earlier levels
-fr: Réussis le quiz au-dessus ou termine les niveaux précédents
+js: Pass the quiz before it, or finish the earlier levels
+fr: Réussis le quiz qui le précède, ou termine les niveaux d’avant
 
 js: best {n}/{all}
 fr: record : {n}/{all}
+
+js: Back to the chapters
+fr: Retour aux chapitres
 
 js: {done} of {all} done
 fr: {done} sur {all} terminés
@@ -503,3 +506,8 @@ fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+js: Pass the quiz above or finish the earlier levels
+fr: Réussis le quiz au-dessus ou termine les niveaux précédents
