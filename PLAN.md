@@ -2254,7 +2254,9 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
   chord progression; Chapter 2 quiz. Chords are the grid's triangles, which answer taps only in chord levels.
 - Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
 - **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
-  its grid.
+  its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
+  transpose), and ↺ brings it back; the sound is folded to within a tritone of where it was, so pitch still rises right
+  and up.
 - Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
   the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
   builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
