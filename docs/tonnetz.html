@@ -777,10 +777,11 @@ TheoryPages.run(function (g) {
   }
   $("gm-free").onclick = openFree;
   const moveGrid = (to) => { hush(true); shift = to; build(); paint(); $("gm-shift0").disabled = !(shift[0] || shift[1]); };
-  // Six arrows round ↺, as on the Exquis's pad bar: each points the way its step goes on the grid as drawn (a fifth
-  // right, the thirds on the diagonals), and moves the window that way; its angle comes from the grid's own geometry
+  // Six arrows round ↺, as on the Exquis's pad bar: each points the way the notes slide, as if the grid were dragged
+  // that way (→: every note goes one place right, so each place now holds the note a fifth lower); its angle comes
+  // from the grid's own geometry
   for (const b of document.querySelectorAll("#gm-shift [data-sh]")) {
-    const [a, c] = b.dataset.sh.split(",").map(Number), deg = Math.atan2(-52 * c, 60 * a + 30 * c) * 180 / Math.PI;
+    const [a, c] = b.dataset.sh.split(",").map(Number), deg = Math.atan2(52 * c, -(60 * a + 30 * c)) * 180 / Math.PI;
     b.style.setProperty("--a", deg + "deg");
     b.innerHTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4.5 0H3M0.5 -3.5L4.5 0L0.5 3.5"/></svg>';
     b.onclick = () => moveGrid([shift[0] + a, shift[1] + c]);
