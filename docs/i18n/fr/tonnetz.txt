@@ -12,6 +12,12 @@ fr: Apprendre la grille des notes
 en: Short levels, unlocked by quizzes.<br>Tap any note to hear it.
 fr: Des niveaux courts, débloqués par des quiz.<br>Joue une note pour l’entendre.
 
+en: Just play
+fr: Jouer librement
+
+en: A free Tonnetz to practise on: tap notes and triangles, no questions.
+fr: Un Tonnetz libre pour s’exercer : touche des notes et des triangles, sans questions.
+
 en: Difficulty
 fr: Difficulté
 
@@ -23,6 +29,9 @@ fr: Moyen
 
 en: Hard
 fr: Difficile
+
+en: Scale shown
+fr: Gamme affichée
 
 en: Review
 fr: Révision
@@ -269,6 +278,54 @@ fr: Chapitre 1 · Les intervalles
 
 js: Chapter 2 · Chords
 fr: Chapitre 2 · Les accords
+
+js: Just play
+fr: Jouer librement
+
+js: Tap a note or a triangle to hear it.
+fr: Touche une note ou un triangle pour l’entendre.
+
+js: The key's own
+fr: Celle de la tonalité
+
+js: Major
+fr: Majeure
+
+js: Minor
+fr: Mineure
+
+js: Dorian
+fr: Dorien
+
+js: Phrygian
+fr: Phrygien
+
+js: Lydian
+fr: Lydien
+
+js: Mixolydian
+fr: Mixolydien
+
+js: Locrian
+fr: Locrien
+
+js: Harmonic minor
+fr: Mineure harmonique
+
+js: Melodic minor
+fr: Mineure mélodique
+
+js: Major pentatonic
+fr: Pentatonique majeure
+
+js: Minor pentatonic
+fr: Pentatonique mineure
+
+js: Blues
+fr: Blues
+
+js: Whole tone
+fr: Par tons
 
 js: {note} minor
 fr: {note} mineur

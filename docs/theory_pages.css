@@ -927,6 +927,15 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-modes { display: flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); margin: 18px 0 6px; }
 .gm-modes button { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
 .gm-modes button[aria-pressed="true"] { background: var(--major); color: var(--bg); }
+/* Just play: its card on the home screen, the options (difficulty, key, scale lit) there and above its grid */
+.gm-free { width: 100%; display: grid; gap: 2px; text-align: left; margin: 18px 0 4px; padding: 14px 18px; border-radius: 18px;
+  border: 2px solid var(--major); background: var(--panel); color: var(--ink); cursor: pointer; }
+.gm-free b { font-size: 18px; } .gm-free span { font-size: 14px; color: var(--muted); }
+.gm-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 2px 0; font-size: 14px; color: var(--muted); }
+.gm-opts label { display: flex; align-items: center; gap: 6px; }
+.gm-opts select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
+.gm-play .gm-modes { margin: 4px 0; }
+#gm-dots[hidden], #gm-reset[hidden], #gm-level .gm-act[hidden] { display: none; }
 .gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }

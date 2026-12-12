@@ -34,7 +34,11 @@ try {
   <h1>Learn the note grid</h1>
   <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
+<button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and triangles, no questions.</span></button>
+<div class="gm-optbox" id="gm-optbox">
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
+<div class="gm-opts"><label>Key <select id="gm-key"></select></label><label>Scale shown <select id="gm-scale"></select></label></div>
+</div>
 <div id="gm-chapters"></div>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
@@ -48,6 +52,7 @@ try {
 <div class="gm-head"><button type="button" id="gm-back" aria-label="Back to levels">←</button><div><small id="gm-where"></small><h2 id="gm-title"></h2></div><button type="button" id="gm-reset" aria-label="Reset level score" title="Reset level score">↺</button></div>
 <div class="gm-dots" id="gm-dots" aria-hidden="true"></div>
 <p class="gm-task" id="gm-task"></p>
+<div id="gm-optslot"></div>
 <svg id="gm-grid" viewBox="0 0 480 372" role="group" aria-labelledby="gm-grid-t"><title id="gm-grid-t">The Tonnetz: fifths to the right, thirds on the diagonals, half steps straight up. Tap a note to hear it.</title></svg>
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
@@ -56,7 +61,8 @@ try {
 
 <script src="theory_pages.js"></script>
 <script>
-// The Tonnetz game (the site's Tonnetz tab). Chapter 2 (chords): a major chord is a triangle pointing up (root, major
+// The Tonnetz game (the site's Tonnetz tab). Just play: the grid with no questions, its notes and triangles played by
+// a tap, beside the options (difficulty, key, the scale lit). Chapter 2 (chords): a major chord is a triangle pointing up (root, major
 // third up-right, fifth right), a minor one pointing down (root, minor third down-right, fifth right); the same shape on
 // every note; major or minor by ear; the six triangles round one note. Answers are tapped triangles, at the place asked.
 // Chapter 1 (intervals), ten levels on the grid of notes, each step up then down, each a
@@ -145,6 +151,13 @@ TheoryPages.run(function (g) {
   ];
   const CHAPTERS = [{ n: 1, title: t("Chapter 1 · Intervals") }, { n: 2, title: t("Chapter 2 · Chords") }];
   const chOf = (l) => l.ch || 1;
+  // Just play: no questions, every note and triangle a tap away
+  const FREE = { id: "play", free: true, title: t("Just play"), sub: t("Tap a note or a triangle to hear it.") };
+  // The scales the grid can light (scales.SCALES' names; "key": the key's own, major or minor as the bar says)
+  const SCALES = [["key", t("The key's own")], ["major", t("Major")], ["minor", t("Minor")], ["Dorian", t("Dorian")],
+    ["Phrygian", t("Phrygian")], ["Lydian", t("Lydian")], ["Mixolydian", t("Mixolydian")], ["Locrian", t("Locrian")],
+    ["harmonic minor", t("Harmonic minor")], ["melodic minor", t("Melodic minor")], ["major pentatonic", t("Major pentatonic")],
+    ["minor pentatonic", t("Minor pentatonic")], ["blues", t("Blues")], ["whole tone", t("Whole tone")]];
   const inCh = (k) => LEVELS.slice(0, k + 1).filter((l) => chOf(l) === chOf(LEVELS[k])).length;
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
   // after a quiz stay locked until the quiz is done or every level it covers is done; a chapter's last opens the next.
@@ -156,7 +169,7 @@ TheoryPages.run(function (g) {
   const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
   // a level that asks for chords (a chord level, or a quiz over them): its triangles answer taps
-  const chordy = (l) => !!(l.chord || l.prog || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));
+  const chordy = (l) => !!(l.free || l.chord || l.prog || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
   const KEY = "hearsight.game";
@@ -224,7 +237,8 @@ TheoryPages.run(function (g) {
   const none = () => ({ from: null, ok: new Set(), no: new Set(), snd: new Set(), arrows: [], tOk: new Set(), tNo: new Set(), tSnd: new Set() });
   let lit = none();
   function paint() {
-    const mode = saved.mode, scale = Theory.keyScale(g.tonic, g.minor);
+    const mode = saved.mode, sc = saved.scale && Theory.TABLES.scales[saved.scale];
+    const scale = sc ? sc.map((d) => g.up(g.tonic, d)) : Theory.keyScale(g.tonic, g.minor);
     for (const n of nodes) {
       const shown = n === lit.from || lit.ok.has(n) || lit.no.has(n) || lit.snd.has(n);
       n.label.textContent = mode === "easy" || (mode === "middle" ? shown : n === lit.from) ? g.names[n.pc] : "";
@@ -310,7 +324,7 @@ TheoryPages.run(function (g) {
     hush(true); keep(); level = null;
     if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
-    for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
+    options(false);
     const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
     const nextUp = after < LEVELS.length && !locked(after) ? after
       : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
@@ -348,8 +362,30 @@ TheoryPages.run(function (g) {
       return d;
     }));
   }
+  // The options (difficulty, key, scale lit): on the home screen, and above the grid in Just play
+  function options(inPlay) {
+    const box = $("gm-optbox");
+    if (inPlay) $("gm-optslot").appendChild(box); else $("gm-free").after(box);
+    for (const el of [$("gm-dots"), $("gm-reset"), $("gm-go").parentElement]) el.hidden = inPlay;   // no questions to count
+    $("gm-level").classList.toggle("gm-play", inPlay);
+    for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
+    const bar = $("pl-tonic"), key = $("gm-key");
+    key.replaceChildren(...[...bar.options].map((o) => new Option(o.textContent, o.value)));
+    key.value = bar.value;
+    $("gm-scale").value = saved.scale || "key";
+  }
+  function openFree() {
+    hush(true); keep();
+    level = FREE; results = []; phase = "free"; q = null;
+    try { history.replaceState(null, "", "#" + FREE.id); } catch (e) {}
+    $("gm-home").hidden = true; $("gm-level").hidden = false;
+    $("gm-where").textContent = ""; $("gm-title").textContent = FREE.title; $("gm-task").textContent = FREE.sub;
+    options(true); word(""); lit = none(); paint();
+    window.scrollTo(0, 0);
+  }
   function open(k) {
     hush(true);
+    options(false);
     level = LEVELS[k]; results = saved.runs[level.id] || []; phase = "show"; q = null;
     delete saved.runs[level.id]; save();
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
@@ -625,8 +661,13 @@ TheoryPages.run(function (g) {
   }
 
   for (const b of document.querySelectorAll(".gm-modes button")) {
-    b.onclick = () => { saved.mode = b.dataset.mode; save(); home(); paint(); };
+    b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(); paint(); };
   }
+  $("gm-free").onclick = openFree;
+  $("gm-scale").replaceChildren(...SCALES.map(([v, label]) => new Option(label, v)));
+  $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); paint(); };
+  // the key: the bar's, changed from here too
+  $("gm-key").onchange = (e) => { const bar = $("pl-tonic"); bar.value = e.target.value; bar.dispatchEvent(new Event("change")); };
   $("gm-back").onclick = home;
   window.addEventListener("pagehide", keep);
   // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
@@ -648,10 +689,12 @@ TheoryPages.run(function (g) {
     if (on) window.scrollTo(0, 0);
   };
   window.addEventListener("resize", fit);
-  g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : phase === "lesson" ? show(lessonOf()) : show()); });
+  g.onKey(() => { hush(true); build(); if (level && level.free) { options(true); return; }
+    if (!level) options(false); if (level) (phase === "ask" ? ask() : phase === "lesson" ? show(lessonOf()) : show()); });
   build();
   const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
-  if (atHash >= 0 && !locked(atHash)) open(atHash);
+  if (location.hash === "#" + FREE.id) openFree();
+  else if (atHash >= 0 && !locked(atHash)) open(atHash);
   else home();
 });
 </script>
