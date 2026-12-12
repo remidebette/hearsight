@@ -910,9 +910,7 @@ html:not(.gm-menus) body.gm-focus :is(.guide-top, .guide-bar, .gt-peek) { displa
    needs scrolling (the page's bottom space is for the ⚙ and keyboard buttons, which sit beside the action button) */
 body.gm-focus main.game:has(#gm-level:not([hidden])) { padding-bottom: 8px; }
 body.gm-focus:has(#gm-level:not([hidden])) .site-foot { display: none; }
-/* --gm-top: the height above the game (the menus and the bar, once ⚙ shows them), set by the page */
-#gm-level:not([hidden]) { display: flex; flex-direction: column; height: calc(100svh - 16px - var(--gm-top)); }
-main.game { --gm-top: 0px; }
+#gm-level:not([hidden]) { display: flex; flex-direction: column; height: calc(100svh - 16px); }
 #gm-level #gm-grid { flex: 1 1 auto; min-height: 0; height: 0; width: 100%; }
 #gm-level .gm-act { display: flex; justify-content: center; padding: 0 56px; min-height: 52px; align-items: center; }
 #gm-settings { position: fixed; left: 14px; bottom: 14px; z-index: 30; width: 46px; height: 46px; border-radius: 50%;
@@ -1041,7 +1039,7 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 @media (orientation: landscape) and (max-height: 540px), (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   main.game:has(#gm-level:not([hidden])) { max-width: none; padding: 6px 12px 6px 64px; }
   #gm-level:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); column-gap: 14px;
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px - var(--gm-top)); }
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px); }
   #gm-level > * { grid-column: 2; }
   #gm-level #gm-grid { grid-column: 1; grid-row: 1 / -1; height: 100%; }
   #gm-level .gm-task { font-size: 18px; min-height: 0; }
@@ -1054,7 +1052,7 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 /* a wide screen: the column of words and buttons keeps a reading width, the game centred, the arrows bigger */
 @media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   main.game:has(#gm-level:not([hidden])) { max-width: 1360px; padding: 12px 24px 12px 72px; }
-  #gm-level:not([hidden]) { height: calc(100svh - 24px - var(--gm-top)); }
+  #gm-level:not([hidden]) { height: calc(100svh - 24px); }
   #gm-level:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 28px; }
   #gm-level .gm-task { font-size: 22px; }
   #gm-level .gm-say { font-size: 16px; }
