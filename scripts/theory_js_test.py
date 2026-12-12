@@ -127,6 +127,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from hearsight import loop_shape as ls, modes, pads, pitch, regions, scales, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
@@ -134,6 +135,9 @@ from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, FLAT_NAMES, SHARP_NAMES, TRIAD_QUALITY, Interval, PitchClass, between,  # noqa: E402
                             chord_notes, pc, up)
+import search_memo  # noqa: E402
+
+search_memo.keep()   # the ring's and the fifths' searches, asked for every pair of chords, found once (search_memo.py)
 
 THEORY = ROOT / "hearsight" / "webui" / "theory.js"
 UTIL = ROOT / "hearsight" / "webui" / "util.js"

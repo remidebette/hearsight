@@ -440,6 +440,7 @@ import http.client
 import itertools
 import json
 import math
+import os
 import random
 import re
 import shutil
@@ -447,6 +448,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -457,6 +459,7 @@ from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
                              chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
+import search_memo  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
 BLOCK = re.compile(r'(<script type="application/json" id="moves-table">)(.*?)(</script>)', re.S)
@@ -734,6 +737,14 @@ def applied_tiles(k: int, chart, minor: bool, loop: bool) -> tuple[list[list[str
     return tiles, line
 
 
+@functools.cache
+def moves_table() -> dict:
+    """moves.as_json() read (the same every time: made once, where it was made for each chart drawn)."""
+    return json.loads(moves.as_json())
+
+
+search_memo.keep()   # the ring's and the fifths' searches, asked thousands of times, found once (search_memo.py)
+
 def drawn_bad(where: str, k: int, chart, minor: bool, got: dict, loop: bool = False) -> list[str]:
     """Problems with a chart of the section as the page draws it in key k: names, numerals, notes, what it hands the
     on-screen Exquis and its key; the applied chords' marks and words under the tiles and the line of the chords left
@@ -742,7 +753,7 @@ def drawn_bad(where: str, k: int, chart, minor: bool, got: dict, loop: bool = Fa
     tiles, line = applied_tiles(k, chart, minor, loop)
     if got["applied"] != tiles or got["left"] != line:
         bad.append(f"{where}: the marks {got['applied']} and the line {got['left']!r} where moves.py gives {tiles} and {line!r}")
-    home, table = PitchClass(k), json.loads(moves.as_json())["keys"]
+    home, table = PitchClass(k), moves_table()["keys"]
     if minor:
         tonic = up(home, moves.MINOR_HOME)
         want_key = {"tonic": int(tonic), "scale": [int(up(tonic, i)) for i in scales.SCALES[scales.MINOR][0]],
@@ -2510,7 +2521,7 @@ def check_panel(node: str, docs: Path, cases, answer) -> tuple[list[str], int]:
     from it (scales.SCALES' minor), the same names, "A minor"."""
     bad: list[str] = []
     n = 0
-    table = json.loads(moves.as_json())["keys"]
+    table = moves_table()["keys"]
     for (k, chords, where, minor), got in zip(cases, answer, strict=True):
         home = PitchClass(k)
         want_key = {"tonic": k, "scale": [int(up(home, i)) for i in scales.MAJOR_SCALE], "names": table[k]["names"],
@@ -4307,6 +4318,10 @@ TAP_RUNS = [{"page": p, "key": k, "setup": su} for k in ({"tonic": 0, "minor": F
                           ("otherkeys.html", []), ("notes.html", []), ("sketch.html", []))]
 # a trail of three chords in "Where can I go from this chord?" (two rows' "go" first), so that Play the trail plays a sequence
 TAP_RUNS.append({"page": "change.html", "key": {"tonic": 0, "minor": False}, "setup": ["#cc-fig .cc-go", "#cc-fig .cc-go"]})
+# Copies of a Node runner side by side (the figures' taps): the CPUs, at most 8; HEARSIGHT_JOBS sets it
+JOBS = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+# How long a page's run takes, about, relative to the quickest (for sharing the runs out among the runners)
+TAP_COST = {"chains.html": 40, "sketch.html": 14, "shapes.html": 10, "loops.html": 8, "keys.html": 7, "change.html": 4}
 # The same pages with the bar's Chords menu on arpeggios: the guides' own sound on a stand-in player (guide_taps.mjs)
 TAP_ARP_RUNS = [{"page": p, "key": {"tonic": 0, "minor": False}, "setup": [], "chords": "arpeggio"}
                 for p in ("change.html", "chains.html", "shapes.html", "keys.html", "loops.html", "start.html", "chords.html", "otherkeys.html",
@@ -4460,11 +4475,26 @@ def check_taps(node: str, docs: Path) -> tuple[list[str], int, str]:
     runner = ROOT / "scripts" / "guide_taps.mjs"
     if not (ROOT / "node_modules" / "happy-dom").exists():
         return ["the figures' taps need happy-dom: run `npm ci` once"], 1, ""
-    done = subprocess.run([node, "--no-warnings", str(runner)], input=json.dumps({"docs": str(docs), **shared_files(docs), "runs": TAP_RUNS + TAP_ARP_RUNS}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        return [f"scripts/guide_taps.mjs failed (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
-    got = json.loads(done.stdout)
+    runs = [{**r, "index": i} for i, r in enumerate(TAP_RUNS + TAP_ARP_RUNS)]
+    # the runs split among copies of the runner side by side (each page loaded afresh, so no run sees another's): the
+    # costly ones first, each to the copy with the least to do so far; the presses put back in the runs' order
+    jobs = max(1, min(JOBS, len(runs)))
+    shares: list[list[dict]] = [[] for _ in range(jobs)]
+    load = [0] * jobs
+    for r in sorted(runs, key=lambda r: -TAP_COST.get(r["page"], 1)):
+        j = load.index(min(load))
+        shares[j].append(r)
+        load[j] += TAP_COST.get(r["page"], 1)
+
+    def part(share):
+        return subprocess.run([node, "--no-warnings", str(runner)], input=json.dumps({"docs": str(docs), **shared_files(docs), "runs": share}),
+                              capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    with ThreadPoolExecutor(jobs) as pool:
+        dones = list(pool.map(part, shares))
+    failed = [d for d in dones if d.returncode]
+    if failed:
+        return [f"scripts/guide_taps.mjs failed (code {d.returncode}): {d.stderr.strip()[-400:]}" for d in failed], len(failed), ""
+    got = sorted((r for d in dones for r in json.loads(d.stdout)), key=lambda r: r["run"])
     bad: list[str] = []
     n = 0
     seen = {(r["page"], r["fig"]) for r in got}
@@ -7159,6 +7189,8 @@ def main():
         print("Node is not installed (no node on PATH): the guide's code is not checked")
         sys.exit(0)
     start = time.perf_counter()
+    # the figures' taps run in Node on their own (the longest part): started first, beside the rest, and read in turn
+    taps = ThreadPoolExecutor(1).submit(check_taps, node, page.parent)
     block, code = page_parts(page)
     data = json.loads(block)
     keys = range(len(moves.KEYS))
@@ -7491,7 +7523,7 @@ def main():
                          "steps the nine of triads.near with change_label's names, each the nearest copy round the copy "
                          "of the chord nearest the tap whose zone fits the box, as cc_zone finds them; docs/move_counts.js "
                          "has move_count's rows, and the earlier figures' \"Heard in\" numbers are its own)", args.verbose))
-    taps_bad, taps_n, taps_size = check_taps(node, page.parent)
+    taps_bad, taps_n, taps_size = taps.result()
     passed.append(report("taps", taps_bad, taps_n, f" (the theory guide's figures pressed in happy-dom, {taps_size}: a tap "
                          "plays the one chord tapped, a press not marked data-seq at most one; the key's home chord marked "
                          "on every drawing after each; a tap, play or go leaves the grid, a tap in #cc-fig the chord you "

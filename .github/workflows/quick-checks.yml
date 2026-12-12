@@ -1,0 +1,34 @@
+# All 14 quick checks (scripts/quick_check.py) on every pull request and every push to main: the pre-push hook runs
+# only those a change concerns, so the whole set runs here. As in a cloud container: PyTorch from PyPI (its types for
+# mypy; the CUDA index of pyproject.toml is not needed), no Lean (the spec check says so and passes), Node for the
+# browser checks.
+name: Quick checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quick-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Python packages (PyTorch from PyPI, without its dependencies)
+        run: |
+          uv sync --no-install-package torch --no-install-package torchaudio --no-install-package torchvision \
+            --no-install-package piano-transcription-inference
+          uv pip install --no-deps torch
+      - name: Node packages
+        run: npm ci
+      - name: Quick checks
+        run: uv run --no-sync scripts/quick_check.py
