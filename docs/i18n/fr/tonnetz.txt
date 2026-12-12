@@ -81,6 +81,9 @@ fr: Une tierce mineure plus haut
 en: Back to the key in the middle
 fr: Remettre la tonique au centre
 
+en: Keep this place as my favourite
+fr: Garder cette position en favori
+
 en: Start questions
 fr: Passer aux questions
 
@@ -555,19 +558,20 @@ fr: Niveau suivant
 js: Back to levels
 fr: Retour aux niveaux
 
+js: Forget this favourite place
+fr: 
+
+js: Keep this place as my favourite
+fr: 
+
+js: Back to my favourite place
+fr: 
+
+js: Back to the key in the middle
+fr: 
+
 js: Tap ↺ again to reset this level's score.
 fr: Appuie encore sur ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-en: Fifth
-fr: Quinte
-
-en: Major third
-fr: Tierce majeure
-
-en: Minor third
-fr: Tierce mineure
