@@ -70,6 +70,7 @@ CHECKS = ("types", "properties", "spec", "libraries", "loop shape", "scale", "sn
 LINKED = ("spec", "node_modules")  # folders each copy links to rather than copies
 CHECK = re.compile(r"^(ok|FAIL)\s+(" + "|".join(CHECKS) + r")\b", re.M)
 JOBS = 8  # copies at once by default: 4 took 7.9 min for 100 mistakes, 8 took 6.1, 12 no less (6.2): the CPU is full
+CHECK_JOBS = 2  # processes for each copy's properties and figure taps (HEARSIGHT_JOBS; their own default is the CPUs)
 SNAPSHOT_WORKERS = 4  # processes for each copy's snapshot (its own default, one per part, would be 28 a copy)
 LIMIT = 300  # seconds: checks still running then are stopped (a mistake that makes the code loop for ever)
 
@@ -2807,7 +2808,7 @@ def run_checks(copy, tables=None, only=CHECKS):
     """{check: passed} from the copy's quick checks (`only` those), or None if they did not end within LIMIT seconds.
     With `tables`, the spec check reads Lean's tables and statements from there instead of running Lean."""
     env = {**os.environ, "PYTHONPATH": str(copy), "PYTHONIOENCODING": "utf-8", "SNAPSHOT_WORKERS": str(SNAPSHOT_WORKERS),
-           "SNAPSHOT_FIRST_DIFFERENCE": "1"}
+           "SNAPSHOT_FIRST_DIFFERENCE": "1", "HEARSIGHT_JOBS": os.environ.get("HEARSIGHT_JOBS", str(CHECK_JOBS))}
     if tables:
         env["SPEC_TABLES"] = str(tables)
     proc = subprocess.Popen([sys.executable, str(copy / "scripts" / "quick_check.py"), "--only", *only], cwd=copy,

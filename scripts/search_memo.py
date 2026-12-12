@@ -1,28 +1,51 @@
-"""The breadth-first searches of hearsight/triads.py kept once found, for the checks that ask them thousands of times.
+"""Answers the checks ask for thousands of times, kept once found (in the checking process only).
 
-The ring of P and R cycles joined by the diminished seventh chords (dim_region, octa_neighbours, octa_steps: the
-towers of the theory guide) and the steps with fifths (steps_with_fifths: "Where can I go from this chord?") are found
-by searching from scratch each time; the checks of the browser's copy (theory_js_test.py) and of the guides
-(guide_page_test.py) ask them for every pair of chords, again and again, which took most of their time. `keep()`
-replaces them, in the checking process only, by copies that remember each answer: the same answers (a list returned is
-only read), found once. triads.py's own calls go through them too, as it looks its functions up when it calls them.
-A planted mistake (scripts/mutation_test.py) is still seen: the copies remember what the changed code answers.
+- The breadth-first searches of hearsight/triads.py: the ring of P and R cycles joined by the diminished seventh
+  chords (dim_region, octa_neighbours, octa_steps: the towers of the theory guide) and the steps with fifths
+  (steps_with_fifths: "Where can I go from this chord?"), each found by searching from scratch; the checks of the
+  browser's copy (theory_js_test.py) and of the guides (guide_page_test.py) ask them for every pair of chords, again
+  and again.
+- Small functions asked a million times for a few thousand different inputs by the properties (theory_props_test.py):
+  how far a voice goes (triads.step: 144 pairs of notes), a chart's chord seen from the home note (moves._seen) and
+  the dominant kind between two chords' readings (moves._dominant_kind).
 
-Usage (in a check, before its first search):
+`keep()` replaces them, in the checking process only, by copies that remember each answer: the same answers (what is
+returned is only read: a number, a tuple, or a list no caller changes), found once. The modules' own calls go through
+them too, as Python looks a module's functions up when it calls them. An input that cannot be a key (a set among the
+arguments) is answered as before, not remembered. A planted mistake (scripts/mutation_test.py) is still seen: the
+copies remember what the changed code answers.
+
+Usage (in a check, before its first call):
   import search_memo
   search_memo.keep()
 """
 
 import functools
 
-from hearsight import triads
+from hearsight import moves, triads
 
-SEARCHES = ("dim_region", "octa_neighbours", "octa_steps", "steps_with_fifths")
+KEPT = {triads: ("dim_region", "octa_neighbours", "octa_steps", "steps_with_fifths", "step"),
+        moves: ("_seen", "_dominant_kind")}
+
+
+def remembering(f):
+    """`f` with its answers kept by its arguments; arguments that cannot be a key go straight to `f`."""
+    kept = functools.cache(f)
+
+    @functools.wraps(f)
+    def g(*args):
+        try:
+            return kept(*args)
+        except TypeError:   # an unhashable argument (or f's own TypeError: raised again by f)
+            return f(*args)
+    g.remembers = True   # type: ignore[attr-defined]
+    return g
 
 
 def keep():
     """Put the remembering copies in place (once: a second call changes nothing)."""
-    for name in SEARCHES:
-        f = getattr(triads, name)
-        if not hasattr(f, "cache_info"):
-            setattr(triads, name, functools.cache(f))
+    for module, names in KEPT.items():
+        for name in names:
+            f = getattr(module, name)
+            if not getattr(f, "remembers", False):
+                setattr(module, name, remembering(f))
