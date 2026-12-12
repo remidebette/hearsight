@@ -24,8 +24,8 @@ fr: Moyen
 en: Hard
 fr: Difficile
 
-en: World 1 · The grid <small id="gm-count"></small>
-fr: Monde 1 · La grille <small id="gm-count"></small>
+en: Chapter 1 · Intervals <small id="gm-count"></small>
+fr: Chapitre 1 · Les intervalles <small id="gm-count"></small>
 
 en: Review
 fr: Révision
@@ -180,20 +180,20 @@ fr: La petite tierce, en descendant
 js: Up-left drops by a minor third. Four in a row complete an octave lower.
 fr: En haut à gauche : une tierce mineure descendante. Quatre d’affilée descendent d’une octave.
 
-js: World 1 quiz
-fr: Quiz · Monde 1
+js: Chapter 1 quiz
+fr: Quiz · Chapitre 1
 
-js: 10 questions on every interval of World 1
-fr: 10 questions sur tous les intervalles du Monde 1
+js: 10 questions on every interval of Chapter 1
+fr: 10 questions sur tous les intervalles du chapitre 1
 
 js: {done} of {all} done
 fr: {done} sur {all} terminés
 
-js: World 2 · Chords as triangles: unlocked, coming soon.
-fr: Monde 2 · Les accords en triangles : débloqué, bientôt disponible.
+js: Chapter 2 · Chords as triangles: unlocked, coming soon.
+fr: Chapitre 2 · Les accords en triangles : débloqué, bientôt disponible.
 
-js: World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.
-fr: Monde 2 · Les accords en triangles : 🔒 réussis le quiz final pour le débloquer.
+js: Chapter 2 · Chords as triangles: 🔒 pass the final quiz to unlock.
+fr: Chapitre 2 · Les accords en triangles : 🔒 réussis le quiz final pour le débloquer.
 
 js: Pass the quiz above or finish the earlier levels
 fr: Réussis le quiz au-dessus ou termine les niveaux précédents
@@ -201,8 +201,14 @@ fr: Réussis le quiz au-dessus ou termine les niveaux précédents
 js: best {n}/{all}
 fr: record : {n}/{all}
 
-js: World 1 · Level {n}
-fr: Monde 1 · Niveau {n}
+js: Chapter 1 · Level {n}
+fr: Chapitre 1 · Niveau {n}
+
+js: Back to the quiz
+fr: Retour au quiz
+
+js: Back to questions
+fr: Retour aux questions
 
 js: Start questions
 fr: Passer aux questions
@@ -227,6 +233,9 @@ fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis {from
 
 js: That's {got}. Listen: yours, then {from} to {want}. Try again.
 fr: C’est {got}. Écoute : ta note, puis {from} vers {want}. Réessaie.
+
+js: Back to the lesson?
+fr: Revoir la leçon ?
 
 js: Yes, {want}.
 fr: Oui, {want}.
@@ -266,3 +275,11 @@ fr: Touche encore ↺ pour réinitialiser le score de ce niveau.
 
 js: Score reset.
 fr: Score réinitialisé.
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+en: Back to the lesson
+fr: Revoir la leçon
+
+en: Lesson
+fr: Leçon

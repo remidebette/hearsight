@@ -35,7 +35,7 @@ try {
   <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
-<h2 id="world-1">World 1 · The grid <small id="gm-count"></small></h2>
+<h2 id="chapter-1">Chapter 1 · Intervals <small id="gm-count"></small></h2>
 <ol class="gm-levels" id="gm-levels"></ol>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
@@ -57,7 +57,7 @@ try {
 
 <script src="theory_pages.js"></script>
 <script>
-// The Tonnetz game (the site's Tonnetz tab): World 1, ten levels on the grid of notes, each step up then down, each a
+// The Tonnetz game (the site's Tonnetz tab): Chapter 1 (intervals), ten levels on the grid of notes, each step up then down, each a
 // short Show (the step played, its arrows drawn as the notes sound) then five questions, easy first: the plain step
 // twice, then the step going round the grid's edge, then from anywhere; never the other way. The grid is drawn
 // once per key round the bar's key (its home note in the
@@ -66,8 +66,11 @@ try {
 // goes straight up: the grid of docs/change.html, whose sources are cited there. Each place has its own pitch, so a
 // step right or up always sounds higher and an answer is right only at the step's height. Every sound the game makes
 // is lit on the grid as it plays. Three modes, all with home ringed: Easy names every note and lights the key's notes,
-// Middle lights them and names the notes played or asked about, Hard names only the note asked about. Quizzes lock the levels after them (LEVELS,
-// covered). The page keeps
+// Middle lights them and names the notes played or asked about, Hard names only the note asked about. Quizzes are always
+// open, a shortcut for who already knows: each locks the levels after it until it is passed or the levels it covers are
+// done, and passing one counts for the quizzes before it (LEVELS, covered). After a wrong answer, a button below the grid replays
+// the Show (in a quiz, the Show of the level the question comes from), then the same question comes back, still
+// counted as missed. The page keeps
 // its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
 // (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
 TheoryPages.run(function (g) {
@@ -118,13 +121,15 @@ TheoryPages.run(function (g) {
       show: t("Down-right rises by a minor third (3 half steps). Four in a row complete an octave (3 + 3 + 3 + 3 = 12), landing back on the same note higher.") },
     { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
       show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
-    { id: "quiz-2", quiz: 11, title: t("World 1 quiz"), sub: t("10 questions on every interval of World 1") },
+    { id: "quiz-2", quiz: 11, title: t("Chapter 1 quiz"), sub: t("10 questions on every interval of Chapter 1") },
   ];
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
-  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens World 2.
+  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens Chapter 2.
+  // A quiz itself is never locked, so who already knows can skip ahead: passing a later quiz passes the earlier ones.
   const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz);
-  const passed = (k) => (saved.levels[LEVELS[k].id] || {}).done || covered(k).every((l) => (saved.levels[l.id] || {}).done);
-  const locked = (k) => LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
+  const isDone = (l) => !!(saved.levels[l.id] || {}).done;
+  const passed = (k) => LEVELS.some((l, b) => b >= k && l.quiz && isDone(l)) || covered(k).every(isDone);
+  const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
@@ -132,6 +137,7 @@ TheoryPages.run(function (g) {
   let saved = { mode: "easy", levels: {} };
   try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* no storage */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  saved.runs = saved.runs || {};   // the answers so far of a level or quiz left halfway, to go on from when it is opened again
 
   // The grid: seven rows of notes, each row a line of fifths, the bar's home note in the middle of the middle row
   // (a column then holds four notes a half step apart)
@@ -229,15 +235,20 @@ TheoryPages.run(function (g) {
   let level = null, q = null, results = [], phase = "show";
   const word = (s) => ($("gm-say").textContent = s);
   const go = (label, f) => { const b = $("gm-go"); b.textContent = label; b.hidden = !label; b.onclick = f; };
+  // Keep a level left halfway: its answers so far, a question missed and not yet found counted as missed
+  function keep() {
+    if (!level || phase === "end" || !results.length && !(q && !q.done && !q.first)) return;
+    saved.runs[level.id] = results.concat(q && !q.done && !q.first ? [false] : []); save();
+  }
   function home() {
-    hush(true); level = null;
+    hush(true); keep(); level = null;
     if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
     const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
     $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
-    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("World 2 · Chords as triangles: unlocked, coming soon.")
-      : t("World 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
+    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("Chapter 2 · Chords as triangles: unlocked, coming soon.")
+      : t("Chapter 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
     const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
     const nextUp = after < LEVELS.length && !locked(after) ? after
       : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
@@ -267,32 +278,37 @@ TheoryPages.run(function (g) {
   }
   function open(k) {
     hush(true);
-    level = LEVELS[k]; results = []; phase = "show"; q = null;
+    level = LEVELS[k]; results = saved.runs[level.id] || []; phase = "show"; q = null;
+    delete saved.runs[level.id]; save();
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
-    $("gm-where").textContent = t("World 1 · Level {n}", { n: k + 1 });
+    $("gm-where").textContent = t("Chapter 1 · Level {n}", { n: k + 1 });
     $("gm-title").textContent = level.title;
     $("gm-task").textContent = level.sub;
-    if (level.quiz) { lit = none(); paint(); ask(); } else show();
+    // a quiz, or a level left halfway, goes straight to its questions
+    if (level.quiz || results.length) { phase = "ask"; lit = none(); paint(); ask(); } else show();
     window.scrollTo(0, 0);
   }
   // Show: the step played along the grid, each arrow drawn and each note lit in gold as it sounds
-  function show() {
+  function show(of = level) {
     hush(true);
+    const resume = phase === "ask" || phase === "lesson";
+    phase = resume ? "lesson" : "show";
     lit = Object.assign(none(), { demo: true });
-    dots(); word(t(level.show, { note: g.names[g.up(g.tonic, level.from || 0)] }));
+    if (resume) $("gm-task").textContent = of.title + " · " + of.sub;
+    dots(); word(t(of.show, { note: g.names[g.up(g.tonic, of.from || 0)] }));
     const centre = at.get("0,3");   // the home note, in the middle of the grid
-    if (level.homes) {
+    if (of.homes) {
       // every copy of one note (the home note, or the level's other note), lowest to highest (highest to lowest going
       // down), an arrow from each to the next
-      const way = Math.sign(level.steps[0][2]);
-      const pc = g.up(g.tonic, level.from || 0), homes = nodes.filter((n) => n.pc === pc).sort((a, b) => way * (a.midi - b.midi));
+      const way = Math.sign(of.steps[0][2]);
+      const pc = g.up(g.tonic, of.from || 0), homes = nodes.filter((n) => n.pc === pc).sort((a, b) => way * (a.midi - b.midi));
       lit.from = homes[0]; paint(); inTurn(chainSteps(homes), 650);
     } else {
       // the step along the longest straight line the grid holds (the one whose middle is nearest the grid's middle);
       // a step that can go round (a half step) then goes round and on along the next line
-      const st = level.steps[0];
-      const most = level.chain || 6;   // a third: just the thirds that make an octave
+      const st = of.steps[0];
+      const most = of.chain || 6;   // a third: just the thirds that make an octave
       const along = (n) => { const c = [n]; for (let m; (m = next(c[c.length - 1], st)) && c.length < most;) c.push(m); return c; };
       const off = (c) => Math.hypot((c[0].x + c[c.length - 1].x) / 2 - centre.x, (c[0].y + c[c.length - 1].y) / 2 - centre.y);
       let chain = nodes.map(along).reduce((best, c) => (c.length > best.length || c.length === best.length && off(c) < off(best) ? c : best));
@@ -300,13 +316,26 @@ TheoryPages.run(function (g) {
       if (round) chain = chain.concat(along(round).slice(0, 3));
       lit.from = chain[0]; paint(); inTurn(chainSteps(chain), 600);
     }
-    go(t("Start questions"), ask);
+    // back from the lesson: the questions go on where they were (the question missed again, the scores so far kept)
+    go(resume ? (level.quiz ? t("Back to the quiz") : t("Back to questions")) : t("Start questions"), ask);
   }
+  // the lesson of the question asked: the level's own, or in a quiz the level the question's step comes from
+  const lessonOf = () => (level.quiz ? covered(LEVELS.indexOf(level)).find((l) => q && l.steps[0] === q.step) : level) || level;
   // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
   function ask() {
     hush(true);
+    // back from the lesson in the middle of a question: the same question again, still missed on the first try
+    if (phase === "lesson" && q && !q.done) {
+      phase = "ask";
+      lit = Object.assign(none(), { from: q.from });
+      $("gm-task").textContent = t(ASK.get(q.step), { note: g.names[q.from.pc] });
+      word(""); go(t("Back to the lesson?"), () => show(lessonOf())); dots(); paint();
+      sound(q.from);
+      return;
+    }
     phase = "ask";
+    if (q && !q.done && !q.first) results.push(false);   // a question left after a miss (the key changed) stays missed
     if (results.length >= count(level)) return finish();
     const k = results.length, middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
     const steps = level.quiz ? covered(LEVELS.indexOf(level)).map((l) => l.steps[0]) : level.steps;
@@ -343,6 +372,8 @@ TheoryPages.run(function (g) {
       word(n.pc === q.to.pc ? t("That's {got}, but in another octave. Listen: yours, then {from} to the target. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc] })
         : t("That's {got}. Listen: yours, then {from} to {want}. Try again.", { got: g.names[n.pc], from: g.names[q.from.pc], want: g.names[q.to.pc] }));
       inTurn([[n, null], [q.from, null], [q.to, null]]);
+      // unsure? the lesson again, in the button's place below the grid
+      go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
     lit.ok.add(n);
@@ -371,11 +402,14 @@ TheoryPages.run(function (g) {
     b.onclick = () => { saved.mode = b.dataset.mode; save(); home(); paint(); };
   }
   $("gm-back").onclick = home;
+  window.addEventListener("pagehide", keep);
   // Reset the open level's score: a first tap asks, a second within 3 s resets (no browser dialog)
   let resetAsk = 0;
   $("gm-reset").onclick = () => {
     if (Date.now() - resetAsk > 3000) { resetAsk = Date.now(); word(t("Tap ↺ again to reset this level's score.")); return; }
-    resetAsk = 0; delete saved.levels[level.id]; save(); word(t("Score reset.")); dots();
+    resetAsk = 0; delete saved.levels[level.id]; delete saved.runs[level.id]; save();
+    results = []; if (q) q.first = true;   // the questions start again from the one asked
+    word(t("Score reset.")); dots();
   };
   // Focus: the site's menus and the bar (key, sound) stay out of sight until the ⚙ button shows them
   // a level still fits the screen under them: its height less theirs
@@ -388,7 +422,7 @@ TheoryPages.run(function (g) {
     if (on) window.scrollTo(0, 0);
   };
   window.addEventListener("resize", fit);
-  g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : show()); });
+  g.onKey(() => { hush(true); build(); if (level) (phase === "ask" ? ask() : phase === "lesson" ? show(lessonOf()) : show()); });
   build();
   const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
   if (atHash >= 0 && !locked(atHash)) open(atHash);
