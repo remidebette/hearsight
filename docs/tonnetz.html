@@ -200,19 +200,24 @@ TheoryPages.run(function (g) {
   const BIG = 19, SMALL = 8;
   const triKey = (n, minor) => n.i + "," + n.j + "," + (minor ? 1 : 0);
   // Just play may move the grid (its buttons, like the Exquis's transpose): every place then holds the note a fifth or
-  // a third higher or lower, the window sliding over the endless grid. Its sound stays in the same octave or so: the
-  // shift is folded to within a tritone, so pitch still rises right and up inside the window.
+  // a third higher or lower, the window sliding over the endless grid, its pitch going with it (no octave fold: a
+  // place left of another is always lower). At most SHIFT_MAX half steps either way, so every note stays audible.
   let shift = [0, 0];
+  const SHIFT_MAX = 24;
+  // the notes the guides' sounds hold (guide_sound.js KEPT, MIDI 36 to 79): in Just play a place outside them is greyed
+  // and stays silent, as are the chords through it
+  const PLAYABLE = [36, 79];
+  const moved = (sh) => FIFTH[2] * sh[0] + MAJ3[2] * sh[1];
   function build() {
     nodes = []; at = new Map(); tris = []; triAt = new Map();
-    const sh = level && level.free ? shift : [0, 0], moved = FIFTH[2] * sh[0] + MAJ3[2] * sh[1];
-    const fold = OCT[2] * Math.round(moved / OCT[2]);   // facts of 12 notes to the octave: the fold is an octave
+    const sh = level && level.free ? shift : [0, 0];
     for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) {
       const x = 240 + 60 * i + 30 * (j - 3), y = 342 - 52 * j;
       if (x < 28 || x > 452) continue;
       const d = FIFTH[2] * (i + sh[0]) + MAJ3[2] * (j - 3 + sh[1]);
       // its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, every step left or down lower
-      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d - fold };
+      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d };
+      n.off = !!(level && level.free) && (n.midi < PLAYABLE[0] || n.midi > PLAYABLE[1]);
       nodes.push(n); at.set(i + "," + j, n);
     }
     const make = (tag, attrs, parent) => {
@@ -235,7 +240,7 @@ TheoryPages.run(function (g) {
       const third = next(n, minor ? MIN3 : MAJ3), fifth = next(n, FIFTH);
       if (!third || !fifth) continue;
       const tr = { root: n, minor, nodes: [n, third, fifth] };
-      tr.midis = tr.nodes.map((m) => m.midi); tr.pcs = tr.nodes.map((m) => m.pc);
+      tr.midis = tr.nodes.map((m) => m.midi); tr.pcs = tr.nodes.map((m) => m.pc); tr.off = tr.nodes.some((m) => m.off);
       tr.name = minor ? t("{note} minor", { note: g.names[n.pc] }) : t("{note} major", { note: g.names[n.pc] });
       tr.short = g.names[n.pc] + (minor ? "m" : "");
       tr.el = make("polygon", { points: tr.nodes.map((m) => m.x + "," + m.y).join(" "), class: "gm-tri", role: "button", "aria-label": tr.name, "data-root": n.pc, "data-min": minor ? "1" : "0" }, tg);
@@ -275,10 +280,12 @@ TheoryPages.run(function (g) {
       c.toggle("from", n === lit.from); c.toggle("ok", lit.ok.has(n) && !lit.demo); c.toggle("demo", lit.ok.has(n) && !!lit.demo);
       c.toggle("no", lit.no.has(n));
       c.toggle("snd", lit.snd.has(n));
+      c.toggle("gm-off", !!n.off);
     }
     for (const tr of tris) {
       const c = tr.el.classList, ok = lit.tOk.has(tr), on = ok || lit.tNo.has(tr) || lit.tSnd.has(tr);
-      c.toggle("tr", !!level && chordy(level));   // the site's touch: sides and sweeps (theory_pages.js)
+      c.toggle("tr", !!level && chordy(level) && !tr.off);   // the site's touch: sides and sweeps (theory_pages.js)
+      c.toggle("gm-off", !!tr.off);
       c.toggle("ok", ok && !lit.demo); c.toggle("demo", ok && !!lit.demo); c.toggle("no", lit.tNo.has(tr)); c.toggle("snd", lit.tSnd.has(tr));
       tr.label.textContent = on && mode !== "hard" ? tr.short : "";
     }
@@ -653,7 +660,8 @@ TheoryPages.run(function (g) {
     return nodes.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a));
   };
   g.onBuilt(svg, (b) => {
-    const placed = [...new Set(b.items.flatMap((h) => h.at.map(nodeOn)))];
+    const placed = [...new Set(b.items.flatMap((h) => h.at.map(nodeOn)))].filter((n) => !n.off);
+    if (!placed.length) return;
     if (!(level && phase === "ask" && q && q.dyad && !q.done)) { hush(); playNodes(placed); return; }
     hush(true); lit.no.clear();
     const want = [q.from.pc, q.to.pc], pair = g.names[q.from.pc] + " " + g.names[q.to.pc];
@@ -710,6 +718,7 @@ TheoryPages.run(function (g) {
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   function tapTri(tr) {
+    if (tr.off) return;
     if (level && phase === "ask" && q && q.prog && !q.done) return tapProg(tr);
     if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr); return; }
     hush(true); lit.tNo.clear();
@@ -736,6 +745,7 @@ TheoryPages.run(function (g) {
     return t("The arrow shows the interval you heard.");
   }
   function tap(n) {
+    if (n.off) return;
     if (level && phase === "ask" && q && q.ear && !q.done && n === q.from) { hush(); playChord(q.want, true); return; }
     if (level && phase === "ask" && q && q.tune && !q.done) return tapTune(n);
     if (!level || phase !== "ask" || !q || q.done || q.chord || q.dyad || q.prog) { hush(); sound(n); return; }
@@ -776,7 +786,13 @@ TheoryPages.run(function (g) {
     b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(chapterShown()); paint(); };
   }
   $("gm-free").onclick = openFree;
-  const moveGrid = (to) => { hush(true); shift = to; build(); paint(); $("gm-shift0").disabled = !(shift[0] || shift[1]); };
+  const moveGrid = (to) => {
+    hush(true); shift = to; build(); paint(); $("gm-shift0").disabled = !(shift[0] || shift[1]);
+    for (const b of document.querySelectorAll("#gm-shift [data-sh]")) {   // an arrow that would go past the limit rests
+      const [a, c] = b.dataset.sh.split(",").map(Number);
+      b.disabled = Math.abs(moved([shift[0] + a, shift[1] + c])) > SHIFT_MAX;
+    }
+  };
   // Six arrows round ↺, as on the Exquis's pad bar: each points the way the notes slide, as if the grid were dragged
   // that way (→: every note goes one place right, so each place now holds the note a fifth lower); its angle comes
   // from the grid's own geometry

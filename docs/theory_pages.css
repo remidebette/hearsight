@@ -946,7 +946,10 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   stroke-linejoin: round; transform: rotate(var(--a, 0deg)); }
 .gm-shift button:hover, .gm-shift button:focus-visible { background: var(--line); outline: none; }
 .gm-shift #gm-shift0 { transform: none; }
-.gm-shift #gm-shift0:disabled { opacity: .4; cursor: default; }
+.gm-shift button:disabled { opacity: .4; cursor: default; }
+/* Just play: places too low or too high for the sounds, greyed and silent */
+#gm-grid .gm-nd.gm-off { opacity: .22; pointer-events: none; }
+#gm-grid.chords .gm-tri.gm-off { pointer-events: none; cursor: default; }
 .gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
