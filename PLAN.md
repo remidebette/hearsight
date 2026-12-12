@@ -2248,12 +2248,18 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
   a level returns to its chapter.
 - Chapter 1, Intervals: half steps up, down; octaves up, down; Quiz; fifths, major thirds, minor thirds (each up, then
   down: one direction per level, never mixed); Play a tune; Chapter 1 quiz.
-- Chapter 2, Chords: major chords, minor chords; Quiz; Major or minor? (by ear, only the root lit); thirds of chords,
+- Chapter 2, Chords: power chords (a note and its fifth), two notes together (a fifth, major third or minor third:
+  the grid's sides); major chords, minor chords; Quiz; Major or minor? (by ear, only the root lit); thirds of chords,
   fifths of chords (which chord has this note as its third / fifth); Around one note (root, third or fifth); Play a
   chord progression; Chapter 2 quiz. Chords are the grid's triangles, which answer taps only in chord levels.
 - Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
 - **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
   its grid.
+- Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
+  the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
+  builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
+- A note's circle is small unless it carries a name (Easy, or a note asked, played or shown); a wider unseen ring
+  takes the taps.
 
 **Mechanics.**
 - A level: a Show (the step played along the grid, arrows drawn as the notes sound), then 5 questions (a quiz 10).

@@ -201,6 +201,24 @@ fr: Quiz · Chapitre 1
 js: 10 questions on every interval of Chapter 1
 fr: 10 questions sur tous les intervalles du chapitre 1
 
+js: Power chords
+fr: Accords de quinte
+
+js: A note and its fifth, together
+fr: Une note et sa quinte, ensemble
+
+js: Two notes a fifth apart, played together: a power chord, neither major nor minor. On the grid it is a side going right. Tap a side to play its two notes.
+fr: Deux notes à une quinte, jouées ensemble : un accord de quinte (le power chord des guitaristes), ni majeur ni mineur. Sur la grille, c’est un côté vers la droite. Joue un côté pour entendre ses deux notes.
+
+js: Two notes together
+fr: Deux notes ensemble
+
+js: A fifth, a major third, a minor third
+fr: Une quinte, une tierce majeure, une tierce mineure
+
+js: Every side of the grid is two notes that sound together: right a fifth, up-right a major third, down-right a minor third. Two sides joined make a triangle: a chord.
+fr: Chaque côté de la grille, ce sont deux notes qui sonnent ensemble : à droite une quinte, en haut à droite une tierce majeure, en bas à droite une tierce mineure. Deux côtés réunis forment un triangle : un accord.
+
 js: Major chords
 fr: Accords majeurs
 
@@ -219,8 +237,8 @@ fr: Trois notes qui sonnent plus sombre
 js: A minor chord is a triangle pointing down: its root, the minor third down-right, the fifth to the right. The same shape on any note is minor.
 fr: Un accord mineur est un triangle pointe en bas : sa fondamentale, la tierce mineure en bas à droite, la quinte à droite. La même forme sur n’importe quelle note est mineure.
 
-js: 10 questions on major and minor chords
-fr: 10 questions sur les accords majeurs et mineurs
+js: 10 questions on two notes, major and minor chords
+fr: 10 questions sur les paires de notes et les accords majeurs et mineurs
 
 js: Major or minor?
 fr: Majeur ou mineur ?
@@ -414,6 +432,33 @@ fr: Joue l’accord majeur sur {note}
 js: Hear it again
 fr: Réécouter
 
+js: Play the power chord on {note}
+fr: Joue l’accord de quinte sur {note}
+
+js: Play {note} with the fifth above it
+fr: Joue {note} avec sa quinte au-dessus
+
+js: Play {note} with the major third above it
+fr: Joue {note} avec sa tierce majeure au-dessus
+
+js: Play {note} with the minor third above it
+fr: Joue {note} avec sa tierce mineure au-dessus
+
+js: That's {got}. Listen: yours, then {want}. Try again.
+fr: C’est {got}. Écoute : le tien, puis {want}. Réessaie.
+
+js: Yes, {want}.
+fr: Oui, {want}.
+
+js: That's it, {want}.
+fr: C’est bien {want}.
+
+js: Next
+fr: Suivant
+
+js: See results
+fr: Voir le résultat
+
 js: That's {got}, but in another octave. Listen: yours, then the next note. Try again.
 fr: C’est bien {got}, mais à une autre octave. Écoute : ta note, puis la suivante. Réessaie.
 
@@ -426,12 +471,6 @@ fr: Oui, tout l’air.
 js: That's it, the whole tune.
 fr: C’est ça, tout l’air.
 
-js: Next
-fr: Suivant
-
-js: See results
-fr: Voir le résultat
-
 js: That's {got}. The next chord is {want}. Listen: yours, then it. Try again.
 fr: C’est {got}. L’accord suivant est {want}. Écoute : le tien, puis lui. Réessaie.
 
@@ -441,17 +480,8 @@ fr: Oui, tout l’enchaînement.
 js: That's it, the whole progression.
 fr: C’est ça, tout l’enchaînement.
 
-js: That's {got}. Listen: yours, then {want}. Try again.
-fr: C’est {got}. Écoute : le tien, puis {want}. Réessaie.
-
 js: the chord you heard
 fr: l’accord entendu
-
-js: Yes, {want}.
-fr: Oui, {want}.
-
-js: That's it, {want}.
-fr: C’est bien {want}.
 
 js: It points down: root, minor third down-right, fifth to the right.
 fr: Il pointe en bas : fondamentale, tierce mineure en bas à droite, quinte à droite.
@@ -509,8 +539,5 @@ fr: Score réinitialisé.
 
 # Gone from the page: translations kept for reuse, dropped at the next update
 
-en: A free Tonnetz to practise on: tap notes and triangles, no questions.
-fr: Un Tonnetz libre pour s’exercer : joue des notes et des accords, sans questions.
-
-js: Tap a note or a triangle to hear it.
-fr: Joue une note ou un accord pour l’entendre.
+js: 10 questions on major and minor chords
+fr: 10 questions sur les accords majeurs et mineurs
