@@ -35,14 +35,13 @@ try {
   <p class="sub">Short levels, unlocked by quizzes.<br>Tap any note to hear it.</p>
 </header>
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
-<h2 id="chapter-1">Chapter 1 · Intervals <small id="gm-count"></small></h2>
-<ol class="gm-levels" id="gm-levels"></ol>
+<div id="gm-chapters"></div>
 <p class="gm-world2" id="gm-world2"></p>
 <div class="gm-side">
   <div class="gm-card"><b>Review</b><span>Quick refreshers on levels you finished, right before they fade. Coming soon.</span></div>
   <div class="gm-card"><b>Train my ear</b><span>Hear a note, chord or loop, then find it on the grid. Coming soon.</span></div>
 </div>
-<p class="gm-more">Coming next: chords as triangles, chord moves, and keys as strips. Prefer to read? Try
+<p class="gm-more">Coming next: chord moves, and keys as strips. Prefer to read? Try
 <a href="change.html">the grid of chords</a> or revisit <a href="start.html">the tutorial</a>.</p>
 </section>
 <section id="gm-level" hidden>
@@ -57,7 +56,10 @@ try {
 
 <script src="theory_pages.js"></script>
 <script>
-// The Tonnetz game (the site's Tonnetz tab): Chapter 1 (intervals), ten levels on the grid of notes, each step up then down, each a
+// The Tonnetz game (the site's Tonnetz tab). Chapter 2 (chords): a major chord is a triangle pointing up (root, major
+// third up-right, fifth right), a minor one pointing down (root, minor third down-right, fifth right); the same shape on
+// every note; major or minor by ear; the six triangles round one note. Answers are tapped triangles, at the place asked.
+// Chapter 1 (intervals), ten levels on the grid of notes, each step up then down, each a
 // short Show (the step played, its arrows drawn as the notes sound) then five questions, easy first: the plain step
 // twice, then the step going round the grid's edge, then from anywhere; never the other way. The grid is drawn
 // once per key round the bar's key (its home note in the
@@ -122,15 +124,30 @@ TheoryPages.run(function (g) {
     { id: "minor-down", title: t("Minor thirds down"), sub: t("The narrower third, going down"), steps: [MIN3.rev], chain: 5,
       show: t("Up-left drops by a minor third. Four in a row complete an octave lower.") },
     { id: "quiz-2", quiz: 11, title: t("Chapter 1 quiz"), sub: t("10 questions on every interval of Chapter 1") },
+    { id: "major-chords", ch: 2, chord: "major", title: t("Major chords"), sub: t("Three notes that sound bright"),
+      show: t("A major chord is a triangle pointing up: its root, the major third up-right, the fifth to the right. Slide the triangle to any note and it stays major.") },
+    { id: "minor-chords", ch: 2, chord: "minor", title: t("Minor chords"), sub: t("Three notes that sound darker"),
+      show: t("A minor chord is a triangle pointing down: its root, the minor third down-right, the fifth to the right. The same shape on any note is minor.") },
+    { id: "quiz-3", ch: 2, quiz: 2, title: t("Quiz"), sub: t("10 questions on major and minor chords") },
+    { id: "hear-chords", ch: 2, chord: "ear", title: t("Major or minor?"), sub: t("Hear a chord, find its shape"),
+      show: t("The same root, major (pointing up) then minor (pointing down). Only the third moves, by a half step.") },
+    { id: "around", ch: 2, chord: "around", title: t("Around one note"), sub: t("Six chords share each note"),
+      show: t("Every note is a corner of six triangles, three major and three minor. In each it is the root, the third or the fifth.") },
+    { id: "quiz-4", ch: 2, quiz: 5, title: t("Chapter 2 quiz"), sub: t("10 questions on every chord of Chapter 2") },
   ];
+  const CHAPTERS = [{ n: 1, title: t("Chapter 1 · Intervals") }, { n: 2, title: t("Chapter 2 · Chords") }];
+  const chOf = (l) => l.ch || 1;
+  const inCh = (k) => LEVELS.slice(0, k + 1).filter((l) => chOf(l) === chOf(LEVELS[k])).length;
   // A quiz (quiz: how many levels before it it covers) asks those levels' steps at random, without a Show. The levels
-  // after a quiz stay locked until the quiz is done or every level it covers is done; the last one opens Chapter 2.
+  // after a quiz stay locked until the quiz is done or every level it covers is done; a chapter's last opens the next.
   // A quiz itself is never locked, so who already knows can skip ahead: passing a later quiz passes the earlier ones.
   const covered = (k) => LEVELS.slice(k - LEVELS[k].quiz, k).filter((l) => !l.quiz);
   const isDone = (l) => !!(saved.levels[l.id] || {}).done;
   const passed = (k) => LEVELS.some((l, b) => b >= k && l.quiz && isDone(l)) || covered(k).every(isDone);
   const locked = (k) => !LEVELS[k].quiz && LEVELS.some((l, b) => l.quiz && b < k && !passed(b));
   const count = (l) => (l.quiz ? 10 : 5), PASS = 8;
+  // a level that asks for chords (a chord level, or a quiz over them): its triangles answer taps
+  const chordy = (l) => !!(l.chord || l.quiz && covered(LEVELS.indexOf(l)).some((c) => c.chord));
 
   // Progress kept on the device: { mode, levels: { id: { done, best } } }
   const KEY = "hearsight.game";
@@ -141,9 +158,10 @@ TheoryPages.run(function (g) {
 
   // The grid: seven rows of notes, each row a line of fifths, the bar's home note in the middle of the middle row
   // (a column then holds four notes a half step apart)
-  let nodes = [], at = new Map(), arrows = null;
+  let nodes = [], at = new Map(), arrows = null, tris = [], triAt = new Map();
+  const triKey = (n, minor) => n.i + "," + n.j + "," + (minor ? 1 : 0);
   function build() {
-    nodes = []; at = new Map();
+    nodes = []; at = new Map(); tris = []; triAt = new Map();
     for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) {
       const x = 240 + 60 * i + 30 * (j - 3), y = 342 - 52 * j;
       if (x < 28 || x > 452) continue;
@@ -165,6 +183,22 @@ TheoryPages.run(function (g) {
       const m = at.get((n.i + di) + "," + (n.j + dj));
       if (m) make("line", { x1: n.x, y1: n.y, x2: m.x, y2: m.y }, lines);
     }
+    // the triads: a major one pointing up (root, major third up-right, fifth right), a minor one pointing down (root,
+    // minor third down-right, fifth right); each at its own pitches, root lowest
+    const tg = make("g", { class: "gm-tris" }, svg);
+    for (const n of nodes) for (const minor of [false, true]) {
+      const third = next(n, minor ? MIN3 : MAJ3), fifth = next(n, FIFTH);
+      if (!third || !fifth) continue;
+      const tr = { root: n, minor, nodes: [n, third, fifth] };
+      tr.midis = tr.nodes.map((m) => m.midi); tr.pcs = tr.nodes.map((m) => m.pc);
+      tr.name = minor ? t("{note} minor", { note: g.names[n.pc] }) : t("{note} major", { note: g.names[n.pc] });
+      tr.short = g.names[n.pc] + (minor ? "m" : "");
+      tr.el = make("polygon", { points: tr.nodes.map((m) => m.x + "," + m.y).join(" "), class: "gm-tri", role: "button", "aria-label": tr.name }, tg);
+      const cx = (n.x + third.x + fifth.x) / 3, cy = (n.y + third.y + fifth.y) / 3;
+      tr.label = make("text", { x: cx, y: cy, "text-anchor": "middle", "dominant-baseline": "central", class: "gm-tri-t" }, tg);
+      tr.el.addEventListener("click", () => tapTri(tr));
+      tris.push(tr); triAt.set(triKey(n, minor), tr);
+    }
     arrows = make("g", { class: "gm-arrows" }, svg);
     for (const n of nodes) {
       n.el = make("g", { class: "gm-nd", tabindex: "0", role: "button" }, svg);
@@ -178,7 +212,7 @@ TheoryPages.run(function (g) {
 
   // What is lit: from (the note asked about), ok / no (notes answered: green, red), snd (sounding), arrows (the steps
   // heard, [from, to]); demo: the level's Show, its notes and arrows in gold
-  const none = () => ({ from: null, ok: new Set(), no: new Set(), snd: new Set(), arrows: [] });
+  const none = () => ({ from: null, ok: new Set(), no: new Set(), snd: new Set(), arrows: [], tOk: new Set(), tNo: new Set(), tSnd: new Set() });
   let lit = none();
   function paint() {
     const mode = saved.mode, scale = Theory.keyScale(g.tonic, g.minor);
@@ -193,7 +227,13 @@ TheoryPages.run(function (g) {
       c.toggle("no", lit.no.has(n));
       c.toggle("snd", lit.snd.has(n));
     }
+    for (const tr of tris) {
+      const c = tr.el.classList, ok = lit.tOk.has(tr), on = ok || lit.tNo.has(tr) || lit.tSnd.has(tr);
+      c.toggle("ok", ok && !lit.demo); c.toggle("demo", ok && !!lit.demo); c.toggle("no", lit.tNo.has(tr)); c.toggle("snd", lit.tSnd.has(tr));
+      tr.label.textContent = on && mode !== "hard" ? tr.short : "";
+    }
     svg.classList.toggle("demo", !!lit.demo);
+    svg.classList.toggle("chords", !!level && chordy(level));
     // each arrow stops short of both circles
     arrows.replaceChildren(...lit.arrows.map(([a, b]) => {
       const l = document.createElementNS(ns, "line"), d = Math.hypot(b.x - a.x, b.y - a.y), u = [(b.x - a.x) / d, (b.y - a.y) / d];
@@ -208,9 +248,26 @@ TheoryPages.run(function (g) {
   let timers = [];
   const hush = (stopAudio = false) => {
     timers.forEach(clearTimeout); timers = [];
-    lit.snd = new Set();
+    lit.snd = new Set(); lit.tSnd = new Set();
     if (stopAudio && GuideSound.stop) GuideSound.stop();
   };
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+  // A chord, lit as it sounds: its triangle and notes, or (quiet: heard, not seen) its root only
+  function playChord(tr, quiet = false) {
+    const k = g.playKey(), onsets = GuideSound.strike(tr.midis, 1.4);
+    GuideExquis.show({ name: k.names[tr.root.pc] + (tr.minor ? "m" : ""), root: tr.root.pc, pcs: tr.pcs, notes: tr.midis }, k, { onsets });
+    lit.snd = new Set(quiet ? [tr.root] : tr.nodes); lit.tSnd = new Set(quiet ? [] : [tr]); paint();
+    later(900, () => { lit.snd = new Set(); lit.tSnd = new Set(); paint(); });
+  }
+  // A triangle built note by note (root, then the third and the fifth, each with its arrow), then sounded whole
+  function buildUp(tr, t0) {
+    const [r, th, f] = tr.nodes;
+    later(t0, () => sound(r));
+    later(t0 + 450, () => { lit.arrows.push([r, th]); lit.ok.add(th); sound(th); });
+    later(t0 + 900, () => { lit.arrows.push([r, f]); lit.ok.add(f); sound(f); });
+    later(t0 + 1450, () => { lit.ok.add(r); lit.tOk.add(tr); playChord(tr); });
+    return t0 + 2500;
+  }
   function sound(n) {
     const k = g.playKey(), onsets = GuideSound.strike([n.midi], 1.1);
     GuideExquis.show({ name: k.names[n.pc], root: n.pc, pcs: [n.pc], notes: [n.midi] }, k, { onsets });
@@ -245,14 +302,10 @@ TheoryPages.run(function (g) {
     if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("gm-level").hidden = true; $("gm-home").hidden = false;
     for (const b of document.querySelectorAll(".gm-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === saved.mode));
-    const done = LEVELS.filter((l) => (saved.levels[l.id] || {}).done).length;
-    $("gm-count").textContent = t("{done} of {all} done", { done, all: LEVELS.length });
-    $("gm-world2").textContent = passed(LEVELS.length - 1) ? t("Chapter 2 · Chords as triangles: unlocked, coming soon.")
-      : t("Chapter 2 · Chords as triangles: 🔒 pass the final quiz to unlock.");
     const after = LEVELS.reduce((m, l, k) => ((saved.levels[l.id] || {}).done ? k + 1 : m), 0);
     const nextUp = after < LEVELS.length && !locked(after) ? after
       : LEVELS.findIndex((l, k) => !locked(k) && !(saved.levels[l.id] || {}).done);
-    $("gm-levels").replaceChildren(...LEVELS.map((l, k) => {
+    const item = (l, k) => {
       const li = document.createElement("li"), b = li.appendChild(document.createElement("button")), s = saved.levels[l.id] || {};
       b.type = "button";
       const shut = locked(k);
@@ -261,13 +314,23 @@ TheoryPages.run(function (g) {
       b.innerHTML = '<span class="gm-n"></span><span class="gm-t"><b></b><small></small></span>';
       // the circle's ring: the best share of first-try answers so far
       b.querySelector(".gm-n").style.setProperty("--gm-p", String(Math.round(100 * (s.best || 0) / count(l))));
-      b.querySelector(".gm-n").textContent = shut ? "🔒" : s.done ? "✓" : l.quiz ? "?" : String(k + 1);
+      b.querySelector(".gm-n").textContent = shut ? "🔒" : s.done ? "✓" : l.quiz ? "?" : String(inCh(k));
       b.querySelector("b").textContent = l.title;
       b.querySelector("small").textContent = shut ? t("Pass the quiz above or finish the earlier levels")
         : s.done ? l.sub + " · " + t("best {n}/{all}", { n: s.best, all: count(l) }) : l.sub;
       b.onclick = () => open(k);
       return li;
+    };
+    // each chapter: its title, how many of its levels are done, its levels
+    $("gm-chapters").replaceChildren(...CHAPTERS.flatMap((ch) => {
+      const ks = LEVELS.map((l, k) => k).filter((k) => chOf(LEVELS[k]) === ch.n);
+      const h = document.createElement("h2"), ol = document.createElement("ol");
+      h.id = "chapter-" + ch.n; h.textContent = ch.title + " ";
+      h.appendChild(document.createElement("small")).textContent = t("{done} of {all} done", { done: ks.filter((k) => isDone(LEVELS[k])).length, all: ks.length });
+      ol.className = "gm-levels"; ol.replaceChildren(...ks.map((k) => item(LEVELS[k], k)));
+      return [h, ol];
     }));
+    $("gm-world2").textContent = t("Chapter 3 · Chord moves: coming soon.");
   }
   function dots() {
     $("gm-dots").replaceChildren(...Array.from({ length: count(level) }, (_, k) => {
@@ -282,7 +345,7 @@ TheoryPages.run(function (g) {
     delete saved.runs[level.id]; save();
     try { history.replaceState(null, "", "#" + level.id); } catch (e) {}
     $("gm-home").hidden = true; $("gm-level").hidden = false;
-    $("gm-where").textContent = t("Chapter 1 · Level {n}", { n: k + 1 });
+    $("gm-where").textContent = t("Chapter {c} · Level {n}", { c: chOf(level), n: inCh(k) });
     $("gm-title").textContent = level.title;
     $("gm-task").textContent = level.sub;
     // a quiz, or a level left halfway, goes straight to its questions
@@ -298,7 +361,22 @@ TheoryPages.run(function (g) {
     if (resume) $("gm-task").textContent = of.title + " · " + of.sub;
     dots(); word(t(of.show, { note: g.names[g.up(g.tonic, of.from || 0)] }));
     const centre = at.get("0,3");   // the home note, in the middle of the grid
-    if (of.homes) {
+    if (of.chord) {
+      // the home note's chords: major on it, the fifth and the fourth; minor the same; major then minor on it; or
+      // the six round it, one after another
+      const tri = (key, minor) => at.get(key) && triAt.get(triKey(at.get(key), minor));
+      hush(true);
+      if (of.chord === "around") {
+        lit.from = centre; paint();
+        [["0,3", 0], ["0,2", 0], ["-1,3", 0], ["0,3", 1], ["-1,4", 1], ["-1,3", 1]].map(([k, m]) => tri(k, m)).filter(Boolean)
+          .forEach((tr, k) => later(k * 1000, () => { lit.tOk.add(tr); playChord(tr); }));
+      } else {
+        const list = of.chord === "ear" ? [tri("0,3", 0), tri("0,3", 1)]
+          : ["0,3", "1,3", "-1,3"].map((k) => tri(k, of.chord === "minor"));
+        paint();
+        list.filter(Boolean).reduce((t0, tr) => buildUp(tr, t0), 0);
+      }
+    } else if (of.homes) {
       // every copy of one note (the home note, or the level's other note), lowest to highest (highest to lowest going
       // down), an arrow from each to the next
       const way = Math.sign(of.steps[0][2]);
@@ -320,25 +398,25 @@ TheoryPages.run(function (g) {
     go(resume ? (level.quiz ? t("Back to the quiz") : t("Back to questions")) : t("Start questions"), ask);
   }
   // the lesson of the question asked: the level's own, or in a quiz the level the question's step comes from
-  const lessonOf = () => (level.quiz ? covered(LEVELS.indexOf(level)).find((l) => q && l.steps[0] === q.step) : level) || level;
+  const lessonOf = () => (level.quiz && q && q.level) || level;
   // Easy first, one way only (the level's): the first two the plain step from a note near the middle; the third, for a
   // step that can go round, from a note where it must; then from anywhere near the middle, round or not
   function ask() {
     hush(true);
     // back from the lesson in the middle of a question: the same question again, still missed on the first try
     if (phase === "lesson" && q && !q.done) {
-      phase = "ask";
-      lit = Object.assign(none(), { from: q.from });
-      $("gm-task").textContent = t(ASK.get(q.step), { note: g.names[q.from.pc] });
-      word(""); go(t("Back to the lesson?"), () => show(lessonOf())); dots(); paint();
-      sound(q.from);
+      phase = "ask"; pose();
+      go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
     phase = "ask";
     if (q && !q.done && !q.first) results.push(false);   // a question left after a miss (the key changed) stays missed
     if (results.length >= count(level)) return finish();
-    const k = results.length, middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
-    const steps = level.quiz ? covered(LEVELS.indexOf(level)).map((l) => l.steps[0]) : level.steps;
+    const k = results.length;
+    // a quiz asks the question of one of its levels, drawn at random
+    const lvs = level.quiz ? covered(LEVELS.indexOf(level)) : [level], lv = lvs[Math.floor(Math.random() * lvs.length)];
+    if (lv.chord) return askChord(lv);
+    const steps = lv.steps;
     let step = steps[Math.floor(Math.random() * steps.length)], pool;
     if (level.quiz) pool = nodes.filter((n) => middle(n) && reach(n, step)[0]);
     else if (k === 2 && step.alt) pool = nodes.filter((n) => !next(n, step) && next(n, step.alt)).sort((a, b) => Math.abs(a.x - 240) - Math.abs(b.x - 240)).slice(0, 4);
@@ -348,11 +426,57 @@ TheoryPages.run(function (g) {
     let from = pool[Math.floor(Math.random() * pool.length)];
     if (q && pool.length > 1) while (from.pc === q.from.pc) from = pool[Math.floor(Math.random() * pool.length)];
     const [to, round] = reach(from, step);
-    q = { from, step, to, round, first: true };
-    lit = Object.assign(none(), { from });
-    $("gm-task").textContent = t(ASK.get(step), { note: g.names[from.pc] });
-    word(""); go("", null); dots(); paint();
-    sound(from);
+    q = { level: lv, from, step, to, round, first: true, task: t(ASK.get(step), { note: g.names[from.pc] }) };
+    pose(); go("", null);
+  }
+  const middle = (n) => Math.abs(n.x - 240) <= 130 && Math.abs(n.j - 3) <= 2;
+  // The question asked: its words, its note lit, and its sound (the note, or for the ear the chord, heard and not seen)
+  function pose() {
+    lit = Object.assign(none(), { from: q.from });
+    $("gm-task").textContent = q.task;
+    word(""); dots(); paint();
+    if (q.ear) playChord(q.want, true); else sound(q.from);
+  }
+  // A chord question: the major or minor chord on a lit note; by ear, the one heard on it; or a chord holding the lit
+  // note as its root, third or fifth (the root of the chord holding it: itself, a fifth left, or a third back)
+  const AROUND = {
+    "0root": (v) => t("Tap the major chord with {note} as its root", v), "0third": (v) => t("Tap the major chord with {note} as its third", v),
+    "0fifth": (v) => t("Tap the major chord with {note} as its fifth", v), "1root": (v) => t("Tap the minor chord with {note} as its root", v),
+    "1third": (v) => t("Tap the minor chord with {note} as its third", v), "1fifth": (v) => t("Tap the minor chord with {note} as its fifth", v),
+  };
+  function askChord(lv) {
+    const minor = lv.chord === "minor" || lv.chord !== "major" && Math.random() < 0.5;
+    const role = lv.chord === "around" ? ["root", "third", "fifth"][Math.floor(Math.random() * 3)] : "root";
+    const rootOf = (n) => (role === "root" ? n : role === "fifth" ? next(n, FIFTH.rev) : next(n, (minor ? MIN3 : MAJ3).rev));
+    const holding = (n) => rootOf(n) && triAt.get(triKey(rootOf(n), minor));
+    let pool = nodes.filter((n) => middle(n) && holding(n));
+    if (!pool.length) pool = nodes.filter(holding);
+    let from = pool[Math.floor(Math.random() * pool.length)];
+    if (q && pool.length > 1) while (from.pc === q.from.pc) from = pool[Math.floor(Math.random() * pool.length)];
+    const note = { note: g.names[from.pc] };
+    const task = lv.chord === "ear" ? t("Major or minor? Tap the chord you hear on {note}", note)
+      : lv.chord === "around" ? AROUND[(minor ? 1 : 0) + role](note)
+      : minor ? t("Tap the minor chord on {note}", note) : t("Tap the major chord on {note}", note);
+    q = { level: lv, chord: true, ear: lv.chord === "ear", from, want: holding(from), first: true, task };
+    pose();
+    go(q.ear ? t("Hear it again") : "", q.ear ? () => playChord(q.want, true) : null);
+  }
+  // A triangle tapped: in a chord question, right only at the place asked (each place its own pitches); else it plays
+  function tapTri(tr) {
+    if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr); return; }
+    hush(true); lit.tNo.clear();
+    if (tr !== q.want) {
+      q.first = false; lit.tNo.add(tr);
+      word(t("That's {got}. Listen: yours, then {want}. Try again.", { got: tr.name, want: q.ear ? t("the chord you heard") : q.want.name }));
+      playChord(tr); later(1100, () => playChord(q.want, q.ear));
+      go(t("Back to the lesson?"), () => show(lessonOf()));
+      return;
+    }
+    q.done = true; results.push(q.first); lit.tOk.add(tr); playChord(tr); dots();
+    word((q.first ? t("Yes, {want}.", { want: tr.name }) : t("That's it, {want}.", { want: tr.name })) + " "
+      + (tr.minor ? t("It points down: root, minor third down-right, fifth to the right.")
+        : t("It points up: root, major third up-right, fifth to the right.")));
+    go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   // The step's words once found: how an octave lies, a half step that went round, else the arrow
   function said() {
@@ -364,7 +488,8 @@ TheoryPages.run(function (g) {
     return t("The arrow shows the interval you heard.");
   }
   function tap(n) {
-    if (!level || phase !== "ask" || !q || q.done) { hush(); sound(n); return; }
+    if (level && phase === "ask" && q && q.ear && !q.done && n === q.from) { hush(); playChord(q.want, true); return; }
+    if (!level || phase !== "ask" || !q || q.done || q.chord) { hush(); sound(n); return; }
     lit.no.clear();
     // right: the note at the step's height (each place has its own pitch)
     if (n.midi !== q.to.midi) {

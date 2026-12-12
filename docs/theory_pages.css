@@ -972,6 +972,14 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-nd.from text, .gm-nd.demo text, .gm-nd.ok text, .gm-nd.no text { fill: #0e0f13; }
 .gm-nd.no circle { fill: #f87171; stroke: #fee2e2; }
 .gm-nd.snd circle { filter: drop-shadow(0 0 8px #f0b45a); stroke: #fff3d6; stroke-width: 3; }
+/* Chapter 2's triangles: they answer taps only in a level that asks for chords; lit like the notes */
+.gm-tri { fill: transparent; pointer-events: none; outline: none; -webkit-tap-highlight-color: transparent; }
+#gm-grid.chords .gm-tri { pointer-events: auto; cursor: pointer; }
+@media (hover: hover) { #gm-grid.chords .gm-tri:hover { fill: rgba(240, 180, 90, 0.12); } }
+.gm-tri.demo, .gm-tri.snd { fill: rgba(240, 180, 90, 0.38); }
+.gm-tri.ok { fill: rgba(74, 222, 128, 0.38); }
+.gm-tri.no { fill: rgba(248, 113, 113, 0.38); }
+.gm-tri-t { fill: #ece6da; font: 700 12px system-ui, sans-serif; pointer-events: none; }
 .gm-say { min-height: 3em; margin: 8px 0 4px; font-size: 15px; line-height: 1.4; }
 .gm-act { margin: 4px 0; }
 #gm-go { min-height: 48px; padding: 0 20px; white-space: nowrap; border-radius: 999px; border: 0; background: var(--major); color: var(--bg);
