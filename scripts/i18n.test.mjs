@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANGS, check, gapsIn, pieces, readTerms, scriptStrings, translatePage } from "./i18n.mjs";
+import { LANGS, check, gapsIn, pieces, readTerms, scriptStrings, translatePage, typeset, typoProblems } from "./i18n.mjs";
 import { langLinks, publicPage } from "./build_guides.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,8 +84,22 @@ describe("Do Ré Mi names (GuideSite.solfege)", () => {
 });
 
 describe("the catalogues", () => {
-  it("keep in each translation the English's tags, links and {names}", () => {
+  it("keep in each translation the English's tags, links and {names}, and the language's typography", () => {
     for (const lang of Object.keys(LANGS)) expect(check(lang)).toEqual([]);
+  });
+});
+
+describe("French typography (docs/i18n/fr/README.md)", () => {
+  const N = "\u00a0";
+  it("puts a no-break space before : ; ? ! and inside « » when the site is built", () => {
+    expect(typeset("fr", "Majeur ou mineur ? Écoute : « tonique » ; oui !")).toBe(`Majeur ou mineur${N}? Écoute${N}: «${N}tonique${N}»${N}; oui${N}!`);
+    expect(typeset("fr", '<a href="https://x.org/a:b">lien</a> : 3:2')).toBe(`<a href="https://x.org/a:b">lien</a>${N}: 3:2`);
+  });
+  it("flags a straight apostrophe, an em dash, a ? or ! glued to its word", () => {
+    expect(typoProblems("fr", "l'accord")).toHaveLength(1);
+    expect(typoProblems("fr", "un pas — puis")).toHaveLength(1);
+    expect(typoProblems("fr", "Revoir la leçon?")).toHaveLength(1);
+    expect(typoProblems("fr", "Revoir la leçon ? <code>a?</code> l’accord {x}")).toEqual([]);
   });
 });
 

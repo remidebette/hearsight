@@ -13,6 +13,8 @@ every page reads as one site.
 - French typography: a no-break space (U+00A0) before `:` `;` `?` `!`, the typographic apostrophe `’`, « guillemets »
   with no-break spaces inside when quoting words. Numbers as in French text (`1 000`, `0,5`) only in prose, never in
   code or figures' data.
+  The build puts in the no-break spaces before `:` `;` `?` `!` and inside « » (`typeset` in `scripts/i18n.mjs`), so a
+  plain space may be typed; `check` refuses a straight apostrophe, an em dash, and a `?` or `!` glued to its word.
 - Keep every tag and attribute of the English piece (`<a href ...>`, `<em>`, `class`, `data-term` ...): `check` refuses a
   piece whose tags or links differ. The words inside a link or a chip are translated; the chip's `data-term` stays.
 - `{name}` placeholders of the scripts' strings stay as they are, in the place French needs them.
