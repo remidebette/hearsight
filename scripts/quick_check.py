@@ -126,6 +126,7 @@ PASSED = ROOT / "out" / "quick_check_passed.json"   # {check: the digest of what
 ZERO = "0" * 40   # git's name for no commit (a branch created or deleted)
 COUNT = re.compile(r"(\d+)/(\d+) as expected")  # a count a script prints: short of its total, the check fails
 TAIL = 25  # lines of a failing check's output shown
+HEAVY_PARALLEL = {"properties", "spec", "snapshot", "theory js", "guide"}
 
 
 def run(name, shared_jobs=None):
@@ -330,7 +331,7 @@ def main():
             sys.exit(0)
     start = time.perf_counter()
     workers = 1 if args.one_by_one else min(len(names), max(4, os.cpu_count() or 4))
-    shared_jobs = str(max(2, (os.cpu_count() or 4) // 2)) if (not args.one_by_one and len(names) > 1) else None
+    shared_jobs = str(max(2, (os.cpu_count() or 4) // 2)) if (not args.one_by_one and sum(n in HEAVY_PARALLEL for n in names) > 1) else None
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(lambda n: run(n, shared_jobs), names))
     fails = 0

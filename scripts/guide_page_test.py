@@ -7201,7 +7201,7 @@ def main():
 
     # Run independent Node/server checks side by side (heaviest first) while RUNNER and Python checks run
     pool = ThreadPoolExecutor(max_workers=max(1, JOBS))
-    taps = pool.submit(check_taps, node, docs, max(1, JOBS // 2))
+    taps = pool.submit(check_taps, node, docs)
     shapes_f = pool.submit(check_shapes_page, node, docs)
     keys_f = pool.submit(check_keys_page, node, docs)
     layouts_f = pool.submit(check_layouts_panel, node, docs)
