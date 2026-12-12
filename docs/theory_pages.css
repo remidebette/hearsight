@@ -953,7 +953,7 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
 .gm-tip { position: absolute; z-index: 5; right: -40px; bottom: calc(100% - 4px); width: 190px; padding: 8px 10px;
   border-radius: 12px; background: var(--ink); color: var(--bg); font: 13px/1.35 system-ui, sans-serif; text-align: left;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
-.gm-tip::after { content: ""; position: absolute; right: 50px; top: 100%; border: 7px solid transparent; border-top-color: var(--ink); }
+.gm-tip::after { content: ""; position: absolute; right: 18px; top: 100%; border: 7px solid transparent; border-top-color: var(--ink); }
 .gm-tip[hidden] { display: none; }
 .gm-shift button:disabled { opacity: .4; cursor: default; }
 /* Just play: places too low or too high for the sounds, greyed and silent */
@@ -1036,9 +1036,9 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   font: 700 16px system-ui, sans-serif; cursor: pointer; }
 .gm-act button[hidden] { display: none; }
 @media (max-width: 420px) { .gm-side { grid-template-columns: minmax(0, 1fr); } }
-/* A phone on its side: the grid takes the whole height on the left, the words and buttons a column on the right;
-   in Just play the line of words goes (the grid says it all) */
-@media (orientation: landscape) and (max-height: 540px) {
+/* A phone on its side, or a wide screen: the grid takes the whole height on the left, the words and buttons a column on
+   the right; in Just play the line of words goes (the grid says it all) */
+@media (orientation: landscape) and (max-height: 540px), (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   main.game:has(#gm-level:not([hidden])) { max-width: none; padding: 6px 12px 6px 64px; }
   #gm-level:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); column-gap: 14px;
     grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px - var(--gm-top)); }
@@ -1050,4 +1050,13 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   #gm-level.gm-play #gm-task { display: none; }
   #gm-level.gm-play .gm-opts { flex-direction: column; align-items: flex-start; }
   #gm-level .gm-shift { margin: 4px 0 0; }
+}
+/* a wide screen: the column of words and buttons keeps a reading width, the game centred, the arrows bigger */
+@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  main.game:has(#gm-level:not([hidden])) { max-width: 1600px; padding: 12px 24px 12px 72px; }
+  #gm-level:not([hidden]) { height: calc(100svh - 24px - var(--gm-top)); }
+  #gm-level:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 28px; }
+  #gm-level .gm-task { font-size: 22px; }
+  #gm-level .gm-say { font-size: 16px; }
+  #gm-level .gm-shift { zoom: 1.35; margin: 12px 0 0 8px; }
 }
