@@ -1059,6 +1059,4 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   #gm-level .gm-task { font-size: 22px; }
   #gm-level .gm-say { font-size: 16px; }
   #gm-level .gm-shift { zoom: 1.35; margin: 12px 0 0 8px; }
-  /* a level keeps its 7 rows at the usual scale (the circles no bigger than in the page); Just play draws more grid */
-  #gm-level:not(.gm-play) #gm-grid { max-width: 600px; justify-self: end; }
 }

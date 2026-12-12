@@ -2259,8 +2259,8 @@ chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
   on ★ goes back to it; pitch goes with the grid (no octave
   fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
   files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
-- On a wide screen the grid fills the height beside a column of words and buttons; Just play then draws more of the
-  grid at the usual circle size (1.25 px a unit), a level keeps its 7 rows at that size.
+- On a wide screen the grid fills the height beside a column of words and buttons: the same 7 rows, drawn larger
+  (triangles wider apart), its circles and names at their usual size (1.25 px a unit).
 - Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
   the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
   builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
