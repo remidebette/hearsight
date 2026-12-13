@@ -79,11 +79,18 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 </div>
 
 <div class="row">
+  <span class="lab">Scale on C</span>
+  <span class="seg" id="scales"><button data-scale="" aria-pressed="true">none</button><button data-scale="major" aria-pressed="false">major</button><button data-scale="rast" aria-pressed="false">rast</button><button data-scale="neutral" aria-pressed="false">neutral</button><button data-scale="minor" aria-pressed="false">minor</button></span>
+</div>
+
+<div class="row">
   <span class="lab">Listen</span>
   <button data-seq="half">C → Cn → Cm</button>
   <button data-seq="cross">C → Cn → C↑m</button>
   <button data-seq="wy">C → C↑m, C → F↓m</button>
   <button data-seq="walk">24 neutral triads</button>
+  <button data-seq="cad">Fn → Gn → Cn</button>
+  <button data-seq="slide">major → neutral → minor scale</button>
 </div>
 
 <div class="legend">
@@ -98,6 +105,8 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
   <div>
     <p><b>What the grid shows.</b> Right is a fifth (14 of the 24 steps), up-right a major third (8), up-left a minor third down (6). These reach only the 12 usual notes, so the 24 notes make two copies of the usual Tonnetz, a quarter tone apart. The second copy's notes sit exactly halfway along each fifth, because half a fifth (7 steps, 350 cents) is the neutral third.</p>
     <p><b>The half Tonnetz</b> (the second grid) draws the usual Tonnetz at twice its size and fills it: each step is half a fifth (a neutral third, 7) or half a major third (a whole tone, 4), so every pad is one of the 24 notes and the whole grid is one surface, not two copies. A triad is the triangle of side two around a small triangle; the heptatonic neutral scale (0 4 7 10 14 17 21) is seven pads in a row, and each step of the fundamental scale of Arab theory (4 3 3 4 4 3 3) goes to a neighbouring pad. A half step is three pads away.</p>
+    <p><b>Four scales on C</b>, in quarter tones: major 0 4 8 10 14 18 22, rast (the fundamental scale of Arab theory) 0 4 7 10 14 18 21, neutral 0 4 7 10 14 17 21, natural minor 0 4 6 10 14 16 20. Degree by degree the neutral scale is exactly halfway between major and minor: lowering the 3rd, 6th and 7th by a quarter tone, twice, slides major to neutral to minor; lowering only the 3rd and 7th gives rast. On the half Tonnetz the neutral scale is seven pads in a row.</p>
+    <p><b>A first cadence.</b> Five of the neutral scale's seven triads are neutral triads (on degrees 1, 3, 4, 5, 6); those on degrees 2 and 7 have a fifth a quarter tone short. Like vii° alone, or IV and V together, in a major key, the neutral key is settled by either short-fifth triad alone, or by the neutral triads on IV and V together: Fn → Gn → Cn. On the half Tonnetz that is one shape sliding along a row.</p>
     <p><b>The neutral triad</b> (root, neutral third, fifth) lies on the edge between C major and C minor: between the two in shape and in sound. Moving one note a quarter tone takes C to Cn, a second step takes it to Cm.</p>
   </div>
   <div>
@@ -112,6 +121,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <p>V. Flynn, C. Rovi, "Algebraic structures in microtonal music", arXiv:2506.17778 (2025): the neutral triad ⟨x, x+7, x+14⟩; L moves it up 7 and generates all 24 (Thm 5.7, pp. 14–15); L and R on major and minor triads give two groups of 24 chords, a quarter tone apart (Thm 5.8, p. 15).</p>
 <p>M. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5(2) (2011), arXiv:1612.03519: a Tonnetz whose steps share a factor splits into identical copies (Cor. 15, Thm 16, p. 11).</p>
 <p>The half Tonnetz: music-conjectures, <code>MusicConjectures/HalfTonnetz.lean</code> (24 notes, 72 edges and 48 triangles on one surface; the triads as triangles of side two; the neutral scale as a row; exactly four choices of half fifth and half major third).</p>
+<p>D. Flieder, <i>Mathematical principles of a generalized tonal practice</i>, arXiv:2609.22975: flat deformations of a scale (Def. 3.1, p. 15), cadential sets (Def. 5.3, p. 51; Prop. 5.4, p. 52). The neutral scale halfway between major and minor and the neutral key's three minimal cadential sets: music-conjectures, <code>MusicConjectures/NeutralDeformation.lean</code>, <code>CadentialSets.lean</code>.</p>
 <p>Placing the quarter-tone notes at the midpoints of the fifths is our drawing, not taken from a source.</p>
 </details>
 </div>
@@ -125,7 +135,10 @@ const SHAPE={M:[0,8,14],m:[0,6,14],n:[0,7,14]}, SUF={M:'',m:'m',n:'n'};
 const chordName=c=>nm(c.r)+SUF[c.t];
 const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
 const HOME={r:0,t:'M'};
-let grid=0, layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
+// Four scales on C in quarter tones: neutral = halfway between major and minor degree by degree (Flieder's flat
+// deformations; music-conjectures NeutralDeformation.lean), rast = major with the 3rd and 7th lowered a quarter tone
+const SCALES={major:[0,4,8,10,14,18,22],rast:[0,4,7,10,14,18,21],neutral:[0,4,7,10,14,17,21],minor:[0,4,6,10,14,16,20]};
+let scale='', grid=0, layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
 const svg=document.getElementById('svg'), fig=document.getElementById('fig');
 let G=null;
 
@@ -210,7 +223,9 @@ function draw(){
     const fill=lit?(heldLit&&cur.t==='_'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
     const stroke=p.odd?'var(--new)':'var(--ink)';
     const r=p.odd?rad*0.82:rad;
-    s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
+    const inScale=SCALES[scale]&&SCALES[scale].includes(p.pc);
+    if(inScale)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r+5).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="${p.pc===0?3:1.5}" stroke-dasharray="${p.pc===0?'':'3 3'}" pointer-events="none"/>`;
+    s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit&&!inScale?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
        `<text x="${p.x.toFixed(1)}" y="${(p.y+fs*0.36).toFixed(1)}" text-anchor="middle" font-size="${(p.odd?fs*0.82:fs).toFixed(1)}" font-weight="600" fill="${lit?'#16181c':stroke}" pointer-events="none">${nm(p.pc)}</text></g>`;
   }
   svg.innerHTML=s;
@@ -283,11 +298,26 @@ const SEQ={
   half:[{r:0,t:'M'},{r:0,t:'n'},{r:0,t:'m'}],
   cross:[{r:0,t:'M'},{r:0,t:'n'},{r:1,t:'m'}],
   wy:[{r:0,t:'M'},{r:1,t:'m'},{r:0,t:'M'},{r:9,t:'m'}],
-  walk:Array.from({length:25},(_,k)=>({r:mod(7*k),t:'n'}))
+  walk:Array.from({length:25},(_,k)=>({r:mod(7*k),t:'n'})),
+  cad:[{r:10,t:'n'},{r:14,t:'n'},{r:0,t:'n'}]
 };
+function setScale(name,play){
+  scale=name;
+  document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scale===name));
+  draw();
+  if(play&&SCALES[name]){
+    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return}
+    const t=ctx.currentTime+.02;[...SCALES[name],24].forEach((x,k)=>tone(261.63*Math.pow(2,x/24),t+k*.3,.55,.16));
+    document.getElementById('played').textContent=name;
+    document.getElementById('detail').textContent=SCALES[name].map(nm).join(' ')+' · steps '+SCALES[name].map((x,k,a)=>(a[k+1]??24)-x).join(' ');
+  }
+}
+document.querySelectorAll('[data-scale]').forEach(b=>b.onclick=()=>{stopSeq();setScale(b.dataset.scale,true)});
 function stopSeq(){if(seqTimer){clearTimeout(seqTimer);seqTimer=null}}
 function run(name){
-  stopSeq();const list=SEQ[name], gap=name==='walk'?520:1300;let k=0;
+  stopSeq();
+  if(name==='slide'){const names=['major','neutral','minor'];let k=0;const go=()=>{setScale(names[k],true);if(++k<names.length)seqTimer=setTimeout(go,2700);else seqTimer=null};go();return}
+  const list=SEQ[name], gap=name==='walk'?520:1300;let k=0;
   const step=()=>{const c=list[k];if(grid===0&&c.r%2!==layer&&c.t!=='n')setLayer(c.r%2);show(c,true,k>0);if(++k<list.length)seqTimer=setTimeout(step,gap);else seqTimer=null};
   step();
 }
