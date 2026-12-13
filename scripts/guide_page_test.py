@@ -459,7 +459,9 @@ from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
                              chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
+import move_count  # noqa: E402
 import search_memo  # noqa: E402
+from hearsight import shapes, theory  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
 BLOCK = re.compile(r'(<script type="application/json" id="moves-table">)(.*?)(</script>)', re.S)
@@ -743,7 +745,12 @@ def moves_table() -> dict:
     return json.loads(moves.as_json())
 
 
-search_memo.keep()   # the ring's and the fifths' searches, asked thousands of times, found once (search_memo.py)
+# The ring's and the fifths' searches, asked thousands of times, found once (search_memo.py); and what the change and
+# shapes figures are compared with, asked for the same chords in every key and under every measure
+search_memo.keep({
+    triads: ("ranked", "voice_leading", "held", "half_steps", "largest_step", "flips", "fifth_path", "fifth_path_names",
+             "change_label", "notes"),
+    theory: ("numeral",), move_count: ("row",), shapes: ("notes", "mirror"), pads: ("note",)})
 
 def drawn_bad(where: str, k: int, chart, minor: bool, got: dict, loop: bool = False) -> list[str]:
     """Problems with a chart of the section as the page draws it in key k: names, numerals, notes, what it hands the
@@ -4195,23 +4202,28 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             return [f"the theory guide's changeFigure failed in Node (code {d.returncode}): {d.stderr.strip()[-400:]}"], 1, ""
     got = json.loads(dones[0].stdout) + json.loads(dones[1].stdout)
     label = lambda t: names[t.root] + ("" if t.major else "m")  # noqa: E731
-    ranked_cache: dict[tuple, list] = {}
-    pair_cache: dict[tuple, tuple] = {}
-    numeral_cache: dict[tuple, str] = {}
-    scale_cache: dict[tuple[int, bool], frozenset] = {}
-    tri_notes_cache: dict = {}
-    grid_note_cache: dict[tuple[int, int, int], PitchClass] = {}
-    tri_ok: dict[tuple, str] = {}
+
+    @functools.cache   # the same two chords in every key and under every measure
+    def row(t: triads.Triad, u: triads.Triad) -> dict:
+        """What the figure's row of `u` seen from `t` says of the change, whatever the key."""
+        moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
+        return {"kept": [int(x) for x in triads.held(t, u)], "halfSteps": triads.half_steps(t, u),
+                "largest": triads.largest_step(t, u), "flips": triads.flips(t, u), "withFifths": triads.steps_with_fifths(t, u),
+                "path": [f"{n} {label(v)}" for n, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)],
+                "short": triads.change_label(t, u), "moves": moves,
+                "voices": ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)}
+
+    @functools.cache   # the same triangle of the same key's grid is drawn for every chord and measure
+    def triangle_bad(tonic: int, corners: tuple[tuple[int, int], ...], u: triads.Triad) -> str:
+        return tonnetz_triangle(corners, lambda v: grid_note(tonic, v), u)  # the key's grid, never the chord's
+
     bad: list[str] = []
     n = 0
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
         t = triads.Triad(PitchClass(home["root"]), not home["min"])
         m = CHANGE_MEASURES[measure]
         where = f"the theory guide, changeFigure from {label(t)} by {measure} in {names[tonic]} {'minor' if minor else 'major'}"
-        groups = ranked_cache.get((t, m))
-        if groups is None:
-            groups = triads.ranked(t, m)
-            ranked_cache[(t, m)] = groups
+        groups = triads.ranked(t, m)
         n += 1
         want = [[label(c.triad) for c in g] for g in groups]
         if [[r["name"] for r in g["rows"]] for g in f["groups"]] != want or \
@@ -4219,48 +4231,18 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"{where}: the groups {[[r['name'] for r in g['rows']] for g in f['groups']]}, where triads.ranked gives {want}")
             continue
         n += 1
-        scale = scale_cache.get((tonic, minor))
-        if scale is None:
-            scale = frozenset(up(PitchClass(tonic), d) for d in modes.steps("minor" if minor else "major"))
-            scale_cache[(tonic, minor)] = scale
+        scale = [up(PitchClass(tonic), d) for d in modes.steps("minor" if minor else "major")]
         wrong = ""
         for g, cs in zip(f["groups"], groups, strict=True):
             for r, c in zip(g["rows"], cs, strict=True):
                 u = c.triad
-                cached = pair_cache.get((t, u))
-                if cached is None:
-                    moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
-                    cached = (
-                        [int(x) for x in triads.held(t, u)],
-                        triads.half_steps(t, u),
-                        triads.largest_step(t, u),
-                        triads.flips(t, u),
-                        triads.steps_with_fifths(t, u),
-                        [f"{n_} {label(v)}" for n_, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)],
-                        triads.change_label(t, u),
-                        moves,
-                        ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves),
-                        move_count.row(t, u),
-                    )
-                    pair_cache[(t, u)] = cached
-                want_kept, want_hs, want_lg, want_fl, want_wf, way, short, moves, voices, count_row = cached
-                numeral = numeral_cache.get((u, tonic))
-                if numeral is None:
-                    numeral = theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], PitchClass(tonic))
-                    numeral_cache[(u, tonic)] = numeral
-                u_notes = tri_notes_cache.get(u)
-                if u_notes is None:
-                    u_notes = frozenset(triads.notes(u))
-                    tri_notes_cache[u] = u_notes
-                if r["kept"] != want_kept or r["halfSteps"] != want_hs \
-                        or r["largest"] != want_lg or r["flips"] != want_fl \
-                        or r["withFifths"] != want_wf or r["path"] != way \
-                        or r["short"] != short or r["moves"] != moves or r["voices"] != voices:
+                numeral = theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], PitchClass(tonic))
+                if any(r[k] != v for k, v in row(t, u).items()):
                     wrong = f"{r['name']}: {r}, where triads gives {c}"
-                elif r["numeral"] != numeral or r["inKey"] != u_notes.issubset(scale):
+                elif r["numeral"] != numeral or r["inKey"] != all(x in scale for x in triads.notes(u)):
                     wrong = f"{r['name']}: numeral {r['numeral']} (theory.numeral {numeral}), in the key {r['inKey']}"
-                elif r["count"] != count_row:
-                    wrong = f"{r['name']}: counted as {r['count']!r}, move_count.row {count_row!r}"
+                elif r["count"] != move_count.row(t, u):
+                    wrong = f"{r['name']}: counted as {r['count']!r}, move_count.row {move_count.row(t, u)!r}"
                 if wrong:
                     break
             if wrong:
@@ -4270,27 +4252,16 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             continue
         n += 1
         level = {(c.triad.root, c.triad.major): (triads.distance(c, m), i, c.half_steps) for i, g in enumerate(groups) for c in g}
-        def at(v, _t=tonic):
-            k = (_t, v[0], v[1])
-            got_pc = grid_note_cache.get(k)
-            if got_pc is None:
-                got_pc = grid_note(_t, v)
-                grid_note_cache[k] = got_pc
-            return got_pc
         seen = set()
         for tri in f["patch"]["tris"]:
             u = triads.Triad(PitchClass(tri["root"]), not tri["min"])
             seen.add(u)
-            tri_key = (tonic, tuple(map(tuple, tri["corners"])), tri["root"], tri["min"])
-            why = tri_ok.get(tri_key)
-            if why is None:
-                why = tonnetz_triangle(tri["corners"], at, u)
-                tri_ok[tri_key] = why
+            why = triangle_bad(tonic, tuple(map(tuple, tri["corners"])), u)
             want_level = (0, -1, 0) if u == t else level[(u.root, u.major)]
             if why or (tri["distance"], tri["level"], tri["steps"]) != want_level or tri["name"] != label(u):
                 wrong = f"{tri['name']} on {tri['corners']}: {why or (tri['distance'], tri['level'], tri['steps'])}, not {want_level}"
                 break
-        if not wrong and (seen != set(triads.TRIADS) or any(x["pc"] != at(x["at"]) for x in f["patch"]["notes"])):
+        if not wrong and (seen != set(triads.TRIADS) or any(x["pc"] != grid_note(tonic, x["at"]) for x in f["patch"]["notes"])):
             wrong = f"the patch holds {len(seen)} of the 24 triads, or a note off the grid"
         if not wrong and (f["home"]["name"] != label(t) or not f["say"].startswith(f"From {label(t)}, nearest by ")):
             wrong = f"the chord {f['home']}, the line {f['say']!r}"
@@ -4320,25 +4291,16 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"the theory guide, changeFigure's zone from {names[home['root']]}{'m' if home['min'] else ''}, {at} tapped: {why}")
     # The grid fixed: in one key under one measure, the same notes and triangles at the same places from every chord
     # (only the light and the colours move)
-    grids: dict[tuple, dict] = {}
-    grid_count: dict[tuple, int] = {}
+    grids: dict[tuple, set[str]] = {}
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
-        k = (measure, tonic, minor)
-        if k not in grids:
-            drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
-                     sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
-            grids[k] = drawn
-            grid_count[k] = 1
-        else:
-            drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
-                     sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
-            if drawn != grids[k]:
-                grid_count[k] += 1
-    for (measure, tonic, minor), count in grid_count.items():
+        drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
+                 sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
+        grids.setdefault((measure, tonic, minor), set()).add(repr(drawn))
+    for (measure, tonic, minor), seen_grids in grids.items():
         n += 1
-        if count != 1:
+        if len(seen_grids) != 1:
             bad.append(f"the theory guide, changeFigure in {names[tonic]} {'minor' if minor else 'major'} by {measure}: the grid "
-                       f"moves when the chord changes ({count} different grids)")
+                       f"moves when the chord changes ({len(seen_grids)} different grids)")
     # The songs table and the numbers the earlier figures show from it
     data = move_count.read_counts(docs / "move_counts.js")
     n += 1
@@ -4701,15 +4663,8 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     got = json.loads(done.stdout)
     box = (-6, 6, -3, 3)
 
-    grid_cache: dict[tuple[int, int, int], PitchClass] = {}
-
     def grid(tonic: int, at: list[int]) -> PitchClass:   # the note at [x, y] of the key's grid, by pads.note's steps
-        k = (tonic, at[0], at[1])
-        v = grid_cache.get(k)
-        if v is None:
-            v = pads.note("tonnetz", PitchClass(tonic), ((at[0] + at[1]) // 2, (at[1] - at[0]) // 2))
-            grid_cache[k] = v
-        return v
+        return pads.note("tonnetz", PitchClass(tonic), ((at[0] + at[1]) // 2, (at[1] - at[0]) // 2))
 
     def inside(at: list[int]) -> bool:
         return (at[0] - at[1]) % 2 == 0 and box[0] <= at[0] <= box[1] and box[2] <= at[1] <= box[3]
@@ -4732,25 +4687,13 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
 
     memo: dict = {}
     drawn: dict[str, tuple] = {}   # each shape's footprint, ringed notes, triangles and lines, worked out once
-    fits_cache: dict[tuple[int, int, str], list[list[int]]] = {}
-    shape_notes_cache: dict[shapes.Chord, tuple] = {}
-    shape_name_cache: dict[tuple[shapes.Chord, bool], str] = {}
-    mirror_cache: dict[tuple[shapes.Chord, int], tuple] = {}
 
-    def snotes(c: shapes.Chord) -> tuple:
-        v = shape_notes_cache.get(c)
-        if v is None:
-            v = tuple(shapes.notes(c))
-            shape_notes_cache[c] = v
-        return v
-
-    def sname(c: shapes.Chord, with_names: bool) -> str:
-        k = (c, with_names)
-        v = shape_name_cache.get(k)
-        if v is None:
-            v = shapes.name(c, names if with_names else SHARP_NAMES)
-            shape_name_cache[k] = v
-        return v
+    @functools.cache   # asked again for every place a shape is asked near
+    def fitting(tonic: int, c: shapes.Chord) -> list[list[int]]:
+        """The places of the box where `c`'s root lies and its whole footprint fits."""
+        offs = drawing(c.shape)[0]
+        return [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
+                if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
 
     def drawing(shape: str) -> tuple:
         if shape not in drawn:
@@ -4763,17 +4706,12 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             return [f"{where}: the root drawn at {at}, not on a copy of {names[c.root]}"]
         bad = []
         if prefer is not None:
-            fk = (tonic, int(c.root), c.shape)
-            fits = fits_cache.get(fk)
-            if fits is None:
-                fits = [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
-                        if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
-                fits_cache[fk] = fits
+            fits = fitting(tonic, c)
             d = lambda q: (q[0] - prefer[0]) ** 2 + 3 * (q[1] - prefer[1]) ** 2  # noqa: E731
             if d(at) != min(map(d, fits)):
                 bad.append(f"{where}: drawn at {at}, but {min(fits, key=d)} fits nearer {prefer}")
         want = [{"pc": int(x), "at": as_grid(o, at), "root": i == 0, "ringed": o in rings}
-                for i, (x, o) in enumerate(zip(snotes(c), offs, strict=True))]
+                for i, (x, o) in enumerate(zip(shapes.notes(c), offs, strict=True))]
         if foot["notes"] != want or not all(inside(n["at"]) and grid(tonic, n["at"]) == n["pc"] for n in want):
             bad.append(f"{where}: the drawing's notes {foot['notes']}, not shapes.footprint's {want}")
         tris = sorted((" ".join(sorted(",".join(map(str, as_grid(p, at))) for p in shapes.corners(t))),
@@ -4801,18 +4739,14 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     bad, n = [], 0
     for fig, ((r, s), at, t, minor) in zip(got["shapes"], shape_cases, strict=True):
         c, tonic = shapes.Chord(PitchClass(r), s), PitchClass(t)
-        where = f"docs/shapes.html, shapeFigure {sname(c, False)} near {at} in {names[t]} {'minor' if minor else 'major'}"
+        where = f"docs/shapes.html, shapeFigure {shapes.name(c)} near {at} in {names[t]} {'minor' if minor else 'major'}"
         n += 1
         image = memo["mirror_chord"](c, tonic, up(tonic, 7))
-        turned = mirror_cache.get((c, t))
-        if turned is None:
-            turned = tuple(names[x] for x in shapes.mirror(c, tonic, up(tonic, 7)))
-            mirror_cache[(c, t)] = turned
-        want = {"name": sname(c, True), "notes": [int(x) for x in snotes(c)],
-                "same": [sname(d, True) for d in memo["same_notes"](c)[1:]],
+        want = {"name": shapes.name(c, names), "notes": [int(x) for x in shapes.notes(c)],
+                "same": [shapes.name(d, names) for d in memo["same_notes"](c)[1:]],
                 "inside": [names[x] + {"maj": "", "min": "m", "dim": "°", "aug": "+"}[k] for x, k in memo["triads_in"](c)],
-                "twin": memo["twin"](s), "image": image and sname(image, True),
-                "turned": list(turned)}
+                "twin": memo["twin"](s), "image": image and shapes.name(image, names),
+                "turned": [names[x] for x in shapes.mirror(c, tonic, up(tonic, 7))]}
         for k, v in want.items():
             if fig[k] != v:
                 bad.append(f"{where}: {k} {fig[k]!r}, not {v!r}")
