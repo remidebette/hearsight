@@ -1,0 +1,91 @@
+"""The key path (hearsight/keypath.py) on made-up progressions: tags, a change of key and its pivots, borrowed chords
+that do not make a change, the cadential check, and the live reader's rules.
+
+Usage:
+  uv run scripts/keypath_test.py
+"""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from hearsight import keypath as kp  # noqa: E402
+from hearsight.pitch import PitchClass, note  # noqa: E402
+
+FAILS: list[str] = []
+
+
+def check(what: str, ok: bool) -> None:
+    print(("ok   " if ok else "FAIL ") + what)
+    if not ok:
+        FAILS.append(what)
+
+
+def chords(names: str, beats: float = 4.0) -> list[kp.Heard]:
+    out = []
+    for n in names.split():
+        h = kp.heard(n, beats)
+        assert h is not None, n
+        out.append(h)
+    return out
+
+
+def place(text: str) -> kp.Place:
+    tonic, mode = text.split(" ", 1)
+    return kp.Place(PitchClass(note(tonic)), mode)  # type: ignore[arg-type]
+
+
+def names(reading: kp.Reading) -> list[str]:
+    return [k.name() if k else "-" for k in reading.keys]
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    c = place("C major")
+    tag = {n: kp.tag(h, c) for n, h in zip("C Bb Fm Ab D E F#m Db Gsus4 C#".split(), chords("C Bb Fm Ab D E F#m Db Gsus4 C#"),
+                                          strict=True)}
+    check("in C major: C in key", tag["C"] == "in key")
+    check("in C major: B♭ and Fm and A♭ borrowed (Mixolydian, minor)", tag["Bb"] == tag["Fm"] == tag["Ab"] == "borrowed")
+    check("in C major: B♭ from Mixolydian, Fm from minor",
+          kp.borrowed_from((PitchClass(10), "maj"), c) == "Mixolydian" and kp.borrowed_from((PitchClass(5), "min"), c) == "minor")
+    check("in C major: D is borrowed from Lydian (F♯), E is the dominant of Am", tag["D"] == "borrowed" and tag["E"] == "secondary")
+    check("in C major: C♯ (D♭) is borrowed from Phrygian", kp.borrowed_from((PitchClass(1), "maj"), c) == "Phrygian")
+    check("in C major: Gsus4 has no triad", tag["Gsus4"] == "no triad")
+    check("in A minor: E is borrowed from harmonic minor", kp.borrowed_from((PitchClass(4), "maj"), place("A minor")) == "harmonic minor")
+    check("in C major: F♯m (flips F♯, D, A) is outside", tag["F#m"] == "outside")
+    check("in C major: D♭ and C♯ are the same chord, borrowed", tag["Db"] == tag["C#"] == "borrowed")
+    check("meant: E♭ in C major (flips E♭m, Gm, Cm) has no key triad near", kp.meant((PitchClass(3), "maj"), c) is None)
+    check("meant: B♭m in C major is suspect, meant as D♭? no: its flips B♭, G♭, D♭: none", kp.meant((PitchClass(10), "min"), c) is None)
+    check("meant: C♯m in C major (flips C♯, A, E) has none; G♯m (G♯, E, B) neither; F♯ (F♯m, A♯m, D♯m) neither",
+          all(kp.meant(x, c) is None for x in ((PitchClass(1), "min"), (PitchClass(8), "min"), (PitchClass(6), "maj"))))
+    check("meant: E♭m in C major (flips E♭, B, G♭) has none, Gm meant as G (P)",
+          kp.meant((PitchClass(3), "min"), c) is None and kp.meant((PitchClass(7), "min"), c) == (PitchClass(7), "maj"))
+
+    r = kp.read(chords("C F G C Am F G C Bb F C C F G C"))
+    check("a I-IV-V loop with one ♭VII stays in C major", set(names(r)) == {"C major"} and r.tags[8] == "borrowed")
+    r = kp.read(chords("C Bb F C C Bb F C"))
+    check("a I-♭VII-IV loop reads as C Mixolydian", set(names(r)) == {"C Mixolydian"})
+    r = kp.read(chords("Am F C G Am F C E Am"))
+    check("Am F C G ... E Am reads as A minor, E borrowed", set(names(r)) == {"A minor"} and r.tags[7] == "borrowed")
+    r = kp.read(chords("C F G C C F G C C F G C C Em G C D G Em C G Am D G G C D G Em G D G"))
+    check("C major to G major: the change at D, the G and C before it pivots (not the Em before them: two at most)",
+          names(r)[15] == "C major" and names(r)[16] == "G major" and r.tags[13:16] == ["in key", "pivot", "pivot"])
+    r = kp.read(chords("C F G C Ab Bb Ab Bb C F G C"))
+    check("a run of borrowed chords (♭VI ♭VII) is no change of key", set(names(r)) == {"C major"})
+    check("is_settled: F and G settle C major", kp.is_settled(chords("F G"), c))
+    check("is_settled: C and Am do not", not kp.is_settled(chords("C Am"), c))
+
+    live = kp.follow(chords("C F G C Am F G C D G Em C Am D G D G C"), lag=8.0)
+    check("live: nothing shown before a cadential set is heard", live.keys[0] is None)
+    check("live: C major shown once F and G are heard", live.keys[2] is not None and live.keys[2].name() == "C major")
+    live = kp.follow(chords("Am F C G Am F C G C F G C"), lag=8.0)
+    check("live: the home read first is kept against the relative key",
+          len({k.name() for k in live.keys if k is not None}) == 1)
+    if FAILS:
+        sys.exit(f"{len(FAILS)} failed")
+    print("all passed")
+
+
+if __name__ == "__main__":
+    main()

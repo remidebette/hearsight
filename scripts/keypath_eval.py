@@ -1,0 +1,366 @@
+"""The key path (hearsight/keypath.py) against labelled chords with keys over time: key changes, borrowed chords and
+planted recognition errors. An experiment: nothing in the live tools changes.
+
+Sources of labelled chords (`--source`):
+  community        the community sections of each song (<private>/songs/<song>/chords.json, hearsight/chordfile.py):
+                   chords in beats, a key and mode per section (or several in one section), the sections in the order
+                   the analysis gives them. The songs of the results store's split, dev by default (`--holdout`: the
+                   songs set aside, `--all`: both)
+  choco:PARTITION  a partition of ChoCo (J. de Berardinis et al., "ChoCo: a chord corpus and a data transformation
+                   workflow for musical harmony knowledge graphs", Scientific Data 10, 2023), its JAMS files in
+                   <private>/datasets/choco/v1.0.0/jams/ (`--choco DIR`): billboard (McGill Billboard: J. A. Burgoyne,
+                   J. Wild and I. Fujinaga, ISMIR 2011), isophonics, rock-corpus, when-in-rome, ... Its "key_mode"
+                   annotation gives the key over time; a key with no mode (billboard's bare tonic) is scored on its
+                   home note only. Chords are weighted by length: seconds scaled so that the median chord is 2 beats.
+                   Songs listed twice in meta.csv (same title and artist) are read once.
+
+Readers compared, on the same chords:
+  path       keypath.read, the whole song at once (study mode)
+  live-N     keypath.follow, each chord read N beats after it starts (N in `--lags`), the key shown changing only
+             after another key was read for `--hold` beats
+  tracker    harmony.KeyTracker (the current key of both modes), fed each beat the notes of the chord labelled,
+             at the section's tempo (120 bpm when none is given): the key it shows on that beat
+
+Scores, weighted by beats:
+  key        same home note and same third (major or minor: Dorian as minor, Mixolydian as major), as key_eval.py;
+             home note only when the label has no mode
+  notes      the same seven notes (the relative key or another mode of them); labels with a mode only
+  changes    the changes of key (home note or third) in the labels found within `--within` beats, as precision,
+             recall; `moves R`: the recall of the labelled changes where the seven notes change (not to the
+             relative key or another mode of the same notes); `false/song`: changes found matching none, per song
+  borrowed   chords whose triad leaves the labelled key's scale, and chords the reader tags borrowed or secondary:
+             precision, recall (the readers that tag: path, live)
+  suspect    with `--errors R`, a share R of the chords is replaced by a likely recognition error (a P, L or R flip,
+             the root a half or whole step off, the same kind), chosen with `--seed`; precision and recall of the
+             chords tagged suspect or outside against those planted
+
+Usage:
+  uv run scripts/keypath_eval.py [--source community] [--holdout | --all] [--errors 0.1] [--seed 1]
+      [--lags 8 16 32] [--within 4] [--out FILE] [--limit N]
+      prints the counts only; the per-song table (it names the songs: private) goes to <private>/out/keypath/ by
+      default
+"""
+
+import argparse
+import csv
+import json
+import random
+import statistics
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, triads  # noqa: E402
+from hearsight.harmony import Chord as LiveChord, KeyTracker  # noqa: E402
+from hearsight.modes import CLOCK  # noqa: E402
+from hearsight.pitch import PitchClass, note, up  # noqa: E402
+
+# The community sources' scale names -> ours (scales.SCALES)
+SCALE_NAMES = {"major": "major", "minor": "minor", "dorian": "Dorian", "phrygian": "Phrygian", "lydian": "Lydian",
+               "mixolydian": "Mixolydian", "locrian": "Locrian", "harmonicminor": "harmonic minor",
+               "phrygiandominant": "Phrygian dominant", "melodicminor": "melodic minor", "aeolian": "minor",
+               "ionian": "major"}
+TEMPO = 120.0
+
+
+@dataclass(frozen=True)
+class Label:
+    tonic: PitchClass
+    scale: str | None  # ours (scales.SCALES), None when the label gives the home note only
+
+    @property
+    def minor(self) -> bool | None:
+        if self.scale is None:
+            return None
+        notes = scales.SCALES[self.scale][0]
+        return 3 in notes and 4 not in notes
+
+    def notes(self) -> frozenset[PitchClass] | None:
+        return None if self.scale is None else frozenset(up(self.tonic, d) for d in scales.SCALES[self.scale][0])
+
+
+@dataclass
+class Song:
+    name: str
+    chords: list[kp.Heard]
+    labels: list[Label]
+    bpm: list[float]
+
+
+def community(folder: Path) -> Song | None:
+    chords: list[kp.Heard] = []
+    labels: list[Label] = []
+    bpm: list[float] = []
+    for sec in chordfile.sections(folder):
+        keys = sorted(sec.get("keys") or [], key=lambda k: k["beat"])
+        if not keys:
+            continue
+        for c in sec["chords"]:
+            h = kp.heard(c["name"], float(c["beats"]))
+            if h is None:
+                continue
+            k = [k for k in keys if k["beat"] <= c["beat"]] or keys[:1]
+            name = SCALE_NAMES.get(k[-1]["scale"].replace(" ", "").lower())
+            chords.append(h)
+            labels.append(Label(note(k[-1]["tonic"]), name))
+            bpm.append(float(sec.get("bpm") or TEMPO))
+    return Song(folder.name, chords, labels, bpm) if chords else None
+
+
+def _key_label(value: str) -> Label | None:
+    tonic, _, mode = value.replace(" ", ":").partition(":")
+    try:
+        t = note(tonic)
+    except (KeyError, ValueError, IndexError):
+        return None
+    return Label(t, SCALE_NAMES.get(mode.lower()) if mode else None)
+
+
+def choco(path: Path) -> Song | None:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    anns = data.get("annotations", [])
+    key_obs = [o for a in anns if a.get("namespace") == "key_mode" for o in a["data"]]
+    chord_ann = next((a for a in anns if a.get("namespace") == "chord"), None)
+    if not key_obs or chord_ann is None:
+        return None
+    key_obs.sort(key=lambda o: o["time"])
+    raw = [(o["time"], o["duration"], kp.heard_label(str(o["value"]))) for o in chord_ann["data"]]
+    raw = [(t, d, h) for t, d, h in raw if h is not None and d > 0]
+    if not raw:
+        return None
+    unit = statistics.median(d for _, d, _ in raw) / 2
+    chords: list[kp.Heard] = []
+    labels: list[Label] = []
+    for t, d, h in raw:
+        k = [o for o in key_obs if o["time"] <= t + 1e-6] or key_obs[:1]
+        lab = _key_label(str(k[-1]["value"]))
+        if lab is None:
+            continue
+        chords.append(replace(h, beats=d / unit))
+        labels.append(lab)
+    return Song(path.stem, chords, labels, [TEMPO] * len(chords)) if chords else None
+
+
+def choco_files(folder: Path, partition: str) -> list[Path]:
+    files = sorted(folder.glob(f"{partition}_*.jams"), key=lambda p: int(p.stem.rsplit("_", 1)[1]))
+    meta = folder.parent / "meta.csv"
+    if not meta.exists():
+        return files
+    seen, keep = set(), set()
+    with meta.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            rid = row.get("id") or ""
+            if not rid.startswith(partition + "_"):
+                continue
+            who = ((row.get("title") or "").strip().lower(), (row.get("artist") or row.get("artists") or "").strip().lower())
+            if who == ("", "") or who not in seen:
+                keep.add(rid)
+            seen.add(who)
+    return [p for p in files if p.stem in keep] if keep else files
+
+
+def plant(chords: Sequence[kp.Heard], rate: float, rng: random.Random) -> tuple[list[kp.Heard], list[bool]]:
+    """The chords with a share `rate` replaced by a likely recognition error (module's docstring)."""
+    out, planted = [], []
+    for h in chords:
+        if h.triad is None or h.triad[1] == "dim" or rng.random() >= rate:
+            out.append(h)
+            planted.append(False)
+            continue
+        t = triads.Triad(h.triad[0], h.triad[1] == "maj")
+        how = rng.choice(["P", "L", "R", "+1", "-1", "+2", "-2"])
+        if how in "PLR":
+            n = {"P": triads.P, "L": triads.L, "R": triads.R}[how](t)
+        else:
+            n = triads.Triad(up(t.root, int(how) % CLOCK), t.major)
+        name = f"{n.root}{'' if n.major else 'm'}"
+        notes = frozenset(modes.notes((n.root, "maj" if n.major else "min")))
+        out.append(kp.Heard((n.root, "maj" if n.major else "min"), notes, h.beats, f"planted:{name}"))
+        planted.append(True)
+    return out, planted
+
+
+def tracker_keys(song: Song, chords: Sequence[kp.Heard]) -> list[tuple[PitchClass, bool] | None]:
+    """KeyTracker's key at the start of each chord, fed beat by beat."""
+    tr = KeyTracker()
+    out: list[tuple[PitchClass, bool] | None] = []
+    t = 0.0
+    for h, bpm in zip(chords, song.bpm, strict=True):
+        out.append((tr.key.tonic, tr.key.minor) if tr.key else None)
+        prof = np.zeros(CLOCK)
+        for n in h.notes:
+            prof[n] = 1.0
+        live = LiveChord(h.triad[0], {"maj": "", "min": "m", "dim": "dim"}[h.triad[1]], h.triad[0]) if h.triad else None
+        for _ in range(max(1, round(h.beats))):
+            t += 60.0 / bpm
+            tr.add_beat(prof, live, t)
+    return out
+
+
+@dataclass
+class Tally:
+    key: float = 0.0
+    key_n: float = 0.0
+    notes: float = 0.0
+    notes_n: float = 0.0
+    found: int = 0          # changes found
+    found_hit: int = 0      # of those, matching a labelled change
+    truth: int = 0          # labelled changes
+    truth_hit: int = 0      # of those, found
+    moved: int = 0          # labelled changes where the seven notes change (not a relative key or a mode)
+    moved_hit: int = 0      # of those, found
+    songs: int = 0
+    bor_tp: float = 0.0
+    bor_pred: float = 0.0
+    bor_true: float = 0.0
+    sus_tp: int = 0
+    sus_pred: int = 0
+    sus_true: int = 0
+
+    def add(self, other: "Tally") -> None:
+        for k, v in vars(other).items():
+            setattr(self, k, getattr(self, k) + v)
+
+    def row(self) -> list[str]:
+        def pct(a: float, b: float) -> str:
+            return f"{100 * a / b:.1f}" if b else "-"
+        return [pct(self.key, self.key_n), pct(self.notes, self.notes_n), pct(self.found_hit, self.found),
+                pct(self.truth_hit, self.truth), pct(self.moved_hit, self.moved), f"{(self.found - self.found_hit) / max(self.songs, 1):.2f}",
+                pct(self.bor_tp, self.bor_pred), pct(self.bor_tp, self.bor_true), pct(self.sus_tp, self.sus_pred),
+                pct(self.sus_tp, self.sus_true)]
+
+
+HEADER = ["key %", "notes %", "changes P", "changes R", "moves R", "false/song", "borrowed P", "borrowed R", "suspect P",
+          "suspect R"]
+
+
+def _parent(tonic: PitchClass, notes: frozenset[PitchClass]) -> PitchClass | None:
+    for p in map(PitchClass, range(CLOCK)):
+        if notes == frozenset(modes.key_scale(p, False)):
+            return p
+    return None
+
+
+def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
+          keys: Sequence[tuple[PitchClass, bool | None, frozenset[PitchClass] | None] | None],
+          tags: Sequence[kp.Tag] | None, within: float) -> Tally:
+    t = Tally(songs=1)
+    starts, s = [], 0.0
+    for h in chords:
+        starts.append(s)
+        s += h.beats
+    for i, (h, lab, k) in enumerate(zip(chords, song.labels, keys, strict=True)):
+        w = h.beats
+        t.key_n += w
+        if k is not None and k[0] == lab.tonic and (lab.minor is None or k[1] == lab.minor):
+            t.key += w
+        ln = lab.notes()
+        if ln is not None and _parent(lab.tonic, ln) is not None:
+            t.notes_n += w
+            if k is not None and k[2] is not None and k[2] == ln:
+                t.notes += w
+        if tags is not None and not planted[i] and song.chords[i].triad is not None and ln is not None:
+            outside = not frozenset(modes.notes(song.chords[i].triad)) <= ln
+            said = tags[i] in ("borrowed", "secondary")
+            t.bor_true += w * outside
+            t.bor_pred += w * said
+            t.bor_tp += w * (outside and said)
+        if tags is not None and chords[i].triad is not None:
+            said = tags[i] in ("suspect", "outside")
+            t.sus_true += planted[i]
+            t.sus_pred += said
+            t.sus_tp += planted[i] and said
+
+    def changes(seq: Sequence[tuple[PitchClass, bool | None] | None]) -> list[float]:
+        return [starts[i] for i in range(1, len(seq)) if seq[i] != seq[i - 1] and seq[i] is not None
+                and seq[i - 1] is not None]
+    truth = changes([(lab.tonic, lab.minor) for lab in song.labels])
+    found = changes([(k[0], k[1]) if k else None for k in keys])
+    t.truth, t.found = len(truth), len(found)
+    t.truth_hit = sum(any(abs(a - b) <= within for b in found) for a in truth)
+    t.found_hit = sum(any(abs(a - b) <= within for b in truth) for a in found)
+    moved = [starts[i] for i in range(1, len(song.labels)) if song.labels[i].notes() is not None
+             and song.labels[i - 1].notes() is not None and song.labels[i].notes() != song.labels[i - 1].notes()]
+    t.moved = len(moved)
+    t.moved_hit = sum(any(abs(a - b) <= within for b in found) for a in moved)
+    return t
+
+
+def place_key(p: kp.Place | None) -> tuple[PitchClass, bool, frozenset[PitchClass]] | None:
+    return None if p is None else (p.tonic, p.minor, kp.scale(p))
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source", default="community")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--holdout", action="store_true")
+    group.add_argument("--all", action="store_true")
+    ap.add_argument("--choco", type=Path, default=paths.PRIVATE / "datasets" / "choco" / "v1.0.0" / "jams")
+    ap.add_argument("--errors", type=float, default=0.0)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--lags", type=float, nargs="*", default=[8.0, 16.0, 32.0])
+    ap.add_argument("--hold", type=float, default=0.0, help="beats another key must be read before the live key changes")
+    ap.add_argument("--within", type=float, default=4.0)
+    ap.add_argument("--no-tracker", action="store_true")
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--cost", nargs="*", default=[], help="NAME=VALUE: a keypath.Costs setting changed, for trials")
+    args = ap.parse_args()
+
+    song_list: list[Song] = []
+    if args.source == "community":
+        split = results.split()
+        want = None if args.all else ("holdout" if args.holdout else "dev")
+        for folder in songs.every():
+            if want and split.get(folder.name) != want:
+                continue
+            s = community(folder)
+            if s:
+                song_list.append(s)
+    elif args.source.startswith("choco:"):
+        for f in choco_files(args.choco, args.source.split(":", 1)[1]):
+            s = choco(f)
+            if s:
+                song_list.append(s)
+    else:
+        sys.exit(f"unknown source {args.source}")
+    song_list = song_list[:args.limit] if args.limit else song_list
+
+    readers = ["path"] + [f"live-{lag:g}" for lag in args.lags] + ([] if args.no_tracker else ["tracker"])
+    totals = {r: Tally() for r in readers}
+    lines = ["| song | reader | " + " | ".join(HEADER) + " |", "|" + "---|" * (len(HEADER) + 2)]
+    rng = random.Random(args.seed)
+    costs = replace(kp.Costs(), **{k: float(v) for k, v in (c.split("=") for c in args.cost)})
+    for song in song_list:
+        chords, planted = plant(song.chords, args.errors, rng) if args.errors else (song.chords, [False] * len(song.chords))
+        for r in readers:
+            if r == "tracker":
+                tk = tracker_keys(song, chords)
+                keys = [(k[0], k[1], frozenset(modes.key_scale(k[0], k[1]))) if k else None for k in tk]
+                tally = score(song, chords, planted, keys, None, args.within)
+            else:
+                reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold)
+                tally = score(song, chords, planted, [place_key(p) for p in reading.keys], reading.tags, args.within)
+            totals[r].add(tally)
+            lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")
+
+    print(f"{args.source}: {len(song_list)} songs, {sum(len(s.chords) for s in song_list)} chords, "
+          f"{sum(t.truth for t in [totals['path']])} labelled key changes, planted errors {args.errors:.0%}")
+    print("reader     " + "  ".join(h.rjust(10) for h in HEADER))
+    for r in readers:
+        print(f"{r:<10} " + "  ".join(v.rjust(10) for v in totals[r].row()))
+    out = args.out or paths.OUT / "keypath" / f"keypath_eval_{args.source.replace(':', '_')}_e{args.errors:g}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"per song: {out}")
+
+
+if __name__ == "__main__":
+    main()

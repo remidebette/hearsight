@@ -162,6 +162,9 @@ says how many cases each function got):
               seven triads, and those sets with a chord from outside, on C, G and A in major and minor), triad_of (every
               quality on two roots), and the tracker (follow, major_or_minor) on seeded progressions in a key with chords
               from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
+  keypath     tag, borrowed_from (every triad in the seven modes on C, G and A), meant, heard and heard_label (chord
+              names and labels), read and follow (live, two lags, with and without hold) on seeded progressions in
+              four modes, one with a change of key
   chordname   read with both readings of the quality (the same names as reference.parse_name, more
               spellings from chord sheets, each with and without a bass and a "?"); read_label (the
               chord models' labels: every quality word, with and without a bass degree, odd ones) and
@@ -286,7 +289,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import search_memo  # noqa: E402
 
 search_memo.keep()
-from hearsight import (analysis, best_layout, cadential, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
                       offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
                       variations)
@@ -1906,6 +1909,44 @@ def snap_cadential():
             "cadential.follow": table(itertools.product(runs, (0.0, 0.1, None), (0.0, 2.0)), drive)}
 
 
+# ---------- key path ----------
+
+def snap_keypath():
+    """The key path (keypath.py) on made-up chords: see the docstring's list."""
+    triads = [(r, k) for r in range(12) for k in ("maj", "min", "dim")]
+    places = [keypath.Place(t, m) for t in (0, 7, 9) for m in modes.BRIGHTNESS]
+    rng = random.Random(0)
+    runs = []
+    for tonic, mode in ((0, "major"), (9, "minor"), (2, "Dorian"), (7, "Mixolydian")):
+        own = list(modes.chords_on(tonic, mode))
+        seq = []
+        for i in range(36):
+            if i == 18 and tonic == 0:
+                own = list(modes.chords_on(7, "major"))  # a change of key half way
+            r = rng.random()
+            root, kind = rng.choice(own) if r < 0.8 else (rng.randrange(12), rng.choice(("maj", "min", "dim")))
+            seq.append(keypath.Heard((root, kind), frozenset(modes.notes((root, kind))), float(rng.choice((1, 2, 4)))))
+        runs.append(seq)
+    for text in ("C F G C C F G C C F G C C Em G C D G Em C G Am D G G C D G Em G D G", "C Bb F C C Bb F C",
+                 "Am F C G Am F C E Am", "C F G C Ab Bb Ab Bb C F G C"):  # a change with pivots, a mode, borrowed runs
+        runs.append([keypath.heard(n, 4.0) for n in text.split()])
+
+    def reading(r):
+        return [[k.name() if k else None for k in r.keys], r.tags]
+
+    def heard(h):
+        return None if h is None else [h.triad, sorted(h.notes), h.beats]
+    names = ["C", "Am7", "Bbmaj7/D", "C#m7b5", "Gsus4", "E7#9", "F6", "Ddim7", "Eaug", "N.C.", "xyz"]
+    labels = ["C#:min7", "G:maj/3", "F", "B:hdim7", "D:sus4(b7)", "E:7(#9)", "A:maj6", "N", "Bb:min(9)"]
+    return {"keypath.tag": table(itertools.product(triads, places), lambda c, p: keypath.tag(keypath.Heard(c, frozenset(modes.notes(c))), p)),
+            "keypath.borrowed_from": table(itertools.product(triads, places), keypath.borrowed_from),
+            "keypath.meant": table(itertools.product(triads, places[:7]), keypath.meant),
+            "keypath.heard": table([(n,) for n in names], lambda n: heard(keypath.heard(n))),
+            "keypath.heard_label": table([(n,) for n in labels], lambda n: heard(keypath.heard_label(n))),
+            "keypath.read": table([(r,) for r in runs], lambda r: reading(keypath.read(r))),
+            "keypath.follow": table(itertools.product(runs, (8.0, 16.0), (0.0, 8.0)), lambda r, lag, hold: reading(keypath.follow(r, lag, None, hold)))}
+
+
 # ---------- modes ----------
 
 def snap_modes():
@@ -3270,7 +3311,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_cadential", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

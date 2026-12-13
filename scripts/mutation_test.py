@@ -2751,6 +2751,19 @@ MUTANTS = [
     ("hearsight/cadential.py", "if c in key_chords(t, self.mode) and w >= self.min_weight], t, self.mode)]",
      "if c in key_chords(t, self.mode) and w > self.min_weight], t, self.mode)]",
      "a triad needs more than min_weight to count"),
+    # The key path (keypath.py, opt-in)
+    ("hearsight/keypath.py", "for n in (triads.P(t), triads.L(t), triads.R(t))]",
+     "for n in (triads.P(t), triads.L(t))]",
+     "a chord one R flip from the key's triad not taken as misheard (A♭ for Fm)"),
+    ("hearsight/keypath.py", "    return cadential.is_cadential(own, modes.parent(key.tonic, key.mode), modes.MAJOR)",
+     "    return bool(own)",
+     "any in-key triad settles a stretch: borrowed runs become changes of key"),
+    ("hearsight/keypath.py", "            if starts[i] + chords[i].beats - since >= hold:",
+     "            if starts[i] - since >= hold:",
+     "the live hold counts from the chord's start, not its end"),
+    ("hearsight/keypath.py", "            while j >= 0 and i - j <= PIVOTS and path[j] == path[i - 1] and chords[j].triad is not None \\",
+     "            while j >= 0 and i - j <= PIVOTS + 1 and path[j] == path[i - 1] and chords[j].triad is not None \\",
+     "one pivot too many before a change"),
 ]
 
 
