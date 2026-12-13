@@ -27,9 +27,6 @@ fr: Difficile
 en: Scale shown
 fr: Gamme affichée
 
-en: My Exquis
-fr: Mon Exquis
-
 en: Just play
 fr: Jouer librement
 
@@ -93,14 +90,17 @@ fr: Appuie longtemps sur l’étoile pour garder cette position de la grille en 
 en: Start questions
 fr: Passer aux questions
 
-en: <span class="gm-exq-dot" aria-hidden="true"></span>Exquis
-fr: <span class="gm-exq-dot" aria-hidden="true"></span>Exquis
+en: Set up my Exquis
+fr: Régler mon Exquis
+
+en: My Exquis
+fr: Mon Exquis
 
 en: Close
 fr: Fermer
 
-en: Play the game on your Exquis: its pads show the key, the note asked lights up, and you answer by playing.
-fr: Joue au jeu sur ton Exquis : ses pads montrent la tonalité, la note demandée s’allume, et tu réponds en jouant.
+en: Play the game on your Exquis: the grid shows where it lies, you answer by playing, and its pads can show the key.
+fr: Joue au jeu sur ton Exquis : la grille montre où il se trouve, tu réponds en jouant, et ses pads peuvent montrer la tonalité.
 
 en: 1 · How is it set up?
 fr: 1 · Comment est-il réglé ?
@@ -153,11 +153,17 @@ fr: 3 · Le connecter
 en: Connect my Exquis
 fr: Connecter mon Exquis
 
-en: Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI. On a phone without it, the lights can still go through the computer running Hearsight.
-fr: Chrome ou Edge, l’Exquis branché sur cet ordinateur ou ce téléphone : le navigateur demande une fois l’accès MIDI. Sur un téléphone sans MIDI, les lumières peuvent passer par l’ordinateur qui fait tourner Hearsight.
+en: You answer by playing it; its layout and lowest pad are read once. Nothing is sent to it as you play.
+fr: Tu réponds en jouant dessus ; sa disposition et son pad le plus grave sont lus une fois. Rien ne lui est envoyé pendant que tu joues.
 
-en: Show the pads on screen
-fr: Afficher les pads à l’écran
+en: Show the key on my Exquis
+fr: Afficher la tonalité sur mon Exquis
+
+en: The scale shown on its pads (on Hard, the tonic alone). This keeps its Developer Mode on for its side buttons while on; its pads play as usual. Off, its own key comes back.
+fr: La gamme affichée sur ses pads (en Difficile, la tonique seule). Tant que c’est actif, ses boutons secondaires restent en Developer Mode ; ses pads jouent normalement. Une fois coupé, sa propre tonalité revient.
+
+en: Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI.
+fr: Chrome ou Edge, l’Exquis branché sur cet ordinateur ou ce téléphone : le navigateur demande une fois l’accès MIDI.
 
 en: Done
 fr: Terminer
@@ -639,15 +645,6 @@ fr: {note}, la tonique seule
 js: That note is not on the grid on screen: move your Exquis an octave up or down.
 fr: Cette note n’est pas sur la grille à l’écran : décale ton Exquis d’une octave vers le haut ou le bas.
 
-js: My Exquis: {how}
-fr: Mon Exquis : {how}
-
-js: Exquis layout
-fr: Disposition Exquis
-
-js: My Exquis
-fr: Mon Exquis
-
 js: Read from your Exquis: its lowest pad is {note}.
 fr: Lu sur ton Exquis : son pad le plus grave est {note}.
 
@@ -665,6 +662,12 @@ fr: Déconnecter mon Exquis
 
 js: Connect my Exquis
 fr: Connecter mon Exquis
+
+js: Stop showing the key on my Exquis
+fr: Ne plus afficher la tonalité sur mon Exquis
+
+js: Show the key on my Exquis
+fr: Afficher la tonalité sur mon Exquis
 
 js: Back to my favourite place (hold to keep this one instead)
 fr: Revenir à ma position favorite (appuyer longtemps pour garder celle-ci à la place)

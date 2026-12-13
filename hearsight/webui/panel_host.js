@@ -28,6 +28,9 @@ scripts/guide_page_test.py run it in Node with a stand-in view and document.
   host.onLayout(listener)   listener(notes) with the keyboard's note on each pad (0 to 60 as the device numbers them),
                   read while a key switch is on, and null when they stop (exquis_link.js onLayout): a guide that draws
                   the keyboard on its own figures (the Tonnetz game) places it by them; nothing without a link
+  host.setTranspose(n)   the keyboard heard n half steps higher than it plays (a page that moves its grid, as the
+                  Exquis's own transpose would): the notes played and its pads' notes come up by n, the key and the
+                  lights sent to it down by n, so that its pads show what they sound; 0 by default
   host.link       the link (exquis_link.js's ExquisLink), or null
   host.view       the view the host talks to; host.setView(view): another view (the panel's switch, Exquis or piano):
                   the host's controls move into it, in the same slots, and the link stays as it is (the page hands
@@ -45,7 +48,7 @@ On a page that takes the notes played (link.hear), one more, "play from my keybo
 Limits: the controls' ids (pb-device, pb-key, pb-key-in, pb-hear, exquis-device) are unique in their shadow root, so one host per panel.
 The lights of a chord pointed at count MIDI's 12 notes to the octave. */
 import { ExquisLink } from "./exquis_link.js";
-import { pc, keyOfScale } from "./theory.js";
+import { pc, up, keyOfScale } from "./theory.js";
 import { esc, t } from "./util.js";
 
 // The switches' and the chooser's own words (their tooltips begin with them)
@@ -67,6 +70,15 @@ export function panelHost(view, { store, link = null, doc = document }) {
   let exquis = null, lightsButton = null, keyButton = null, keyInButton = null, hearButton = null, select = null, shown = "";
   const noteListeners = [], layoutListeners = [];
   let pageKey = null, deviceKey = null, deviceNote = null;
+  // the keyboard transposed by the page (setTranspose): its pad playing MIDI note m stands for m + transpose
+  let transpose = 0, padNotes = null;
+  const sendKey = () => { if (exquis && pageKey) exquis.showKey(up(pageKey.tonic, -transpose), pageKey.scale.map((p) => up(p, -transpose))); };
+  function layoutRead(notes) {
+    padNotes = notes;
+    const heard = notes ? notes.map((m) => m + transpose) : null;
+    if (view.followDevice) view.followDevice(heard);
+    for (const f of layoutListeners) f(heard);
+  }
   const keyListeners = [];
   function button(id, text, title) {
     const b = doc.createElement("button");
@@ -131,9 +143,12 @@ export function panelHost(view, { store, link = null, doc = document }) {
     label.slot = "settings";
     view.append(label);
     exquis = ExquisLink({ store, relay: !!link.relay, darkWhenHidden: !!link.darkWhenHidden, onChange: show,
-                          onLayout: (notes) => { if (view.followDevice) view.followDevice(notes); for (const f of layoutListeners) f(notes); },
+                          onLayout: layoutRead,
                           onKey: deviceKeyRead,
-                          onNotes: link.hear ? (notes, struck) => { for (const f of noteListeners) f(notes, struck); } : null });
+                          onNotes: link.hear ? (notes, struck) => {
+                            const heard = notes.map((m) => m + transpose), hit = struck === null ? null : struck + transpose;
+                            for (const f of noteListeners) f(heard, hit);
+                          } : null });
     lightsButton.onclick = () => exquis.lights(!exquis.state().lights.on);
     // one way at a time: a click on the way that is on turns the key off, on the other turns it that way
     const turn = (dir) => () => { const k = exquis.state().key; exquis.key(k.on && k.dir === dir ? false : dir); };
@@ -148,7 +163,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
   // Named as the on-screen Exquis shows it (theory.js keyOfScale), with no altered or added notes: those belong to a
   // key heard or chosen, not to the scale display. The view shows it in place of the page's key until it stops
   function deviceKeyRead(k) {
-    deviceKey = k ? { ...keyOfScale(k.tonic, k.scale), altered: [], added: [] } : null;
+    deviceKey = k ? { ...keyOfScale(up(k.tonic, transpose), k.scale.map((p) => up(p, transpose))), altered: [], added: [] } : null;
     deviceNote.hidden = !deviceKey;
     deviceNote.textContent = deviceKey ? t("key from your Exquis: {key}", { key: deviceKey.label }) : "";
     const now = deviceKey || pageKey;
@@ -164,7 +179,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
   function relight() {
     if (!exquis) return;
     const pcs = pointedLit && pointed && pointed.pcs && pointed.pcs.length ? pointed.pcs : null;
-    exquis.light(pcs ? [...Array(128).keys()].filter((p) => pcs.includes(pc(p))) : sounding);
+    exquis.light(pcs ? [...Array(128).keys()].filter((p) => pcs.includes(pc(p + transpose))) : sounding.map((m) => m - transpose));
   }
 
   // The host's own elements in the view's light DOM (the switches, the line under them, the chooser)
@@ -178,7 +193,12 @@ export function panelHost(view, { store, link = null, doc = document }) {
       view = next;
       if (deviceKey) view.key = deviceKey;
     },
-    setKey(k) { pageKey = k; if (!deviceKey) view.key = k; if (exquis) exquis.showKey(k.tonic, k.scale); },
+    setKey(k) { pageKey = k; if (!deviceKey) view.key = k; sendKey(); },
+    setTranspose(n) {
+      if (n === transpose) return;
+      transpose = n; sendKey(); relight();
+      if (padNotes) layoutRead(padNotes);
+    },
     setChord(chord, point = null) { view.chord = chord; view.pointed = point; pointed = point; relight(); },
     setHeld(held) { view.held = held; },
     setSounding(notes) { sounding = [...notes]; relight(); },

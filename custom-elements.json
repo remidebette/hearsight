@@ -823,6 +823,15 @@
               "readonly": true
             },
             {
+              "kind": "method",
+              "name": "transpose",
+              "parameters": [
+                {
+                  "name": "n"
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "store",
               "type": {

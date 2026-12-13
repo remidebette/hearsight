@@ -1067,22 +1067,16 @@ main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
   #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; }
   /* ⚙ and the Instrument button at the game's own edges, not the window's */
   #gm-settings { left: max(14px, calc(50vw - 666px)); }
-  body.gm-focus .gx-open-btn, .gm-exq-chip { right: max(16px, calc(50vw - 664px)); }
+  body.gm-focus .gx-open-btn { right: max(16px, calc(50vw - 664px)); }
 }
 /* The reader's own Exquis (My Exquis): its border round its pads, the places off it faded */
 #gm-grid .gm-exq-edge line, .gm-mini .gm-exq-edge line { stroke: var(--keys); stroke-width: 3; stroke-linecap: round; }
 #gm-grid .gm-exq, #gm-grid .gm-exq * { pointer-events: none; }
 #gm-grid .gm-nd.gm-away { opacity: .45; }
-/* Set up, the Exquis chip stands where the Instrument button was (the dialog opens the panel) */
-html.gm-exq .gx-open-btn { display: none; }
-.gm-exq-chip { position: fixed; z-index: 29; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); min-height: 44px;
-  display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--panel); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .18); }
-.gm-exq-chip[hidden] { display: none; }
-.gm-exq-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-.gm-exq-chip.on .gm-exq-dot { background: #4ade80; }
-.gm-exq-open { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  padding: 4px 10px; cursor: pointer; }
+/* "Set up my Exquis", in the Exquis panel under its buttons */
+.gm-exq-open { font: 600 13px system-ui, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 6px 12px; margin: 6px 0 2px; cursor: pointer; }
+.gm-exq-open[hidden] { display: none; }
 .gm-exq-open:hover { border-color: var(--major); }
 /* the dialog: a card over the page, a sheet on a phone */
 .gm-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line);

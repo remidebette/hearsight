@@ -60,3 +60,28 @@ describe("the notes played on a keyboard", () => {
     expect(link.state().hear.reachable).toBe(false);
   });
 });
+
+// The keyboard transposed by the page (panel_host.js setTranspose, the Tonnetz game's moved grid): its notes come up
+// by the steps, the notes lit on it go down by them, so its pads light what they sound
+describe("a keyboard heard transposed", () => {
+  test("notes up, lights down", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval"] });
+    const { panelHost } = await import("../hearsight/webui/panel_host.js");
+    const a = input("Exquis"), { access } = midi([a]), sent = [];
+    access.outputs.set("Exquis", { name: "Exquis", state: "connected", type: "output", send: (m) => sent.push([...m]) });
+    const el = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, append() {} });
+    const view = { append() {}, draw() {}, followDevice() {} };
+    const host = panelHost(view, { store: memory(), link: { hear: true }, doc: { createElement: el } });
+    const got = [];
+    host.onNotes((notes, struck) => got.push([notes, struck]));
+    host.setTranspose(7);
+    await host.link.hear(true);
+    a.play([0x90, 60, 100]);
+    a.play([0x80, 60, 0]);
+    expect(got).toEqual([[[67], 67], [[], null]]);
+    await host.link.lights(true);
+    sent.length = 0;
+    host.setSounding([67]);
+    expect(sent).toContainEqual([0x90, 60, 127]);
+  });
+});

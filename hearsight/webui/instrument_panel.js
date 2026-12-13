@@ -57,6 +57,8 @@ which reach the page through the panel (bubbling, composed).
                   they stop): the host's onLayout
   panel.keyboard    the link to the keyboard (exquis_link.js), for a page that turns its switches on itself (the Tonnetz
                   game's one "Connect my Exquis"); null without one
+  panel.transpose(n)   the keyboard heard n half steps higher than it plays: the host's setTranspose (the Tonnetz
+                  game's moved grid)
   panel.view        the view, for what is its own and not the contract's: the Exquis's pad 0 (setBase, showBaseInfo,
                   padNotes, padArea), which the live page places by the song and a guide by its key
   Events: the view's (exquis_view.js: settings-change, pad0-move, shape-change), from the panel, and the host's
@@ -223,5 +225,6 @@ export class InstrumentPanel extends LitElement {
   onNotes(listener) { this._now()?.onNotes(listener); }
   onLayout(listener) { this._now()?.onLayout(listener); }
   get keyboard() { return this._now()?.link ?? null; }
+  transpose(n) { this._now()?.setTranspose(n); }
 }
 if (!customElements.get("instrument-panel")) customElements.define("instrument-panel", InstrumentPanel);

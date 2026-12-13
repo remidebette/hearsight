@@ -82,3 +82,25 @@ describe("the pads on the game's grid", () => {
     expect(g.count).toBe(drawn.filter(([i, j]) => note(i, j) >= 48 && note(i, j) <= 88).length);
   });
 });
+
+// The big grid (docs/tonnetz.html BIG_BOX, eleven rows, 115 places, drawn on a wide screen or with an Exquis set up):
+// a tilted Exquis whose middle pad (pad 30, 35 half steps above pad 0) is on the home note lies in it whole, and a
+// straight one whose middle note (20 above pad 0) is the home note has each of its 41 notes on a place of it
+describe("the big grid holds the keyboard", () => {
+  const home = 60, drawn = [];
+  for (let j = -2; j <= 8; j++) for (let i = -30; i <= 30; i++) {
+    const x = 240 + 60 * i + 30 * (j - 3);
+    if (x >= -60 && x <= 540) drawn.push([i, j]);
+  }
+  const note = (i, j) => home + 7 * i + 4 * (j - 3);
+  test("115 places", () => expect(drawn.length).toBe(115));
+  test("the tilted Tonnetz, whole", () => {
+    const on = onGrid({ pads: "tonnetz", low: home - 35, seen, steps, note, drawn });
+    expect(on.places.length).toBe(61);
+    expect(on.count).toBe(61);
+  });
+  test("the Exquis's own, every note", () => {
+    const notes = new Set(drawn.map(([i, j]) => note(i, j)));
+    for (const m of straight(home - 20)) expect(notes.has(m), String(m)).toBe(true);
+  });
+});

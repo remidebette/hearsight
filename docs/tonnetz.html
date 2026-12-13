@@ -36,7 +36,7 @@ try {
 </header>
 <div class="gm-optbox" id="gm-optbox">
 <div class="gm-modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="middle">Medium</button><button type="button" data-mode="hard">Hard</button></div>
-<div class="gm-opts"><label>Key <select id="gm-key"></select></label><label>Scale shown <select id="gm-scale"></select></label><button type="button" class="gm-exq-open" id="gm-exq-open" aria-haspopup="dialog">My Exquis</button></div>
+<div class="gm-opts"><label>Key <select id="gm-key"></select></label><label>Scale shown <select id="gm-scale"></select></label></div>
 </div>
 <button type="button" class="gm-free" id="gm-free"><b>Just play</b><span>A free Tonnetz to practise on: tap notes and chords, no questions.</span></button>
 <div id="gm-chapters"></div>
@@ -68,11 +68,11 @@ try {
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
 </section>
-<button type="button" class="gm-exq-chip" id="gm-exq-chip" aria-haspopup="dialog" hidden><span class="gm-exq-dot" aria-hidden="true"></span>Exquis</button>
+<button type="button" class="gm-exq-open" id="gm-exq-open" aria-haspopup="dialog" hidden>Set up my Exquis</button>
 <dialog class="gm-dlg" id="gm-exq-dlg" aria-labelledby="gm-exq-h">
 <form method="dialog">
 <div class="gm-dlg-head"><h2 id="gm-exq-h">My Exquis</h2><button value="close" class="gm-dlg-x" aria-label="Close" title="Close">×</button></div>
-<p class="gm-dlg-lead">Play the game on your Exquis: its pads show the key, the note asked lights up, and you answer by playing.</p>
+<p class="gm-dlg-lead">Play the game on your Exquis: the grid shows where it lies, you answer by playing, and its pads can show the key.</p>
 <h3>1 · How is it set up?</h3>
 <div class="gm-lays" role="radiogroup" aria-label="Note layout">
 <button type="button" role="radio" data-lay="tonnetz" aria-checked="false"><svg viewBox="0 0 220 150" aria-hidden="true"></svg><b>Tonnetz, turned</b><span>Turn it 60° clockwise: its pads are this grid, a fifth to the right and a major third up-right.</span></button>
@@ -87,10 +87,13 @@ try {
 <svg class="gm-mini" id="gm-exq-mini" viewBox="0 0 480 372" role="img" aria-label="Your Exquis on the grid"></svg>
 <h3>3 · Connect it</h3>
 <p class="gm-dlg-row"><button type="button" class="gm-connect" id="gm-exq-connect" aria-pressed="false">Connect my Exquis</button></p>
+<p class="gm-dlg-note">You answer by playing it; its layout and lowest pad are read once. Nothing is sent to it as you play.</p>
+<p class="gm-dlg-row"><button type="button" class="gm-connect" id="gm-exq-key" aria-pressed="false">Show the key on my Exquis</button></p>
+<p class="gm-dlg-note">The scale shown on its pads (on Hard, the tonic alone). This keeps its Developer Mode on for its side buttons while on; its pads play as usual. Off, its own key comes back.</p>
 <p class="gm-dlg-note" id="gm-exq-state" role="status"></p>
-<p class="gm-dlg-note">Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI. On a phone without it, the lights can still go through the computer running Hearsight.</p>
+<p class="gm-dlg-note">Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI.</p>
 </div>
-<div class="gm-dlg-foot"><button type="button" id="gm-exq-pads">Show the pads on screen</button><button value="done" class="gm-dlg-done">Done</button></div>
+<div class="gm-dlg-foot"><button value="done" class="gm-dlg-done">Done</button></div>
 </form>
 </dialog>
 </main>
@@ -117,13 +120,14 @@ try {
 // counted as missed. The page keeps
 // its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
 // (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
-// My Exquis (the options' button, a dialog): the reader's own Exquis, its note layout (the tilted Tonnetz, held turned
+// My Exquis (a dialog, opened from the Exquis panel's "Set up my Exquis"): the reader's own Exquis, its note layout (the tilted Tonnetz, held turned
 // 60° clockwise, whose pads are this grid's places; or the Exquis's own, held straight) and its lowest pad (pad 0's
 // note), kept with the progress; read from the keyboard instead while its key is shown on it (GuideExquis
 // onDeviceLayout). Set up, the grid draws the keyboard's border round the places that are its pads (GuideExquis.onGrid)
-// and fades the others, without moving; the 🎹 button gives way to an Exquis chip that opens the dialog; one switch
-// connects the keyboard (GuideExquis.connect): the key on its own scale display (the scale shown, on Hard the tonic
-// alone: exKey), the note a question asks from lit (GuideExquis.mark), the notes played taken as taps (keysPlayed).
+// and fades the others, without moving. "Connect my Exquis" (GuideExquis.connect) takes the notes played as taps
+// (keysPlayed) and reads its layout once, sending nothing as notes are played; "Show the key on my Exquis"
+// (GuideExquis.keyOn) holds its scale display on the key (the scale shown, on Hard the tonic alone: exKey). The grid
+// moved in Just play moves the keyboard's notes with it (GuideExquis.transpose), as its own transpose would.
 // Not yet tried on the keyboard: each line of that is marked so in PLAN.md (the Tonnetz game).
 TheoryPages.run(function (g) {
   const t = GuideSite.t, svg = document.getElementById("gm-grid");
@@ -266,9 +270,11 @@ TheoryPages.run(function (g) {
   let exqG = null;   // the reader's Exquis drawn under the grid's lines
   const xOf = (i, j) => 240 + 60 * i + 30 * (j - 3), yOf = (j) => 342 - 52 * j;
   // The places drawn, in a box of rows and of x: seven rows round the home note, 28 to 452 across (the drawing's 480
-  // by 372 units); with the reader's Exquis in the tilted Tonnetz, the box grown to hold all its pads, each place the
-  // same size (the drawing then shows more of the grid, smaller on screen)
-  const BOX = { j0: 0, j1: 6, x0: 28, x1: 452 };
+  // by 372 units); on a wide screen, or with the reader's Exquis set up, always the big one, eleven rows (115 places),
+  // which holds a tilted Exquis whose middle pad is on the home note and every note of a straight one so placed, each
+  // place the same size (the drawing then shows more of the grid, smaller on screen)
+  const BOX = { j0: 0, j1: 6, x0: 28, x1: 452 }, BIG_BOX = { j0: -2, j1: 8, x0: -60, x1: 540 };
+  const WIDE = window.matchMedia("(min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4)");
   const placesIn = (b) => {
     const out = [];
     for (let j = b.j0; j <= b.j1; j++) for (let i = -30; i <= 30; i++) if (xOf(i, j) >= b.x0 && xOf(i, j) <= b.x1) out.push([i, j]);
@@ -276,11 +282,10 @@ TheoryPages.run(function (g) {
   };
   function build() {
     nodes = []; at = new Map(); tris = []; triAt = new Map();
-    const box = { ...BOX }, first = exquisOn(placesIn(BOX));
-    for (const [i, j] of first ? first.places : []) {
-      box.j0 = Math.min(box.j0, j); box.j1 = Math.max(box.j1, j);
-      box.x0 = Math.min(box.x0, xOf(i, j)); box.x1 = Math.max(box.x1, xOf(i, j));
-    }
+    const set = exqNow(), big = WIDE.matches || !!set, box = big ? BIG_BOX : BOX;
+    // the keyboard moved with the grid, its pads on screen laid out as it is
+    GuideExquis.transpose(moved(shifted()));
+    GuideExquis.place(set ? { pads: set.pads, base: set.low + moved(shifted()) } : null);
     for (const [i, j] of placesIn(box)) {
       const n = { i, j, x: xOf(i, j), y: yOf(j), pc: g.up(g.tonic, above(i, j)), midi: midiAt(i, j) };
       n.off = !!(level && level.free) && (n.midi < PLAYABLE[0] || n.midi > PLAYABLE[1]);
@@ -288,7 +293,7 @@ TheoryPages.run(function (g) {
     }
     // the drawing's box: 28 units round the places across, 30 above and below; with the Exquis's border, the hexagons'
     // sides (30 across from a place, their corners 60/√3 above and below) and its line
-    const [mx, my] = first && first.places.length ? [34, 38] : [28, 30];
+    const [mx, my] = big ? [34, 38] : [28, 30];
     const view = [box.x0 - mx, yOf(box.j1) - my, box.x1 - box.x0 + 2 * mx, yOf(box.j0) - yOf(box.j1) + 2 * my].join(" ");
     svg.setAttribute("viewBox", view); $("gm-exq-mini").setAttribute("viewBox", view);
     svg.replaceChildren(...[...svg.childNodes].filter((n) => n.nodeName === "title"));
@@ -882,7 +887,7 @@ TheoryPages.run(function (g) {
   function exquisOn(drawn) {
     const set = exqNow();
     if (!set) return null;
-    return GuideExquis.onGrid({ pads: set.pads, low: set.low, seen: Theory.SEEN_PADS, steps: Theory.padNote, note: midiAt, drawn });
+    return GuideExquis.onGrid({ pads: set.pads, low: set.low + moved(shifted()), seen: Theory.SEEN_PADS, steps: Theory.padNote, note: midiAt, drawn });
   }
   // Its border on the grid: round each place that is a pad, a hexagon (the places 60 apart: its corners 60/√3 from the
   // centre), of which the sides towards a place that is not a pad are drawn; the pads themselves are not, so that the
@@ -970,9 +975,6 @@ TheoryPages.run(function (g) {
   // what the dialog, the options' button and the chip say of the Exquis set up
   function exquisLook() {
     const set = exqNow(), lay = set ? set.pads : "";
-    document.documentElement.classList.toggle("gm-exq", !!set);
-    $("gm-exq-chip").hidden = !set;
-    $("gm-exq-open").textContent = set ? t("My Exquis: {how}", { how: set.pads === "tonnetz" ? t("Tonnetz") : t("Exquis layout") }) : t("My Exquis");
     for (const b of dlg.querySelectorAll("[data-lay]")) b.setAttribute("aria-checked", String(b.dataset.lay === lay));
     more.hidden = !set; $("gm-lay-how").hidden = lay !== "tonnetz";
     if (!set) return;
@@ -1003,8 +1005,6 @@ TheoryPages.run(function (g) {
   // Another Exquis set up: the grid drawn again (its box may grow or shrink), the question asked kept on the same places
   // (the seven rows round the home note are always drawn)
   function exqChanged() {
-    const set = exqNow();
-    GuideExquis.place(set ? { pads: set.pads, base: set.low } : null);
     if (exqG) {
       hush(); build();
       const again = (n) => n && at.get(n.i + "," + n.j);
@@ -1019,30 +1019,35 @@ TheoryPages.run(function (g) {
   }
   // The keyboard's own layout, read while its key is on: it decides, and is kept as the Exquis set up
   GuideExquis.onDeviceLayout((found) => {
-    const next = found && saved.exquis ? found : null;
+    // the notes read are heard ones, the keyboard moved with the grid: its lowest pad as it plays
+    const next = found && saved.exquis ? { pads: found.pads, low: found.low - moved(shifted()) } : null;
     if (JSON.stringify(next) === JSON.stringify(deviceSet)) return;   // read again every few seconds: only a change
     deviceSet = next;
     if (deviceSet && (deviceSet.pads !== saved.exquis.pads || deviceSet.low !== saved.exquis.low)) { saved.exquis = { ...deviceSet }; save(); }
     exqChanged();
   });
-  // One switch for the keyboard: its key, its lights and the notes played, on or off together
-  const connect = $("gm-exq-connect");
-  let linked = false;
-  connect.onclick = async () => {
-    const done = await GuideExquis.connect(!linked);
-    if (!done) $("gm-exq-state").textContent = t("The keyboard's switches could not load on this page.");
-  };
+  // Two switches: the notes played (and the layout read once), and the key held on its scale display
+  const connect = $("gm-exq-connect"), keyBtn = $("gm-exq-key");
+  let linked = false, keyed = false;
+  const failed = (done) => { if (!done) $("gm-exq-state").textContent = t("The keyboard's switches could not load on this page."); };
+  connect.onclick = async () => failed(await GuideExquis.connect(!linked));
+  keyBtn.onclick = async () => failed(await GuideExquis.keyOn(!keyed));
   GuideExquis.onKeyboard((st) => {
-    linked = st.lights.on && st.key.on && st.key.dir === "page" && st.hear.on;
+    linked = !!st.hear.on;
+    keyed = !!st.key.on && st.key.dir === "page";
     connect.setAttribute("aria-pressed", String(linked));
     connect.textContent = linked ? t("Disconnect my Exquis") : t("Connect my Exquis");
-    $("gm-exq-chip").classList.toggle("on", !!(st.lights.ready || st.key.ready));
-    $("gm-exq-state").textContent = [st.key.text, st.lights.text, st.hear.text].filter((x, k, all) => x && all.indexOf(x) === k).join(" ");
+    keyBtn.setAttribute("aria-pressed", String(keyed));
+    keyBtn.textContent = keyed ? t("Stop showing the key on my Exquis") : t("Show the key on my Exquis");
+    $("gm-exq-state").textContent = [st.hear.text, keyed ? st.key.text : ""].filter(Boolean).join(" ");
   });
+  // opened from the Exquis panel, under its buttons
   const openExquis = () => { exquisLook(); if (!dlg.open) dlg.showModal(); };
-  $("gm-exq-open").onclick = openExquis;
-  $("gm-exq-chip").onclick = openExquis;
-  $("gm-exq-pads").onclick = () => { dlg.close(); GuideExquis.open(true); };
+  const setUp = $("gm-exq-open");
+  setUp.hidden = false;
+  setUp.onclick = openExquis;
+  GuideExquis.attach(setUp);
+  WIDE.addEventListener("change", () => exqChanged());
   // a tap on the dim ground round the dialog closes it
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 

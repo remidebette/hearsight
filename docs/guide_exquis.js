@@ -60,8 +60,12 @@
      ("exquis" or "tonnetz", stored under padLayout as on the live page), read when asked, so that a guide plays a
      chord on the pads it lights.
    - For a page built round the reader's own Exquis (the Tonnetz game, docs/tonnetz.html):
-     GuideExquis.connect(on): the panel's keyboard switches at once, the key on the keyboard (page → Exquis, so its
-     layout is read too), its lights and the notes played (a promise; the browser may ask). onKeyboard(listener):
+     GuideExquis.connect(on): the notes played from the keyboard on or off, and when on its layout read once
+     (readLayout); no lights, so nothing goes to the keyboard as notes are played (a promise; the browser may ask).
+     readLayout(): the key read from the keyboard for a moment (Developer Mode on its other buttons), until its
+     Snapshot gives the pads' notes, then left. keyOn(on): the page's key on the keyboard's scale display, held
+     while on. transpose(n): the keyboard heard n half steps higher than it plays (the panel's, panel_host.js
+     setTranspose). attach(el, slot): an element of the page's in the panel (slot below-bar by default). onKeyboard(listener):
      listener(state) with the link's state (exquis_link.js state()) now and after each change.
      onDeviceLayout(listener): listener(found, notes) with the keyboard's note on each pad while the key is on, and
      found = deviceLayout(notes), or null when they stop. onPlayed(listener): the notes played on a keyboard go to
@@ -384,15 +388,46 @@ var GuideExquis = (function () {
     }
     render();
   }
+  // The notes played from the keyboard, and its layout read once: nothing is sent to it for each note (no lights),
+  // and its Developer Mode is entered only for the read, then left (keyOn holds it for the key display)
   async function connect(on) {
     const link = pads && pads.keyboard;
     if (!link) return false;
-    // one after another: the browser asks for MIDI with SysEx once (the key), then the others need no new question
-    await link.key(on ? "page" : false);
-    await link.lights(on);
     await link.hear(on);
+    if (on) await readLayout();
     return true;
   }
+  // The keyboard's note on each pad, read once: its key read for a moment ("key from my Exquis", which sends nothing
+  // of the page's), until its Snapshot comes or READ_MS pass, then switched off again; nothing when a key switch is
+  // already on (the layout comes with it)
+  const READ_MS = 4000;
+  let reading = false;   // the keyboard's key read only for its layout: not handed to the page as its key
+  async function readLayout() {
+    const link = pads && pads.keyboard;
+    if (!link || link.state().key.on) return false;
+    let got = null;
+    const came = new Promise((done) => { got = (found, notes) => { if (notes) done(); }; layoutListeners.push(got); setTimeout(done, READ_MS); });
+    reading = true;
+    await link.key("exquis");
+    await came;
+    layoutListeners.splice(layoutListeners.indexOf(got), 1);
+    if (link.state().key.dir === "exquis") await link.key(false);
+    reading = false;
+    return true;
+  }
+  // The page's key on the keyboard's own scale display, held while on (Developer Mode on its other buttons only)
+  async function keyOn(on) {
+    const link = pads && pads.keyboard;
+    if (!link) return false;
+    await link.key(on ? "page" : false);
+    return true;
+  }
+  // The keyboard heard n half steps higher than it plays (the panel's transpose)
+  let moved = 0;
+  function transpose(n) { moved = n; if (pads && pads.transpose) pads.transpose(n); }
+  // An element of the page's in the panel, under its buttons (slot below-bar) or another slot
+  const extras = [];
+  function attach(el, slot = "below-bar") { el.slot = slot; extras.push(el); if (pads) pads.append(el); }
   function open(on) { if (panel) setOpen(!!on, true); }
 
   // ---------------------------------------------------------------- loading the component
@@ -629,13 +664,15 @@ var GuideExquis = (function () {
     pads.append(what);
     sayKeyboard();
     pads.onNotes(played);
+    for (const el of extras) pads.append(el);
+    if (moved && pads.transpose) pads.transpose(moved);
     pads.onKeyboard((st) => { kbState = st; for (const f of kbListeners) f(st); });
     pads.onLayout((notes) => {
       const found = typeof Theory !== "undefined" ? deviceLayout(notes, Theory.SEEN_PADS, Theory.padNote) : null;
       for (const f of layoutListeners) f(found, notes);
     });
     if (placed) placeNow();
-    pads.onDeviceKey((k) => { if (k) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
+    pads.onDeviceKey((k) => { if (k && !reading) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
     panel.querySelector(".gx-close").onclick = () => { setOpen(false, true); button.focus(); };
     button.onclick = () => { setOpen(true, true); panel.querySelector(".gx-close").focus(); };
     // open at first from a card's width, unless the page asks for it closed (<body data-gx-closed>: Start, whose stage
@@ -688,6 +725,6 @@ var GuideExquis = (function () {
   }
 
   return { show, hand, lightSteps, lit, nameNotes, onDeviceKey, chooserKey, LINK, COMPONENT, baseFor, padLayout, placeOf, limits, fitSize, keptSizes,
-    connect, onKeyboard, onDeviceLayout, onPlayed, mark, place, open, deviceLayout, onGrid };
+    connect, keyOn, readLayout, transpose, attach, onKeyboard, onDeviceLayout, onPlayed, mark, place, open, deviceLayout, onGrid };
 })();
 if (typeof module !== "undefined") module.exports = GuideExquis;
