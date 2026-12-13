@@ -52,7 +52,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <header class="appbar"><h1><a href="start.html">Hearsight</a></h1><nav><a href="proofs.html#proved-clock">24 notes in What is proved</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
 <div class="band">
 <h1 class="t">A Tonnetz for 24 notes</h1>
-<p class="lead">The usual grid of major and minor triads, with a quarter-tone note at the middle of every fifth. Each row is then a chain of neutral thirds: two of them make a fifth. Tap a note, a triangle, or a row between two notes (a neutral triad).</p>
+<p class="lead" id="lead">The usual grid of major and minor triads, with a quarter-tone note at the middle of every fifth. Each row is then a chain of neutral thirds: two of them make a fifth. Tap a note, a triangle, or a row between two notes (a neutral triad).</p>
 
 <div class="fig" id="fig"><svg id="svg" aria-label="Tonnetz of 24 notes"></svg></div>
 
@@ -62,8 +62,13 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 </div>
 
 <div class="row">
-  <span class="lab">Triangles of</span>
-  <span class="seg"><button id="l0" aria-pressed="true">the 12 notes</button><button id="l1" aria-pressed="false">the quarter-tone notes</button></span>
+  <span class="lab">Grid</span>
+  <span class="seg"><button id="g0" aria-pressed="true">Two layers</button><button id="g1" aria-pressed="false">Half Tonnetz</button></span>
+</div>
+
+<div class="row">
+  <span class="lab" id="tri-lab">Triangles of</span>
+  <span class="seg" id="tri-seg"><button id="l0" aria-pressed="true">the 12 notes</button><button id="l1" aria-pressed="false">the quarter-tone notes</button></span>
   <button id="arp" aria-pressed="false">Arpeggio</button>
 </div>
 
@@ -92,11 +97,12 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <div class="cols">
   <div>
     <p><b>What the grid shows.</b> Right is a fifth (14 of the 24 steps), up-right a major third (8), up-left a minor third down (6). These reach only the 12 usual notes, so the 24 notes make two copies of the usual Tonnetz, a quarter tone apart. The second copy's notes sit exactly halfway along each fifth, because half a fifth (7 steps, 350 cents) is the neutral third.</p>
+    <p><b>The half Tonnetz</b> (the second grid) draws the usual Tonnetz at twice its size and fills it: each step is half a fifth (a neutral third, 7) or half a major third (a whole tone, 4), so every pad is one of the 24 notes and the whole grid is one surface, not two copies. A triad is the triangle of side two around a small triangle; the heptatonic neutral scale (0 4 7 10 14 17 21) is seven pads in a row, and each step of the fundamental scale of Arab theory (4 3 3 4 4 3 3) goes to a neighbouring pad. A half step is three pads away.</p>
     <p><b>The neutral triad</b> (root, neutral third, fifth) lies on the edge between C major and C minor: between the two in shape and in sound. Moving one note a quarter tone takes C to Cn, a second step takes it to Cm.</p>
   </div>
   <div>
     <p><b>What to listen for</b> (not yet heard): does Cn sound like a colour between C and Cm, or like an out-of-tune chord? In C → Cn → C↑m, the last chord is in the other copy of the grid, a new key no 12-note chord shares a note with. The walk moves the neutral triad up a neutral third 24 times: along the rows, through all 24 neutral triads.</p>
-    <p><b>On an Exquis.</b> Load the layout <code>Tonnetz 24 tilted</code> from Hearsight's <code>exquis/layouts-24/</code> in the Exquis app, hold the keyboard tilted, then press "Play from a MIDI keyboard" (Chrome or Edge, on the computer the keyboard is plugged into). Each pad sends a note of its own, which this page plays as a quarter tone: a neutral third to the right, a major third up-right, a quarter tone up-left. C is gold, the quarter-tone pads purple. If C sounds elsewhere, press "My C pad" and then the gold pad.</p>
+    <p><b>On an Exquis.</b> Load the layout <code>Tonnetz 24 tilted</code> (or <code>Half Tonnetz 24 tilted</code> for the second grid) from Hearsight's <code>exquis/layouts-24/</code> in the Exquis app, hold the keyboard tilted, then press "Play from a MIDI keyboard" (Chrome or Edge, on the computer the keyboard is plugged into). Each pad sends a note of its own, which this page plays as a quarter tone: a neutral third to the right, a major third up-right, a quarter tone up-left. C is gold, the quarter-tone pads purple. If C sounds elsewhere, press "My C pad" and then the gold pad.</p>
     <p class="tag">A first figure for 24 notes, not yet heard. Sound: equal steps of 50 cents from C4, a soft synth. The grid stays put; only the highlight moves. C stays outlined as home.</p>
   </div>
 </div>
@@ -105,6 +111,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <p>I. Wyschnegradsky, <i>Manual of Quarter-Tone Harmony</i> (trans. R. Kaplan, 2017; 1932): the neutral third halves the fifth and its cycle is two cycles of fifths a neutral third apart (§10, p. 5); the "neutral fifth chord" between major and minor (§16, p. 8); major to minor with every voice moving a quarter tone, to the minor a quarter tone or nine quarter tones higher (§22, p. 10; §40, p. 17).</p>
 <p>V. Flynn, C. Rovi, "Algebraic structures in microtonal music", arXiv:2506.17778 (2025): the neutral triad ⟨x, x+7, x+14⟩; L moves it up 7 and generates all 24 (Thm 5.7, pp. 14–15); L and R on major and minor triads give two groups of 24 chords, a quarter tone apart (Thm 5.8, p. 15).</p>
 <p>M. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5(2) (2011), arXiv:1612.03519: a Tonnetz whose steps share a factor splits into identical copies (Cor. 15, Thm 16, p. 11).</p>
+<p>The half Tonnetz: music-conjectures, <code>MusicConjectures/HalfTonnetz.lean</code> (24 notes, 72 edges and 48 triangles on one surface; the triads as triangles of side two; the neutral scale as a row; exactly four choices of half fifth and half major third).</p>
 <p>Placing the quarter-tone notes at the midpoints of the fifths is our drawing, not taken from a source.</p>
 </details>
 </div>
@@ -118,11 +125,43 @@ const SHAPE={M:[0,8,14],m:[0,6,14],n:[0,7,14]}, SUF={M:'',m:'m',n:'n'};
 const chordName=c=>nm(c.r)+SUF[c.t];
 const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
 const HOME={r:0,t:'M'};
-let layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
+let grid=0, layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
 const svg=document.getElementById('svg'), fig=document.getElementById('fig');
 let G=null;
 
+// The half Tonnetz (music-conjectures, MusicConjectures/HalfTonnetz.lean): the pad at (i, j) plays 7i + 4j quarter
+// tones, right a neutral third, up-right a whole tone, down-right a neutral second (3). Its small triangles are no
+// chords: each is the middle of one triangle of side two, which is a triad (major {0, 8, 14} around a small
+// triangle pointing down, minor {0, 6, 14} around one pointing up), and a neutral triad is three pads in a row.
+function buildHalf(){
+  const Wd=fig.clientWidth, Hd=fig.clientHeight;
+  const L=Math.max(40,Math.min(70,Wd/11)), Hh=L*0.866;
+  const R=Math.max(5,Math.floor((Hd-30)/Hh)+1);
+  const y0=(Hd+(R-1)*Hh)/2, jc=Math.floor((R-1)/2);
+  const xc=Wd/2-jc*L/2;
+  const pts=new Map(), P=[];
+  const key=(i,j)=>i+','+j, get=(i,j)=>pts.get(key(i,j));
+  for(let j=0;j<R;j++)for(let i=-40;i<=40;i++){
+    const x=xc+i*L+j*L/2;
+    if(x<18||x>Wd-18)continue;
+    const pc=mod(7*i+4*(j-jc)), p={i,j,x,y:y0-j*Hh,pc,odd:pc%2===1};
+    pts.set(key(i,j),p);P.push(p);
+  }
+  const all=v=>v.every(Boolean)?v:null;
+  const tris=[];
+  for(const p of P){
+    const b=get(p.i+1,p.j), c=get(p.i,p.j+1), d=get(p.i+1,p.j+1), e=get(p.i+1,p.j-1);
+    if(b&&c&&d)tris.push({v:[b,c,d],c:{r:p.pc,t:'M'},hv:all([p,get(p.i+2,p.j),get(p.i,p.j+2)])});
+    if(b&&c){const a=get(p.i-1,p.j+1);tris.push({v:[p,b,c],c:{r:mod(p.pc-3),t:'m'},hv:all([a,get(p.i+1,p.j-1),get(p.i+1,p.j+1)])})}
+    void e;
+  }
+  const segs=[];
+  for(const p of P){const m=get(p.i+1,p.j), r=get(p.i+2,p.j);if(m&&r)segs.push({v:[p,m,r],c:{r:p.pc,t:'n'}});}
+  G={L:L*1.6,Hh,R,P,tris,segs,Wd,Hd,y0,half:true};
+}
+
 function build(){
+  if(grid===1)return buildHalf();
   const Wd=fig.clientWidth, Hd=fig.clientHeight;
   const L=Math.max(62,Math.min(100,Wd/6.2)), Hh=L*0.866;
   const R=Math.max(3,Math.floor((Hd-40)/Hh)+1);
@@ -157,17 +196,17 @@ function draw(){
   const poly=v=>v.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
   let s='';
   for(const t of tris){
-    const act=(t.odd?1:0)===layer;
+    const act=G.half||(t.odd?1:0)===layer;
     if(!act)continue;
-    s+=`<polygon class="tri" data-r="${t.c.r}" data-t="${t.c.t}" points="${poly(t.v)}" fill="${t.c.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity=".10" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<polygon class="tri" data-r="${t.c.r}" data-t="${t.c.t}" points="${poly(t.v)}" fill="${t.c.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity="${G.half?.07:.10}" stroke="var(--line)" stroke-width="1"/>`;
   }
   for(let j=0;j<R;j++)s+=`<rect class="band" data-j="${j}" x="0" y="${(y0-j*Hh-9).toFixed(1)}" width="${Wd}" height="18" fill="transparent"/>`;
-  for(const t of tris)if(same(t.c,HOME))s+=`<polygon points="${poly(t.v)}" fill="none" stroke="var(--major)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
-  for(const t of tris)if(same(t.c,cur))s+=`<polygon points="${poly(t.v)}" fill="${cur.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity=".55" stroke="${cur.t==='M'?'var(--major)':'var(--minor)'}" stroke-width="3" pointer-events="none"/>`;
+  for(const t of tris)if(same(t.c,HOME)&&(!G.half||t.hv))s+=`<polygon points="${poly(t.hv||t.v)}" fill="none" stroke="var(--major)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
+  for(const t of tris)if(same(t.c,cur)&&(!G.half||t.hv))s+=`<polygon points="${poly(t.hv||t.v)}" fill="${cur.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity="${G.half?.35:.55}" stroke="${cur.t==='M'?'var(--major)':'var(--minor)'}" stroke-width="3" pointer-events="none"/>`;
   for(const g of segs)if(same(g.c,cur))s+=`<line x1="${g.v[0].x}" y1="${g.v[0].y}" x2="${g.v[2].x}" y2="${g.v[2].y}" stroke="var(--neutral)" stroke-width="${rad*1.3}" stroke-linecap="round" opacity=".55" pointer-events="none"/>`;
   const on=new Set(heldLit||pcs(cur));
   for(const p of P){
-    const lit=on.has(p.pc), dim=(p.odd?1:0)!==layer;
+    const lit=on.has(p.pc), dim=!G.half&&(p.odd?1:0)!==layer;
     const fill=lit?(heldLit&&cur.t==='_'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
     const stroke=p.odd?'var(--new)':'var(--ink)';
     const r=p.odd?rad*0.82:rad;
@@ -229,6 +268,13 @@ svg.addEventListener('click',e=>{
   if(t)show({r:+t.dataset.r,t:t.dataset.t});
 });
 document.getElementById('played').addEventListener('click',()=>{if(cur.t==='_')sound([cur.r>17?cur.r-24:cur.r],1);else sound(lastV||voicing(cur))});
+const setGrid=g=>{grid=g;try{localStorage.setItem('hearsight.tonnetz24.grid',String(g))}catch(e){}
+  document.getElementById('g0').setAttribute('aria-pressed',g===0);document.getElementById('g1').setAttribute('aria-pressed',g===1);
+  for(const id of ['tri-lab','tri-seg'])document.getElementById(id).style.display=g===1?'none':'';
+  document.getElementById('lead').textContent=LEAD[g];draw()};
+const LEAD=[document.getElementById('lead').textContent,'Every pad a note of its own: right a neutral third, up-right a whole tone, down-right a neutral second. Each major and minor triad is a triangle of side two around a small triangle, a neutral triad three pads in a row. Tap a small triangle for its triad, a note, or between two pads of a row.'];
+document.getElementById('g0').onclick=()=>setGrid(0);
+document.getElementById('g1').onclick=()=>setGrid(1);
 const setLayer=l=>{layer=l;document.getElementById('l0').setAttribute('aria-pressed',l===0);document.getElementById('l1').setAttribute('aria-pressed',l===1);draw()};
 document.getElementById('l0').onclick=()=>setLayer(0);
 document.getElementById('l1').onclick=()=>setLayer(1);
@@ -242,7 +288,7 @@ const SEQ={
 function stopSeq(){if(seqTimer){clearTimeout(seqTimer);seqTimer=null}}
 function run(name){
   stopSeq();const list=SEQ[name], gap=name==='walk'?520:1300;let k=0;
-  const step=()=>{const c=list[k];if(c.r%2!==layer&&c.t!=='n')setLayer(c.r%2);show(c,true,k>0);if(++k<list.length)seqTimer=setTimeout(step,gap);else seqTimer=null};
+  const step=()=>{const c=list[k];if(grid===0&&c.r%2!==layer&&c.t!=='n')setLayer(c.r%2);show(c,true,k>0);if(++k<list.length)seqTimer=setTimeout(step,gap);else seqTimer=null};
   step();
 }
 document.querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>run(b.dataset.seq));
@@ -307,6 +353,7 @@ document.getElementById('midi').onclick=async()=>{
 document.getElementById('setc').onclick=()=>{settingC=!settingC;midiStatus()};
 document.getElementById('theme-btn').onclick=()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('transcriptor.theme',JSON.stringify(root.dataset.theme))}catch(e){}};
 const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+try{if(localStorage.getItem('hearsight.tonnetz24.grid')==='1')setGrid(1)}catch(e){}
 show(HOME,false);
 }
 </script>

@@ -39,11 +39,17 @@ The steps below are in quarter tones. C is gold, the quarter-tone notes purple, 
 | File | 3st | 4st | Held | To the player | Span (quarter tones) | Different notes |
 |---|---|---|---|---|---|---|
 | Tonnetz 24 tilted | 8 | 7 | tilted | neutral 3rd right (two make a 5th), major 3rd up-right, quarter tone up-left | 80 | 61 (each note once) |
+| Half Tonnetz 24 tilted | 4 | 7 | tilted | neutral 3rd right, whole tone up-right, neutral 2nd down-right | 70 | 61 (each note once) |
 
 Every other pad along a row is one of the 12 usual notes, and those make the usual Tonnetz, stretched: a 5th is two
 pads right, a major 3rd one pad up-right. The pads between are the quarter-tone notes, half way along each 5th: the
 same neighbours as on the page's figure, whose rows sit half a pad further right. `octaveTransposeSteps` is 24, so Up and Down should move an octave; not yet tried on the
 keyboard.
+
+The half Tonnetz (music-conjectures, `MusicConjectures/HalfTonnetz.lean`) has the steps of the 12-note tilted
+Tonnetz read as quarter tones: every pad is one of the 24 notes on one surface. A major or minor triad is a
+triangle of side two (its notes at the corners), a neutral triad three pads in a row, the neutral scale seven in a
+row; a half step is three pads away.
 
 ## Scales (`scales/*.xqiscale`)
 
