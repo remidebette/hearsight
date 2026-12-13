@@ -118,10 +118,12 @@ def community(folder: Path) -> Song | None:
         keys = sorted(sec.get("keys") or [], key=lambda k: k["beat"])
         if not keys:
             continue
+        first = True
         for c in sec["chords"]:
             h = kp.heard(c["name"], float(c["beats"]))
             if h is None:
                 continue
+            h, first = replace(h, opens=first), False   # the section's first chord opens it (keypath.Costs.section)
             k = [k for k in keys if k["beat"] <= c["beat"]] or keys[:1]
             name = SCALE_NAMES.get(k[-1]["scale"].replace(" ", "").lower())
             chords.append(h)
@@ -300,7 +302,7 @@ def plant(chords: Sequence[kp.Heard], rate: float, rng: random.Random) -> tuple[
             n = triads.Triad(up(t.root, int(how) % CLOCK), t.major)
         name = f"{n.root}{'' if n.major else 'm'}"
         notes = frozenset(modes.notes((n.root, "maj" if n.major else "min")))
-        out.append(kp.Heard((n.root, "maj" if n.major else "min"), notes, h.beats, f"planted:{name}"))
+        out.append(kp.Heard((n.root, "maj" if n.major else "min"), notes, h.beats, f"planted:{name}", h.opens))
         planted.append(True)
     return out, planted
 

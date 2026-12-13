@@ -93,6 +93,11 @@ def main() -> None:
           {k.name() for k in kept.keys if k is not None} == {"C major"})
     check("rethink: on, the home moves to A minor once Am leads C by 4 votes",
           moved.keys[-1] is not None and moved.keys[-1].name() == "A minor" and moved.keys[4] == kept.keys[4])
+    from dataclasses import replace
+    opened = [replace(h, opens=i % 4 == 0) for i, h in enumerate(chords("Am F C G Am F C G"))]
+    check("section: sections opening on Am vote for A minor over C major",
+          kp.votes(opened, c, kp.Costs(section=2.0))[place("A minor")]
+          - kp.votes(opened, c, kp.Costs())[place("A minor")] == 4.0)
     if FAILS:
         sys.exit(f"{len(FAILS)} failed")
     print("all passed")
