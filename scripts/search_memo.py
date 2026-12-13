@@ -15,6 +15,9 @@ them too, as Python looks a module's functions up when it calls them. An input t
 arguments) is answered as before, not remembered. A planted mistake (scripts/mutation_test.py) is still seen: the
 copies remember what the changed code answers.
 
+A check that asks other functions again and again hands them to `keep` too (guide_page_test.py: what the change
+and shapes figures are compared with, the same pair of chords in every key and under every measure).
+
 Usage (in a check, before its first call):
   import search_memo
   search_memo.keep()
@@ -42,9 +45,10 @@ def remembering(f):
     return g
 
 
-def keep():
-    """Put the remembering copies in place (once: a second call changes nothing)."""
-    for module, names in KEPT.items():
+def keep(also=None):
+    """Put the remembering copies in place (once: a second call changes nothing); `also` {module: names} adds a
+    check's own to them."""
+    for module, names in {**KEPT, **(also or {})}.items():
         for name in names:
             f = getattr(module, name)
             if not getattr(f, "remembers", False):

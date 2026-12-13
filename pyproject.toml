@@ -62,6 +62,13 @@ missing-type-argument = "error"  # `list`, not `list[int]`
 unused-ignore-comment = "error"  # an ignore comment that silences nothing
 # unsound-assignment stays off: `x: int = untyped_library.value` is how a value from mido, numpy or json gets its type
 
+# piano_engine.py imports deps that are optional/platform-conditional (piano_transcription_inference skipped in CI,
+# onnxruntime installed on macOS only), so its `# ty: ignore[import-not-found]` lines are needed in some envs only.
+[[tool.ty.overrides]]
+include = ["hearsight/piano_engine.py"]
+[tool.ty.overrides.rules]
+unused-ignore-comment = "ignore"
+
 # `ruff check` over the same typed modules (scripts/types_test.py hands it the list above)
 [tool.ruff.lint]
 select = ["ANN"]     # every argument and every return annotated
