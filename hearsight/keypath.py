@@ -387,6 +387,33 @@ def rehome(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[i
     return p
 
 
+@dataclass(frozen=True)
+class Stretch:
+    """A stretch of one key in a reading: chords first..last-1, and the homes with its seven notes the listener may
+    choose from, likeliest first (`votes`), each with the chords' tags read from it."""
+    first: int
+    last: int
+    homes: list[tuple[Place, float, list[Tag]]]
+
+
+def candidates(chords: Sequence[Heard], path: Sequence[int], costs: Costs | None = None, most: int = 3) -> list[Stretch]:
+    """For each stretch of the path (`segments`), at most `most` homes among the modes with its seven notes, by
+    `votes`, with the tags of the whole reading when that stretch takes that home: the model proposes, the listener
+    picks the one that feels at home by ear."""
+    costs = costs or Costs()
+    out: list[Stretch] = []
+    for a, b in segments(path):
+        v = votes(chords[a:b], KEYS[path[a]], costs, a == 0)
+        best = sorted(v, key=lambda p: (-v[p], KEYS.index(p)))[:most]
+        homes = []
+        for p in best:
+            q = list(path)
+            q[a:b] = [KEYS.index(p)] * (b - a)
+            homes.append((p, v[p], tags(chords, q, bool(costs.repeats))[a:b]))
+        out.append(Stretch(a, b, homes))
+    return out
+
+
 def repeated(chords: Sequence[Heard], i: int) -> bool:
     """Whether chord i comes back between the same two chords elsewhere in `chords` (its triad, the one before and the
     one after): a chord a song means comes back with its section, a recognition error seldom does."""

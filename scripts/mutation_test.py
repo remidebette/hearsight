@@ -2770,6 +2770,9 @@ MUTANTS = [
     ("hearsight/keypath.py", "            if rethink is None or v[now] - v[shown] < rethink:",
      "            if rethink is None or v[now] - v[shown] <= 0:",
      "live, the home within the same notes changes on any lead, not only one of rethink"),
+    ("hearsight/keypath.py", "        best = sorted(v, key=lambda p: (-v[p], KEYS.index(p)))[:most]",
+     "        best = sorted(v, key=lambda p: (v[p], KEYS.index(p)))[:most]",
+     "the homes offered least likely first"),
 ]
 
 

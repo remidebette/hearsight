@@ -107,6 +107,10 @@ def main() -> None:
           kp.votes(landing, c, kp.Costs(arrival=1.0), False)[c] - kp.votes(landing, c, kp.Costs(), False)[c] == 2.0
           and kp.votes(landing, c, kp.Costs(arrival=1.0), False)[place("A minor")]
           == kp.votes(landing, c, kp.Costs(), False)[place("A minor")])
+    loop = chords("Am F C G Am F C G")
+    st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
+    check("candidates: one stretch, A minor first, C major among the homes offered",
+          len(st) == 1 and st[0].homes[0][0].name() == "A minor" and any(h[0] == c for h in st[0].homes))
     if FAILS:
         sys.exit(f"{len(FAILS)} failed")
     print("all passed")

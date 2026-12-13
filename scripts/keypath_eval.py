@@ -70,7 +70,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, triads  # noqa: E402
+from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, theory, triads  # noqa: E402
 from hearsight.harmony import Chord as LiveChord, KeyTracker  # noqa: E402
 from hearsight.modes import CLOCK  # noqa: E402
 from hearsight.pitch import SHARP_NAMES, Interval, PitchClass, interval, note, triad, up  # noqa: E402
@@ -449,6 +449,24 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
     return t
 
 
+QUALITY = {"maj": "", "min": "m", "dim": "dim", "aug": "aug"}
+
+
+def stretches(chords: Sequence[kp.Heard], reading: kp.Reading, costs: kp.Costs) -> list[dict[str, object]]:
+    """The study reading's stretches with the homes the listener may pick (keypath.candidates): each home's vote, the
+    chords' tags and Roman numerals read from it (theory.numeral), for --timeline."""
+    path = [kp.KEYS.index(k) for k in reading.keys if k is not None]
+    out: list[dict[str, object]] = []
+    for st in kp.candidates(chords, path, costs):
+        homes = []
+        for home, vote, tags in st.homes:
+            nums = [h.name if h.triad is None else theory.numeral(h.triad[0], QUALITY.get(h.triad[1], ""), home.tonic, kp.scale(home))
+                    for h in chords[st.first:st.last]]
+            homes.append({"home": home.name(), "vote": round(vote, 2), "tags": tags, "numerals": nums})
+        out.append({"first": st.first, "last": st.last, "homes": homes})
+    return out
+
+
 def place_key(p: kp.Place | None) -> tuple[PitchClass, bool, frozenset[PitchClass]] | None:
     return None if p is None else (p.tonic, p.minor, kp.scale(p))
 
@@ -517,7 +535,7 @@ def main() -> None:
         row: dict[str, object] = {
             "song": song.name, "chords": [h.name for h in chords], "beats": [h.beats for h in chords],
             "label": [None if lb is None else f"{SHARP_NAMES[lb.tonic]} {lb.scale or '?'}" for lb in song.labels],
-            "planted": list(planted)}
+            "planted": list(planted), "notes": [sorted(h.notes) for h in chords]}
         keys_read: dict[str, list[str | None]] = {}
         tags_read: dict[str, list[kp.Tag]] = {}
         row["keys"], row["tags"] = keys_read, tags_read
@@ -532,6 +550,8 @@ def main() -> None:
                 reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold, args.rethink)
                 tally = score(song, chords, planted, [place_key(p) for p in reading.keys], reading.tags, args.within)
                 keys_read[r] = [None if p is None else p.name() for p in reading.keys]
+                if r == "path" and args.timeline:
+                    row["stretches"] = stretches(chords, reading, costs)
                 tags_read[r] = reading.tags
             totals[r].add(tally)
             lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")
