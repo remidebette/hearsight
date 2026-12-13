@@ -152,6 +152,8 @@ class Costs:
     arrival: float = 0.0         # vote in `home` for each arrival on the tonic triad, on a strong place (Heard.strength
                                  # 2 or more), from the major triad a fifth above, a fourth above (IV or iv) or a step
                                  # below (♭VII)
+    arrival_level: int = 2       # the least Heard.strength an arrival needs (1: any bar line, 2: the first of two bars)
+    arrival_step: float = 1.0    # 0: an arrival from ♭VII (♭VII-i, ♭VII-I) is not counted
     metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
@@ -366,8 +368,9 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
             down = between(fifth, p.tonic)   # a fifth down (a fourth up)
             fourth = up(p.tonic, down)
             step = up(fourth, down)          # ♭VII: two fifths down
-            leads = {(fifth, "maj"), (fourth, "maj"), (fourth, "min"), (step, "maj")}
-            v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and b.strength >= 2 and a.triad in leads)
+            leads = {(fifth, "maj"), (fourth, "maj"), (fourth, "min")} | ({(step, "maj")} if costs.arrival_step else set())
+            v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:])
+                                     if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
         return v - costs.home_prior * prior[p.mode] * total
     return {p: vote(p) for p in KEYS if modes.parent(p.tonic, p.mode) == parent}

@@ -107,6 +107,13 @@ def main() -> None:
           kp.votes(landing, c, kp.Costs(arrival=1.0), False)[c] - kp.votes(landing, c, kp.Costs(), False)[c] == 2.0
           and kp.votes(landing, c, kp.Costs(arrival=1.0), False)[place("A minor")]
           == kp.votes(landing, c, kp.Costs(), False)[place("A minor")])
+    mixo = [replace(h, strength=[2, 0, 1, 0][i % 4]) for i, h in enumerate(chords("G F G F G F G F"))]
+    g = place("G Mixolydian")
+    check("arrival levels: F-G counts once on a two-bar place at level 2, three times on any bar line at level 1, never without ♭VII",
+          kp.votes(mixo, g, kp.Costs(arrival=1.0), False)[g] - kp.votes(mixo, g, kp.Costs(), False)[g] == 1.0
+          and kp.votes(mixo, g, kp.Costs(arrival=1.0, arrival_level=1), False)[g]
+          - kp.votes(mixo, g, kp.Costs(), False)[g] == 3.0
+          and kp.votes(mixo, g, kp.Costs(arrival=1.0, arrival_step=0.0), False)[g] == kp.votes(mixo, g, kp.Costs(), False)[g])
     loop = chords("Am F C G Am F C G")
     st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
     check("candidates: one stretch, A minor first, C major among the homes offered",

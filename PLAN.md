@@ -475,6 +475,8 @@ each event went back 101 times in 1779 frames).
   Results on the real songs stay in the private notes. Open: a chord misheard as a near chord of the key that is
   also a borrowed chord (C minor in C major) can't be told apart by the chords alone; the repetition of sections
   (a borrowed chord comes back in every chorus, an error does not) is a cue in `Costs.repeats` (off by default).
+  Arrivals on the tonic at a strong place (`Costs.arrival`, off) take the place's level (`arrival_level`: 1 any bar
+  line, 2 the first of two bars, after the metre grid's strengths) and may leave out ♭VII-I (`arrival_step=0`).
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).

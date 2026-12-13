@@ -2773,6 +2773,9 @@ MUTANTS = [
     ("hearsight/keypath.py", "        best = sorted(v, key=lambda p: (-v[p], KEYS.index(p)))[:most]",
      "        best = sorted(v, key=lambda p: (v[p], KEYS.index(p)))[:most]",
      "the homes offered least likely first"),
+    ("hearsight/keypath.py", "                                     if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)",
+     "                                     if b.triad == t and b.strength >= 2 and a.triad in leads)",
+     "arrivals counted from the two-bar level whatever arrival_level says"),
 ]
 
 
