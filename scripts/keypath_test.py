@@ -86,6 +86,13 @@ def main() -> None:
     live = kp.follow(chords("Am F C G Am F C G C F G C"), lag=8.0)
     check("live: the home read first is kept against the relative key",
           len({k.name() for k in live.keys if k is not None}) == 1)
+    song = "C F G C " * 2 + "Am Dm Am E Am Dm Am E Am Dm E Am Am Dm E Am"
+    kept = kp.follow(chords(song), lag=8.0)
+    moved = kp.follow(chords(song), lag=8.0, rethink=4.0)
+    check("rethink: off, the C major read first stays over an A minor half",
+          {k.name() for k in kept.keys if k is not None} == {"C major"})
+    check("rethink: on, the home moves to A minor once Am leads C by 4 votes",
+          moved.keys[-1] is not None and moved.keys[-1].name() == "A minor" and moved.keys[4] == kept.keys[4])
     if FAILS:
         sys.exit(f"{len(FAILS)} failed")
     print("all passed")

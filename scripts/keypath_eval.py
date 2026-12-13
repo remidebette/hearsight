@@ -29,7 +29,8 @@ Sources of labelled chords (`--source`):
 Readers compared, on the same chords:
   path       keypath.read, the whole song at once (study mode)
   live-N     keypath.follow, each chord read N beats after it starts (N in `--lags`), the key shown changing only
-             after another key was read for `--hold` beats
+             after another key was read for `--hold` beats, and to a key with the same notes only when its tonic
+             leads by `--rethink` votes (keypath.votes)
   tracker    harmony.KeyTracker (the current key of both modes), fed each beat the notes of the chord labelled,
              at the section's tempo (120 bpm when none is given): the key it shows on that beat. With band: the key
              band mode itself showed live (the dump's "key_log")
@@ -50,7 +51,7 @@ Scores, weighted by beats:
 
 Usage:
   uv run scripts/keypath_eval.py [--source community|band|choco:billboard] [--holdout | --all] [--min-agree 0.6] [--errors 0.1] [--seed 1]
-      [--lags 8 16 32] [--within 4] [--out FILE] [--limit N]
+      [--lags 8 16 32] [--hold 8] [--rethink 8] [--within 4] [--out FILE] [--limit N]
       prints the counts only; the per-song table (it names the songs: private) goes to <private>/out/keypath/ by
       default
 """
@@ -432,6 +433,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--lags", type=float, nargs="*", default=[8.0, 16.0, 32.0])
     ap.add_argument("--hold", type=float, default=0.0, help="beats another key must be read before the live key changes")
+    ap.add_argument("--rethink", type=float, help="live: lead in tonic votes that lets the home change within the same notes")
     ap.add_argument("--within", type=float, default=4.0)
     ap.add_argument("--no-tracker", action="store_true")
     ap.add_argument("--limit", type=int)
@@ -483,7 +485,7 @@ def main() -> None:
                 keys = [(k[0], k[1], frozenset(modes.key_scale(k[0], k[1]))) if k else None for k in tk]
                 tally = score(song, chords, planted, keys, None, args.within)
             else:
-                reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold)
+                reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold, args.rethink)
                 tally = score(song, chords, planted, [place_key(p) for p in reading.keys], reading.tags, args.within)
             totals[r].add(tally)
             lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")

@@ -2767,6 +2767,9 @@ MUTANTS = [
     ("hearsight/keypath.py", "for j in range(len(chords)) if j != i)",
      "for j in range(len(chords)))",
      "a chord counted as coming back by finding itself: no chord is ever suspect for being heard once"),
+    ("hearsight/keypath.py", "            if rethink is None or v[now] - v[shown] < rethink:",
+     "            if rethink is None or v[now] - v[shown] <= 0:",
+     "live, the home within the same notes changes on any lead, not only one of rethink"),
 ]
 
 

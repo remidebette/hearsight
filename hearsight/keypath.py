@@ -33,7 +33,8 @@ error seldom does. With it, a chord tagged borrowed or secondary that is one fli
 comes back between the same two chords (`repeated`) is tagged suspect instead. Study mode only.
 
 **Live.** `follow` gives each chord the key read once `lag` beats after its start have been heard: the path of least
-cost over the chords heard by then, read back to that chord. No chord after that point is used.
+cost over the chords heard by then, read back to that chord. No chord after that point is used. The home among the
+same seven notes is kept once shown, unless `rethink` lets the stretch heard so far overturn it (`votes`).
 
 **Limits.** A major key and its relative minor have the same triads: only the tonic triad's reward and the minor key's
 V tell them apart. Modes are read as the major or minor key of their third (Dorian as minor, Mixolydian as major),
@@ -335,21 +336,27 @@ def settle(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[i
         p[a:b] = [k] * (b - a)
 
 
-def home(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> Place:
-    """Among the modes with `key`'s seven notes, the one whose tonic triad the chords rest on most: its beats (square
-    root weight, as `cost`), `costs.first` more when the song opens on it (`opens`: the stretch is the song's first), `costs.cadence` more for each arrival on
-    it from the major triad a fifth above, less the mode's prior; `key` itself on a tie."""
+def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> dict[Place, float]:
+    """For each mode with `key`'s seven notes, how much the chords rest on its tonic triad: its beats (square root
+    weight, as `cost`), `costs.first` more when the song opens on it (`opens`: the stretch is the song's first),
+    `costs.cadence` more for each arrival on it from the major triad a fifth above, less the mode's prior."""
     parent = modes.parent(key.tonic, key.mode)
     prior = dict(costs.prior)
+    total = sum(sqrt(max(h.beats, 0.25)) for h in chords)
 
     def vote(p: Place) -> float:
         t = tonic_triad(p)
         v = sum(sqrt(max(h.beats, 0.25)) for h in chords if h.triad == t)
         v += costs.first if opens and chords and chords[0].triad == t else 0.0
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
-        return v - costs.home_prior * prior[p.mode] * sum(sqrt(max(h.beats, 0.25)) for h in chords)
-    same = [p for p in KEYS if modes.parent(p.tonic, p.mode) == parent]
-    return max(same, key=lambda p: (vote(p), p == key))
+        return v - costs.home_prior * prior[p.mode] * total
+    return {p: vote(p) for p in KEYS if modes.parent(p.tonic, p.mode) == parent}
+
+
+def home(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> Place:
+    """Among the modes with `key`'s seven notes, the one with the most `votes`; `key` itself on a tie."""
+    v = votes(chords, key, costs, opens)
+    return max(v, key=lambda p: (v[p], p == key))
 
 
 def rehome(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[int]:
@@ -407,12 +414,14 @@ def read(chords: Sequence[Heard], costs: Costs | None = None) -> Reading:
     return Reading([KEYS[k] for k in p], tags(chords, p, bool(f.costs.repeats)))
 
 
-def follow(chords: Sequence[Heard], lag: float, costs: Costs | None = None, hold: float = 0.0) -> Reading:
+def follow(chords: Sequence[Heard], lag: float, costs: Costs | None = None, hold: float = 0.0,
+           rethink: float | None = None) -> Reading:
     """Live: each chord's key and tag as read `lag` beats after its start (module's docstring). With `hold`, the key
-    shown changes only once another key has been read for `hold` beats in a row (fewer changes back and forth), and
-    never to a key with the same seven notes (the home read first is kept: live, the relative key flips back and forth
-    as chords come). No
-    key is shown until the chords heard hold a cadential set of the key read (`is_settled`)."""
+    shown changes only once another key has been read for `hold` beats in a row (fewer changes back and forth). It
+    changes to a key with the same seven notes (the relative key, a mode) only with `rethink`: when that key's tonic
+    triad leads the shown one's by `rethink` `votes` over the stretch heard in these notes; by default never (the
+    home read first is kept: live, the relative key flips back and forth as chords come). No key is shown until the
+    chords heard hold a cadential set of the key read (`is_settled`)."""
     f = Forward(costs or Costs())
     for h in chords:
         f.add(h)
@@ -436,8 +445,11 @@ def follow(chords: Sequence[Heard], lag: float, costs: Costs | None = None, hold
             keys.append(None)   # nothing shown until the chords heard hold a cadential set of the key read
             out.append(tags(chords[:j + 1], p)[i])
             continue
-        if shown is not None and scale(now) == scale(shown):
-            now = shown   # the same seven notes: live, the home found first is kept (the relative key, a mode)
+        if shown is not None and now != shown and scale(now) == scale(shown):
+            a = next(s for s in segments(p) if s[0] <= i < s[1])[0]
+            v = votes(chords[a:j + 1], now, f.costs, a == 0) if rethink is not None else {}
+            if rethink is None or v[now] - v[shown] < rethink:
+                now = shown   # the same seven notes: the home found first is kept unless the other leads by rethink
         if shown is None or now == shown:
             shown, since = now, None
         else:

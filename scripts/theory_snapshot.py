@@ -163,9 +163,8 @@ says how many cases each function got):
               quality on two roots), and the tracker (follow, major_or_minor) on seeded progressions in a key with chords
               from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
   keypath     tag, borrowed_from (every triad in the seven modes on C, G and A), meant, heard and heard_label (chord
-              names and labels), repeated, read (with and without repeats) and follow (live, two lags, with and without
-              hold) on seeded progressions in
-              four modes, one with a change of key
+              names and labels), repeated, read (with and without repeats), votes, and follow (live, two lags,
+              with and without hold, with and without rethink) on seeded progressions in four modes, one with a change of key
   chordname   read with both readings of the quality (the same names as reference.parse_name, more
               spellings from chord sheets, each with and without a bass and a "?"); read_label (the
               chord models' labels: every quality word, with and without a bass degree, odd ones) and
@@ -1947,7 +1946,9 @@ def snap_keypath():
             "keypath.read": table([(r,) for r in runs], lambda r: reading(keypath.read(r))),
             "keypath.read repeats": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(repeats=1.0)))),
             "keypath.repeated": table([(r, i) for r in runs[-4:] for i in range(len(r))], keypath.repeated),
-            "keypath.follow": table(itertools.product(runs, (8.0, 16.0), (0.0, 8.0)), lambda r, lag, hold: reading(keypath.follow(r, lag, None, hold)))}
+            "keypath.follow": table(itertools.product(runs, (8.0, 16.0), (0.0, 8.0)), lambda r, lag, hold: reading(keypath.follow(r, lag, None, hold))),
+            "keypath.follow rethink": table(itertools.product(runs, (2.0, 8.0)), lambda r, m: reading(keypath.follow(r, 8.0, None, 0.0, m))),
+            "keypath.votes": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs()).items()))}
 
 
 # ---------- modes ----------

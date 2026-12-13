@@ -468,12 +468,13 @@ each event went back 101 times in 1779 frames).
   Temperley 2007 and Raphael and Stoddard 2004), tags each chord in key, borrowed, secondary dominant, pivot or
   suspect (a likely recognition error: one P, L or R flip from a triad of the key), and keeps a change of key only
   where the new key's chords hold a cadential set. Study mode reads the whole song; live (`follow`) reads each
-  chord a fixed number of beats later. `scripts/keypath_eval.py` scores it and `KeyTracker` on labelled chords with
+  chord a fixed number of beats later; it keeps the home first shown among the same seven notes unless `rethink`
+  lets the tonic votes of the stretch heard overturn it (off by default). `scripts/keypath_eval.py` scores it and `KeyTracker` on labelled chords with
   keys over time (the songs' community sections, or ChoCo's partitions with key annotations: Billboard,
-  Isophonics, the Rock Corpus, When in Rome), with planted recognition errors; band mode's saved chords next.
+  Isophonics, the Rock Corpus, When in Rome) or band mode's saved chords, with planted recognition errors.
   Results on the real songs stay in the private notes. Open: a chord misheard as a near chord of the key that is
   also a borrowed chord (C minor in C major) can't be told apart by the chords alone; the repetition of sections
-  (a borrowed chord comes back in every chorus, an error does not) is the next cue to try.
+  (a borrowed chord comes back in every chorus, an error does not) is a cue in `Costs.repeats` (off by default).
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
