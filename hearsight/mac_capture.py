@@ -59,7 +59,7 @@ def signing_identity() -> str:
     found = subprocess.run(["security", "find-identity", "-v", "-p", "codesigning"], capture_output=True, text=True)
     for line in found.stdout.splitlines():
         if m := re.search(r'\)\s+([0-9A-F]{40})\s+"Apple Development:', line):
-            return m.group(1)
+            return str(m.group(1))
     return "-"
 
 

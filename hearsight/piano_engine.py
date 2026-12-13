@@ -115,7 +115,7 @@ class _Outputs(torch.nn.Module):
         self.model = model
 
     def forward(self, audio: torch.Tensor) -> tuple[torch.Tensor, ...]:
-        out = self.model(audio)
+        out: dict[str, torch.Tensor] = self.model(audio)
         return tuple(out[k] for k in sorted(out))
 
 

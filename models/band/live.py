@@ -341,8 +341,8 @@ class BeatGrid:
 
     def _on_grid(self, t: float, down: bool) -> list[Beat]:
         assert self.fixed is not None and self.last is not None  # push() calls this only with both set
-        out: list[Beat]
-        p, out = self.fixed, []
+        p = self.fixed
+        out: list[Beat] = []
         while t > self.last + (1 + self.pull) * p:  # beats the tracker missed (live, tick() has added them)
             self.last += p
             out.append((self.last, False))
@@ -424,7 +424,8 @@ class Meter:
         else:
             s = sum((1.0 if i % length == phase else -0.5) * self.decay ** (n - 1 - i)
                     for i in range(max(0, n - self.window), n) if self.flags[i])
-        return s + (self.four if length == 4 else 0.0)  # 3/4 must be clear: tuned on simulated flags
+        # 3/4 must be clear: tuned on simulated flags (float(): `decay ** n` is typed as anything, a power can be complex)
+        return float(s + (self.four if length == 4 else 0.0))
 
     def add(self, downbeat: bool, p: float = 0.0) -> tuple[bool, int]:
         """One beat (`p`: its downbeat probability, with `probs`). Returns (starts a bar?, beat in bar), or (False, 0)
@@ -822,8 +823,9 @@ class Display:
         Dm11 on a real recording), and not if it is still open from before the chord (the note
         model closes some notes late, so it may have ended)."""
         tones = {up(root, i) for i in chord_tones(quality)}
-        strikes: Counter[int]
-        weight, held, strikes = np.zeros(12), np.zeros(12, bool), Counter()
+        weight = np.zeros(12)
+        held = np.zeros(12, bool)
+        strikes: Counter[int] = Counter()
         notes = [n for n in self.notes.values() if FAMILY_WEIGHT.get(n["family"], 0.0)
                  and not (n["onset"] < t0 - 0.1 and n["offset"] is None)]
         step = 1 / self.band.chords.fps
@@ -1172,7 +1174,8 @@ class Display:
         if len(found) < self.predict_agree or len({(roots[m], roots[m + 1]) for m in found}) > 1:
             return None
         m = found[0]
-        return self.history[m - 1][1], self.history[m][1], self.history[m + 1][1]
+        labels: tuple[str, str, str] = (self.history[m - 1][1], self.history[m][1], self.history[m + 1][1])
+        return labels
 
     def offer_prediction(self, label: str, beat: float, now: float) -> None:
         """A predicted chord for the beat starting at `beat`, shown as a guess if it is another root than the shown
@@ -1653,9 +1656,8 @@ def main() -> None:
             web.publish({"type": "hello", "now": 0.0, "mode": "band", "notes": args.notes,
                          "source": Path(args.file).name})
         audio, _ = librosa.load(args.file, sr=SR, mono=True, duration=args.seconds or None)
-        steps: list[float]
-        late: list[float]
-        steps, late = [], []
+        steps: list[float] = []
+        late: list[float] = []
         start = time.perf_counter()
         for i in range(0, len(audio), 1024):
             if web:  # at real speed, so the page can be followed

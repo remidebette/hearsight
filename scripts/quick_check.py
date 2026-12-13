@@ -4,7 +4,7 @@ For the minute after an edit: the checks run side by side on the CPU and each ge
 last line of its own output; a check that fails also prints the end of its output. They are the checks
 CLAUDE.md asks for before and after a change to theory code:
 
-  types       uv run ty check: the typed modules of pyproject.toml
+  types       scripts/types_test.py: the typed modules of pyproject.toml, by ty and ruff, as strict as mypy's strict
   properties  scripts/theory_props_test.py: laws that hold for every input, and the guide's tables
   spec        scripts/spec_test.py: the Lean proofs build, and the Python tables equal the spec's
               (says so and passes when Lean is not installed)
@@ -85,7 +85,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = {
-    "types": ["-m", "ty", "check"],
+    "types": ["scripts/types_test.py"],
     "properties": ["scripts/theory_props_test.py"],
     "spec": ["scripts/spec_test.py"],
     "libraries": ["scripts/theory_libs_test.py"],
@@ -198,7 +198,7 @@ def concerned(changed):
         return {name: everything(changed) for name in CHECKS}
     why = {}
     for name, args in CHECKS.items():
-        own = set() if args[0] == "-m" else imports(args[0])   # (ty: its files are among WATCH's *.py)
+        own = imports(args[0])
         hit = next((f for f in changed if f in own or any(watched(p, f) for p in WATCH[name])), None)
         if hit:
             why[name] = hit
@@ -266,7 +266,7 @@ def digests(names):
         return content[path]
     out = {}
     for name in names:
-        own = set() if CHECKS[name][0] == "-m" else imports(CHECKS[name][0])
+        own = imports(CHECKS[name][0])
         h = hashlib.sha256(tools.encode())
         for f in sorted(set(files)):
             if f in own or any(watched(p, f) for p in WATCH[name] + EVERYTHING):

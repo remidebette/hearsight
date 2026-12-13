@@ -326,7 +326,7 @@ def region_triangles(start: Pad) -> list[list[Pad]]:
     On the Tonnetz layout the line up-right is the major thirds, so its pads hold an augmented triad (C E G♯ from C),
     and these six are its Weitzmann region (hearsight/triads.py, `region`): the up triangles its three major triads
     (C, E, A♭), the down ones its three minor triads (Am, C♯m, Fm). Proved for every pad of the unbounded grid."""
-    out = []
+    out: list[list[Pad]] = []
     for k in range(3):
         side = [(start[0] + k, start[1]), (start[0] + k + 1, start[1])]
         out += [[*side, (start[0] + k + 1, start[1] - 1)], [*side, (start[0] + k, start[1] + 1)]]

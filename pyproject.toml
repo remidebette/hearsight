@@ -39,10 +39,11 @@ explicit = true
 dev = [
     "hypothesis>=6.170.15",
     "pychord>=1.4.3",
+    "ruff>=0.17.7",
     "ty>=1.4.0",
 ]
 
-# `uv run ty check`: the typed modules, checked with ty; add a module here once it passes
+# `uv run scripts/types_test.py`: the typed modules, checked with ty and ruff; add a module here once it passes
 [tool.ty.src]
 include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py", "hearsight/scales.py", "hearsight/harmony.py",
            "hearsight/offchord.py", "hearsight/chordfile.py", "hearsight/study.py", "hearsight/triads.py", "hearsight/utt.py", "hearsight/shapes.py", "hearsight/regions.py", "hearsight/rhythm.py",
@@ -54,5 +55,14 @@ include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py
 [tool.ty.environment]
 extra-paths = ["models/band"]  # live.py imports its neighbours by their bare names
 
+# As strict as `mypy --strict` was: ty's rules that are off by default, and ruff's ANN for what ty has no rule for
 [tool.ty.rules]
-unused-ignore-comment = "ignore"  # optional/CI-skipped deps (piano_transcription_inference, onnxruntime)
+unsound-return = "error"         # a value of unknown type (Any) returned as a typed one
+missing-type-argument = "error"  # `list`, not `list[int]`
+unused-ignore-comment = "error"  # an ignore comment that silences nothing
+# unsound-assignment stays off: `x: int = untyped_library.value` is how a value from mido, numpy or json gets its type
+
+# `ruff check` over the same typed modules (scripts/types_test.py hands it the list above)
+[tool.ruff.lint]
+select = ["ANN"]     # every argument and every return annotated
+ignore = ["ANN401"]  # an `Any` written on purpose (a library's untyped object) is allowed, as under mypy

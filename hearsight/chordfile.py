@@ -104,7 +104,8 @@ class ChordsFile(TypedDict, total=False):   # {} when a song has no chords.json
 def load(folder: str | Path) -> ChordsFile:
     """The song's chords.json as a dict, {} when it has none."""
     f = Path(folder) / FILE
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    held: ChordsFile = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return held
 
 
 def source(data: ChordsFile, id_: str) -> Source | None:

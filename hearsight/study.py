@@ -134,7 +134,7 @@ def global_period(x: npt.NDArray[np.float64], min_bpm: float = 50, max_bpm: floa
     i = int(np.argmax(score))
     lag = float(lags[i])
     if 0 < i < len(lags) - 1:
-        a, b, c = score[i - 1], score[i], score[i + 1]
+        a, b, c = float(score[i - 1]), float(score[i]), float(score[i + 1])
         if a - 2 * b + c < 0:
             lag += 0.5 * (a - c) / (a - 2 * b + c)
     return lag
@@ -422,9 +422,8 @@ def voicing(notes: Iterable[Note], t0: float, t1: float) -> list[Pitch] | None:
     [t0, t1), as sorted MIDI pitches, or None."""
     upper = sorted((n for n in notes if n.family not in LEADS and n.family != "bass" and t0 - 0.05 <= n.onset < t1),
                    key=lambda n: n.onset)
-    groups: Counter[tuple[Pitch, ...]]
-    current: list[Note]
-    groups, current = Counter(), []
+    groups: Counter[tuple[Pitch, ...]] = Counter()
+    current: list[Note] = []
     for n in upper + [None]:
         if current and (n is None or n.onset - current[0].onset > 0.04):
             if len({x.pitch for x in current}) >= 3:
@@ -519,9 +518,8 @@ def sections(bars: Sequence[Bar], min_similar: float = 0.6, named: dict[int, str
     else:
         best = {p: max((cut(p, o) for o in range(p)), key=repetition) for p in (4, 8)}
         blocks = best[8] if repetition(best[8]) >= repetition(best[4]) - 0.05 else best[4]
-    patterns: list[list[tuple[PitchClass | None, ...]]]
-    raw: list[Section]
-    patterns, raw = [], []
+    patterns: list[list[tuple[PitchClass | None, ...]]] = []
+    raw: list[Section] = []
     for a, b in blocks:
         unit = labels[a:b]
         if all(x is None for lab in unit for x in lab):
@@ -545,8 +543,8 @@ def sections(bars: Sequence[Bar], min_similar: float = 0.6, named: dict[int, str
         s["times"] = s["bars"] // s["unit"] if s["bars"] % s["unit"] == 0 else 1
     if named:
         return raw
-    size: Counter[str]
-    count, size = Counter(s["letter"] for s in raw), Counter()
+    count = Counter(s["letter"] for s in raw)
+    size: Counter[str] = Counter()
     for s in raw:
         size[s["letter"]] += s["bars"]
     recurring = [x for x, _ in size.most_common() if count[x] >= 2 and x != "–"][:2]

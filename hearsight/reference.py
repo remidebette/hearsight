@@ -194,18 +194,16 @@ def read_midi(path: str | Path) -> tuple[list[Note], list[tuple[float, int]], Te
     markers {tick: name})."""
     mid = mido.MidiFile(path)
     tpq: int = mid.ticks_per_beat
-    tempos: dict[int, int]
-    sigs: dict[int, tuple[int, int]]
-    markers: dict[int, str]
-    tempos, sigs, markers = {}, {}, {}
+    tempos: dict[int, int] = {}
+    sigs: dict[int, tuple[int, int]] = {}
+    markers: dict[int, str] = {}
     programs: dict[int, int] = {}  # channel -> first program (MuseScore puts a second staff in its own track)
     # (on tick, pitch, velocity, track index, track name, program, off tick)
-    raw: list[tuple[int, Pitch, int, int, str, int | None, int]]
-    drums: list[tuple[int, int]]
-    raw, drums = [], []
+    raw: list[tuple[int, Pitch, int, int, str, int | None, int]] = []
+    drums: list[tuple[int, int]] = []
     open_: dict[tuple[int, int], tuple[int, Pitch, int, int, str, int | None]]
     prog: int | None
-    last = 0
+    last: int = 0
     for track in mid.tracks:
         tick = 0
         for msg in track:
@@ -243,7 +241,8 @@ def read_midi(path: str | Path) -> tuple[list[Note], list[tuple[float, int]], Te
     tmap = TempoMap(sorted(tempos.items()) or [(0, 500000)], tpq)
     if tmap.ticks[0] != 0:
         tmap = TempoMap([(0, tmap.tempos[0])] + list(zip(tmap.ticks, tmap.tempos)), tpq)
-    out, seen = [], set()
+    out: list[Note] = []
+    seen = set()
     for on, pitch, vel, ti, name, prog, off in sorted(raw):
         label = name or f"track {ti}"
         fam = family(prog, label)
@@ -262,10 +261,9 @@ def beat_grid(tmap: TempoMap, sigs: list[tuple[int, tuple[int, int]]],
     sigs = sigs or [(0, (4, 4))]
     if sigs[0][0] != 0:
         sigs = [(0, sigs[0][1])] + sigs
-    ticks: list[float]
-    pos: list[int]
-    per_bar: list[int]
-    ticks, pos, per_bar = [], [], []
+    ticks: list[float] = []
+    pos: list[int] = []
+    per_bar: list[int] = []
     t: float
     for i, (start, (num, den)) in enumerate(sigs):
         stop = sigs[i + 1][0] if i + 1 < len(sigs) else end_tick + 1
@@ -303,9 +301,10 @@ def gp_play_order(headers: Sequence[Any]) -> list[int]:
     A repeat-end with no repeat-start of its own repeats from the bar after the previous repeat's end,
     or from the beginning when there is none. The section's start never moves back and each start is
     returned to at most as often as the largest repeat-end asks, so the order is finite on any input."""
-    order: list[int]
-    passes: dict[int, int]
-    order, i, start, passes = [], 0, 0, {}
+    order: list[int] = []
+    i = 0
+    start = 0
+    passes: dict[int, int] = {}
     while i < len(headers):
         h = headers[i]
         if h.isRepeatOpen and passes.get(i, 0) == 0:
@@ -335,9 +334,9 @@ def read_gp(path: Path, tpq: int) -> tuple[list[tuple[int, tuple[int, int]]], li
     song = parse_gp(path)
     order = gp_play_order(song.measureHeaders)
     scale = tpq / guitarpro.Duration.quarterTime
-    starts: list[int]
-    sigs: list[tuple[int, tuple[int, int]]]
-    starts, t, sigs = [], 0, []
+    starts: list[int] = []
+    t = 0
+    sigs: list[tuple[int, tuple[int, int]]] = []
     for i in order:
         h = song.measureHeaders[i]
         sig = (h.timeSignature.numerator, h.timeSignature.denominator.value)
@@ -358,8 +357,8 @@ def read_gp(path: Path, tpq: int) -> tuple[list[tuple[int, tuple[int, int]]], li
                         found.append((round((beat.start + offset) * scale), chord))
         if len(found) > len(best):
             best = found
-    ks = song.measureHeaders[0].keySignature.value[0] if song.measureHeaders else 0
-    markers = {round(starts[pos] * scale): song.measureHeaders[i].marker.title.strip()
+    ks: int = song.measureHeaders[0].keySignature.value[0] if song.measureHeaders else 0
+    markers: dict[int, str] = {round(starts[pos] * scale): song.measureHeaders[i].marker.title.strip()
                for pos, i in enumerate(order) if song.measureHeaders[i].marker and song.measureHeaders[i].marker.title.strip()}
     return sigs, sorted(set(best), key=lambda x: x[0]), (ks or None), markers
 
@@ -388,7 +387,10 @@ def _xml_measures(part: ET.Element) -> list[Measure]:
     harm: list[tuple[float, RefChord | None]]
     marks: dict[str, Any]
     for m in part.findall("measure"):
-        pos, longest, harm, marks = 0.0, 0.0, [], {}
+        pos = 0.0
+        longest = 0.0
+        harm = []
+        marks = {}
         for el in m:
             if el.tag == "attributes":
                 divisions = int(el.findtext("divisions") or divisions)
@@ -435,9 +437,11 @@ def _xml_order(measures: Sequence[Measure], repeats_after_jump: bool) -> list[in
     (or the jump's target) when there is none."""
     segno = {m[2]["segno"]: i for i, m in enumerate(measures) if "segno" in m[2]}
     coda = {m[2]["coda"]: i for i, m in enumerate(measures) if "coda" in m[2]}
-    order: list[int]
-    passes: dict[int, int]
-    order, i, start, passes, jumped = [], 0, 0, {}, False
+    order: list[int] = []
+    i = 0
+    start = 0
+    passes: dict[int, int] = {}
+    jumped = False
     while i < len(measures) and len(order) < 5000:
         marks = measures[i][2]
         if "forward" in marks and not passes.get(i):
@@ -460,7 +464,8 @@ def _xml_order(measures: Sequence[Measure], repeats_after_jump: bool) -> list[in
             passes[start] = 0
             start = i + 1  # the next backward repeat with no forward one goes back to the bar after this one
         if not jumped and ("dalsegno" in marks or "dacapo" in marks):
-            jumped, passes = True, {}
+            jumped = True
+            passes = {}
             i = segno.get(marks.get("dalsegno"), 0) if "dalsegno" in marks else 0
             start = i
             continue
@@ -482,16 +487,16 @@ def read_musicxml(path: str | Path, repeats_after_jump: bool = False) -> tuple[
             length, own, own_marks, sig = measures[i]
             measures[i] = (length, own or harm, {**marks, **own_marks}, sig)
     order = _xml_order(measures, repeats_after_jump)
-    chords: list[tuple[float, RefChord | None]]
-    sigs: list[tuple[float, tuple[int, int]]]
-    t, chords, sigs = 0.0, [], []
+    t = 0.0
+    chords: list[tuple[float, RefChord | None]] = []
+    sigs: list[tuple[float, tuple[int, int]]] = []
     for i in order:
         length, harm, marks, sig = measures[i]
         if not sigs or sigs[-1][1] != sig:
             sigs.append((t, sig))
         chords += [(t + off, c) for off, c in harm]
         t += length
-    key = next((m[2]["key"] for m in measures if "key" in m[2]), None)
+    key: int | None = next((m[2]["key"] for m in measures if "key" in m[2]), None)
     return t, chords, key, sigs
 
 
@@ -632,9 +637,8 @@ def place_order(ref: Reference, folder: str | Path, advance: float = 0.3, skip: 
             best = (total, shift, path_[::-1], emit)
     assert best is not None  # set by the first of the 12 transpositions
     total, shift, states, emit = best
-    spans: list[tuple[float, float, RefChord]]
-    fits: list[float]
-    spans, fits = [], []
+    spans: list[tuple[float, float, RefChord]] = []
+    fits: list[float] = []
     edges = np.append(ref.beats, ref.beats[-1] + np.median(np.diff(ref.beats)))
     for k, s in enumerate(states):
         if s == n:
@@ -662,9 +666,9 @@ def load(song: str | Path, chords: str = "sheet") -> Reference:
     sheets = folder / "sheets"
     gp_old = next((p for ext in ("*.gp5", "*.gp4", "*.gp3") for p in sorted(sheets.glob(ext))), None)
     xml_src = [p for ext in ("*.gp", "*.gpx", "*.mscz") for p in sorted(sheets.glob(ext))]
-    gp_chords: list[tuple[int, RefChord]]
-    key_sig: int | None
-    meter_source, gp_chords, key_sig = "MIDI", [], None
+    meter_source = "MIDI"
+    gp_chords: list[tuple[int, RefChord]] = []
+    key_sig: int | None = None
     if gp_old is not None:
         gp_sigs, gp_chords, key_sig, gp_markers = read_gp(gp_old, tpq)
         markers = markers or gp_markers
@@ -681,8 +685,8 @@ def load(song: str | Path, chords: str = "sheet") -> Reference:
                     ticks_per_beat=tpq, tick_to_s=tmap, key_signature=key_sig,
                     markers=[(tmap(t), name) for t, name in sorted(markers.items())])
 
-    events: list[tuple[float, RefChord | None]]
-    events, source = [], ""
+    events: list[tuple[float, RefChord | None]] = []
+    source = ""
     if chords == "web":
         if chordfile.source(chordfile.load(folder), "sheet"):
             ref.chords, moved, fit = place_order(ref, folder)
@@ -696,7 +700,8 @@ def load(song: str | Path, chords: str = "sheet") -> Reference:
             return _finish(ref)
     if gp_chords:
         assert gp_old is not None  # the tab's chords come from it
-        events, source = [(tmap(t), c) for t, c in gp_chords], f"tab chord names ({gp_old.suffix})"
+        events = [(tmap(t), c) for t, c in gp_chords]
+        source = f"tab chord names ({gp_old.suffix})"
     else:
         for src in xml_src:
             xml = musicxml_for(src)
