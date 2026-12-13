@@ -149,6 +149,9 @@ class Costs:
     change: float = 14.0
     home_prior: float = 0.3      # how much the mode priors count in `home`
     section: float = 0.0         # vote in `home` for each section that opens on the mode's tonic triad (Heard.opens)
+    arrival: float = 0.0         # vote in `home` for each arrival on the tonic triad, on a strong place (Heard.strength
+                                 # 2 or more), from the major triad a fifth above, a fourth above (IV or iv) or a step
+                                 # below (♭VII)
     metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
@@ -358,6 +361,13 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
         v = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords if h.triad == t)
         v += costs.first if opens and chords and chords[0].triad == t else 0.0
         v += costs.section * sum(1 for h in chords if h.opens and h.triad == t)
+        if costs.arrival:
+            fifth = up(p.tonic, FIFTH)
+            down = between(fifth, p.tonic)   # a fifth down (a fourth up)
+            fourth = up(p.tonic, down)
+            step = up(fourth, down)          # ♭VII: two fifths down
+            leads = {(fifth, "maj"), (fourth, "maj"), (fourth, "min"), (step, "maj")}
+            v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and b.strength >= 2 and a.triad in leads)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
         return v - costs.home_prior * prior[p.mode] * total
     return {p: vote(p) for p in KEYS if modes.parent(p.tonic, p.mode) == parent}

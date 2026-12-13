@@ -102,6 +102,11 @@ def main() -> None:
     check("metre: chords on strong places weigh more in the home vote (Am on bar 1 of each group)",
           kp.votes(strong, c, kp.Costs(metre=1.0), False)[place("A minor")] > kp.votes(strong, c, kp.Costs(metre=1.0), False)[c]
           and kp.votes(strong, c, kp.Costs(), False)[place("A minor")] == kp.votes(strong, c, kp.Costs(), False)[c])
+    landing = [replace(h, strength=3 if i % 4 == 3 else 0) for i, h in enumerate(chords("Am F G C Am F G C"))]
+    check("arrival: C landing on a strong place from G votes for C major, the Am that opens does not count",
+          kp.votes(landing, c, kp.Costs(arrival=1.0), False)[c] - kp.votes(landing, c, kp.Costs(), False)[c] == 2.0
+          and kp.votes(landing, c, kp.Costs(arrival=1.0), False)[place("A minor")]
+          == kp.votes(landing, c, kp.Costs(), False)[place("A minor")])
     if FAILS:
         sys.exit(f"{len(FAILS)} failed")
     print("all passed")
