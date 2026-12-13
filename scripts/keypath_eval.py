@@ -332,6 +332,7 @@ class Tally:
     found_hit: int = 0      # of those, matching a labelled change
     truth: int = 0          # labelled changes
     truth_hit: int = 0      # of those, found
+    visit_hit: int = 0      # of those, found or heard as a visit: a chord tagged secondary resolving to the new tonic
     moved: int = 0          # labelled changes where the seven notes change (not a relative key or a mode)
     moved_hit: int = 0      # of those, found
     songs: int = 0
@@ -350,12 +351,12 @@ class Tally:
         def pct(a: float, b: float) -> str:
             return f"{100 * a / b:.1f}" if b else "-"
         return [pct(self.key, self.key_n), pct(self.notes, self.notes_n), pct(self.found_hit, self.found),
-                pct(self.truth_hit, self.truth), pct(self.moved_hit, self.moved), f"{(self.found - self.found_hit) / max(self.songs, 1):.2f}",
+                pct(self.truth_hit, self.truth), pct(self.visit_hit, self.truth), pct(self.moved_hit, self.moved), f"{(self.found - self.found_hit) / max(self.songs, 1):.2f}",
                 pct(self.bor_tp, self.bor_pred), pct(self.bor_tp, self.bor_true), pct(self.sus_tp, self.sus_pred),
                 pct(self.sus_tp, self.sus_true)]
 
 
-HEADER = ["key %", "notes %", "changes P", "changes R", "moves R", "false/song", "borrowed P", "borrowed R", "suspect P",
+HEADER = ["key %", "notes %", "changes P", "changes R", "visits R", "moves R", "false/song", "borrowed P", "borrowed R", "suspect P",
           "suspect R"]
 
 
@@ -400,6 +401,16 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
             t.sus_pred += said
             t.sus_tp += planted[i] and said
 
+    def visited(i: int) -> bool:
+        """Whether the new key's tonic triad, at a labelled change at chord i, is reached from a chord tagged
+        secondary within `within` beats of the change or in the first 16 beats of the new key (a tonicization)."""
+        lab = song.labels[i]
+        if lab is None or tags is None:
+            return False
+        tonic = (lab.tonic, "min" if lab.minor else "maj")
+        return any(tags[j] == "secondary" and chords[j + 1].triad == tonic for j in range(max(i - 1, 0), len(chords) - 1)
+                   if starts[j] <= starts[i] + 16 and starts[j] >= starts[i] - within and song.labels[j + 1] == lab)
+
     def changes(seq: Sequence[tuple[PitchClass, bool | None] | None]) -> list[float]:
         return [starts[i] for i in range(1, len(seq)) if seq[i] != seq[i - 1] and seq[i] is not None
                 and seq[i - 1] is not None]
@@ -408,6 +419,8 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
     t.truth, t.found = len(truth), len(found)
     t.truth_hit = sum(any(abs(a - b) <= within for b in found) for a in truth)
     t.found_hit = sum(any(abs(a - b) <= within for b in truth) for a in found)
+    t.visit_hit = sum(any(abs(starts[i] - b) <= within for b in found) or visited(i)
+                      for i in range(1, len(chords)) if starts[i] in truth)
     notes = [None if lab is None else lab.notes() for lab in song.labels]
     moved = [starts[i] for i in range(1, len(notes)) if notes[i] is not None and notes[i - 1] is not None
              and notes[i] != notes[i - 1]]
