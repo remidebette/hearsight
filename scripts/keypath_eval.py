@@ -9,10 +9,14 @@ Sources of labelled chords (`--source`):
   choco:PARTITION  a partition of ChoCo (J. de Berardinis et al., "ChoCo: a chord corpus and a data transformation
                    workflow for musical harmony knowledge graphs", Scientific Data 10, 2023), its JAMS files in
                    <private>/datasets/choco/v1.0.0/jams/ (`--choco DIR`): billboard (McGill Billboard: J. A. Burgoyne,
-                   J. Wild and I. Fujinaga, ISMIR 2011), isophonics, rock-corpus, when-in-rome, ... Its "key_mode"
-                   annotation gives the key over time; a key with no mode (billboard's bare tonic) is scored on its
-                   home note only. Chords are weighted by length: seconds scaled so that the median chord is 2 beats.
-                   Songs listed twice in meta.csv (same title and artist) are read once.
+                   J. Wild and I. Fujinaga, ISMIR 2011), isophonics, rock-corpus, when-in-rome, ... Its first "key_mode"
+                   annotation gives the key over time ("E", "A:minor", "G:mixolydian"); a key with no mode
+                   (billboard's bare tonic, isophonics' often) is scored on its home note only, and the chords under
+                   no key ("N:major", robbie-williams) are left out. Its "chord" annotation, or "chord_harte" in the
+                   partitions converted from scores, in Harte's notation (a chord written as degrees only read from
+                   them). Chords are weighted by length: seconds (beats in the scores) scaled so that the median chord
+                   is 2 beats. Songs listed twice in meta.csv (same title, performers or composers, collection and
+                   movement: its "artist" column is empty) are read once.
 
 Readers compared, on the same chords:
   path       keypath.read, the whole song at once (study mode)
@@ -58,7 +62,7 @@ sys.path.insert(0, str(ROOT))
 from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, triads  # noqa: E402
 from hearsight.harmony import Chord as LiveChord, KeyTracker  # noqa: E402
 from hearsight.modes import CLOCK  # noqa: E402
-from hearsight.pitch import PitchClass, note, up  # noqa: E402
+from hearsight.pitch import Interval, PitchClass, interval, note, triad, up  # noqa: E402
 
 # The community sources' scale names -> ours (scales.SCALES)
 SCALE_NAMES = {"major": "major", "minor": "minor", "dorian": "Dorian", "phrygian": "Phrygian", "lydian": "Lydian",
@@ -121,15 +125,46 @@ def _key_label(value: str) -> Label | None:
     return Label(t, SCALE_NAMES.get(mode.lower()) if mode else None)
 
 
+# Harte's degrees (C. Harte et al., "Symbolic representation of musical chords", ISMIR 2005, section 4), in
+# semitones of the 12-note octave above the root
+_DEGREES = {"1": 0, "2": 2, "3": 4, "4": 5, "5": 7, "6": 9, "7": 11, "9": 2, "11": 5, "13": 9}
+
+
+def _harte(label: str) -> kp.Heard | None:
+    """A Harte label as heard. One written as a list of degrees only ('C:(bb3,b5,bb7)', '(*3,4,*5,b7)': ChoCo's
+    partitions converted from Roman numerals, a few in rock-corpus) is read from its degrees, the root included
+    unless '*1', a starred degree left out; kp.heard_label would read it as major."""
+    root, _, rest = label.partition(":")
+    if not rest.startswith("("):
+        return kp.heard_label(label)
+    degrees = rest[1:].split(")")[0].split(",")
+    tones: set[Interval] = {Interval(0)}
+    for d in (d.strip() for d in degrees):
+        base = d.lstrip("*b#")
+        if base not in _DEGREES:
+            return None
+        step = interval(_DEGREES[base] - d.count("b") + d.count("#"))
+        (tones.discard if d.startswith("*") else tones.add)(step)
+    try:
+        r = note(root)
+    except (KeyError, ValueError, IndexError):
+        return None
+    kind = triad(tones)
+    return kp.Heard((r, kind) if kind in ("maj", "min", "dim") else None, frozenset(up(r, t) for t in tones), 1.0,
+                    label)
+
+
 def choco(path: Path) -> Song | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     anns = data.get("annotations", [])
-    key_obs = [o for a in anns if a.get("namespace") == "key_mode" for o in a["data"]]
-    chord_ann = next((a for a in anns if a.get("namespace") == "chord"), None)
-    if not key_obs or chord_ann is None:
+    # The first key annotation and the first chord one: schubert-winterreise-audio has two of each (two annotators);
+    # the partitions converted from scores name their chords "chord_harte" (beside "chord_roman")
+    key_ann = next((a for a in anns if a.get("namespace") == "key_mode"), None)
+    chord_ann = next((a for n in ("chord", "chord_harte") for a in anns if a.get("namespace") == n), None)
+    if key_ann is None or not key_ann["data"] or chord_ann is None:
         return None
-    key_obs.sort(key=lambda o: o["time"])
-    raw = [(o["time"], o["duration"], kp.heard_label(str(o["value"]))) for o in chord_ann["data"]]
+    key_obs = sorted(key_ann["data"], key=lambda o: o["time"])
+    raw = [(o["time"], o["duration"], _harte(str(o["value"]))) for o in chord_ann["data"]]
     raw = [(t, d, h) for t, d, h in raw if h is not None and d > 0]
     if not raw:
         return None
@@ -157,8 +192,11 @@ def choco_files(folder: Path, partition: str) -> list[Path]:
             rid = row.get("id") or ""
             if not rid.startswith(partition + "_"):
                 continue
-            who = ((row.get("title") or "").strip().lower(), (row.get("artist") or row.get("artists") or "").strip().lower())
-            if who == ("", "") or who not in seen:
+            # meta.csv leaves "artist" empty: the audio partitions name the performers, the scores the composers, and
+            # a song cycle's or a sonata's movements share their title with others
+            who = tuple((row.get(c) or "").strip().lower() for c in
+                        ("title", "artist", "performers", "composers", "collection", "movement", "movement_no"))
+            if not who[0] or who not in seen:
                 keep.add(rid)
             seen.add(who)
     return [p for p in files if p.stem in keep] if keep else files
