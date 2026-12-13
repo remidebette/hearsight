@@ -4037,10 +4037,15 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, cases } = JSON.parse(input);
+  const { code, theory, names, cases, slim } = JSON.parse(input);
   const Theory = require(theory);
   const changeFigure = new Function("Theory", code + "\nreturn changeFigure;")(Theory);
-  process.stdout.write(JSON.stringify(cases.map(([home, measure, tonic, minor, at]) => changeFigure(home, measure, tonic, minor, names, at))));
+  const run = ([home, measure, tonic, minor, at]) => {
+    const f = changeFigure(home, measure, tonic, minor, names, at);
+    if (!slim) return f;
+    return { zone: f.zone, patch: { box: f.patch.box, tris: f.patch.tris.map((t) => ({ at: t.at, root: t.root, min: t.min })) } };
+  };
+  process.stdout.write(JSON.stringify(cases.map(run)));
 });
 """
 # The measures as the page names them, and as hearsight/triads.py does
@@ -4176,20 +4181,37 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         home = {"root": int(t.root), "min": not t.major}
         cases += [(home, m, int(t.root), not t.major) for m in CHANGE_MEASURES]
         cases += [(home, m, k, minor) for m in ("kept", "halfSteps") for k in range(12) for minor in (False, True)]
-    done = subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({"code": "\n".join(m.group(0) for m in found),
-                          "theory": shared_files(docs)["theory"], "names": names, "cases": cases}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        return [f"the theory guide's changeFigure failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
-    got = json.loads(done.stdout)
+    code_str = "\n".join(m.group(0) for m in found)
+    theory_file = shared_files(docs)["theory"]
+    mid = len(cases) // 2
+    def run_chunk(chunk, slim=False):
+        return subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({
+            "code": code_str, "theory": theory_file, "names": names, "cases": chunk, "slim": slim}),
+            capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    with ThreadPoolExecutor(2) as cpool:
+        dones = list(cpool.map(run_chunk, (cases[:mid], cases[mid:])))
+    for d in dones:
+        if d.returncode:
+            return [f"the theory guide's changeFigure failed in Node (code {d.returncode}): {d.stderr.strip()[-400:]}"], 1, ""
+    got = json.loads(dones[0].stdout) + json.loads(dones[1].stdout)
     label = lambda t: names[t.root] + ("" if t.major else "m")  # noqa: E731
+    ranked_cache: dict[tuple, list] = {}
+    pair_cache: dict[tuple, tuple] = {}
+    numeral_cache: dict[tuple, str] = {}
+    scale_cache: dict[tuple[int, bool], frozenset] = {}
+    tri_notes_cache: dict = {}
+    grid_note_cache: dict[tuple[int, int, int], PitchClass] = {}
+    tri_ok: dict[tuple, str] = {}
     bad: list[str] = []
     n = 0
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
         t = triads.Triad(PitchClass(home["root"]), not home["min"])
         m = CHANGE_MEASURES[measure]
         where = f"the theory guide, changeFigure from {label(t)} by {measure} in {names[tonic]} {'minor' if minor else 'major'}"
-        groups = triads.ranked(t, m)
+        groups = ranked_cache.get((t, m))
+        if groups is None:
+            groups = triads.ranked(t, m)
+            ranked_cache[(t, m)] = groups
         n += 1
         want = [[label(c.triad) for c in g] for g in groups]
         if [[r["name"] for r in g["rows"]] for g in f["groups"]] != want or \
@@ -4197,25 +4219,48 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"{where}: the groups {[[r['name'] for r in g['rows']] for g in f['groups']]}, where triads.ranked gives {want}")
             continue
         n += 1
-        scale = [up(PitchClass(tonic), d) for d in modes.steps("minor" if minor else "major")]
+        scale = scale_cache.get((tonic, minor))
+        if scale is None:
+            scale = frozenset(up(PitchClass(tonic), d) for d in modes.steps("minor" if minor else "major"))
+            scale_cache[(tonic, minor)] = scale
         wrong = ""
         for g, cs in zip(f["groups"], groups, strict=True):
             for r, c in zip(g["rows"], cs, strict=True):
                 u = c.triad
-                moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
-                numeral = theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], PitchClass(tonic))
-                short = triads.change_label(t, u)
-                voices = ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)
-                way = [f"{n} {label(v)}" for n, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)]
-                if r["kept"] != [int(x) for x in triads.held(t, u)] or r["halfSteps"] != triads.half_steps(t, u) \
-                        or r["largest"] != triads.largest_step(t, u) or r["flips"] != triads.flips(t, u) \
-                        or r["withFifths"] != triads.steps_with_fifths(t, u) or r["path"] != way \
+                cached = pair_cache.get((t, u))
+                if cached is None:
+                    moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
+                    cached = (
+                        [int(x) for x in triads.held(t, u)],
+                        triads.half_steps(t, u),
+                        triads.largest_step(t, u),
+                        triads.flips(t, u),
+                        triads.steps_with_fifths(t, u),
+                        [f"{n_} {label(v)}" for n_, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)],
+                        triads.change_label(t, u),
+                        moves,
+                        ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves),
+                        move_count.row(t, u),
+                    )
+                    pair_cache[(t, u)] = cached
+                want_kept, want_hs, want_lg, want_fl, want_wf, way, short, moves, voices, count_row = cached
+                numeral = numeral_cache.get((u, tonic))
+                if numeral is None:
+                    numeral = theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], PitchClass(tonic))
+                    numeral_cache[(u, tonic)] = numeral
+                u_notes = tri_notes_cache.get(u)
+                if u_notes is None:
+                    u_notes = frozenset(triads.notes(u))
+                    tri_notes_cache[u] = u_notes
+                if r["kept"] != want_kept or r["halfSteps"] != want_hs \
+                        or r["largest"] != want_lg or r["flips"] != want_fl \
+                        or r["withFifths"] != want_wf or r["path"] != way \
                         or r["short"] != short or r["moves"] != moves or r["voices"] != voices:
                     wrong = f"{r['name']}: {r}, where triads gives {c}"
-                elif r["numeral"] != numeral or r["inKey"] != all(x in scale for x in triads.notes(u)):
+                elif r["numeral"] != numeral or r["inKey"] != u_notes.issubset(scale):
                     wrong = f"{r['name']}: numeral {r['numeral']} (theory.numeral {numeral}), in the key {r['inKey']}"
-                elif r["count"] != move_count.row(t, u):
-                    wrong = f"{r['name']}: counted as {r['count']!r}, move_count.row {move_count.row(t, u)!r}"
+                elif r["count"] != count_row:
+                    wrong = f"{r['name']}: counted as {r['count']!r}, move_count.row {count_row!r}"
                 if wrong:
                     break
             if wrong:
@@ -4225,12 +4270,22 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             continue
         n += 1
         level = {(c.triad.root, c.triad.major): (triads.distance(c, m), i, c.half_steps) for i, g in enumerate(groups) for c in g}
-        at = lambda v: grid_note(tonic, v)  # noqa: E731   the key's grid, never the chord's
+        def at(v, _t=tonic):
+            k = (_t, v[0], v[1])
+            got_pc = grid_note_cache.get(k)
+            if got_pc is None:
+                got_pc = grid_note(_t, v)
+                grid_note_cache[k] = got_pc
+            return got_pc
         seen = set()
         for tri in f["patch"]["tris"]:
             u = triads.Triad(PitchClass(tri["root"]), not tri["min"])
             seen.add(u)
-            why = tonnetz_triangle(tri["corners"], at, u)
+            tri_key = (tonic, tuple(map(tuple, tri["corners"])), tri["root"], tri["min"])
+            why = tri_ok.get(tri_key)
+            if why is None:
+                why = tonnetz_triangle(tri["corners"], at, u)
+                tri_ok[tri_key] = why
             want_level = (0, -1, 0) if u == t else level[(u.root, u.major)]
             if why or (tri["distance"], tri["level"], tri["steps"]) != want_level or tri["name"] != label(u):
                 wrong = f"{tri['name']} on {tri['corners']}: {why or (tri['distance'], tri['level'], tri['steps'])}, not {want_level}"
@@ -4255,9 +4310,7 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             if measure == "halfSteps" and tonic == home["root"] and minor == home["min"]
             for x in [*(x for x in f["patch"]["tris"] if (x["root"], x["min"]) == (home["root"], home["min"])),
                       *(f["patch"]["tris"][r["k"]] for r in f["zone"]["rows"])]]
-    done = subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({"code": "\n".join(m.group(0) for m in found),
-                          "theory": shared_files(docs)["theory"], "names": names, "cases": taps}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    done = run_chunk(taps, slim=True)
     if done.returncode:
         return [f"the theory guide's changeFigure with a triangle tapped failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
     for f, (home, _, tonic, _, at) in zip(json.loads(done.stdout), taps, strict=True):
@@ -4268,15 +4321,24 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     # The grid fixed: in one key under one measure, the same notes and triangles at the same places from every chord
     # (only the light and the colours move)
     grids: dict[tuple, dict] = {}
+    grid_count: dict[tuple, int] = {}
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
-        drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
-                 sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
-        grids.setdefault((measure, tonic, minor), {})[(home["root"], home["min"])] = drawn
-    for (measure, tonic, minor), by in grids.items():
+        k = (measure, tonic, minor)
+        if k not in grids:
+            drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
+                     sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
+            grids[k] = drawn
+            grid_count[k] = 1
+        else:
+            drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
+                     sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
+            if drawn != grids[k]:
+                grid_count[k] += 1
+    for (measure, tonic, minor), count in grid_count.items():
         n += 1
-        if len(set(map(repr, by.values()))) != 1:
+        if count != 1:
             bad.append(f"the theory guide, changeFigure in {names[tonic]} {'minor' if minor else 'major'} by {measure}: the grid "
-                       f"moves when the chord changes ({len(set(map(repr, by.values())))} different grids from {len(by)} chords)")
+                       f"moves when the chord changes ({count} different grids)")
     # The songs table and the numbers the earlier figures show from it
     data = move_count.read_counts(docs / "move_counts.js")
     n += 1
@@ -4469,22 +4531,35 @@ def near_lit_bad(where: str, r: dict) -> list[str]:
 PLAY_OR_GO = re.compile(r"^(Play|Hear|Go to|go$|▶|◀|Stop|The chord before|The next chord)")
 
 
+CHAINS_FIG_SPLITS = (["rg-fig", "cy-fig", "hp-fig", "tr-fig"], ["dc-fig", "tw-fig", "ap-fig", "to-fig", "mi-fig"])
+
+
 def check_taps(node: str, docs: Path, workers: int = JOBS) -> tuple[list[str], int, str]:
     """The figures of the theory guide's pages pressed in Node (scripts/guide_taps.mjs, see "taps" above): what a
     press plays, the key's home chord marked on every drawing after it, and the grid left where it was."""
     runner = ROOT / "scripts" / "guide_taps.mjs"
     if not (ROOT / "node_modules" / "happy-dom").exists():
         return ["the figures' taps need happy-dom: run `npm ci` once"], 1, ""
-    runs = [{**r, "index": i} for i, r in enumerate(TAP_RUNS + TAP_ARP_RUNS)]
+    raw_runs = []
+    for r in TAP_RUNS + TAP_ARP_RUNS:
+        if r["page"] == "chains.html" and "figs" not in r:
+            for figs in CHAINS_FIG_SPLITS:
+                raw_runs.append({**r, "figs": figs})
+        else:
+            raw_runs.append(r)
+    runs = [{**r, "index": i} for i, r in enumerate(raw_runs)]
     # the runs split among copies of the runner side by side (each page loaded afresh, so no run sees another's): the
     # costly ones first, each to the copy with the least to do so far; the presses put back in the runs' order
     jobs = max(1, min(workers, len(runs)))
     shares: list[list[dict]] = [[] for _ in range(jobs)]
     load = [0] * jobs
-    for r in sorted(runs, key=lambda r: -TAP_COST.get(r["page"], 1)):
+    def cost(r):
+        base = TAP_COST.get(r["page"], 1)
+        return max(1, base // 2) if r.get("figs") else base
+    for r in sorted(runs, key=lambda r: -cost(r)):
         j = load.index(min(load))
         shares[j].append(r)
-        load[j] += TAP_COST.get(r["page"], 1)
+        load[j] += cost(r)
 
     def part(share):
         return subprocess.run([node, "--no-warnings", str(runner)], input=json.dumps({"docs": str(docs), **shared_files(docs), "runs": share}),
@@ -4500,8 +4575,8 @@ def check_taps(node: str, docs: Path, workers: int = JOBS) -> tuple[list[str], i
     seen = {(r["page"], r["fig"]) for r in got}
     run, until = None, None   # the arpeggio struck last on the page loaded
     for r in got:
-        if (r["page"], r["key"], r["setup"], r.get("mode")) != run:
-            run, until = (r["page"], r["key"], r["setup"], r.get("mode")), None
+        if r["run"] != run:
+            run, until = r["run"], None
         where = (f"docs/{r['page']} in {SHARP_NAMES[r['key']['tonic']]} {'minor' if r['key']['minor'] else 'major'}"
                  f"{', ' + r['setup'][0] if r['setup'] else ''}, #{r['fig']}, {r['kind']} {r['label']!r}")
         n += 1
@@ -4563,10 +4638,18 @@ process.stdin.on("end", () => {
   const { code, theory, names, shapes, sevenths, paths } = JSON.parse(input);
   const Theory = require(theory);
   const f = new Function("Theory", code + "\nreturn { shapeFigure, seventhFigure, progressionFigure };")(Theory);
+  const patches = [], patchIdx = new Map();
+  const intern = (fig) => {
+    const k = JSON.stringify(fig.patch);
+    let id = patchIdx.get(k);
+    if (id === undefined) { id = patches.length; patchIdx.set(k, id); patches.push(fig.patch); }
+    return { ...fig, patch: id };
+  };
   process.stdout.write(JSON.stringify({
-    shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
-    sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
-    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)) }));
+    patches,
+    shapes: shapes.map(([c, at, tonic, minor]) => intern(f.shapeFigure(c, at, tonic, minor, names))),
+    sevenths: sevenths.map(([c, at, measure, tonic, minor]) => intern(f.seventhFigure(c, at, measure, tonic, minor, names))),
+    paths: paths.map(([p, tonic, minor]) => intern(f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names))) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
@@ -4618,8 +4701,15 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     got = json.loads(done.stdout)
     box = (-6, 6, -3, 3)
 
+    grid_cache: dict[tuple[int, int, int], PitchClass] = {}
+
     def grid(tonic: int, at: list[int]) -> PitchClass:   # the note at [x, y] of the key's grid, by pads.note's steps
-        return pads.note("tonnetz", PitchClass(tonic), ((at[0] + at[1]) // 2, (at[1] - at[0]) // 2))
+        k = (tonic, at[0], at[1])
+        v = grid_cache.get(k)
+        if v is None:
+            v = pads.note("tonnetz", PitchClass(tonic), ((at[0] + at[1]) // 2, (at[1] - at[0]) // 2))
+            grid_cache[k] = v
+        return v
 
     def inside(at: list[int]) -> bool:
         return (at[0] - at[1]) % 2 == 0 and box[0] <= at[0] <= box[1] and box[2] <= at[1] <= box[3]
@@ -4642,6 +4732,25 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
 
     memo: dict = {}
     drawn: dict[str, tuple] = {}   # each shape's footprint, ringed notes, triangles and lines, worked out once
+    fits_cache: dict[tuple[int, int, str], list[list[int]]] = {}
+    shape_notes_cache: dict[shapes.Chord, tuple] = {}
+    shape_name_cache: dict[tuple[shapes.Chord, bool], str] = {}
+    mirror_cache: dict[tuple[shapes.Chord, int], tuple] = {}
+
+    def snotes(c: shapes.Chord) -> tuple:
+        v = shape_notes_cache.get(c)
+        if v is None:
+            v = tuple(shapes.notes(c))
+            shape_notes_cache[c] = v
+        return v
+
+    def sname(c: shapes.Chord, with_names: bool) -> str:
+        k = (c, with_names)
+        v = shape_name_cache.get(k)
+        if v is None:
+            v = shapes.name(c, names if with_names else SHARP_NAMES)
+            shape_name_cache[k] = v
+        return v
 
     def drawing(shape: str) -> tuple:
         if shape not in drawn:
@@ -4654,13 +4763,17 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             return [f"{where}: the root drawn at {at}, not on a copy of {names[c.root]}"]
         bad = []
         if prefer is not None:
-            fits = [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
-                    if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
+            fk = (tonic, int(c.root), c.shape)
+            fits = fits_cache.get(fk)
+            if fits is None:
+                fits = [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
+                        if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
+                fits_cache[fk] = fits
             d = lambda q: (q[0] - prefer[0]) ** 2 + 3 * (q[1] - prefer[1]) ** 2  # noqa: E731
             if d(at) != min(map(d, fits)):
                 bad.append(f"{where}: drawn at {at}, but {min(fits, key=d)} fits nearer {prefer}")
         want = [{"pc": int(x), "at": as_grid(o, at), "root": i == 0, "ringed": o in rings}
-                for i, (x, o) in enumerate(zip(shapes.notes(c), offs, strict=True))]
+                for i, (x, o) in enumerate(zip(snotes(c), offs, strict=True))]
         if foot["notes"] != want or not all(inside(n["at"]) and grid(tonic, n["at"]) == n["pc"] for n in want):
             bad.append(f"{where}: the drawing's notes {foot['notes']}, not shapes.footprint's {want}")
         tris = sorted((" ".join(sorted(",".join(map(str, as_grid(p, at))) for p in shapes.corners(t))),
@@ -4674,9 +4787,11 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     def one_grid(name: str, cases: list, figs: list, key_of) -> tuple[list[str], int]:
         by: dict = {}
         for case, fig in zip(cases, figs, strict=True):
-            by.setdefault(key_of(case), set()).add(json.dumps(fig["patch"], sort_keys=True))
+            by.setdefault(key_of(case), set()).add(fig["patch"])
         return [f"docs/shapes.html, {name} in {names[k[0]]} {'minor' if k[1] else 'major'}: the grid moves when the chord "
                 f"changes ({len(v)} grids)" for k, v in by.items() if len(v) != 1], len(by)
+
+    patches = got["patches"]
 
     for f in ("same_notes", "twin", "mirror_chord", "triads_in", "ranked", "key_chord"):   # worked out once each here
         memo[f] = functools.cache(getattr(shapes, f))
@@ -4686,20 +4801,24 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     bad, n = [], 0
     for fig, ((r, s), at, t, minor) in zip(got["shapes"], shape_cases, strict=True):
         c, tonic = shapes.Chord(PitchClass(r), s), PitchClass(t)
-        where = f"docs/shapes.html, shapeFigure {shapes.name(c)} near {at} in {names[t]} {'minor' if minor else 'major'}"
+        where = f"docs/shapes.html, shapeFigure {sname(c, False)} near {at} in {names[t]} {'minor' if minor else 'major'}"
         n += 1
         image = memo["mirror_chord"](c, tonic, up(tonic, 7))
-        want = {"name": shapes.name(c, names), "notes": [int(x) for x in shapes.notes(c)],
-                "same": [shapes.name(d, names) for d in memo["same_notes"](c)[1:]],
+        turned = mirror_cache.get((c, t))
+        if turned is None:
+            turned = tuple(names[x] for x in shapes.mirror(c, tonic, up(tonic, 7)))
+            mirror_cache[(c, t)] = turned
+        want = {"name": sname(c, True), "notes": [int(x) for x in snotes(c)],
+                "same": [sname(d, True) for d in memo["same_notes"](c)[1:]],
                 "inside": [names[x] + {"maj": "", "min": "m", "dim": "°", "aug": "+"}[k] for x, k in memo["triads_in"](c)],
-                "twin": memo["twin"](s), "image": image and shapes.name(image, names),
-                "turned": [names[x] for x in shapes.mirror(c, tonic, up(tonic, 7))]}
+                "twin": memo["twin"](s), "image": image and sname(image, True),
+                "turned": list(turned)}
         for k, v in want.items():
             if fig[k] != v:
                 bad.append(f"{where}: {k} {fig[k]!r}, not {v!r}")
         bad += foot_bad(where, fig["foot"], c, t, at)
         if r == t and s == shapes.SHAPES[0] and at == [0, 0]:
-            bad += patch_bad(where, fig["patch"], t)
+            bad += patch_bad(where, patches[fig["patch"]], t)
     more, m = one_grid("shapeFigure", shape_cases, got["shapes"], lambda x: (x[2], x[3]))
     out["shapes"] = (bad + more, n + m, f"{len(shape_cases)} drawings")
     # Figure B
@@ -4755,7 +4874,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
         own = [([int(k.chord.root), k.chord.shape], k.numeral) for k in shapes.key_sevenths(tonic, "minor" if minor else "major")]
         if [(k["chord"], k["numeral"]) for k in fig["own"]] != own:
             bad.append(f"{where}: the key's sevenths {fig['own']}")
-        bad += patch_bad(where, fig["patch"], t)
+        bad += patch_bad(where, patches[fig["patch"]], t)
     more, m = one_grid("progressionFigure", path_cases, got["paths"], lambda x: (x[1], x[2]))
     if len(re.findall(r'class="unheard"', page)) < 3:
         bad.append("docs/shapes.html: a figure without its mark not yet heard")

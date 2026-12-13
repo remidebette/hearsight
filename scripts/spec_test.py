@@ -1919,10 +1919,13 @@ def main():
             stmt_pool = ThreadPoolExecutor(max_workers=1)
             stmt_future = stmt_pool.submit(statements, lake)
 
+    def _mp_context():
+        return multiprocessing.get_context("forkserver" if "forkserver" in multiprocessing.get_all_start_methods() else "spawn")
+
     jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
     order = sorted(TABLE_CHECKS, key=lambda n: HEAVY_TABLES.index(n) if n in HEAVY_TABLES else len(HEAVY_TABLES))
     with ProcessPoolExecutor(max_workers=max(1, min(jobs, len(TABLE_CHECKS))),
-                             mp_context=multiprocessing.get_context("spawn")) as pool:
+                             mp_context=_mp_context()) as pool:
         waiting = {name: pool.submit(_run_table, name) for name in order}
         fails = 0
         for name in TABLE_CHECKS:
