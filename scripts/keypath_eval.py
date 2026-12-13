@@ -110,6 +110,16 @@ class Song:
     shown: list[tuple[PitchClass, bool] | None] | None = None   # the key band mode showed at each chord (band)
 
 
+def strength(beat: float, per_bar: int) -> int:
+    """The metrical strength of a chord starting on `beat` (from 1) of a section: 0 off the bar line, 1 on it, 2 on
+    the first bar of a pair, 3 on the first bar of a 4-bar group (keypath.Heard.strength)."""
+    pos = beat - 1
+    if pos % per_bar:
+        return 0
+    bar = int(pos // per_bar)
+    return 3 if bar % 4 == 0 else 2 if bar % 2 == 0 else 1
+
+
 def community(folder: Path) -> Song | None:
     chords: list[kp.Heard] = []
     labels: list[Label] = []
@@ -123,7 +133,7 @@ def community(folder: Path) -> Song | None:
             h = kp.heard(c["name"], float(c["beats"]))
             if h is None:
                 continue
-            h, first = replace(h, opens=first), False   # the section's first chord opens it (keypath.Costs.section)
+            h, first = replace(h, opens=first, strength=strength(float(c["beat"]), int(sec.get("beats_per_bar") or 4))), False
             k = [k for k in keys if k["beat"] <= c["beat"]] or keys[:1]
             name = SCALE_NAMES.get(k[-1]["scale"].replace(" ", "").lower())
             chords.append(h)
@@ -302,7 +312,7 @@ def plant(chords: Sequence[kp.Heard], rate: float, rng: random.Random) -> tuple[
             n = triads.Triad(up(t.root, int(how) % CLOCK), t.major)
         name = f"{n.root}{'' if n.major else 'm'}"
         notes = frozenset(modes.notes((n.root, "maj" if n.major else "min")))
-        out.append(kp.Heard((n.root, "maj" if n.major else "min"), notes, h.beats, f"planted:{name}", h.opens))
+        out.append(kp.Heard((n.root, "maj" if n.major else "min"), notes, h.beats, f"planted:{name}", h.opens, h.strength))
         planted.append(True)
     return out, planted
 

@@ -98,6 +98,10 @@ def main() -> None:
     check("section: sections opening on Am vote for A minor over C major",
           kp.votes(opened, c, kp.Costs(section=2.0))[place("A minor")]
           - kp.votes(opened, c, kp.Costs())[place("A minor")] == 4.0)
+    strong = [replace(h, strength=3 if i % 4 == 0 else 0) for i, h in enumerate(chords("Am F C G Am F C G"))]
+    check("metre: chords on strong places weigh more in the home vote (Am on bar 1 of each group)",
+          kp.votes(strong, c, kp.Costs(metre=1.0), False)[place("A minor")] > kp.votes(strong, c, kp.Costs(metre=1.0), False)[c]
+          and kp.votes(strong, c, kp.Costs(), False)[place("A minor")] == kp.votes(strong, c, kp.Costs(), False)[c])
     if FAILS:
         sys.exit(f"{len(FAILS)} failed")
     print("all passed")

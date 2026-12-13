@@ -82,12 +82,15 @@ KEYS: tuple[Place, ...] = tuple(Place(PitchClass(t), m) for t in range(CLOCK) fo
 @dataclass(frozen=True)
 class Heard:
     """A chord as heard: its triad (None for a chord with no third, or an augmented one), its notes, its length, and
-    whether it opens a section (when sections are known: study mode)."""
+    whether it opens a section (when sections are known: study mode), and the metrical strength of its start (0 off
+    the bar line, 1 on a bar line, 2 on the first bar of a pair, 3 on the first bar of a 4-bar group; when bars are
+    known)."""
     triad: Chord | None
     notes: frozenset[PitchClass]
     beats: float = 1.0
     name: str = ""
     opens: bool = False
+    strength: int = 0
 
 
 def heard(name: str, beats: float = 1.0) -> Heard | None:
@@ -146,6 +149,7 @@ class Costs:
     change: float = 14.0
     home_prior: float = 0.3      # how much the mode priors count in `home`
     section: float = 0.0         # vote in `home` for each section that opens on the mode's tonic triad (Heard.opens)
+    metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
     move: float = 0.5
@@ -343,14 +347,15 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
     """For each mode with `key`'s seven notes, how much the chords rest on its tonic triad: its beats (square root
     weight, as `cost`), `costs.first` more when the song opens on it (`opens`: the stretch is the song's first),
     `costs.cadence` more for each arrival on it from the major triad a fifth above, `costs.section` more for each
-    section that opens on it (Heard.opens), less the mode's prior."""
+    section that opens on it (Heard.opens), less the mode's prior (times the chords' total weight). With `costs.metre`, a
+    chord's weight grows with the metrical strength of its start (Heard.strength)."""
     parent = modes.parent(key.tonic, key.mode)
     prior = dict(costs.prior)
-    total = sum(sqrt(max(h.beats, 0.25)) for h in chords)
+    total = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords)
 
     def vote(p: Place) -> float:
         t = tonic_triad(p)
-        v = sum(sqrt(max(h.beats, 0.25)) for h in chords if h.triad == t)
+        v = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords if h.triad == t)
         v += costs.first if opens and chords and chords[0].triad == t else 0.0
         v += costs.section * sum(1 for h in chords if h.opens and h.triad == t)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
