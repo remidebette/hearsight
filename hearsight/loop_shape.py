@@ -131,8 +131,9 @@ def slots(chords: Sequence[tuple[PitchClass, int]], n: int = 4) -> list[list[Pit
     total = sum(beats for _, beats in chords)
     if not chords or total <= 0 or total % n:
         return None
-    out: list[list[PitchClass]]
-    size, out, t = total // n, [[] for _ in range(n)], 0
+    size = total // n
+    out: list[list[PitchClass]] = [[] for _ in range(n)]
+    t = 0
     for root, beats in chords:
         for k in range(t // size, min((t + beats - 1) // size, n - 1) + 1):
             if not out[k] or out[k][-1] != root:
@@ -349,7 +350,8 @@ def positions(cycle: Sequence[Root], home: Root) -> list[tuple[Position, ...]]:
         i = (start + t) % n
         if cycle[i] == home:
             close()
-            away, out[i] = [], ("home",)
+            away = []
+            out[i] = ("home",)
         else:
             away.append(i)
     close()

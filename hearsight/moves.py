@@ -798,7 +798,7 @@ def name_quality(name: ChordName) -> str | None:
     'Maj7', '-7'), or a capital M before a number ('M7' is maj7, as `name_tones` reads it). A name is never guessed:
     'Cxyz' and 'C7alt' give None."""
     q = name.quality.replace("#", "♯").replace("b", "♭")
-    found = []
+    found: list[str | None] = []
     for text in (q, q.replace("(", "").replace(")", "")):
         found += [text, QUALITY_SPELLINGS.get(text)]
         found += [to + text[len(p):] for p, to in QUALITY_PREFIXES if text.startswith(p)]
@@ -1110,7 +1110,7 @@ def tendency_words(t: Tendency, home: PitchClass, before: Mapping[PitchClass, st
 
     def name(d: Interval, names: Mapping[PitchClass, str] | None) -> str:
         note = up(home, d)
-        return (names or {}).get(note) or usual[note]
+        return (names.get(note) if names else None) or usual[note]
     head = f"the {t.kind} {name(t.note, before)}"
     if t.outcome == "resolves" and t.to is not None:
         return f"{head} {TENDENCY_VERBS[t.kind]} {name(t.to, after)}"

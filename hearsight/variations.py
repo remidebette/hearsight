@@ -521,7 +521,8 @@ def typed_chart(text: str, home: PitchClass) -> tuple[list[Chord], list[str]]:
     the major home `home` (the key the page shows), and the names that could not be read: a name chordname.read does
     not read ('N.C.', 'H7', 'C/'), or whose quality is not in our tables (`moves.name_quality`: 'Cxyz', 'C7alt'). A
     name is absolute: its root is a note, not a degree; a chord left unread is not guessed."""
-    chart, unread = [], []
+    chart: list[Chord] = []
+    unread: list[str] = []
     for word in (w for w in NAME_SEPARATORS.split(text) if w):
         name = chordname.read(word)
         quality = None if name is None else moves.name_quality(name)

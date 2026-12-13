@@ -922,7 +922,8 @@ def fifth_path_names(a: Triad, b: Triad) -> list[str]:
     """The names the guide shows for fifth_path's moves: P, L and R as they are; a fifth move by its numeral counted
     from the chord it leaves (the user's naming rule: numerals, not letters): V or IV from a major chord, v or iv
     from a minor one. C to B♭m: P, iv, iv. Tested against theory.js, not in the spec: a name to show."""
-    names, at = [], a
+    names: list[str] = []
+    at = a
     for name, u in fifth_path(a, b):
         names.append(name if name in FLIPS else numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], at.root))
         at = u

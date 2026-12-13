@@ -170,13 +170,13 @@ def groups(found: Collection[Region], name: Callable[[Iterable[Pad]], Region] = 
     them is reached from any other by swaps through regions of `found`. Regions are compared by `name` of their
     pads: moved to the corner (regions up to moving them), or `frozenset` for placed regions, as they lie."""
     listed = list(found)
-    parent = list(range(len(listed)))
+    parent: list[int] = list(range(len(listed)))
 
     def root(x: int) -> int:
         while parent[x] != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
-        return x
+        return x  # ty: ignore[unsound-return]  (root fills parent, which root reads: ty stops at the circle)
 
     first: dict[Region, int] = {}
     for index, cells in enumerate(listed):
