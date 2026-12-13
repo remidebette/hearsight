@@ -20,12 +20,19 @@ Sources of labelled chords (`--source`):
                    title, performers or composers, collection and movement: its "artist" column is empty) are read
                    once.
 
+  band             band mode's chords of each song, one per beat from its cached dump (models/band/live.py --dump,
+                   results.band_dump; none is made here: run section_eval.py or chart_eval.py first), consecutive equal
+                   ones merged, against the community sections placed on the recording by band mode's own roots
+                   (section_eval.placements and claim, `--min-agree`): the key of the section placed on each beat, and
+                   its chord there. Stretches no section was placed on are not scored. Real songs: split as community
+
 Readers compared, on the same chords:
   path       keypath.read, the whole song at once (study mode)
   live-N     keypath.follow, each chord read N beats after it starts (N in `--lags`), the key shown changing only
              after another key was read for `--hold` beats
   tracker    harmony.KeyTracker (the current key of both modes), fed each beat the notes of the chord labelled,
-             at the section's tempo (120 bpm when none is given): the key it shows on that beat
+             at the section's tempo (120 bpm when none is given): the key it shows on that beat. With band: the key
+             band mode itself showed live (the dump's "key_log")
 
 Scores, weighted by beats:
   key        same home note and same third (major or minor: Dorian as minor, Mixolydian as major), as key_eval.py;
@@ -38,10 +45,11 @@ Scores, weighted by beats:
              precision, recall (the readers that tag: path, live)
   suspect    with `--errors R`, a share R of the chords is replaced by a likely recognition error (a P, L or R flip,
              the root a half or whole step off, the same kind), chosen with `--seed`; precision and recall of the
-             chords tagged suspect or outside against those planted
+             chords tagged suspect or outside against those planted. With band, no chord is planted: the errors are
+             band mode's own, its chord's triad differing from the placed section's
 
 Usage:
-  uv run scripts/keypath_eval.py [--source community] [--holdout | --all] [--errors 0.1] [--seed 1]
+  uv run scripts/keypath_eval.py [--source community|band|choco:billboard] [--holdout | --all] [--min-agree 0.6] [--errors 0.1] [--seed 1]
       [--lags 8 16 32] [--within 4] [--out FILE] [--limit N]
       prints the counts only; the per-song table (it names the songs: private) goes to <private>/out/keypath/ by
       default
@@ -94,8 +102,11 @@ class Label:
 class Song:
     name: str
     chords: list[kp.Heard]
-    labels: list[Label]
+    labels: list[Label | None]       # None: no key known there (band: a stretch no section was placed on)
     bpm: list[float]
+    truth: list[kp.Heard | None] | None = None   # the labelled chord under each chord heard (band); else the chords
+    errors: list[bool] | None = None             # the chord heard differs from the labelled one (band)
+    shown: list[tuple[PitchClass, bool] | None] | None = None   # the key band mode showed at each chord (band)
 
 
 def community(folder: Path) -> Song | None:
@@ -211,6 +222,67 @@ def choco_files(folder: Path, partition: str) -> list[Path]:
     return [p for p in files if p.stem in keep] if keep else files
 
 
+def _section_label(sec: chordfile.Section, beat: float) -> Label:
+    keys = sorted(sec["keys"], key=lambda k: k["beat"])
+    k = [k for k in keys if k["beat"] <= beat] or keys[:1]
+    return Label(note(k[-1]["tonic"]), SCALE_NAMES.get(k[-1]["scale"].replace(" ", "").lower()))
+
+
+def band(folder: Path, min_agree: float) -> Song | None:
+    """Band mode's chords of a song (its cached dump's "beat_labels", results.band_dump; none is made here), one per
+    beat, consecutive equal ones merged, with the key of the community section placed there (section_eval's
+    placements, found with band mode's own roots, at least `min_agree` of a section's roots agreeing), the section's
+    chord on that beat, and the key band mode showed (its "key_log")."""
+    import chart_eval
+    import section_eval
+    dump_path = results.band_dump(folder.name)
+    if not dump_path.exists():
+        return None
+    dump = json.loads(dump_path.read_text(encoding="utf-8"))
+    beats = dump.get("beat_labels") or []
+    sections = [sec for sec in chordfile.sections(folder) if sec.get("keys") and len(section_eval.section_beats(sec)) >= 8]
+    if not beats or not sections:
+        return None
+    shown = [(float(a), chart_eval.label_chord(str(lab))) for a, _, lab, _ in beats]
+    at = section_eval.lookup(shown)
+    found = section_eval.claim(sections, lambda sec: section_eval.placements(sec, at, float(beats[-1][1]), min_agree))
+    placed = [(start, period, sec) for i, sec in enumerate(sections) for start, period, _ in found[i]]
+
+    def where(t: float) -> tuple[Label | None, kp.Heard | None]:
+        for start, period, sec in placed:
+            b = (t - start) / period + 1   # the section's beats count from 1
+            if 1 <= b < max(c["beat"] + c["beats"] for c in sec["chords"]):
+                c = next((c for c in sec["chords"] if c["beat"] <= b < c["beat"] + c["beats"]), None)
+                return _section_label(sec, b), None if c is None else kp.heard(c["name"])
+        return None, None
+    key_log = dump.get("key_log") or []
+
+    def band_key(t: float) -> tuple[PitchClass, bool] | None:
+        k = [e for e in key_log if e[0] <= t]
+        if not k:
+            return None
+        tonic, pcs = PitchClass(int(k[-1][1])), {int(p) for p in k[-1][3]}
+        return tonic, up(tonic, 3) in pcs and up(tonic, 4) not in pcs
+    song = Song(folder.name, [], [], [], [], [], [])
+    assert song.truth is not None and song.errors is not None and song.shown is not None
+    for a, e, lab, _ in beats:
+        h = kp.heard_label(str(lab), 1.0)
+        if h is None:
+            continue
+        label, truth = where((float(a) + float(e)) / 2)
+        if song.chords and song.chords[-1].name == h.name and song.labels[-1] == label \
+                and (song.truth[-1] is None) == (truth is None) and (truth is None or song.truth[-1].name == truth.name):
+            song.chords[-1] = replace(song.chords[-1], beats=song.chords[-1].beats + 1)
+            continue
+        song.chords.append(h)
+        song.labels.append(label)
+        song.bpm.append(TEMPO)
+        song.truth.append(truth)
+        song.errors.append(truth is not None and truth.triad is not None and h.triad != truth.triad)
+        song.shown.append(band_key(float(a)))
+    return song if any(lab is not None for lab in song.labels) else None
+
+
 def plant(chords: Sequence[kp.Heard], rate: float, rng: random.Random) -> tuple[list[kp.Heard], list[bool]]:
     """The chords with a share `rate` replaced by a likely recognition error (module's docstring)."""
     out, planted = [], []
@@ -301,8 +373,11 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
     for h in chords:
         starts.append(s)
         s += h.beats
+    refs = song.truth or song.chords
     for i, (h, lab, k) in enumerate(zip(chords, song.labels, keys, strict=True)):
         w = h.beats
+        if lab is None:
+            continue
         t.key_n += w
         if k is not None and k[0] == lab.tonic and (lab.minor is None or k[1] == lab.minor):
             t.key += w
@@ -311,8 +386,9 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
             t.notes_n += w
             if k is not None and k[2] is not None and k[2] == ln:
                 t.notes += w
-        if tags is not None and not planted[i] and song.chords[i].triad is not None and ln is not None:
-            outside = not frozenset(modes.notes(song.chords[i].triad)) <= ln
+        ref = refs[i]
+        if tags is not None and not planted[i] and ref is not None and ref.triad is not None and ln is not None:
+            outside = not frozenset(modes.notes(ref.triad)) <= ln
             said = tags[i] in ("borrowed", "secondary")
             t.bor_true += w * outside
             t.bor_pred += w * said
@@ -326,13 +402,14 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
     def changes(seq: Sequence[tuple[PitchClass, bool | None] | None]) -> list[float]:
         return [starts[i] for i in range(1, len(seq)) if seq[i] != seq[i - 1] and seq[i] is not None
                 and seq[i - 1] is not None]
-    truth = changes([(lab.tonic, lab.minor) for lab in song.labels])
+    truth = changes([None if lab is None else (lab.tonic, lab.minor) for lab in song.labels])
     found = changes([(k[0], k[1]) if k else None for k in keys])
     t.truth, t.found = len(truth), len(found)
     t.truth_hit = sum(any(abs(a - b) <= within for b in found) for a in truth)
     t.found_hit = sum(any(abs(a - b) <= within for b in truth) for a in found)
-    moved = [starts[i] for i in range(1, len(song.labels)) if song.labels[i].notes() is not None
-             and song.labels[i - 1].notes() is not None and song.labels[i].notes() != song.labels[i - 1].notes()]
+    notes = [None if lab is None else lab.notes() for lab in song.labels]
+    moved = [starts[i] for i in range(1, len(notes)) if notes[i] is not None and notes[i - 1] is not None
+             and notes[i] != notes[i - 1]]
     t.moved = len(moved)
     t.moved_hit = sum(any(abs(a - b) <= within for b in found) for a in moved)
     return t
@@ -351,6 +428,7 @@ def main() -> None:
     group.add_argument("--all", action="store_true")
     ap.add_argument("--choco", type=Path, default=paths.PRIVATE / "datasets" / "choco" / "v1.0.0" / "jams")
     ap.add_argument("--errors", type=float, default=0.0)
+    ap.add_argument("--min-agree", type=float, default=0.6, help="band: share of a section's roots right to place it")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--lags", type=float, nargs="*", default=[8.0, 16.0, 32.0])
     ap.add_argument("--hold", type=float, default=0.0, help="beats another key must be read before the live key changes")
@@ -371,6 +449,15 @@ def main() -> None:
             s = community(folder)
             if s:
                 song_list.append(s)
+    elif args.source == "band":
+        split = results.split()
+        want = None if args.all else ("holdout" if args.holdout else "dev")
+        for folder in songs.every():
+            if want and split.get(folder.name) != want:
+                continue
+            s = band(folder, args.min_agree)
+            if s:
+                song_list.append(s)
     elif args.source.startswith("choco:"):
         for f in choco_files(args.choco, args.source.split(":", 1)[1]):
             s = choco(f)
@@ -386,10 +473,13 @@ def main() -> None:
     rng = random.Random(args.seed)
     costs = replace(kp.Costs(), **{k: float(v) for k, v in (c.split("=") for c in args.cost)})
     for song in song_list:
-        chords, planted = plant(song.chords, args.errors, rng) if args.errors else (song.chords, [False] * len(song.chords))
+        if song.errors is not None:
+            chords, planted = song.chords, song.errors   # band mode's own errors against the sections
+        else:
+            chords, planted = plant(song.chords, args.errors, rng) if args.errors else (song.chords, [False] * len(song.chords))
         for r in readers:
             if r == "tracker":
-                tk = tracker_keys(song, chords)
+                tk = song.shown if song.shown is not None else tracker_keys(song, chords)
                 keys = [(k[0], k[1], frozenset(modes.key_scale(k[0], k[1]))) if k else None for k in tk]
                 tally = score(song, chords, planted, keys, None, args.within)
             else:
@@ -399,7 +489,9 @@ def main() -> None:
             lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")
 
     print(f"{args.source}: {len(song_list)} songs, {sum(len(s.chords) for s in song_list)} chords, "
-          f"{sum(t.truth for t in [totals['path']])} labelled key changes, planted errors {args.errors:.0%}")
+          f"{sum(t.truth for t in [totals['path']])} labelled key changes, "
+          + (f"{sum(sum(s.errors or []) for s in song_list)} chords unlike the label" if args.source == "band"
+             else f"planted errors {args.errors:.0%}"))
     print("reader     " + "  ".join(h.rjust(10) for h in HEADER))
     for r in readers:
         print(f"{r:<10} " + "  ".join(v.rjust(10) for v in totals[r].row()))
