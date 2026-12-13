@@ -10,15 +10,15 @@ Sources of labelled chords (`--source`):
                    workflow for musical harmony knowledge graphs", Scientific Data 10, 2023), its JAMS files in
                    <private>/datasets/choco/v1.0.0/jams/ (`--choco DIR`): billboard (McGill Billboard: J. A. Burgoyne,
                    J. Wild and I. Fujinaga, ISMIR 2011), isophonics, rock-corpus, when-in-rome, ... Its first "key_mode"
-                   annotation gives the key over time ("E", "A:minor", "G:mixolydian"); a key with no mode
-                   (billboard's bare tonic, isophonics' often; rock-corpus's, all ":major", minor songs too:
-                   TONIC_ONLY) is scored on its home note only, and the chords under no key ("N:major",
-                   robbie-williams) are left out. Its "chord" annotation, or "chord_harte" in the partitions converted
-                   from scores, in Harte's notation (a chord written as degrees only read from them). Chords are
-                   weighted by length, scaled so that the median chord is 2 beats: seconds, or in the scores (times
-                   written bar.beat, kept in that order) their lengths in beats. Songs listed twice in meta.csv (same
-                   title, performers or composers, collection and movement: its "artist" column is empty) are read
-                   once.
+                   annotation gives the key over time ("E", "A:minor", "G:mixolydian"); a key with no mode (billboard's
+                   bare tonic, isophonics' often; rock-corpus's, all ":major", minor songs too: TONIC_ONLY) is scored on
+                   its home note only, and the chords under no key ("N:major", robbie-williams) are left out. Where it
+                   has sections ("segment_open": isophonics, jaah), the first chord of each opens it
+                   (keypath.Costs.section). Its "chord" annotation, or "chord_harte" in the partitions converted from
+                   scores, in Harte's notation (a chord written as degrees only read from them). Chords are weighted by
+                   length, scaled so that the median chord is 2 beats: seconds, or in the scores (times written
+                   bar.beat, kept in that order) their lengths in beats. Songs listed twice in meta.csv (same title,
+                   performers or composers, collection and movement: its "artist" column is empty) are read once.
 
   band             band mode's chords of each song, one per beat from its cached dump (models/band/live.py --dump,
                    results.band_dump; none is made here: run section_eval.py or chart_eval.py first), consecutive equal
@@ -190,9 +190,17 @@ def choco(path: Path) -> Song | None:
     if not raw:
         return None
     unit = statistics.median(d for _, d, _ in raw) / 2
+    # The sections, where a partition has them ("segment_open": isophonics, jaah): the first chord at or after each
+    # section's start opens it (keypath.Costs.section); silence is no section
+    starts = sorted(o["time"] for a in anns if a.get("namespace") == "segment_open" for o in a["data"]
+                    if str(o["value"]).lower() != "silence")
     chords: list[kp.Heard] = []
     labels: list[Label] = []
     for t, d, h in raw:
+        if starts and starts[0] <= t + 1e-6:
+            h = replace(h, opens=True)
+            while starts and starts[0] <= t + 1e-6:
+                starts.pop(0)
         k = [o for o in key_obs if o["time"] <= t + 1e-6] or key_obs[:1]
         lab = _key_label(str(k[-1]["value"]))
         if lab is not None and path.stem.startswith(TONIC_ONLY):
