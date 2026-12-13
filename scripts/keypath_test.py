@@ -73,6 +73,10 @@ def main() -> None:
           names(r)[15] == "C major" and names(r)[16] == "G major" and r.tags[13:16] == ["in key", "pivot", "pivot"])
     r = kp.read(chords("C F G C Ab Bb Ab Bb C F G C"))
     check("a run of borrowed chords (♭VI ♭VII) is no change of key", set(names(r)) == {"C major"})
+    loop = chords("C Fm G C C Fm G C C F G C C F Bb C")
+    r = kp.read(loop, kp.Costs(repeats=1.0))
+    check("repeats: an Fm that comes back each time stays borrowed, a B♭ heard once (one flip from Dm) is suspect",
+          r.tags[1] == r.tags[5] == "borrowed" and r.tags[14] == "suspect" and kp.read(loop).tags[14] == "borrowed")
     check("is_settled: F and G settle C major", kp.is_settled(chords("F G"), c))
     check("is_settled: C and Am do not", not kp.is_settled(chords("C Am"), c))
 

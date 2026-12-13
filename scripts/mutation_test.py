@@ -2764,6 +2764,9 @@ MUTANTS = [
     ("hearsight/keypath.py", "            while j >= 0 and i - j <= PIVOTS and path[j] == path[i - 1] and chords[j].triad is not None \\",
      "            while j >= 0 and i - j <= PIVOTS + 1 and path[j] == path[i - 1] and chords[j].triad is not None \\",
      "one pivot too many before a change"),
+    ("hearsight/keypath.py", "for j in range(len(chords)) if j != i)",
+     "for j in range(len(chords)))",
+     "a chord counted as coming back by finding itself: no chord is ever suspect for being heard once"),
 ]
 
 

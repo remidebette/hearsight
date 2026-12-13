@@ -28,6 +28,10 @@ of borrowed chords from being read as a change of key.
 **Pivots.** The chords just before a change that are in key in both keys (at most `PIVOTS`) are tagged `pivot`
 (Flieder §5.3, pp. 50-54: pivot chords, the chords two keys share).
 
+**Repetition** (`Costs.repeats`, off by default). A chord a song means comes back with its section; a recognition
+error seldom does. With it, a chord tagged borrowed or secondary that is one flip from a triad of the key and never
+comes back between the same two chords (`repeated`) is tagged suspect instead. Study mode only.
+
 **Live.** `follow` gives each chord the key read once `lag` beats after its start have been heard: the path of least
 cost over the chords heard by then, read back to that chord. No chord after that point is used.
 
@@ -138,6 +142,7 @@ class Costs:
     cadence: float = 0.0         # reward when the key's tonic triad follows the major triad a fifth above it (V-I)
     change: float = 14.0
     home_prior: float = 0.3      # how much the mode priors count in `home`
+    repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
     move: float = 0.5
     # per unit of weight, by mode: how much rarer than major and minor a home in that mode is taken to be
@@ -355,9 +360,25 @@ def rehome(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[i
     return p
 
 
-def tags(chords: Sequence[Heard], path: Sequence[int]) -> list[Tag]:
-    """Each chord's tag in the key the path gives it, with the pivots before each change."""
+def repeated(chords: Sequence[Heard], i: int) -> bool:
+    """Whether chord i comes back between the same two chords elsewhere in `chords` (its triad, the one before and the
+    one after): a chord a song means comes back with its section, a recognition error seldom does."""
+    def at(j: int) -> Chord | None:
+        return chords[j].triad if 0 <= j < len(chords) else None
+    here = (at(i - 1), at(i), at(i + 1))
+    return any((at(j - 1), at(j), at(j + 1)) == here for j in range(len(chords)) if j != i)
+
+
+def tags(chords: Sequence[Heard], path: Sequence[int], repeats: bool = False) -> list[Tag]:
+    """Each chord's tag in the key the path gives it, with the pivots before each change. With `repeats`, a chord
+    tagged borrowed or secondary that is one flip from a triad of the key (`meant`) and does not come back in the
+    same place (`repeated`) is tagged suspect instead."""
     out = [tag(h, KEYS[k]) for h, k in zip(chords, path, strict=True)]
+    if repeats:
+        for i, (h, k) in enumerate(zip(chords, path, strict=True)):
+            if out[i] in ("borrowed", "secondary") and h.triad is not None and meant(h.triad, KEYS[k]) \
+                    and not repeated(chords, i):
+                out[i] = "suspect"
     for i in range(1, len(path)):
         if path[i] != path[i - 1]:
             old, new = KEYS[path[i - 1]], KEYS[path[i]]
@@ -383,7 +404,7 @@ def read(chords: Sequence[Heard], costs: Costs | None = None) -> Reading:
     p = settle(chords, f.path(), f.costs)
     if f.costs.rehome:
         p = rehome(chords, p, f.costs)
-    return Reading([KEYS[k] for k in p], tags(chords, p))
+    return Reading([KEYS[k] for k in p], tags(chords, p, bool(f.costs.repeats)))
 
 
 def follow(chords: Sequence[Heard], lag: float, costs: Costs | None = None, hold: float = 0.0) -> Reading:
