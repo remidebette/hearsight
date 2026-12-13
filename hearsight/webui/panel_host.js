@@ -25,6 +25,9 @@ scripts/guide_page_test.py run it in Node with a stand-in view and document.
   host.onKeyboard(listener)   listener(state) now and after each change of the link (its state()); nothing without one
   host.onNotes(listener)   listener(notes, struck) with the MIDI notes held on a keyboard and the note just struck (null
                   on a release), while "play from my keyboard" is on
+  host.onLayout(listener)   listener(notes) with the keyboard's note on each pad (0 to 60 as the device numbers them),
+                  read while a key switch is on, and null when they stop (exquis_link.js onLayout): a guide that draws
+                  the keyboard on its own figures (the Tonnetz game) places it by them; nothing without a link
   host.link       the link (exquis_link.js's ExquisLink), or null
   host.view       the view the host talks to; host.setView(view): another view (the panel's switch, Exquis or piano):
                   the host's controls move into it, in the same slots, and the link stays as it is (the page hands
@@ -62,7 +65,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
 
   // ---------- the keyboard's switches and chooser ----------
   let exquis = null, lightsButton = null, keyButton = null, keyInButton = null, hearButton = null, select = null, shown = "";
-  const noteListeners = [];
+  const noteListeners = [], layoutListeners = [];
   let pageKey = null, deviceKey = null, deviceNote = null;
   const keyListeners = [];
   function button(id, text, title) {
@@ -128,7 +131,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
     label.slot = "settings";
     view.append(label);
     exquis = ExquisLink({ store, relay: !!link.relay, darkWhenHidden: !!link.darkWhenHidden, onChange: show,
-                          onLayout: (notes) => { if (view.followDevice) view.followDevice(notes); },
+                          onLayout: (notes) => { if (view.followDevice) view.followDevice(notes); for (const f of layoutListeners) f(notes); },
                           onKey: deviceKeyRead,
                           onNotes: link.hear ? (notes, struck) => { for (const f of noteListeners) f(notes, struck); } : null });
     lightsButton.onclick = () => exquis.lights(!exquis.state().lights.on);
@@ -182,6 +185,7 @@ export function panelHost(view, { store, link = null, doc = document }) {
     draw() { view.draw(); },
     onKeyboard(listener) { if (!exquis) return; listeners.push(listener); listener(exquis.state()); },
     onNotes(listener) { noteListeners.push(listener); },
+    onLayout(listener) { if (exquis) layoutListeners.push(listener); },
     onDeviceKey(listener) { if (!exquis) return; keyListeners.push(listener); listener(deviceKey); },
   };
 }

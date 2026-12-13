@@ -809,6 +809,20 @@
               ]
             },
             {
+              "kind": "method",
+              "name": "onLayout",
+              "parameters": [
+                {
+                  "name": "listener"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "keyboard",
+              "readonly": true
+            },
+            {
               "kind": "field",
               "name": "store",
               "type": {

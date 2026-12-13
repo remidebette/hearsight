@@ -27,6 +27,9 @@ fr: Difficile
 en: Scale shown
 fr: Gamme affichée
 
+en: My Exquis
+fr: Mon Exquis
+
 en: Just play
 fr: Jouer librement
 
@@ -89,6 +92,75 @@ fr: Appuie longtemps sur l’étoile pour garder cette position de la grille en 
 
 en: Start questions
 fr: Passer aux questions
+
+en: <span class="gm-exq-dot" aria-hidden="true"></span>Exquis
+fr: <span class="gm-exq-dot" aria-hidden="true"></span>Exquis
+
+en: Close
+fr: Fermer
+
+en: Play the game on your Exquis: its pads show the key, the note asked lights up, and you answer by playing.
+fr: Joue au jeu sur ton Exquis : ses pads montrent la tonalité, la note demandée s’allume, et tu réponds en jouant.
+
+en: 1 · How is it set up?
+fr: 1 · Comment est-il réglé ?
+
+en: Note layout
+fr: Disposition des notes
+
+en: Tonnetz, turned
+fr: Tonnetz, tourné
+
+en: Turn it 60° clockwise: its pads are this grid, a fifth to the right and a major third up-right.
+fr: Tourne-le de 60° dans le sens horaire : ses pads sont cette grille, une quinte vers la droite, une tierce majeure en haut à droite.
+
+en: Exquis layout, straight
+fr: Disposition Exquis, droit
+
+en: Its own layout, a half step across. The grid shows the notes it reaches; the shapes are not the grid's.
+fr: Sa disposition d’origine, un demi-ton en travers. La grille montre les notes qu’il atteint ; les formes ne sont pas celles de la grille.
+
+en: No Exquis
+fr: Sans Exquis
+
+en: Tap the grid, or play from any MIDI keyboard.
+fr: Joue sur la grille, ou sur n’importe quel clavier MIDI.
+
+en: In the Exquis app, store an isomorphic layout with up-left (3st) = 4 and up-right (4st) = 7, then hold the keyboard turned 60° clockwise, its long diagonal from left to right: the lowest pad at the left end.
+fr: Dans l’application Exquis, enregistre une disposition isomorphe avec up-left (3st) = 4 et up-right (4st) = 7, puis tiens le clavier tourné de 60° dans le sens horaire, sa grande diagonale de gauche à droite : le pad le plus grave à l’extrémité gauche.
+
+en: 2 · Its lowest pad
+fr: 2 · Son pad le plus grave
+
+en: An octave lower
+fr: Une octave plus bas
+
+en: Note
+fr: Note
+
+en: Octave
+fr: Octave
+
+en: An octave higher
+fr: Une octave plus haut
+
+en: Your Exquis on the grid
+fr: Ton Exquis sur la grille
+
+en: 3 · Connect it
+fr: 3 · Le connecter
+
+en: Connect my Exquis
+fr: Connecter mon Exquis
+
+en: Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI. On a phone without it, the lights can still go through the computer running Hearsight.
+fr: Chrome ou Edge, l’Exquis branché sur cet ordinateur ou ce téléphone : le navigateur demande une fois l’accès MIDI. Sur un téléphone sans MIDI, les lumières peuvent passer par l’ordinateur qui fait tourner Hearsight.
+
+en: Show the pads on screen
+fr: Afficher les pads à l’écran
+
+en: Done
+fr: Terminer
 
 js: Tap the note a half step above {note}
 fr: Joue la note un demi-ton au-dessus de {note}
@@ -560,6 +632,39 @@ fr: Niveau suivant
 
 js: Back to levels
 fr: Retour aux niveaux
+
+js: {note}, the tonic alone
+fr: {note}, la tonique seule
+
+js: That note is not on the grid on screen: move your Exquis an octave up or down.
+fr: Cette note n’est pas sur la grille à l’écran : décale ton Exquis d’une octave vers le haut ou le bas.
+
+js: My Exquis: {how}
+fr: Mon Exquis : {how}
+
+js: Exquis layout
+fr: Disposition Exquis
+
+js: My Exquis
+fr: Mon Exquis
+
+js: Read from your Exquis: its lowest pad is {note}.
+fr: Lu sur ton Exquis : son pad le plus grave est {note}.
+
+js: {n} of the {all} notes on screen are on your Exquis.
+fr: {n} des {all} notes à l’écran sont sur ton Exquis.
+
+js: Few of them: move your Exquis an octave up or down.
+fr: C’est peu : décale ton Exquis d’une octave vers le haut ou le bas.
+
+js: The keyboard's switches could not load on this page.
+fr: Les réglages du clavier n’ont pas pu se charger sur cette page.
+
+js: Disconnect my Exquis
+fr: Déconnecter mon Exquis
+
+js: Connect my Exquis
+fr: Connecter mon Exquis
 
 js: Back to my favourite place (hold to keep this one instead)
 fr: Revenir à ma position favorite (appuyer longtemps pour garder celle-ci à la place)
