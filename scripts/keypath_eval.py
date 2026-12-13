@@ -14,17 +14,21 @@ Sources of labelled chords (`--source`):
                    bare tonic, isophonics' often; rock-corpus's, all ":major", minor songs too: TONIC_ONLY) is scored on
                    its home note only, and the chords under no key ("N:major", robbie-williams) are left out. Where it
                    has sections ("segment_open": isophonics, jaah), the first chord of each opens it
-                   (keypath.Costs.section). Its "chord" annotation, or "chord_harte" in the partitions converted from
-                   scores, in Harte's notation (a chord written as degrees only read from them). Chords are weighted by
-                   length, scaled so that the median chord is 2 beats: seconds, or in the scores (times written
-                   bar.beat, kept in that order) their lengths in beats. Songs listed twice in meta.csv (same title,
-                   performers or composers, collection and movement: its "artist" column is empty) are read once.
+                   (keypath.Costs.section). Each chord's metrical strength (keypath.Heard.strength) comes from the
+                   partition's own beats: isophonics' "beat" annotation, or the scores' bar.beat times, the bars counted
+                   from the first. Its "chord" annotation, or "chord_harte" in the partitions converted from scores, in
+                   Harte's notation (a chord written as degrees only read from them). Chords are weighted by length,
+                   scaled so that the median chord is 2 beats: seconds, or in the scores (times written bar.beat, kept
+                   in that order) their lengths in beats. Songs listed twice in meta.csv (same title, performers or
+                   composers, collection and movement: its "artist" column is empty) are read once.
 
   band             band mode's chords of each song, one per beat from its cached dump (models/band/live.py --dump,
                    results.band_dump; none is made here: run section_eval.py or chart_eval.py first), consecutive equal
                    ones merged, against the community sections placed on the recording by band mode's own roots
                    (section_eval.placements and claim, `--min-agree`): the key of the section placed on each beat, and
-                   its chord there. Stretches no section was placed on are not scored. Real songs: split as community
+                   its chord there. Stretches no section was placed on are not scored. Each chord's metrical strength
+                   from the dump's bars and beats in the bar, the bars counted from the first. Real songs: split as
+                   community
 
 Readers compared, on the same chords:
   path       keypath.read, the whole song at once (study mode)
