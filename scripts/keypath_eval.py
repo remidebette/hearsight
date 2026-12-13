@@ -11,12 +11,14 @@ Sources of labelled chords (`--source`):
                    <private>/datasets/choco/v1.0.0/jams/ (`--choco DIR`): billboard (McGill Billboard: J. A. Burgoyne,
                    J. Wild and I. Fujinaga, ISMIR 2011), isophonics, rock-corpus, when-in-rome, ... Its first "key_mode"
                    annotation gives the key over time ("E", "A:minor", "G:mixolydian"); a key with no mode
-                   (billboard's bare tonic, isophonics' often) is scored on its home note only, and the chords under
-                   no key ("N:major", robbie-williams) are left out. Its "chord" annotation, or "chord_harte" in the
-                   partitions converted from scores, in Harte's notation (a chord written as degrees only read from
-                   them). Chords are weighted by length: seconds (beats in the scores) scaled so that the median chord
-                   is 2 beats. Songs listed twice in meta.csv (same title, performers or composers, collection and
-                   movement: its "artist" column is empty) are read once.
+                   (billboard's bare tonic, isophonics' often; rock-corpus's, all ":major", minor songs too:
+                   TONIC_ONLY) is scored on its home note only, and the chords under no key ("N:major",
+                   robbie-williams) are left out. Its "chord" annotation, or "chord_harte" in the partitions converted
+                   from scores, in Harte's notation (a chord written as degrees only read from them). Chords are
+                   weighted by length, scaled so that the median chord is 2 beats: seconds, or in the scores (times
+                   written bar.beat, kept in that order) their lengths in beats. Songs listed twice in meta.csv (same
+                   title, performers or composers, collection and movement: its "artist" column is empty) are read
+                   once.
 
 Readers compared, on the same chords:
   path       keypath.read, the whole song at once (study mode)
@@ -116,6 +118,11 @@ def community(folder: Path) -> Song | None:
     return Song(folder.name, chords, labels, bpm) if chords else None
 
 
+# Partitions whose key labels name the home note only, whatever their mode says: rock-corpus writes every key
+# ":major", its minor songs too (their Roman numerals, relative to the home note, are mostly "i" in 38 of 200)
+TONIC_ONLY = ("rock-corpus_",)
+
+
 def _key_label(value: str) -> Label | None:
     tonic, _, mode = value.replace(" ", ":").partition(":")
     try:
@@ -174,6 +181,8 @@ def choco(path: Path) -> Song | None:
     for t, d, h in raw:
         k = [o for o in key_obs if o["time"] <= t + 1e-6] or key_obs[:1]
         lab = _key_label(str(k[-1]["value"]))
+        if lab is not None and path.stem.startswith(TONIC_ONLY):
+            lab = Label(lab.tonic, None)
         if lab is None:
             continue
         chords.append(replace(h, beats=d / unit))
