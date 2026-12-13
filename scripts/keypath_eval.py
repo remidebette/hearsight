@@ -51,7 +51,7 @@ Scores, weighted by beats:
 
 Usage:
   uv run scripts/keypath_eval.py [--source community|band|choco:billboard] [--holdout | --all] [--min-agree 0.6] [--errors 0.1] [--seed 1]
-      [--lags 8 16 32] [--hold 8] [--rethink 8] [--within 4] [--out FILE] [--limit N]
+      [--lags 8 16 32] [--hold 8] [--rethink 8] [--within 4] [--out FILE] [--timeline FILE.json] [--limit N]
       prints the counts only; the per-song table (it names the songs: private) goes to <private>/out/keypath/ by
       default
 """
@@ -73,7 +73,7 @@ sys.path.insert(0, str(ROOT))
 from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, triads  # noqa: E402
 from hearsight.harmony import Chord as LiveChord, KeyTracker  # noqa: E402
 from hearsight.modes import CLOCK  # noqa: E402
-from hearsight.pitch import Interval, PitchClass, interval, note, triad, up  # noqa: E402
+from hearsight.pitch import SHARP_NAMES, Interval, PitchClass, interval, note, triad, up  # noqa: E402
 
 # The community sources' scale names -> ours (scales.SCALES)
 SCALE_NAMES = {"major": "major", "minor": "minor", "dorian": "Dorian", "phrygian": "Phrygian", "lydian": "Lydian",
@@ -438,6 +438,7 @@ def main() -> None:
     ap.add_argument("--no-tracker", action="store_true")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--timeline", type=Path, help="also write each song's chords, labels, keys and tags read (JSON)")
     ap.add_argument("--cost", nargs="*", default=[], help="NAME=VALUE: a keypath.Costs setting changed, for trials")
     args = ap.parse_args()
 
@@ -474,19 +475,31 @@ def main() -> None:
     lines = ["| song | reader | " + " | ".join(HEADER) + " |", "|" + "---|" * (len(HEADER) + 2)]
     rng = random.Random(args.seed)
     costs = replace(kp.Costs(), **{k: float(v) for k, v in (c.split("=") for c in args.cost)})
+    timeline: list[dict[str, object]] = []
     for song in song_list:
         if song.errors is not None:
             chords, planted = song.chords, song.errors   # band mode's own errors against the sections
         else:
             chords, planted = plant(song.chords, args.errors, rng) if args.errors else (song.chords, [False] * len(song.chords))
+        row: dict[str, object] = {
+            "song": song.name, "chords": [h.name for h in chords], "beats": [h.beats for h in chords],
+            "label": [None if lb is None else f"{SHARP_NAMES[lb.tonic]} {lb.scale or '?'}" for lb in song.labels],
+            "planted": list(planted)}
+        keys_read: dict[str, list[str | None]] = {}
+        tags_read: dict[str, list[kp.Tag]] = {}
+        row["keys"], row["tags"] = keys_read, tags_read
+        timeline.append(row)
         for r in readers:
             if r == "tracker":
                 tk = song.shown if song.shown is not None else tracker_keys(song, chords)
                 keys = [(k[0], k[1], frozenset(modes.key_scale(k[0], k[1]))) if k else None for k in tk]
                 tally = score(song, chords, planted, keys, None, args.within)
+                keys_read[r] = [None if k is None else f"{SHARP_NAMES[k[0]]} {'minor' if k[1] else 'major'}" for k in tk]
             else:
                 reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold, args.rethink)
                 tally = score(song, chords, planted, [place_key(p) for p in reading.keys], reading.tags, args.within)
+                keys_read[r] = [None if p is None else p.name() for p in reading.keys]
+                tags_read[r] = reading.tags
             totals[r].add(tally)
             lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")
 
@@ -501,6 +514,9 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"per song: {out}")
+    if args.timeline:
+        args.timeline.write_text(json.dumps(timeline, ensure_ascii=False), encoding="utf-8")
+        print(f"timeline: {args.timeline}")
 
 
 if __name__ == "__main__":
