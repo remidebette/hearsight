@@ -455,6 +455,14 @@ each event went back 101 times in 1779 frames).
 
 #### Open (band mode)
 
+- **Cadential sets** (an experiment, opt-in, nothing wired in): `hearsight/cadential.py` keeps the keys whose seven
+  triads hold the triads heard and calls the key settled when those triads are a cadential set (Mazzola, *The Topos
+  of Music*, 2002; Flieder, arXiv:2609.22975, Definition 5.3 p. 51; the five minimal sets of a major key proved in
+  music-conjectures, `CadentialSets.lean`). `scripts/cadential_eval.py` compares it with band mode's key on the
+  cached dumps (its per-song table stays in the private folder). Strict, it fails on the first chord outside the scale; tolerant (10%
+  of the beats outside) or by majority it settles more often, but never tells a key from its relative minor or a
+  mode of the same notes: at best a check on `KeyTracker`'s set of notes, or a speed of first decision, not a
+  replacement.
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).

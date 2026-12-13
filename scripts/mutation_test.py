@@ -2744,6 +2744,13 @@ MUTANTS = [
     ("docs/sketch.html", "const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });",
      "const waitKey = (st) => ({ tonic: T.placeOf(st.tonic), mode: modeOf(st) });",
      "the sketchpad reads the key's tonic as spelled on C, not as the key names it (G♭ major read as F♯)"),
+    # The cadential-set reading of the key (cadential.py, opt-in)
+    ("hearsight/cadential.py", "return set(heard) <= own and all(key_chords(t, mode) == own for t in holding(heard, mode))",
+     "return set(heard) <= own and len(holding(heard, mode)) <= 2",
+     "a set two keys hold taken as cadential (C Am Em settles C major)"),
+    ("hearsight/cadential.py", "if c in key_chords(t, self.mode) and w >= self.min_weight], t, self.mode)]",
+     "if c in key_chords(t, self.mode) and w > self.min_weight], t, self.mode)]",
+     "a triad needs more than min_weight to count"),
 ]
 
 

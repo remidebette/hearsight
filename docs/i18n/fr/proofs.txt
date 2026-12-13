@@ -2481,6 +2481,12 @@ fr:
 en: <span class="tag all">every case</span>, in Python only (<code>scripts/exquis_files_test.py</code>) <span class="tag none">not in the spec</span>; pad 0's note is not checked, since the transpose stored does not give it
 fr: 
 
+en: Cadential sets (<code>hearsight/cadential.py</code>, opt-in, used by no page or live tool): a set of a key's seven triads that no other key of the same scale holds, after G. Mazzola, <em>The Topos of Music</em> (2002), and D. Flieder, arXiv:2609.22975, Definition 5.3 (p. 51); the five minimal ones of a major key (B° alone, or one of F, Dm with one of G, Em in C major) and the five of natural minor; the tracker that settles a key from the triads heard, strict or tolerant
+fr: 
+
+en: The five sets of a major key on 12, 19, 24 and 31 notes: <span class="tag lean">proved</span> in music-conjectures (<code>CadentialSets.lean</code>, <code>minimalCadential_tertian_twelve</code>), not in this spec. Here in Python only <span class="tag none">not in the spec</span>: the counts and short progressions in <code>scripts/cadential_test.py</code>, <span class="tag all">every case</span> for the sets of one key; the tracker <span class="tag none">pinned</span>
+fr: 
+
 en: The scale shown with the key (<code>scales.shown</code>): a minor key as natural minor with the notes the chosen scale adds beside it, each labelled by <code>theory.note_role</code>, and the form of minor they lean towards (<code>scales.leans</code>: harmonic or melodic minor); the chords the page lists with it (<code>modes.key_triads</code>, <code>theory.js</code>'s <code>keyChords</code>): the scale's triads, and V and vii° when the leading tone is added; the words of the key line ("A B C D E F G, with G♯ (leading tone, as in harmonic minor)", <code>scales.added_words</code>, <code>theory.js</code>'s <code>addedWords</code>)
 fr: 
 
