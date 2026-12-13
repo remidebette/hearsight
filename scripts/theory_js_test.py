@@ -574,34 +574,30 @@ def tagg_loops():
     return [(c, h) for n in range(1, 6) for c in itertools.product(roots, repeat=n) for h in roots]
 
 
-def shape_checks(report, got, item, vl):
-    """Chords of any shape: theory.js's port of hearsight/shapes.py and triads.voices, steps_apart, largest_apart against
-    the Python and Shapes.lean's tables."""
-    sh, pad = (lambda c: f"{c.root}:{c.shape}"), (lambda p: f"{p[0]}:{p[1]}")
+def _mp_context():
+    return multiprocessing.get_context("forkserver" if "forkserver" in multiprocessing.get_all_start_methods() else "spawn")
+
+
+def _want_shapes():
+    """Python expected outputs for shape_checks, computed in a worker process."""
+    sh = lambda c: f"{c.root}:{c.shape}"  # noqa: E731
+    pad = lambda p: f"{p[0]}:{p[1]}"  # noqa: E731
+    item = lambda t: f"{t.root}:{'maj' if t.major else 'min'}"  # noqa: E731
+    vl = lambda ms: ",".join(f"{m.start}>{m.to}/{m.steps}{'u' if m.up else 'd'}" for m in ms)  # noqa: E731
     quality = {"maj": "", "min": "m", "dim": "dim", "aug": "aug"}
-    py_rows = ["\t".join([s, ",".join(map(str, shapes.tones(s))), ",".join(map(pad, shapes.footprint(s))),
-                          ",".join(f"{pad(t.at)}:{str(t.triad.major).lower()}" for t in shapes.triangles(s)),
-                          ",".join(f"{pad(p)}-{pad(q)}" for p, q in shapes.lines(s)), ",".join(map(pad, shapes.ringed(s))),
-                          "-" if shapes.twin(s) is None else str(shapes.twin(s)), ",".join(map(sh, shapes.same_notes(shapes.Chord(pitch.PitchClass(0), s)))),
-                          ",".join(f"{r}:{quality[k]}" for r, k in shapes.triads_in(shapes.Chord(pitch.PitchClass(0), s)))])
-               for s in shapes.SHAPES]
-    report("each shape's distances, footprint on the Tonnetz, triangles, other sides, ringed notes, mirror twin, the "
-           "chords of the same notes and the triads in it on C (shapes.tones, footprint, triangles, lines, ringed, twin, "
-           "same_notes, triads_in)", got["shapeRows"], py_rows)
-    lean = spec_rows("shapes.tsv")
-    if lean is not None:
-        report("the shapes (shapes.tsv)", got["shapeRows"], ["\t".join(row) for row in lean])
+    shape_rows = ["\t".join([s, ",".join(map(str, shapes.tones(s))), ",".join(map(pad, shapes.footprint(s))),
+                             ",".join(f"{pad(t.at)}:{str(t.triad.major).lower()}" for t in shapes.triangles(s)),
+                             ",".join(f"{pad(p)}-{pad(q)}" for p, q in shapes.lines(s)), ",".join(map(pad, shapes.ringed(s))),
+                             "-" if shapes.twin(s) is None else str(shapes.twin(s)), ",".join(map(sh, shapes.same_notes(shapes.Chord(pitch.PitchClass(0), s)))),
+                             ",".join(f"{r}:{quality[k]}" for r, k in shapes.triads_in(shapes.Chord(pitch.PitchClass(0), s)))])
+                  for s in shapes.SHAPES]
     titem = lambda r, k: item(triads.Triad(r, k == "maj")) if k in ("maj", "min") else f"{r}:{k}"  # noqa: E731
-    report("every chord of every shape: its names, notes, the chords of the same notes, the triads in it, the shape "
-           "turned over (shapes.name, notes, same_notes, triads_in, turned)", got["shapeAll"],
-           ["\t".join([shapes.name(c), shapes.name(c, FLAT_NAMES), ",".join(map(str, shapes.notes(c))),
-                       ",".join(map(sh, shapes.same_notes(c))), ",".join(titem(r, k) for r, k in shapes.triads_in(c)),
-                       ",".join(map(str, shapes.turned(c.shape)))]) for c in shapes.ALL])
-    report("each shape on every 5th root in the 12 mirrors through C, its notes and its twin's chord (shapes.mirror, "
-           "mirror_chord)", got["shapeMirror"],
-           [",".join(map(str, shapes.mirror(c, pitch.PitchClass(0), q))) + "\t"
-            + ((lambda x: "-" if x is None else sh(x))(shapes.mirror_chord(c, pitch.PitchClass(0), q)))
-            for c in shapes.ALL if c.root % 5 == 0 for q in NOTES])
+    shape_all = ["\t".join([shapes.name(c), shapes.name(c, FLAT_NAMES), ",".join(map(str, shapes.notes(c))),
+                            ",".join(map(sh, shapes.same_notes(c))), ",".join(titem(r, k) for r, k in shapes.triads_in(c)),
+                            ",".join(map(str, shapes.turned(c.shape)))]) for c in shapes.ALL]
+    shape_mirror = [",".join(map(str, shapes.mirror(c, pitch.PitchClass(0), q))) + "\t"
+                    + ((lambda x: "-" if x is None else sh(x))(shapes.mirror_chord(c, pitch.PitchClass(0), q)))
+                    for c in shapes.ALL if c.root % 5 == 0 for q in NOTES]
     py_built = []
     for m in range(1 << 11):
         xs = [0, *(i + 1 for i in range(11) if m & (1 << i))]
@@ -610,52 +606,25 @@ def shape_checks(report, got, item, vl):
         for t in xs:
             b = shapes.built(pitch.PitchClass(t), [pitch.PitchClass(x) for x in xs])
             py_built.append(f"{','.join(map(str, xs))}\t{t}\t" + ("-" if b is None else f"{sh(b.chord)}/{'-' if b.bass is None else b.bass}"))
-    report("every set of up to six notes holding C, named from each of its notes (shapes.built)", got["built"], py_built)
-    report("the 75 chords of four notes, each set of notes once (shapes.SEVENTHS)", [got["sevenths"]],
-           [",".join(map(sh, shapes.SEVENTHS))])
+    sevenths = [",".join(map(sh, shapes.SEVENTHS))]
     py_change = [f"{sh(a)}\t{sh(b)}\t{len(shapes.change(a, b).kept)}\t{triads.steps_apart(shapes.notes(a), shapes.notes(b))}\t"
                  f"{triads.largest_apart(shapes.notes(a), shapes.notes(b))}" for a in shapes.SEVENTHS for b in shapes.SEVENTHS]
-    report("the notes kept, the half steps and the voice that moves most between the 5,625 pairs of chords of four notes "
-           "(shapes.change, triads.steps_apart, largest_apart)", got["shapeChange"], py_change)
-    lean = spec_rows("shapechange.tsv")
-    if lean is not None:
-        report("changing a chord of four notes (shapechange.tsv)", got["shapeChange"], ["\t".join(row) for row in lean])
-    report("the 74 others seen from each chord of four notes, with the voices that move (shapes.changes, triads.voices)",
-           got["shapeChanges"], [" ".join("/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest),
-                                                    vl(x.moves)]) for x in shapes.changes(c)) for c in shapes.SEVENTHS])
-    report("the 74 others grouped nearest first under each measure (shapes.ranked)", got["shapeRanked"],
-           ["|".join(",".join(sh(x.chord) for x in g) for g in shapes.ranked(c, m)) for m in shapes.MEASURES for c in shapes.SEVENTHS])
-    report("the chords one and two half steps away, one voice each (shapes.neighbours)", got["neighbours"],
-           ["\t".join(",".join(map(sh, shapes.neighbours(c, k))) for k in (1, 2)) for c in shapes.SEVENTHS])
-    report("the chord of four notes holding each four-note chord's notes (shapes.canonical)", got["canonical"],
-           [sh(shapes.canonical(c)) for c in shapes.ALL if c.shape in shapes.FOUR])
+    shape_changes = [" ".join("/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest),
+                                        vl(x.moves)]) for x in shapes.changes(c)) for c in shapes.SEVENTHS]
+    shape_ranked = ["|".join(",".join(sh(x.chord) for x in g) for g in shapes.ranked(c, m)) for m in shapes.MEASURES for c in shapes.SEVENTHS]
+    neighbours = ["\t".join(",".join(map(sh, shapes.neighbours(c, k))) for k in (1, 2)) for c in shapes.SEVENTHS]
+    canonical = [sh(shapes.canonical(c)) for c in shapes.ALL if c.shape in shapes.FOUR]
     py_triads = ["\t".join([",".join(f"{x}/{sh(c)}" for x, c in shapes.added(t)),
                             *(",".join(map(str, both)) + "=" + ("-" if c is None else sh(c))
                               for both, c in (shapes.flip_union(t, f) for f in "LRP"))]) for t in triads.TRIADS]
-    report("the notes added to each triad that make a chord of four notes, and its flips' unions (shapes.added, "
-           "flip_union)", got["shapeTriads"], py_triads)
-    lean = spec_rows("shapetriads.tsv")
-    if lean is not None:
-        report("triads inside sevenths (shapetriads.tsv)", [
-            "\t".join([g.split("\t")[0], *(u.split("=")[1] for u in g.split("\t")[1:])]) for g in got["shapeTriads"]],
-            ["\t".join(row[2:]) for row in lean])
-    report("the sevenths of the 7 modes (shapes.sevenths)", got["modeSevenths"],
-           [",".join(f"{d}:{s}" for d, s in shapes.sevenths(n)) for n in modes.BRIGHTNESS])
-    lean = spec_rows("modesevenths.tsv")
-    if lean is not None:
-        report("the sevenths of the modes (modesevenths.tsv)", got["modeSevenths"], [row[1] for row in lean])
+    mode_sevenths = [",".join(f"{d}:{s}" for d, s in shapes.sevenths(n)) for n in modes.BRIGHTNESS]
     kc = lambda k: f"{sh(k.chord)}/{k.numeral}/{'null' if k.borrowed is None else k.borrowed}"  # noqa: E731
-    report("the sevenths of the 7 modes on the 12 home notes, their numerals and borrowing (shapes.key_sevenths)",
-           got["keySevenths"], [",".join(map(kc, shapes.key_sevenths(h, n))) for h in NOTES for n in modes.BRIGHTNESS])
-    report("the 75 chords of four notes read in the 7 modes on C, D and F♯: numeral and borrowing (shapes.key_chord, "
-           "modes.borrowing_notes)", got["keyChord"],
-           [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
-            for n in modes.BRIGHTNESS])
-    report("the progressions of figure C on the 12 home notes, each move's notes kept, half steps and voices "
-           "(shapes.progression, steps)", got["progressions"],
-           [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
-               "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
-               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES])
+    key_sevenths = [",".join(map(kc, shapes.key_sevenths(h, n))) for h in NOTES for n in modes.BRIGHTNESS]
+    key_chord = [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
+                 for n in modes.BRIGHTNESS]
+    progressions = [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
+        "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
+        for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS for h in NOTES]
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:
@@ -665,8 +634,58 @@ def shape_checks(report, got, item, vl):
                 ys = shapes.notes(b)
                 py_voices.append(f"{triads.steps_apart(xs, ys)}\t{triads.largest_apart(xs, ys)}\t{vl(triads.voices(xs, ys))}\t"
                                  f"{len(triads.pairings(xs, ys))}")
+    return {
+        "shapeRows": shape_rows, "shapeAll": shape_all, "shapeMirror": shape_mirror, "built": py_built,
+        "sevenths": sevenths, "shapeChange": py_change, "shapeChanges": shape_changes, "shapeRanked": shape_ranked,
+        "neighbours": neighbours, "canonical": canonical, "shapeTriads": py_triads, "modeSevenths": mode_sevenths,
+        "keySevenths": key_sevenths, "keyChord": key_chord, "progressions": progressions, "voices": py_voices,
+    }
+
+
+def shape_checks(report, got, want):
+    """Chords of any shape: theory.js's port of hearsight/shapes.py and triads.voices, steps_apart, largest_apart against
+    the Python and Shapes.lean's tables."""
+    report("each shape's distances, footprint on the Tonnetz, triangles, other sides, ringed notes, mirror twin, the "
+           "chords of the same notes and the triads in it on C (shapes.tones, footprint, triangles, lines, ringed, twin, "
+           "same_notes, triads_in)", got["shapeRows"], want["shapeRows"])
+    lean = spec_rows("shapes.tsv")
+    if lean is not None:
+        report("the shapes (shapes.tsv)", got["shapeRows"], ["\t".join(row) for row in lean])
+    report("every chord of every shape: its names, notes, the chords of the same notes, the triads in it, the shape "
+           "turned over (shapes.name, notes, same_notes, triads_in, turned)", got["shapeAll"], want["shapeAll"])
+    report("each shape on every 5th root in the 12 mirrors through C, its notes and its twin's chord (shapes.mirror, "
+           "mirror_chord)", got["shapeMirror"], want["shapeMirror"])
+    report("every set of up to six notes holding C, named from each of its notes (shapes.built)", got["built"], want["built"])
+    report("the 75 chords of four notes, each set of notes once (shapes.SEVENTHS)", [got["sevenths"]], want["sevenths"])
+    report("the notes kept, the half steps and the voice that moves most between the 5,625 pairs of chords of four notes "
+           "(shapes.change, triads.steps_apart, largest_apart)", got["shapeChange"], want["shapeChange"])
+    lean = spec_rows("shapechange.tsv")
+    if lean is not None:
+        report("changing a chord of four notes (shapechange.tsv)", got["shapeChange"], ["\t".join(row) for row in lean])
+    report("the 74 others seen from each chord of four notes, with the voices that move (shapes.changes, triads.voices)",
+           got["shapeChanges"], want["shapeChanges"])
+    report("the 74 others grouped nearest first under each measure (shapes.ranked)", got["shapeRanked"], want["shapeRanked"])
+    report("the chords one and two half steps away, one voice each (shapes.neighbours)", got["neighbours"], want["neighbours"])
+    report("the chord of four notes holding each four-note chord's notes (shapes.canonical)", got["canonical"], want["canonical"])
+    report("the notes added to each triad that make a chord of four notes, and its flips' unions (shapes.added, "
+           "flip_union)", got["shapeTriads"], want["shapeTriads"])
+    lean = spec_rows("shapetriads.tsv")
+    if lean is not None:
+        report("triads inside sevenths (shapetriads.tsv)", [
+            "\t".join([g.split("\t")[0], *(u.split("=")[1] for u in g.split("\t")[1:])]) for g in got["shapeTriads"]],
+            ["\t".join(row[2:]) for row in lean])
+    report("the sevenths of the 7 modes (shapes.sevenths)", got["modeSevenths"], want["modeSevenths"])
+    lean = spec_rows("modesevenths.tsv")
+    if lean is not None:
+        report("the sevenths of the modes (modesevenths.tsv)", got["modeSevenths"], [row[1] for row in lean])
+    report("the sevenths of the 7 modes on the 12 home notes, their numerals and borrowing (shapes.key_sevenths)",
+           got["keySevenths"], want["keySevenths"])
+    report("the 75 chords of four notes read in the 7 modes on C, D and F♯: numeral and borrowing (shapes.key_chord, "
+           "modes.borrowing_notes)", got["keyChord"], want["keyChord"])
+    report("the progressions of figure C on the 12 home notes, each move's notes kept, half steps and voices "
+           "(shapes.progression, steps)", got["progressions"], want["progressions"])
     report("from each three- and four-note shape on C to every shape on every 5th root: the half steps, the voice that "
-           "moves most, the voices and the pairings (triads.steps_apart, largest_apart, voices, pairings)", got["voices"], py_voices)
+           "moves most, the voices and the pairings (triads.steps_apart, largest_apart, voices, pairings)", got["voices"], want["voices"])
 
 
 # The clocks whose one-octave regions are listed whole: the Tonnetz layout's steps on 12 notes, steps 2 and 1 on 7
@@ -703,58 +722,73 @@ def regions_sent():
             "spec": spec, "bases": REGION_BASES}
 
 
-def region_checks(report, got, sent):
-    """The one-octave regions: theory.js's port of hearsight/regions.py against the Python, on the cases sent."""
+def _want_regions(sent):
+    """Python expected outputs for region_checks, computed in a worker process."""
     pads_text = lambda cells: " ".join(f"{a},{b}" for a, b in sorted(cells))  # noqa: E731
     swaps_text = lambda found: " ".join(f"{p[0]},{p[1]}>{q[0]},{q[1]}" for p, q in found)  # noqa: E731
     touch = json.dumps({t: [list(p) for p in ps] for t, ps in regions.TOUCH.items()}, separators=(",", ":"))
     counts = json.dumps({t: len(listed_regions(pads.STEPS["tonnetz"], t, 12)) for t in ("thirds", "pads")}, separators=(",", ":"))
-    report("the touching pads, the block, the device's pads as seen, in the order of pads.WINDOW turned, and the counts "
-           "on 12 notes (regions.TOUCH, BLOCK, SEEN; REGION_COUNTS: the lengths of regions.regions)", got["regionTables"],
-           [touch, pads_text(regions.BLOCK), " ".join(f"{a},{b}" for a, b in map(pads.turn, pads.WINDOW)), counts])
-    for (steps, touching, n), listed in zip(sent["lists"], got["regionLists"], strict=True):
-        report(f"every one-octave region with steps {steps} on {n} notes, touching by {touching} (regions.regions)",
-               listed, [pads_text(c) for c in listed_regions(tuple(steps), touching, n)])
-    want = []
+    region_tables = [touch, pads_text(regions.BLOCK), " ".join(f"{a},{b}" for a, b in map(pads.turn, pads.WINDOW)), counts]
+    listed_lists = [[pads_text(c) for c in listed_regions(tuple(steps), touching, n)] for steps, touching, n in sent["lists"]]
+    want_rows = []
     for cells, placed, steps, touching, n, moved in sent["regions"]:
-        steps, cells = tuple(steps), [tuple(p) for p in cells]
-        found = regions.swaps(cells, steps, touching, n)
-        want.append("\t".join(map(str, [
-            str(regions.is_region(cells, steps, touching, n)).lower(),
-            str(regions.is_region(cells, pads.STEPS["exquis"], touching, n)).lower(),
-            str(regions.connected(cells, touching)).lower(), swaps_text(found),
-            " | ".join(pads_text(regions.swap(cells, p, q)) for p, q in found), regions.width(cells, touching),
+        steps_t, cells_t = tuple(steps), [tuple(p) for p in cells]
+        found = regions.swaps(cells_t, steps_t, touching, n)
+        want_rows.append("\t".join(map(str, [
+            str(regions.is_region(cells_t, steps_t, touching, n)).lower(),
+            str(regions.is_region(cells_t, pads.STEPS["exquis"], touching, n)).lower(),
+            str(regions.connected(cells_t, touching)).lower(), swaps_text(found),
+            " | ".join(pads_text(regions.swap(cells_t, p, q)) for p, q in found), regions.width(cells_t, touching),
             " ".join(f"{a},{b}:{str(up).lower()}:{a},{b} {a + 1},{b - 1} {a + 1 if up else a},{b if up else b - 1}"
-                     for (a, b), up in regions.triangles(cells)),
+                     for (a, b), up in regions.triangles(cells_t)),
             pads_text(regions.at_corner(map(tuple, moved))), pads_text(regions.at_corner(map(tuple, moved))),
-            ",".join(str(regions.note_at(steps, tuple(p), n)) for p in moved),
-            swaps_text(regions.swaps([tuple(p) for p in placed], steps, touching, n, regions.SEEN)) if placed else "-"])))
-    report(f"on {len(want)} regions: isRegion (in both layouts), padsConnected, regionSwaps, regionSwap after each, "
-           "regionWidth, padTriangles, atCorner and shapeKey of a moved copy, noteAt, regionSwaps on the device's pads "
-           "after placing (regions.is_region, connected, swaps, swap, width, triangles, at_corner, note_at, placements)",
-           got["regionRows"], want, lambda i: f"{sent['regions'][i][3]}, {pads_text(sent['regions'][i][0])}")
+            ",".join(str(regions.note_at(steps_t, tuple(p), n)) for p in moved),
+            swaps_text(regions.swaps([tuple(p) for p in placed], steps_t, touching, n, regions.SEEN)) if placed else "-"])))
     others = sent["others"]
-    report("the block and a row of 7, and sets that are not regions: a repeated note, two pieces, too few pads, none "
-           "(regions.is_region, connected)", got["notRegions"],
-           [f"{str(regions.is_region([tuple(p) for p in c], tuple(s), t, n)).lower()}\t"
-            f"{str(regions.connected([tuple(p) for p in c], t)).lower()}" for c, s, t, n in others],
-           lambda i: pads_text(others[i][0]))
+    want_not = [f"{str(regions.is_region([tuple(p) for p in c], tuple(s), t, n)).lower()}\t"
+                f"{str(regions.connected([tuple(p) for p in c], t)).lower()}" for c, s, t, n in others]
     patch = lambda cells: [(a - 5 + len(cells) % 3, b - 5) for a in range(11) for b in range(11)]  # noqa: E731
 
     def copies(cells, steps, n):
-        cells = [tuple(p) for p in cells]
+        cells_t = [tuple(p) for p in cells]
         out = []
-        for p in patch(cells):
+        for p in patch(cells_t):
             try:
-                out.append("{},{}".format(*regions.copy_of(cells, tuple(steps), p, n)))
+                out.append("{},{}".format(*regions.copy_of(cells_t, tuple(steps), p, n)))
             except ValueError:
                 out.append("-")
         return " ".join(out)
     sets = [(c, s, n) for c, _, s, _, n, _ in sent["regions"]] + [(c, s, n) for c, s, _, n in others]
+    want_copies = [copies(*x) for x in sets]
+    want_bases = [" ".join(f"{a},{b}" for a, b in regions.period_basis(tuple(s), n)) for s, n in sent["bases"]]
+    return {
+        "regionTables": region_tables, "listedLists": listed_lists, "regionRows": want_rows,
+        "notRegions": want_not, "regionCopies": want_copies, "periodBases": want_bases,
+    }
+
+
+def region_checks(report, got, sent, want):
+    """The one-octave regions: theory.js's port of hearsight/regions.py against the Python, on the cases sent."""
+    pads_text = lambda cells: " ".join(f"{a},{b}" for a, b in sorted(cells))  # noqa: E731
+    report("the touching pads, the block, the device's pads as seen, in the order of pads.WINDOW turned, and the counts "
+           "on 12 notes (regions.TOUCH, BLOCK, SEEN; REGION_COUNTS: the lengths of regions.regions)", got["regionTables"],
+           want["regionTables"])
+    for (steps, touching, n), listed, expected in zip(sent["lists"], got["regionLists"], want["listedLists"], strict=True):
+        report(f"every one-octave region with steps {steps} on {n} notes, touching by {touching} (regions.regions)",
+               listed, expected)
+    report(f"on {len(want['regionRows'])} regions: isRegion (in both layouts), padsConnected, regionSwaps, regionSwap after each, "
+           "regionWidth, padTriangles, atCorner and shapeKey of a moved copy, noteAt, regionSwaps on the device's pads "
+           "after placing (regions.is_region, connected, swaps, swap, width, triangles, at_corner, note_at, placements)",
+           got["regionRows"], want["regionRows"], lambda i: f"{sent['regions'][i][3]}, {pads_text(sent['regions'][i][0])}")
+    others = sent["others"]
+    report("the block and a row of 7, and sets that are not regions: a repeated note, two pieces, too few pads, none "
+           "(regions.is_region, connected)", got["notRegions"], want["notRegions"],
+           lambda i: pads_text(others[i][0]))
+    sets = [(c, s, n) for c, _, s, _, n, _ in sent["regions"]] + [(c, s, n) for c, s, _, n in others]
     report(f"the copy holding each of 121 pads, for {len(sets)} sets, regions or not (regions.copy_of: padCopy)",
-           got["regionCopies"], [copies(*x) for x in sets], lambda i: pads_text(sets[i][0]))
+           got["regionCopies"], want["regionCopies"], lambda i: pads_text(sets[i][0]))
     report("the periods' basis on clocks of 1 to 24 notes (regions.period_basis: periodBasis)", got["periodBases"],
-           [" ".join(f"{a},{b}" for a, b in regions.period_basis(tuple(s), n)) for s, n in sent["bases"]], lambda i: str(sent["bases"][i]))
+           want["periodBases"], lambda i: str(sent["bases"][i]))
     lean = spec_rows("octaveregions.tsv")
     if lean is not None:
         report("every region on 12 notes (steps 4 and 3) and on 7 (2 and 1), both touchings: its swaps, width and "
@@ -1512,7 +1546,9 @@ def main():
     lean_vc = spec_rows("variationcharts.tsv")
 
     jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
-    py_pool = ProcessPoolExecutor(max_workers=max(1, min(7, jobs)), mp_context=multiprocessing.get_context("spawn"))
+    py_pool = ProcessPoolExecutor(max_workers=max(1, min(9, jobs)), mp_context=_mp_context())
+    py_shapes_f = py_pool.submit(_want_shapes)
+    py_regions_f = py_pool.submit(_want_regions, region_cases)
     py_readings_f = py_pool.submit(_want_readings, pool)
     py_mix_f = py_pool.submit(_want_mixture_lines)
     py_deg_f = py_pool.submit(_want_degrees_scales, scales_, names_guide)
@@ -1791,7 +1827,7 @@ def main():
            [",".join(change_text(c) for c in triads.changes(t)) for t in triads.TRIADS])
     report("the 23 others grouped nearest first under each measure (triads.ranked)", got["ranked"],
            ["|".join(",".join(item(c.triad) for c in g) for g in triads.ranked(t, m)) for m in triads.MEASURES for t in triads.TRIADS])
-    shape_checks(report, got, item, vl)
+    shape_checks(report, got, py_shapes_f.result())
 
     def octa_item(c):
         return f"{c.low}:dim7" if isinstance(c, triads.Diminished) else item(c)
@@ -1977,7 +2013,7 @@ def main():
     lean = spec_rows("pads.tsv")
     if lean is not None:
         report("the note of a pad in both layouts (pads.tsv)", got["pads"], ["\t".join(row) for row in lean])
-    region_checks(report, got, region_cases)
+    region_checks(report, got, region_cases, py_regions_f.result())
     # another progression from one (variations.py)
     report("the rules in order (variations.RULES)", got["rules"], [r.id for r in variations.RULES])
     where = lambda i: f"{chart_text(var_cases[i][0])} (minor {var_cases[i][1]}, loop {var_cases[i][2]})"  # noqa: E731
