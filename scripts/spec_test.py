@@ -230,15 +230,23 @@ Usage:
 """
 
 import argparse
+import contextlib
+import hashlib
+import io
+import multiprocessing
 import os
 import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+import search_memo  # noqa: E402
+search_memo.keep()
 from hearsight import best_layout, loop_shape, waiting, modes, moves, pads, pitch, regions, scales, shapes, theory, triads, utt, variations  # noqa: E402
 from hearsight.harmony import FLAT_NAMES, SHARP_NAMES  # noqa: E402
 from hearsight.pitch import Interval, between, pc  # noqa: E402
@@ -1733,17 +1741,114 @@ def answer_repeating(given):
 def statements(lake):
     """What the spec states, from Lean: {(kind, name): [axioms, statement or type, ...]}, in the files' order.
     Kept in OUT; read from there when Lean is not run (SPEC_TABLES)."""
-    if BUILT:
+    if BUILT or lake is None:
         said = (OUT / STATEMENTS_OUT).read_text(encoding="utf-8")
     else:
         run = subprocess.run([lake, "env", "lean", "Statements.lean"], cwd=PROJECT, capture_output=True, text=True,
                              encoding="utf-8")
         if run.returncode:
-            print("FAIL Statements.lean\n" + (run.stdout + run.stderr)[-3000:])
-            sys.exit(1)
+            raise RuntimeError("FAIL Statements.lean\n" + (run.stdout + run.stderr)[-3000:])
         said = run.stdout
         (OUT / STATEMENTS_OUT).write_text(said, encoding="utf-8", newline="\n")
     return {tuple(fields[:2]): fields[2:] for fields in (line.split("\t") for line in said.splitlines() if line)}
+
+
+def spec_digest(lake):
+    """SHA-256 of the Lean executable path and spec/lean source files (excluding .lake/ and statements.tsv)."""
+    h = hashlib.sha256(str(lake).encode("utf-8"))
+    for root, dirs, fns in os.walk(PROJECT):
+        dirs[:] = sorted(d for d in dirs if d != ".lake")
+        for fn in sorted(fns):
+            p = Path(root, fn)
+            rel = p.relative_to(PROJECT).as_posix()
+            if rel == STATED.name:
+                continue
+            h.update(rel.encode("utf-8") + b"\0" + p.read_bytes())
+    return h.hexdigest()
+
+
+LIST_ROWS, BEAT_ROWS = 69904 + 4000, 9841 + 4000  # every small input, then the drawn ones (spec/lean/Tables.lean)
+
+
+def check_lists_slots():
+    return check_lists("slots", answer_slots, LIST_ROWS)
+
+
+def answer_cycle(given):
+    return [chords_text(loop_shape.cycle(chords_of(given)))]
+
+
+def check_lists_cycle():
+    return check_lists("cycle", answer_cycle, LIST_ROWS)
+
+
+def check_lists_shape():
+    return check_lists("shape", answer_shape, LIST_ROWS)
+
+
+def answer_segments(given):
+    return [segments_text(loop_shape.segments(beats_of(given))),
+            segments_text(loop_shape.segments(beats_of(given), 5))]
+
+
+def check_lists_segments():
+    return check_lists("segments", answer_segments, BEAT_ROWS)
+
+
+def check_lists_repeating():
+    return check_lists("repeating", answer_repeating, BEAT_ROWS)
+
+
+def check_lists_held():
+    return check_lists("held", answer_held, 1 + LIST_ROWS)
+
+
+def check_moves_read():
+    return check_moves_drawn("movesread")
+
+
+TABLE_CHECKS = (
+    "check_strong", "check_roles", "check_loops", "check_orders", "check_flips",
+    "check_cycles", "check_cycle_split", "check_kept", "check_modes", "check_readings",
+    "check_lists_slots", "check_lists_cycle", "check_lists_shape", "check_lists_segments",
+    "check_lists_repeating", "check_lists_held",
+    "check_triads", "check_keys", "check_shown", "check_degrees", "check_letters", "check_spelling",
+    "check_other_spelling",
+    "check_pads", "check_nearest", "check_window", "check_room", "check_strips", "check_comes_back", "check_best",
+    "check_symmetric", "check_scale_triads",
+    "check_moves", "check_qualities", "check_families", "check_move_roots", "check_moves_found",
+    "check_moves_drawn", "check_moves_read",
+    "check_minor_forms", "check_moves_minor", "check_bass_runs",
+    "check_tendencies", "check_tendency_junctions",
+    "check_applied", "check_applied_charts", "check_applied_minor", "check_across",
+    "check_variations", "check_variation_charts",
+    "check_positions", "check_shuttles",
+    "check_more", "check_half_steps", "check_regions", "check_ring", "check_dance", "check_walks",
+    "check_tours", "check_utt",
+    "check_mediants", "check_rprime", "check_sharing", "check_pole", "check_near", "check_move_names",
+    "check_change", "check_fifth_steps", "check_bands",
+    "check_torus", "check_octave_regions", "check_octatonic", "check_dim_ring", "check_octa",
+    "check_mirror", "check_mirror_modes", "check_mirror_flips",
+    "check_mirror_readings", "check_borrowing", "check_slides",
+    "check_chain", "check_mode_chain", "check_mixture",
+    "check_line", "check_line_sets", "check_line_reading", "check_section_pairs", "check_pentatonic", "check_keynear",
+    "check_wait_dep", "check_wait_pile", "check_wait_ring", "check_wait_names",
+    "check_shapes", "check_shape_change", "check_shape_triads", "check_mode_sevenths",
+)
+# Heaviest tables first so workers stay balanced
+HEAVY_TABLES = (
+    "check_readings", "check_lists_slots", "check_lists_cycle", "check_lists_shape", "check_lists_held",
+    "check_applied", "check_variation_charts", "check_variations", "check_applied_charts", "check_across",
+    "check_loops", "check_orders", "check_octave_regions", "check_mixture", "check_line_reading",
+    "check_degrees", "check_scale_triads", "check_lists_segments", "check_lists_repeating",
+)
+
+
+def _run_table(name):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        failed = globals()[name]()
+    return buf.getvalue(), failed
 
 
 def check_statements(now, accept):
@@ -1780,7 +1885,12 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--accept", action="store_true", help="write what the spec states now to spec/lean/statements.tsv")
+    ap.add_argument("--fresh", action="store_true", help="rebuild Lean tables even when spec/lean is unchanged")
     args = ap.parse_args()
+    digest_file = OUT / ".spec_digest"
+    cur_digest = None
+    stmt_pool = None
+    stmt_future = None
     if BUILT:
         lake = None
         print(f"lake build, tables and statements: as written before in {OUT} (SPEC_TABLES)")
@@ -1789,51 +1899,49 @@ def main():
         if lake is None:
             print("Lean is not installed (no lake on PATH, in elan's folder or in the winget folder): the spec is not checked")
             sys.exit(0)
-        t = time.perf_counter()
-        build = subprocess.run([lake, "build"], cwd=PROJECT, capture_output=True, text=True, encoding="utf-8")
-        if build.returncode:
-            print("FAIL lake build\n" + (build.stdout + build.stderr)[-3000:])
+        cur_digest = spec_digest(lake)
+        if (not args.fresh and digest_file.exists() and digest_file.read_text(encoding="utf-8").strip() == cur_digest
+                and (OUT / STATEMENTS_OUT).exists() and (OUT / "readings.tsv").exists()
+                and (OUT / "variationcharts.tsv").exists()):
+            lake = None
+            print(f"lake build, tables and statements: cached in {OUT} (spec/lean unchanged; --fresh to rebuild)")
+        else:
+            t = time.perf_counter()
+            build = subprocess.run([lake, "build"], cwd=PROJECT, capture_output=True, text=True, encoding="utf-8")
+            if build.returncode:
+                print("FAIL lake build\n" + (build.stdout + build.stderr)[-3000:])
+                sys.exit(1)
+            print(f"ok   lake build: every proof given checks ({time.perf_counter() - t:.1f} s)")
+            exe = PROJECT / ".lake" / "build" / "bin" / ("tables.exe" if os.name == "nt" else "tables")
+            t = time.perf_counter()
+            subprocess.run([str(exe), str(OUT)], check=True)
+            print(f"tables: {time.perf_counter() - t:.2f} s, in {OUT}")
+            stmt_pool = ThreadPoolExecutor(max_workers=1)
+            stmt_future = stmt_pool.submit(statements, lake)
+
+    jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+    order = sorted(TABLE_CHECKS, key=lambda n: HEAVY_TABLES.index(n) if n in HEAVY_TABLES else len(HEAVY_TABLES))
+    with ProcessPoolExecutor(max_workers=max(1, min(jobs, len(TABLE_CHECKS))),
+                             mp_context=multiprocessing.get_context("spawn")) as pool:
+        waiting = {name: pool.submit(_run_table, name) for name in order}
+        fails = 0
+        for name in TABLE_CHECKS:
+            out_text, failed = waiting[name].result()
+            print(out_text, end="")
+            fails += failed
+    if stmt_future is not None:
+        try:
+            now_statements = stmt_future.result()
+        except RuntimeError as e:
+            print(e)
             sys.exit(1)
-        print(f"ok   lake build: every proof given checks ({time.perf_counter() - t:.1f} s)")
-        exe = PROJECT / ".lake" / "build" / "bin" / ("tables.exe" if os.name == "nt" else "tables")
-        t = time.perf_counter()
-        subprocess.run([str(exe), str(OUT)], check=True)
-        print(f"tables: {time.perf_counter() - t:.2f} s, in {OUT}")
-    fails = check_strong() + check_roles() + check_loops() + check_orders() + check_flips()
-    fails += check_cycles() + check_cycle_split() + check_kept()
-    fails += check_modes() + check_readings()
-    lists, beats = 69904 + 4000, 9841 + 4000  # every small input, then the drawn ones (spec/lean/Tables.lean)
-    fails += check_lists("slots", answer_slots, lists)
-    fails += check_lists("cycle", lambda given: [chords_text(loop_shape.cycle(chords_of(given)))], lists)
-    fails += check_lists("shape", answer_shape, lists)
-    fails += check_lists("segments", lambda given: [segments_text(loop_shape.segments(beats_of(given))),
-                                                    segments_text(loop_shape.segments(beats_of(given), 5))], beats)
-    fails += check_lists("repeating", answer_repeating, beats)
-    fails += check_lists("held", answer_held, 1 + 69904 + 4000)
-    fails += check_triads() + check_keys() + check_shown() + check_degrees() + check_letters() + check_spelling()
-    fails += check_other_spelling()
-    fails += check_pads() + check_nearest() + check_window() + check_room() + check_strips() + check_comes_back() + check_best()
-    fails += check_symmetric()
-    fails += check_scale_triads()
-    fails += check_moves() + check_qualities() + check_families() + check_move_roots() + check_moves_found()
-    fails += check_moves_drawn() + check_moves_drawn("movesread")
-    fails += check_minor_forms() + check_moves_minor() + check_bass_runs()
-    fails += check_tendencies() + check_tendency_junctions()
-    fails += check_applied() + check_applied_charts() + check_applied_minor() + check_across()
-    fails += check_variations() + check_variation_charts()
-    fails += check_positions() + check_shuttles()
-    fails += check_more() + check_half_steps() + check_regions() + check_ring() + check_dance() + check_walks()
-    fails += check_tours() + check_utt()
-    fails += check_mediants() + check_rprime() + check_sharing() + check_pole() + check_near() + check_move_names() + check_change() + check_fifth_steps() + check_bands()
-    fails += check_torus() + check_octave_regions()
-    fails += check_octatonic() + check_dim_ring() + check_octa()
-    fails += check_mirror() + check_mirror_modes() + check_mirror_flips()
-    fails += check_mirror_readings() + check_borrowing() + check_slides()
-    fails += check_chain() + check_mode_chain() + check_mixture()
-    fails += check_line() + check_line_sets() + check_line_reading() + check_section_pairs() + check_pentatonic() + check_keynear()
-    fails += check_wait_dep() + check_wait_pile() + check_wait_ring() + check_wait_names()
-    fails += check_shapes() + check_shape_change() + check_shape_triads() + check_mode_sevenths()
-    stated = check_statements(statements(lake), args.accept)
+        finally:
+            stmt_pool.shutdown()
+        if cur_digest is not None:
+            digest_file.write_text(cur_digest + "\n", encoding="utf-8")
+    else:
+        now_statements = statements(lake)
+    stated = check_statements(now_statements, args.accept)
     print(f"\n{97 - fails}/97 tables agree, {2 - stated}/2 checks of what is stated pass")
     sys.exit(fails + stated)
 

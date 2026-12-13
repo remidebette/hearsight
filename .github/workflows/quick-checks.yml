@@ -1,6 +1,6 @@
 # All 14 quick checks (scripts/quick_check.py) on every pull request and every push to main, in three jobs: the pre-push hook runs
 # only those a change concerns, so the whole set runs here. As in a cloud container: PyTorch from PyPI (its types for
-# mypy; the CUDA index of pyproject.toml is not needed), no Lean (the spec check says so and passes), Node for the
+# ty; the CUDA index of pyproject.toml is not needed), no Lean (the spec check says so and passes), Node for the
 # browser checks.
 name: Quick checks
 on:
@@ -23,26 +23,40 @@ jobs:
         # The 14 checks in three jobs side by side, each about as long: one runner's CPUs are full with a few of them
         include:
           - name: guides
-            checks: guide types exquis "loop shape"
+            checks: guide exquis "loop shape"
+            torch: false
+            npm: true
           - name: theory
             checks: '"theory js" snapshot scale libraries spec'
+            torch: false
+            npm: false
           - name: pages
-            checks: properties page npm sketch scorers
+            checks: properties page npm sketch scorers types
+            torch: true
+            npm: true
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
       - uses: actions/setup-node@v4
+        if: matrix.npm
         with:
           node-version: 22
           cache: npm
-      - name: Python packages (PyTorch from PyPI, without its dependencies)
+      - uses: actions/setup-node@v4
+        if: ${{ !matrix.npm }}
+        with:
+          node-version: 22
+      - name: Python packages
         run: |
           uv sync --no-install-package torch --no-install-package torchaudio --no-install-package torchvision \
             --no-install-package piano-transcription-inference
-          uv pip install --no-deps torch
+      - name: PyTorch types (for ty)
+        if: matrix.torch
+        run: uv pip install --no-deps torch
       - name: Node packages
+        if: matrix.npm
         run: npm ci
       - name: Quick checks
         run: uv run --no-sync scripts/quick_check.py --only ${{ matrix.checks }}

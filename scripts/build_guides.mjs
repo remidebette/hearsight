@@ -7,14 +7,12 @@
 // module) and the old first page theory.html (now a page that sends its addresses on) are copied beside them with their
 // stylesheets and docs/guide_site.js inside, so that the guides' links to them, and old links, work from disk too.
 //
-// The method. Vite builds each page alone (vite-plugin-singlefile inlines one entry's chunks; seven pages make seven
-// builds). The pages keep their relative links to each other (and theory.html#mirror goes on to chains.html#mirror), so
-// the files work together from one folder. Before Vite reads a page, guidePage puts each linked stylesheet and classic script in its place as inline
+// The method. Vite/Rolldown bundles docs/guide_modules.js once (with what it imports, "lit" being the pages' own
+// copy hearsight/webui/vendor/lit-core.min.js), and every page receives that same bundle inlined beside its stylesheets
+// and classic scripts. Before inserting, inlinePlain puts each linked stylesheet and classic script in its place as inline
 // text (Vite bundles modules only, and the cascade's order and the pages' inline scripts need them where they were),
-// marks <html> with data-guide-bundle (docs/guide_theory.js then imports nothing and waits for provide) and adds the
-// entry docs/guide_modules.js, which Vite bundles with what it imports, "lit" being the pages' own copy
-// (hearsight/webui/vendor/lit-core.min.js), and the plugin inlines. Nothing is fetched by the built page but the
-// samples.
+// marks <html> with data-guide-bundle (docs/guide_theory.js then imports nothing and waits for provide). Nothing is
+// fetched by the built page but the samples.
 //
 // The samples stay beside the file: sounds/<name>.js (scripts/guide_sounds.py, about 1.2 to 1.5 MB each, 4.2 MB the
 // three), as for a served guide, a classic script a page opened from disk may load. Inlined, each guide would carry
@@ -35,7 +33,6 @@
 //   node scripts/build_guides.mjs --out DIR         # elsewhere
 //   uv run scripts/guide_sounds.py                  # first, for the samples beside them (out/guide_sounds/)
 import { build } from "vite";
-import { viteSingleFile } from "vite-plugin-singlefile";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
@@ -74,29 +71,44 @@ export function inlinePage(html, at) {
     .replace("</head>", () => `<script type="module" src="./${ENTRY}"></script>\n</head>`);
 }
 
-// lang: the page in another language (scripts/i18n.mjs), translated before its scripts and styles are put inside
-function guidePage(lang) {
-  const tr = (html, file) => (lang ? translatePage(html, lang, file.split(/[\\/]/).pop()).html : html);
-  return {
-    name: "guide-page",
-    transformIndexHtml: { order: "pre", handler: (html, ctx) => inlinePage(tr(html, ctx.filename), dirname(ctx.filename)) },
-  };
+let modulesBundle;
+async function bundleModules() {
+  if (!modulesBundle) {
+    modulesBundle = (async () => {
+      const res = await build({
+        configFile: false,
+        root: DOCS,
+        publicDir: false,
+        logLevel: "warn",
+        cacheDir: join(ROOT, "out", "vite"),
+        resolve: { alias: [{ find: /^lit$/, replacement: LIT }] },
+        build: {
+          write: false,
+          minify: true,
+          lib: { entry: join(DOCS, ENTRY), formats: ["es"], fileName: () => "guide_modules" },
+          rollupOptions: { output: { codeSplitting: false } },
+        },
+      });
+      const first = Array.isArray(res) ? res[0] : res;
+      const chunk = first.output.find((o) => o.type === "chunk");
+      return chunk.code;
+    })();
+  }
+  return modulesBundle;
 }
 
 export async function buildGuides(out, lang = null) {
+  mkdirSync(out, { recursive: true });
+  const moduleJs = (await bundleModules()).replace(/<\/script/gi, "<\\/script");
+  const scriptTag = `<script type="module">\n${moduleJs}\n</script>\n`;
   const built = [];
   for (const page of PAGES) {
-    await build({
-      configFile: false,
-      root: DOCS,
-      publicDir: false,
-      logLevel: "warn",
-      cacheDir: join(ROOT, "out", "vite"),
-      resolve: { alias: [{ find: /^lit$/, replacement: LIT }] },
-      plugins: [guidePage(lang), viteSingleFile()],
-      // the styles as written (Vite's CSS minifier rewrites the inline ones and adds its own variables)
-      build: { outDir: out, emptyOutDir: false, cssMinify: false, rollupOptions: { input: join(DOCS, page) } },
-    });
+    const raw = readFileSync(join(DOCS, page), "utf-8");
+    const html = lang ? translatePage(raw, lang, page).html : raw;
+    const bundled = inlinePlain(html, DOCS)
+      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs} data-guide-bundle>`)
+      .replace("</head>", () => `${scriptTag}</head>`);
+    writeFileSync(join(out, page), bundled);
     built.push([page, statSync(join(out, page)).size]);
   }
   for (const page of PLAIN) {

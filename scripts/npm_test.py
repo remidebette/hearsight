@@ -24,6 +24,7 @@ import json
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,10 +61,16 @@ def main():
         print("FAIL the development tools are not installed as package.json pins them: " + ", ".join(lacking))
         print("     run `npm ci` in the repository root (once, with the network), then this again")
         sys.exit(1)
-    failed = 0
-    for name, (script, args) in TOOLS.items():
+    def run_tool(item):
+        name, (script, args) = item
         done = subprocess.run([node, str(MODULES / script), *args], cwd=ROOT, capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
+        return name, done
+
+    with ThreadPoolExecutor(max_workers=len(TOOLS)) as pool:
+        results = list(pool.map(run_tool, TOOLS.items()))
+    failed = 0
+    for name, done in results:
         lines = [line for line in (done.stdout + done.stderr).splitlines() if line.strip()]
         if done.returncode:
             failed += 1

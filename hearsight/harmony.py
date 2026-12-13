@@ -252,7 +252,7 @@ class BeatChordTracker:
         if old is None or old.quality == " (bass)":
             self.chord = best
         elif best.pitch_classes <= old.pitch_classes:
-            if at_start and bass in old.pitch_classes:
+            if at_start and bass is not None and bass in old.pitch_classes:
                 self.chord = Chord(old.root, old.quality, bass)
         else:
             # The lead of the best chord over the shown one adds up over consecutive beats while
