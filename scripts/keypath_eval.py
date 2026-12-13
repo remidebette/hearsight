@@ -62,7 +62,8 @@ import json
 import random
 import statistics
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -185,6 +186,44 @@ def _harte(label: str) -> kp.Heard | None:
                     label)
 
 
+def _bar_strength(bar: int, beat_in_bar: float) -> int:
+    """`strength` from a bar's number (from 0, the first bar counted) and the beat in it (from 1)."""
+    if abs(beat_in_bar - 1) > 1e-3:
+        return 0
+    return 3 if bar % 4 == 0 else 2 if bar % 2 == 0 else 1
+
+
+def _choco_strength(anns: list[dict[str, Any]], score: bool) -> Callable[[float], int]:
+    """Each chord's metrical strength from the partition's own beats: its "beat" annotation (isophonics: each beat's
+    place in its bar, the bars counted from the first beat 1), or the scores' bar.beat times (when-in-rome,
+    rock-corpus: 2.3 is bar 2, beat 3; 2.1666 bar 2, beat 1.666). 0 for all when there are neither."""
+    if score:
+        first = None
+
+        def from_time(t: float) -> int:
+            nonlocal first
+            bar = int(t)
+            first = bar if first is None else first
+            return _bar_strength(bar - first, round((t - bar) * 10, 3))
+        return from_time
+    beats = sorted((o["time"], float(o["value"])) for a in anns if a.get("namespace") == "beat" for o in a["data"])
+    if not beats:
+        return lambda t: 0
+    bars, n = [], -1
+    for t, v in beats:
+        n += abs(v - 1) < 1e-3
+        bars.append((t, max(n, 0), v))
+    times = np.array([t for t, _, _ in bars])
+    gap = float(np.median(np.diff(times))) if len(times) > 1 else 0.5
+
+    def from_beats(t: float) -> int:
+        i = int(np.argmin(np.abs(times - t)))
+        if abs(times[i] - t) > gap / 4:   # not on a beat
+            return 0
+        return _bar_strength(bars[i][1], bars[i][2])
+    return from_beats
+
+
 def choco(path: Path) -> Song | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     anns = data.get("annotations", [])
@@ -204,9 +243,11 @@ def choco(path: Path) -> Song | None:
     # section's start opens it (keypath.Costs.section); silence is no section
     starts = sorted(o["time"] for a in anns if a.get("namespace") == "segment_open" for o in a["data"]
                     if str(o["value"]).lower() != "silence")
+    strong = _choco_strength(anns, any(a.get("namespace") == "chord_roman" for a in anns))
     chords: list[kp.Heard] = []
     labels: list[Label] = []
     for t, d, h in raw:
+        h = replace(h, strength=strong(t))
         if starts and starts[0] <= t + 1e-6:
             h = replace(h, opens=True)
             while starts and starts[0] <= t + 1e-6:
@@ -260,6 +301,9 @@ def band(folder: Path, min_agree: float) -> Song | None:
     if not dump_path.exists():
         return None
     dump = json.loads(dump_path.read_text(encoding="utf-8"))
+    # each beat's bar (the dump's "beats": time, bar, beat in bar, ...), the bars counted from the first
+    bar_of = {round(float(b[0]), 3): int(b[1]) for b in dump.get("beats") or []}
+    bar0 = min(bar_of.values(), default=0)
     beats = dump.get("beat_labels") or []
     sections = [sec for sec in chordfile.sections(folder) if sec.get("keys") and len(section_eval.section_beats(sec)) >= 8]
     if not beats or not sections:
@@ -286,10 +330,12 @@ def band(folder: Path, min_agree: float) -> Song | None:
         return tonic, up(tonic, 3) in pcs and up(tonic, 4) not in pcs
     song = Song(folder.name, [], [], [], [], [], [])
     assert song.truth is not None and song.errors is not None and song.shown is not None
-    for a, e, lab, _ in beats:
+    for a, e, lab, n in beats:
         h = kp.heard_label(str(lab), 1.0)
         if h is None:
             continue
+        bar = bar_of.get(round(float(a), 3))
+        h = replace(h, strength=0 if bar is None else _bar_strength(bar - bar0, float(n)))
         label, truth = where((float(a) + float(e)) / 2)
         if song.chords and song.chords[-1].name == h.name and song.labels[-1] == label \
                 and (song.truth[-1] is None) == (truth is None) and (truth is None or song.truth[-1].name == truth.name):
