@@ -233,6 +233,7 @@ import argparse
 import contextlib
 import hashlib
 import io
+import multiprocessing
 import os
 import shutil
 import subprocess
@@ -1920,7 +1921,8 @@ def main():
 
     jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
     order = sorted(TABLE_CHECKS, key=lambda n: HEAVY_TABLES.index(n) if n in HEAVY_TABLES else len(HEAVY_TABLES))
-    with ProcessPoolExecutor(max_workers=max(1, min(jobs, len(TABLE_CHECKS)))) as pool:
+    with ProcessPoolExecutor(max_workers=max(1, min(jobs, len(TABLE_CHECKS))),
+                             mp_context=multiprocessing.get_context("spawn")) as pool:
         waiting = {name: pool.submit(_run_table, name) for name in order}
         fails = 0
         for name in TABLE_CHECKS:

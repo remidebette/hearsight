@@ -117,6 +117,7 @@ import html
 import functools
 import itertools
 import json
+import multiprocessing
 import os
 import random
 import re
@@ -1510,6 +1511,16 @@ def main():
     lean_var = spec_rows("variations.tsv")
     lean_vc = spec_rows("variationcharts.tsv")
 
+    jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+    py_pool = ProcessPoolExecutor(max_workers=max(1, min(7, jobs)), mp_context=multiprocessing.get_context("spawn"))
+    py_readings_f = py_pool.submit(_want_readings, pool)
+    py_mix_f = py_pool.submit(_want_mixture_lines)
+    py_deg_f = py_pool.submit(_want_degrees_scales, scales_, names_guide)
+    py_loops_f = py_pool.submit(_want_loops_orders)
+    py_var_f = py_pool.submit(_want_varied, var_cases)
+    py_app_f = py_pool.submit(_want_applied, applied_meta[0], applied_meta[1], applied_meta[3], applied_meta[4])
+    py_wait_f = py_pool.submit(_want_waiting, waiting_inp)
+
     node_pool = ThreadPoolExecutor(max_workers=5)
     driver_f = node_pool.submit(_run_driver, node, DRIVER, request, "theory.js")
     applied_f = node_pool.submit(_run_driver, node, APPLIED_DRIVER, applied_meta[6], "the port of the applied chords")
@@ -1522,16 +1533,6 @@ def main():
         "path": str(THEORY), "applied": True,
         "rows": [[spec_chart(given), minor == "true", loop == "true"] for given, minor, loop, *_ in lean_vc],
     }, "the port of variations.py") if lean_vc is not None else None)
-
-    jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
-    py_pool = ProcessPoolExecutor(max_workers=max(1, min(7, jobs)))
-    py_readings_f = py_pool.submit(_want_readings, pool)
-    py_mix_f = py_pool.submit(_want_mixture_lines)
-    py_deg_f = py_pool.submit(_want_degrees_scales, scales_, names_guide)
-    py_loops_f = py_pool.submit(_want_loops_orders)
-    py_var_f = py_pool.submit(_want_varied, var_cases)
-    py_app_f = py_pool.submit(_want_applied, applied_meta[0], applied_meta[1], applied_meta[3], applied_meta[4])
-    py_wait_f = py_pool.submit(_want_waiting, waiting_inp)
 
     rc, stdout, stderr, label = driver_f.result()
     if rc:

@@ -29,9 +29,9 @@ from typing import Protocol, cast
 import numpy as np
 import numpy.typing as npt
 import torch
-from piano_transcription_inference import config
-from piano_transcription_inference.models import Note_pedal
-from piano_transcription_inference.utilities import RegressionPostProcessor
+from piano_transcription_inference import config  # ty: ignore[import-not-found]
+from piano_transcription_inference.models import Note_pedal  # ty: ignore[import-not-found]
+from piano_transcription_inference.utilities import RegressionPostProcessor  # ty: ignore[import-not-found]
 
 SAMPLE_RATE: int = config.sample_rate  # 16 kHz
 FPS: int = config.frames_per_second  # 100 frames/s

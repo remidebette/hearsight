@@ -53,3 +53,6 @@ include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py
 
 [tool.ty.environment]
 extra-paths = ["models/band"]  # live.py imports its neighbours by their bare names
+
+[tool.ty.rules]
+unused-ignore-comment = "ignore"  # optional/CI-skipped deps (piano_transcription_inference, onnxruntime)
