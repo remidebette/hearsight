@@ -13,10 +13,11 @@ relaxedAutoImplicit = false
 name = "music-spec"
 path = "../lean"
 
+# Pinned to a commit: a module moved or renamed there is followed here on purpose (its README lists what Hearsight uses)
 [[require]]
 name = "music-conjectures"
 git = "https://github.com/remidebette/music-conjectures.git"
-rev = "main"
+rev = "be62c63259b7a168f58b254bb0d7590d0547368f"
 
 [[lean_lib]]
 name = "Bridge"
