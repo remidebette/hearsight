@@ -125,11 +125,18 @@ def strength(beat: float, per_bar: int) -> int:
     return 3 if bar % 4 == 0 else 2 if bar % 2 == 0 else 1
 
 
-def community(folder: Path) -> Song | None:
+def community(folder: Path, form: bool = False) -> Song | None:
+    """A song's community sections, each once in the file's order, or with `form` in the order of the song's form
+    (repeats played again; a form entry with no section in beats is left out, a song with no form keeps the file's)."""
     chords: list[kp.Heard] = []
     labels: list[Label] = []
     bpm: list[float] = []
-    for sec in chordfile.sections(folder):
+    secs = chordfile.sections(folder)
+    order = chordfile.load(folder).get("form") if form else None
+    if order:
+        by_name = {sec["name"]: sec for sec in secs}
+        secs = [by_name[name] for name in order if name in by_name] or secs
+    for sec in secs:
         keys = sorted(sec.get("keys") or [], key=lambda k: k["beat"])
         if not keys:
             continue
@@ -537,6 +544,7 @@ def main() -> None:
     ap.add_argument("--rethink", type=float, help="live: lead in tonic votes that lets the home change within the same notes")
     ap.add_argument("--within", type=float, default=4.0)
     ap.add_argument("--no-tracker", action="store_true")
+    ap.add_argument("--form", action="store_true", help="community: sections in the order of the song's form, repeats again")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--timeline", type=Path, help="also write each song's chords, labels, keys and tags read (JSON)")
@@ -550,7 +558,7 @@ def main() -> None:
         for folder in songs.every():
             if want and split.get(folder.name) != want:
                 continue
-            s = community(folder)
+            s = community(folder, args.form)
             if s:
                 song_list.append(s)
     elif args.source == "band":
