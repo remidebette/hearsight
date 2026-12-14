@@ -2776,6 +2776,9 @@ MUTANTS = [
     ("hearsight/keypath.py", "                                     if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)",
      "                                     if b.triad == t and b.strength >= 2 and a.triad in leads)",
      "arrivals counted from the two-bar level whatever arrival_level says"),
+    ("hearsight/keypath.py", "        if c is not None and (not out or out[-1] != c):",
+     "        if c is not None:",
+     "a chord held over several entries read as several steps of the loop"),
 ]
 
 

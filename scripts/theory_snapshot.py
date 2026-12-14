@@ -1950,7 +1950,9 @@ def snap_keypath():
             "keypath.follow rethink": table(itertools.product(runs, (2.0, 8.0)), lambda r, m: reading(keypath.follow(r, 8.0, None, 0.0, m))),
             "keypath.candidates": table([(r,) for r in runs], lambda r: [[st.first, st.last, [[h.name(), round(v, 6), t] for h, v, t in st.homes]]
                                                                          for st in keypath.candidates(r, [keypath.KEYS.index(k) for k in keypath.read(r).keys if k is not None])]),
-            "keypath.votes": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs()).items()))}
+            "keypath.votes": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs()).items())),
+            "keypath.votes resolve": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(resolve=0.2)).items())),
+            "keypath.resolve_score": table(itertools.product(runs, places), lambda r, p: keypath.resolve_score(keypath.as_loop(r), p))}
 
 
 # ---------- modes ----------

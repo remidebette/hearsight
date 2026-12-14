@@ -51,7 +51,7 @@ import numpy as np
 import numpy.typing as npt
 from typing import Literal
 
-from hearsight import cadential, chordname, modes, triads
+from hearsight import cadential, chordname, modes, triads, waiting
 from hearsight.modes import CLOCK, Chord
 from hearsight.pitch import FIFTH, MINOR_THIRD, SHARP_NAMES, PitchClass, ScaleName, between, tones_of, up
 
@@ -154,6 +154,8 @@ class Costs:
                                  # below (♭VII)
     arrival_level: int = 2       # the least Heard.strength an arrival needs (1: any bar line, 2: the first of two bars)
     arrival_step: float = 1.0    # 0: an arrival from ♭VII (♭VII-i, ♭VII-I) is not counted
+    resolve: float = 0.0         # in `home`, times waiting.home_score of the stretch read as a loop (round it, the last
+                                 # chord back to the first: what settles into what in each mode; Locrian left out)
     metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
@@ -348,6 +350,33 @@ def settle(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[i
         p[a:b] = [k] * (b - a)
 
 
+# keypath's mode names as waiting.py's (waiting has no Locrian)
+WAITING_MODE: dict[ScaleName, waiting.Mode] = {"Lydian": "lydian", "major": "major", "Mixolydian": "mixolydian",
+                                              "Dorian": "dorian", "minor": "minor", "Phrygian": "phrygian"}
+
+
+def as_loop(chords: Sequence[Heard]) -> list[waiting.Chord]:
+    """The chords with a triad as waiting.py's chords, a chord held over several entries taken once. Note names and
+    half steps above the root: depends on there being 12 notes (waiting.chord_of)."""
+    out: list[waiting.Chord] = []
+    for h in chords:
+        if h.triad is None:
+            continue
+        c = waiting.chord_of(SHARP_NAMES[h.triad[0]], [int(between(h.triad[0], n)) for n in h.notes])
+        if c is not None and (not out or out[-1] != c):
+            out.append(c)
+    return out
+
+
+def resolve_score(loop: list[waiting.Chord], p: Place) -> float | None:
+    """waiting.home_score of a loop in the key `p` (pop steps counted), None for Locrian or an empty loop."""
+    m = WAITING_MODE.get(p.mode)
+    if m is None or not loop:
+        return None
+    key = waiting.Key(waiting.place_of_name(SHARP_NAMES[p.tonic]), m)
+    return waiting.home_score(loop, key, waiting.CLOCKS[12], pop=True)
+
+
 def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> dict[Place, float]:
     """For each mode with `key`'s seven notes, how much the chords rest on its tonic triad: its beats (square root
     weight, as `cost`), `costs.first` more when the song opens on it (`opens`: the stretch is the song's first),
@@ -357,6 +386,10 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
     parent = modes.parent(key.tonic, key.mode)
     prior = dict(costs.prior)
     total = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords)
+    loop = as_loop(chords) if costs.resolve else []
+    family = [p for p in KEYS if modes.parent(p.tonic, p.mode) == parent]
+    rs = {p: resolve_score(loop, p) for p in family} if costs.resolve else {}
+    floor = min((x for x in rs.values() if x is not None), default=0.0)
 
     def vote(p: Place) -> float:
         t = tonic_triad(p)
@@ -372,8 +405,11 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
             v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:])
                                      if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
+        if costs.resolve:
+            r = rs[p]
+            v += costs.resolve * total * ((floor if r is None else r) - floor) / len(loop)
         return v - costs.home_prior * prior[p.mode] * total
-    return {p: vote(p) for p in KEYS if modes.parent(p.tonic, p.mode) == parent}
+    return {p: vote(p) for p in family}
 
 
 def home(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> Place:

@@ -114,6 +114,11 @@ def main() -> None:
           and kp.votes(mixo, g, kp.Costs(arrival=1.0, arrival_level=1), False)[g]
           - kp.votes(mixo, g, kp.Costs(), False)[g] == 3.0
           and kp.votes(mixo, g, kp.Costs(arrival=1.0, arrival_step=0.0), False)[g] == kp.votes(mixo, g, kp.Costs(), False)[g])
+    cadence = chords("F G7 C F G7 C")
+    check("resolve: a loop settling by G7 into C points to C major, not to F Lydian or G Mixolydian",
+          kp.resolve_score(kp.as_loop(cadence), c) > max(kp.resolve_score(kp.as_loop(cadence), place(n)) or -99
+                                                          for n in ("F Lydian", "G Mixolydian"))
+          and kp.resolve_score(kp.as_loop(cadence), place("B Locrian")) is None and len(kp.as_loop(cadence)) == 6)
     loop = chords("Am F C G Am F C G")
     st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
     check("candidates: one stretch, A minor first, C major among the homes offered",
