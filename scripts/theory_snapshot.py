@@ -1942,7 +1942,7 @@ def snap_modes():
     pairs = [(h, hm, t, m) for h, hm in homes for t in range(12) for m in (False, True)]
     out["modes.key_scale"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_scale)
     out["modes.key_parent"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_parent)
-    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation):
+    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation, modes.shared_chords):
         out[f"modes.{f.__name__}"] = table(pairs, f)
     # the chords listed with each scale shown (scales.shown) on every tonic, in a minor and a major key, and with an
     # added note that is not the leading tone or with the leading tone in the scale itself

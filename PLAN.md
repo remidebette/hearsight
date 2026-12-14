@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1043 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 14 quick checks; 1048 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -179,7 +179,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1043 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1048 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1506,7 +1506,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1043 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1048 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1590,7 +1590,7 @@ author's published script. Ours, not his: reading the motion by the chord's root
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1043 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1048 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -2014,6 +2014,13 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     as a replacement, the major tonic for the minor, the ii-V space;
   - an idea raised and dropped: each applied chord also naming the chord its whole chain ends on (Fmaj7 for Am7
     D7 Gm7 C7 Fmaj7). Not built; following each mark to the end gives it.
+36. **Pivot chords**, figure 4 of Other keys (`otherkeys.html#pivots`; `modes.shared_chords`, `theory.js`'s
+    `sharedChords`; `KeyNear.sharedChords`, `pivots_by_move`): a strip of the Tonnetz along the line of fifths, the
+    home key's six triads in a row and another key's (up to three places away), the pivots both hold lit; each pivot
+    plays the way in, home I, pivot, the new key's V and I. Two keys share 7, 4, 2, then no triads as the window
+    slides 0, 1, 2, 3 or more places: proved on the 24 × 24 keys, and in `spec/bridge` the same as music-conjectures'
+    `Pivots` count (`Bridge.pivots_agree`; there on 12, 19 and 31 notes). **Not heard:** where the new key takes
+    over (on the pivot, its V or its I), and whether a pivot shared by more keys sounds smoother.
 
 ### Parked and to discuss
 

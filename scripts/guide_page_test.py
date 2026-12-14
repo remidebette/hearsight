@@ -4580,7 +4580,7 @@ def check_taps(node: str, docs: Path, workers: int = JOBS) -> tuple[list[str], i
             if r["fig"] == "cc-fig" and r["kind"] == "tap" and not d["onSame"]:
                 bad.append(f"{where}: a tap moves the chord you are on (only \"go\" does)")
     for need in (("change.html", "cc-fig"), ("change.html", "mv-flips"), ("chains.html", "mi-fig"), ("chains.html", "tr-fig"), ("shapes.html", "sb-fig"),
-                 ("keys.html", "ka-fig"), ("keys.html", "kb-fig"), ("otherkeys.html", "kn-fig"), ("loops.html", "playground"),
+                 ("keys.html", "ka-fig"), ("keys.html", "kb-fig"), ("otherkeys.html", "kn-fig"), ("otherkeys.html", "pv-fig"), ("loops.html", "playground"),
                  ("chords.html", "all-chords"),
                  ("notes.html", "clock-fig"), ("notes.html", "key-fig"), ("notes.html", "fifths-fig"),
                  ("chords.html", "tri-fig"), ("chords.html", "key-chords-fig"), ("loops.html", "make-fig"),
@@ -4826,19 +4826,20 @@ process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
   const { code, theory, modes, lines, moves, nears } = JSON.parse(input);
   const Theory = require(theory);
-  const f = new Function("Theory", code + "\nreturn { modeFigure, lineFigure, moveItem, nearFigure };")(Theory);
+  const f = new Function("Theory", code + "\nreturn { modeFigure, lineFigure, moveItem, nearFigure, pivotFigure };")(Theory);
   process.stdout.write(JSON.stringify({
     modes: modes.map(([home, name, prev, rel]) => f.modeFigure(home, name, prev, rel)),
     lines: lines.map(([loop, home, prefer]) => f.lineFigure(loop, home, prefer)),
     moves: moves.map(([xs, a, b]) => f.moveItem(xs, a, b)),
-    nears: nears.map(([home, minor, pick]) => f.nearFigure(home, minor, pick)), names: Theory.NAMES }));
+    nears: nears.map(([home, minor, pick]) => f.nearFigure(home, minor, pick)),
+    pivots: nears.map(([home, minor, pick]) => f.pivotFigure(home, minor, pick)), names: Theory.NAMES }));
 });
 """
 # The page of keys' own pieces its pure figures need (one line each), then its functions
 KEYS_CONSTS = ("SH", "MODE_ORDER", "FIFTH", "STRIP", "KY_BOX", "asGrid", "keyOf", "inBox", "CENTRE", "KIND_SHAPE", "list", "signed",
-               "KN", "keyName", "relMinor", "keyWords")
-KEYS_FUNCTIONS = ("stripName", "degree", "gridPatch", "place", "moveItem", "stripCells", "modeFigure", "lineFigure", "nearFigure")
-KEYS_KINDS = ("key modes", "key line", "key grid", "key near", "key taps")
+               "KN", "keyName", "relMinor", "keyWords", "PV", "PV_SUFFIX", "PV_SHAPE")
+KEYS_FUNCTIONS = ("stripName", "degree", "gridPatch", "place", "moveItem", "stripCells", "modeFigure", "lineFigure", "nearFigure", "pivotFigure")
+KEYS_KINDS = ("key modes", "key line", "key grid", "key near", "key pivots", "key taps")
 
 
 def check_keys_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, str]]:
@@ -5060,6 +5061,7 @@ def check_keys_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, st
             bad.append(f"docs/keys.html on {SHARP_NAMES[t]}: the home note is not in the middle of its grid")
     out["key grid"] = (bad, n, f"{len(by_home)} home notes, {len(mode_cases) + len(line_cases)} picks")
     out["key near"] = check_key_near(got["nears"], near_cases, got["names"])
+    out["key pivots"] = check_key_pivots(got["pivots"], near_cases, got["names"])
     # The controls can be tapped
     bad, n = [], 0
     css = (docs / "theory_pages.css").read_text(encoding="utf-8")
@@ -5182,6 +5184,72 @@ def check_key_near(got: list[dict], cases: list[tuple], names: dict) -> tuple[li
     n += 1
     if any(len(v) != 1 for v in shapes_at.values()) or len(shapes_at) != 24:
         bad.append("docs/otherkeys.html, nearFigure: the cells move with the key or the pick")
+    return bad, n, f"{len(cases)} figures"
+
+
+def check_key_pivots(got: list[dict], cases: list[tuple], names: dict) -> tuple[list[str], int, str]:
+    """Figure 4 of docs/otherkeys.html, pivotFigure, for each home key and each pick (none or any of the 24 keys),
+    against modes.py: the strip's triangles, the same for every pick of a home key, each with its corners on notes that
+    are its triad's (pitch.chord_notes) and named in the key's spelling; the home key's triads lit (.a), six in a row
+    (its diminished chord is not on the strip), and the other key's (.b) when it is not home, six in a row for the keys
+    the figure offers (up to 3 places away; further ones fall partly off the strip); the pivots
+    modes.shared_chords in the home key's order, each with theory.numeral in both keys and the way in, home I, the
+    pivot, the new key's V and I; the 14 keys to pick, the major key k places along the line (modes.key_move) and its
+    relative minor, k from -3 to +3; the words (the count of pivots and the places)."""
+    from hearsight import theory  # noqa: PLC0415
+    from hearsight.pitch import TRIAD_QUALITY  # noqa: PLC0415
+    bad: list[str] = []
+    n = 0
+    grids: dict[tuple, set[str]] = {}
+    for fig, (h, hm, pick) in zip(got, cases, strict=True):
+        H = PitchClass(h)
+        where = f"docs/otherkeys.html, pivotFigure from {SHARP_NAMES[h]} {'minor' if hm else 'major'}, {pick} picked"
+        other = None if pick is None or tuple(pick) == (h, hm) else (PitchClass(pick[0]), pick[1])
+        spell = names["minor" if hm else "major"][h]
+        n += 1
+        grids.setdefault((h, hm), set()).add(json.dumps([[t["id"], t["points"]] for t in fig["tris"]]))
+        at = {f"{x['at'][0]},{x['at'][1]}": x["pc"] for x in fig["notes"]}
+        own = modes.chords_on(H, modes.MINOR if hm else modes.MAJOR)
+        theirs = modes.chords_on(other[0], modes.MINOR if other[1] else modes.MAJOR) if other else ()
+        for t in fig["tris"]:
+            r, k = PitchClass(t["chord"][0]), t["chord"][1]
+            corners = sorted(at.get(q, -1) for q in t["points"].split())
+            if (corners != sorted(int(x) for x in chord_notes(r, TRIAD_QUALITY[k])) or t["a"] != ((r, k) in own)
+                    or t["b"] != ((r, k) in theirs) or t["name"] != spell[r] + {"maj": "", "min": "m"}[k]):
+                bad.append(f"{where}: the triangle {t}")
+                break
+        n += 1
+        lit = [i for i, t in enumerate(fig["tris"]) if t["a"]]
+        lit_b = [i for i, t in enumerate(fig["tris"]) if t["b"]]
+        if len(lit) != 6 or lit != list(range(lit[0], lit[0] + 6)) or (other and abs(modes.key_move(H, hm, *other)) <= 3 and (len(lit_b) != 6 or lit_b != list(range(lit_b[0], lit_b[0] + 6)))):
+            bad.append(f"{where}: the keys' triangles are not six in a row ({lit}, {lit_b})")
+        n += 1
+        want = [] if not other else [
+            {"chord": [int(r), k], "name": spell[r] + {"maj": "", "min": "m", "dim": "°"}[k],
+             "here": theory.numeral(r, TRIAD_QUALITY[k], H), "there": theory.numeral(r, TRIAD_QUALITY[k], other[0]),
+             "seq": [[h, "m" if hm else ""], [int(r), {"maj": "", "min": "m", "dim": "dim"}[k]],
+                     [int(up(other[0], interval(7))), ""], [int(other[0]), "m" if other[1] else ""]]}
+            for r, k in modes.shared_chords(H, hm, *other)]
+        if fig["pivots"] != want:
+            bad.append(f"{where}: the pivots {fig['pivots']}, not {want}")
+        n += 1
+        keys = sorted((c["k"], c["tonic"], c["minor"]) for c in fig["keys"])
+        want_keys = sorted((modes.key_move(H, hm, PitchClass(t), m), t, m) for t in range(12) for m in (False, True)
+                           if abs(modes.key_move(H, hm, PitchClass(t), m)) <= 3)
+        if keys != want_keys or any(c["picked"] != (pick is not None and [c["tonic"], c["minor"]] == list(pick)) for c in fig["keys"]):
+            bad.append(f"{where}: the keys to pick {keys}")
+        n += 1
+        if other:
+            places, count = abs(modes.key_move(H, hm, *other)), len(want)
+            ok = ("all seven chords are pivots" in fig["say"]) if places == 0 else (
+                f"share {count} chords" in fig["say"] and f"slides {places} place" in fig["say"]) if count else "share no chord" in fig["say"]
+        else:
+            ok = fig["say"].startswith("Tap another key") if pick is None else fig["say"].endswith("is home: tap another key.")
+        if not ok:
+            bad.append(f"{where}: the words {fig['say']!r}")
+    n += 1
+    if any(len(v) != 1 for v in grids.values()):
+        bad.append("docs/otherkeys.html, pivotFigure: the strip moves with the pick")
     return bad, n, f"{len(cases)} figures"
 
 
@@ -7639,6 +7707,10 @@ def main():
                        ("key near", "the 24 keys in the columns of modes.key_move, relative minors under their majors, the "
                         "grid fixed; the table against key_move, shared_notes, lerdahl_distance, kk_correlation; the "
                         "words and the cadence"),
+                       ("key pivots", "the strip of the Tonnetz fixed per home key, each triangle's corners its "
+                        "triad's notes; the home key's and the other key's triads lit, six in a row each, their pivots "
+                        "modes.shared_chords with theory.numeral in both keys and the way in through each; the 14 keys "
+                        "to pick in the columns of key_move; the words"),
                        ("key taps", "the triangles and the strip's rows are buttons, the notes let taps through, the chips "
                         "drag without scrolling, every element the script names is in the page")):
         bad_, n_, size_ = keys_runs[kind]
