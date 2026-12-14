@@ -118,7 +118,8 @@ def main() -> None:
     check("resolve: a loop settling by G7 into C points to C major, not to F Lydian or G Mixolydian",
           kp.resolve_score(kp.as_loop(cadence), c) > max(kp.resolve_score(kp.as_loop(cadence), place(n)) or -99
                                                           for n in ("F Lydian", "G Mixolydian"))
-          and kp.resolve_score(kp.as_loop(cadence), place("B Locrian")) is None and len(kp.as_loop(cadence)) == 6)
+          and kp.resolve_score(kp.as_loop(cadence), place("B Locrian")) is None and len(kp.as_loop(cadence)) == 6
+          and len(kp.as_loop(chords("C C G C"))) == 3)
     loop = chords("Am F C G Am F C G")
     st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
     check("candidates: one stretch, A minor first, C major among the homes offered",
