@@ -160,7 +160,7 @@ class Costs:
     move: float = 0.5
     # per unit of weight, by mode: how much rarer than major and minor a home in that mode is taken to be
     prior: tuple[tuple[ScaleName, float], ...] = (("major", 0.0), ("minor", 0.0), ("Dorian", 0.1), ("Mixolydian", 0.1),
-                                                  ("Lydian", 0.2), ("Phrygian", 0.2), ("Locrian", 0.4))
+                                                  ("Lydian", 1.0), ("Phrygian", 0.2), ("Locrian", 0.4))
 
 
 @cache
