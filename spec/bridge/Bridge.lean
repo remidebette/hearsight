@@ -1,7 +1,7 @@
 import MusicSpec
 import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import MusicConjectures.Loops
-import MusicConjectures.GreedyParse
+import MusicConjectures.Harmony.Loops
+import MusicConjectures.Grammar.GreedyParse
 
 /-!
 # Bridge: Hearsight's spec and the general theorems of music-conjectures
