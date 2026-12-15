@@ -703,10 +703,9 @@ MUTANTS = [
      "a built guide looks for the panel's files beside it, which are not there: no on-screen Exquis from disk"),
     ("scripts/build_guides.mjs", '.replace(/<script src="([^":]+)"><\\/script>/g,', '.replace(/<script source="([^":]+)"><\\/script>/g,',
      "the built guides still load guide_theory.js, guide_sound.js and guide_exquis.js beside them: not one file"),
-    ("scripts/build_guides.mjs", "`<html${attrs} data-guide-bundle>`", "`<html${attrs}>`",
+    ("scripts/build_guides.mjs", "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs} data-guide-bundle>`)",
+     "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs}>`)",
      "the built guides are not marked: their loader imports from beside them and finds nothing"),
-    ("scripts/build_guides.mjs", "emptyOutDir: false, cssMinify: false,", "emptyOutDir: false,",
-     "the built guides' styles rewritten by Vite's minifier (its own variables added, the comments gone)"),
     # The player of the seven modes in one sweep, in the layouts guide (from 283)
     ("docs/layouts.html", "PLACE = SWEEP.places.find((pl) => !pl.missing.length);", "PLACE = SWEEP.places[0];",
      "the sweep played from pad 0, where two of the Lydian's notes are on no pad: the pads lit are not the notes heard"),
@@ -2751,6 +2750,19 @@ MUTANTS = [
     ("hearsight/cadential.py", "if c in key_chords(t, self.mode) and w >= self.min_weight], t, self.mode)]",
      "if c in key_chords(t, self.mode) and w > self.min_weight], t, self.mode)]",
      "a triad needs more than min_weight to count"),
+    # Pivot chords (modes.shared_chords, theory.js's sharedChords, docs/otherkeys.html's figure 4)
+    ("hearsight/modes.py", "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c in other]",
+     "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c not in other]", "the pivots the chords the other key lacks"),
+    ("hearsight/modes.py", "    other = chords_on(tonic, MINOR if minor else MAJOR)\n    return [c for c",
+     "    other = chords_on(tonic, MAJOR)\n    return [c for c", "a minor key's pivots read in its parallel major"),
+    ("hearsight/webui/theory.js", "other.some(([r2, k2]) => r2 === r && k2 === k)", "other.some(([r2]) => r2 === r)",
+     "the browser's pivots matched by root alone: E major taken for Em"),
+    ("docs/otherkeys.html", '[r, PV_SHAPE[k]], [Theory.up(other[0], FIFTH), ""]', '[r, PV_SHAPE[k]], [Theory.up(home, FIFTH), ""]',
+     "the way in through a pivot plays the home key's V, not the new key's"),
+    ("docs/otherkeys.html", "    const other = pick && !(pick[0] === home && pick[1] === minor) ? pick : null;", "    const other = pick;",
+     "home picked as the other key: its seven chords offered as pivots with itself"),
+    ("docs/otherkeys.html", "if (j < PV.jhi) notes.push({ pc: place(j + 4)", "if (j < PV.jhi) notes.push({ pc: place(j + 3)",
+     "the strip's upper row a minor third above the lower, not a major third: its triangles no triads"),
 ]
 
 
@@ -2765,7 +2777,7 @@ def remove_copy(copy):
 
 # The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
-GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
+GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
                "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 

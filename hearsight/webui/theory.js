@@ -1435,6 +1435,13 @@ export const sharedNotes = (home, homeMinor, tonic, minor) => {
   const other = keyScale(tonic, minor);
   return keyScale(home, homeMinor).filter((x) => other.includes(x)).length;
 };
+/** The pivot chords: the home key's triads that are also triads of the other key, in the home key's order; 7, 4, 2,
+ * then none as the window moves 0, 1, 2, 3 or more places (modes.shared_chords)
+ * @type {(home: number, homeMinor: boolean, tonic: number, minor: boolean) => [number, string][]} */
+export const sharedChords = (home, homeMinor, tonic, minor) => {
+  const other = modeChords(tonic, minor ? "minor" : "major");
+  return /** @type {[number, string][]} */ (modeChords(home, homeMinor ? "minor" : "major").filter(([r, k]) => other.some(([r2, k2]) => r2 === r && k2 === k)));
+};
 /** Lerdahl's Δ from a major home as printed; null from a minor home (modes.lerdahl_distance)
  * @type {(home: number, homeMinor: boolean, tonic: number, minor: boolean) => number | null} */
 export function lerdahlDistance(home, homeMinor, tonic, minor) {
