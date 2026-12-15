@@ -158,6 +158,10 @@ says how many cases each function got):
               clocks), line_degree (-15 to 15), line_low, line_place and line_centre (every set of up to three
               notes, the modes), mode_window, line_windows, line_outside, line_reading (the same loops),
               SECTION_PAIRS
+  cadential   key_chords and minimal_sets (every mode, every tonic), holding and is_cadential (every set of C major's
+              seven triads, and those sets with a chord from outside, on C, G and A in major and minor), triad_of (every
+              quality on two roots), and the tracker (follow, major_or_minor) on seeded progressions in a key with chords
+              from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
   chordname   read with both readings of the quality (the same names as reference.parse_name, more
               spellings from chord sheets, each with and without a bass and a "?"); read_label (the
               chord models' labels: every quality word, with and without a bass degree, odd ones) and
@@ -282,7 +286,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import search_memo  # noqa: E402
 
 search_memo.keep()
-from hearsight import (analysis, best_layout, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+from hearsight import (analysis, best_layout, cadential, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
                       offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
                       variations)
@@ -1866,6 +1870,42 @@ def later_settings():
     return [[plain([s, name, *args]), call(f, s, *args)] for s in later for name, f, args in calls]
 
 
+# ---------- cadential sets ----------
+
+def snap_cadential():
+    """The cadential-set reading of the key (cadential.py) on made-up chords: see the docstring's list."""
+    c_major = list(modes.chords_on(0, modes.MAJOR))
+    sets = [list(s) for n in range(len(c_major) + 1) for s in itertools.combinations(c_major, n)]
+    sets += [s + [(1, "maj")] for s in sets[::5]] + [s + [(4, "maj")] for s in sets[::7]]
+    rng = random.Random(0)
+    runs = []
+    for tonic in (0, 7, 9, 3):
+        own = list(modes.chords_on(tonic, modes.MAJOR))
+        for _ in range(4):
+            seq = []
+            for i in range(40):
+                r = rng.random()
+                chord = (rng.choice(own) if r < 0.8 else None if r < 0.88 else (rng.randrange(12), rng.choice(("maj", "min", "dim"))))
+                seq.append((float(i), chord, float(rng.choice((1, 1, 2, 4)))))
+            runs.append(seq)
+
+    def drive(seq, tolerance, min_weight):
+        first_t, first, last, tracker = cadential.follow(seq, tolerance=tolerance, min_weight=min_weight)
+        steps = []
+        t = cadential.CadentialTracker(tolerance=tolerance, min_weight=min_weight)
+        for _, chord, w in seq:
+            r = t.add(chord, w)
+            steps.append([r.candidates, r.settled])
+        return [first_t, first, last, None if last is None else cadential.major_or_minor(tracker, last), steps]
+
+    return {"cadential.key_chords": table(itertools.product(range(12), modes.BRIGHTNESS), lambda t, m: sorted(cadential.key_chords(t, m))),
+            "cadential.minimal_sets": table([(m,) for m in modes.BRIGHTNESS], lambda m: [sorted(s) for s in cadential.minimal_sets(m)]),
+            "cadential.holding": table(itertools.product(sets, (modes.MAJOR, modes.MINOR)), cadential.holding),
+            "cadential.is_cadential": table(itertools.product(sets, (0, 7, 9), (modes.MAJOR, modes.MINOR)), cadential.is_cadential),
+            "cadential.triad_of": table(itertools.product((0, 11), [*harmony.CHORDS, *harmony.EXTENDED, "xyz"]), cadential.triad_of),
+            "cadential.follow": table(itertools.product(runs, (0.0, 0.1, None), (0.0, 2.0)), drive)}
+
+
 # ---------- modes ----------
 
 def snap_modes():
@@ -3230,7 +3270,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_cadential", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))
