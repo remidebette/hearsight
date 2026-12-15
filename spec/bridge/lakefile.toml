@@ -1,0 +1,22 @@
+name = "music-spec-bridge"
+defaultTargets = ["Bridge"]
+
+# The second, optional Lean project (CLAUDE.md: Mathlib's names, not Mathlib): spec/lean stays core
+# Lean, and this one shows that some of its definitions are special cases of definitions of
+# music-conjectures (with Mathlib), so the general theorems there apply to them. Its first build
+# downloads Mathlib (several GB): README, the spec section.
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "music-spec"
+path = "../lean"
+
+[[require]]
+name = "music-conjectures"
+git = "https://github.com/remidebette/music-conjectures.git"
+rev = "main"
+
+[[lean_lib]]
+name = "Bridge"

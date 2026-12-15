@@ -76,16 +76,16 @@ en: Make a loop
 fr: Faire une boucle
 
 en: The loop's four chords: tap one to choose it
-fr: Les quatre accords de la boucle : touche-en un pour le sélectionner
+fr: Les quatre accords de la boucle : choisis-en un
 
 en: The chords of the key: tap one to put it in the place chosen
-fr: Les accords de la tonalité : touche-en un pour le placer
+fr: Les accords de la tonalité : joue-en un pour le placer
 
 en: Want more room? Open the <a href="sketch.html">sketchpad</a>.
 fr: Besoin de plus d’espace ? Ouvre <a href="sketch.html">l’Atelier</a>.
 
 en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> play the loop, then tap any slot and swap in a chord below.<br><b class="cap cap-ear">Listen for</b> which chord feels like the place to stop?
-fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> lance la boucle, touche une case et échange-la avec un accord ci-dessous.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y arrêter ?
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> lance la boucle, choisis une case et échange-la avec un accord ci-dessous.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y arrêter ?
 
 en: Chords in sequence form a <strong>progression</strong>; repeat it and it's a loop.
 fr: Une suite d’accords forme une <strong>grille</strong> ; répétée en continu, c’est une boucle.
@@ -157,7 +157,7 @@ en: the last chord before home
 fr: le dernier accord avant la tonique
 
 en: <b class="cap">Try</b> tap any loop to hear it spin, tap again to stop.
-fr: <b class="cap">Essaie</b> touche une boucle pour la faire tourner, touche encore pour l’arrêter.
+fr: <b class="cap">Essaie</b> joue une boucle pour la faire tourner, rejoue-la pour l’arrêter.
 
 en: More: what the positions say, with worked loops
 fr: En détail : ce que disent les positions, avec des boucles commentées
@@ -991,7 +991,7 @@ en: Play it
 fr: À toi de jouer
 
 en: Tap chords on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or the table; the last four form your loop.
-fr: Touche des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou dans le tableau ; les quatre derniers forment ta boucle.
+fr: Joue des accords sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou dans le tableau ; les quatre derniers forment ta boucle.
 
 en: The 24 major and minor triads on the Tonnetz, each one a button that plays it
 fr: Les 24 triades majeures et mineures sur le Tonnetz, chacune un bouton qui la joue
@@ -1108,13 +1108,13 @@ en: down a half step
 fr: un demi-ton plus bas
 
 en: Click a triangle, or a chord in the table, to hear it.
-fr: Touche un triangle ou un accord du tableau pour l’entendre.
+fr: Joue un triangle ou un accord du tableau pour l’entendre.
 
 en: The last four chords, as a loop
 fr: Les quatre derniers accords, en boucle
 
 en: <b class="cap">Try</b> tap C, Am, F, G, then C, G, Am, F. Tap a slot to replace the chord after it.
-fr: <b class="cap">Essaie</b> joue C, Am, F, G puis C, G, Am, F. Touche une case pour remplacer l’accord qui la suit.
+fr: <b class="cap">Essaie</b> joue C, Am, F, G puis C, G, Am, F. Choisis une case pour remplacer l’accord qui la suit.
 
 en: More: how the figure reads a loop, and how to edit it
 fr: En détail : comment la figure lit une boucle, et comment la modifier
@@ -1126,7 +1126,7 @@ en: Each chord you play takes the next of four slots, and the last four make a l
 fr: Chaque accord que tu joues remplit la case suivante, et les quatre derniers forment une boucle. Rejoue un accord deux fois de suite pour le tenir sur deux cases. Dessous s’affichent mouvements, rôles, position par rapport à la tonique (<a href="#home">La tonique : partir et revenir</a>) et sorte de la boucle. C, Am, F, G et C, G, Am, F sont les deux boucles de la figure 5.
 
 en: To change one chord of the loop, click the chord before it in its slot. The table of root moves is drawn from that chord again, and the next chord you play replaces the one in the slot after it; the other slots stay. The slot you went back to has a heavy outline, the one about to change a dashed one. The chords you play after that keep going round the four slots, each replacing the next one: after the fourth slot comes the first, so clicking the fourth chord lets you change the first. Until you go back to a slot, the loop moves on as before: a fifth chord follows the fourth and the first one leaves. "Clear" starts again.
-fr: Pour changer un accord, touche la case qui le précède. Le tableau se redessine depuis cet accord (contour épais), et le prochain accord que tu joues remplace la case suivante (contour pointillé). Les accords suivants continuent de tourner sur les quatre cases ; « Effacer » repart de zéro.
+fr: Pour changer un accord, choisis la case qui le précède. Le tableau se redessine depuis cet accord (contour épais), et le prochain accord que tu joues remplace la case suivante (contour pointillé). Les accords suivants continuent de tourner sur les quatre cases ; « Effacer » repart de zéro.
 
 en: Choose the key in the bar at the top of the page, which stays in view as you scroll: it is the page's key. The drawing is then cut again so that the six chords of the key sit in the middle band, as those of C do in figure 3: every name moves and every numeral stays in its place, which is what a Roman numeral is for. The chords with a note outside the key are written in grey. A minor key has the notes of the major key a minor third above it (A minor and C major), so it keeps that key's drawing and only the numerals change: Am becomes i and C becomes ♭III. The chords you have already played keep their sound and are read again in the new key.
 fr: Choisis la tonalité dans la barre du haut : la grille se recadre pour mettre ses six accords dans la bande du milieu, chaque nom bouge mais les degrés restent fixes (en mineur, même grille que le relatif majeur, seuls les degrés changent : Am devient i et C devient ♭III). Les accords déjà joués gardent leur son et sont relus dans la nouvelle tonalité.
@@ -1165,13 +1165,13 @@ en: count a loop in disguise once
 fr: compter une seule fois une boucle déguisée
 
 en: <b class="cap">Try</b> pick a kind, tap a loop to hear it, or add an outside chord.
-fr: <b class="cap">Essaie</b> choisis une famille, touche une boucle pour l’entendre ou ajoute un accord extérieur.
+fr: <b class="cap">Essaie</b> choisis une famille, joue une boucle pour l’entendre ou ajoute un accord extérieur.
 
 en: More: why 60 loops, the shared-note rule, and the count without a key
 fr: En détail : pourquoi 60 boucles, la règle des notes communes, et le compte sans tonalité
 
 en: The home chord has a dark outline and the chords left out are pale. Solid orange: a strong move. Dashed blue: a weak one. Each move curves to its own left. Click a loop again to stop it; the chord sounding turns amber, and the loop is also put in the four slots of the figure above. "Also" names a loop left out because it is the one drawn, in another key and read from another chord. With a chord from outside the key, the whole patch of figure 3 is drawn, and only the chords of the key and of the loop are named.
-fr: La tonique a un contour sombre, les accords inutilisés sont pâles. Orange plein = mouvement fort, bleu pointillé = faible. Touche encore une boucle pour l’arrêter ; elle se charge aussi dans les quatre cases au-dessus. « Aussi » signale une boucle équivalente dans une autre tonalité.
+fr: La tonique a un contour sombre, les accords inutilisés sont pâles. Orange plein = mouvement fort, bleu pointillé = faible. Rejoue une boucle pour l’arrêter ; elle se charge aussi dans les quatre cases au-dessus. « Aussi » signale une boucle équivalente dans une autre tonalité.
 
 en: Which loops can the chords of a key make? Start on the home chord and add three of the five other chords, each once: that gives 60 loops. They are drawn below, sorted by kind, in the key chosen at the top (C major to begin with). To begin with the list shows only 8 of them, for two reasons given further down; the choices under it bring back the rest.
 fr: Pars de la tonique et ajoute trois des cinq autres accords de la tonalité : cela donne 60 boucles. Par défaut, seules 8 s’affichent (pour les deux raisons ci-dessous) ; les filtres ramènent toutes les autres.
@@ -1393,7 +1393,7 @@ js: Stop
 fr: Arrêter
 
 js: Click a triangle, or a chord in the table, to hear it.
-fr: Touche un triangle ou un accord du tableau pour l’entendre.
+fr: Joue un triangle ou un accord du tableau pour l’entendre.
 
 js: also {loop}
 fr: aussi {loop}

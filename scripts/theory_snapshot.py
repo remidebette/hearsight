@@ -278,7 +278,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import (analysis, best_layout, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import search_memo  # noqa: E402
+
+search_memo.keep()
+from hearsight import (analysis, best_layout, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
                       offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
                       variations)
@@ -1817,6 +1821,39 @@ def snap_best():
             "pads.later settings": later_settings()}
 
 
+def snap_waiting():
+    """Chords left waiting (waiting.py) on made-up chords: the rules on pairs of a pool of chords in two keys, the piles
+    and the next chords after made-up progressions, loops' rings and homes, endings, names and spellings, on 12, 19 and
+    31 notes, without and with the pop steps."""
+    w = waiting
+    pool = [w.Chord(p, f, v) for p in (-6, -5, -4, -2, -1, 0, 1, 2, 3, 4, 5, 7)
+            for f, v in (("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", "m7"), ("dim", ""), ("dim", "°7"))]
+    keys = [w.Key(0, "major"), w.Key(3, "minor"), w.Key(-2, "dorian")]
+    clocks = list(w.CLOCKS.values())
+    rng = random.Random(11)
+    progs = [[rng.choice(pool) for _ in range(rng.randint(1, 6))] for _ in range(40)]
+    return {
+        "waiting.dep": table([(y, x, k, cl, pop) for y in pool[::5] for x in pool[::3] for k in keys for cl in clocks
+                              for pop in (False, True)], w.dep),
+        "waiting.in_mode": table([(c, k, cl) for c in pool for k in keys for cl in clocks], w.in_mode),
+        "waiting.pile": table([(p, k, cl, pop) for p in progs[:20] for k in keys[:2] for cl in clocks for pop in (False, True)], w.pile),
+        "waiting.waiting": table([(p, k, cl) for p in progs for k in keys for cl in clocks], w.waiting),
+        "waiting.ring": table([(p, k, cl, pop) for p in progs[::2] for k in keys for cl in clocks for pop in (False, True)], w.ring),
+        "waiting.home": table([(p, cl, pop, 0) for p in progs[::2] for cl in clocks for pop in (False, True)], w.home),
+        "waiting.ending": table([(a, b, k, cl) for a in pool[::4] for b in pool[::4] for k in keys[:2] for cl in clocks], w.ending),
+        "waiting.candidates": table([(w.Key(t, m), cl) for t in (-3, 0, 2) for m in w.MODES for cl in clocks], w.candidates),
+        "waiting.next_chords": table([(w.pile(p, keys[0], cl)[-1], keys[0], cl, pop) for p in progs[:15] for cl in clocks
+                                      for pop in (False, True)], w.next_chords),
+        "waiting.way_home": table([(w.pile(p, keys[1], cl)[-1], keys[1], cl) for p in progs[15:30] for cl in clocks], w.way_home),
+        "waiting.name": table([(p,) for p in range(-22, 23)], w.name),
+        "waiting.place_of_name": table([(w.name(p),) for p in range(-22, 23)], w.place_of_name),
+        "waiting.chord_of": table([(r, list(ts)) for r in ("C", "F♯", "B♭") for ts in ((0, 4, 7), (0, 4, 7, 10), (0, 4, 7, 11),
+                                   (0, 3, 7, 10), (0, 3, 6), (0, 3, 6, 10), (0, 3, 6, 9), (0, 5, 7), (0, 4, 8), (0, 3, 7, 11))], w.chord_of),
+        "waiting.semitones": table([(p, cl) for p in range(-12, 13) for cl in clocks], w.semitones),
+        "waiting.place_of": table([(x,) for x in range(-13, 14)], w.place_of),
+    }
+
+
 def later_settings():
     """The settings added after the digests were first pinned (the counter-tilted Exquis): every function above that
     takes a setting, on each."""
@@ -3193,21 +3230,28 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))
+# Heavy parts first when every part runs to the end, so workers balance cleanly instead of leaving a slow tail
+HEAVY = ("snap_variations", "snap_moves", *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)),
+         "snap_harmony", "snap_rhythm", "snap_band", "snap_regions", "snap_shapes", "snap_loop_shape", "snap_theory")
+HEAVY_FIRST = tuple(sorted(range(len(PARTS)), key=lambda i: HEAVY.index(PARTS[i]) if PARTS[i] in HEAVY else len(HEAVY)))
 WRITES_FILES = ("snap_chordfile", "snap_reference_files", "snap_midi_out", "snap_placement")
-# Processes for the parts: as many as there are parts, or SNAPSHOT_WORKERS (scripts/mutation_test.py runs
-# several checks side by side and asks for fewer). With SNAPSHOT_FIRST_DIFFERENCE set, --check stops at
-# the first part that differs and says no more (the planted mistakes only ask whether the check passes).
+# Processes for the parts: up to CPU count (or SNAPSHOT_WORKERS; scripts/mutation_test.py runs several checks side by side
+# and asks for fewer). With SNAPSHOT_FIRST_DIFFERENCE set, --check stops at the first part that differs and says no more.
 WORKERS = int(os.environ.get("SNAPSHOT_WORKERS") or 0) or None
+
+
+def _run_raw(name, scratch):
+    name, _, k = name.partition(":")
+    return globals()[name](scratch) if name in WRITES_FILES else globals()[name](int(k)) if k else globals()[name]()
 
 
 def run_part(name, scratch):
     """One part's cases, in a process of its own; "name:k" is the k-th slice of a part cut in slices."""
-    name, _, k = name.partition(":")
-    cases = globals()[name](scratch) if name in WRITES_FILES else globals()[name](int(k)) if k else globals()[name]()
+    cases = _run_raw(name, scratch)
     return json.loads(canonical(cases))  # tuples as lists, keys as JSON has them: the same as read back
 
 
@@ -3216,23 +3260,64 @@ def run_numbered(job):
     return k, run_part(name, scratch)
 
 
-def snapshot(scratch, committed=None):
+def run_digest(job):
+    """One part's digests in its worker process, avoiding 1M-case IPC pickling on clean --check runs."""
+    k, name, scratch = job
+    cases = _run_raw(name, scratch)
+    if ":" in name:
+        return k, None, cases
+    return k, digests(cases), None
+
+
+def _pool_size(count):
+    return max(1, min(count, WORKERS or os.cpu_count() or 1))
+
+
+def snapshot(scratch, committed=None, indices=None):
     """{function: cases}. With `committed` digests, None as soon as a whole part's functions differ from them,
     the parts still running stopped and those not started never run (SNAPSHOT_FIRST_DIFFERENCE: only whether
     the check passes is wanted). The short parts come first in PARTS, so that this is soon."""
-    done = [None] * len(PARTS)
+    todo = range(len(PARTS)) if indices is None else list(indices)
+    order = todo if committed is not None or indices is not None else HEAVY_FIRST
+    done = {}
     # the parts share nothing (each seeds its own random numbers); leaving the block stops the processes
-    with multiprocessing.Pool(WORKERS or len(PARTS)) as pool:
-        for k, cases in pool.imap_unordered(run_numbered, [(k, name, scratch) for k, name in enumerate(PARTS)]):
+    with multiprocessing.Pool(_pool_size(len(order))) as pool:
+        for k, cases in pool.imap_unordered(run_numbered, [(k, PARTS[k], scratch) for k in order]):
             done[k] = cases
             if committed is not None and ":" not in PARTS[k] and any(
                     committed.get(name) != value for name, value in digests(cases).items()):
                 return None
     out = {}
-    for cases in done:  # in the order of PARTS
-        for name, rows in cases.items():
+    for k in todo:  # in the order of PARTS
+        for name, rows in done[k].items():
             out[name] = out[name] + rows if name in out else rows  # a part in slices: its cases end to end
     return out
+
+
+def snapshot_digests(scratch, committed=None):
+    """({function: [n, sha16]}, {function: part_index}) or (None, None) on early exit (committed given)."""
+    order = range(len(PARTS)) if committed is not None else HEAVY_FIRST
+    part_digests, slice_rows, part_of = {}, {}, {}
+    with multiprocessing.Pool(_pool_size(len(PARTS))) as pool:
+        for k, d, rows in pool.imap_unordered(run_digest, [(k, PARTS[k], scratch) for k in order]):
+            if rows is not None:
+                slice_rows[k] = rows
+            else:
+                part_digests.update(d)
+                for fn in d:
+                    part_of[fn] = k
+                if committed is not None and any(committed.get(fn) != val for fn, val in d.items()):
+                    return None, None
+    stitched = {}
+    for k in sorted(slice_rows):
+        base = PARTS[k].partition(":")[0]
+        for fn, rows in slice_rows[k].items():
+            stitched[fn] = stitched[fn] + rows if fn in stitched else rows
+            part_of[fn] = base
+    slice_digests = digests(stitched)
+    if committed is not None and any(committed.get(fn) != val for fn, val in slice_digests.items()):
+        return None, None
+    return {**part_digests, **slice_digests}, part_of
 
 
 def digest(snap):
@@ -3346,6 +3431,49 @@ def main():
         print(f"sha256 {digest(snap)}")
         return
     first = os.environ.get("SNAPSHOT_FIRST_DIFFERENCE") and args.check in (None, DIGESTS) and not args.accept
+    if args.check in (None, DIGESTS) and not args.accept and not args.write:
+        if not DIGESTS.exists():
+            sys.exit(f"no {DIGESTS.relative_to(ROOT)}: write it with --accept")
+        committed = json.loads(DIGESTS.read_text(encoding="utf-8"))
+        if first:
+            now, _ = snapshot_digests(ROOT / "out", committed)
+            if now is None:
+                sys.exit("a function differs from the committed digests (SNAPSHOT_FIRST_DIFFERENCE: stopped there)")
+            total = f"{sum(v[0] for v in now.values())} cases in {len(now)} functions, {time.perf_counter() - start:.1f} s"
+            print(f"same as the committed digests ({total})")
+            sys.exit(0)
+        need_accepted = (not os.environ.get("CI")) and (
+            not ACCEPTED.exists() or ACCEPTED.stat().st_mtime < DIGESTS.stat().st_mtime)
+        if not need_accepted:
+            now, part_of = snapshot_digests(ROOT / "out")
+            total = f"{sum(v[0] for v in now.values())} cases in {len(now)} functions, {time.perf_counter() - start:.1f} s"
+            differ = sorted(name for name in set(committed) | set(now) if committed.get(name) != now.get(name))
+            if not differ:
+                print(f"same as the committed digests ({total})")
+                sys.exit(0)
+            kept = read(ACCEPTED) if ACCEPTED.exists() else None
+            if kept is not None and digests(kept) == committed:
+                bad_parts = []
+                for name in differ:
+                    ref = part_of.get(name)
+                    if isinstance(ref, int):
+                        bad_parts.append(ref)
+                    elif isinstance(ref, str):
+                        bad_parts.extend(i for i, p in enumerate(PARTS) if p.partition(":")[0] == ref)
+                need_idx = sorted(set(bad_parts)) if len(differ) == sum(fn in part_of for fn in differ) else None
+                partial = snapshot(ROOT / "out", indices=need_idx)
+                check({name: kept[name] for name in differ if name in kept},
+                      {name: partial[name] for name in differ if name in partial})
+            else:
+                width = max(map(len, differ))
+                for name in differ:
+                    before, after = committed.get(name), now.get(name)
+                    print(f"  {name:<{width}}  " + ("new" if before is None else "gone" if after is None else
+                                                     f"differs ({before[0]} cases before, {after[0]} now)"))
+                print(f"The cases behind the committed digests are not in {ACCEPTED.relative_to(ROOT)}: to see which cases "
+                      "differ, run --check once on the unchanged code (it keeps them), then again on the change.")
+            print(f"{len(differ)} function(s) differ ({total})")
+            sys.exit(len(differ))
     snap = snapshot(ROOT / "out", json.loads(DIGESTS.read_text(encoding="utf-8")) if first else None)
     if snap is None:
         sys.exit("a function differs from the committed digests (SNAPSHOT_FIRST_DIFFERENCE: stopped there)")

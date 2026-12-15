@@ -111,7 +111,7 @@ class BeatTracker:
             if j / FPS > 60 / CYCLE_MIN_BPM or 2 * j + 2 >= n:
                 return None, None
             near = ac_pc[max(j - 2, 1):j + 3]
-            return float(near.max()), max(j - 2, 1) + int(np.argmax(near))
+            return float(np.max(near)), max(j - 2, 1) + int(np.argmax(near))
         (v1, _), (v2, _), (v3, at3) = peak(1), peak(2), peak(3)
         # A peak further on is out of range only if the nearer ones are: with v3, v1 and at3 are set
         if v3 is not None and v3 > max(cast(float, v1), v2 if v2 is not None else -1.0) + margin:
@@ -312,7 +312,7 @@ class LoopTracker:
         change = np.zeros(L)
         for i in range(1, len(f)):
             change[(first + i) % L] += (1 - float(f[i] @ f[i - 1])) + (0.5 if self.bass[i] != self.bass[i - 1] else 0)
-        self.start = int(np.flatnonzero(change >= change.max() - 1e-9)[0])
+        self.start = int(np.flatnonzero(change >= float(np.max(change)) - 1e-9)[0])
 
     def position(self, beat_index: int) -> tuple[int, int] | None:
         """(loop number, beat in loop, 0-based) of a global beat index, or None."""

@@ -440,6 +440,7 @@ import http.client
 import itertools
 import json
 import math
+import os
 import random
 import re
 import shutil
@@ -447,6 +448,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -457,6 +459,9 @@ from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
                              chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
+import move_count  # noqa: E402
+import search_memo  # noqa: E402
+from hearsight import shapes, theory  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
 BLOCK = re.compile(r'(<script type="application/json" id="moves-table">)(.*?)(</script>)', re.S)
@@ -734,6 +739,19 @@ def applied_tiles(k: int, chart, minor: bool, loop: bool) -> tuple[list[list[str
     return tiles, line
 
 
+@functools.cache
+def moves_table() -> dict:
+    """moves.as_json() read (the same every time: made once, where it was made for each chart drawn)."""
+    return json.loads(moves.as_json())
+
+
+# The ring's and the fifths' searches, asked thousands of times, found once (search_memo.py); and what the change and
+# shapes figures are compared with, asked for the same chords in every key and under every measure
+search_memo.keep({
+    triads: ("ranked", "voice_leading", "held", "half_steps", "largest_step", "flips", "fifth_path", "fifth_path_names",
+             "change_label", "notes"),
+    theory: ("numeral",), move_count: ("row",), shapes: ("notes", "mirror"), pads: ("note",)})
+
 def drawn_bad(where: str, k: int, chart, minor: bool, got: dict, loop: bool = False) -> list[str]:
     """Problems with a chart of the section as the page draws it in key k: names, numerals, notes, what it hands the
     on-screen Exquis and its key; the applied chords' marks and words under the tiles and the line of the chords left
@@ -742,7 +760,7 @@ def drawn_bad(where: str, k: int, chart, minor: bool, got: dict, loop: bool = Fa
     tiles, line = applied_tiles(k, chart, minor, loop)
     if got["applied"] != tiles or got["left"] != line:
         bad.append(f"{where}: the marks {got['applied']} and the line {got['left']!r} where moves.py gives {tiles} and {line!r}")
-    home, table = PitchClass(k), json.loads(moves.as_json())["keys"]
+    home, table = PitchClass(k), moves_table()["keys"]
     if minor:
         tonic = up(home, moves.MINOR_HOME)
         want_key = {"tonic": int(tonic), "scale": [int(up(tonic, i)) for i in scales.SCALES[scales.MINOR][0]],
@@ -2510,7 +2528,7 @@ def check_panel(node: str, docs: Path, cases, answer) -> tuple[list[str], int]:
     from it (scales.SCALES' minor), the same names, "A minor"."""
     bad: list[str] = []
     n = 0
-    table = json.loads(moves.as_json())["keys"]
+    table = moves_table()["keys"]
     for (k, chords, where, minor), got in zip(cases, answer, strict=True):
         home = PitchClass(k)
         want_key = {"tonic": k, "scale": [int(up(home, i)) for i in scales.MAJOR_SCALE], "names": table[k]["names"],
@@ -4026,10 +4044,15 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, cases } = JSON.parse(input);
+  const { code, theory, names, cases, slim } = JSON.parse(input);
   const Theory = require(theory);
   const changeFigure = new Function("Theory", code + "\nreturn changeFigure;")(Theory);
-  process.stdout.write(JSON.stringify(cases.map(([home, measure, tonic, minor, at]) => changeFigure(home, measure, tonic, minor, names, at))));
+  const run = ([home, measure, tonic, minor, at]) => {
+    const f = changeFigure(home, measure, tonic, minor, names, at);
+    if (!slim) return f;
+    return { zone: f.zone, patch: { box: f.patch.box, tris: f.patch.tris.map((t) => ({ at: t.at, root: t.root, min: t.min })) } };
+  };
+  process.stdout.write(JSON.stringify(cases.map(run)));
 });
 """
 # The measures as the page names them, and as hearsight/triads.py does
@@ -4165,13 +4188,35 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         home = {"root": int(t.root), "min": not t.major}
         cases += [(home, m, int(t.root), not t.major) for m in CHANGE_MEASURES]
         cases += [(home, m, k, minor) for m in ("kept", "halfSteps") for k in range(12) for minor in (False, True)]
-    done = subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({"code": "\n".join(m.group(0) for m in found),
-                          "theory": shared_files(docs)["theory"], "names": names, "cases": cases}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        return [f"the theory guide's changeFigure failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
-    got = json.loads(done.stdout)
+    code_str = "\n".join(m.group(0) for m in found)
+    theory_file = shared_files(docs)["theory"]
+    mid = len(cases) // 2
+    def run_chunk(chunk, slim=False):
+        return subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({
+            "code": code_str, "theory": theory_file, "names": names, "cases": chunk, "slim": slim}),
+            capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    with ThreadPoolExecutor(2) as cpool:
+        dones = list(cpool.map(run_chunk, (cases[:mid], cases[mid:])))
+    for d in dones:
+        if d.returncode:
+            return [f"the theory guide's changeFigure failed in Node (code {d.returncode}): {d.stderr.strip()[-400:]}"], 1, ""
+    got = json.loads(dones[0].stdout) + json.loads(dones[1].stdout)
     label = lambda t: names[t.root] + ("" if t.major else "m")  # noqa: E731
+
+    @functools.cache   # the same two chords in every key and under every measure
+    def row(t: triads.Triad, u: triads.Triad) -> dict:
+        """What the figure's row of `u` seen from `t` says of the change, whatever the key."""
+        moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
+        return {"kept": [int(x) for x in triads.held(t, u)], "halfSteps": triads.half_steps(t, u),
+                "largest": triads.largest_step(t, u), "flips": triads.flips(t, u), "withFifths": triads.steps_with_fifths(t, u),
+                "path": [f"{n} {label(v)}" for n, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)],
+                "short": triads.change_label(t, u), "moves": moves,
+                "voices": ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)}
+
+    @functools.cache   # the same triangle of the same key's grid is drawn for every chord and measure
+    def triangle_bad(tonic: int, corners: tuple[tuple[int, int], ...], u: triads.Triad) -> str:
+        return tonnetz_triangle(corners, lambda v: grid_note(tonic, v), u)  # the key's grid, never the chord's
+
     bad: list[str] = []
     n = 0
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
@@ -4191,15 +4236,8 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         for g, cs in zip(f["groups"], groups, strict=True):
             for r, c in zip(g["rows"], cs, strict=True):
                 u = c.triad
-                moves = [{"from": int(v.start), "to": int(v.to), "steps": v.steps, "up": v.up} for v in triads.voice_leading(t, u)]
                 numeral = theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], PitchClass(tonic))
-                short = triads.change_label(t, u)
-                voices = ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)
-                way = [f"{n} {label(v)}" for n, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)]
-                if r["kept"] != [int(x) for x in triads.held(t, u)] or r["halfSteps"] != triads.half_steps(t, u) \
-                        or r["largest"] != triads.largest_step(t, u) or r["flips"] != triads.flips(t, u) \
-                        or r["withFifths"] != triads.steps_with_fifths(t, u) or r["path"] != way \
-                        or r["short"] != short or r["moves"] != moves or r["voices"] != voices:
+                if any(r[k] != v for k, v in row(t, u).items()):
                     wrong = f"{r['name']}: {r}, where triads gives {c}"
                 elif r["numeral"] != numeral or r["inKey"] != all(x in scale for x in triads.notes(u)):
                     wrong = f"{r['name']}: numeral {r['numeral']} (theory.numeral {numeral}), in the key {r['inKey']}"
@@ -4214,17 +4252,16 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             continue
         n += 1
         level = {(c.triad.root, c.triad.major): (triads.distance(c, m), i, c.half_steps) for i, g in enumerate(groups) for c in g}
-        at = lambda v: grid_note(tonic, v)  # noqa: E731   the key's grid, never the chord's
         seen = set()
         for tri in f["patch"]["tris"]:
             u = triads.Triad(PitchClass(tri["root"]), not tri["min"])
             seen.add(u)
-            why = tonnetz_triangle(tri["corners"], at, u)
+            why = triangle_bad(tonic, tuple(map(tuple, tri["corners"])), u)
             want_level = (0, -1, 0) if u == t else level[(u.root, u.major)]
             if why or (tri["distance"], tri["level"], tri["steps"]) != want_level or tri["name"] != label(u):
                 wrong = f"{tri['name']} on {tri['corners']}: {why or (tri['distance'], tri['level'], tri['steps'])}, not {want_level}"
                 break
-        if not wrong and (seen != set(triads.TRIADS) or any(x["pc"] != at(x["at"]) for x in f["patch"]["notes"])):
+        if not wrong and (seen != set(triads.TRIADS) or any(x["pc"] != grid_note(tonic, x["at"]) for x in f["patch"]["notes"])):
             wrong = f"the patch holds {len(seen)} of the 24 triads, or a note off the grid"
         if not wrong and (f["home"]["name"] != label(t) or not f["say"].startswith(f"From {label(t)}, nearest by ")):
             wrong = f"the chord {f['home']}, the line {f['say']!r}"
@@ -4244,9 +4281,7 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             if measure == "halfSteps" and tonic == home["root"] and minor == home["min"]
             for x in [*(x for x in f["patch"]["tris"] if (x["root"], x["min"]) == (home["root"], home["min"])),
                       *(f["patch"]["tris"][r["k"]] for r in f["zone"]["rows"])]]
-    done = subprocess.run([node, "-e", CHANGE_RUNNER], input=json.dumps({"code": "\n".join(m.group(0) for m in found),
-                          "theory": shared_files(docs)["theory"], "names": names, "cases": taps}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    done = run_chunk(taps, slim=True)
     if done.returncode:
         return [f"the theory guide's changeFigure with a triangle tapped failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
     for f, (home, _, tonic, _, at) in zip(json.loads(done.stdout), taps, strict=True):
@@ -4256,16 +4291,16 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"the theory guide, changeFigure's zone from {names[home['root']]}{'m' if home['min'] else ''}, {at} tapped: {why}")
     # The grid fixed: in one key under one measure, the same notes and triangles at the same places from every chord
     # (only the light and the colours move)
-    grids: dict[tuple, dict] = {}
+    grids: dict[tuple, set[str]] = {}
     for f, (home, measure, tonic, minor) in zip(got, cases, strict=True):
         drawn = (sorted((tuple(x["at"]), x["pc"]) for x in f["patch"]["notes"]),
                  sorted((tuple(map(tuple, tri["corners"])), tri["root"], tri["min"]) for tri in f["patch"]["tris"]), f["patch"]["box"])
-        grids.setdefault((measure, tonic, minor), {})[(home["root"], home["min"])] = drawn
-    for (measure, tonic, minor), by in grids.items():
+        grids.setdefault((measure, tonic, minor), set()).add(repr(drawn))
+    for (measure, tonic, minor), seen_grids in grids.items():
         n += 1
-        if len(set(map(repr, by.values()))) != 1:
+        if len(seen_grids) != 1:
             bad.append(f"the theory guide, changeFigure in {names[tonic]} {'minor' if minor else 'major'} by {measure}: the grid "
-                       f"moves when the chord changes ({len(set(map(repr, by.values())))} different grids from {len(by)} chords)")
+                       f"moves when the chord changes ({len(seen_grids)} different grids)")
     # The songs table and the numbers the earlier figures show from it
     data = move_count.read_counts(docs / "move_counts.js")
     n += 1
@@ -4307,6 +4342,10 @@ TAP_RUNS = [{"page": p, "key": k, "setup": su} for k in ({"tonic": 0, "minor": F
                           ("otherkeys.html", []), ("notes.html", []), ("sketch.html", []))]
 # a trail of three chords in "Where can I go from this chord?" (two rows' "go" first), so that Play the trail plays a sequence
 TAP_RUNS.append({"page": "change.html", "key": {"tonic": 0, "minor": False}, "setup": ["#cc-fig .cc-go", "#cc-fig .cc-go"]})
+# Copies of a Node runner side by side (the figures' taps): the CPUs, at most 8; HEARSIGHT_JOBS sets it
+JOBS = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+# How long a page's run takes, about, relative to the quickest (for sharing the runs out among the runners)
+TAP_COST = {"chains.html": 40, "sketch.html": 14, "shapes.html": 10, "loops.html": 8, "keys.html": 7, "change.html": 4}
 # The same pages with the bar's Chords menu on arpeggios: the guides' own sound on a stand-in player (guide_taps.mjs)
 TAP_ARP_RUNS = [{"page": p, "key": {"tonic": 0, "minor": False}, "setup": [], "chords": "arpeggio"}
                 for p in ("change.html", "chains.html", "shapes.html", "keys.html", "loops.html", "start.html", "chords.html", "otherkeys.html",
@@ -4454,24 +4493,52 @@ def near_lit_bad(where: str, r: dict) -> list[str]:
 PLAY_OR_GO = re.compile(r"^(Play|Hear|Go to|go$|▶|◀|Stop|The chord before|The next chord)")
 
 
-def check_taps(node: str, docs: Path) -> tuple[list[str], int, str]:
+CHAINS_FIG_SPLITS = (["rg-fig", "cy-fig", "hp-fig", "tr-fig"], ["dc-fig", "tw-fig", "ap-fig", "to-fig", "mi-fig"])
+
+
+def check_taps(node: str, docs: Path, workers: int = JOBS) -> tuple[list[str], int, str]:
     """The figures of the theory guide's pages pressed in Node (scripts/guide_taps.mjs, see "taps" above): what a
     press plays, the key's home chord marked on every drawing after it, and the grid left where it was."""
     runner = ROOT / "scripts" / "guide_taps.mjs"
     if not (ROOT / "node_modules" / "happy-dom").exists():
         return ["the figures' taps need happy-dom: run `npm ci` once"], 1, ""
-    done = subprocess.run([node, "--no-warnings", str(runner)], input=json.dumps({"docs": str(docs), **shared_files(docs), "runs": TAP_RUNS + TAP_ARP_RUNS}),
-                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        return [f"scripts/guide_taps.mjs failed (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
-    got = json.loads(done.stdout)
+    raw_runs = []
+    for r in TAP_RUNS + TAP_ARP_RUNS:
+        if r["page"] == "chains.html" and "figs" not in r:
+            for figs in CHAINS_FIG_SPLITS:
+                raw_runs.append({**r, "figs": figs})
+        else:
+            raw_runs.append(r)
+    runs = [{**r, "index": i} for i, r in enumerate(raw_runs)]
+    # the runs split among copies of the runner side by side (each page loaded afresh, so no run sees another's): the
+    # costly ones first, each to the copy with the least to do so far; the presses put back in the runs' order
+    jobs = max(1, min(workers, len(runs)))
+    shares: list[list[dict]] = [[] for _ in range(jobs)]
+    load = [0] * jobs
+    def cost(r):
+        base = TAP_COST.get(r["page"], 1)
+        return max(1, base // 2) if r.get("figs") else base
+    for r in sorted(runs, key=lambda r: -cost(r)):
+        j = load.index(min(load))
+        shares[j].append(r)
+        load[j] += cost(r)
+
+    def part(share):
+        return subprocess.run([node, "--no-warnings", str(runner)], input=json.dumps({"docs": str(docs), **shared_files(docs), "runs": share}),
+                              capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    with ThreadPoolExecutor(jobs) as pool:
+        dones = list(pool.map(part, shares))
+    failed = [d for d in dones if d.returncode]
+    if failed:
+        return [f"scripts/guide_taps.mjs failed (code {d.returncode}): {d.stderr.strip()[-400:]}" for d in failed], len(failed), ""
+    got = sorted((r for d in dones for r in json.loads(d.stdout)), key=lambda r: r["run"])
     bad: list[str] = []
     n = 0
     seen = {(r["page"], r["fig"]) for r in got}
     run, until = None, None   # the arpeggio struck last on the page loaded
     for r in got:
-        if (r["page"], r["key"], r["setup"], r.get("mode")) != run:
-            run, until = (r["page"], r["key"], r["setup"], r.get("mode")), None
+        if r["run"] != run:
+            run, until = r["run"], None
         where = (f"docs/{r['page']} in {SHARP_NAMES[r['key']['tonic']]} {'minor' if r['key']['minor'] else 'major'}"
                  f"{', ' + r['setup'][0] if r['setup'] else ''}, #{r['fig']}, {r['kind']} {r['label']!r}")
         n += 1
@@ -4533,10 +4600,18 @@ process.stdin.on("end", () => {
   const { code, theory, names, shapes, sevenths, paths } = JSON.parse(input);
   const Theory = require(theory);
   const f = new Function("Theory", code + "\nreturn { shapeFigure, seventhFigure, progressionFigure };")(Theory);
+  const patches = [], patchIdx = new Map();
+  const intern = (fig) => {
+    const k = JSON.stringify(fig.patch);
+    let id = patchIdx.get(k);
+    if (id === undefined) { id = patches.length; patchIdx.set(k, id); patches.push(fig.patch); }
+    return { ...fig, patch: id };
+  };
   process.stdout.write(JSON.stringify({
-    shapes: shapes.map(([c, at, tonic, minor]) => f.shapeFigure(c, at, tonic, minor, names)),
-    sevenths: sevenths.map(([c, at, measure, tonic, minor]) => f.seventhFigure(c, at, measure, tonic, minor, names)),
-    paths: paths.map(([p, tonic, minor]) => f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names)) }));
+    patches,
+    shapes: shapes.map(([c, at, tonic, minor]) => intern(f.shapeFigure(c, at, tonic, minor, names))),
+    sevenths: sevenths.map(([c, at, measure, tonic, minor]) => intern(f.seventhFigure(c, at, measure, tonic, minor, names))),
+    paths: paths.map(([p, tonic, minor]) => intern(f.progressionFigure(Theory.PROGRESSIONS[p], tonic, minor, names))) }));
 });
 """
 # The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
@@ -4613,6 +4688,13 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     memo: dict = {}
     drawn: dict[str, tuple] = {}   # each shape's footprint, ringed notes, triangles and lines, worked out once
 
+    @functools.cache   # asked again for every place a shape is asked near
+    def fitting(tonic: int, c: shapes.Chord) -> list[list[int]]:
+        """The places of the box where `c`'s root lies and its whole footprint fits."""
+        offs = drawing(c.shape)[0]
+        return [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
+                if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
+
     def drawing(shape: str) -> tuple:
         if shape not in drawn:
             drawn[shape] = (shapes.footprint(shape), shapes.ringed(shape), shapes.triangles(shape), shapes.lines(shape))
@@ -4624,8 +4706,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             return [f"{where}: the root drawn at {at}, not on a copy of {names[c.root]}"]
         bad = []
         if prefer is not None:
-            fits = [[x, y] for y in range(box[3], box[2] - 1, -1) for x in range(box[0], box[1] + 1)
-                    if inside([x, y]) and grid(tonic, [x, y]) == c.root and all(inside(as_grid(o, [x, y])) for o in offs)]
+            fits = fitting(tonic, c)
             d = lambda q: (q[0] - prefer[0]) ** 2 + 3 * (q[1] - prefer[1]) ** 2  # noqa: E731
             if d(at) != min(map(d, fits)):
                 bad.append(f"{where}: drawn at {at}, but {min(fits, key=d)} fits nearer {prefer}")
@@ -4644,9 +4725,11 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     def one_grid(name: str, cases: list, figs: list, key_of) -> tuple[list[str], int]:
         by: dict = {}
         for case, fig in zip(cases, figs, strict=True):
-            by.setdefault(key_of(case), set()).add(json.dumps(fig["patch"], sort_keys=True))
+            by.setdefault(key_of(case), set()).add(fig["patch"])
         return [f"docs/shapes.html, {name} in {names[k[0]]} {'minor' if k[1] else 'major'}: the grid moves when the chord "
                 f"changes ({len(v)} grids)" for k, v in by.items() if len(v) != 1], len(by)
+
+    patches = got["patches"]
 
     for f in ("same_notes", "twin", "mirror_chord", "triads_in", "ranked", "key_chord"):   # worked out once each here
         memo[f] = functools.cache(getattr(shapes, f))
@@ -4669,7 +4752,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                 bad.append(f"{where}: {k} {fig[k]!r}, not {v!r}")
         bad += foot_bad(where, fig["foot"], c, t, at)
         if r == t and s == shapes.SHAPES[0] and at == [0, 0]:
-            bad += patch_bad(where, fig["patch"], t)
+            bad += patch_bad(where, patches[fig["patch"]], t)
     more, m = one_grid("shapeFigure", shape_cases, got["shapes"], lambda x: (x[2], x[3]))
     out["shapes"] = (bad + more, n + m, f"{len(shape_cases)} drawings")
     # Figure B
@@ -4725,7 +4808,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
         own = [([int(k.chord.root), k.chord.shape], k.numeral) for k in shapes.key_sevenths(tonic, "minor" if minor else "major")]
         if [(k["chord"], k["numeral"]) for k in fig["own"]] != own:
             bad.append(f"{where}: the key's sevenths {fig['own']}")
-        bad += patch_bad(where, fig["patch"], t)
+        bad += patch_bad(where, patches[fig["patch"]], t)
     more, m = one_grid("progressionFigure", path_cases, got["paths"], lambda x: (x[1], x[2]))
     if len(re.findall(r'class="unheard"', page)) < 3:
         bad.append("docs/shapes.html: a figure without its mark not yet heard")
@@ -6580,7 +6663,9 @@ def check_appbar(docs: Path) -> tuple[list[str], int]:
                        f"{SITE_NAME} and home.html has {brand(home.group(1))} {button(home.group(1))}, or no #theme-btn")
         current = re.findall(r'<a href="([^"]+)" aria-current="page"[ >]', tabs.group(1))
         tools = re.findall(r'<a href="([^"]+)" aria-current="page">', block.split('class="guide-tools"', 1)[-1])
-        if (current, tools) != (([], [name]) if name in ("layouts.html", "sketch.html") else ([name], [])):
+        # the tutorial (start.html) has no tab of its own: the site's name leads to it
+        want = ([], [name]) if name in ("layouts.html", "sketch.html") else ([], []) if name == "start.html" else ([name], [])
+        if (current, tools) != want:
             bad.append(f"{name}: the row marks {current} as the current tab, the Tools menu {tools}")
         if "guide-sound" in block:
             bad.append(f"{name}: the Sound menu is in the top block, where it scrolls away (it belongs in the sticky bar)")
@@ -7157,6 +7242,7 @@ def main():
         print("Node is not installed (no node on PATH): the guide's code is not checked")
         sys.exit(0)
     start = time.perf_counter()
+    docs = page.parent
     block, code = page_parts(page)
     data = json.loads(block)
     keys = range(len(moves.KEYS))
@@ -7164,10 +7250,46 @@ def main():
     strips = [(k, p) for k in keys for p in range(len(moves.PROGRESSIONS))]
     minors = [(k, m, level) for k in keys for m in moves.MINOR_FORMS for level in moves.LEVELS]
     request = {"code": code, "data": data, "cards": [[k, m.id, level] for k, m, level in cases], "strips": strips,
-               "minors": [[k, m.id, level] for k, m, level in minors], "shared": shared_files(page.parent)}
+               "minors": [[k, m.id, level] for k, m, level in minors], "shared": shared_files(docs)}
+
+    # Run independent Node/server checks side by side (heaviest first) while RUNNER and Python checks run
+    pool = ThreadPoolExecutor(max_workers=max(1, JOBS))
+    taps = pool.submit(check_taps, node, docs)
+    shapes_f = pool.submit(check_shapes_page, node, docs)
+    keys_f = pool.submit(check_keys_page, node, docs)
+    layouts_f = pool.submit(check_layouts_panel, node, docs)
+    move_f = pool.submit(run_move_figures, node, docs)
+    var_f = pool.submit(check_variations, node, page, data, code)
+    change_f = pool.submit(check_change_figure, node, docs)
+    mirror_f = pool.submit(check_mirror_figure, node, docs)
+    torus_f = pool.submit(check_torus_figure, node, docs)
+    region_f = pool.submit(check_region_figure, node, docs)
+    mode_player_f = pool.submit(check_mode_player, node, docs)
+    cycle_f = pool.submit(check_cycle_figure, node, docs)
+    tour_f = pool.submit(check_tour_figure, node, docs)
+    dance_f = pool.submit(check_dance_figure, node, docs)
+    tower_f = pool.submit(check_towers, node, docs)
+    first_f = pool.submit(check_first_tabs, node, docs)
+    home_f = pool.submit(check_home_lines, node, docs)
+    light_f = pool.submit(check_lights, node, docs)
+    relay_f = pool.submit(check_relay, node, docs)
+    key_f = pool.submit(check_key, node, docs)
+    arp_pad_f = pool.submit(check_arp_pads, node, docs)
+    rule_f = pool.submit(check_rule, node, docs)
+    pages_f = pool.submit(check_pages, node, docs)
+    sound_f = pool.submit(check_guide_sound, node, docs)
+    chords_f = pool.submit(check_guide_chords, node, docs)
+    theory_f = pool.submit(check_theory_pads, node, docs)
+    size_f = pool.submit(check_size, node, docs)
+    bar_f = pool.submit(check_appbar, docs)
+    tokens_f = pool.submit(check_tokens, docs)
+    modules_f = pool.submit(check_modules, node, docs)
+    served_f = pool.submit(check_served, ROOT / "docs")   # what the server serves: the repository's guides
+
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True,
                           text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
+        pool.shutdown(wait=False)
         print(done.stderr)
         sys.exit(f"the page's guideMusic failed in Node (code {done.returncode})")
     answer = json.loads(done.stdout)
@@ -7215,6 +7337,11 @@ def main():
         shown += [(where, moves.KEYS[k], c, g, moves.numeral(o)) for c, o, g in zip(chords, own, got["chords"], strict=True)]
         junctions += [(where, j, d, chords[j], chords[j + 1], g)
                       for j, (d, g) in enumerate(zip(moves.root_moves(m, level), got["junctions"], strict=True))]
+
+    panel_cases = [(k, m.at(level), f"{moves.KEYS[k]} {m.id} {level}", False) for k, m, level in cases]
+    panel_cases += [(k, moves.PROGRESSIONS[p].chords, f"{moves.KEYS[k]} {moves.PROGRESSIONS[p].name}", False) for k, p in strips]
+    panel_cases += [(k, minor_chords[(k, m.id, level)], f"{moves.KEYS[k]} minor {m.id} {level}", True) for k, m, level in minors]
+    panel_f = pool.submit(check_panel, node, docs, panel_cases, answer["cards"] + answer["strips"] + answer["minors"])
 
     bad = {kind: [] for kind in ("names", "numerals", "note names", "notes", "voicings")}
     for where, key, c, g, num in shown:
@@ -7371,38 +7498,35 @@ def main():
     ]
     passed.append(report("triad level", triad_bad, triad_n, f" ({len(answer['triads'])} of {n_moves} moves with triads alone; "
                          f"Home and two ways back in {len(keys)} keys; richer chords off at Triads)", args.verbose))
-    var_bad, var_n, var_extra = check_variations(node, page, data, code)
+    var_bad, var_n, var_extra = var_f.result()
     passed.append(report("variations", var_bad, var_n, f" ({var_extra})", args.verbose))
-    light_bad, light_n = check_lights(node, page.parent)
-    relay_bad, relay_n = check_relay(node, page.parent)
-    key_bad, key_n = check_key(node, page.parent)
-    arp_pad_bad, arp_pad_n = check_arp_pads(node, page.parent)
+    light_bad, light_n = light_f.result()
+    relay_bad, relay_n = relay_f.result()
+    key_bad, key_n = key_f.result()
+    arp_pad_bad, arp_pad_n = arp_pad_f.result()
     passed.append(report("lights", light_bad + relay_bad + key_bad + arp_pad_bad, light_n + relay_n + key_n + arp_pad_n,
                          f" (a guide's panel, an Exquis stand-in: {len(LIGHT_CHORDS)} chords, plugging, switching; the "
                          "messages and the notes left on; through the app: the posts, their order, the fallback to Web "
                          "MIDI, errors; the key on and off, None; an arpeggio's pads and Note Ons at its onsets, out at its end, cut by "
                          "the next chord or a stop, a block at once and out at its end)", args.verbose))
-    rule_bad, rule_n = check_rule(node, page.parent)
+    rule_bad, rule_n = rule_f.result()
     passed.append(report("light rule", rule_bad, rule_n, " (exquis_lights.messages against ExquisLink.lightMessages, "
                          "seeded pairs of note sets)", args.verbose))
-    page_bad, page_n = check_pages(node, page.parent)
-    sound_bad, sound_n = check_guide_sound(node, page.parent)
+    page_bad, page_n = pages_f.result()
+    sound_bad, sound_n = sound_f.result()
     passed.append(report("shared sound", page_bad + sound_bad, page_n + sound_n, " (the guides load guide_sound.js, "
                          "the live page and the guides one player, sound.js; the keyboard's switches are the panel's only; "
                          "the electric piano by default, a choice kept; the Sound menu on the player handed by the guides' loader, "
                          "with the smplr trial asked, none, without the site: the synth until the samples are decoded, never half and half)",
                          args.verbose))
-    chords_bad, chords_n = check_guide_chords(node, page.parent)
+    chords_bad, chords_n = chords_f.result()
     passed.append(report("chords menu", chords_bad, chords_n, " (the bar's Chords menu: block chords by default, exactly "
                          "as before; arpeggios chosen, stored, read by another page; a chord bass first then rising, "
                          "within half its length, every note to its end; one note and two as before; an arpeggio still "
                          "starting stopped by the next strike, a loop's next chord not)", args.verbose))
-    panel_cases = [(k, m.at(level), f"{moves.KEYS[k]} {m.id} {level}", False) for k, m, level in cases]
-    panel_cases += [(k, moves.PROGRESSIONS[p].chords, f"{moves.KEYS[k]} {moves.PROGRESSIONS[p].name}", False) for k, p in strips]
-    panel_cases += [(k, minor_chords[(k, m.id, level)], f"{moves.KEYS[k]} minor {m.id} {level}", True) for k, m, level in minors]
-    panel_bad, panel_n = check_panel(node, page.parent, panel_cases, answer["cards"] + answer["strips"] + answer["minors"])
-    theory_bad, theory_n = check_theory_pads(node, page.parent)
-    shapes_bad, shapes_n, layouts_run = check_layouts_panel(node, page.parent)
+    panel_bad, panel_n = panel_f.result()
+    theory_bad, theory_n = theory_f.result()
+    shapes_bad, shapes_n, layouts_run = layouts_f.result()
     passed.append(report("panel", panel_bad + theory_bad + shapes_bad, panel_n + theory_n + shapes_n, " (what each "
                          "chord hands the on-screen Exquis, and its key; the two scripts in Node, pad 0 placed; the guides "
                          "load it, no pad rule of their own; the theory guide's keyless figures keep the key on the pads; "
@@ -7432,28 +7556,28 @@ def main():
     passed.append(report("bands", bands_bad, bands_n, f" (the layouts guide's bandRows on {bands_size}: each direction's "
                          "sides in a row with both triangles on the device as pads.bands gives them, the whole regions "
                          "along the major thirds; the table filled from it)", args.verbose))
-    cycles_bad, cycles_n, cycles_size = check_cycle_figure(node, page.parent)
+    cycles_bad, cycles_n, cycles_size = cycle_f.result()
     passed.append(report("cycles", cycles_bad, cycles_n, f" (the theory guide's cycleFigure on {cycles_size}: the chords "
                          "of triads.cycle and the flips, the corners of each triangle and where they lie on the Tonnetz, the note kept and the note that "
                          "moves at each step, the notes, scale and count under the figure; drawn as buttons, Play once)",
                          args.verbose))
-    tours_bad, tours_n, tours_size = check_tour_figure(node, page.parent)
+    tours_bad, tours_n, tours_size = tour_f.result()
     passed.append(report("tours", tours_bad, tours_n, f" (the theory guide's tourFigure, tourGrid and tourArrow on "
                          f"{tours_size}: the chords of triads.tour from every chord, what each step says with the key "
                          "stretch of triads.key_stretch and its numerals, the 24 chords once on a patch that no tour "
                          "moves, each arrow across the side of the notes kept; drawn as buttons, Play once)", args.verbose))
-    dance_bad, dance_n, dance_size = check_dance_figure(node, page.parent)
+    dance_bad, dance_n, dance_size = dance_f.result()
     passed.append(report("dance", dance_bad, dance_n, f" (the theory guide's danceFigure on {dance_size}: the ring of "
                          "triads.ring, the 48 lines of triads.neighbours, the chords one half step from the one clicked, "
                          "the way of triads.path between two and its half steps; drawn as buttons, the way played)",
                          args.verbose))
-    tower_bad, tower_n, tower_size = check_towers(node, page.parent)
+    tower_bad, tower_n, tower_size = tower_f.result()
     passed.append(report("towers", tower_bad, tower_n, f" (the theory guide's towerFigure, towerGrid, prismFigure and "
                          f"prismSolid on {tower_size}: the ring of triads.dim_ring, its 48 lines, the way of "
                          "triads.octa_path and its lines; the 24 triads on the grid, each on its diminished seventh "
                          "chord's line; the square antiprism's notes, faces, edges and far chord, flat, on the Tonnetz and "
                          "as a regular solid; drawn as buttons, played)", args.verbose))
-    move_run = run_move_figures(node, page.parent)
+    move_run = move_f.result()
     moves_bad, moves_n, moves_size = check_move_figure(move_run)
     passed.append(report("moves", moves_bad, moves_n, f" (the theory guide's moveFigure on {moves_size}: the chord "
                          "triads.FLIPS or MORE lands on, the notes kept, each note's move adding up to triads.half_steps, "
@@ -7472,7 +7596,7 @@ def main():
                          "at any angle; the eight faces of triads.faces, corners pairwise joined and on three axes, the "
                          "chord's and H's opposite; painted back to front, never a face and its opposite both in front; "
                          "drawn as buttons, turned by a drag)", args.verbose))
-    mirror_bad, mirror_n, mirror_size = check_mirror_figure(node, page.parent)
+    mirror_bad, mirror_n, mirror_size = mirror_f.result()
     passed.append(report("mirror", mirror_bad, mirror_n, f" (the theory guide's mirrorFigure on {mirror_size}: each "
                          "chord of the loop on a triangle holding its notes, its twin triads.mirror's on the half turn of "
                          "it about the middle of two notes pitch.reflect swaps; the key's mode where modes.mirror_mode "
@@ -7480,7 +7604,7 @@ def main():
                          "against modes.same_home_mode, home_chord_mirror, borrowing, slide; what lights while each "
                          "chord and twin sounds, and the style that draws it lit; the clock; negative harmony with the "
                          "home chord's fifth; drawn, the twelve mirrors and P, L, R)", args.verbose))
-    change_bad, change_n, change_size = check_change_figure(node, page.parent)
+    change_bad, change_n, change_size = change_f.result()
     passed.append(report("change", change_bad, change_n, f" (the theory guide's changeFigure on {change_size}: the 23 "
                          "others grouped as triads.ranked groups them under each measure, each with the notes kept, half "
                          "steps, largest voice, flips, steps with fifths and their way, short name and voices of triads, theory.numeral in the key and "
@@ -7489,12 +7613,12 @@ def main():
                          "steps the nine of triads.near with change_label's names, each the nearest copy round the copy "
                          "of the chord nearest the tap whose zone fits the box, as cc_zone finds them; docs/move_counts.js "
                          "has move_count's rows, and the earlier figures' \"Heard in\" numbers are its own)", args.verbose))
-    taps_bad, taps_n, taps_size = check_taps(node, page.parent)
+    taps_bad, taps_n, taps_size = taps.result()
     passed.append(report("taps", taps_bad, taps_n, f" (the theory guide's figures pressed in happy-dom, {taps_size}: a tap "
                          "plays the one chord tapped, a press not marked data-seq at most one; the key's home chord marked "
                          "on every drawing after each; a tap, play or go leaves the grid, a tap in #cc-fig the chord you "
                          "are on; with arpeggios, each chord bass first then rising within half its length, ending together)", args.verbose))
-    shapes_runs = check_shapes_page(node, page.parent)
+    shapes_runs = shapes_f.result()
     for kind, what in (("shapes", "every shape on every root against shapes.py: notes, names, same notes, triads inside, twin, "
                         "mirror; the drawing of shapes.footprint on the key's patch, nearest the place asked"),
                        ("sevenths", "the others of shapes.ranked under each measure, with notes kept, half steps, largest voice, "
@@ -7503,7 +7627,7 @@ def main():
                         "key's sevenths")):
         bad_, n_, size_ = shapes_runs[kind]
         passed.append(report(kind, bad_, n_, f" (docs/shapes.html on {size_}: {what}; one grid per key)", args.verbose))
-    keys_runs = check_keys_page(node, page.parent)
+    keys_runs = keys_f.result()
     for kind, what in (("key modes", "every mode on every home note after each mode, against modes.py: the notes, the strip of "
                         "fifths (line_degree), the window and its centre (mode_window, line_centre), the note changed and "
                         "the step along the chain at the window's ends (changed, chain_step), the characteristic note and "
@@ -7519,13 +7643,13 @@ def main():
                         "drag without scrolling, every element the script names is in the page")):
         bad_, n_, size_ = keys_runs[kind]
         passed.append(report(kind, bad_, n_, f" (docs/keys.html on {size_}: {what})", args.verbose))
-    torus_bad, torus_n, torus_size = check_torus_figure(node, page.parent)
+    torus_bad, torus_n, torus_size = torus_f.result()
     passed.append(report("torus", torus_bad, torus_n, f" (the theory guide's torusFigure on {torus_size}: the 24 triads "
                          "once, each on its square of triads.torus_cell with its notes at the places of triads.torus_note, "
                          "the chord chosen and its triads.cycle lit; each side one step, the pair's circles bold; the notes "
                          "of the places, 12 once glued; flat, the Tonnetz's steps; painted back to front; the words; drawn, "
                          "the slider and the pairs)", args.verbose))
-    region_bad, region_n, region_size = check_region_figure(node, page.parent)
+    region_bad, region_n, region_size = region_f.result()
     passed.append(report("regions", region_bad, region_n, f" (the theory guide's regionFigure on {region_size}: the 61 "
                          "pads with their notes, the region, where a note may come by a swap on the pads and from which "
                          "pad, why the others cannot, the chords whole, the width, as regions.py says; the words of a "
@@ -7535,13 +7659,13 @@ def main():
                          "once on the grid, the lines of major thirds in the ring's order, each triangle on its "
                          "augmented triad's line, its P and L across the other sides, each line's triangles its region, "
                          "each strip a P and L cycle; both drawings lit by one click)", args.verbose))
-    first_bad, first_n, first_size = check_first_tabs(node, page.parent)
+    first_bad, first_n, first_size = first_f.result()
     passed.append(report("first tabs", first_bad, first_n, f" (the first tabs' own figures on {first_size}: Notes' "
                          "keyClock, the key's notes as scales.pcs gives them from its home, its home and its line; Chords' "
                          "triadFigure, each triad's notes as pitch.chord_notes, named and placed, and keyRow, the key's "
                          "chords as modes.chords_on; Loops' loopIn, a loop's chords and numerals as theory.numeral; Richer chords' "
                          "seventhPair and bassPair, the triad and its seventh, the same notes over two basses, as shapes.py)", args.verbose))
-    home_bad, home_n, home_size = check_home_lines(node, page.parent)
+    home_bad, home_n, home_size = home_f.result()
     passed.append(report("home lines", home_bad, home_n, f" (the theory guide's loopLines on {home_size}: Tagg's line "
                          "as loop_shape.positions_line, the shape and where it arrives as loop_shape.describe's tail; "
                          "the readouts show the positions line first)", args.verbose))
@@ -7549,34 +7673,35 @@ def main():
     passed.append(report("modes", modes_bad, modes_n, f" (the layouts guide's modeSweep on {modes_size}: the notes "
                          "needed, each row place's missing notes, the one place on the tilted Tonnetz and how it sits "
                          "in the complete range; the figure drawn from it, its numbers not typed)", args.verbose))
-    sweep_bad, sweep_n, sweep_size = check_mode_player(node, page.parent)
+    sweep_bad, sweep_n, sweep_size = mode_player_f.result()
     passed.append(report("sweep", sweep_bad, sweep_n, f" (the layouts guide's player of the modes in Node: {sweep_size}; "
                          "each mode and the sweep, their notes, keys, pads lit and timing, the player at rest after; "
                          "stopped by the same button, stopAll, a card (its loop as shapes, the on-screen Exquis on the "
                          "Tonnetz; switched to smooth while it plays), the menu; another "
                          "mode, a card stopped, pads tapped)",
                          args.verbose))
-    size_bad, size_n = check_size(node, page.parent)
+    size_bad, size_n = size_f.result()
     passed.append(report("panel size", size_bad, size_n, " (the panel's size within its placement's limits, what "
                          "is stored)", args.verbose))
-    bar_bad, bar_n = check_appbar(page.parent)
+    bar_bad, bar_n = bar_f.result()
     passed.append(report("app header", bar_bad, bar_n, " (the top block of the guides: pages.css's header "
                          "rules in guide.css, home.html's menu; the same in the three and the page of proofs, first in "
                          "<body>; guide.css and the stored theme in <head>; outside the app; the column's room; the "
                          "sticky bar under it with the page's key and the Sound menu, its height in --guide-bar-h; none "
                          "on the page of proofs)", args.verbose))
-    tokens_bad, tokens_n = check_tokens(page.parent)
+    tokens_bad, tokens_n = tokens_f.result()
     passed.append(report("tokens", tokens_bad, tokens_n, " (tokens.css: the app's and the guides' palettes, light and "
                          "both darks the same, the app's on its parts inside a guide, the fonts; defined once, nowhere "
                          "else; every custom property read is a token or the file's own; linked first by every page)",
                          args.verbose))
-    modules_bad, modules_n = check_modules(node, page.parent)
+    modules_bad, modules_n = modules_f.result()
     passed.append(report("modules", modules_bad, modules_n, " (theory.js, util.js and sound.js as ES modules: the live page's "
                          "module script imports them and the panel and sets no globals, sound.js alone touches nothing "
                          "on load; the guides import "
                          "them served, published, neither, from disk a line saying how to open them; the import maps to "
                          "the copy of Lit; the three servers send them, Lit and smplr as text/javascript)", args.verbose))
-    served_bad, served_n = check_served(ROOT / "docs")   # what the server serves: the repository's guides
+    served_bad, served_n = served_f.result()
+    pool.shutdown()
     passed.append(report("served", served_bad, served_n, " (study_web.py on a spare port: the guides' files and "
                          "guide.css, the app's mark on the pages, the refusals, /api/lights with a stand-in output, the live page through the relay)",
                          args.verbose))

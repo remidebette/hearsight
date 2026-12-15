@@ -206,6 +206,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import guide_sounds  # noqa: E402
+import search_memo  # noqa: E402
+search_memo.keep()
 from hearsight import modes, pads, scales, theory  # noqa: E402
 from hearsight.harmony import FLAT_MAJOR, TONALITY_NAMES  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, LETTERS, MINOR_THIRD, SHARP_NAMES, TRIAD_QUALITY,  # noqa: E402
@@ -1673,7 +1675,9 @@ def sound_expected(req):
                     "synth": {"how": "synth", "made": synth_nodes(69, 10.75, 1, 0.12, PAGE_VOICE)},
                     "early": {"how": "late", "then": sample_nodes("B7", 10.75, 1, 0.06, 0.2)},
                     "lateBy": {"how": "late", "then": sample_nodes("A0", 10.5, 0.7, 0.06, 0.2)}},
-        "outside": {"how": "synth", "made": synth_nodes(30, 10, 1, 0.12, PAGE_VOICE)},
+        # the nearest note held, up to an octave away (A0, 9 half steps below), played faster; further, the synth
+        "outside": {"how": "sample", "made": [dict(sample_nodes("A0", 10, 1, 0.06, 0.2)[0], rate=2 ** (9 / 12)), *sample_nodes("A0", 10, 1, 0.06, 0.2)[1:]],
+                    "far": {"how": "synth", "made": synth_nodes(5, 10, 1, 0.12, PAGE_VOICE)}},
         "bad": {"how": "late", "then": 0, "again": "synth", "load": False},
         "load": {"has": False, "loaded": True, "after": True},
         "stopped": {"how": "late", "then": 0},
@@ -1753,7 +1757,7 @@ SOUND_LABELS = {
     "loading": "a note of an instrument still downloading: silent",
     "decoded": "a decoded note: its sample at once (ahead 0), its level, its fade",
     "delayed": "a note given ahead of its time: at its time, sampled, on the synth, decoded before it or after it (shorter)",
-    "outside": "a note outside the instrument's range: the synth",
+    "outside": "a note outside the instrument's range: the nearest note held, up to an octave away, at the note's pitch; further, the synth",
     "bad": "a note that does not decode: nothing then, the synth after",
     "load": "load() and has()",
     "stopped": "a note still decoding when stop() comes: silent",

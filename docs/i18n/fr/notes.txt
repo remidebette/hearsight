@@ -19,13 +19,13 @@ en: <a href="#about">About these guides</a>
 fr: <a href="#about">À propos de ces guides</a>
 
 en: Twelve notes, repeating every octave. Tap the clock to hear them.
-fr: Douze notes, qui reviennent à chaque octave. Touche l’horloge pour les entendre.
+fr: Douze notes, qui reviennent à chaque octave. Joue sur l’horloge pour les entendre.
 
 en: Twelve notes round a clock
 fr: Douze notes sur une horloge
 
 en: The twelve notes round a clock, a half step apart; tap a note to hear it
-fr: Les douze notes sur une horloge, de demi-ton en demi-ton ; touche une note pour l’entendre
+fr: Les douze notes sur une horloge, de demi-ton en demi-ton ; joue une note pour l’entendre
 
 en: Play all twelve
 fr: Jouer les douze
@@ -70,10 +70,10 @@ en: Jump up by fifths (C, G, D, A…) and you hit all twelve notes. On this <str
 fr: Saute de quinte en quinte (C, G, D, A…) et tu traverses les douze notes. Sur ce <strong>cycle des quintes</strong>, les sept notes d’une tonalité sont côte à côte.
 
 en: The twelve notes round the circle of fifths; tap a note to hear it
-fr: Les douze notes sur le cycle des quintes ; touche une note pour l’entendre
+fr: Les douze notes sur le cycle des quintes ; joue une note pour l’entendre
 
 en: <strong class="fig-n">Figure 3</strong> <b class="cap">Try</b> tap C, G, D, A along the lit arc.<br><b class="cap cap-ear">Listen for</b> do notes a fifth apart feel closer than notes a half step apart?
-fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> touche C, G, D, A le long de l’arc allumé.<br><b class="cap cap-ear">Écoute</b> deux notes à une quinte sonnent-elles plus proches que deux notes à un demi-ton ?
+fr: <strong class="fig-n">Figure 3</strong> <b class="cap">Essaie</b> joue C, G, D, A le long de l’arc allumé.<br><b class="cap cap-ear">Écoute</b> deux notes à une quinte sonnent-elles plus proches que deux notes à un demi-ton ?
 
 en: More: how the code counts notes
 fr: En détail : comment le code compte les notes
@@ -100,7 +100,7 @@ en: Transcriptor names chords, reads them in a key and describes the shape of a 
 fr: Transcriptor nomme les accords, les situe dans une tonalité et décrit la forme d’une boucle. Ces guides montrent la petite géométrie derrière tout ça, sur le Tonnetz et les pads de l’Exquis, avec tes premiers accords (C, Am, F, G).
 
 en: Click any triangle or chord to hear it. The key, the sound and how chords are played (Chords: block chords, or arpeggios, each note in turn from the bass up and ringing on, to pick out each note of a chord) are in the bar at the top. Each “More” holds the explanations, each <span class="i-mark" aria-hidden="true">i</span> the sources.
-fr: Touche n’importe quel triangle ou accord pour l’entendre. La barre du haut règle la tonalité, le son et le mode de jeu (accords plaqués ou arpèges). Les sections « En détail » donnent les explications, les <span class="i-mark" aria-hidden="true">i</span> les sources.
+fr: Joue n’importe quel triangle ou accord pour l’entendre. La barre du haut règle la tonalité, le son et le mode de jeu (accords plaqués ou arpèges). Les sections « En détail » donnent les explications, les <span class="i-mark" aria-hidden="true">i</span> les sources.
 
 en: More: what the page rests on
 fr: En détail : sur quoi repose cette page

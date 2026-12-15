@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 // The guides as one site (docs/guide_site.js): the journey's pages read as HTML, no script run.
 // - Every page of the journey (GuideSite.JOURNEY) and the Exquis layouts begin with the same top block, but for the
-//   one marked current: the tabs in the journey's order, each one word, its plain name and its classic term in its title, its
-//   own tab current; the Tools menu after them (the app's live listener and study mode, the line said outside the app,
+//   one marked current: the Tonnetz game's tab (tonnetz.html, GuideSite.GAME), then the Docs menu holding the journey's
+//   pages in order but the tutorial (start.html: the site's name leads to it), each one word, its plain name and its classic term in its title, its own entry current;
+//   the Tools menu after them (the app's live listener and study mode, the line said outside the app,
 //   then GuideSite.TOOLS).
 // - Previous and Next at the foot of each page of the journey, in the tabs' order (none before the first, none after
 //   the last).
@@ -24,7 +25,7 @@ const G = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nr
 const pages = G.JOURNEY.map((p) => p[0]);
 // a page's HTML, its stylesheets left out (happy-dom would fetch them)
 const parse = (name) => new DOMParser().parseFromString(readFileSync(join(DOCS, name), "utf-8").replace(/<link [^>]*>/g, ""), "text/html");
-const docs = Object.fromEntries([...pages, "layouts.html"].map((p) => [p, parse(p)]));
+const docs = Object.fromEntries([...pages, G.TONNETZ, "layouts.html"].map((p) => [p, parse(p)]));
 // The ids the old theory.html held (its own parts, then the ones it already sent on to change.html, chains.html and
 // loops.html when sections 2 and 3 got pages of their own)
 const THEORY_IDS = ["clock", "f1-t", "ah-strong", "ah-weak", "guide-pages", "exquis", "f5-t", "f6-t", "best-layout",
@@ -38,14 +39,20 @@ describe("the top block", () => {
     const blocks = Object.entries(docs).map(([p, d]) => [p, d.querySelector("body > .guide-top").outerHTML.replace(/ aria-current="page"/g, "")]);
     for (const [p, b] of blocks) expect(b, p).toBe(blocks[0][1]);
   });
-  it("holds the tabs in the journey's order, each one word, its name and its term its title, its own current", () => {
+  it("holds the Tonnetz game's tab, then the Docs menu with the journey's pages but the tutorial in order, each one word, its name and its term its title, its own current", () => {
+    const title = ([, n, s]) => n + (s ? ": " + s : "");
     for (const [p, d] of Object.entries(docs)) {
       const tabs = [...d.querySelectorAll(".guide-row nav.guides > a")];
-      expect(tabs.map((a) => a.getAttribute("href")), p).toEqual(pages);
-      expect(tabs.map((a) => [text(a), a.getAttribute("title")]), p).toEqual(G.JOURNEY.map(([, n, s, w]) => [w, n + (s ? ": " + s : "")]));
+      const tz = G.GAME;
+      expect(tabs.map((a) => [a.getAttribute("href"), text(a), a.getAttribute("title")]), p).toEqual([[G.TONNETZ, tz[3], title(tz)]]);
+      const menu = [...d.querySelectorAll(".guide-row nav.guides > details.guide-docs:not([open]) > .gt-menu > a")];
+      expect(text(d.querySelector(".guide-row nav.guides > details.guide-docs > summary")), p).toBe("Docs");
+      expect(menu.map((a) => [a.getAttribute("href"), text(a), a.getAttribute("title")]), p).toEqual(G.DOCS.map((j) => [j[0], j[3], title(j)]));
+      expect(G.DOCS.map(([q]) => q)).toEqual(pages.filter((q) => q !== "start.html"));
       for (const [, , , w] of G.JOURNEY) expect(w, w).toMatch(/^\S+$/);
       const current = [...d.querySelectorAll('.guide-top [aria-current="page"]')].map((a) => a.getAttribute("href"));
-      expect(current, p).toEqual(["/docs/start.html", p]);
+      // the tutorial has no tab: the site's name leads to it
+      expect(current, p).toEqual(p === "start.html" ? ["/docs/start.html"] : ["/docs/start.html", p]);
     }
   });
   it("ends with the Tools menu: the app's two, the line said outside it, the guides' tools", () => {
@@ -58,7 +65,7 @@ describe("the top block", () => {
     }
   });
   it("loads docs/guide_site.js in <head>", () => {
-    for (const p of [...pages, "layouts.html", "theory.html"]) expect(readFileSync(join(DOCS, p), "utf-8").split("</head>")[0], p).toContain('<script src="guide_site.js"></script>');
+    for (const p of [...pages, G.TONNETZ, "layouts.html", "theory.html"]) expect(readFileSync(join(DOCS, p), "utf-8").split("</head>")[0], p).toContain('<script src="guide_site.js"></script>');
   });
 });
 

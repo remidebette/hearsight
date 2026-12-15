@@ -179,3 +179,11 @@ some proofs list, and `spec_test.py` then says so. Then from this folder:
     lake env lean Statements.lean   # prints what is stated, as in statements.tsv (a few seconds)
 
 or, from the repository root, `uv run scripts/spec_test.py`, which does all three and compares.
+
+## The bridge to Mathlib (`spec/bridge/`)
+
+This project stays core Lean. `spec/bridge/` is a second, optional one that requires this one, the
+music-conjectures repository and Mathlib (through it): `Bridge.lean` shows that some definitions here are
+special cases of definitions proved on there, so the general theorems apply to them (the scales maximally
+even on every clock, the loop shapes' strong move, the pile of `Waiting.lean` closing exactly on what its
+grammar derives). Build it with `cd spec/bridge; lake build`; the first build downloads Mathlib's cache.

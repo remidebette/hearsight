@@ -139,8 +139,8 @@ the octave, quarter tones).
   The theory guide's JSON blocks `loop-rule` (in `loops.html`, its `best_layouts` in `change.html`) hold counts and
   sample loops only (checked by `scripts/theory_props_test.py`).
 - **Notes and distances stay apart.** Use `PitchClass`, `Interval`, `up(note, distance)` and
-  `between(low, high)` from `hearsight/pitch.py`; never add two notes. `uv run mypy` must stay clean
-  on the modules listed in `pyproject.toml`.
+  `between(low, high)` from `hearsight/pitch.py`; never add two notes. `uv run scripts/types_test.py` (ty and ruff, as strict
+  as mypy's strict mode was) must stay clean on the modules listed in `pyproject.toml`.
 - **No new bare 12.** In theory code, wrap with `up` and `between`, not with `% 12`. A fact that
   depends on there being 12 notes (the strong root moves, the chord and scale tables, the pads'
   steps, note names) says so where it is defined; a fact that does not is written without the 12
@@ -150,7 +150,7 @@ the octave, quarter tones).
   `spec/lean/README.md`) so a later move to it is mechanical. Adding Mathlib is a download of
   several GB: ask first, and put that work in a second, optional Lean project.
 - **Checks before and after** a change to theory code: `scripts/quick_check.py` (about 30 s, no
-  GPU) runs 14 checks: `uv run mypy`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
+  GPU) runs 14 checks: `scripts/types_test.py`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
   `scripts/theory_libs_test.py`, the loop shape and scale tests and `scripts/theory_snapshot.py
   --check` (behaviour unchanged, or each difference explained, then `--accept`: the digests file
   changes in the same commit as the behaviour), `scripts/theory_js_test.py` (the browser's music theory,
@@ -168,7 +168,7 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1021 mistakes, about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1043 mistakes, about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules
@@ -179,10 +179,17 @@ the octave, quarter tones).
   rendered songs are fine.
 - The git hooks check this on every commit and push (`.githooks/`, `git config core.hooksPath
   .githooks` once per clone): `scripts/commit_guard.py` on the staged changes and the message, the
-  quick checks before a push. Run `commit_guard.py --range main..BRANCH` before merging a branch.
+  quick checks the pushed changes concern before a push (`quick_check.py --push`; all of them for a push to main,
+  `HEARSIGHT_ALL_CHECKS=1` for all on a branch; a check whose files are as when it last passed is not run again,
+  `--fresh` runs it). Run all of them before a milestone or a merge. Run `commit_guard.py --range main..BRANCH` before merging a branch.
   Never skip them with `--no-verify` without the user's go-ahead. The terms it looks for live in
   the private folder (the song folders, `<private>/private_terms.txt`), never in the repository.
 
+- **Other languages.** Every page and script string shown on the site is translated in `docs/i18n/<lang>/` (method in
+  `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow
+  that language's own rules, `docs/i18n/<lang>/README.md` (in French: *tu* in prose, the infinitive on buttons, menus
+  and level titles, French typography, note names as letters) and its words for each notion, `docs/i18n/terms.tsv`.
+  A script's string is the literal first argument of `t(...)`, or it is not found.
 - No reproduction of copyrighted material: no song lyrics, no published scores or chord charts. For
   reference charts, the user types their own from a source they own (planned: bars + chords file
   and an aligner).

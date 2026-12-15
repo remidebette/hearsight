@@ -16,6 +16,7 @@ what comes next.
 | Tool | State | Next (one thread each) |
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
+| Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
 | Composing | The sketchpad (`docs/sketch.html`, Tools menu: a loop of your own on the map of chords, its moves, readings and what to try) and "another progression from one" in the chord moves guide; not yet heard | Listening to the sketchpad with the user; a loop played in from the Exquis |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
@@ -24,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1021 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 14 quick checks; 1043 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -33,6 +34,7 @@ Read the status above, then only the sections of your tool (find them by their h
 | Tool | Sections |
 |---|---|
 | Guides, theory code, spec | "Post-transcription logic on perfect notes" (from "Four chords in another order"; "Still open on the theory code, the spec and the guides" with the theory entries; the catalogue of chord moves; "Pad layouts"); `spec/lean/README.md`; `docs/proofs.html` ("Proved, tested, or neither") |
+| Tonnetz game | "The Tonnetz game"; `docs/i18n/fr/README.md` for its French |
 | Pad layouts, Exquis link | D. Display and instrument ("Still open on the keyboard's key"); "Pad layouts"; `exquis/README.md` |
 | Keys mode | A. Keys mode; "Live capture + live piano notes"; "Live chords, beats, loop and key" |
 | Band mode | B. Band mode; E. Models and measurement (Model habits) |
@@ -177,7 +179,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1021 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1043 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1504,7 +1506,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1021 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1043 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1588,12 +1590,15 @@ author's published script. Ours, not his: reading the motion by the chord's root
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1021 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1043 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
 
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
+1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
+   new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
+   stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
 1. **Chord moves, "Making another progression from one"**: from each start of the menu, pick a chord, take a
    step of each heading (add in front of it, put in its place, start the loop on it), Play after each; then
    chords typed by name ("Cmaj7 Fmaj7", "D7 Dm7 G7 Cmaj7", a loop, a minor key). Does each result sound like
@@ -2229,6 +2234,70 @@ a major third, up-left a minor third) and the Tonnetz one (right a fifth), both 
   in a row" for the bands.
 - [ ] To discuss: whether the live page shows the shape of the chord heard on the pads; the rigid mirror gives a
   third layout (up-right +4, up-left +1), not the Tonnetz one.
+
+### The Tonnetz game (`docs/tonnetz.html`)
+
+**Where it sits.** The site is a short tutorial (Start, the home page) that forks at its last step into the game (the
+Tonnetz tab, marked "beta" on every link to it) or the docs (the journey's tabs, grouped in the Docs menu; the grid of
+chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
+
+**Organisation.**
+- The home screen, top to bottom: the options (difficulty Easy / Medium / Hard, key, scale shown), **Just play**, then
+  the chapters as cards (how many of their levels are done fills each card's circle), then Review and Train my ear
+  (coming). A chapter opens on its own screen (`#chapter-N`, kept on reload) with its levels and a way back; back from
+  a level returns to its chapter.
+- Chapter 1, Intervals: half steps up, down; octaves up, down; Quiz; fifths, major thirds, minor thirds (each up, then
+  down: one direction per level, never mixed); Play a tune; Chapter 1 quiz.
+- Chapter 2, Chords: power chords (a note and its fifth), two notes together (a fifth, major third or minor third:
+  the grid's sides); major chords, minor chords; Quiz; Major or minor? (by ear, only the root lit); thirds of chords,
+  fifths of chords (which chord has this note as its third / fifth); Around one note (root, third or fifth); Play a
+  chord progression; Chapter 2 quiz. Chords are the grid's triangles, which answer taps only in chord levels.
+- Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
+- **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
+  its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
+  transpose; each arrow moves the window the way it points, a fifth higher to the right), and ↺ brings it back to the key's grid; a hold on ☆ keeps the place as the favourite (kept with the progress), a tap
+  on ★ goes back to it; pitch goes with the grid (no octave
+  fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
+  files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
+- On a wide screen the grid sits beside a column of words and buttons: the same 7 rows, drawn larger (triangles
+  wider apart, at most 1.75 times, 840 by 651 px), its circles and names at their usual size (1.25 px a unit). The
+  room left round it is for a bigger grid (more rows or columns) later.
+- Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
+  the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
+  builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
+- A note's circle is small unless it carries a name (Easy, or a note asked, played or shown); a wider unseen ring
+  takes the taps.
+
+**Mechanics.**
+- A level: a Show (the step played along the grid, arrows drawn as the notes sound), then 5 questions (a quiz 10).
+  Easy questions first (the step twice from a sure place, then the wrap round the grid's edge, then random).
+- The grid never moves: each dot has one fixed pitch, rising to the right and upwards (MIDI = home + 7i + 4(j − 3));
+  an answer counts only at the asked height. Half steps and octaves go round the top and bottom edges.
+- Right answers green, wrong red; every sound is lit on the grid. After a wrong answer the action button offers "Back to
+  the lesson?" (never forced); a missed question comes back after it; a level or quiz left halfway resumes, reload
+  included.
+- Score: a quiz passes at 8 of 10; each level keeps its best first-try score as a ring round its circle, reset by ↺
+  (tapped twice).
+- Locks: quizzes are always open (a shortcut for those who know). Each chapter's lessons are open up to its first
+  quiz; a lesson after a quiz of its own chapter opens once that quiz, or a later one, is passed, or every lesson
+  before it is done. Passing a later quiz counts for the earlier ones.
+- Difficulty: Easy names every note and lights the key's scale; Medium names the notes played and lights the scale;
+  Hard rings only the home note and names only the note asked. "Scale shown" picks the key's own or any scale of
+  `Theory.TABLES.scales`, used everywhere in the game (Easy and Medium).
+- Focus: the site's menus and the key bar hide behind ⚙; a level fits one screen. Progress, mode, scale and runs are
+  kept in localStorage `hearsight.game`.
+- Tunes (public-domain melodies) are played at their exact height; progressions take any copy of a chord. Neither
+  goes into quizzes.
+
+**Installable app (PWA).** The site builds a manifest per language (opening on the game, icons drawn by `scripts/app_icons.mjs`) and
+one service worker, `sw.js` (`scripts/build_guides.mjs`, `writeApp`): the game, Start and the samples are kept from
+the install on, every other page once opened; pages are fetched first when online. Not yet tried on a phone.
+
+**Not yet heard**: the whole game; Major or minor?; the resampled top C. **Known**: key spelling can show D♭ where
+C♯ is meant in third questions.
+
+**Next**: Review (spaced repetition, Leitner boxes 0/1/3/7/21 days); Train my ear; Chapter 3, chord moves (P, L, R);
+composing endings; the Exquis lights following the difficulty.
 
 ### Keys mode on perfect notes and the study pages
 

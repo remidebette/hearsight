@@ -1220,7 +1220,11 @@ async function sound(code, page, req) {
     ctx.currentTime = 10;
     out.delayed.lateBy.then = made(ctx, at);
     at = ctx.nodes.length;
-    out.outside = { how: p.play(s, 30, 1, lv), made: made(ctx, at) };
+    out.outside = { how: p.play(s, 30, 1, lv) };
+    await soundSettle();
+    out.outside.made = made(ctx, at);
+    at = ctx.nodes.length;
+    out.outside.far = { how: p.play(s, 5, 1, lv), made: made(ctx, at) };
     at = ctx.nodes.length;
     out.bad = { how: p.play(s, 62, 1, lv) };
     await soundSettle();

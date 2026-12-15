@@ -32,6 +32,7 @@ import MusicSpec.Tours
 import MusicSpec.UTT
 import MusicSpec.KeyNear
 import MusicSpec.Regions
+import MusicSpec.Waiting
 
 /-!
 # MusicSpec

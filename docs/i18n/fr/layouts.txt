@@ -97,7 +97,7 @@ en: In the Exquis app, pick <strong>Isomorphic</strong>, set <strong>3st = 4</st
 fr: Dans l’app Exquis, choisis <strong>Isomorphic</strong>, règle <strong>3st = 4</strong> et <strong>4st = 7</strong>, puis <strong>tourne le clavier de 60° dans le sens horaire</strong> (pad 0 à gauche). Résultat : 61 notes uniques sur près de six octaves, triades majeures pointe en haut, mineures pointe en bas. <span class="tag lean">démontré</span>
 
 en: The complete range of the tilted Tonnetz<small>the device held turned 60° clockwise; tap a pad to hear it</small>
-fr: Étendue complète du Tonnetz incliné<small>tourné de 60° dans le sens horaire ; touche un pad pour l’entendre</small>
+fr: Étendue complète du Tonnetz incliné<small>tourné de 60° dans le sens horaire ; joue un pad pour l’entendre</small>
 
 en: The tilted Tonnetz's pads, green inside its complete range, red outside it
 fr: Les pads du Tonnetz incliné, en vert dans son étendue complète, en rouge en dehors
@@ -115,7 +115,7 @@ en: gap (no pad)
 fr: manquante (sans pad)
 
 en: The seven modes in one sweep<small>tap a mode to hear it, or hit Play the sweep</small>
-fr: Les sept modes d’une traite<small>touche un mode ou clique sur Jouer le parcours</small>
+fr: Les sept modes d’une traite<small>joue un mode ou clique sur Jouer le parcours</small>
 
 en: Play one mode
 fr: Jouer un mode
@@ -217,7 +217,7 @@ en: From the Exquis layout to the Tonnetz layout
 fr: De la disposition Exquis à la disposition Tonnetz
 
 en: Drag the slider or tap a layout; tap any note to trace it.
-fr: Glisse le curseur ou choisis une grille ; touche une note pour la suivre.
+fr: Glisse le curseur ou choisis une grille ; choisis une note pour la suivre.
 
 en: Why half steps and fifths swap
 fr: Pourquoi demi-tons et quintes s’échangent
@@ -283,7 +283,7 @@ en: 5. Chord shapes on the grid
 fr: 5. Les formes d’accords sur la grille
 
 en: Every chord keeps one hand shape from any root. Tap any card to hear it and light it on the Instrument panel.
-fr: Chaque accord garde une seule forme quelle que soit sa fondamentale. Touche une carte pour l’entendre et l’allumer sur l’Instrument.
+fr: Chaque accord garde une seule forme quelle que soit sa fondamentale. Joue une carte pour l’entendre et l’allumer sur l’Instrument.
 
 en: On the Tonnetz, major triads are up-triangles and minor triads down-triangles. On upright Exquis, no three touching pads form a triad: every touching triangle contains a half step. <span class="tag lean">proved</span>
 fr: Sur le Tonnetz, les triades majeures pointent en haut et les mineures en bas. Sur l’Exquis droit, aucun trio de pads contigus ne forme de triade : tout triangle contient un demi-ton. <span class="tag lean">démontré</span>
@@ -298,7 +298,7 @@ en: 6. Progressions on each layout
 fr: 6. Des grilles sur chaque disposition
 
 en: Tap any chord, mini-shape, or Play button to hear common progressions on both layouts at once.
-fr: Touche un accord, une vignette ou Jouer pour comparer les grilles classiques sur les deux dispositions.
+fr: Joue un accord, une vignette, ou clique sur Jouer pour comparer les grilles classiques sur les deux dispositions.
 
 en: How the progressions' chords are played
 fr: Comment sont joués les accords des grilles
@@ -472,7 +472,7 @@ en: a choice, not a result. Another voicing or another copy of a note is as good
 fr: un choix, pas un résultat. Une autre disposition ou un autre exemplaire d’une note sont une aussi bonne façon de jouer l’accord
 
 en: How a card sounds when tapped: on the pads of its shape, in the layout the on-screen Exquis shows; two octaves above pad 0 when every note of the chord is then on a pad of the device, else one
-fr: Comment sonne une carte touchée : sur les pads de sa forme, dans la disposition que montre l’Exquis à l’écran ; deux octaves au-dessus du pad 0 quand chaque note de l’accord est alors sur un pad de l’instrument, sinon une
+fr: Comment sonne une carte jouée : sur les pads de sa forme, dans la disposition que montre l’Exquis à l’écran ; deux octaves au-dessus du pad 0 quand chaque note de l’accord est alors sur un pad de l’instrument, sinon une
 
 en: a choice. That those notes are the shape's pads and each is on the device: <span class="tag all">every case</span>, every card on the 12 home notes in both layouts, by <code>scripts/guide_page_test.py</code>
 fr: un choix. Que ces notes soient les pads de la forme et que chacune soit sur l’instrument : <span class="tag all">tous les cas</span>, chaque carte sur les 12 toniques dans les deux dispositions, par <code>scripts/guide_page_test.py</code>

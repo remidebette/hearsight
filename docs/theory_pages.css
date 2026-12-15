@@ -735,6 +735,7 @@ details.more[open] > summary { margin-bottom: 6px; }
 .st-journey a { font-weight: 600; }
 .st-journey span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 h2.st-tools-h { font-size: 1rem; margin-top: 28px; }
+h3.st-docs-h { font-size: 1rem; margin: 22px 0 0; }
 .st-tools { padding-left: 1.2em; margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
 .st-tools li { margin: 4px 0; }
 
@@ -804,7 +805,7 @@ html.gx-column .st-view { width: calc(62vw - var(--gx-w, 360px)); }
   color: var(--st-ink) !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 0; }
 .st-btn:hover, .st-card .st-try button:hover { background: color-mix(in srgb, var(--major) 24%, transparent); }
 .st-card .st-try button small { font-weight: 400; font-size: 0.85em; color: var(--st-dim); }
-.st-btn.st-quiet { border-color: var(--st-line); background: transparent; }
+.st-btn.st-quiet, .st-card .st-try button.st-quiet { border-color: var(--st-line); background: transparent; }
 .st-arrow { color: var(--st-major); font-weight: 700; }
 .st-card details.src > summary { color: var(--st-dim); border-color: var(--st-dim); }
 .st-card details.src > div { color: var(--st-dim); }
@@ -877,16 +878,194 @@ html.st-onstage .guide-bar, html.st-tabsaway :is(.guide-top .guide-row, .gt-peek
     backdrop-filter: none; -webkit-backdrop-filter: none; padding-bottom: 28px; }
   .st-card h2 { font-size: 1.65rem; }
   .st-rail { bottom: 22px; }
+  /* tight cards: the drawing's box ends above the tallest (docs/start.html, fit), so every line saved is drawing */
+  .st-card:not(.st-hero .st-card) { padding: 12px 16px 4px; line-height: 1.5; }
+  .st-card :is(p, h2) { margin: 0 0 8px; }
+  .st-card .st-eyebrow { margin: 0 0 4px; }
+  .st-card .st-try, .st-card .st-cta { margin: 8px 0 6px; }
+}
+@media (max-width: 899px) and (max-height: 720px), (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .st-card:not(.st-hero .st-card) { font-size: 0.92rem; }
+  .st-card h2 { font-size: 1.45rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gx-open-btn.st-call, .st-cue svg { animation: none; }
 }
-/* The story's loops: compact, so that the card fits under the piano on a phone */
-.st-card .st-try.st-loops { margin: 10px 0 4px; gap: 6px; }
-.st-card .st-try.st-loops button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
+/* The story's loops and chords: compact, the name over the notes, so that the card fits under the piano on a phone */
+.st-card .st-try.st-loops, #st-together .st-try { margin: 10px 0 4px; gap: 6px; }
+.st-card .st-try.st-loops button, #st-together .st-try button { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; line-height: 1.15; }
 /* The Start piano takes several fingers (docs/start.html): no pinch zoom on it, the page still scrolls; the chord held
    named above the keys */
 #st-story-svg .st-piano, #st-story-svg .st-dot { touch-action: pan-y; }
 #st-story-svg .st-played { font-family: var(--font-display); font-size: 30px; fill: var(--st-ink); pointer-events: none; }
 
 .st-rail a[hidden] { display: none; }
+
+/* The Tonnetz game (docs/tonnetz.html): the levels' list, the mode switch and the grid of notes, straight on the page in
+   the site's colours, paper or dark hall with the theme (gold for the note asked about and the move shown, green for a
+   right answer, red for a wrong one) */
+/* focus: the menus and the bar hidden until ⚙ shows them; ⚙ at the bottom left, the Instrument button at the right */
+html:not(.gm-menus) body.gm-focus :is(.guide-top, .guide-bar, .gt-peek) { display: none; }
+/* shown, they float over the game's top on a see-through, blurred ground (the level under them keeps its place) */
+html.gm-menus body.gm-focus :is(.guide-top, .guide-bar) { position: fixed; left: 0; right: 0; z-index: 40; }
+html.gm-menus body.gm-focus .guide-top { top: 0; }
+html.gm-menus body.gm-focus :is(.guide-top, .guide-top .appbar, .guide-bar) {
+  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.gm-menus body.gm-focus .gt-peek { display: none; }
+/* a level fits one screen: the grid takes the height left over by the title, the question and the text, so nothing
+   needs scrolling (the page's bottom space is for the ⚙ and keyboard buttons, which sit beside the action button) */
+body.gm-focus main.game:has(#gm-level:not([hidden])) { padding-bottom: 8px; }
+body.gm-focus:has(#gm-level:not([hidden])) .site-foot { display: none; }
+#gm-level:not([hidden]) { display: flex; flex-direction: column; height: calc(100svh - 16px); }
+#gm-level #gm-grid { flex: 1 1 auto; min-height: 0; height: 0; width: 100%; }
+#gm-level .gm-act { display: flex; justify-content: center; padding: 0 56px; min-height: 52px; align-items: center; }
+#gm-settings { position: fixed; left: 14px; bottom: 14px; z-index: 30; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 22px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+#gm-settings[aria-expanded="true"] { background: var(--major); color: var(--bg); }
+main.game { max-width: 640px; margin: 0 auto; padding: 8px 16px 88px; }
+.game h1 { font-family: var(--font-display, Georgia, serif); font-size: clamp(30px, 7vw, 42px); line-height: 1.05; margin: 12px 0 6px; }
+.game h2 { font-family: var(--font-display, Georgia, serif); }
+.game #world-1 { margin-top: 22px; }
+.game h2 small { font: 13px system-ui, sans-serif; color: var(--muted); margin-left: 8px; }
+.gm-modes { display: flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); margin: 18px 0 6px; }
+.gm-modes button { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.gm-modes button[aria-pressed="true"] { background: var(--major); color: var(--bg); }
+/* Just play: its card on the home screen, the options (difficulty, key, scale lit) there and above its grid */
+.gm-free { width: 100%; display: grid; gap: 2px; text-align: left; margin: 18px 0 4px; padding: 14px 18px; border-radius: 18px;
+  border: 2px solid var(--major); background: var(--panel); color: var(--ink); cursor: pointer; }
+.gm-free b { font-size: 18px; } .gm-free span { font-size: 14px; color: var(--muted); }
+.gm-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 2px 0; font-size: 14px; color: var(--muted); }
+.gm-opts label { display: flex; align-items: center; gap: 6px; }
+.gm-opts select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
+.gm-play .gm-modes { margin: 4px 0; }
+#gm-dots[hidden], #gm-reset[hidden], #gm-level .gm-act[hidden] { display: none; }
+/* Just play's arrows that move the grid a fifth or a third, round ↺, under it: each placed and turned by its angle --a */
+.gm-shift { position: relative; width: 132px; height: 116px; margin: 4px auto 0; }
+.gm-shift[hidden] { display: none; }
+.gm-shift button { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; padding: 0;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer;
+  font: 600 18px system-ui, sans-serif; transform: rotate(var(--a, 0deg)) translateX(44px) rotate(calc(-1 * var(--a, 0deg))); }
+.gm-shift button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  stroke-linejoin: round; transform: rotate(var(--a, 0deg)); }
+.gm-shift button:hover, .gm-shift button:focus-visible { background: var(--line); outline: none; }
+.gm-shift #gm-shift0 { transform: none; }
+.gm-shift #gm-fav { left: auto; right: -34px; top: 0; margin: 0; transform: none; color: var(--major); font-size: 20px;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.gm-shift #gm-fav.here { border-color: var(--major); }
+.gm-shift #gm-fav.kept { background: var(--major); color: var(--bg); }
+.gm-tip { position: absolute; z-index: 5; right: -40px; bottom: calc(100% - 4px); width: 190px; padding: 8px 10px;
+  border-radius: 12px; background: var(--ink); color: var(--bg); font: 13px/1.35 system-ui, sans-serif; text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.gm-tip::after { content: ""; position: absolute; right: 18px; top: 100%; border: 7px solid transparent; border-top-color: var(--ink); }
+.gm-tip[hidden] { display: none; }
+.gm-shift button:disabled { opacity: .4; cursor: default; }
+/* Just play: places too low or too high for the sounds, greyed and silent */
+#gm-grid .gm-nd.gm-off { opacity: .22; pointer-events: none; }
+#gm-grid.chords .gm-tri.gm-off { pointer-events: none; cursor: default; }
+.gm-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gm-levels button { width: 100%; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.gm-levels button:hover, .gm-levels button:focus-visible { border-color: var(--major); }
+/* the circle's ring fills with the level's best score (--p, a percentage) */
+.gm-n { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  font-weight: 700; background: radial-gradient(closest-side, var(--panel) 84%, transparent 86%),
+  conic-gradient(var(--major) calc(var(--gm-p) * 1%), var(--line) 0); --gm-p: 0; }
+.gm-levels .quiz { border-width: 2px; border-style: dashed; }
+.gm-levels .now { border-color: var(--major); }
+.gm-levels button:disabled { opacity: 0.5; cursor: default; border-color: var(--line); }
+/* a chapter opened: its levels alone, a way back to the chapters */
+.gm-inch > header, .gm-inch .gm-free, .gm-inch .gm-optbox, .gm-inch .gm-side, .gm-inch .gm-more, .gm-inch .gm-world2 { display: none; }
+.gm-chhead { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+.gm-chhead h2 { margin: 0; }
+.gm-chhead button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font-size: 20px; cursor: pointer; }
+.gm-chaps { margin-top: 14px; }
+.gm-chaps .gm-t b { font-size: 17px; }
+.gm-world2 { margin: 14px 0 0; font-weight: 600; color: var(--muted); }
+.gm-levels .done .gm-n { color: var(--major); }
+.gm-t { display: flex; flex-direction: column; }
+.gm-t small { color: var(--muted); font-size: 13px; }
+.gm-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.gm-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; border: 1px dashed var(--line); }
+.gm-card span { font-size: 13px; color: var(--muted); }
+.gm-more { font-size: 14px; color: var(--muted); }
+.gm-head { display: flex; align-items: center; gap: 10px; }
+.gm-head button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
+.gm-head h2 { margin: 0; }
+#gm-reset { margin-left: auto; }
+.gm-head small { color: var(--muted); font-size: 13px; }
+.gm-dots { display: flex; gap: 6px; margin: 6px 0 2px; }
+.gm-dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.gm-dots .ok { background: #4ade80; } .gm-dots .no { background: #f87171; } .gm-dots .now { background: color-mix(in srgb, var(--major) 45%, transparent); }
+.gm-task { font-family: var(--font-display, Georgia, serif); font-size: clamp(21px, 5.5vw, 26px); line-height: 1.2; margin: 6px 0; min-height: 2.4em; }
+#gm-grid { display: block; width: 100%; height: auto; touch-action: manipulation; }
+#gm-grid .gm-lines line { stroke: var(--stage-line); stroke-width: 1.5; }
+#gm-grid .gm-arrows line { stroke: var(--major); stroke-width: 3; }
+#gm-grid:not(.demo) .gm-arrows line { stroke: #4ade80; }
+#gm-head path { fill: var(--major); }
+#gm-grid:not(.demo) #gm-head path { fill: #4ade80; }
+.gm-nd { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.gm-nd circle { fill: var(--panel); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1.5; }
+.gm-nd text { fill: var(--ink); font: 600 14px system-ui, sans-serif; pointer-events: none; }
+.gm-nd:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+.gm-nd.in circle { fill: var(--major-soft); stroke: color-mix(in srgb, var(--major) 55%, transparent); }
+.gm-nd.home circle { stroke: var(--keys); stroke-width: 2.5; }
+.gm-nd.from circle, .gm-nd.demo circle { fill: var(--major); stroke: var(--stage-glow); }
+.gm-nd.ok circle { fill: #4ade80; stroke: #dcfce7; }
+.gm-nd.from text, .gm-nd.demo text, .gm-nd.ok text, .gm-nd.no text { fill: #0e0f13; }
+.gm-nd.no circle { fill: #f87171; stroke: #fee2e2; }
+.gm-nd.snd circle { filter: drop-shadow(0 0 8px var(--major)); stroke: var(--ink); stroke-width: 3; }
+/* the unseen ring that takes a note's taps (its drawn circle is small without a name) */
+.gm-nd circle.gm-hit { fill: transparent; stroke: none; filter: none; }
+.gm-nd circle:not(.gm-hit) { transition: r 0.15s ease; }
+/* the site's touch on the game's grid (theory_pages.js): its sides and name on the dark grid; the line under the grid
+   that names the chord is the game's own words instead */
+#gm-grid .tz-built .tz-side { stroke: var(--major); }
+#gm-grid .tz-built .tz-tri { fill: color-mix(in srgb, var(--major) 30%, transparent); stroke: var(--major); }
+#gm-grid .tz-built .tz-note { stroke: var(--major); }
+#gm-grid .tz-built .tz-name { fill: var(--ink); stroke: var(--bg); }
+.game .tz-played { display: none; }
+/* Chapter 2's triangles: they answer taps only in a level that asks for chords; lit like the notes */
+#gm-grid .gm-tri { fill: transparent; stroke: none; pointer-events: none; outline: none; -webkit-tap-highlight-color: transparent; }
+#gm-grid.chords .gm-tri { pointer-events: auto; cursor: pointer; }
+@media (hover: hover) { #gm-grid.chords .gm-tri:hover { fill: color-mix(in srgb, var(--major) 12%, transparent); } }
+#gm-grid .gm-tri.demo, #gm-grid .gm-tri.snd { fill: color-mix(in srgb, var(--major) 38%, transparent); }
+#gm-grid .gm-tri.ok { fill: rgba(74, 222, 128, 0.38); }
+#gm-grid .gm-tri.no { fill: rgba(248, 113, 113, 0.38); }
+.gm-tri-t { fill: var(--ink); font: 700 12px system-ui, sans-serif; pointer-events: none; }
+.gm-say { min-height: 3em; margin: 8px 0 4px; font-size: 15px; line-height: 1.4; }
+.gm-act { margin: 4px 0; }
+#gm-go { min-height: 48px; padding: 0 20px; white-space: nowrap; border-radius: 999px; border: 0; background: var(--major); color: var(--bg);
+  font: 700 16px system-ui, sans-serif; cursor: pointer; }
+.gm-act button[hidden] { display: none; }
+@media (max-width: 420px) { .gm-side { grid-template-columns: minmax(0, 1fr); } }
+/* A phone on its side, or a wide screen: the grid takes the whole height on the left, the words and buttons a column on
+   the right; in Just play the line of words goes (the grid says it all) */
+@media (orientation: landscape) and (max-height: 540px), (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  main.game:has(#gm-level:not([hidden])) { max-width: none; padding: 6px 12px 6px 64px; }
+  #gm-level:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); column-gap: 14px;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; align-content: start; height: calc(100svh - 12px); }
+  #gm-level > * { grid-column: 2; }
+  #gm-level #gm-grid { grid-column: 1; grid-row: 1 / -1; height: 100%; }
+  #gm-level .gm-task { font-size: 18px; min-height: 0; }
+  #gm-level .gm-say { min-height: 0; font-size: 14px; }
+  #gm-level .gm-act { padding: 0; justify-content: flex-start; }
+  #gm-level.gm-play #gm-task { display: none; }
+  #gm-level.gm-play .gm-opts { flex-direction: column; align-items: flex-start; }
+  #gm-level .gm-shift { margin: 4px 0 0; }
+}
+/* a wide screen: the column of words and buttons keeps a reading width, the game centred, the arrows bigger */
+@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  main.game:has(#gm-level:not([hidden])) { max-width: 1360px; padding: 12px 24px 12px 72px; }
+  #gm-level:not([hidden]) { height: calc(100svh - 24px); }
+  #gm-level:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 28px; }
+  #gm-level .gm-task { font-size: 22px; }
+  #gm-level .gm-say { font-size: 16px; }
+  #gm-level .gm-shift { zoom: 1.35; margin: 12px 0 0 8px; }
+  /* drawn up to 1.75 times the page's 480 units: room is left round it for a bigger grid later */
+  #gm-level #gm-grid { max-height: 651px; max-width: 840px; align-self: center; justify-self: center; }
+  /* ⚙ and the Instrument button at the game's own edges, not the window's */
+  #gm-settings { left: max(14px, calc(50vw - 666px)); }
+  body.gm-focus .gx-open-btn { right: max(16px, calc(50vw - 664px)); }
+}

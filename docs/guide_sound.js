@@ -81,8 +81,8 @@ var GuideSound = (function () {
   // The menu's list, the default first
   const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["synth", "Simple synth"]];
   const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
-  // The notes the cut files beside the pages hold (scripts/guide_sounds.py's default, --low 36 --high 79), all decoded
-  // when a page loads: the instrument file comes from the browser's cache after the first visit, but decoded notes do
+  // The notes decoded when a page loads, among those the cut files beside the pages hold (scripts/guide_sounds.py's
+  // default, --low 21 --high 108, the whole soundfont: the outer notes only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
   // not outlive the page, and a note not yet decoded plays its chord on the synth
   const KEPT = Array.from({ length: 79 - 36 + 1 }, (_, i) => 36 + i);
   // Bass, the other notes. These samples peak near -20 dB: set so that a chord is about as loud as the synth's
@@ -165,7 +165,8 @@ var GuideSound = (function () {
     if (!quiet || loadingSaid) say("");
     return { name };
   }
-  const cleanNotes = (midis) => [...new Set(Array.from(midis, Number))].filter((m) => Number.isInteger(m) && m >= 0 && m < 128);
+  // the MIDI numbers to load: a note between two (on 19 or 31 notes) plays the nearest one's sample, retuned
+  const cleanNotes = (midis) => [...new Set(Array.from(midis, (m) => Math.round(Number(m))))].filter((m) => Number.isInteger(m) && m >= 0 && m < 128);
   function ready(midis) {
     const ms = cleanNotes(midis);
     ms.forEach((m) => asked.add(m));
