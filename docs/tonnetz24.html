@@ -195,7 +195,7 @@ function buildHalf(){
   for(let j=0;j<R;j++)for(let i=-40;i<=40;i++){
     const x=xc+i*L+j*L/2;
     if(x<18||x>Wd-18)continue;
-    const pc=mod(7*i+4*(j-jc)), p={i,j,x,y:y0-j*Hh,pc,odd:pc%2===1};
+    const s=7*i+4*(j-jc), pc=mod(s), p={i,j,x,y:y0-j*Hh,s,pc,odd:pc%2===1};
     pts.set(key(i,j),p);P.push(p);
   }
   const all=v=>v.every(Boolean)?v:null;
@@ -224,7 +224,7 @@ function build(){
     for(let k=-40;k<=40;k++){
       const i=k/2, x=xc+i*L+j*L/2;
       if(x<22||x>Wd-22)continue;
-      const p={i,j,x,y:y0-j*Hh,pc:mod(14*i+8*(j-jc)),odd:k%2!==0};
+      const s=14*i+8*(j-jc), p={i,j,x,y:y0-j*Hh,s,pc:mod(s),odd:k%2!==0};
       pts.set(key(i,j),p);P.push(p);
     }
   }
@@ -249,7 +249,7 @@ function draw(){
   for(const t of tris){
     const act=G.half||(t.odd?1:0)===layer;
     if(!act)continue;
-    s+=`<polygon class="tri" data-r="${t.c.r}" data-t="${t.c.t}" points="${poly(t.v)}" fill="${t.c.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity="${G.half?.07:.10}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<polygon class="tri" data-r="${t.c.r}" data-t="${t.c.t}" data-v="${(t.hv||t.v).map(p=>p.s).join(' ')}" points="${poly(t.v)}" fill="${t.c.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity="${G.half?.07:.10}" stroke="var(--line)" stroke-width="1"/>`;
   }
   for(let j=0;j<R;j++)s+=`<rect class="band" data-j="${j}" x="0" y="${(y0-j*Hh-9).toFixed(1)}" width="${Wd}" height="18" fill="transparent"/>`;
   // The slanted sides, each a two-note chord when tapped: up-right (a major third, 8, or on the half Tonnetz a whole
@@ -258,7 +258,7 @@ function draw(){
   for(const p of P)for(const [di,step] of [[0,G.half?4:8],[-1,G.half?-3:-6]]){
     const q=at.get((p.i+di)+','+(p.j+1));if(!q)continue;
     const lit=cur.t==='d'&&cur.a===p.pc&&cur.b===q.pc;
-    s+=`<line class="edge" data-a="${p.pc}" data-b="${q.pc}" data-step="${step}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${lit?'var(--ink)':'transparent'}" stroke-width="${lit?4:Math.max(14,rad*1.1)}" stroke-linecap="round"/>`;
+    s+=`<line class="edge" data-a="${p.pc}" data-b="${q.pc}" data-step="${step}" data-sa="${p.s}" data-sb="${q.s}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${lit?'var(--ink)':'transparent'}" stroke-width="${lit?4:Math.max(14,rad*1.1)}" stroke-linecap="round"/>`;
   }
   for(const t of tris)if(same(t.c,HOME)&&(!G.half||t.hv))s+=`<polygon points="${poly(t.hv||t.v)}" fill="none" stroke="var(--major)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
   for(const t of tris)if(same(t.c,cur)&&(!G.half||t.hv))s+=`<polygon points="${poly(t.hv||t.v)}" fill="${cur.t==='M'?'var(--major)':'var(--minor)'}" fill-opacity="${G.half?.35:.55}" stroke="${cur.t==='M'?'var(--major)':'var(--minor)'}" stroke-width="3" pointer-events="none"/>`;
@@ -271,7 +271,7 @@ function draw(){
     const r=p.odd?rad*0.82:rad;
     const inScale=!!scaleSteps(scale)&&scaleSteps(scale).includes(p.pc);
     if(inScale)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r+5).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="${p.pc===0?3:1.5}" stroke-dasharray="${p.pc===0?'':'3 3'}" pointer-events="none"/>`;
-    s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit&&!inScale?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
+    s+=`<g class="note" data-pc="${p.pc}" data-s="${p.s}" opacity="${dim&&!lit&&!inScale?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
        `<text x="${p.x.toFixed(1)}" y="${(p.y+fs*0.36).toFixed(1)}" text-anchor="middle" font-size="${(p.odd?fs*0.82:fs).toFixed(1)}" font-weight="600" fill="${lit?'#16181c':stroke}" pointer-events="none">${nm(p.pc)}</text></g>`;
   }
   svg.innerHTML=s;
@@ -279,7 +279,9 @@ function draw(){
 
 // The sound: the guides' (the bar's Sound and Chords menus), a quarter tone s steps above C4 as MIDI note 60 + s / 2
 const midiOf=s=>60+s/2;
-function sound(steps,dur=1.3){if(typeof GuideSound==='object')GuideSound.strike(steps.map(midiOf),dur)}
+// a pad beyond the piano's range (MIDI 21 to 108, the sound files' notes) on a very wide screen plays an octave inside it
+const inRange=m=>{while(m<21)m+=12;while(m>108)m-=12;return m};
+function sound(steps,dur=1.3){if(typeof GuideSound==='object')GuideSound.strike(steps.map(s=>inRange(midiOf(s))),dur)}
 const voicing=c=>{const r=c.r>17?c.r-24:c.r;return SHAPE[c.t].map(s=>r+s)};
 let lastV=null;
 function nearV(c,prev){
@@ -288,45 +290,47 @@ function nearV(c,prev){
   for(const q of perms){let v=[],d=0;for(let k=0;k<3;k++){const a=prev[k];let b=tg[q[k]];b=b+24*Math.round((a-b)/24);v.push(b);d+=Math.abs(b-a)}if(d<bd){bd=d;best=v}}
   return best.sort((a,b)=>a-b);
 }
-function show(c,play=true,lead=false){
+// steps: the pads' own pitches (quarter tones above C4) when a grid shape was tapped, so the sound follows the grid
+// up and down (pitch rises to the right and up, as in the game), not folded into one octave
+function show(c,play=true,lead=false,steps=null){
   cur=c;draw();
   const pl=document.getElementById('played');pl.textContent=chordName(c);
   const st=SHAPE[c.t];
   document.getElementById('detail').textContent=pcs(c).map(nm).join(' ')+' · steps '+st[1]+' + '+(st[2]-st[1])+' quarter tones · third '+st[1]*50+' cents';
-  const v=lead&&lastV?nearV(c,lastV):voicing(c);lastV=v;
+  const v=steps?[...steps].sort((a,b)=>a-b):lead&&lastV?nearV(c,lastV):voicing(c);lastV=v;
   if(play)sound(v);
 }
-function showDyad(a,b,step){
+function showDyad(a,b,step,sa){
   cur={t:'d',a,b,r:a};heldLit=null;draw();
-  const lo=a>17?a-24:a, hi=lo+step, w=Math.abs(step);
+  const lo=sa, hi=lo+step, w=Math.abs(step);
   document.getElementById('played').textContent=nm(Math.min(lo,hi))+' + '+nm(Math.max(lo,hi));
   document.getElementById('detail').textContent=w+' quarter tones · '+w*50+' cents';
   lastV=[Math.min(lo,hi),Math.max(lo,hi)];sound(lastV,1.2);
 }
-function showNote(pc){
+function showNote(pc,at=pc>17?pc-24:pc){
   cur={r:pc,t:'_'};
   draw();
   document.getElementById('played').textContent=nm(pc);
   document.getElementById('detail').textContent=(pc%2?'a quarter-tone note':'one of the 12 usual notes')+' · '+pc*50+' cents above C';
-  sound([pc>17?pc-24:pc],1);
+  lastV=[at];sound(lastV,1);
 }
 SHAPE._=[0];
 svg.addEventListener('click',e=>{
   stopSeq();
   const ed=e.target.closest('.edge');
-  if(ed){showDyad(+ed.dataset.a,+ed.dataset.b,+ed.dataset.step);return}
+  if(ed){showDyad(+ed.dataset.a,+ed.dataset.b,+ed.dataset.step,+ed.dataset.sa);return}
   const n=e.target.closest('.note');
-  if(n){showNote(+n.dataset.pc);return}
+  if(n){showNote(+n.dataset.pc,+n.dataset.s);return}
   if(e.target.classList.contains('band')){
     const j=+e.target.dataset.j, r=svg.getBoundingClientRect(), x=e.clientX-r.left;
     let best=null,bd=1e9;
     for(const g of G.segs){if(g.v[1].j!==j)continue;const d=Math.abs(g.v[1].x-x);if(d<bd){bd=d;best=g}}
-    if(best)show(best.c);return;
+    if(best)show(best.c,true,false,best.v.map(p=>p.s));return;
   }
   const t=e.target.closest('.tri');
-  if(t)show({r:+t.dataset.r,t:t.dataset.t});
+  if(t)show({r:+t.dataset.r,t:t.dataset.t},true,false,t.dataset.v.split(' ').map(Number));
 });
-document.getElementById('played').addEventListener('click',()=>{if(cur.t==='_')sound([cur.r>17?cur.r-24:cur.r],1);else sound(cur.t==='d'?lastV:lastV||voicing(cur))});
+document.getElementById('played').addEventListener('click',()=>{if(cur.t==='_')sound(lastV||[cur.r>17?cur.r-24:cur.r],1);else sound(cur.t==='d'?lastV:lastV||voicing(cur))});
 const setGrid=g=>{grid=g;try{localStorage.setItem('hearsight.tonnetz24.grid',String(g))}catch(e){}
   document.getElementById('g0').setAttribute('aria-pressed',g===0);document.getElementById('g1').setAttribute('aria-pressed',g===1);
   for(const id of ['tri-lab','tri-seg'])document.getElementById(id).style.display=g===1?'none':'';
