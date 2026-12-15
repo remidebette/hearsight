@@ -210,6 +210,15 @@ fr: Piano
 js: Strings
 fr: Cordes
 
+js: Nylon guitar
+fr: Guitare nylon
+
+js: Sitar
+fr: Sitar
+
+js: Koto
+fr: Koto
+
 js: Simple synth
 fr: Synthé simple
 
