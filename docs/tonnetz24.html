@@ -52,6 +52,11 @@ svg *{-webkit-tap-highlight-color:transparent;outline:none}
 details{margin-top:14px;font-size:14px;color:var(--muted)}
 summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 .tag{font-size:13px;color:var(--muted)}
+.names{border-collapse:collapse;font-size:14px;margin:10px 0}
+.names th,.names td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+.names th{color:var(--muted);font-weight:600}
+.band .names button{min-height:36px;padding:0 10px;font-size:14px}
+.wide{overflow-x:auto}
 </style>
 <script src="guide_site.js"></script>
 <script src="guide_theory.js"></script>
@@ -114,6 +119,21 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
   <span><i class="sw" style="background:var(--new);border-radius:50%"></i>a quarter tone between (↑ up, ↓ down)</span>
 </div>
 
+<h2 class="t">Triads of two thirds</h2>
+<p>In 12 notes the triads that are not clusters stack two thirds, minor or major: diminished, minor, major, augmented.
+In 24 notes a third can be any of five sizes, from the second-third (5 quarter tones) to the third-fourth (9), so there
+are 25 such triads. Rows: the lower third; columns: the upper third; each is shown on C, with its name: its third, then the
+interval from the root to its top note. Tap one to hear it and see it on the grid.</p>
+<div class="wide"><table class="names" id="triads"></table></div>
+
+<details><summary>The 24 intervals and their names</summary>
+<p>Wyschnegradsky's names (Manual, §6, pp. 2–3), used on this page, and Hába's (Neue Harmonielehre, vol. 2, p. 208). The
+in-between intervals 5, 9, 15 and 19 get a double name, as they sit on the boundary of two kinds: the second-third is
+both a major second raised a quarter tone and a minor third lowered one. Read down from 13, each is the inversion of one
+above (§7, p. 3): the minor fifth inverts the major fourth, the fifth-sixth the third-fourth. Tap an interval to hear it from C.</p>
+<div class="wide"><table class="names" id="intervals"></table></div>
+</details>
+
 <div class="cols">
   <div>
     <p><b>What the grid shows.</b> Right is a fifth (14 of the 24 steps), up-right a major third (8), up-left a minor third down (6). These reach only the 12 usual notes, so the 24 notes make two copies of the usual Tonnetz, a quarter tone apart. The second copy's notes sit exactly halfway along each fifth, because half a fifth (7 steps, 350 cents) is the neutral third.</p>
@@ -147,7 +167,24 @@ const N=24, NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B
 const mod=x=>((x%N)+N)%N;
 const nm=p=>{p=mod(p);if(p%2===0)return NAMES[p/2];const up=(p+1)/2%12;return NAT[up]?NAMES[up]+'↓':NAMES[(p-1)/2]+'↑'};
 const SHAPE={M:[0,8,14],m:[0,6,14],n:[0,7,14]}, SUF={M:'',m:'m',n:'n'};
-const chordName=c=>nm(c.r)+SUF[c.t];
+const chordName=c=>c.t[0]==='x'?nm(c.r)+' '+TRI_NAME(c.t):nm(c.r)+SUF[c.t];
+// The 24 intervals by their size in quarter tones: Wyschnegradsky's names (Manual of Quarter-Tone Harmony, §6, pp. 2-3),
+// then Hába's (Neue Harmonielehre, Battan's translation, vol. 2, p. 208)
+const INTERVALS=[,
+  ['quartertonal second','quarter-tone second'],['minor second','minor second'],['neutral second','3/4-tone second'],
+  ['major second','major second'],['second-third','5/4-tone second'],['minor third','minor third'],
+  ['neutral third','neutral third'],['major third','major third'],['third-fourth','high major third'],
+  ['perfect fourth','perfect fourth'],['major fourth','high perfect fourth'],['augmented fourth or diminished fifth','augmented fourth'],
+  ['minor fifth','high augmented fourth'],['perfect fifth','perfect fifth'],['fifth-sixth','high perfect fifth'],
+  ['minor sixth','minor sixth'],['neutral sixth','neutral sixth'],['major sixth','major sixth'],
+  ['sixth-seventh','high major sixth'],['minor seventh','minor seventh'],['neutral seventh','neutral seventh'],
+  ['major seventh','major seventh'],['quartertonal seventh','high major seventh'],['octave','octave']];
+// A triad of two stacked thirds, each from the second-third (5) to the third-fourth (9): the 12-note ones keep their
+// names, the others are named by their third and the interval up to their top note (12 read as a diminished fifth)
+const CLASSIC={'6,6':'diminished','6,8':'minor','8,6':'major','8,8':'augmented','7,7':'neutral'};
+const IV=s=>s===12?'diminished fifth':INTERVALS[s][0];
+const TRI_NAME=t=>{const [a,b]=t.slice(1).split('_').map(Number);return CLASSIC[a+','+b]||IV(a)+', '+IV(a+b)};
+for(let a=5;a<=9;a++)for(let b=5;b<=9;b++){SHAPE['x'+a+'_'+b]=[0,a,a+b];SUF['x'+a+'_'+b]=''}
 const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
 const HOME={r:0,t:'M'};
 // Four scales on C in quarter tones: neutral = halfway between major and minor degree by degree (Flieder's flat
@@ -266,7 +303,7 @@ function draw(){
   const on=new Set(heldLit||(cur.t==='d'?[cur.a,cur.b]:pcs(cur)));
   for(const p of P){
     const lit=on.has(p.pc), dim=!G.half&&(p.odd?1:0)!==layer;
-    const fill=lit?((heldLit&&cur.t==='_')||cur.t==='d'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
+    const fill=lit?((heldLit&&cur.t==='_')||cur.t==='d'?'var(--neutral)':cur.t==='n'||cur.t[0]==='x'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
     const stroke=p.odd?'var(--new)':'var(--ink)';
     const r=p.odd?rad*0.82:rad;
     const inScale=!!scaleSteps(scale)&&scaleSteps(scale).includes(p.pc);
@@ -296,7 +333,7 @@ function show(c,play=true,lead=false,steps=null){
   cur=c;draw();
   const pl=document.getElementById('played');pl.textContent=chordName(c);
   const st=SHAPE[c.t];
-  document.getElementById('detail').textContent=pcs(c).map(nm).join(' ')+' · steps '+st[1]+' + '+(st[2]-st[1])+' quarter tones · third '+st[1]*50+' cents';
+  document.getElementById('detail').textContent=(c.t[0]==='x'?TRI_NAME(c.t)+' · ':'')+pcs(c).map(nm).join(' ')+' · steps '+st[1]+' + '+(st[2]-st[1])+' quarter tones · third '+st[1]*50+' cents';
   const v=steps?[...steps].sort((a,b)=>a-b):lead&&lastV?nearV(c,lastV):voicing(c);lastV=v;
   if(play)sound(v);
 }
@@ -348,6 +385,21 @@ const SEQ={
   walk:Array.from({length:25},(_,k)=>({r:mod(7*k),t:'n'})),
   cad:[{r:10,t:'n'},{r:14,t:'n'},{r:0,t:'n'}]
 };
+{
+  const tt=document.getElementById('triads');let h='<tr><th>lower \\ upper</th>';
+  for(let b=5;b<=9;b++)h+=`<th>${INTERVALS[b][0]} (${b})</th>`;h+='</tr>';
+  for(let a=5;a<=9;a++){h+=`<tr><th>${INTERVALS[a][0]} (${a})</th>`;
+    for(let b=5;b<=9;b++){const t='x'+a+'_'+b;h+=`<td><button data-tri="${t}" title="${TRI_NAME(t)}">${SHAPE[t].map(nm).join(' ')}</button><br><span class="tag">${CLASSIC[a+','+b]||IV(a+b)}</span></td>`}
+    h+='</tr>'}
+  tt.innerHTML=h;
+  tt.addEventListener('click',e=>{const x=e.target.closest('[data-tri]');if(!x)return;stopSeq();heldLit=null;show({r:0,t:x.dataset.tri})});
+  const it=document.getElementById('intervals');let g='<tr><th>quarter tones</th><th>cents</th><th>from C</th><th>Wyschnegradsky</th><th>Hába</th></tr>';
+  for(let s=1;s<=24;s++)g+=`<tr><td>${s}</td><td>${s*50}</td><td><button data-iv="${s}">C + ${nm(s)}</button></td><td>${INTERVALS[s][0]}</td><td>${INTERVALS[s][1]}</td></tr>`;
+  it.innerHTML=g;
+  it.addEventListener('click',e=>{const x=e.target.closest('[data-iv]');if(!x)return;stopSeq();const s=+x.dataset.iv;
+    cur={t:'d',a:0,b:mod(s),r:0};heldLit=null;draw();document.getElementById('played').textContent='C + '+nm(s);
+    document.getElementById('detail').textContent=INTERVALS[s][0]+' · '+s+' quarter tones · '+s*50+' cents';lastV=[0,s];sound(lastV,1.2)});
+}
 const pick=document.getElementById('scale-pick');
 pick.add(new Option('none',''));
 for(const [k,v] of Object.entries(SCALES))pick.add(new Option(v.n,k));
