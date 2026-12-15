@@ -126,6 +126,16 @@ are 25 such triads. Rows: the lower third; columns: the upper third; each is sho
 interval from the root to its top note. Tap one to hear it and see it on the grid.</p>
 <div class="wide"><table class="names" id="triads"></table></div>
 
+<h2 class="t">A square antiprism</h2>
+<p>On the 12-note pages (Math fun), a P and R cycle is a square antiprism: two diminished seventh chords as squares,
+one turned a half square above the other, and between them eight triangles, four major and four minor triads. With 24
+notes the lower square can sit at other heights: k quarter tones above the upper one. Each triangle is then a triad
+of two thirds, one of them a minor third: the minor-third row and column of the table above. k = 8 is the usual cycle,
+k = 7 a new one, half on the quarter-tone notes. Drag to turn it; tap a face in front to hear its chord, or a square
+for its diminished seventh chord.</p>
+<div class="row"><span class="lab">Lower square k</span><span class="seg" id="ap-k"><button data-k="5" aria-pressed="false">5</button><button data-k="7" aria-pressed="true">7</button><button data-k="8" aria-pressed="false">8</button><button data-k="9" aria-pressed="false">9</button></span><span id="ap-text" class="lab"></span></div>
+<div class="row"><svg id="ap" viewBox="0 0 300 300" width="300" height="300" role="group" aria-label="A square antiprism of triads, turned by dragging" style="touch-action:none;max-width:100%"></svg></div>
+
 <details><summary>The 24 intervals and their names</summary>
 <p>Wyschnegradsky's names (Manual, §6, pp. 2–3), used on this page, and Hába's (Neue Harmonielehre, vol. 2, p. 208). The
 in-between intervals 5, 9, 15 and 19 get a double name, as they sit on the boundary of two kinds: the second-third is
@@ -517,6 +527,78 @@ const ro=new ResizeObserver(()=>draw());ro.observe(fig);
 try{{const g=localStorage.getItem('hearsight.tonnetz24.grid');if(g==='1'||g==='2')setGrid(+g)}}catch(e){}
 if(typeof GuideSound==='object')GuideSound.controls(document.getElementById('guide-sound'),{status:document.getElementById('guide-sound-status'),onChange:stopSeq});
 show(HOME,false);
+
+// The square antiprism: the upper square the diminished seventh chord on C (0 6 12 18), the lower one k quarter tones
+// up (k, k+6, ...), its corner j half way between the upper corners j-1 and j. The faces: corners i, j=i and j=i+1
+// make the triad {0, k, k+6} on 6i (thirds k then 6); corners i, i+1 and j=i+1 make {0, 6, k+6} (thirds 6 then k).
+// k = 8 is Douthett and Steinbach's P and R cycle of 12 notes; the other heights are this page's own drawing.
+{
+  const el=document.getElementById('ap'), AP={k:7,turn:0.35,tilt:0.42,lit:null};
+  const H=0.5946, C0=150, R=96, EYE=4;
+  const pos=(ang,y)=>[Math.cos(ang),y,Math.sin(ang)];
+  function solid(){
+    const k=AP.k, P=[];
+    for(let i=0;i<4;i++)P.push({pc:mod(6*i),xyz:pos(Math.PI/2*i,H)});
+    for(let j=0;j<4;j++)P.push({pc:mod(k+6*j),xyz:pos(Math.PI/2*j-Math.PI/4,-H)});
+    const top=i=>P[i%4], low=j=>P[4+(j%4)], F=[];
+    for(let i=0;i<4;i++){
+      F.push({v:[top(i),low(i),low(i+1)],c:{r:mod(6*i),t:'x'+k+'_6'},up:true});
+      F.push({v:[top(i),top(i+1),low(i+1)],c:{r:mod(6*i),t:'x6_'+k},up:false});
+    }
+    F.push({v:[0,1,2,3].map(top),sq:0},{v:[0,1,2,3].map(low),sq:k});
+    const [ct,st,cl,sl]=[Math.cos(AP.turn),Math.sin(AP.turn),Math.cos(AP.tilt),Math.sin(AP.tilt)];
+    const turned=([x,y,z])=>{const x1=x*ct+z*st,z1=z*ct-x*st;return [x1,y*cl-z1*sl,y*sl+z1*cl]};
+    const seen=p=>{const f=EYE/(EYE-p[2]);return [C0+R*p[0]*f,C0-R*p[1]*f]};
+    for(const p of P){p.t=turned(p.xyz);p.at=seen(p.t)}
+    for(const fc of F){
+      const ps=fc.v.map(p=>p.t), mid=[0,1,2].map(d=>ps.reduce((s,p)=>s+p[d],0)/ps.length);
+      const a=ps[1].map((x,d)=>x-ps[0][d]), b=ps[2].map((x,d)=>x-ps[0][d]);
+      let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      if(n[0]*mid[0]+n[1]*mid[1]+n[2]*mid[2]<0)n=n.map(x=>-x);
+      fc.front=n[0]*(0-mid[0])+n[1]*(0-mid[1])+n[2]*(EYE-mid[2])>1e-9;fc.z=mid[2];fc.mid=seen(mid);
+    }
+    F.sort((a,b)=>(a.front-b.front)||(a.z-b.z));
+    return {P,F};
+  }
+  const faceId=fc=>fc.sq!==undefined?'sq'+fc.sq:fc.c.t+'@'+fc.c.r;
+  function render(){
+    const {P,F}=solid();let s='';
+    for(const fc of F){
+      const d='M'+fc.v.map(p=>p.at.map(x=>x.toFixed(1)).join(' ')).join('L')+'Z', lit=faceId(fc)===AP.lit;
+      const fill=fc.sq!==undefined?'var(--line)':fc.up?'var(--major)':'var(--minor)';
+      if(!fc.front){s+=`<path d="${d}" fill="${fill}" fill-opacity=".06" stroke="var(--muted)" stroke-dasharray="3 3" stroke-width="1"/>`;continue}
+      s+=`<path d="${d}" class="apf" data-f="${faceId(fc)}" role="button" tabindex="0" fill="${fill}" fill-opacity="${lit?.75:.3}" stroke="var(--ink)" stroke-width="${lit?2.5:1.2}" style="cursor:pointer"/>`;
+      if(fc.sq===undefined)s+=`<text x="${fc.mid[0].toFixed(1)}" y="${fc.mid[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="var(--ink)" pointer-events="none">${nm(fc.c.r)}</text>`;
+    }
+    for(const p of [...P].sort((a,b)=>a.t[2]-b.t[2])){
+      const [x,y]=p.at, odd=p.pc%2===1, back=p.t[2]<0;
+      s+=`<g pointer-events="none" opacity="${back?.5:1}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="var(--panel)" stroke="${odd?'var(--new)':'var(--ink)'}" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${odd?10:12}" font-weight="600" fill="${odd?'var(--new)':'var(--ink)'}">${nm(p.pc)}</text></g>`;
+    }
+    el.innerHTML=s;
+    const lower=[0,6,12,18].map(x=>nm(AP.k+x)).join(' ');
+    document.getElementById('ap-text').textContent=`squares C E♭ F♯ A and ${lower}; triangles ${TRI_NAME('x'+AP.k+'_6')} and ${TRI_NAME('x6_'+AP.k)}`;
+  }
+  const pick=id=>{
+    AP.lit=id;stopSeq();heldLit=null;
+    if(id.startsWith('sq')){const b=+id.slice(2);const steps=[0,6,12,18].map(x=>b+x);
+      cur={t:'_',r:b};heldLit=steps.map(mod);draw();document.getElementById('played').textContent=nm(b)+' diminished seventh';
+      document.getElementById('detail').textContent=steps.map(nm).join(' ')+' · four minor thirds';lastV=steps;sound(steps)}
+    else{const [t2,r]=id.split('@');show({r:+r,t:t2})}
+    render();
+  };
+  const drag={id:null,x:0,y:0,moved:false};
+  el.addEventListener('pointerdown',e=>{Object.assign(drag,{id:e.pointerId,x:e.clientX,y:e.clientY,moved:false})});
+  el.addEventListener('pointermove',e=>{if(drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;if(!drag.moved){drag.moved=true;try{el.setPointerCapture(e.pointerId)}catch(x){}}
+    AP.turn+=dx*0.012;AP.tilt=Math.max(-1.2,Math.min(1.2,AP.tilt+dy*0.012));drag.x=e.clientX;drag.y=e.clientY;render()});
+  const up=e=>{if(drag.id!==e.pointerId)return;const was=drag.moved;drag.id=null;
+    if(!was){const f=document.elementFromPoint(e.clientX,e.clientY);const fc=f&&f.closest&&f.closest('.apf');if(fc)pick(fc.dataset.f)}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{drag.id=null});
+  el.addEventListener('keydown',e=>{const fc=e.target.closest('.apf');if(fc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(fc.dataset.f)}});
+  document.getElementById('ap-k').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;AP.k=+b.dataset.k;AP.lit=null;
+    for(const x of document.querySelectorAll('#ap-k [data-k]'))x.setAttribute('aria-pressed',x===b);render()});
+  render();
+}
 }
 </script>
 </body>
