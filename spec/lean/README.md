@@ -186,4 +186,4 @@ This project stays core Lean. `spec/bridge/` is a second, optional one that requ
 music-conjectures repository and Mathlib (through it): `Bridge.lean` shows that some definitions here are
 special cases of definitions proved on there, so the general theorems apply to them (the scales maximally
 even on every clock, the loop shapes' strong move, the pile of `Waiting.lean` closing exactly on what its
-grammar derives). Build it with `cd spec/bridge; lake build`; the first build downloads Mathlib's cache.
+grammar derives, the pivot chords of `KeyNear.lean` counted as music-conjectures' `Pivots` counts them). Build it with `cd spec/bridge; lake build`; the first build downloads Mathlib's cache.

@@ -639,6 +639,16 @@ def shared_notes(home: PitchClass, home_minor: bool, tonic: PitchClass, minor: b
     return len(set(key_scale(home, home_minor)) & set(key_scale(tonic, minor)))
 
 
+def shared_chords(home: PitchClass, home_minor: bool, tonic: PitchClass, minor: bool) -> list[Chord]:
+    """The pivot chords: the triads of the home key that are also triads of the other key, in the home key's order
+    (from its tonic up). Seven for the same notes (the relative key), then 4, 2 and none as the window moves 1, 2 and 3
+    or more places on the line of fifths: C major and G major share C, Em, G and Am; C major and D major Em and G
+    (Lean: `sharedChords`, `pivots_by_move`; on every note clock: music-conjectures' `Pivots`). On 12 notes, as the
+    modes are."""
+    other = chords_on(tonic, MINOR if minor else MAJOR)
+    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c in other]
+
+
 def lerdahl_distance(home: PitchClass, home_minor: bool, tonic: PitchClass, minor: bool) -> int | None:
     """Lerdahl's Δ from a major home key to the key, as he prints it (Fig. 2.27a, p. 69): C major to G major 7, to
     E minor 9, to F♯ major 30. None from a minor home key, for which he prints no table (Lean: `lerdahlDistance`)."""

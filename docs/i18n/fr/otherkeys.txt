@@ -9,6 +9,9 @@ fr: <a href="#near">À quelle distance est une autre tonalité ?</a>
 en: <a href="#moving">Moving to another key</a>
 fr: <a href="#moving">Passer dans une autre tonalité</a>
 
+en: <a href="#pivots">Pivot chords</a>
+fr: <a href="#pivots">Accords pivots</a>
+
 en: Other keys
 fr: Autres tonalités
 
@@ -59,6 +62,33 @@ fr: Passer dans une autre tonalité
 
 en: Shifting keys inside a piece is a <strong>modulation</strong>: adjacent columns on the grid bring at most one new note.
 fr: Changer de tonalité en cours de morceau, c’est une <strong>modulation</strong> : les colonnes voisines n’apportent qu’une note nouvelle au plus.
+
+en: The smoothest way in goes through a <strong>pivot chord</strong>, a chord both keys own: heard in the old key, it turns out to belong to the new one, whose V and I then settle it.
+fr: Le chemin le plus doux passe par un <strong>accord pivot</strong>, un accord que les deux tonalités possèdent : entendu dans l’ancienne tonalité, il se révèle appartenir à la nouvelle, dont le V et le I l’installent ensuite.
+
+en: The other key: tap one
+fr: L’autre tonalité : touches-en une
+
+en: A strip of the Tonnetz along the line of fifths: the home key's six triads in a row, the other key's six, and the pivot chords both hold; tap a triangle to hear it
+fr: Une bande du Tonnetz le long de la ligne des quintes : les six triades de la tonalité de départ à la suite, les six de l’autre tonalité, et les accords pivots que les deux contiennent ; touche un triangle pour l’entendre
+
+en: <span class="kn-sw pv-sw-a"></span>home key <span class="kn-sw pv-sw-b"></span>other key <span class="kn-sw pv-sw-ab"></span>pivot chords, in both
+fr: <span class="kn-sw pv-sw-a"></span>tonalité de départ <span class="kn-sw pv-sw-b"></span>autre tonalité <span class="kn-sw pv-sw-ab"></span>accords pivots, dans les deux
+
+en: The pivot chords: each plays a way into the other key through it
+fr: Les accords pivots : chacun joue un chemin vers l’autre tonalité qui passe par lui
+
+en: <strong class="fig-n">Figure 4</strong> <b class="cap">Try</b> pick G, then tap Am: C, Am, D, G.<br><b class="cap cap-ear">Listen for</b> when does G start to feel like home: on Am, on D, or only on G?
+fr: <strong class="fig-n">Figure 4</strong> <b class="cap">Essaie</b> choisis G, puis touche Am : C, Am, D, G.<br><b class="cap cap-ear">Écoute</b> à quel moment G commence-t-il à sonner comme chez toi : sur Am, sur D, ou seulement sur G ?
+
+en: Two keys share 7 triads when their windows do not slide (the relative key), 4 at one place, 2 at two, none further: proved in the spec for the 24 × 24 pairs of keys, and shown, in the optional Mathlib bridge, to be the count of music-conjectures' <code>Pivots</code>: the placements of a chord two windows of seven fifths share, on the chain without end and on the note clocks of 12, 19 and 31 (<a href="proofs.html#proved-keys">proofs</a>). That count is ours. The pivot chord, and the way in through it (old key, pivot, the new key's V and I), are common use.
+fr: Deux tonalités ont 7 triades en commun quand leurs fenêtres ne glissent pas (la tonalité relative), 4 à une place, 2 à deux, aucun au-delà : démontré dans la spec pour les 24 × 24 paires de tonalités, et montré, dans le pont Mathlib optionnel, égal au compte de <code>Pivots</code> de music-conjectures : les placements d’un accord que deux fenêtres de sept quintes ont en commun, sur la chaîne sans fin et sur les horloges de notes de 12, 19 et 31 (<a href="proofs.html#proved-keys">preuves</a>). Ce compte est le nôtre. L’accord pivot, et le chemin qui passe par lui (ancienne tonalité, pivot, puis V et I de la nouvelle), sont d’usage courant.
+
+en: More: why 7, 4, 2, then none
+fr: Plus : pourquoi 7, 4, 2, puis aucun
+
+en: Along the strip a key holds six triangles in a row: its three major and three minor chords (its diminished chord is not on this grid). One place along the line of fifths slides the window two triangles, so four stay in both; two places leave two, three places none. The diminished chord is shared only with the relative key, which has the same seven notes. The count is the same with 19 or 31 notes to the octave, where the fifths and major thirds line up the same way.
+fr: Le long de la bande, une tonalité occupe six triangles à la suite : ses trois accords majeurs et ses trois mineurs (son accord diminué n’est pas sur cette grille). Une place sur la ligne des quintes fait glisser la fenêtre de deux triangles : quatre restent dans les deux ; deux places en laissent deux, trois places aucun. L’accord diminué n’est commun qu’avec la tonalité relative, qui a les mêmes sept notes. Le compte est le même avec 19 ou 31 notes par octave, où les quintes et les tierces majeures s’alignent de la même façon.
 
 en: Moving every note by the same distance (same numerals, new names) is a <strong>transposition</strong>, just like the Key menu up top.
 fr: Décaler toutes les notes du même écart (mêmes degrés, autres noms), c’est une <strong>transposition</strong>, exactement ce que fait le menu Tonalité en haut.
@@ -155,3 +185,33 @@ fr: via Cohn p. 111
 
 js: Stop
 fr: Arrêter
+
+js: Tap another key: the chords it shares with home light up.
+fr: Touche une autre tonalité : les accords qu’elle partage avec la tonalité de départ s’allument.
+
+js: {key} has the same seven notes as {home}: all seven chords are pivots.
+fr: {key} a les mêmes sept notes que {home} : les sept accords sont des pivots.
+
+js: {home} and {key} share {n} chords: {chords}. The window slides {places} place.
+fr: {home} et {key} ont {n} accords en commun : {chords}. La fenêtre glisse de {places} place.
+
+js: {home} and {key} share {n} chords: {chords}. The window slides {places} places.
+fr: {home} et {key} ont {n} accords en commun : {chords}. La fenêtre glisse de {places} places.
+
+js: {home} and {key} share no chord: the window slides {places} places, past the last pivot.
+fr: {home} et {key} n’ont aucun accord en commun : la fenêtre glisse de {places} places, au-delà du dernier pivot.
+
+js: {key} is home: tap another key.
+fr: {key} est la tonalité de départ : touche une autre tonalité.
+
+js: {chord}: hear it
+fr: {chord} : l’écouter
+
+js: A strip of the Tonnetz along the line of fifths: the home key's six triads in a row, the other key's six, and the pivot chords both hold; tap a triangle to hear it
+fr: Une bande du Tonnetz le long de la ligne des quintes : les six triades de la tonalité de départ à la suite, les six de l’autre tonalité, et les accords pivots que les deux contiennent ; touche un triangle pour l’entendre
+
+js: {key}: pick it
+fr: {key} : la choisir
+
+js: {chord}, {here} in the home key and {there} in the other: play the way in through it
+fr: {chord}, {here} dans la tonalité de départ et {there} dans l’autre : jouer le chemin qui passe par lui

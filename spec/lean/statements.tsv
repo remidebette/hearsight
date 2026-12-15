@@ -1588,6 +1588,8 @@ theorem	KeyNear.keyParent_same_notes	propext, Classical.choice, Quot.sound	∀ (
 def	KeyNear.keyMove	propext, Classical.choice, Quot.sound	PC → Bool → PC → Bool → Int	6696092109949778501
 def	KeyNear.sharedNotes	propext, Classical.choice, Quot.sound	PC → Bool → PC → Bool → Nat	4661848952936449336
 theorem	KeyNear.shared_by_move	propext, Classical.choice, Quot.sound	∀ (h : PC) (hm : Bool) (t : PC) (m : Bool), ↑(KeyNear.sharedNotes h hm t m) = ↑(max (7 - (KeyNear.keyMove h hm t m).natAbs) 2)
+def	KeyNear.sharedChords	propext, Classical.choice, Quot.sound	PC → Bool → PC → Bool → List Chord	14367365177313462871
+theorem	KeyNear.pivots_by_move	propext, Classical.choice, Quot.sound	∀ (h : PC) (hm : Bool) (t : PC) (m : Bool), (KeyNear.sharedChords h hm t m).length = 2 * (3 - (KeyNear.keyMove h hm t m).natAbs) + (1 - (KeyNear.keyMove h hm t m).natAbs)
 def	KeyNear.lerdahlRegions	propext	List (String × PC × Bool × Nat)	15669886096168008058
 theorem	KeyNear.lerdahl_every_key	propext, Classical.choice, Quot.sound	∀ (d : PC) (m : Bool), (List.filter (fun r => r.snd.fst == d && r.snd.snd.fst == m) KeyNear.lerdahlRegions).length = 1
 theorem	KeyNear.lerdahl_nearest	propext	List.foldl (fun a r => min a r.snd.snd.snd) 100 (List.filter (fun r => r.snd.snd.snd != 0) KeyNear.lerdahlRegions) = 7 ∧ List.map (fun x => x.fst) (List.filter (fun r => r.snd.snd.snd == 7) KeyNear.lerdahlRegions) = ["i", "IV", "V", "vi"]

@@ -406,7 +406,7 @@ process.stdin.on("end", () => {
   out.lineConsts = JSON.stringify([T.SUPERMODE, T.MODES.map((m) => T.modeWindow(m.name)), T.SECTION_PAIRS, T.PENTATONIC_TRIADS]);
   const opt = (v) => (v === null ? "-" : String(v)), keys24 = R.flatMap((t) => [false, true].map((m) => [t, m]));
   out.keyNear = keys24.flatMap(([h, hm]) => keys24.map(([t, m]) => [h, hm, t, m, T.keyMove(h, hm, t, m), T.sharedNotes(h, hm, t, m),
-    opt(T.lerdahlDistance(h, hm, t, m)), opt(T.kkCorrelation(h, hm, t, m))].join("\t")));
+    opt(T.lerdahlDistance(h, hm, t, m)), opt(T.kkCorrelation(h, hm, t, m)), T.sharedChords(h, hm, t, m).map(([r, k]) => r + ":" + k).join(" ")].join("\t")));
   const vl = (ms) => ms.map((m) => m.from + ">" + m.to + "/" + m.steps + (m.up ? "u" : "d")).join(",");
   out.change = triads.flatMap((a) => triads.map((b) => [a[0], a[1] === "maj", b[0], b[1] === "maj", T.held(a, b).length,
     T.halfSteps(a, b), T.largestStep(a, b), T.flipSteps(a, b), T.changeName(a, b)].join("\t")));
@@ -1780,11 +1780,12 @@ def main():
     keys24 = [(PitchClass(t), m) for t in NOTES for m in (False, True)]
     opt = lambda v: "-" if v is None else str(v)
     report("how near another key is, for the 24 x 24 pairs of keys: the window's move on the line, the notes shared, "
-           "Lerdahl's printed distance, the correlation Cohn quotes (modes.key_move, shared_notes, lerdahl_distance, "
-           "kk_correlation)", got["keyNear"],
+           "Lerdahl's printed distance, the correlation Cohn quotes, the pivot chords (modes.key_move, shared_notes, "
+           "lerdahl_distance, kk_correlation, shared_chords)", got["keyNear"],
            ["\t".join([str(int(h)), str(hm).lower(), str(int(t)), str(m).lower(), str(modes.key_move(h, hm, t, m)),
                        str(modes.shared_notes(h, hm, t, m)), opt(modes.lerdahl_distance(h, hm, t, m)),
-                       opt(modes.kk_correlation(h, hm, t, m))]) for h, hm in keys24 for t, m in keys24])
+                       opt(modes.kk_correlation(h, hm, t, m)),
+                       " ".join(f"{int(r)}:{k}" for r, k in modes.shared_chords(h, hm, t, m))]) for h, hm in keys24 for t, m in keys24])
     lean = spec_rows("keynear.tsv")
     if lean is not None:
         report("how near another key is (keynear.tsv)", got["keyNear"], ["\t".join(row) for row in lean])
