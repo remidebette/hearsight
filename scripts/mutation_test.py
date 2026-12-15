@@ -2779,6 +2779,12 @@ MUTANTS = [
     ("hearsight/keypath.py", "        if c is not None and (not out or out[-1] != c):",
      "        if c is not None:",
      "a chord held over several entries read as several steps of the loop"),
+    ("hearsight/keypath.py", "            if chords[-1].triad in {(fifth, \"maj\"), (fourth, \"maj\"), (fourth, \"min\")}:",
+     "            if chords[-1].triad in {(fifth, \"maj\"), (fifth, \"min\"), (fourth, \"maj\"), (fourth, \"min\")}:",
+     "a stretch ending on minor v counted as leading home"),
+    ("hearsight/keypath.py", "            v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)",
+     "            v += costs.melody * total * sum(1 for n, d in sung if n == p.tonic) / len(sung)",
+     "the melody's notes counted, not how long they are held"),
 ]
 
 

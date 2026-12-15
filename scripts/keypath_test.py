@@ -5,6 +5,7 @@ Usage:
   uv run scripts/keypath_test.py
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -120,6 +121,19 @@ def main() -> None:
                                                           for n in ("F Lydian", "G Mixolydian"))
           and kp.resolve_score(kp.as_loop(cadence), place("B Locrian")) is None and len(kp.as_loop(cadence)) == 6
           and len(kp.as_loop(chords("C C G C"))) == 3)
+    turn = chords("C Am F G")
+    check("ending: a stretch ending on G votes for C major (G leads to C), not for G Mixolydian or A minor",
+          kp.votes(turn, c, kp.Costs(ending=2.0), False)[c] - kp.votes(turn, c, kp.Costs(), False)[c] == 2.0
+          and kp.votes(turn, c, kp.Costs(ending=2.0), False)[place("G Mixolydian")]
+          == kp.votes(turn, c, kp.Costs(), False)[place("G Mixolydian")]
+          and kp.votes(turn, c, kp.Costs(ending=2.0), False)[place("A minor")] == kp.votes(turn, c, kp.Costs(), False)[place("A minor")]
+          and kp.votes(chords("F C Gm"), place("F major"), kp.Costs(ending=2.0), False)[place("C Mixolydian")]
+          == kp.votes(chords("F C Gm"), place("F major"), kp.Costs(), False)[place("C Mixolydian")])
+    sung = [replace(h, tune=((place("A minor").tonic, 3.0), (c.tonic, 1.0))) for h in chords("C Am F G")]
+    check("melody: a tune resting on A votes for A minor, three times the stretch's weight per share",
+          kp.votes(sung, c, kp.Costs(melody=1.0), False)[place("A minor")] - kp.votes(sung, c, kp.Costs(), False)[place("A minor")]
+          == 0.75 * sum(math.sqrt(h.beats) for h in sung)
+          and kp.votes(chords("C Am F G"), c, kp.Costs(melody=1.0), False) == kp.votes(chords("C Am F G"), c, kp.Costs(), False))
     loop = chords("Am F C G Am F C G")
     st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
     check("candidates: one stretch, A minor first, C major among the homes offered",

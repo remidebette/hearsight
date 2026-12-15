@@ -91,6 +91,7 @@ class Heard:
     name: str = ""
     opens: bool = False
     strength: int = 0
+    tune: tuple[tuple[PitchClass, float], ...] = ()   # the melody's notes heard over the chord: (note, how long)
 
 
 def heard(name: str, beats: float = 1.0) -> Heard | None:
@@ -156,6 +157,10 @@ class Costs:
     arrival_step: float = 1.0    # 0: an arrival from ♭VII (♭VII-i, ♭VII-I) is not counted
     resolve: float = 0.0         # in `home`, times waiting.home_score of the stretch read as a loop (round it, the last
                                  # chord back to the first: what settles into what in each mode; Locrian left out)
+    melody: float = 0.0          # in `home`, times the stretch's total weight and the share of the melody's time
+                                 # (Heard.tune) on the mode's home note
+    ending: float = 0.0          # in `home`, a vote when the stretch ends on the triad of V, IV or iv of the mode's
+                                 # home (the chord that leads back to it)
     metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
@@ -387,6 +392,7 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
     prior = dict(costs.prior)
     total = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords)
     loop = as_loop(chords) if costs.resolve else []
+    sung = [(n, d) for h in chords for n, d in h.tune if d > 0] if costs.melody else []
     family = [p for p in KEYS if modes.parent(p.tonic, p.mode) == parent]
     rs = {p: resolve_score(loop, p) for p in family} if costs.resolve else {}
     floor = min((x for x in rs.values() if x is not None), default=0.0)
@@ -405,6 +411,13 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
             v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:])
                                      if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
+        if costs.melody and sung:
+            v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)
+        if costs.ending and chords and chords[-1].triad != t:
+            fifth = up(p.tonic, FIFTH)
+            fourth = up(p.tonic, between(fifth, p.tonic))
+            if chords[-1].triad in {(fifth, "maj"), (fourth, "maj"), (fourth, "min")}:
+                v += costs.ending
         if costs.resolve:
             r = rs[p]
             v += costs.resolve * total * ((floor if r is None else r) - floor) / len(loop)
