@@ -126,6 +126,19 @@ are 25 such triads. Rows: the lower third; columns: the upper third; each is sho
 interval from the root to its top note. Tap one to hear it and see it on the grid.</p>
 <div class="wide"><table class="names" id="triads"></table></div>
 
+<h2 class="t">The space of three-note chords</h2>
+<p>Tymoczko draws every three-note chord as a point of a triangular prism (A Geometry of Music, §3.8, pp. 85–90). The
+augmented triads, which split the octave evenly, lie on the vertical line at its centre; the more uneven a chord, the
+farther out it lies, and chords with a doubled note lie on its sides. Going up moves every voice up together; the top
+is glued to the bottom with a third of a turn, since a major third up (8 quarter tones) brings each augmented triad
+back. The space is continuous, so 24 notes simply fill it twice as finely as 12. A line joins two chords when a single
+voice moves by a quarter tone: with the 25 triads of two thirds, those lines link them all, the 24-note version of the
+lattice Tymoczko shows at the centre (Douthett and Steinbach's, p. 85, n. 18). Drag to turn it; tap a chord to hear
+it, a few in a row to see the path of a progression, each played with its notes moving as little as possible.</p>
+<div class="row"><span class="lab">Show</span><span class="seg" id="orb-set"><button data-set="mmn" aria-pressed="true">major, minor, neutral, augmented</button><button data-set="all" aria-pressed="false">all 25 triads of two thirds</button></span><button id="orb-clear">Clear the path</button></div>
+<div class="row"><svg id="orb" viewBox="0 0 340 380" width="340" height="380" role="group" aria-label="The prism of three-note chords, turned by dragging; each chord a dot that plays it" style="touch-action:none;max-width:100%"></svg></div>
+<p class="tag" id="orb-text"></p>
+
 <details><summary>The 24 intervals and their names</summary>
 <p>Wyschnegradsky's names (Manual, §6, pp. 2–3), used on this page, and Hába's (Neue Harmonielehre, vol. 2, p. 208). The
 in-between intervals 5, 9, 15 and 19 get a double name, as they sit on the boundary of two kinds: the second-third is
@@ -518,6 +531,75 @@ try{{const g=localStorage.getItem('hearsight.tonnetz24.grid');if(g==='1'||g==='2
 if(typeof GuideSound==='object')GuideSound.controls(document.getElementById('guide-sound'),{status:document.getElementById('guide-sound-status'),onChange:stopSeq});
 show(HOME,false);
 
+// The prism of three-note chords (Tymoczko, A Geometry of Music, §3.8, pp. 85-90). A chord {a, b, c} is lifted to steps
+// x <= y <= z <= x + 24 whose sum s lies in [0, 24), the highest note moved an octave down while the sum is too big:
+// that move turns the triangle by a third of a turn, the twist where the top meets the bottom. Height: s / 24. Across:
+// the gaps (y - x, z - y, x + 24 - z) as a point of a triangle, the augmented triad (8, 8, 8) at its centre, a doubled
+// note on a side. Drawing only: which chords are shown, the sizes and the turning are this page's.
+{
+  const el=document.getElementById('orb'), O={set:'mmn',turn:0.6,tilt:0.5,path:[]};
+  const C0=[170,190], RAD=125, HT=190, EYE=5;
+  const TYPES={mmn:[['M',[0,8,14]],['m',[0,6,14]],['n',[0,7,14]],['x8_8',[0,8,16]]],all:[]};
+  for(let a=5;a<=9;a++)for(let b=5;b<=9;b++)TYPES.all.push([CLASSIC[a+','+b]==='major'?'M':CLASSIC[a+','+b]==='minor'?'m':CLASSIC[a+','+b]==='neutral'?'n':'x'+a+'_'+b,[0,a,a+b]]);
+  const lift=pcs=>{let [x,y,z]=[...pcs].sort((p,q)=>p-q);let s=x+y+z;while(s>=N){[x,y,z]=[z-N,x,y];s-=N}return {x,y,z,s}};
+  // the triangle: gaps (d1, d2, d3) as barycentric weights of three corners, a third of a turn apart
+  const corner=k=>[Math.cos(Math.PI/2+2*Math.PI*k/3),Math.sin(Math.PI/2+2*Math.PI*k/3)];
+  const place=L=>{const d=[L.y-L.x,L.z-L.y,L.x+N-L.z].map(v=>v/N);
+    const cx=d[0]*corner(0)[0]+d[1]*corner(1)[0]+d[2]*corner(2)[0], cz=d[0]*corner(0)[1]+d[1]*corner(1)[1]+d[2]*corner(2)[1];
+    // the gap opposite each corner: the triple unison sits on a corner (two gaps 0), the augmented triad at the centre
+    return [cx*-1,(L.s/N)-0.5,cz*-1]};
+  function chords(){
+    const seen=new Map();
+    for(const [t,sh] of TYPES[O.set])for(let r=0;r<N;r++){const pcs=sh.map(v=>mod(r+v)),key=[...pcs].sort((p,q)=>p-q).join(' ');
+      if(!seen.has(key))seen.set(key,{key,pcs,c:{r,t},xyz:place(lift(pcs))})}
+    return seen;
+  }
+  function render(){
+    const S=chords(), [ct,st,cl,sl]=[Math.cos(O.turn),Math.sin(O.turn),Math.cos(O.tilt),Math.sin(O.tilt)];
+    const turned=([x,y,z])=>{const x1=x*ct+z*st,z1=z*ct-x*st;return [x1,y*cl-z1*sl,y*sl+z1*cl]};
+    // the shown chords all lie near the centre: the cross-section is drawn enlarged so they fill it (the prism's sides,
+    // the chords with a doubled note, are then out of view)
+    const S0=[...S.values()], far=Math.max(...S0.map(ch=>Math.hypot(ch.xyz[0],ch.xyz[2]))), zoom=0.95/far;
+    const P=p=>{const q=turned([p[0]*zoom,p[1]*HT/RAD,p[2]*zoom]);const k=EYE/(EYE-q[2]);return {at:[C0[0]+RAD*q[0]*k,C0[1]-RAD*q[1]*k],z:q[2]}};
+    let s='';
+    // the frame: the central line of the augmented triads, and the directions of the prism's three edges (triple
+    // unisons) at the top and the bottom, as short spokes
+    const fr=(a,b,dash)=>{const p=P(a),q=P(b);return `<line x1="${p.at[0].toFixed(1)}" y1="${p.at[1].toFixed(1)}" x2="${q.at[0].toFixed(1)}" y2="${q.at[1].toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="${dash}"/>`};
+    s+=fr([0,-0.5,0],[0,0.5,0],'4 4');
+    for(let k=0;k<3;k++){const c=corner(k), e=[-c[0]/zoom*1.1,-c[1]/zoom*1.1];for(const h of [-0.5,0.5])s+=fr([0,h,0],[e[0],h,e[1]],'2 3')}
+    const pts=[...S.values()].map(ch=>Object.assign(ch,P(ch.xyz)));
+    // single voice moved a quarter tone, both chords shown, not across the glued top and bottom
+    for(const ch of pts)for(let v=0;v<3;v++)for(const dv of [1]){
+      const q=ch.pcs.slice();q[v]=mod(q[v]+dv);const k=[...q].sort((a,b)=>a-b).join(' '), o=S.get(k);
+      if(!o||Math.abs(o.xyz[1]-ch.xyz[1])>0.5)continue;
+      s+=`<line x1="${ch.at[0].toFixed(1)}" y1="${ch.at[1].toFixed(1)}" x2="${o.at[0].toFixed(1)}" y2="${o.at[1].toFixed(1)}" stroke="var(--line)" stroke-width="1.2" pointer-events="none"/>`;
+    }
+    const path=O.path.map(k=>S.get(k)).filter(Boolean);
+    for(let i=1;i<path.length;i++)s+=`<line x1="${path[i-1].at[0].toFixed(1)}" y1="${path[i-1].at[1].toFixed(1)}" x2="${path[i].at[0].toFixed(1)}" y2="${path[i].at[1].toFixed(1)}" stroke="var(--ink)" stroke-width="2.5" pointer-events="none"/>`;
+    const col=t=>t==='M'?'var(--major)':t==='m'?'var(--minor)':t==='n'?'var(--neutral)':t==='x8_8'?'var(--ink)':'var(--panel)';
+    for(const ch of pts.sort((a,b)=>a.z-b.z)){
+      const on=O.path.includes(ch.key), last=O.path[O.path.length-1]===ch.key, r=(O.set==='all'?3.2:ch.c.t==='x8_8'?6:5)*(EYE/(EYE-ch.z))*(last?1.5:1);
+      s+=`<circle class="orbp" data-k="${ch.key}" cx="${ch.at[0].toFixed(1)}" cy="${ch.at[1].toFixed(1)}" r="${r.toFixed(1)}" fill="${col(ch.c.t)}" stroke="${on?'var(--ink)':'var(--muted)'}" stroke-width="${on?2:1}" opacity="${ch.z<-0.3?.55:1}" style="cursor:pointer"><title>${chordName(ch.c)}</title></circle>`;
+    }
+    el.innerHTML=s;
+    const names=path.map(ch=>chordName(ch.c));
+    document.getElementById('orb-text').textContent=names.length?'Path: '+names.join(' → '):'Tap chords to draw a progression.';
+  }
+  const pick=k=>{const S=chords(), ch=S.get(k);if(!ch)return;stopSeq();heldLit=null;
+    O.path.push(k);if(O.path.length>8)O.path.shift();show(ch.c,true,O.path.length>1);render()};
+  const drag={id:null,x:0,y:0,moved:false};
+  el.addEventListener('pointerdown',e=>{Object.assign(drag,{id:e.pointerId,x:e.clientX,y:e.clientY,moved:false})});
+  el.addEventListener('pointermove',e=>{if(drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;if(!drag.moved){drag.moved=true;try{el.setPointerCapture(e.pointerId)}catch(x){}}
+    O.turn+=dx*0.012;O.tilt=Math.max(-1.3,Math.min(1.3,O.tilt+dy*0.012));drag.x=e.clientX;drag.y=e.clientY;render()});
+  el.addEventListener('pointerup',e=>{if(drag.id!==e.pointerId)return;const was=drag.moved;drag.id=null;
+    if(!was){const f=document.elementFromPoint(e.clientX,e.clientY);if(f&&f.classList&&f.classList.contains('orbp'))pick(f.dataset.k)}});
+  el.addEventListener('pointercancel',()=>{drag.id=null});
+  document.getElementById('orb-set').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;O.set=b.dataset.set;
+    for(const x of document.querySelectorAll('#orb-set [data-set]'))x.setAttribute('aria-pressed',x===b);render()});
+  document.getElementById('orb-clear').onclick=()=>{O.path=[];render()};
+  render();
+}
 }
 </script>
 </body>
