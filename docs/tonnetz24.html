@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Tonnetz for 24 notes</title>
+<title>A Tonnetz for 24 notes · Hearsight</title>
 <link rel="stylesheet" href="../hearsight/webui/tokens.css">
 <link rel="stylesheet" href="guide.css">
 <script>
@@ -14,20 +14,26 @@ try {
 } catch (e) { /* no storage */ }
 </script>
 <style>
-/* A first figure for a note clock of 24 notes (quarter tones), not yet in the guides' journey nor their Tools menu:
-   the 12-note Tonnetz (right a fifth, 14 steps; up-right a major third, 8; up-left a minor third down, 6) with the
+/* A Tonnetz for a note clock of 24 notes (quarter tones), in the guides' Tools menu, on their frame (top block, sticky
+   bar with the Sound menu: GuideSound.strike plays a quarter tone as a MIDI note between two, 60.5, on the samples
+   retuned, hearsight/webui/sound.js). Two grids. The first: the 12-note Tonnetz (right a fifth, 14 steps; up-right a major third, 8; up-left a minor third down, 6) with the
    other 12 notes at the middle of every fifth, so each row is a chain of neutral thirds (7 steps). The page's 24-note
    rules (where a note sits, the three triad shapes 8+6, 6+8 and 7+7, the names with ↑ and ↓) are its own: listed in
-   proofs.html, section 3, as neither proved nor tested. Sources in the page's "i" fold. Not yet heard. */
+   proofs.html, section 3, as neither proved nor tested. The second, the half Tonnetz, and the scales: their facts are
+   proved in music-conjectures (HalfTonnetz.lean, NeutralDeformation.lean, CadentialSets.lean). Sources in the page's
+   "i" fold. Not yet heard. */
 :root{--neutral:#a8429a;--new:#a8429a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--neutral:#e27ad3;--new:#e27ad3}}
 :root[data-theme="dark"]{--neutral:#e27ad3;--new:#e27ad3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-guide);overflow-x:clip}
-.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
-h1.t{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-guide);overflow-x:clip}
+/* the bar's Tonnetz picker is for the 12-note pages' sweeps: not used here */
+.guide-bar .gs-tonnetz{display:none}
+.band select{font:inherit;font-size:15px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.band{padding:clamp(10px,2vw,22px) max(2vw,10px) 40px;max-width:1600px;margin:0 auto}
+h1.t{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
 .lead{margin:0 0 12px;max-width:70ch;color:var(--muted)}
-.fig{position:relative;height:clamp(330px,52vw,470px);border:1px solid var(--line);border-radius:14px;background:var(--panel);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.fig{position:relative;height:clamp(380px,calc(100svh - var(--guide-bar-h) - 190px),980px);border:1px solid var(--line);border-radius:14px;background:var(--panel);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg *{-webkit-tap-highlight-color:transparent;outline:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
@@ -47,9 +53,15 @@ details{margin-top:14px;font-size:14px;color:var(--muted)}
 summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 .tag{font-size:13px;color:var(--muted)}
 </style>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
 </head>
 <body>
-<header class="appbar"><h1><a href="start.html">Hearsight</a></h1><nav><a href="proofs.html#proved-clock">24 notes in What is proved</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="tonnetz24.html" aria-current="page">Tonnetz for 24 notes</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-bar" data-gx-clear><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="band">
 <h1 class="t">A Tonnetz for 24 notes</h1>
 <p class="lead" id="lead">The usual grid of major and minor triads, with a quarter-tone note at the middle of every fifth. Each row is then a chain of neutral thirds: two of them make a fifth. Tap a note, a triangle, or a row between two notes (a neutral triad).</p>
@@ -69,7 +81,6 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <div class="row">
   <span class="lab" id="tri-lab">Triangles of</span>
   <span class="seg" id="tri-seg"><button id="l0" aria-pressed="true">the 12 notes</button><button id="l1" aria-pressed="false">the quarter-tone notes</button></span>
-  <button id="arp" aria-pressed="false">Arpeggio</button>
 </div>
 
 <div class="row">
@@ -79,8 +90,10 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 </div>
 
 <div class="row">
-  <span class="lab">Scale on C</span>
-  <span class="seg" id="scales"><button data-scale="" aria-pressed="true">none</button><button data-scale="major" aria-pressed="false">major</button><button data-scale="rast" aria-pressed="false">rast</button><button data-scale="neutral" aria-pressed="false">neutral</button><button data-scale="minor" aria-pressed="false">minor</button></span>
+  <label class="lab" for="scale-pick">Scale on C</label>
+  <select id="scale-pick"></select>
+  <button id="scale-play" title="Play the scale">▶</button>
+  <span id="scale-text" class="lab"></span>
 </div>
 
 <div class="row">
@@ -106,6 +119,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
     <p><b>What the grid shows.</b> Right is a fifth (14 of the 24 steps), up-right a major third (8), up-left a minor third down (6). These reach only the 12 usual notes, so the 24 notes make two copies of the usual Tonnetz, a quarter tone apart. The second copy's notes sit exactly halfway along each fifth, because half a fifth (7 steps, 350 cents) is the neutral third.</p>
     <p><b>The half Tonnetz</b> (the second grid) draws the usual Tonnetz at twice its size and fills it: each step is half a fifth (a neutral third, 7) or half a major third (a whole tone, 4), so every pad is one of the 24 notes and the whole grid is one surface, not two copies. A triad is the triangle of side two around a small triangle; the heptatonic neutral scale (0 4 7 10 14 17 21) is seven pads in a row, and each step of the fundamental scale of Arab theory (4 3 3 4 4 3 3) goes to a neighbouring pad. A half step is three pads away.</p>
     <p><b>Four scales on C</b>, in quarter tones: major 0 4 8 10 14 18 22, rast (the fundamental scale of Arab theory) 0 4 7 10 14 18 21, neutral 0 4 7 10 14 17 21, natural minor 0 4 6 10 14 16 20. Degree by degree the neutral scale is exactly halfway between major and minor: lowering the 3rd, 6th and 7th by a quarter tone, twice, slides major to neutral to minor; lowering only the 3rd and 7th gives rast. On the half Tonnetz the neutral scale is seven pads in a row.</p>
+    <p><b>Maqams.</b> The scale menu also holds the main row of each of the eight maqam genres Touma describes (rast, bayati, sikah, nahawand, hijaz, nakriz, 'ajam, kurd), with saba and huzam, all moved to C so they can be compared. Each genre is known by the seconds that fall to its home note, read here in quarter tones: rast 3 3 4 (medium, medium, major), bayati 4 3 3, sikah 4 4 3, nahawand 4 2 4, hijaz 2 6 2. Hijaz is the Phrygian dominant and nahawand the harmonic minor, both in the menu under those names too. In practice these notes are not 24 equal steps (Touma, pp. 23–24): the grid shows their nearest quarter tones.</p>
     <p><b>A first cadence.</b> Five of the neutral scale's seven triads are neutral triads (on degrees 1, 3, 4, 5, 6); those on degrees 2 and 7 have a fifth a quarter tone short. Like vii° alone, or IV and V together, in a major key, the neutral key is settled by either short-fifth triad alone, or by the neutral triads on IV and V together: Fn → Gn → Cn. On the half Tonnetz that is one shape sliding along a row.</p>
     <p><b>The neutral triad</b> (root, neutral third, fifth) lies on the edge between C major and C minor: between the two in shape and in sound. Moving one note a quarter tone takes C to Cn, a second step takes it to Cm.</p>
   </div>
@@ -121,6 +135,7 @@ summary{cursor:pointer;width:max-content;min-height:32px;font-weight:600}
 <p>V. Flynn, C. Rovi, "Algebraic structures in microtonal music", arXiv:2506.17778 (2025): the neutral triad ⟨x, x+7, x+14⟩; L moves it up 7 and generates all 24 (Thm 5.7, pp. 14–15); L and R on major and minor triads give two groups of 24 chords, a quarter tone apart (Thm 5.8, p. 15).</p>
 <p>M. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5(2) (2011), arXiv:1612.03519: a Tonnetz whose steps share a factor splits into identical copies (Cor. 15, Thm 16, p. 11).</p>
 <p>The half Tonnetz: music-conjectures, <code>MusicConjectures/HalfTonnetz.lean</code> (24 notes, 72 edges and 48 triangles on one surface; the triads as triangles of side two; the neutral scale as a row; exactly four choices of half fifth and half major third).</p>
+<p>H. H. Touma, <i>The Music of the Arabs</i> (trans. L. Schwartz, expanded ed., Amadeus, 2003): the eight maqam genres and the seconds falling to each one's home note (pp. 29–37, summary p. 37); saba among the bayati genre's modes (p. 30), huzam among the sikah genre's (p. 31); the tones of the maqam rows are not those of 24 equal steps (pp. 23–24). The upper notes of each row here are as the rows are commonly written in 24 steps, not taken from Touma's examples.</p>
 <p>D. Flieder, <i>Mathematical principles of a generalized tonal practice</i>, arXiv:2609.22975: flat deformations of a scale (Def. 3.1, p. 15), cadential sets (Def. 5.3, p. 51; Prop. 5.4, p. 52). The neutral scale halfway between major and minor and the neutral key's three minimal cadential sets: music-conjectures, <code>MusicConjectures/NeutralDeformation.lean</code>, <code>CadentialSets.lean</code>.</p>
 <p>Placing the quarter-tone notes at the midpoints of the fifths is our drawing, not taken from a source.</p>
 </details>
@@ -137,8 +152,31 @@ const pcs=c=>SHAPE[c.t].map(s=>mod(c.r+s));
 const HOME={r:0,t:'M'};
 // Four scales on C in quarter tones: neutral = halfway between major and minor degree by degree (Flieder's flat
 // deformations; music-conjectures NeutralDeformation.lean), rast = major with the 3rd and 7th lowered a quarter tone
-const SCALES={major:[0,4,8,10,14,18,22],rast:[0,4,7,10,14,18,21],neutral:[0,4,7,10,14,17,21],minor:[0,4,6,10,14,16,20]};
-let scale='', grid=0, layer=0, arp=false, cur=HOME, seqTimer=null, heldLit=null;
+// Scales on C in quarter tones. Neutral: halfway between major and minor degree by degree (Flieder's flat deformations;
+// music-conjectures NeutralDeformation.lean); rast: major with its 3rd and 7th a quarter tone lower. The maqam rows:
+// the lower four notes are each genre's cadential seconds (Touma, The Music of the Arabs, pp. 29-37: medium 3,
+// major 4, minor 2, augmented 6 quarter tones), the upper ones as commonly written; moved to C from their usual home
+// (rast C, bayati D, sikah E half-flat, nahawand C, hijaz D, nakriz C, 'ajam B-flat, kurd D, saba D, huzam E
+// half-flat). In 24 equal steps, which the maqam practice is not (Touma, pp. 23-24).
+const SCALES={
+  major:{n:'major',s:[0,4,8,10,14,18,22]},
+  neutral:{n:'neutral (halfway)',s:[0,4,7,10,14,17,21]},
+  minor:{n:'natural minor',s:[0,4,6,10,14,16,20]},
+  hminor:{n:'harmonic minor',s:[0,4,6,10,14,16,22]},
+  phrdom:{n:'Phrygian dominant',s:[0,2,8,10,14,16,20]},
+  rast:{n:'maqam rast',s:[0,4,7,10,14,18,21],home:'C'},
+  bayati:{n:'maqam bayati',s:[0,3,6,10,14,16,20],home:'D'},
+  sikah:{n:'maqam sikah',s:[0,3,7,11,14,17,21],home:'E↓'},
+  nahawand:{n:'maqam nahawand',s:[0,4,6,10,14,16,22],home:'C'},
+  hijaz:{n:'maqam hijaz',s:[0,2,8,10,14,16,20],home:'D'},
+  nakriz:{n:'maqam nakriz',s:[0,4,6,12,14,18,20],home:'C'},
+  ajam:{n:"maqam 'ajam",s:[0,4,8,10,14,18,22],home:'B♭'},
+  kurd:{n:'maqam kurd',s:[0,2,6,10,14,16,20],home:'D'},
+  saba:{n:'maqam saba',s:[0,3,6,8,14,16,20],home:'D'},
+  huzam:{n:'maqam huzam',s:[0,3,7,9,15,17,21],home:'E↓'}
+};
+const scaleSteps=name=>SCALES[name]?SCALES[name].s:null;
+let scale='', grid=0, layer=0, cur=HOME, seqTimer=null, heldLit=null;
 const svg=document.getElementById('svg'), fig=document.getElementById('fig');
 let G=null;
 
@@ -223,7 +261,7 @@ function draw(){
     const fill=lit?(heldLit&&cur.t==='_'?'var(--neutral)':cur.t==='n'?'var(--neutral)':cur.t==='M'?'var(--major)':'var(--minor)'):'var(--panel)';
     const stroke=p.odd?'var(--new)':'var(--ink)';
     const r=p.odd?rad*0.82:rad;
-    const inScale=SCALES[scale]&&SCALES[scale].includes(p.pc);
+    const inScale=!!scaleSteps(scale)&&scaleSteps(scale).includes(p.pc);
     if(inScale)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r+5).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="${p.pc===0?3:1.5}" stroke-dasharray="${p.pc===0?'':'3 3'}" pointer-events="none"/>`;
     s+=`<g class="note" data-pc="${p.pc}" opacity="${dim&&!lit&&!inScale?.55:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${p.odd?1.5:2}"/>`+
        `<text x="${p.x.toFixed(1)}" y="${(p.y+fs*0.36).toFixed(1)}" text-anchor="middle" font-size="${(p.odd?fs*0.82:fs).toFixed(1)}" font-weight="600" fill="${lit?'#16181c':stroke}" pointer-events="none">${nm(p.pc)}</text></g>`;
@@ -231,20 +269,9 @@ function draw(){
   svg.innerHTML=s;
 }
 
-let ctx=null;
-function tone(f,t0,dur,g){
-  const o=ctx.createOscillator(), o2=ctx.createOscillator(), v=ctx.createGain();
-  o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
-  const g2=ctx.createGain();g2.gain.value=.25;
-  o.connect(v);o2.connect(g2);g2.connect(v);v.connect(ctx.destination);
-  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(g*.5,t0+.4);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05);
-}
-function sound(steps,dur=1.3){
-  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return}
-  const t=ctx.currentTime+.02;
-  steps.forEach((s,k)=>tone(261.63*Math.pow(2,s/24),t+(arp?k*.16:0),dur,.18/Math.sqrt(steps.length)));
-}
+// The sound: the guides' (the bar's Sound and Chords menus), a quarter tone s steps above C4 as MIDI note 60 + s / 2
+const midiOf=s=>60+s/2;
+function sound(steps,dur=1.3){if(typeof GuideSound==='object')GuideSound.strike(steps.map(midiOf),dur)}
 const voicing=c=>{const r=c.r>17?c.r-24:c.r;return SHAPE[c.t].map(s=>r+s)};
 let lastV=null;
 function nearV(c,prev){
@@ -293,7 +320,6 @@ document.getElementById('g1').onclick=()=>setGrid(1);
 const setLayer=l=>{layer=l;document.getElementById('l0').setAttribute('aria-pressed',l===0);document.getElementById('l1').setAttribute('aria-pressed',l===1);draw()};
 document.getElementById('l0').onclick=()=>setLayer(0);
 document.getElementById('l1').onclick=()=>setLayer(1);
-document.getElementById('arp').onclick=e=>{arp=!arp;e.currentTarget.setAttribute('aria-pressed',arp)};
 const SEQ={
   half:[{r:0,t:'M'},{r:0,t:'n'},{r:0,t:'m'}],
   cross:[{r:0,t:'M'},{r:0,t:'n'},{r:1,t:'m'}],
@@ -301,22 +327,27 @@ const SEQ={
   walk:Array.from({length:25},(_,k)=>({r:mod(7*k),t:'n'})),
   cad:[{r:10,t:'n'},{r:14,t:'n'},{r:0,t:'n'}]
 };
+const pick=document.getElementById('scale-pick');
+pick.add(new Option('none',''));
+for(const [k,v] of Object.entries(SCALES))pick.add(new Option(v.n,k));
+let scaleTimer=null;
 function setScale(name,play){
-  scale=name;
-  document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scale===name));
+  scale=name;pick.value=name;
+  const st=scaleSteps(name);
+  document.getElementById('scale-text').textContent=st?st.map(nm).join(' ')+' · steps '+st.map((x,k,a)=>(a[k+1]??24)-x).join(' ')+(SCALES[name].home&&SCALES[name].home!=='C'?' · usually on '+SCALES[name].home:''):'';
   draw();
-  if(play&&SCALES[name]){
-    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return}
-    const t=ctx.currentTime+.02;[...SCALES[name],24].forEach((x,k)=>tone(261.63*Math.pow(2,x/24),t+k*.3,.55,.16));
-    document.getElementById('played').textContent=name;
-    document.getElementById('detail').textContent=SCALES[name].map(nm).join(' ')+' · steps '+SCALES[name].map((x,k,a)=>(a[k+1]??24)-x).join(' ');
+  if(play&&st){
+    clearTimeout(scaleTimer);let k=0;const notes=[...st,24];
+    const go=()=>{const x=notes[k];showNoteLit(x);sound([x],.5);if(++k<notes.length)scaleTimer=setTimeout(go,300);else scaleTimer=setTimeout(()=>showNoteLit(null),400)};go();
   }
 }
-document.querySelectorAll('[data-scale]').forEach(b=>b.onclick=()=>{stopSeq();setScale(b.dataset.scale,true)});
+function showNoteLit(x){heldLit=x===null?null:[mod(x)];draw()}
+pick.onchange=()=>{stopSeq();setScale(pick.value,true)};
+document.getElementById('scale-play').onclick=()=>{stopSeq();setScale(scale,true)};
 function stopSeq(){if(seqTimer){clearTimeout(seqTimer);seqTimer=null}}
 function run(name){
   stopSeq();
-  if(name==='slide'){const names=['major','neutral','minor'];let k=0;const go=()=>{setScale(names[k],true);if(++k<names.length)seqTimer=setTimeout(go,2700);else seqTimer=null};go();return}
+  if(name==='slide'){const names=['major','neutral','minor'];let k=0;const go=()=>{setScale(names[k],true);if(++k<names.length)seqTimer=setTimeout(go,2900);else seqTimer=null};go();return}
   const list=SEQ[name], gap=name==='walk'?520:1300;let k=0;
   const step=()=>{const c=list[k];if(grid===0&&c.r%2!==layer&&c.t!=='n')setLayer(c.r%2);show(c,true,k>0);if(++k<list.length)seqTimer=setTimeout(step,gap);else seqTimer=null};
   step();
@@ -330,16 +361,7 @@ const MIDI_C='hearsight.tonnetz24.c';
 let midiC=60, midiOn=false, midiAccess=null, settingC=false;
 try{const v=+localStorage.getItem(MIDI_C);if(Number.isInteger(v)&&v>0&&v<128)midiC=v}catch(e){}
 const voices=new Map();
-function noteOn(s,vel){
-  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){return null}
-  const f=261.63*Math.pow(2,s/24), t0=ctx.currentTime, g=.06+.14*vel/127;
-  const o=ctx.createOscillator(), o2=ctx.createOscillator(), v=ctx.createGain(), g2=ctx.createGain();
-  o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;
-  o.connect(v);o2.connect(g2);g2.connect(v);v.connect(ctx.destination);
-  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(g*.6,t0+.5);
-  o.start(t0);o2.start(t0);
-  return ()=>{const t=ctx.currentTime;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.exponentialRampToValueAtTime(.0001,t+.25);o.stop(t+.3);o2.stop(t+.3)};
-}
+function noteOn(s,vel){if(typeof GuideSound==='object')GuideSound.strike([midiOf(s)],1.6);return ()=>{}}
 function heldShown(){
   const steps=[...voices.keys()].map(n=>n-midiC).sort((a,b)=>a-b);
   if(!steps.length){heldLit=null;draw();return}
@@ -381,9 +403,10 @@ document.getElementById('midi').onclick=async()=>{
   midiListen();
 };
 document.getElementById('setc').onclick=()=>{settingC=!settingC;midiStatus()};
-document.getElementById('theme-btn').onclick=()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('transcriptor.theme',JSON.stringify(root.dataset.theme))}catch(e){}};
+if(document.getElementById('theme-btn'))document.getElementById('theme-btn').onclick=()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('transcriptor.theme',JSON.stringify(root.dataset.theme))}catch(e){}};
 const ro=new ResizeObserver(()=>draw());ro.observe(fig);
 try{if(localStorage.getItem('hearsight.tonnetz24.grid')==='1')setGrid(1)}catch(e){}
+if(typeof GuideSound==='object')GuideSound.controls(document.getElementById('guide-sound'),{status:document.getElementById('guide-sound-status'),onChange:stopSeq});
 show(HOME,false);
 }
 </script>

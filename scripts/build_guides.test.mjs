@@ -61,7 +61,7 @@ describe("the single-file guides", () => {
     for (const page of PAGES) for (const css of [tokens, guide]) expect(built[page]).toContain(css.split(/\r?\n/)[0]);
     // the theory guide's pages: their shared stylesheet and script inside each
     const shared = ["docs/theory_pages.css", "docs/theory_pages.js"].map((f) => read(f).split(/\r?\n/)[0]);
-    for (const page of PAGES.filter((p) => !["moves.html", "layouts.html"].includes(p))) for (const s of shared) expect(built[page], page).toContain(s);
+    for (const page of PAGES.filter((p) => !["moves.html", "layouts.html", "tonnetz24.html"].includes(p))) for (const s of shared) expect(built[page], page).toContain(s);
   });
   it("copy the page of proofs and the old first page beside them, their stylesheets and guide_site.js inside and nothing else changed", () => {
     const tokens = read("hearsight/webui/tokens.css"), guide = read("docs/guide.css"), site = read("docs/guide_site.js");
