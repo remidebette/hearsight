@@ -16,7 +16,7 @@ once into data/soundfonts/ (ignored by git). A file written here sets
 GUIDE_SOUNDS[name] = {midi note: base64 mp3}; nothing of it is committed.
 
 Usage:
-  uv run scripts/guide_sounds.py                      # piano, electric piano, strings -> out/guide_sounds/
+  uv run scripts/guide_sounds.py                      # piano, electric piano, strings, nylon guitar, sitar, koto -> out/guide_sounds/
   uv run scripts/guide_sounds.py --low 21 --high 108  # the notes kept, the default (MIDI numbers; C4 = 60)
   uv run scripts/guide_sounds.py --out DIR --sounds piano
 """
@@ -35,7 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/"
 KEPT = ROOT / "data" / "soundfonts"
 # The page's name for a sound -> its General MIDI instrument in the soundfont (as in hearsight/webui/index.html)
-SOUNDS = {"piano": "acoustic_grand_piano", "epiano": "electric_piano_1", "strings": "string_ensemble_1"}
+SOUNDS = {"piano": "acoustic_grand_piano", "epiano": "electric_piano_1", "strings": "string_ensemble_1",
+          "guitar": "acoustic_guitar_nylon", "sitar": "sitar", "koto": "koto"}
 # The soundfont's note names: flats, 12 to the octave, C4 = MIDI note 60
 NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 PREFIX = "data:audio/mp3;base64,"

@@ -79,15 +79,17 @@ var GuideSound = (function () {
   const t = (s, v) => (typeof GuideSite === "object" && GuideSite.t ? GuideSite.t(s, v)
     : v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
   // The menu's list, the default first
-  const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["synth", "Simple synth"]];
-  const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
+  const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["guitar", "Nylon guitar"], ["sitar", "Sitar"], ["koto", "Koto"], ["synth", "Simple synth"]];
+  const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1", guitar: "acoustic_guitar_nylon",
+    sitar: "sitar", koto: "koto" };
   // The notes decoded when a page loads, among those the cut files beside the pages hold (scripts/guide_sounds.py's
   // default, --low 21 --high 108, the whole soundfont: the outer notes only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
   // not outlive the page, and a note not yet decoded plays its chord on the synth
   const KEPT = Array.from({ length: 79 - 36 + 1 }, (_, i) => 36 + i);
   // Bass, the other notes. These samples peak near -20 dB: set so that a chord is about as loud as the synth's
-  // (measured on rendered chords: -22 to -24 dB RMS, peaks under -7 dB); to tune by ear.
-  const LEVEL = { piano: [1.55, 1.05], epiano: [0.75, 0.52], strings: [0.9, 0.6] }, SYNTH_LEVEL = [0.22, 0.13];
+  // (measured on rendered chords: -22 to -24 dB RMS, peaks under -7 dB); to tune by ear. Guitar, sitar and koto (plucked,
+  // for the 24-note page's maqams): not measured, set as the strings for now.
+  const LEVEL = { piano: [1.55, 1.05], epiano: [0.75, 0.52], strings: [0.9, 0.6], guitar: [0.9, 0.6], sitar: [0.9, 0.6], koto: [0.9, 0.6] }, SYNTH_LEVEL = [0.22, 0.13];
   // The shared player's options for the guides: notes 20 ms ahead (a chord's notes start together), a sample's fade
   // of 0.25 s once its chord is over, the limiter at -6 dB, the cut files beside the page, one triangle wave struck
   // and fading over the chord's length
