@@ -1646,9 +1646,10 @@ def check_guide_chords(node: str, docs: Path) -> tuple[list[str], int]:
 # The pages of the journey that share a stylesheet and a script (THEORY_SHARED: the music helpers, the key, the
 # sound): Start, Notes, Chords, Loops, Bright and dark (keys and modes), The map of chords (change.html), Richer chords
 # (shapes.html), Other keys, Math fun (chains.html); then the chord moves guide (Moves that work) and the Exquis
-# layouts, which have their own; the sketchpad (sketch.html), a tool, runs on the same shared code
+# layouts, which have their own; the sketchpad (sketch.html) and the scale network (scales.html), tools, run on the same
+# shared code
 THEORY = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "change.html", "shapes.html", "otherkeys.html",
-          "chains.html", "sketch.html")
+          "chains.html", "sketch.html", "scales.html")
 THEORY_SHARED = ("theory_pages.css", "theory_pages.js")
 GUIDES = (*THEORY, "layouts.html", "moves.html")
 # The theory guide's page of proofs: the guides' top block, tokens, stylesheet and stored theme, but no sound, no key,
@@ -4339,7 +4340,7 @@ TAP_RUNS = [{"page": p, "key": k, "setup": su} for k in ({"tonic": 0, "minor": F
             for p, su in (("change.html", []), ("change.html", ["#cc-fig [data-measure=halfSteps]"]),
                           ("change.html", ["#cc-fig [data-measure=withFifths]"]), ("chains.html", []),
                           ("shapes.html", []), ("keys.html", []), ("loops.html", []), ("start.html", []), ("chords.html", []),
-                          ("otherkeys.html", []), ("notes.html", []), ("sketch.html", []))]
+                          ("otherkeys.html", []), ("notes.html", []), ("sketch.html", []), ("scales.html", []))]
 # a trail of three chords in "Where can I go from this chord?" (two rows' "go" first), so that Play the trail plays a sequence
 TAP_RUNS.append({"page": "change.html", "key": {"tonic": 0, "minor": False}, "setup": ["#cc-fig .cc-go", "#cc-fig .cc-go"]})
 # Copies of a Node runner side by side (the figures' taps): the CPUs, at most 8; HEARSIGHT_JOBS sets it
@@ -4349,7 +4350,7 @@ TAP_COST = {"chains.html": 40, "sketch.html": 14, "shapes.html": 10, "loops.html
 # The same pages with the bar's Chords menu on arpeggios: the guides' own sound on a stand-in player (guide_taps.mjs)
 TAP_ARP_RUNS = [{"page": p, "key": {"tonic": 0, "minor": False}, "setup": [], "chords": "arpeggio"}
                 for p in ("change.html", "chains.html", "shapes.html", "keys.html", "loops.html", "start.html", "chords.html", "otherkeys.html",
-                          "notes.html", "sketch.html")]
+                          "notes.html", "sketch.html", "scales.html")]
 
 
 def step_bad(what: str, s: dict, before: dict | None, earlier: dict | None) -> list[str]:
@@ -6732,7 +6733,7 @@ def check_appbar(docs: Path) -> tuple[list[str], int]:
         current = re.findall(r'<a href="([^"]+)" aria-current="page"[ >]', tabs.group(1))
         tools = re.findall(r'<a href="([^"]+)" aria-current="page">', block.split('class="guide-tools"', 1)[-1])
         # the tutorial (start.html) has no tab of its own: the site's name leads to it
-        want = ([], [name]) if name in ("layouts.html", "sketch.html") else ([], []) if name == "start.html" else ([name], [])
+        want = ([], [name]) if name in ("layouts.html", "sketch.html", "scales.html") else ([], []) if name == "start.html" else ([name], [])
         if (current, tools) != want:
             bad.append(f"{name}: the row marks {current} as the current tab, the Tools menu {tools}")
         if "guide-sound" in block:
