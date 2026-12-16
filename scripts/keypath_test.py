@@ -5,6 +5,7 @@ Usage:
   uv run scripts/keypath_test.py
 """
 
+import itertools
 import math
 import sys
 from pathlib import Path
@@ -141,6 +142,24 @@ def main() -> None:
           and abs(gain(loop, "C major", cycle=1.0, cycle_norm=1.0) - 2.0 / 3) < 1e-9
           and gain(turn, "C major", ending=2.0, ending_open=1.0) == 0.0
           and gain(chords("Am F G"), "C major", ending=2.0, ending_open=1.0) == 2.0)
+    hm = kp.Place(place("A minor").tonic, "harmonic minor")
+    H = lambda names: [kp.Heard(t, frozenset()) for t in names]   # noqa: E731
+    _, _, caug, dm, e, f_, _ = kp.degree_triads(hm)
+    sets = [s for r in (1, 2) for s in itertools.combinations(kp.degree_triads(hm), r) if kp.is_settled(H(s), hm)]
+    minimal = [s for s in sets if not any(set(o) < set(s) for o in sets)]
+    check("harmonic minor: A harmonic minor's triads Am B° C+ Dm E F G♯°, its 14 minimal settling pairs against the 12 major "
+          "and 12 harmonic minor keys (music-conjectures SettlingKeys.lean), E alone not settling; E Phrygian dominant its fifth mode",
+          [k for _, k in kp.degree_triads(hm)] == ["min", "dim", "aug", "min", "maj", "maj", "dim"]
+          and len(minimal) == 14 and all(len(s) == 2 for s in minimal) and not kp.is_settled(H([e]), hm)
+          and kp.is_settled(H([e, f_]), hm) and kp.is_settled(H([caug, dm]), hm)
+          and kp.scale(kp.Place(e[0], "Phrygian dominant")) == kp.scale(hm) and hm.minor
+          and not kp.Place(e[0], "Phrygian dominant").minor)
+    song = chords("Am E Am Dm E Am G♯dim Am")
+    check("harmonic minor: off, a minor song with E and G♯° reads A minor (natural), E as harmonic minor's V; on, "
+          "A harmonic minor with every chord in key",
+          {k for k in kp.read(song).keys} == {place("A minor")}
+          and {k for k in kp.read(song, kp.Costs(harmonic=1.0)).keys} == {hm}
+          and set(kp.read(song, kp.Costs(harmonic=1.0)).tags) == {"in key"})
     sung = [replace(h, tune=((place("A minor").tonic, 3.0), (c.tonic, 1.0))) for h in chords("C Am F G")]
     check("melody: a tune resting on A votes for A minor, three times the stretch's weight per share",
           kp.votes(sung, c, kp.Costs(melody=1.0), False)[place("A minor")] - kp.votes(sung, c, kp.Costs(), False)[place("A minor")]

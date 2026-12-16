@@ -2791,6 +2791,12 @@ MUTANTS = [
     ("hearsight/keypath.py", "        if costs.ending and chords and chords[-1].triad != t and not (costs.ending_open and chords[0].triad == t):",
      "        if costs.ending and chords and chords[-1].triad != t:",
      "ending_open ignored"),
+    ("hearsight/keypath.py", "        here = np.array([cost(h, k, self.costs, prev) if i < DIATONIC or self.costs.harmonic else np.inf",
+     "        here = np.array([cost(h, k, self.costs, prev) if True else np.inf",
+     "the harmonic minor keys read with Costs.harmonic off"),
+    ("hearsight/keypath.py", '_SHAPE = {"maj": (4, 7), "min": (3, 7), "dim": (3, 6), "aug": (4, 8)}',
+     '_SHAPE = {"maj": (4, 7), "min": (3, 7), "dim": (3, 6), "aug": (4, 7)}',
+     "an augmented triad's notes taken as a major triad's when settling a harmonic key"),
 ]
 
 

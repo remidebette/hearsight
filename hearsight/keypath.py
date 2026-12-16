@@ -36,6 +36,13 @@ comes back between the same two chords (`repeated`) is tagged suspect instead. S
 cost over the chords heard by then, read back to that chord. No chord after that point is used. The home among the
 same seven notes is kept once shown, unless `rethink` lets the stretch heard so far overturn it (`votes`).
 
+**Harmonic minor keys** (`Costs.harmonic`, off by default). With it the path also reads the 24 keys of harmonic minor
+and of its fifth mode, Phrygian dominant (A harmonic minor, E Phrygian dominant: scales.SCALES), whose triads hold the
+major V and vii° as their own; natural minor's chords are borrowed there (from minor, or from Phrygian). Such a
+stretch is settled when no major or harmonic minor key with other notes holds all its in-key triads (music-conjectures
+SettlingKeys.lean, after Flieder's Definition 5.3 on major and harmonic minor keys: E, or G♯° alone, settles A
+harmonic minor against C major), and its home is chosen between the two modes by `votes`.
+
 **Limits.** A major key and its relative minor have the same triads: only the tonic triad's reward and the minor key's
 V tell them apart. Modes are read as the major or minor key of their third (Dorian as minor, Mixolydian as major),
 their own chords then tagged borrowed. Chords with no third (sus, power chords) and augmented ones count only by
@@ -49,11 +56,11 @@ from math import sqrt
 
 import numpy as np
 import numpy.typing as npt
-from typing import Literal
+from typing import Literal, cast
 
-from hearsight import cadential, chordname, modes, triads, waiting
+from hearsight import cadential, chordname, modes, scales, triads, waiting
 from hearsight.modes import CLOCK, Chord
-from hearsight.pitch import FIFTH, MINOR_THIRD, SHARP_NAMES, PitchClass, ScaleName, between, tones_of, up
+from hearsight.pitch import FIFTH, MINOR_THIRD, SHARP_NAMES, Interval, PitchClass, ScaleName, between, tones_of, up
 
 Tag = Literal["in key", "borrowed", "secondary", "pivot", "suspect", "outside", "no triad"]
 PIVOTS = 2  # at most this many chords before a change are tagged pivot
@@ -68,15 +75,49 @@ class Place:
 
     @property
     def minor(self) -> bool:
-        """Whether the mode has the minor third over its home note (Dorian, Phrygian, minor, Locrian)."""
-        return MINOR_THIRD_ABOVE in modes.steps(self.mode)
+        """Whether the mode has the minor third over its home note (Dorian, Phrygian, minor, Locrian, harmonic minor)."""
+        return MINOR_THIRD_ABOVE in steps(self.mode)
 
     def name(self) -> str:
         return f"{SHARP_NAMES[self.tonic]} {self.mode}"
 
 
 MINOR_THIRD_ABOVE = MINOR_THIRD
-KEYS: tuple[Place, ...] = tuple(Place(PitchClass(t), m) for t in range(CLOCK) for m in modes.BRIGHTNESS)
+# harmonic minor and its fifth mode (`Costs.harmonic`); natural minor and Phrygian are their seven notes but one
+HARMONIC: tuple[ScaleName, ...] = ("harmonic minor", "Phrygian dominant")
+NATURAL: dict[ScaleName, ScaleName] = {"harmonic minor": modes.MINOR, "Phrygian dominant": "Phrygian"}
+# the 84 keys of the seven modes first (their indices do not depend on `Costs.harmonic`), then the 24 harmonic ones
+KEYS: tuple[Place, ...] = (tuple(Place(PitchClass(t), m) for t in range(CLOCK) for m in modes.BRIGHTNESS)
+                           + tuple(Place(PitchClass(t), m) for t in range(CLOCK) for m in HARMONIC))
+DIATONIC = len(KEYS) - CLOCK * len(HARMONIC)
+
+
+@cache
+def steps(mode: ScaleName) -> tuple[Interval, ...]:
+    """The mode's seven distances above its home note (modes.steps; harmonic minor's from scales.SCALES)."""
+    return tuple(scales.SCALES[mode][0]) if mode in HARMONIC else tuple(modes.steps(mode))
+
+
+@cache
+def degree_triads(key: Place) -> tuple[tuple[PitchClass, str], ...]:
+    """The key's triads on its seven degrees in order, the tonic first (modes.chords_on, or stacked in thirds on the
+    harmonic scales: an augmented one has kind "aug", which no heard triad has: cadential.triad_of)."""
+    if key.mode not in HARMONIC:
+        return modes.chords_on(key.tonic, key.mode)
+    st = steps(key.mode)
+    kinds = {(4, 7): "maj", (3, 7): "min", (3, 6): "dim", (4, 8): "aug"}
+    out = []
+    for i in range(len(st)):
+        third, fifth = (between(up(key.tonic, st[i]), up(key.tonic, st[(i + j) % len(st)])) for j in (2, 4))
+        out.append((up(key.tonic, st[i]), kinds[(int(third), int(fifth))]))
+    return tuple(out)
+
+
+@cache
+def parent(key: Place) -> PitchClass:
+    """The major scale's home note whose notes the key's seven notes are, or, for a harmonic key, its natural minor's
+    (C for A harmonic minor and E Phrygian dominant): where its notes sit on the line of fifths, near enough."""
+    return modes.parent(key.tonic, NATURAL.get(key.mode, key.mode))
 
 
 @dataclass(frozen=True)
@@ -163,6 +204,14 @@ class Costs:
                                  # home (the chord that leads back to it)
     ending_open: float = 0.0     # 1: `ending` only counts when the stretch does not open on the tonic triad (so it
                                  # adds nothing to `cycle`'s last-to-first step)
+    leading: float = 0.0         # in `home`, a minor home's major V and vii° (`raised_seventh`) count this
+                                 # times their weight for it: they settle A minor against C major (D. Flieder,
+                                 # arXiv:2609.22975, Def. 5.3 p. 51, on major and harmonic minor keys; music-conjectures
+                                 # SettlingKeys.lean: E or G♯° alone settles A minor against C major)
+    harmonic: float = 0.0        # 1: the path also reads the keys of harmonic minor and Phrygian dominant (module's
+                                 # docstring), at these priors per unit of weight (like `prior`)
+    harmonic_prior: float = 0.1
+    phrygian_dominant_prior: float = 0.3
     cycle: float = 0.0           # in `home`, the stretch read as a loop (its last chord followed by its first): for each
                                  # step onto the tonic triad from a chord that leads to it (as in `arrival`, ♭VII by
                                  # `arrival_step`), this times the weight of the place it lands on (`cycle_bar`)
@@ -179,19 +228,31 @@ class Costs:
 
 
 @cache
+def mode_prior(mode: ScaleName, costs: Costs) -> float:
+    """The mode's prior per unit of weight (`Costs.prior`, `harmonic_prior`, `phrygian_dominant_prior`)."""
+    if mode == "harmonic minor":
+        return costs.harmonic_prior
+    if mode == "Phrygian dominant":
+        return costs.phrygian_dominant_prior
+    return dict(costs.prior)[mode]
+
+
+@cache
 def own_triads(key: Place) -> frozenset[Chord]:
     """The key's seven triads."""
+    if key.mode in HARMONIC:   # its augmented triad left out: no triad heard is one (cadential.triad_of)
+        return frozenset(cast(Chord, c) for c in degree_triads(key) if c[1] != "aug")
     return cadential.key_chords(key.tonic, key.mode)
 
 
 @cache
 def scale(key: Place) -> frozenset[PitchClass]:
-    return frozenset(up(key.tonic, d) for d in modes.steps(key.mode))
+    return frozenset(up(key.tonic, d) for d in steps(key.mode))
 
 
 @cache
 def tonic_triad(key: Place) -> Chord:
-    return modes.chords_on(key.tonic, key.mode)[0]
+    return cast(Chord, degree_triads(key)[0])
 
 
 @cache
@@ -209,6 +270,8 @@ def borrowed_from(chord: Chord, key: Place) -> str | None:
         return None
     if chord in raised_seventh(key):
         return "harmonic minor"
+    if key.mode in HARMONIC:
+        return NATURAL[key.mode] if chord in own_triads(Place(key.tonic, NATURAL[key.mode])) else None
     b = modes.borrowing(chord, key.tonic, key.mode)
     if b:
         return modes.BRIGHTNESS[modes.BRIGHTNESS.index(key.mode) + b]
@@ -236,7 +299,7 @@ def meant(chord: Chord, key: Place) -> Chord | None:
     else:
         t = triads.Triad(chord[0], chord[1] == "maj")
         near = [(n.root, "maj" if n.major else "min") for n in (triads.P(t), triads.L(t), triads.R(t))]
-    hits = [c for c in modes.chords_on(key.tonic, key.mode) if c in near]
+    hits = [cast(Chord, c) for c in degree_triads(key) if c in near]
     return hits[0] if hits else None
 
 
@@ -259,7 +322,7 @@ def cost(h: Heard, key: Place, costs: Costs, prev: Heard | None = None) -> float
     """The chord's cost in `key`: its tag's, less the tonic's reward (and the cadence's, after the previous chord
     `prev`), plus the mode's prior, times its weight."""
     w = sqrt(max(h.beats, 0.25))
-    prior = dict(costs.prior)[key.mode]
+    prior = mode_prior(key.mode, costs)
     t = tag(h, key)
     if t == "no triad":
         return ((0.0 if h.notes <= scale(key) else costs.no_triad_out) + prior) * w
@@ -279,7 +342,7 @@ def cost(h: Heard, key: Place, costs: Costs, prev: Heard | None = None) -> float
 @cache
 def _move(a: Place, b: Place) -> int:
     """How many places the seven notes move on the line of fifths (modes.key_move, by the major scales)."""
-    pa, pb = modes.parent(a.tonic, a.mode), modes.parent(b.tonic, b.mode)
+    pa, pb = parent(a), parent(b)
     return abs(modes.key_move(pa, False, pb, False))
 
 
@@ -303,7 +366,8 @@ class Forward:
 
     def add(self, h: Heard) -> None:
         prev = self.chords[-1] if self.chords else None
-        here = np.array([cost(h, k, self.costs, prev) for k in KEYS])
+        here = np.array([cost(h, k, self.costs, prev) if i < DIATONIC or self.costs.harmonic else np.inf
+                         for i, k in enumerate(KEYS)])
         if not self.best:
             first = np.array([self.costs.first if h.triad == tonic_triad(k) else 0.0 for k in KEYS])
             self.best.append(here - first)
@@ -341,9 +405,26 @@ def segments(path: Sequence[int]) -> list[tuple[int, int]]:
 
 def is_settled(chords: Sequence[Heard], key: Place) -> bool:
     """Whether the chords hold a cadential set of `key` among their in-key triads (cadential.is_cadential, read on
-    the major scale with the key's notes: a minor key's triads are its relative major's)."""
+    the major scale with the key's notes: a minor key's triads are its relative major's; a harmonic key's against
+    the major and harmonic minor keys, module's docstring)."""
+    if key.mode in HARMONIC:
+        # by notes: an augmented triad is the same chord on any of its notes
+        heard = {_notes(h.triad) for h in chords if h.triad is not None and h.triad in degree_triads(key)}
+        return bool(heard) and not any(heard <= {_notes(t) for t in degree_triads(k)} for k in _SETTLING
+                                       if scale(k) != scale(key))
     own = {h.triad for h in chords if h.triad is not None and h.triad in own_triads(key)}
     return cadential.is_cadential(own, modes.parent(key.tonic, key.mode), modes.MAJOR)
+
+
+_SHAPE = {"maj": (4, 7), "min": (3, 7), "dim": (3, 6), "aug": (4, 8)}
+
+
+def _notes(chord: tuple[PitchClass, str]) -> frozenset[PitchClass]:
+    return frozenset([chord[0]] + [up(chord[0], Interval(d)) for d in _SHAPE[chord[1]]])
+
+
+# the keys a harmonic key's stretch is settled against: the 12 major and 12 harmonic minor keys (SettlingKeys.lean)
+_SETTLING = tuple(Place(PitchClass(t), m) for t in range(CLOCK) for m in (modes.MAJOR, "harmonic minor"))
 
 
 def settle(chords: Sequence[Heard], path: Sequence[int], costs: Costs) -> list[int]:
@@ -396,12 +477,11 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
     `costs.cadence` more for each arrival on it from the major triad a fifth above, `costs.section` more for each
     section that opens on it (Heard.opens), less the mode's prior (times the chords' total weight). With `costs.metre`, a
     chord's weight grows with the metrical strength of its start (Heard.strength)."""
-    parent = modes.parent(key.tonic, key.mode)
-    prior = dict(costs.prior)
+    notes = scale(key)
     total = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords)
     loop = as_loop(chords) if costs.resolve else []
     sung = [(n, d) for h in chords for n, d in h.tune if d > 0] if costs.melody else []
-    family = [p for p in KEYS if modes.parent(p.tonic, p.mode) == parent]
+    family = [p for p in KEYS if scale(p) == notes]
     rs = {p: resolve_score(loop, p) for p in family} if costs.resolve else {}
     floor = min((x for x in rs.values() if x is not None), default=0.0)
 
@@ -424,6 +504,8 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
                      for a, b in zip(chords, list(chords[1:]) + list(chords[:1]))]
             inner = sum(steps[:-1]) / max(len(steps) - 1, 1) if costs.cycle_norm else sum(steps[:-1])
             v += costs.cycle * (inner + steps[-1]) if steps else 0.0
+        if costs.leading:
+            v += costs.leading * sum(sqrt(max(h.beats, 0.25)) for h in chords if h.triad in raised_seventh(p) and p.mode == modes.MINOR)
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
         if costs.melody and sung:
             v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)
@@ -435,7 +517,7 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
         if costs.resolve:
             r = rs[p]
             v += costs.resolve * total * ((floor if r is None else r) - floor) / len(loop)
-        return v - costs.home_prior * prior[p.mode] * total
+        return v - costs.home_prior * mode_prior(p.mode, costs) * total
     return {p: vote(p) for p in family}
 
 

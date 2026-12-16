@@ -1945,6 +1945,12 @@ def snap_keypath():
             "keypath.heard_label": table([(n,) for n in labels], lambda n: heard(keypath.heard_label(n))),
             "keypath.read": table([(r,) for r in runs], lambda r: reading(keypath.read(r))),
             "keypath.read repeats": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(repeats=1.0)))),
+            "keypath.read harmonic": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(harmonic=1.0)))),
+            "keypath.follow harmonic": table([(r,) for r in runs], lambda r: reading(keypath.follow(r, 8.0, keypath.Costs(harmonic=1.0)))),
+            "keypath.harmonic keys": table([(t, m) for t in range(12) for m in keypath.HARMONIC], lambda t, m: [
+                list(keypath.degree_triads(keypath.Place(pitch.PitchClass(t), m))), keypath.parent(keypath.Place(pitch.PitchClass(t), m)),
+                [keypath.tag(keypath.Heard(c, frozenset(modes.notes(c))), keypath.Place(pitch.PitchClass(t), m)) for c in triads]]),
+            "keypath.votes leading": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(leading=1.0)).items())),
             "keypath.repeated": table([(r, i) for r in runs[-4:] for i in range(len(r))], keypath.repeated),
             "keypath.follow": table(itertools.product(runs, (8.0, 16.0), (0.0, 8.0)), lambda r, lag, hold: reading(keypath.follow(r, lag, None, hold))),
             "keypath.follow rethink": table(itertools.product(runs, (2.0, 8.0)), lambda r, m: reading(keypath.follow(r, 8.0, None, 0.0, m))),

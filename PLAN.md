@@ -482,6 +482,10 @@ each event went back 101 times in 1779 frames).
   only when the stretch does not reopen home (`ending_open`): mean of six ChoCo and band sources, dev, whole song /
   live 16 beats, 70.4 / 63.4 off, 71.7 / 65.5 arrivals with ending, 72.3 / 65.9 cycle with ending_open. Averaging
   the inner landings (`cycle_norm`) loses that gain where beats are annotated and helps where bar lines are guessed.
+  Harmonic minor keys (`Costs.harmonic`, off): the path also reads the 24 keys of harmonic minor and Phrygian dominant,
+  settled against the 12 major and 12 harmonic minor keys (music-conjectures `SettlingKeys.lean`): community dev,
+  with ending=2, whole song / live 16 beats 77.3 / 57.8 -> 79.9 / 62.0. The leading-tone vote for a minor home
+  (`Costs.leading`, off) is flat there (77.2).
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
