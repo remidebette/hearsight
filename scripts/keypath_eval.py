@@ -461,7 +461,7 @@ def score(song: Song, chords: Sequence[kp.Heard], planted: Sequence[bool],
         if k is not None and k[0] == lab.tonic and (lab.minor is None or k[1] == lab.minor):
             t.key += w
         ln = lab.notes()
-        if ln is not None and _parent(lab.tonic, ln) is not None:
+        if ln is not None and (_parent(lab.tonic, ln) is not None or lab.scale in kp.HARMONIC):   # the reader's scales
             t.notes_n += w
             if k is not None and k[2] is not None and k[2] == ln:
                 t.notes += w
