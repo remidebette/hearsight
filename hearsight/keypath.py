@@ -211,7 +211,7 @@ class Costs:
     harmonic: float = 0.0        # 1: the path also reads the keys of harmonic minor and Phrygian dominant (module's
                                  # docstring), at these priors per unit of weight (like `prior`)
     harmonic_prior: float = 0.1
-    phrygian_dominant_prior: float = 0.3
+    phrygian_dominant_prior: float = 0.1
     cycle: float = 0.0           # in `home`, the stretch read as a loop (its last chord followed by its first): for each
                                  # step onto the tonic triad from a chord that leads to it (as in `arrival`, ♭VII by
                                  # `arrival_step`), this times the weight of the place it lands on (`cycle_bar`)

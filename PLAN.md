@@ -485,7 +485,7 @@ each event went back 101 times in 1779 frames).
   Harmonic minor keys (`Costs.harmonic`, off): the path also reads the 24 keys of harmonic minor and Phrygian dominant,
   settled against the 12 major and 12 harmonic minor keys (music-conjectures `SettlingKeys.lean`): community dev,
   with ending=2, whole song / live 16 beats 77.3 / 57.8 -> 79.9 / 62.0. The leading-tone vote for a minor home
-  (`Costs.leading`, off) is flat there (77.2).
+  (`Costs.leading`, off) is flat there (77.2) and hurts band and jazz. Phrygian dominant prior 0.1 (band dev 66.2 -> 66.9).
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
