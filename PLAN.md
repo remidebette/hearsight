@@ -477,6 +477,11 @@ each event went back 101 times in 1779 frames).
   (a borrowed chord comes back in every chorus, an error does not) is a cue in `Costs.repeats` (off by default).
   Arrivals on the tonic at a strong place (`Costs.arrival`, off) take the place's level (`arrival_level`: 1 any bar
   line, 2 the first of two bars, after the metre grid's strengths) and may leave out ♭VII-I (`arrival_step=0`).
+  The stretch read as a loop (`Costs.cycle`, off: last chord back to the first, each landing on the tonic weighed
+  by its place, the same wherever the loop is cut, music-conjectures `LoopHome.lean`), with the waiting last chord
+  only when the stretch does not reopen home (`ending_open`): mean of six ChoCo and band sources, dev, whole song /
+  live 16 beats, 70.4 / 63.4 off, 71.7 / 65.5 arrivals with ending, 72.3 / 65.9 cycle with ending_open. Averaging
+  the inner landings (`cycle_norm`) loses that gain where beats are annotated and helps where bar lines are guessed.
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).

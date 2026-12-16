@@ -161,6 +161,14 @@ class Costs:
                                  # (Heard.tune) on the mode's home note
     ending: float = 0.0          # in `home`, a vote when the stretch ends on the triad of V, IV or iv of the mode's
                                  # home (the chord that leads back to it)
+    ending_open: float = 0.0     # 1: `ending` only counts when the stretch does not open on the tonic triad (so it
+                                 # adds nothing to `cycle`'s last-to-first step)
+    cycle: float = 0.0           # in `home`, the stretch read as a loop (its last chord followed by its first): for each
+                                 # step onto the tonic triad from a chord that leads to it (as in `arrival`, ♭VII by
+                                 # `arrival_step`), this times the weight of the place it lands on (`cycle_bar`)
+    cycle_norm: float = 0.0      # 1: the steps inside the stretch count on average (divided by their number), the
+                                 # step from the last chord back to the first in full
+    cycle_bar: float = 0.0       # 0: that weight is Heard.strength (0 to 3); 1: 1 on any bar line, else 0; 2: always 1
     metre: float = 0.0           # in `home`, the tonic triad's beats count (1 + metre x Heard.strength) times
     repeats: float = 0.0         # 1: a borrowed chord that never comes back in the same place is suspect (`tags`)
     rehome: float = 1.0          # 1: choose each stretch's mode by `home` after the path (0: the path's own)
@@ -402,7 +410,7 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
         v = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords if h.triad == t)
         v += costs.first if opens and chords and chords[0].triad == t else 0.0
         v += costs.section * sum(1 for h in chords if h.opens and h.triad == t)
-        if costs.arrival:
+        if costs.arrival or costs.cycle:
             fifth = up(p.tonic, FIFTH)
             down = between(fifth, p.tonic)   # a fifth down (a fourth up)
             fourth = up(p.tonic, down)
@@ -410,10 +418,16 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
             leads = {(fifth, "maj"), (fourth, "maj"), (fourth, "min")} | ({(step, "maj")} if costs.arrival_step else set())
             v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:])
                                      if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)
+            # the cyclic reading (music-conjectures LoopHome.lean: the same votes wherever the loop is cut)
+            steps = [(1 if costs.cycle_bar >= 2 else min(b.strength, 1) if costs.cycle_bar else b.strength)
+                     if b.triad == t and a.triad in leads else 0
+                     for a, b in zip(chords, list(chords[1:]) + list(chords[:1]))]
+            inner = sum(steps[:-1]) / max(len(steps) - 1, 1) if costs.cycle_norm else sum(steps[:-1])
+            v += costs.cycle * (inner + steps[-1]) if steps else 0.0
         v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
         if costs.melody and sung:
             v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)
-        if costs.ending and chords and chords[-1].triad != t:
+        if costs.ending and chords and chords[-1].triad != t and not (costs.ending_open and chords[0].triad == t):
             fifth = up(p.tonic, FIFTH)
             fourth = up(p.tonic, between(fifth, p.tonic))
             if chords[-1].triad in {(fifth, "maj"), (fourth, "maj"), (fourth, "min")}:

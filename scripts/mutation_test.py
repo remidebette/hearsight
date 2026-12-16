@@ -2785,6 +2785,12 @@ MUTANTS = [
     ("hearsight/keypath.py", "            v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)",
      "            v += costs.melody * total * sum(1 for n, d in sung if n == p.tonic) / len(sung)",
      "the melody's notes counted, not how long they are held"),
+    ("hearsight/keypath.py", "                     for a, b in zip(chords, list(chords[1:]) + list(chords[:1]))]",
+     "                     for a, b in zip(chords, list(chords[1:]))]",
+     "the cyclic reading without the step from the last chord back to the first"),
+    ("hearsight/keypath.py", "        if costs.ending and chords and chords[-1].triad != t and not (costs.ending_open and chords[0].triad == t):",
+     "        if costs.ending and chords and chords[-1].triad != t:",
+     "ending_open ignored"),
 ]
 
 

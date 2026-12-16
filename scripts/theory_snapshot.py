@@ -1953,6 +1953,7 @@ def snap_keypath():
             "keypath.votes": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs()).items())),
             "keypath.votes resolve": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(resolve=0.2)).items())),
             "keypath.votes ending": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(ending=2.0)).items())),
+            "keypath.votes cycle": table(itertools.product(runs, places[:7]), lambda r, p: [sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(cycle=1.0, cycle_bar=b, cycle_norm=n, ending=2.0, ending_open=1.0)).items()) for b, n in ((0.0, 0.0), (2.0, 0.0), (0.0, 1.0))]),
             "keypath.votes melody": table(itertools.product(runs, places[:7]), lambda r, p: sorted(
                 (k.name(), round(v, 6)) for k, v in keypath.votes([dataclasses.replace(h, tune=((h.triad[0] if h.triad else p.tonic, 1.0),)) for h in r],
                                                                    p, keypath.Costs(melody=0.5)).items())),

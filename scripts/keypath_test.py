@@ -129,6 +129,18 @@ def main() -> None:
           and kp.votes(turn, c, kp.Costs(ending=2.0), False)[place("A minor")] == kp.votes(turn, c, kp.Costs(), False)[place("A minor")]
           and kp.votes(chords("F C Gm"), place("F major"), kp.Costs(ending=2.0), False)[place("C Mixolydian")]
           == kp.votes(chords("F C Gm"), place("F major"), kp.Costs(), False)[place("C Mixolydian")])
+    loop = [replace(h, strength=s) for h, s in zip(chords("G F C C"), (3, 1, 2, 1))]
+    turned = loop[2:] + loop[:2]
+    def gain(hs: list[kp.Heard], p: str, **kw: float) -> float:
+        return kp.votes(hs, c, kp.Costs(**kw), False)[place(p)] - kp.votes(hs, c, kp.Costs(), False)[place(p)]
+    check("cycle: G F C C read round (strengths 3 1 2 1) gives C major 2 (F to C) and G Mixolydian 3 (C back to G), "
+          "the same wherever the loop is cut; averaged inner steps; ending_open drops the ending when the stretch opens home",
+          gain(loop, "C major", cycle=1.0) == 2.0 and gain(loop, "G Mixolydian", cycle=1.0) == 3.0
+          and gain(turned, "C major", cycle=1.0) == 2.0 and gain(turned, "G Mixolydian", cycle=1.0) == 3.0
+          and gain(loop, "C major", cycle=1.0, cycle_bar=2.0) == 1.0 and gain(loop, "C major", cycle=1.0, cycle_bar=1.0) == 1.0
+          and abs(gain(loop, "C major", cycle=1.0, cycle_norm=1.0) - 2.0 / 3) < 1e-9
+          and gain(turn, "C major", ending=2.0, ending_open=1.0) == 0.0
+          and gain(chords("Am F G"), "C major", ending=2.0, ending_open=1.0) == 2.0)
     sung = [replace(h, tune=((place("A minor").tonic, 3.0), (c.tonic, 1.0))) for h in chords("C Am F G")]
     check("melody: a tune resting on A votes for A minor, three times the stretch's weight per share",
           kp.votes(sung, c, kp.Costs(melody=1.0), False)[place("A minor")] - kp.votes(sung, c, kp.Costs(), False)[place("A minor")]
