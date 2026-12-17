@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scale network · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+<style>
+/* The scale network's own parts; the rest is the guides' (theory_pages.css: the clock, the folds, the "i" sources).
+   Each family has a colour, the same on the buttons, the moves and the map: diatonic, the plain one, ink; melodic minor
+   green, harmonic minor red, harmonic major blue */
+.f-dia { --fam: var(--ink); --fam-soft: var(--code-bg); }
+.f-mel { --fam: var(--page); --fam-soft: var(--page-soft); }
+.f-hmin { --fam: var(--miss); --fam-soft: var(--miss-soft); }
+.f-hmaj { --fam: var(--shared); --fam-soft: var(--shared-soft); }
+.sn-fams button, .sn-modes button, .sn-seg button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 999px; padding: 4px 12px; min-height: 40px; cursor: pointer; }
+.sn-fams button { border-color: var(--fam); }
+.sn-fams button[aria-pressed="true"] { background: var(--fam-soft); font-weight: 600; border-width: 2px; }
+.sn-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; justify-content: center; margin: 6px 0; }
+.sn-modes span { color: var(--muted); }
+.sn-modes button[aria-pressed="true"], .sn-seg button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+.sn-seg { display: inline-flex; gap: 0; }
+.sn-seg button { border-radius: 0; }
+.sn-seg button:first-child { border-radius: 999px 0 0 999px; }
+.sn-seg button:last-child { border-radius: 0 999px 999px 0; border-left: 0; }
+.clock-name small { font-weight: 400; color: var(--muted); }
+.sn-moves { margin: 10px 0 0; }
+.sn-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0 0 10px; }
+.sn-label { flex: 1 0 100%; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.sn-go { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+  border: 1px solid var(--line); border-left: 4px solid var(--fam); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 5px 10px; min-height: 44px; cursor: pointer; font-size: 0.85rem; }
+.sn-go:hover { border-color: var(--ink); border-left-color: var(--fam); }
+.sn-go b { font-size: 0.95rem; }
+.sn-go small { color: var(--muted); }
+.sn-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 0.85rem; margin: 0 0 6px; }
+.sn-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--fam-soft);
+  border: 2px solid var(--fam); margin-right: 5px; vertical-align: -2px; }
+.sn-wrap { max-width: 600px; margin: 0 auto; }
+.sn-wrap svg { display: block; width: 100%; height: auto; }
+#sn-map .sn-edges line { stroke: var(--line); stroke-width: 1.2; }
+#sn-map .sn-edges line.on { stroke: var(--ink); stroke-width: 2.4; }
+#sn-map .sn-dot { cursor: pointer; }
+#sn-map .sn-dot circle { fill: var(--fam-soft); stroke: var(--fam); stroke-width: 1.6; }
+#sn-map .sn-dot .nt { font-size: 14px; }
+#sn-map .sn-dot.near circle { stroke-width: 3.2; }
+#sn-map .sn-dot.on circle { fill: var(--fam); stroke: var(--ink); stroke-width: 3.2; }
+#sn-map .sn-dot.on .nt { fill: var(--bg); font-weight: 700; }
+#sn-map .sn-dot:focus-visible circle { stroke: var(--ink); stroke-width: 3.4; }
+</style>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="scales.html" aria-current="page">Scale network</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#sn-fig">Where you stand, and where to go</a></li>
+    <li><a href="#map">The whole network</a></li>
+    <li><a href="#how">How the moves work</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>The scale network</h1>
+  <p class="sub">Four families of seven-note scales, 336 <a class="term" href="keys.html" data-term="mode">modes</a>, linked by moving one note a <a class="term" href="notes.html#clock" data-term="half step">half step</a>. Pick a mode, then move.</p>
+</header>
+
+<h2 id="stand">Where you stand, and where to go</h2>
+<figure id="sn-fig">
+<p class="loopbar sn-fams" id="sn-fams" role="group" aria-label="The family of scales"></p>
+<p class="sn-modes" id="sn-modes" role="group" aria-label="The family's seven modes on this home note, darkest first"></p>
+<p class="clock-name" id="sn-name" aria-live="polite"></p>
+<div class="clocks"><svg id="sn-clock" role="group" aria-labelledby="sn-clock-t"><title id="sn-clock-t">The mode's seven notes on the clock of the twelve notes, home ringed: tap a note to make it home</title></svg></div>
+<p class="loopbar"><button type="button" id="sn-scale" data-seq data-label="Play the scale">Play the scale</button><button type="button" id="sn-chord">Play the chord on home</button><span class="sn-seg" role="group" aria-label="Order of the clock"><button type="button" data-order="steps" aria-pressed="true">half steps</button><button type="button" data-order="fifths" aria-pressed="false">fifths</button></span></p>
+<div class="sn-moves" id="sn-moves" aria-live="polite"></div>
+<figcaption class="try"><span><strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> start on C major and take <strong>F → F♯</strong> (C Lydian), then <strong>G → G♯</strong> (C Lydian augmented, from the melodic minor family). Every move in the middle row changes one note.<br><b class="cap cap-ear">Listen for</b> the one note that moved, in the chord on home and in the scale.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The four families and the links of one
+note a half step: D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, fig. 4.4.4 p. 127 and
+§4.6, fig. 4.6.1 p. 133. A change of key in two stages, the notes first, then home: §4.5, pp. 130-132. The modes of
+melodic minor (Lydian augmented, Lydian dominant, Locrian ♮2, altered) and a scale and its chord as two forms of one
+thing: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, p. 33 and fig. 3-63 p. 56. The order from dark to
+bright is this page's measure (the sum of the seven distances above home); the other names, by the
+<a class="term" href="keys.html" data-term="mode">mode</a> each one alters, are this page's. The idea of a controller
+that moves through these 336 modes: T. Jaccard, "Theory Controller: A Silent IMS", master's thesis project, University
+of Oslo, 2021.</div></details></figcaption>
+</figure>
+<p>A <strong>family</strong> is one pattern of seven steps. Its twelve copies, one on each note, are twelve sets of
+notes; any of their seven notes can be home, so each set gives seven modes. Four families, twelve copies, seven homes:
+336 modes. The moves come in three kinds.</p>
+<details class="more"><summary>More: the three kinds of move</summary>
+<p><strong>Same notes, new home</strong> keeps all seven notes and lets another one be home: C major becomes D Dorian.
+Nothing changes on the keyboard; what changes is where the music rests.</p>
+<p><strong>One note</strong> moves a single note a half step, up or down, when the seven notes it gives are a scale of
+the four families. Home stays (unless home is the note that moves). These are the links of Tymoczko's network. Two of
+them, from a diatonic set, lead to the diatonic sets a fifth up and a fifth down: that is the circle of fifths, one
+note at a time.</p>
+<p><strong>Whole scale</strong> moves every note, the mode kept: up a fifth is the next key round the circle of
+fifths. It changes one note for the diatonic family and three for each of the others, which is why the one-note links
+and the keys only agree on the diatonic ring.</p>
+</details>
+
+<h2 id="map">The whole network</h2>
+<figure id="map-fig">
+<div class="sn-legend" id="sn-legend"></div>
+<div class="sn-wrap"><svg id="sn-map" viewBox="0 0 560 560" role="group" aria-labelledby="sn-map-t"><title id="sn-map-t">The 48 sets of seven notes, a dot each, joined when one note a half step apart: tap one to go there</title></svg></div>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap a dot next to the lit one: one note changes, and home stays if it can. Then tap one across the ring.<br><b class="cap cap-ear">Listen for</b> near dots sounding alike, far ones not.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The network of the four families
+joined by one note a half step: D. Tymoczko, <em>A Geometry of Music</em>, 2011, §4.6, fig. 4.6.1 p. 133; the diatonic
+circle of fifths as such moves, fig. 3.11.8 p. 111. The drawing is this page's: each set placed round the circle by
+where its notes sit on the circle of fifths, and nearer the middle the more spread out they are (harmonic minor, as
+spread out as harmonic major, drawn inside it so that the two do not cover each other).</div></details></figcaption>
+</figure>
+<p>Each dot is a set of seven notes, named by the note its family's first mode starts on. The outer ring is the twelve
+diatonic sets in the order of the circle of fifths; inside it, melodic minor, then harmonic major, and harmonic minor
+in the middle. Every line is one note moving a half step.</p>
+<details class="more"><summary>More: what the drawing shows</summary>
+<p>A diatonic set has six lines: two to its neighbours on the ring (a fifth up or down), two to melodic minor sets, one
+to harmonic minor and one to harmonic major. A melodic minor set has four, each harmonic set three. All 48 hang together
+in one piece, so any scale reaches any other one note at a time.</p>
+<p>A set's copy a fifth up is the next dot round its ring, so going round a ring is going round the circle of fifths; going inwards trades the
+diatonic sound for the rarer families, a note at a time.</p>
+</details>
+
+<h2 id="how">How the moves work</h2>
+<p>Changing key, Tymoczko says, is two moves at once: the notes shift, then home shifts. Here the two come apart: the
+middle row moves notes, the first row moves home. C major to G major is F → F♯ (now C Lydian), then home from C to G.</p>
+<details class="more" id="edo24"><summary>More: and with 24 notes to the octave?</summary>
+<p>Our own computation, not from a source yet. Among all scales of seven notes out of 24, the four closest to
+seven evenly spaced notes sit at exactly the same distances, counted in steps of the note clock, as diatonic, acoustic,
+harmonic minor and harmonic major do on 12 notes. Linked by moves of one note by a quarter tone, they make 96 scales
+and 192 links, all connected, each scale with 3, 4 or 6 neighbours, as here. In steps of a quarter tone, diatonic's
+place goes to the neutral-third scale (3 3 4 3 4 3 4), whose 24 transpositions make one circle; acoustic's place goes
+to the family holding Rast (4 3 3 4 4 3 3), which is one quarter tone from a mode of the neutral-third scale but not
+itself one of its modes. The 12-note scales with every step doubled are far from the top: two circles of them, a
+quarter tone apart, joined only by moving all seven notes. Why it works, as we read it: seven even notes fall between
+the notes of any note clock that 7 does not divide at the same fractions, sevenths of a step.</p>
+</details>
+
+<h2 id="sources">Sources</h2>
+<details class="more"><summary>The works this page builds on</summary>
+<ul>
+  <li>D. Tymoczko, <em>A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice</em>, Oxford
+  University Press, 2011: the four scales and their names (diatonic, acoustic, that is melodic minor, harmonic minor,
+  harmonic major), fig. 4.4.4 p. 127; their single-semitone links, §4.6, fig. 4.6.1 p. 133; the circle of fifths as
+  such links, fig. 3.11.8 p. 111; a change of key as two stages, §4.5, pp. 130-132; a set of notes and its home apart,
+  §5.6, pp. 170-172.</li>
+  <li>M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995: the chord and its scale, p. 33; the modes of melodic
+  minor and their names, fig. 3-63 p. 56.</li>
+  <li>T. Jaccard, "Theory Controller: A Silent IMS", MCT master's thesis project, University of Oslo, 2021:
+  <a href="https://mct-master.github.io/masters-thesis/2021/06/03/theory-controller.html">the project's page</a>. Its
+  moves among 336 modes inspired this page.</li>
+  <li>The seven diatonic modes from dark to bright: <a href="keys.html">Bright and dark</a>.</li>
+</ul>
+</details>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script>
+// The scale network on the guides' shared parts (docs/theory_pages.js, `g`): the rules are theory.js's (scaleNetwork,
+// the copy of hearsight/scale_network.py); this script draws them and plays them.
+// Figure 1: where you stand, a place {family, tonic, degree} (a mode of one family on one home note): the family's four
+// buttons (another family keeps home and takes its mode with the fewest notes changed, `familySwitch`), the family's
+// seven modes on that home note from dark to bright, the seven notes on the clock of the twelve notes (g.clock, in half
+// steps or in fifths; a note tapped becomes home: the same notes), the chord on home and the scale played, and the
+// moves: the same notes with home a note up or down, each one-note link (the network's), the whole scale a fifth or a
+// half step. A move plays the chord on the new home, the note that moved marked on the clock.
+// Figure 2: the 48 sets of seven notes as dots on three rings, drawn once and never moved (`mapPlaces`: round the
+// circle by where the notes sit on the circle of fifths, out from the middle by how tightly; the phase and size of the
+// sum of e^(2πi·7x/12) over the notes x, harmonic minor drawn inside harmonic major, which it would cover: a drawing
+// of this page), the network's links as lines; the set in use lit,
+// the sets one note away outlined; a dot tapped goes there, home kept when it can be (`nearestHome`).
+// The bar's key sets the place: its tonic as home, major or minor (diatonic). Each family has its colour (.f-*). Not yet heard.
+TheoryPages.run(function (g) {
+  const SN = Theory.scaleNetwork, esc = Util.esc, t = GuideSite.t;
+  const fig = document.getElementById("sn-fig"), clockSvg = document.getElementById("sn-clock"), mapSvg = document.getElementById("sn-map");
+  if (!fig || !clockSvg || !mapSvg) return;
+  // The words shown for each family and each mode (the rules name them in English)
+  const FAMILY_WORDS = { "diatonic": t("diatonic"), "melodic minor": t("melodic minor"), "harmonic minor": t("harmonic minor"),
+    "harmonic major": t("harmonic major") };
+  const MODE_WORDS = { "major": t("major"), "Dorian": t("Dorian"), "Phrygian": t("Phrygian"), "Lydian": t("Lydian"),
+    "Mixolydian": t("Mixolydian"), "minor": t("minor"), "Locrian": t("Locrian"), "melodic minor": t("melodic minor"),
+    "Dorian ♭2": t("Dorian ♭2"), "Lydian augmented": t("Lydian augmented"), "Lydian dominant": t("Lydian dominant"),
+    "Mixolydian ♭6": t("Mixolydian ♭6"), "Locrian ♮2": t("Locrian ♮2"), "altered": t("altered"),
+    "harmonic minor": t("harmonic minor"), "Locrian ♮6": t("Locrian ♮6"), "major ♯5": t("major ♯5"), "Dorian ♯4": t("Dorian ♯4"),
+    "Phrygian dominant": t("Phrygian dominant"), "Lydian ♯2": t("Lydian ♯2"), "altered ♭♭7": t("altered ♭♭7"),
+    "harmonic major": t("harmonic major"), "Dorian ♭5": t("Dorian ♭5"), "Phrygian ♭4": t("Phrygian ♭4"), "Lydian ♭3": t("Lydian ♭3"),
+    "Mixolydian ♭2": t("Mixolydian ♭2"), "Lydian augmented ♯2": t("Lydian augmented ♯2"), "Locrian ♭♭7": t("Locrian ♭♭7") };
+  const FAMILY_CLASS = { "diatonic": "f-dia", "melodic minor": "f-mel", "harmonic minor": "f-hmin", "harmonic major": "f-hmaj" };
+  const key = (p) => Theory.keyOfScale(SN.home(p), SN.notes(p));   // the place's spelling and its key for the pads
+  const nameOf = (p) => key(p).names[SN.home(p)] + " " + MODE_WORDS[SN.modeName(p)];
+  const same = (a, b) => a.family === b.family && a.tonic === b.tonic && a.degree === b.degree;
+  const setId = (p) => p.family + ":" + p.tonic;
+
+  // ---- pure (the rules' use on this page)
+  // Another family, home kept: its mode on that home note with the fewest notes changed (a tie: the darker one first)
+  function familySwitch(p, family) {
+    const home = SN.home(p);
+    const options = [0, 1, 2, 3, 4, 5, 6].map((d) => SN.placeOf(SN.modeSteps(family, d).map((s) => Theory.up(home, s)), home));
+    return SN.brighter(family).map((d) => options[d]).reduce((best, q) => (SN.notesChanged(p, q) < SN.notesChanged(p, best) ? q : best));
+  }
+  // The mode of the same family on the same home note, `degree` of the family
+  function modeOn(p, degree) {
+    const home = SN.home(p);
+    return SN.placeOf(SN.modeSteps(p.family, degree).map((s) => Theory.up(home, s)), home);
+  }
+  // A set of seven notes entered from the map: home kept when it is among them, else the nearest of them (below first)
+  function nearestHome(set, home) {
+    const notes = SN.notes(set);
+    const at = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6].map((d) => Theory.up(home, d)).find((n) => notes.includes(n));
+    return SN.placeOf(notes, at);
+  }
+  // Where each set sits on the map: [x, y] in the 560 x 560 drawing, C major's set at the top
+  function mapPlaces() {
+    const at = {}, sum = (p) => SN.notes(p).reduce(([x, y], n) => [x + Math.cos(2 * Math.PI * 7 * n / 12), y + Math.sin(2 * Math.PI * 7 * n / 12)], [0, 0]);
+    const [cx, cy] = sum({ family: "diatonic", tonic: 0, degree: 0 }), top = Math.atan2(cy, cx), full = Math.hypot(cx, cy);
+    for (const family of SN.FAMILIES) for (let tonic = 0; tonic < Theory.N; tonic++) {
+      // harmonic minor and harmonic major come out at one size, each dot on a dot of the other: harmonic minor drawn
+      // further in
+      const [x, y] = sum({ family, tonic, degree: 0 }), a = Math.atan2(y, x) - top;
+      const r = 236 * Math.hypot(x, y) / full * (family === "harmonic minor" ? 0.62 : 1);
+      at[family + ":" + tonic] = [Math.round(280 + r * Math.sin(a)), Math.round(280 - r * Math.cos(a))];
+    }
+    return at;
+  }
+
+  // ---- the state and figure 1
+  const S = { place: { family: "diatonic", tonic: 0, degree: 0 }, moved: null, fifths: false, timer: null };
+  let paintClock = g.clock(clockSvg, (pc) => go(SN.placeOf(SN.notes(S.place), pc), null), S.fifths);
+  const famsEl = document.getElementById("sn-fams"), modesEl = document.getElementById("sn-modes"), movesEl = document.getElementById("sn-moves");
+  const fromBar = () => ({ family: "diatonic", tonic: g.minor ? Theory.up(g.tonic, 3) : g.tonic, degree: g.minor ? 5 : 0 });
+  const chordName = (p) => { const c = SN.homeChord(p); return key(p).names[SN.home(p)] + (c.quality ?? ""); };
+  function moveButton(q, label, extra) {
+    const p = S.place, n = SN.notesChanged(p, q);
+    return `<button type="button" class="sn-go ${FAMILY_CLASS[q.family]}" data-go="${q.family}:${q.tonic}:${q.degree}"${extra || ""}>` +
+      `<b>${esc(label)}</b><span>${esc(nameOf(q))}</span><small>${esc(n === 0 ? t("same notes") : n === 1 ? t("1 note changes") : t("{n} notes change", { n }))}</small></button>`;
+  }
+  function paint() {
+    const p = S.place, k = key(p), home = SN.home(p), notes = SN.notes(p);
+    famsEl.innerHTML = SN.FAMILIES.map((f) => `<button type="button" class="${FAMILY_CLASS[f]}" data-family="${f}" aria-pressed="${f === p.family}">${esc(FAMILY_WORDS[f])}</button>`).join("");
+    modesEl.innerHTML = SN.brighter(p.family).map((d) => `<button type="button" data-degree="${d}" aria-pressed="${d === p.degree}">${esc(MODE_WORDS[SN.modeName({ ...p, degree: d })])}</button>`).join("<span aria-hidden=\"true\">›</span>");
+    document.getElementById("sn-name").innerHTML = `${esc(nameOf(p))} <small>· ${esc(FAMILY_WORDS[p.family])} · ${esc(t("chord on home {c}", { c: chordName(p) }))}</small>`;
+    paintClock(k.names, (pc) => [pc === home ? "in home root" : notes.includes(pc) ? "in" : "", S.moved === pc ? "snd" : ""].join(" ").trim(), null);
+    const links = SN.oneNote(p);
+    movesEl.innerHTML =
+      `<p class="sn-row"><span class="sn-label">${esc(t("Same notes, new home"))}</span>${moveButton(SN.degreeMove(p, -1), "◀ " + t("home a note down"))}${moveButton(SN.degreeMove(p, 1), t("home a note up") + " ▶")}</p>` +
+      `<p class="sn-row"><span class="sn-label">${esc(t("One note, a half step"))}</span>${links.map((m) => moveButton(m.place, k.names[m.from] + " → " + key(m.place).names[m.to], ` data-moved="${m.to}"`)).join("")}</p>` +
+      `<p class="sn-row"><span class="sn-label">${esc(t("Whole scale"))}</span>${moveButton(SN.transpose(p, 7), t("up a fifth"))}${moveButton(SN.transpose(p, 5), t("down a fifth"))}` +
+      `${moveButton(SN.transpose(p, 1), t("up a half step"))}${moveButton(SN.transpose(p, -1), t("down a half step"))}</p>`;
+    paintMap();
+  }
+  // A place reached: drawn, its chord on home played, its key on the pads
+  function go(q, moved) {
+    if (!q) return;
+    stopScale();
+    S.place = q; S.moved = moved;
+    paint();
+    playChord();
+  }
+  function playChord() {
+    const p = S.place, home = SN.home(p), c = SN.homeChord(p), k = key(p);
+    const notes = [36 + home, ...c.tones.map((d) => 48 + home + d)];
+    const onsets = GuideSound.strike(notes, 1.4);
+    GuideExquis.show({ name: chordName(p), root: home, pcs: c.tones.map((d) => Theory.up(home, d)), notes }, k, { onsets });
+  }
+  // The scale up from home and back to it, a note at a time, legato (as docs/keys.html plays a mode)
+  const scaleBtn = document.getElementById("sn-scale"), scaleLabel = scaleBtn.textContent;
+  function stopScale() {
+    if (S.timer) clearTimeout(S.timer);
+    S.timer = null;
+    scaleBtn.textContent = scaleLabel;
+  }
+  function playScale() {
+    stopScale(); g.stopExtra();
+    const p = S.place, base = 55 + Theory.between(7, SN.home(p)), run = [...SN.modeSteps(p.family, p.degree), Theory.N].map((d) => base + d);
+    GuideExquis.show(null, key(p));
+    scaleBtn.textContent = t("Stop");
+    const next = (i) => {
+      if (i >= run.length) { stopScale(); return; }
+      const shape = i ? { last: i === run.length - 1 } : { first: true };
+      GuideSound.step([run[i]], shape);
+      S.timer = setTimeout(() => next(i + 1), GuideSound.hold(shape) * 1000);
+    };
+    next(0);
+  }
+  g.beforePlay(stopScale);
+  scaleBtn.onclick = () => (S.timer ? stopScale() : playScale());
+  document.getElementById("sn-chord").onclick = () => { stopScale(); playChord(); };
+  fig.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.family) go(familySwitch(S.place, b.dataset.family), null);
+    else if (b.dataset.degree !== undefined) go(modeOn(S.place, +b.dataset.degree), null);
+    else if (b.dataset.go) { const [family, tonic, degree] = b.dataset.go.split(":"); go({ family, tonic: +tonic, degree: +degree }, b.dataset.moved !== undefined ? +b.dataset.moved : null); }
+    else if (b.dataset.order) {
+      S.fifths = b.dataset.order === "fifths";
+      for (const o of fig.querySelectorAll("[data-order]")) o.setAttribute("aria-pressed", String(o === b));
+      paintClock = g.clock(clockSvg, (pc) => go(SN.placeOf(SN.notes(S.place), pc), null), S.fifths);
+      paint();
+    }
+  });
+
+  // ---- figure 2: the map, drawn once
+  const ns = "http://www.w3.org/2000/svg", at = mapPlaces(), dots = {}, lines = [];
+  const make = (tag, attrs, parent) => { const el = document.createElementNS(ns, tag); for (const a in attrs) el.setAttribute(a, attrs[a]); return parent.appendChild(el); };
+  const edges = make("g", { class: "sn-edges" }, mapSvg);
+  const seen = new Set();
+  for (const family of SN.FAMILIES) for (let tonic = 0; tonic < Theory.N; tonic++) {
+    const p = { family, tonic, degree: 0 }, a = setId(p);
+    for (const m of SN.oneNote(p)) {
+      const b = setId(m.place), id = [a, b].sort().join("|");
+      if (seen.has(id)) continue;
+      seen.add(id);
+      lines.push({ a, b, el: make("line", { x1: at[a][0], y1: at[a][1], x2: at[b][0], y2: at[b][1] }, edges) });
+    }
+  }
+  for (const family of SN.FAMILIES) for (let tonic = 0; tonic < Theory.N; tonic++) {
+    const p = { family, tonic, degree: 0 }, id = setId(p), [x, y] = at[id];
+    const dot = make("g", { class: "nd sn-dot " + FAMILY_CLASS[family], role: "button", tabindex: 0, "data-set": id }, mapSvg);
+    make("circle", { cx: x, cy: y, r: 17 }, dot);
+    make("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "nt" }, dot);
+    const enter = () => go(nearestHome(p, SN.home(S.place)), null);
+    dot.addEventListener("click", enter);
+    dot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
+    dots[id] = { dot, p };
+  }
+  function paintMap() {
+    const here = setId(S.place), near = new Set(SN.oneNote(S.place).map((m) => setId(m.place)));
+    for (const id in dots) {
+      const { dot, p } = dots[id], k = Theory.keyOfScale(p.tonic, SN.notes(p));
+      dot.classList.toggle("on", id === here);
+      dot.classList.toggle("near", near.has(id));
+      dot.querySelector("text").textContent = k.names[p.tonic];
+      dot.setAttribute("aria-label", k.names[p.tonic] + " " + MODE_WORDS[SN.modeName(p)]);
+    }
+    for (const l of lines) l.el.setAttribute("class", l.a === here || l.b === here ? "on" : "");
+  }
+  document.getElementById("sn-legend").innerHTML = SN.FAMILIES.map((f) => `<span class="${FAMILY_CLASS[f]}"><i></i>${esc(FAMILY_WORDS[f])}</span>`).join("");
+
+  // the bar's key sets the place
+  S.place = fromBar();
+  g.onKey(() => { S.place = fromBar(); S.moved = null; stopScale(); paint(); });
+  paint();
+});
+</script>
+</body>
+</html>

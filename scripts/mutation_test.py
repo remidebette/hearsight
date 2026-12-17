@@ -2763,6 +2763,14 @@ MUTANTS = [
      "home picked as the other key: its seven chords offered as pivots with itself"),
     ("docs/otherkeys.html", "if (j < PV.jhi) notes.push({ pc: place(j + 4)", "if (j < PV.jhi) notes.push({ pc: place(j + 3)",
      "the strip's upper row a minor third above the lower, not a major third: its triangles no triads"),
+    ("hearsight/scale_network.py", "for d in (HALF_STEP, interval(-HALF_STEP)):", "for d in (HALF_STEP,):",
+     "the scale network moves a note only up, never down"),
+    ("hearsight/scale_network.py", "reached = place_of(held - {x} | {y}, y if x == at else at)", "reached = place_of(held - {x} | {y}, at)",
+     "a one-note move that moves home loses it"),
+    ("hearsight/webui/theory.js", "for (const d of [1, -1]) {", "for (const d of [1]) {",
+     "the browser's scale network moves a note only up"),
+    ("hearsight/webui/theory.js", "scaleNetwork.brightness(family, a) - scaleNetwork.brightness(family, b) || a - b", "a - b",
+     "the browser lists a family's modes by degree, not from dark to bright"),
 ]
 
 
@@ -2778,7 +2786,7 @@ def remove_copy(copy):
 # The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
 GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
-               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "scales.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):

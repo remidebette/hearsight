@@ -1,0 +1,238 @@
+# scales.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
+
+en: The scale network · Hearsight guides
+fr: Le réseau des gammes · Guides Hearsight
+
+en: <a href="#sn-fig">Where you stand, and where to go</a>
+fr: <a href="#sn-fig">Où tu es, où aller</a>
+
+en: <a href="#map">The whole network</a>
+fr: <a href="#map">Le réseau entier</a>
+
+en: <a href="#how">How the moves work</a>
+fr: <a href="#how">Comment marchent les déplacements</a>
+
+en: <a href="#sources">Sources</a>
+fr: <a href="#sources">Sources</a>
+
+en: The scale network
+fr: Le réseau des gammes
+
+en: Four families of seven-note scales, 336 <a class="term" href="keys.html" data-term="mode">modes</a>, linked by moving one note a <a class="term" href="notes.html#clock" data-term="half step">half step</a>. Pick a mode, then move.
+fr: Quatre familles de gammes de sept notes, 336 <a class="term" href="keys.html" data-term="mode">modes</a>, reliés en déplaçant une seule note d’un <a class="term" href="notes.html#clock" data-term="half step">demi-ton</a>. Choisis un mode, puis déplace-toi.
+
+en: Where you stand, and where to go
+fr: Où tu es, où aller
+
+en: The family of scales
+fr: La famille de gammes
+
+en: The family's seven modes on this home note, darkest first
+fr: Les sept modes de la famille sur cette tonique, du plus sombre au plus clair
+
+en: The mode's seven notes on the clock of the twelve notes, home ringed: tap a note to make it home
+fr: Les sept notes du mode sur l’horloge des douze notes, la tonique entourée : choisis une note pour en faire la tonique
+
+en: Play the chord on home
+fr: Jouer l’accord de tonique
+
+en: Order of the clock
+fr: Ordre de l’horloge
+
+en: half steps
+fr: demi-tons
+
+en: fifths
+fr: quintes
+
+en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> start on C major and take <strong>F → F♯</strong> (C Lydian), then <strong>G → G♯</strong> (C Lydian augmented, from the melodic minor family). Every move in the middle row changes one note.<br><b class="cap cap-ear">Listen for</b> the one note that moved, in the chord on home and in the scale.
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> pars de C majeur, prends <strong>F → F♯</strong> (C lydien), puis <strong>G → G♯</strong> (C lydien augmenté, de la famille mineur mélodique). Chaque déplacement de la rangée du milieu change une seule note.<br><b class="cap cap-ear">Écoute</b> la note qui a bougé, dans l’accord de tonique et dans la gamme.
+
+en: The four families and the links of one note a half step: D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, fig. 4.4.4 p. 127 and §4.6, fig. 4.6.1 p. 133. A change of key in two stages, the notes first, then home: §4.5, pp. 130-132. The modes of melodic minor (Lydian augmented, Lydian dominant, Locrian ♮2, altered) and a scale and its chord as two forms of one thing: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, p. 33 and fig. 3-63 p. 56. The order from dark to bright is this page's measure (the sum of the seven distances above home); the other names, by the <a class="term" href="keys.html" data-term="mode">mode</a> each one alters, are this page's. The idea of a controller that moves through these 336 modes: T. Jaccard, "Theory Controller: A Silent IMS", master's thesis project, University of Oslo, 2021.
+fr: Les quatre familles et leurs liens d’une note d’un demi-ton : D. Tymoczko, <em>A Geometry of Music</em>, Oxford University Press, 2011, fig. 4.4.4 p. 127 et §4.6, fig. 4.6.1 p. 133. Un changement de tonalité en deux temps, les notes d’abord, puis la tonique : §4.5, pp. 130-132. Les modes du mineur mélodique (lydien augmenté, lydien dominant, locrien ♮2, altéré), et la gamme et son accord comme deux formes d’une même chose : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, p. 33 et fig. 3-63 p. 56. L’ordre du plus sombre au plus clair est la mesure de cette page (la somme des sept écarts au-dessus de la tonique) ; les autres noms, d’après le <a class="term" href="keys.html" data-term="mode">mode</a> que chacun altère, sont ceux de cette page. L’idée d’un contrôleur qui circule parmi ces 336 modes : T. Jaccard, « Theory Controller: A Silent IMS », projet de master, Université d’Oslo, 2021.
+
+en: A <strong>family</strong> is one pattern of seven steps. Its twelve copies, one on each note, are twelve sets of notes; any of their seven notes can be home, so each set gives seven modes. Four families, twelve copies, seven homes: 336 modes. The moves come in three kinds.
+fr: Une <strong>famille</strong>, c’est un motif de sept écarts. Ses douze copies, une sur chaque note, font douze ensembles de notes ; chacune de leurs sept notes peut être la tonique, donc chaque ensemble donne sept modes. Quatre familles, douze copies, sept toniques : 336 modes. Les déplacements sont de trois sortes.
+
+en: More: the three kinds of move
+fr: Plus : les trois sortes de déplacement
+
+en: <strong>Same notes, new home</strong> keeps all seven notes and lets another one be home: C major becomes D Dorian. Nothing changes on the keyboard; what changes is where the music rests.
+fr: <strong>Mêmes notes, autre tonique</strong> garde les sept notes et en prend une autre comme tonique : C majeur devient D dorien. Rien ne change sur le clavier ; ce qui change, c’est où la musique se pose.
+
+en: <strong>One note</strong> moves a single note a half step, up or down, when the seven notes it gives are a scale of the four families. Home stays (unless home is the note that moves). These are the links of Tymoczko's network. Two of them, from a diatonic set, lead to the diatonic sets a fifth up and a fifth down: that is the circle of fifths, one note at a time.
+fr: <strong>Une note</strong> déplace une seule note d’un demi-ton, vers le haut ou vers le bas, quand les sept notes obtenues forment une gamme des quatre familles. La tonique reste (sauf si c’est elle qui bouge). Ce sont les liens du réseau de Tymoczko. Deux d’entre eux, depuis un ensemble diatonique, mènent aux ensembles diatoniques une quinte au-dessus et une quinte au-dessous : c’est le cycle des quintes, une note à la fois.
+
+en: <strong>Whole scale</strong> moves every note, the mode kept: up a fifth is the next key round the circle of fifths. It changes one note for the diatonic family and three for each of the others, which is why the one-note links and the keys only agree on the diatonic ring.
+fr: <strong>Toute la gamme</strong> déplace chaque note, le mode gardé : une quinte au-dessus, c’est la tonalité suivante sur le cycle des quintes. Cela change une note pour la famille diatonique et trois pour chacune des autres : voilà pourquoi les liens d’une note et les tonalités ne coïncident que sur l’anneau diatonique.
+
+en: The whole network
+fr: Le réseau entier
+
+en: The 48 sets of seven notes, a dot each, joined when one note a half step apart: tap one to go there
+fr: Les 48 ensembles de sept notes, un point chacun, reliés quand une note les sépare d’un demi-ton : choisis-en un pour y aller
+
+en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> tap a dot next to the lit one: one note changes, and home stays if it can. Then tap one across the ring.<br><b class="cap cap-ear">Listen for</b> near dots sounding alike, far ones not.
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> joue un point voisin du point allumé : une note change, et la tonique reste si elle peut. Puis joue-en un de l’autre côté de l’anneau.<br><b class="cap cap-ear">Écoute</b> les points proches qui se ressemblent, les lointains non.
+
+en: The network of the four families joined by one note a half step: D. Tymoczko, <em>A Geometry of Music</em>, 2011, §4.6, fig. 4.6.1 p. 133; the diatonic circle of fifths as such moves, fig. 3.11.8 p. 111. The drawing is this page's: each set placed round the circle by where its notes sit on the circle of fifths, and nearer the middle the more spread out they are (harmonic minor, as spread out as harmonic major, drawn inside it so that the two do not cover each other).
+fr: Le réseau des quatre familles reliées par une note d’un demi-ton : D. Tymoczko, <em>A Geometry of Music</em>, 2011, §4.6, fig. 4.6.1 p. 133 ; le cycle des quintes diatonique fait de ces déplacements, fig. 3.11.8 p. 111. Le dessin est celui de cette page : chaque ensemble placé autour du cercle selon où ses notes tombent sur le cycle des quintes, et d’autant plus près du centre qu’elles y sont dispersées (le mineur harmonique, aussi dispersé que le majeur harmonique, dessiné à l’intérieur pour que les deux ne se cachent pas).
+
+en: Each dot is a set of seven notes, named by the note its family's first mode starts on. The outer ring is the twelve diatonic sets in the order of the circle of fifths; inside it, melodic minor, then harmonic major, and harmonic minor in the middle. Every line is one note moving a half step.
+fr: Chaque point est un ensemble de sept notes, nommé d’après la note où commence le premier mode de sa famille. L’anneau extérieur, ce sont les douze ensembles diatoniques dans l’ordre du cycle des quintes ; à l’intérieur, le mineur mélodique, puis le majeur harmonique, et le mineur harmonique au centre. Chaque trait, c’est une note qui bouge d’un demi-ton.
+
+en: More: what the drawing shows
+fr: Plus : ce que montre le dessin
+
+en: A diatonic set has six lines: two to its neighbours on the ring (a fifth up or down), two to melodic minor sets, one to harmonic minor and one to harmonic major. A melodic minor set has four, each harmonic set three. All 48 hang together in one piece, so any scale reaches any other one note at a time.
+fr: Un ensemble diatonique a six traits : deux vers ses voisins sur l’anneau (une quinte au-dessus ou au-dessous), deux vers des mineurs mélodiques, un vers un mineur harmonique et un vers un majeur harmonique. Un mineur mélodique en a quatre, chaque harmonique trois. Les 48 tiennent d’un seul tenant : toute gamme rejoint n’importe quelle autre, une note à la fois.
+
+en: A set's copy a fifth up is the next dot round its ring, so going round a ring is going round the circle of fifths; going inwards trades the diatonic sound for the rarer families, a note at a time.
+fr: La copie d’un ensemble une quinte au-dessus est le point suivant sur son anneau : faire le tour d’un anneau, c’est faire le tour du cycle des quintes ; aller vers le centre échange le son diatonique contre les familles plus rares, une note à la fois.
+
+en: How the moves work
+fr: Comment marchent les déplacements
+
+en: Changing key, Tymoczko says, is two moves at once: the notes shift, then home shifts. Here the two come apart: the middle row moves notes, the first row moves home. C major to G major is F → F♯ (now C Lydian), then home from C to G.
+fr: Changer de tonalité, dit Tymoczko, c’est deux déplacements à la fois : les notes bougent, puis la tonique bouge. Ici, les deux se séparent : la rangée du milieu déplace les notes, la première déplace la tonique. De C majeur à G majeur, c’est F → F♯ (te voilà en C lydien), puis la tonique de C à G.
+
+en: More: and with 24 notes to the octave?
+fr: Plus : et avec 24 notes par octave ?
+
+en: Our own computation, not from a source yet. Among all scales of seven notes out of 24, the four closest to seven evenly spaced notes sit at exactly the same distances, counted in steps of the note clock, as diatonic, acoustic, harmonic minor and harmonic major do on 12 notes. Linked by moves of one note by a quarter tone, they make 96 scales and 192 links, all connected, each scale with 3, 4 or 6 neighbours, as here. In steps of a quarter tone, diatonic's place goes to the neutral-third scale (3 3 4 3 4 3 4), whose 24 transpositions make one circle; acoustic's place goes to the family holding Rast (4 3 3 4 4 3 3), which is one quarter tone from a mode of the neutral-third scale but not itself one of its modes. The 12-note scales with every step doubled are far from the top: two circles of them, a quarter tone apart, joined only by moving all seven notes. Why it works, as we read it: seven even notes fall between the notes of any note clock that 7 does not divide at the same fractions, sevenths of a step.
+fr: Notre propre calcul, sans source pour l’instant. Parmi toutes les gammes de sept notes sur 24, les quatre plus proches de sept notes également espacées sont exactement aux mêmes distances, comptées en pas de l’horloge des notes, que la diatonique, l’acoustique, la mineure harmonique et la majeure harmonique sur 12 notes. Reliées par des déplacements d’une note d’un quart de ton, elles forment 96 gammes et 192 liens, toutes connectées, chaque gamme ayant 3, 4 ou 6 voisines, comme ici. En quarts de ton, la place de la diatonique revient à la gamme en tierces neutres (3 3 4 3 4 3 4), dont les 24 transpositions forment un seul cercle ; celle de l’acoustique revient à la famille qui contient Rast (4 3 3 4 4 3 3), à un quart de ton d’un mode de la gamme en tierces neutres sans en être un mode. Les gammes de 12 notes aux pas doublés sont loin du haut du classement : deux cercles, à un quart de ton l’un de l’autre, reliés seulement en déplaçant les sept notes. Pourquoi ça marche, selon notre lecture : sept notes également espacées tombent entre les notes de toute horloge des notes que 7 ne divise pas aux mêmes fractions, des septièmes de pas.
+
+en: The works this page builds on
+fr: Les travaux sur lesquels s’appuie cette page
+
+en: D. Tymoczko, <em>A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice</em>, Oxford University Press, 2011: the four scales and their names (diatonic, acoustic, that is melodic minor, harmonic minor, harmonic major), fig. 4.4.4 p. 127; their single-semitone links, §4.6, fig. 4.6.1 p. 133; the circle of fifths as such links, fig. 3.11.8 p. 111; a change of key as two stages, §4.5, pp. 130-132; a set of notes and its home apart, §5.6, pp. 170-172.
+fr: D. Tymoczko, <em>A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice</em>, Oxford University Press, 2011 : les quatre gammes et leurs noms (diatonique, acoustique, c’est-à-dire mineur mélodique, mineur harmonique, majeur harmonique), fig. 4.4.4 p. 127 ; leurs liens d’un demi-ton, §4.6, fig. 4.6.1 p. 133 ; le cycle des quintes fait de tels liens, fig. 3.11.8 p. 111 ; un changement de tonalité en deux temps, §4.5, pp. 130-132 ; un ensemble de notes et sa tonique séparés, §5.6, pp. 170-172.
+
+en: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995: the chord and its scale, p. 33; the modes of melodic minor and their names, fig. 3-63 p. 56.
+fr: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995 : l’accord et sa gamme, p. 33 ; les modes du mineur mélodique et leurs noms, fig. 3-63 p. 56.
+
+en: T. Jaccard, "Theory Controller: A Silent IMS", MCT master's thesis project, University of Oslo, 2021: <a href="https://mct-master.github.io/masters-thesis/2021/06/03/theory-controller.html">the project's page</a>. Its moves among 336 modes inspired this page.
+fr: T. Jaccard, « Theory Controller: A Silent IMS », projet de master MCT, Université d’Oslo, 2021 : <a href="https://mct-master.github.io/masters-thesis/2021/06/03/theory-controller.html">la page du projet</a>. Ses déplacements parmi 336 modes ont inspiré cette page.
+
+en: The seven diatonic modes from dark to bright: <a href="keys.html">Bright and dark</a>.
+fr: Les sept modes diatoniques du plus sombre au plus clair : <a href="keys.html">Clair et sombre</a>.
+
+js: diatonic
+fr: diatonique
+
+js: melodic minor
+fr: mineur mélodique
+
+js: harmonic minor
+fr: mineur harmonique
+
+js: harmonic major
+fr: majeur harmonique
+
+js: Dorian
+fr: dorien
+
+js: Phrygian
+fr: phrygien
+
+js: Lydian
+fr: lydien
+
+js: Mixolydian
+fr: mixolydien
+
+js: Locrian
+fr: locrien
+
+js: Dorian ♭2
+fr: dorien ♭2
+
+js: Lydian augmented
+fr: lydien augmenté
+
+js: Lydian dominant
+fr: lydien dominant
+
+js: Mixolydian ♭6
+fr: mixolydien ♭6
+
+js: Locrian ♮2
+fr: locrien ♮2
+
+js: Locrian ♮6
+fr: locrien ♮6
+
+js: major ♯5
+fr: majeur ♯5
+
+js: Dorian ♯4
+fr: dorien ♯4
+
+js: Phrygian dominant
+fr: phrygien dominant
+
+js: Lydian ♯2
+fr: lydien ♯2
+
+js: altered ♭♭7
+fr: altéré ♭♭7
+
+js: Dorian ♭5
+fr: dorien ♭5
+
+js: Phrygian ♭4
+fr: phrygien ♭4
+
+js: Lydian ♭3
+fr: lydien ♭3
+
+js: Mixolydian ♭2
+fr: mixolydien ♭2
+
+js: Lydian augmented ♯2
+fr: lydien augmenté ♯2
+
+js: Locrian ♭♭7
+fr: locrien ♭♭7
+
+js: same notes
+fr: mêmes notes
+
+js: 1 note changes
+fr: 1 note change
+
+js: {n} notes change
+fr: {n} notes changent
+
+js: chord on home {c}
+fr: accord de tonique {c}
+
+js: Same notes, new home
+fr: Mêmes notes, autre tonique
+
+js: home a note down
+fr: tonique une note plus bas
+
+js: home a note up
+fr: tonique une note plus haut
+
+js: One note, a half step
+fr: Une note, d’un demi-ton
+
+js: Whole scale
+fr: Toute la gamme
+
+js: up a fifth
+fr: une quinte plus haut
+
+js: down a fifth
+fr: une quinte plus bas
+
+js: up a half step
+fr: un demi-ton plus haut
+
+js: down a half step
+fr: un demi-ton plus bas
+
+js: Stop
+fr: Arrêter
