@@ -45,7 +45,7 @@ dev = [
 
 # `uv run scripts/types_test.py`: the typed modules, checked with ty and ruff; add a module here once it passes
 [tool.ty.src]
-include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py", "hearsight/scales.py", "hearsight/harmony.py",
+include = ["hearsight/pitch.py", "hearsight/loop_shape.py", "hearsight/theory.py", "hearsight/scales.py", "hearsight/scale_network.py", "hearsight/harmony.py",
            "hearsight/offchord.py", "hearsight/chordfile.py", "hearsight/study.py", "hearsight/triads.py", "hearsight/utt.py", "hearsight/shapes.py", "hearsight/regions.py", "hearsight/rhythm.py",
            "hearsight/analysis.py", "hearsight/songs.py", "hearsight/paths.py", "hearsight/reference.py", "hearsight/chordname.py",
            "hearsight/note_stream.py", "hearsight/piano_engine.py", "hearsight/live_piano.py", "hearsight/evalstats.py",

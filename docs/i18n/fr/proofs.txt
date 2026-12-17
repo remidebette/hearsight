@@ -2298,6 +2298,12 @@ fr:
 en: Roman numerals and degrees read the same in every key
 fr: 
 
+en: The scale network (<a href="scales.html">the scale network</a>, <code>hearsight/scale_network.py</code>; <code>theory.js</code>'s <code>scaleNetwork</code>): the four families of seven-note scales, their 336 modes, each mode's notes, home, name and the chord on home stacked in thirds, the modes from dark to bright by the sum of their distances above home, and the moves (the same notes with another home, one note a half step to a scale of the four families, the whole scale a fifth or a half step)
+fr: 
+
+en: <span class="tag all">every case</span>: <code>theory.js</code> against the Python on all 336 places (<code>scripts/theory_js_test.py</code>); <span class="tag none">not in the spec</span>. That every set has three to six links and all 48 hang together is computed, not proved
+fr: 
+
 en: The browser's music theory, <code>hearsight/webui/theory.js</code>: the one copy the live page, its on-screen Exquis and the guides run (note names, triads and their names, P, L and R, degrees and numerals with or without a scale, the triads a scale lists, strong moves, the shape of a loop and its three orders, the seven modes, their chords and the modes that fit, a loop's reading from a home chord, the note names of the 84 keys, a scale named from its notes, a pad's note in both layouts, another progression from one: the row on it below). Its tables are written from the Python, and each function is run in Node against the Python and the spec's tables (<code>scripts/theory_js_test.py</code>): all 20,736 four-root loops (their shapes, and the pairings of their roots and their three orders, <code>rootPairings</code> and <code>reorderings</code>, also against the spec's <code>orders.tsv</code>), the 24 flips, the 144 root moves, the seven modes on the 12 home notes, the modes that fit all 4,096 sets of notes, 150,000 readings, degrees and numerals of the four triads and the triads of a scale with all 4,096 sets of notes as the scale on two tonics, the 84 keys, the name of all 4,096 sets of notes as a scale on two tonics (<code>scaleName</code>, <code>scales.named</code>), a patch of 169 pads; <code>up</code> and <code>between</code> on clocks of 12 and 24 notes
 fr: 
 

@@ -289,7 +289,7 @@ import search_memo  # noqa: E402
 search_memo.keep()
 from hearsight import (analysis, best_layout, cadential, waiting, chord_prior, harmony_tree, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
-                      offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
+                      offchord, pads, pitch, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
                       variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.webui import events  # noqa: E402
@@ -500,6 +500,23 @@ def shares(n, seed):
         total = sum(w)
         out.append(np.array([v / total for v in w]))
     return out
+
+
+def snap_scale_network():
+    sn = scale_network
+    places = [(p,) for p in sn.PLACES]
+    held = [(sn.notes(p), at) for p in sn.PLACES[::7] for at in range(12)] + [(frozenset({0, 1, 2, 3, 4, 5, 6}), 0)]
+    return {"scale_network.notes": table(places, sn.notes), "scale_network.home": table(places, sn.home),
+            "scale_network.mode_steps": table(itertools.product(sn.FAMILIES, range(7)), sn.mode_steps),
+            "scale_network.mode_name": table(places, sn.mode_name),
+            "scale_network.brightness": table(itertools.product(sn.FAMILIES, range(7)), sn.brightness),
+            "scale_network.brighter": table([(f,) for f in sn.FAMILIES], sn.brighter),
+            "scale_network.place_of": table(held, sn.place_of),
+            "scale_network.degree_move": table(itertools.product(sn.PLACES, (1, -1, 3)), sn.degree_move),
+            "scale_network.transpose": table(itertools.product(sn.PLACES, (7, 5, 1)), sn.transpose),
+            "scale_network.one_note": table(places, sn.one_note),
+            "scale_network.home_chord": table(places, sn.home_chord),
+            "scale_network.notes_changed": table(itertools.product(sn.PLACES[::5], sn.PLACES[::11]), sn.notes_changed)}
 
 
 def snap_scales():
@@ -3299,7 +3316,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

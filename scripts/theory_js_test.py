@@ -77,6 +77,9 @@ its functions are ports of the Python's. This runs the file in Node, without a b
   keysread    keyOfScale, the key the on-screen Exquis shows for a scale read from the keyboard ("key from my
               Exquis"), on the same sets on C, G and A♭ (where the major and minor keys spell apart): a mode as key gives it, another named scale spelled as the minor or major
               key by its third, a set with no name by its degrees (a rule of the page: key_read here states it)
+  network     scaleNetwork (scale_network.py): on the 336 places, the notes, home, mode's name, brightness, chord on
+              home, the one-note moves with the notes each changes, the degree moves and the moves by a fifth up and down
+              and a half step; each family's modes from dark to bright
   pads        padNote on a patch of 13 x 13 pads in both layouts (pads.pitch; pads.tsv)
   octaves     the one-octave regions of the pads (hearsight/regions.py): REGION_TOUCH, REGION_BLOCK, SEEN_PADS and
               REGION_COUNTS (the lengths of regions.regions on 12 notes with the Tonnetz layout's steps); every
@@ -132,7 +135,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scales, shapes, theory, triads, variations, waiting  # noqa: E402
+from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
 from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
@@ -204,6 +207,9 @@ def tables():
         "names": guide_names(),
         "scales": {name: [int(d) for d in intervals] for name, (intervals, _) in scales.SCALES.items()},
         "symmetric": {name: [int(d) for d in scales.symmetric(name)] for name in scales.SYMMETRIC},
+        "scaleNetwork": {"families": {f: [int(d) for d in s] for f, s in scale_network.FAMILIES.items()},
+                         "modeNames": {f: list(n) for f, n in scale_network.MODE_NAMES.items()},
+                         "sevenths": {",".join(map(str, t)): q for t, q in scale_network.SEVENTHS.items()}},
         "pads": {layout: {"ur": pads.STEPS[layout][0], "ul": pads.STEPS[layout][1], "turns": pads.SETTINGS[layout].turns}
                  for layout in pads.LAYOUTS},
         "qualities": {q: {"tones": [int(i) for i in chord_moves.tones(q)], "family": chord_moves.family(chord_moves.tones(q))}
@@ -514,6 +520,15 @@ process.stdin.on("end", () => {
   out.keys = T.MODES.flatMap((m) => R.map((t) => JSON.stringify(T.key(t, m.name))));
   out.scaleNames = [0, 7].flatMap((t) => scales.map((s0) => T.scaleName(t, s0.map((x) => T.up(x, t))) ?? "none"));
   out.keysRead = [0, 7, 8].flatMap((t) => scales.map((s0) => JSON.stringify(T.keyOfScale(t, s0.map((x) => T.up(x, t))))));
+  // the scale network (scale_network.py): every place, its notes, home, name, brightness, chord and moves
+  const SNW = T.scaleNetwork, placeText = (p) => p.family + ":" + p.tonic + ":" + p.degree;
+  out.network = SNW.FAMILIES.flatMap((f) => R.flatMap((t) => [0, 1, 2, 3, 4, 5, 6].map((d) => {
+    const p = { family: f, tonic: t, degree: d }, c = SNW.homeChord(p);
+    return [placeText(p), SNW.notes(p).join(","), SNW.home(p), SNW.modeName(p), SNW.brightness(f, d), c.tones.join(",") + ":" + (c.quality ?? "none"),
+      SNW.oneNote(p).map((m) => m.from + ">" + m.to + "=" + placeText(m.place) + "/" + SNW.notesChanged(p, m.place)).join(" "),
+      [1, -1].map((b) => placeText(SNW.degreeMove(p, b))).join(" "), [7, 5, 1].map((b) => placeText(SNW.transpose(p, b))).join(" ")].join("\t");
+  })));
+  out.networkOrder = SNW.FAMILIES.map((f) => SNW.brighter(f).join(","));
   out.pads = [];
   for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) out.pads.push(a + "\t" + b + "\t" + T.padNote("exquis", a, b) + "\t" + T.padNote("tonnetz", a, b));
   // one-octave regions (regions.py): the tables, every region of the clocks sent, the functions on the regions sent
@@ -2066,6 +2081,23 @@ def main():
     report("the key read from the keyboard's scale display, 4096 scales on C, G and A♭ (keyOfScale)",
            [json.loads(k) for k in got["keysRead"]], want_kr,
            lambda i: f"{SHARP_NAMES[read_on[i // len(scales_)]]}, scale {scales_[i % len(scales_)]}")
+    sn = scale_network
+
+    def place_text(p):
+        return f"{p.family}:{p.tonic}:{p.degree}"
+
+    def chord_text_(p):
+        tones, q = sn.home_chord(p)
+        return ",".join(map(str, tones)) + ":" + (q or "none")
+    want = ["\t".join([place_text(p), ",".join(str(up(p.tonic, d)) for d in sn.FAMILIES[p.family]), str(sn.home(p)),
+                       sn.mode_name(p), str(sn.brightness(p.family, p.degree)), chord_text_(p),
+                       " ".join(f"{x}>{y}={place_text(q)}/{sn.notes_changed(p, q)}" for x, y, q in sn.one_note(p)),
+                       " ".join(place_text(sn.degree_move(p, b)) for b in (1, -1)),
+                       " ".join(place_text(sn.transpose(p, Interval(b))) for b in (7, 5, 1))]) for p in sn.PLACES]
+    report("the 336 places of the scale network: notes, home, name, brightness, chord and moves (scale_network.py)",
+           got["network"], want)
+    report("the four families' modes from dark to bright (scale_network.brighter)", got["networkOrder"],
+           [",".join(map(str, sn.brighter(f))) for f in sn.FAMILIES])
     want = [f"{a}\t{b}\t{pads.pitch('exquis', (a, b))}\t{pads.pitch('tonnetz', (a, b))}" for a in range(-6, 7) for b in range(-6, 7)]
     report("the note of a pad in both layouts (pads.pitch)", got["pads"], want)
     lean = spec_rows("pads.tsv")

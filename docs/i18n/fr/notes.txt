@@ -57,9 +57,6 @@ fr: Sept notes forment une <strong>gamme</strong> ; ajoute sa note de repos (la
 en: The key's seven notes on the clock, its home ringed
 fr: Les sept notes de la tonalité sur l’horloge, la tonique entourée
 
-en: Play the scale
-fr: Jouer la gamme
-
 en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> play the scale, then pick another key up top: new notes, same steps.<br><b class="cap cap-ear">Listen for</b> how it settles on home, and hangs one note before.
 fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> joue la gamme, puis change de tonalité en haut : autres notes, mêmes écarts.<br><b class="cap cap-ear">Écoute</b> comme elle se pose sur la tonique, et reste en suspens une note avant.
 
