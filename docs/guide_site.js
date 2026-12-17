@@ -45,7 +45,7 @@ var GuideSite = (function () {
   // GAME: the game's tab, as a tab of the journey is written ([page, plain name, classic term, the words shown])
   const GAME = ["tonnetz.html", "The Tonnetz game", "levels, quiz", "Tonnetz Game"], TONNETZ = GAME[0];
   const DOCS = JOURNEY.filter(([p]) => p !== "start.html");
-  const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
+  const TOOLS = [["sketch.html", "Sketchpad"], ["tree.html", "Harmony trees"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
     ["scoring.html", "How the scoring works"]];
   // The public site (scripts/build_guides.mjs --site, `npm run site`): the repository its footer and its links to the
   // repository's files lead to (empty: the links to the repository's files become plain text and the footer names no
@@ -66,6 +66,7 @@ var GuideSite = (function () {
     "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
     "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
     "sketch.html": "Write a chord loop on the Tonnetz or by name, hear it, and try variations.",
+    "tree.html": "See which chord waits for which: a chord progression drawn as a tree, its strong bars helping choose it.",
     "layouts.html": "Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.",
     "architecture.html": "How Transcriptor fits together: the live listener, models, guides, and checks.",
     "scoring.html": "How Transcriptor scores what it hears against known answers.",

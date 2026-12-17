@@ -29,6 +29,9 @@ CLAUDE.md asks for before and after a change to theory code:
   sketch      scripts/sketch_page_test.py: the sketchpad's own logic (docs/sketch.html: the loop's edits, the map's
               path, the moves between the chords, the readings, what to try, the line of text, the kept sketches)
               run in Node against the Python (says so and passes when Node is not installed)
+  tree        scripts/tree_page_test.py: the harmony trees page's own logic (docs/tree.html: the trees read, the line
+              of text, where the tree, arcs and bands are drawn) run in Node against the Python (says so and passes
+              when Node is not installed)
   npm         scripts/npm_test.py: the browser files' types (TypeScript over their JSDoc, tsconfig.json) and the
               Vitest tests (scripts/*.test.mjs, among them the order of notions along the guides, a ratchet:
               scripts/term_order.test.mjs), from node_modules/ (says so and passes when Node is not installed;
@@ -46,7 +49,7 @@ digests). A check runs when a file it watches changed; a change to this script, 
 (pyproject.toml, uv.lock, package.json, package-lock.json) runs them all. The pre-push hook passes --push: git hands
 it what is pushed, and each branch is compared with what the remote already has (a new branch with its merge base on
 origin/main). A push to main runs them all, as does anything it cannot compare, and HEARSIGHT_ALL_CHECKS=1.
-Before a milestone, a merge or when in doubt: run it with no option (all 14).
+Before a milestone, a merge or when in doubt: run it with no option (all 15).
 
 Not again what already passed (--changed, --push). A check that passes is noted in out/quick_check_passed.json with
 a digest of what it read: the content of every file it watches (as above, in the working tree), of the files that
@@ -97,6 +100,7 @@ CHECKS = {
     "exquis": ["scripts/exquis_files_test.py"],
     "guide": ["scripts/guide_page_test.py"],
     "sketch": ["scripts/sketch_page_test.py"],
+    "tree": ["scripts/tree_page_test.py"],
     "npm": ["scripts/npm_test.py"],
     "scorers": ["scripts/scorer_snapshot.py", "--check"],
 }
@@ -115,6 +119,7 @@ WATCH = {
     "exquis": ["exquis/"],
     "guide": ["docs/", "hearsight/webui/", "scripts/guide_taps.mjs", "scripts/page_test.js", "scripts/sound_world.js", "exquis/"],
     "sketch": ["docs/", "hearsight/webui/"],
+    "tree": ["docs/tree.html", "hearsight/webui/"],
     "npm": ["docs/", "hearsight/webui/", "scripts/*.mjs", "scripts/*.js", "scripts/term_order_baseline.json", "*.json",
             "*.mjs", "tsconfig*.json"],
     "scorers": ["scripts/scorer_snapshot.digests.json"],

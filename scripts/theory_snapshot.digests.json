@@ -112,6 +112,8 @@
 "harmony.extensions_of": [29, "b03459047f9ffbf1"],
 "harmony.on_bass": [2304, "fb3fcece653d20e9"],
 "harmony.trackers": [2137, "07a3e385b3bac9e9"],
+"harmony_tree.strength": [22, "efb65cbbed4cc0d9"],
+"harmony_tree.trees": [240, "eda28f351771c507"],
 "loop_shape.cycle": [24744, "4b70bdb572939969"],
 "loop_shape.describe": [24744, "fe6d420f4b8cdff3"],
 "loop_shape.describe names": [4008, "1c3bf51128ca7f53"],

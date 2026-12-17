@@ -93,6 +93,9 @@ fr: L’écoute en direct et le mode étude demandent le programme sur un ordina
 en: Sketchpad
 fr: Atelier
 
+en: Harmony trees
+fr: Arbres harmoniques
+
 en: Exquis layouts
 fr: Grilles Exquis
 
@@ -176,6 +179,9 @@ fr: Mesurer
 
 en: Half steps
 fr: Demi-tons
+
+en: Play
+fr: Jouer
 
 js: Hearsight, guides to learn to write music by ear and by shape.
 fr: Hearsight, des guides pour apprendre à composer à l’oreille et par les formes.
@@ -801,6 +807,9 @@ fr: Preuves
 js: Sketchpad
 fr: Atelier
 
+js: Harmony trees
+fr: Arbres harmoniques
+
 js: Exquis layouts
 fr: Grilles Exquis
 
@@ -1085,6 +1094,9 @@ fr: Quelles règles de théorie musicale sont vérifiées par ordinateur en Lean
 
 js: Write a chord loop on the Tonnetz or by name, hear it, and try variations.
 fr: Écris ta boucle sur le Tonnetz ou au clavier, écoute-la tourner et teste des variations.
+
+js: See which chord waits for which: a chord progression drawn as a tree, its strong bars helping choose it.
+fr: Vois quel accord en attend un autre : une grille dessinée en arbre, ses mesures fortes aidant à le choisir.
 
 js: Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.
 fr: Compare les grilles Exquis droite et Tonnetz inclinée, leurs formes d’accords et leurs progressions.
