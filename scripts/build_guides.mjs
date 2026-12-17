@@ -18,10 +18,10 @@
 // three), as for a served guide, a classic script a page opened from disk may load. Inlined, each guide would carry
 // all three, read on opening even when nothing is played. When out/guide_sounds/ holds them (guide_sounds.py's
 // default), they are copied to sounds/ beside the built guides; without them the guides fetch the soundfont's site,
-// else play the synth.
+// else are silent and say so.
 //
-// Limits: the smplr trial (?sound-engine=smplr) imports smplr's copy from beside the page, not carried: the synth
-// plays there. The guides' links to the app (its menu, the live listener and study mode in the Tools menu) lead nowhere
+// Limits: the smplr trial (?sound-engine=smplr) imports smplr's copy from beside the page, not carried: they
+// are silent there. The guides' links to the app (its menu, the live listener and study mode in the Tools menu) lead nowhere
 // from disk, as on any copy outside the app: docs/guide.css hides them there and shows the line that says they need the
 // program, its link to the README (../README.md#setup, beside a copy of the repository only).
 //
@@ -301,5 +301,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { built, sounds } = await (site ? buildSite(out) : buildGuides(out));
   for (const [page, size] of built) console.log(`${join(out, page)}  ${(size / 1024).toFixed(1)} KB`);
   console.log(sounds.length ? `samples beside them: sounds/${sounds.join(", sounds/")}`
-    : "no samples beside them (uv run scripts/guide_sounds.py, then build again): the soundfont's site, else the synth");
+    : "no samples beside them (uv run scripts/guide_sounds.py, then build again): the soundfont's site, else no sound");
 }

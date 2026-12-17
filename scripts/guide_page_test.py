@@ -81,7 +81,7 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                asked for once, without SysEx; plugging in sends Note Off for all 128 notes first; after each
                chord the notes left on are exactly that chord's, and a note two chords share is not sent again;
                a chord pointed at, and the pointer going, send nothing; switched off, none is left on and a
-               chord sends nothing; guide_sound.js's ready() gives null (the synth) with no audio, and strike()
+               chord sends nothing; guide_sound.js's ready() gives null (no samples) with no audio, and strike()
                does not throw. Then through the app (a page it serves), with stand-ins for fetch, the window and the document:
                with a keyboard, the notes posted after each chord (struck in a burst, the app answering the
                later posts sooner) are each chord's, in order, one post at a time, none for a set unchanged,
@@ -104,10 +104,11 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                (scripts/sound_world.js's stand-ins), with the player handed a moment later, with the smplr trial asked
                for in the page's address, with no player, and with the soundfont's site out of reach: no script
                element but the cut files beside the page, the player made with our engine or smplr's as asked; a
-               chord before the player has loaded silent; at once after, wholly on the guides' synth (one triangle a note, 20 ms ahead, the
-               bass 0.22, the others 0.13) while the samples are fetched; once decoded, wholly sampled at the electric
-               piano's levels; ready() gives them, got null the synth; stop() fades every note; the simple synth
-               chosen: nothing fetched, the choice kept; no player: silent and said; no site: the synth and said. The keyboard's
+               chord before the player has loaded silent; at once after, nothing until its samples are decoded, then that
+               chord, once, unless another was struck or stop() called meanwhile; once decoded, wholly sampled at the electric
+               piano's levels; ready() gives them, got null silent; stop() fades every note; the simple synth
+               chosen: the synth (one triangle a note, the bass 0.22, the others 0.13), nothing fetched, the choice
+               kept; no player: silent and said; no site: silent and said, the next chord asks again. The keyboard's
                switches are the panel's only: GuideSound.controls (in Node, a stand-in document) builds the Chords
                and Sound menus and the status and no button, no guide has a switch of its own, guide_exquis.js builds the
                <instrument-panel> with the guides' link (relay, dark when hidden, the chord struck only) and shows
@@ -1362,10 +1363,16 @@ process.stdin.on("end", async () => {
     G.strike(chord, 1);
     got.beforeLoad = count();
     await G.shared;
-    let at = count();
+    // Struck before its samples are decoded: one stopped, one that another takes over from, and that other, which
+    // alone sounds once they are (the first chord makes the context: after its chain)
+    let at = count() || 4;
     G.strike(chord, 1);
-    got.atOnce = ctxOf() ? made(ctxOf(), at || 4) : null;   // the first chord makes the context: after its chain
+    G.stop();
+    G.strike(chord.slice(1), 1);
+    G.strike(chord, 1);
+    got.atOnce = ctxOf() ? made(ctxOf(), at) : null;
     await settle(12);
+    got.late = ctxOf() ? made(ctxOf(), at) : null;
     at = count();
     G.strike(chord, 1);
     got.decoded = ctxOf() ? made(ctxOf(), at) : null;
@@ -1420,11 +1427,11 @@ def guide_font():
 def check_guide_sound(node: str, docs: Path) -> tuple[list[str], int]:
     """The guides' Sound menu on the shared player, had from the guides' loader or not (GUIDE_SOUND_RUNS): no script
     element asked for but the cut files beside the page (the player is a module the loader imports); the player made
-    once, with our own engine, or smplr's when the address asks; a chord before the player has loaded: nothing; at once after: wholly on the
-    guides' synth voice (one triangle a note, 20 ms ahead, the bass louder) while the samples are fetched; once they
-    are decoded: wholly sampled at the electric piano's levels; ready() gives them, got null the synth; stop() fades
+    once, with our own engine, or smplr's when the address asks; a chord before the player has loaded: nothing; at once after:
+    nothing, then that chord alone once its samples are decoded (not one stopped, nor one another took over from);
+    after that: wholly sampled at the electric piano's levels; ready() gives them, got null silent; stop() fades
     every note from its time; the simple synth chosen: the synth, nothing fetched, the choice kept, ready() null.
-    With no player: silent, the status line says so; with no site: the synth, the status line says so."""
+    With no player: silent, the status line says so; with no site: silent, the status line says so, and the site asked again."""
     names, font = guide_font()
     url = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/electric_piano_1-mp3.js"
     files = {"world": str(ROOT / "scripts" / "sound_world.js"), "player": str(sound_player(docs)), "sound": str(docs / "guide_sound.js")}
@@ -1435,11 +1442,6 @@ def check_guide_sound(node: str, docs: Path) -> tuple[list[str], int]:
     bad, n = [], 0
     chord = [48, 60, 64, 67]
     t, length = 10.02, 1
-
-    def synth(m, level):
-        return [{"kind": "gain", "gain": [["set", 0.0001, t], ["exp", level, t + 0.02], ["exp", 0.0001, t + length + 0.4]]},
-                {"kind": "oscillator", "start": t, "stop": t + length + 0.45, "type": "triangle", "frequency": 440 * 2 ** ((m - 69) / 12)},
-                {"kind": "gain", "gain": 1}]
 
     def sampled(name, level):
         return [{"kind": "source", "start": t, "stop": t + length + 0.25 + 0.05, "buffer": name},
@@ -1469,13 +1471,14 @@ def check_guide_sound(node: str, docs: Path) -> tuple[list[str], int]:
             if got["fetched"]:
                 bad.append(f"{where}: fetched {got['fetched']} with no player")
             continue
-        want = [x for i, m in enumerate(chord) for x in synth(m, GUIDE_LEVELS["synth"][1 if i else 0])]
-        n += 1
-        if not same(r6(got["atOnce"]), r6(want)):
-            bad.append(f"{where}: a chord at once after loading (samples not decoded yet) made {got['atOnce']}, not the synth {want}")
+        want = [x for i, m in enumerate(chord) for x in sampled(names[m], GUIDE_LEVELS["epiano"][1 if i else 0])]
+        n += 2
+        if got["atOnce"]:
+            bad.append(f"{where}: a chord at once after loading (samples not decoded yet) made {got['atOnce']}, not nothing")
+        if not same(r6(got["late"]), r6(want if run["site"] else [])):
+            bad.append(f"{where}: once the samples could be decoded the chords struck before made {got['late']}, not the last one alone")
         n += 1
         if run["site"]:
-            want = [x for i, m in enumerate(chord) for x in sampled(names[m], GUIDE_LEVELS["epiano"][1 if i else 0])]
             if not same(r6(got["decoded"]), r6(want)):
                 bad.append(f"{where}: a chord once decoded made {got['decoded']}, not the samples {want}")
             n += 2
@@ -1484,21 +1487,22 @@ def check_guide_sound(node: str, docs: Path) -> tuple[list[str], int]:
             if got["fetched"].count(url) != 1:
                 bad.append(f"{where}: the instrument fetched {got['fetched'].count(url)} times, not once")
         else:
-            want = [x for i, m in enumerate(chord) for x in synth(m, GUIDE_LEVELS["synth"][1 if i else 0])]
-            if not same(r6(got["decoded"]), r6(want)):
-                bad.append(f"{where}: with the site out of reach a chord made {got['decoded']}, not the synth")
-            n += 2
+            if got["decoded"]:
+                bad.append(f"{where}: with the site out of reach a chord made {got['decoded']}, not silence")
+            n += 3
+            if got["fetched"].count(url) < 2:
+                bad.append(f"{where}: the site out of reach asked {got['fetched'].count(url)} times: never tried again")
             if got["ready"] is not None:
                 bad.append(f"{where}: ready() gives {got['ready']} with the site out of reach, not null")
-            if got["status"] != "The electric piano could not be loaded: the simple synth plays.":
+            if got["status"] != "The electric piano could not be loaded: try again, or choose another sound in the Sound menu.":
                 bad.append(f"{where}: the status line says {got['status']!r} with the site out of reach")
         n += 1
-        if got["gotNull"] != ["gain", "oscillator", "gain"] * 4:
-            bad.append(f"{where}: strike with got null made {got['gotNull']}, not the synth")
+        if got["gotNull"]:
+            bad.append(f"{where}: strike with got null made {got['gotNull']}, not silence")
         n += 1
         ends = [s for s in got["stopped"] if not isinstance(s, list)]
         fades = [s for s in got["stopped"] if isinstance(s, list)]
-        if not ends or any(abs(e - 10.65) > 1e-9 for e in ends) or not fades or any(r6(f) != [["hold", 10.5], ["lin", 0, 10.65]] for f in fades):
+        if run["site"] and not ends or any(abs(e - 10.65) > 1e-9 for e in ends) or run["site"] and not fades or any(r6(f) != [["hold", 10.5], ["lin", 0, 10.65]] for f in fades):
             bad.append(f"{where}: stop() at 10.5 s: {got['stopped']}, not every note faded over 0.15 s")
         n += 1
         s = got["synth"]
@@ -2267,7 +2271,7 @@ def check_lights(node: str, docs: Path) -> tuple[list[str], int]:
     check(not msgs.get("chord, off"), f"a chord struck while off sent {msgs.get('chord, off')}")
     check(got["migrated"] == {"on": True, "off": False, "new name first": False},
           f"a guide's lights kept under their earlier name (guideLights) come back {got['migrated']}")
-    check(got["ready"] is None, "guide_sound.js's ready() with no audio does not give null (the synth)")
+    check(got["ready"] is None, "guide_sound.js's ready() with no audio does not give null")
     check(got["stored"].get("exquisLights") is False, f"the switch is not kept off: {got['stored']}")
     check(got["pure"] == [[0x80, 64, 0], [0x80, 67, 0], [0x90, 65, 127], [0x90, 69, 127]],
           f"lightMessages(C E G -> C F A) gives {got['pure']}")
@@ -7585,7 +7589,7 @@ def main():
     passed.append(report("shared sound", page_bad + sound_bad, page_n + sound_n, " (the guides load guide_sound.js, "
                          "the live page and the guides one player, sound.js; the keyboard's switches are the panel's only; "
                          "the electric piano by default, a choice kept; the Sound menu on the player handed by the guides' loader, "
-                         "with the smplr trial asked, none, without the site: the synth until the samples are decoded, never half and half)",
+                         "with the smplr trial asked, none, without the site: nothing until the samples are decoded, never the synth unless chosen)",
                          args.verbose))
     chords_bad, chords_n = chords_f.result()
     passed.append(report("chords menu", chords_bad, chords_n, " (the bar's Chords menu: block chords by default, exactly "

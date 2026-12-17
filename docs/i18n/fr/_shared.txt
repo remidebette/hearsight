@@ -237,8 +237,8 @@ fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide res
 js: Loading the {label}…
 fr: Chargement du son « {label} »…
 
-js: The {label} could not be loaded: the simple synth plays.
-fr: Le son « {label} » n’a pas pu être chargé : le synthé simple joue à sa place.
+js: The {label} could not be loaded: try again, or choose another sound in the Sound menu.
+fr: Le son « {label} » n’a pas pu être chargé : réessaie, ou choisis un autre son dans le menu Son.
 
 js: Sound
 fr: Son

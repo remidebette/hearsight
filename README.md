@@ -101,7 +101,7 @@ vite-plugin-singlefile), each with its stylesheets, scripts, the music theory, t
 a double click opens it, figures, sounds and on-screen Exquis included (the guides as written need the app or
 `scripts/guides.py`). The instrument samples stay beside it, `sounds/<name>.js` (about 1.2 to 1.5 MB each): run
 `uv run scripts/guide_sounds.py` first and the build copies them to `out/guides/sounds/`; without them the guide fetches
-the soundfont's site, else plays the simple synth. To publish, the page and its `sounds/` folder go together.
+the soundfont's site, else is silent and says so. To publish, the page and its `sounds/` folder go together.
 
 **The public site**: `npm run site` builds `out/site/`, a folder to put as it is on any static host, then checks it.
 The build (`scripts/build_guides.mjs --site`) is the guides above made fit for the public: the app's menu left out (no
