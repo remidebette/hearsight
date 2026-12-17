@@ -1,5 +1,5 @@
 // The guides (the journey's pages docs/start.html, notes.html, chords.html, loops.html, keys.html, moves.html,
-// change.html, shapes.html, otherkeys.html, chains.html, then the sketchpad sketch.html and layouts.html) built as one standalone HTML file each, for
+// change.html, shapes.html, otherkeys.html, chains.html, then the sketchpad sketch.html, the harmony trees tree.html and layouts.html) built as one standalone HTML file each, for
 // publishing or reading opened from disk: their stylesheets (hearsight/webui/tokens.css, docs/guide.css, the theory
 // pages' theory_pages.css), their classic scripts (guide_site.js, guide_theory.js, guide_sound.js, guide_exquis.js,
 // the theory pages' theory_pages.js) and their modules (the music theory, util.js, the notes' player, the instrument
@@ -26,7 +26,7 @@
 // program, its link to the README (../README.md#setup, beside a copy of the repository only).
 //
 // Usage:
-//   npm run guides                                  # out/guides/start.html ... chains.html, sketch.html, layouts.html, proofs.html,
+//   npm run guides                                  # out/guides/start.html ... chains.html, sketch.html, tree.html, layouts.html, proofs.html,
 //                                                   # theory.html, architecture.html, scoring.html, live.html (+ sounds/)
 //   npm run site                                    # the public site, out/site/ (--site: publicPage below, index.html),
 //                                                   # then scripts/site_check.py on it
@@ -43,7 +43,7 @@ import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
 export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
-  "otherkeys.html", "chains.html", "sketch.html", "scales.html", "layouts.html"];
+  "otherkeys.html", "chains.html", "sketch.html", "tree.html", "scales.html", "layouts.html"];
 // No module to bundle: their stylesheets and classic scripts inline, nothing else (the technical pages of the Tools
 // menu and the live listener's page of the public site among them)
 export const PLAIN = ["proofs.html", "theory.html", "architecture.html", "scoring.html", "live.html"];

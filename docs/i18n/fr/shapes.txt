@@ -75,9 +75,6 @@ fr: La forme
 en: The Tonnetz of the key, the chord chosen lit; tap a note to put the root there
 fr: Le Tonnetz de la tonalité, accord choisi éclairé ; choisis une note pour y placer la fondamentale
 
-en: Play
-fr: Jouer
-
 en: <strong class="fig-n">Figure A</strong> <b class="cap">Try</b> click maj7, 7, ø7, °7 and watch the shapes shift. Tap any note to move the root; try <em>Arpeggios</em> up top.
 fr: <strong class="fig-n">Figure A</strong> <b class="cap">Essaie</b> clique sur maj7, 7, ø7, °7 et regarde la forme se transformer. Choisis une note pour déplacer la fondamentale ; teste <em>Arpèges</em> en haut.
 

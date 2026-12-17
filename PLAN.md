@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1048 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1065 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -179,8 +179,8 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1048 mistakes
-  takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1065 mistakes
+  takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
@@ -1513,8 +1513,8 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 
 ### What the checks see
 
-`scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1048 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+`scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
+plants 1065 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1593,17 +1593,51 @@ author's published script. Ours, not his: reading the motion by the chord's root
   common means a weak move; leave a chord by a third to rest on it; starting on another chord moves the rest,
   not the loop; four chords are three loops; both ends of the row pin the mode; brighter raises the flat end).
 
+### Harmony trees
+
+`hearsight/harmony_tree.py` (port `theory.js` `harmonyTrees`, page `docs/tree.html`, Tools menu): a chord progression
+nested as a tree after Rohrmeier (2020), each part headed by its last chord, a cut explained when the chord before it
+waits for the part's head by `waiting.dep`, else a join no rule explains. CKY keeps the three cheapest trees of each
+part. The rhythm: each chord's metrical strength from the bars (0 off a bar line, then 1 plus the number of times 2
+divides the bar's index, at most 5), and a cut weaker than the strongest place the part could be cut at pays
+`-log2` of how often the treebank's experts cut there (the six rates published in music-conjectures,
+`notes/problems/harmony-syntax.md`). The rules' costs are set by hand (1 bit a rule, 6 bits unexplained, rhythm weight
+1). Costs fitted on the whole treebank stay off the public repository (its licence, CC BY-NC-SA).
+
+Measured on the Jazz Harmony Treebank (Harasim et al., ISMIR 2020; 146 of its 150 tunes, the 4 whose leaves are not
+their first chords left out), `scripts/tree_eval.py`: the share of the experts' parts of two chords or more that the
+cheapest tree also has. One key per tune, from the treebank.
+
+| Setting | Parts found |
+|---|---|
+| Default (rule 1, unexplained 6, rhythm 1) | 2493 / 3775 = **66.0%** |
+| No rhythm (rhythm 0) | 36.0% |
+| Rhythm alone (rules cost nothing, unexplained 0) | 52.9% |
+| Unexplained 2 / 3 / 4 / 8 / 12 | 53.2 / 58.0 / 63.2 / 65.5 / 64.7% |
+| Pop and rock steps on | 65.1% |
+| Key from the head, sus chords as dominants | 66.3% |
+
+For comparison, the certified run of music-conjectures with costs fitted on the treebank finds 70.3% with the rhythm and
+56.8% without. Known gap: iiø7 V7 in a minor key (Eø7 A7 in D minor) is not explained by the waiting rules (ii before
+V wants a minor ii, and A7 is not in the natural minor), so it joins unexplained; a change of the rule goes through the
+Lean spec first.
+
+Not yet heard: the page's three views (tree, arcs, bands), the examples played, and whether the tree the rhythm picks
+reads the phrase as the ear groups it ("Long chords" with and without "Rhythm helps").
+
 ### Still open on the theory code, the spec and the guides
 
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
-order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1048 planted mistakes). Each entry below says what holds and what is left; the
+order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
+`scripts/mutation_test.py` (1065 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
 
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
+1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
+   then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
 1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
    new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
    stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)

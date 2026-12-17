@@ -66,7 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "out" / "mutation"  # the copies tree1, tree2, ... and the Lean tables they share
 TABLES = WORK / "spec"
 CHECKS = ("types", "properties", "spec", "libraries", "loop shape", "scale", "snapshot", "theory js", "page", "exquis", "guide",
-          "sketch", "npm")
+          "sketch", "tree", "npm")
 LINKED = ("spec", "node_modules")  # folders each copy links to rather than copies
 CHECK = re.compile(r"^(ok|FAIL)\s+(" + "|".join(CHECKS) + r")\b", re.M)
 JOBS = 8  # copies at once by default: 4 took 7.9 min for 100 mistakes, 8 took 6.1, 12 no less (6.2): the CPU is full
@@ -2709,6 +2709,30 @@ MUTANTS = [
      "the moves guide: the choice of piano or Tonnetz not kept for the next visit"),
     ("hearsight/webui/sound.js", "    if (cents) src.playbackRate.value = 2 ** (cents / 1200);", "    if (cents) src.playbackRate.value = 2 ** (cents / 100);",
      "a note between two MIDI numbers retuned by semitones where it means cents: 19 and 31 notes far out of tune"),
+    # Harmony trees (harmony_tree.py) and their port (theory.js)
+    ("hearsight/harmony_tree.py", "                if size > 2:\n                    pay += costs.rhythm",
+     "                if size > 1:\n                    pay += costs.rhythm", "the rhythm paid on parts of two chords too"),
+    ("hearsight/harmony_tree.py", "                pay = costs.rule if why else costs.unexplained", "                pay = costs.rule",
+     "a cut no rule explains as cheap as an explained one"),
+    ("hearsight/harmony_tree.py", "    while m % 2 == 0 and v < STRONGEST:", "    while m % 2 == 0 and v <= STRONGEST:",
+     "the first bar stronger than the rates go"),
+    ("hearsight/harmony_tree.py", "top = max(strong[lo + 1:hi])", "top = max(strong[lo:hi])",
+     "the part's first chord counted as a place it could be cut at"),
+    ("hearsight/harmony_tree.py", "why = waiting.dep(y, head, key, clock, pop)", "why = waiting.dep(head, y, key, clock, pop)",
+     "the head read as waiting for the chord before the cut"),
+    ("hearsight/webui/theory.js", "if (size > 2) pay += costs.rhythm", "if (size > 1) pay += costs.rhythm",
+     "the port: the rhythm paid on parts of two chords too"),
+    ("hearsight/webui/theory.js", "HT.rhythm[Math.min(top - strong[cut], HT.strongest)]", "HT.rhythm[Math.min(top - strong[cut - 1], HT.strongest)]",
+     "the port: the strength of the chord before the cut used"),
+    ("hearsight/webui/theory.js", "while (m % 2 === 0 && v < HT.strongest)", "while (m % 2 === 0 && v <= HT.strongest)",
+     "the port: the first bar stronger than the rates go"),
+    ("docs/tree.html", "const costs = (on) => ({ ...COSTS, rhythm: on ? COSTS.rhythm : 0 });",
+     "const costs = (on) => ({ ...COSTS, rhythm: COSTS.rhythm });", "the harmony trees page: the rhythm switch does nothing"),
+    ("docs/tree.html", "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), st.meter);",
+     "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), 4);", "the harmony trees page: bars of 3 beats read as 4"),
+    ("docs/tree.html", "      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "      for (const p of joins) out.arcs.push({ p, a: mid(p.lo), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "the harmony trees page: an arc drawn from the part's first chord, not the one that waits"),
     # Chords left waiting (waiting.py), its port (theory.js) and the sketchpad's What waits
     ("hearsight/waiting.py", 'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, -6)}',
      'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, 6)}',
@@ -2783,10 +2807,10 @@ def remove_copy(copy):
     shutil.rmtree(copy, ignore_errors=True)
 
 
-# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
+# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the harmony trees, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
 GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
-               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "scales.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "tree.html", "scales.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):

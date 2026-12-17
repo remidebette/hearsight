@@ -123,6 +123,7 @@ import json
 import multiprocessing
 import os
 import random
+from fractions import Fraction
 import re
 import shutil
 import subprocess
@@ -134,7 +135,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from hearsight import loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, shapes, theory, triads, variations, waiting  # noqa: E402
+from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
 from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
@@ -216,6 +217,9 @@ def tables():
         "variations": variation_tables(),
         "applied": applied_tables(),
         "waiting": waiting_tables(),
+        "harmonyTree": {"rhythm": list(harmony_tree.RHYTHM), "strongest": harmony_tree.STRONGEST,
+                        "costs": {"rule": harmony_tree.Costs.rule, "unexplained": harmony_tree.Costs.unexplained,
+                                  "rhythm": harmony_tree.Costs.rhythm}},
         "shapeTables": shape_tables(),
         "modeTables": {"references": list(modes.REFERENCES),
                        "mixtureLoops": [{"name": n, "chords": [[d, sh] for d, sh in cs]} for n, cs in modes.MIXTURE_LOOPS],
@@ -1201,6 +1205,59 @@ def check_waiting(node, report):
            got["nexts"], want_next)
 
 
+# The port of harmony_tree.py on the cases sent: {path, cases: [[chords (null: unread), beats, bar, key, clock, pop, costs]]}
+TREE_DRIVER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { path, cases } = JSON.parse(input);
+  const T = require(path);
+  const ch = (c) => (c ? { place: c[0], family: c[1], seventh: c[2] } : null);
+  process.stdout.write(JSON.stringify(cases.map(([cs, beats, bar, k, cl, pop, costs]) => {
+    const strong = T.treeStrengths(beats, bar), names = cs.map((c, i) => "c" + i);
+    const ts = T.harmonyTrees(cs.map(ch), strong, { tonic: k[0], mode: k[1] }, cl, pop, costs ?? undefined);
+    return [strong.join(","), ...ts.map((t) => T.treeText(t, names) + " " + t.cost.toFixed(9) + " "
+      + T.treeParts(t).map((p) => p.why ?? "-").join(","))];
+  })));
+});
+"""
+
+
+def check_tree(node, report):
+    """harmony_tree.py and its port in theory.js on drawn sequences (some chords unread), lengths and costs, on 12,
+    19 and 31 notes."""
+    w, ht = waiting, harmony_tree
+    rng = random.Random(11)
+    kinds = [("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", ""), ("min", "m7"), ("dim", ""), ("dim", "ø7"), ("dim", "°7")]
+    draw = lambda: None if rng.random() < 0.08 else (rng.randint(-7, 7), *rng.choice(kinds))  # noqa: E731
+    keys = [(0, m) for m in w.MODES] + [(-3, "major"), (3, "minor")]
+    clocks = [[c.n, c.g] for c in w.CLOCKS.values()]
+    costs = [None, [1.0, 6.0, 0.0], [0.5, 3.0, 2.0], [1.0, 1.0, 1.0]]
+    cases = [[[draw() for _ in range(rng.randint(1, 12))], [], rng.choice([3, 4]), rng.choice(keys), cl, rng.random() < 0.3,
+              rng.choice(costs)] for cl in clocks for _ in range(150)]
+    for c in cases:
+        c[1] = [rng.choice([1, 2, 4, 8, 6]) for _ in c[0]]
+    sent = [[cs, beats, bar, k, cl, pop, None if co is None else dict(zip(("rule", "unexplained", "rhythm"), co))]
+            for cs, beats, bar, k, cl, pop, co in cases]
+    done = subprocess.run([node, "-e", TREE_DRIVER], input=json.dumps({"path": str(THEORY), "cases": sent}, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        print(f"FAIL the port of harmony_tree.py in Node (code {done.returncode}): {done.stderr.strip()[-800:]}")
+        report.failed += 1
+        return
+    want = []
+    for cs, beats, bar, k, cl, pop, co in cases:
+        strong = ht.strengths([Fraction(b) for b in beats], Fraction(bar))
+        chords = [None if c is None else w.Chord(c[0], c[1], c[2]) for c in cs]
+        names = [f"c{i}" for i in range(len(cs))]
+        got = ht.trees(chords, strong, w.Key(k[0], k[1]), w.Clock(cl[0], cl[1]), pop, ht.Costs() if co is None else ht.Costs(*co))
+        want.append([",".join(map(str, strong))] + [f"{t.text(names)} {t.cost:.9f} " + ",".join(p.why or "-" for p in t.parts())
+                                                    for t in got])
+    report("treeStrengths and harmonyTrees (the 3 cheapest, their costs and rules) on 450 drawn sequences, on 12, 19 and 31 "
+           "notes (harmony_tree.strengths, trees)", json.loads(done.stdout), want)
+
+
 def check_applied(node, report, var_cases, chain_charts):
     """The port of the applied chords against moves.py and the spec's tables (applied.tsv, appliedcharts.tsv,
     appliedminor.tsv, across.tsv)."""
@@ -2101,6 +2158,7 @@ def main():
         report.failed += 1
     else:
         _report_waiting(report, json.loads(out_w), waiting_inp, py_wait_f.result())
+    check_tree(node, report)
     node_pool.shutdown()
     py_pool.shutdown()
     report("Util.esc: text made safe in HTML and its quoted attributes (html.escape), null and undefined empty",
