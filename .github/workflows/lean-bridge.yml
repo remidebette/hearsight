@@ -28,6 +28,17 @@ jobs:
         working-directory: spec/bridge
     steps:
       - uses: actions/checkout@v4
+      # music-conjectures modules built side by side outgrow the runner's 16 GB of memory and the
+      # runner is shut down (exit 143): give it swap on the larger /mnt disk, as music-conjectures' CI does.
+      - name: Add swap
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
