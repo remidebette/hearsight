@@ -15,7 +15,12 @@ Here: Hearsight's triads in those coordinates (`dual`, a bijection), each flip P
 and so `flipSteps` is the graph distance (`flipSteps_eq_dist`): the ball grows one flip at a time, so a walk of `k`
 flips stays in the ball of `k`, and every triad of the ball of `k` is reached by a walk of at most `k` flips. Then the
 general theorem gives `flipSteps_major`: between two major triads, twice the steps between their roots on the Tonnetz
-folded onto the clock (minor and major thirds, fifths).
+folded onto the clock (minor and major thirds, fifths); between two minor triads twice the steps between their fifths
+(`flipSteps_minor`, from `flipGraph_dist_true_true`); from a major to a minor triad an odd number
+(`flipSteps_major_minor`, from `exists_flipGraph_dist_false_true`); and never more than five (`flipSteps_le_five_of_dist`,
+from `flipDist_le_five`). A shortest walk read as a word of P, L, R (`exists_word_of_walk`) then gives `Triads.lean`'s
+`every_triad_within_5`, there by `decide` over the 364 words of at most five letters, from the general theorem
+(`every_triad_within_5_of_dist`), and from every triad (`exists_word_le_five`).
 -/
 
 namespace Bridge
@@ -150,5 +155,82 @@ theorem flipSteps_major (r s : PC) :
 theorem flipSteps_major_le_four (r s : PC) : flipSteps (r, true) (s, true) ≤ 4 := by
   rw [flipSteps_eq_dist]
   exact major_flipDist_le_four _ _
+
+/-! ## Every triad within five flips, from the general theorem -/
+
+/-- Any two of Hearsight's triads are joined by a walk of the flip graph. -/
+theorem reachable_dual (a b : Triad) : (flipGraph plr).Reachable (dual a) (dual b) :=
+  ⟨(exists_walk_of_mem_ball a _ b (List.contains_iff_mem.mp (mem_ball_flipSteps a b))).choose⟩
+
+/-- **Never more than five flips**, for every pair of triads: `flipDist_le_five` (four between two of the same kind,
+    five between a major and a minor one), read on Hearsight's `flipSteps`. `Change.lean`'s `flipSteps_le_five` checks
+    it by `decide`. -/
+theorem flipSteps_le_five_of_dist (a b : Triad) : flipSteps a b ≤ 5 := by
+  rw [flipSteps_eq_dist]
+  exact flipDist_le_five _ _
+
+/-- A walk of the flip graph, read on Hearsight's triads, is a word of P, L, R of its length (`Triads.lean`'s `run`). -/
+theorem exists_word_of_walk {x y : ChordDuality.Chord 12} (w : (flipGraph plr).Walk x y) :
+    ∃ ws : List Op, ws.length = w.length ∧ run ws (undual x) = undual y := by
+  induction w with
+  | nil => exact ⟨[], rfl, rfl⟩
+  | @cons x v y h w ih =>
+    obtain ⟨ws, hl, hr⟩ := ih
+    have hx := wechsel_undual x
+    rcases adj_plr.mp h with rfl | rfl | rfl
+    · exact ⟨.R :: ws, by simp [hl], by simp only [run, List.foldl_cons, Op.apply, ← hx.1]; exact hr⟩
+    · exact ⟨.P :: ws, by simp [hl], by simp only [run, List.foldl_cons, Op.apply, ← hx.2.1]; exact hr⟩
+    · exact ⟨.L :: ws, by simp [hl], by simp only [run, List.foldl_cons, Op.apply, ← hx.2.2]; exact hr⟩
+
+/-- The words of `Triads.lean`'s `words n` are those of `n` letters. -/
+theorem mem_words : ∀ (n : ℕ) (w : List Op), w ∈ words n ↔ w.length = n
+  | 0, w => by cases w <;> simp [words]
+  | n + 1, w => by
+    simp only [words, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+    constructor
+    · rintro ⟨w', hw', rfl | rfl | rfl⟩ <;> simp [(mem_words n w').mp hw']
+    · intro h
+      obtain _ | ⟨o, w'⟩ := w
+      · simp at h
+      · refine ⟨w', (mem_words n w').mpr (by simpa using h), ?_⟩
+        cases o <;> simp
+
+/-- From every triad to every triad, a word of at most five flips: `flipDist_le_five` turned into a word. -/
+theorem exists_word_le_five (a b : Triad) : ∃ ws : List Op, ws.length ≤ 5 ∧ run ws a = b := by
+  obtain ⟨w, hw⟩ := (reachable_dual a b).exists_walk_length_eq_dist
+  obtain ⟨ws, hl, hr⟩ := exists_word_of_walk w
+  rw [undual_dual, undual_dual] at hr
+  exact ⟨ws, by rw [hl, hw]; exact flipDist_le_five _ _, hr⟩
+
+/-- **`Triads.lean`'s `every_triad_within_5`, from the general theorem**: every triad is reached from C major by a
+    word of at most five letters (there by `decide` over the 364 words; here from `flipDist_le_five`, and from every
+    triad, `exists_word_le_five`). -/
+theorem every_triad_within_5_of_dist : ∀ r : PC, ∀ m : Bool,
+    (wordsUpTo 5).any (fun w => run w (0, true) == (r, m)) := by
+  intro r m
+  obtain ⟨ws, hl, hr⟩ := exists_word_le_five (0, true) (r, m)
+  simp only [List.any_eq_true, beq_iff_eq, wordsUpTo, List.mem_flatMap, List.mem_range]
+  exact ⟨ws, ⟨ws.length, by omega, (mem_words _ _).mpr rfl⟩, hr⟩
+
+/-- **Between two minor triads, twice the steps between their fifths** on the note graph: `flipGraph_dist_true_true`
+    (the minor triad on `r` is the mirror of the major one on `r + 7`). -/
+theorem flipSteps_minor (r s : PC) :
+    flipSteps (r, false) (s, false) =
+      2 * (noteGraph plr).dist (show ZMod 12 from (r + 7 : PC)) (show ZMod 12 from (s + 7 : PC)) := by
+  rw [flipSteps_eq_dist]
+  exact flipGraph_dist_true_true _ _
+
+/-- Two minor triads are as many flips apart as the major triads a fifth above their roots (C minor and D minor as G
+    and A). -/
+theorem flipSteps_minor_eq_major (r s : PC) : flipSteps (r, false) (s, false) = flipSteps (r + 7, true) (s + 7, true) := by
+  rw [flipSteps_minor, flipSteps_major]
+
+/-- **From a major to a minor triad, an odd number of flips**: one more than twice the steps from the major root to
+    the root of a major triad one flip from the minor one (`exists_flipGraph_dist_false_true`). -/
+theorem flipSteps_major_minor (r s : PC) :
+    ∃ k ∈ plr, flipSteps (r, true) (s, false) =
+      2 * (noteGraph plr).dist (show ZMod 12 from r) ((show ZMod 12 from (s + 7 : PC)) - k) + 1 := by
+  obtain ⟨k, hk, -, h⟩ := exists_flipGraph_dist_false_true (reachable_dual (r, true) (s, false))
+  exact ⟨k, hk, by rw [flipSteps_eq_dist]; exact h⟩
 
 end Bridge

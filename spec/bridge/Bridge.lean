@@ -12,6 +12,8 @@ import Bridge.Uniform
 import Bridge.Mirrors
 import Bridge.Tours
 import Bridge.Regions
+import Bridge.Symmetric
+import Bridge.Waiting
 
 /-!
 # Bridge: Hearsight's spec and the general theorems of music-conjectures
@@ -34,13 +36,18 @@ proved there (most on every note clock) hold for Hearsight's own definitions. Ev
   reached by a strong move (`strong_of_settles`, from `ProgressionClock.settles_strong`, proved on every clock), and the
   chords a loop of four rests on (`ProgressionClock.restsOn`) are the slots Hearsight calls destinations
   (`restsOn_eq_destinations`).
-* **The pile of chords left waiting** (here). Hearsight's pile (`Waiting.lean`, read by the sketchpad's What waits)
-  is music-conjectures' pile (`Pile.pileOf`) for its own relation of waiting, on every note clock and with or without
-  the pop steps (`waiting_pile_eq`). So the general theorems of `GreedyParse.lean` hold for Hearsight's rules as they
-  are: a progression's pile closes on one chord `t` exactly when `t` derives it by the head-final grammar of those
-  rules (`waiting_greedy_sound`, `waiting_greedy_complete`). Hearsight's rules are not music-conjectures'
-  `ProgressionClock.depRel` (fewer qualities; IV and ♭VI before V of any family), so the theorems about those rules'
-  endings are not carried over here.
+* **The pile of chords left waiting** (`Bridge/Waiting.lean`). Hearsight's pile (`Waiting.lean`, read by the
+  sketchpad's What waits) is music-conjectures' pile (`Pile.pileOf`) for its own relation of waiting, on every note
+  clock and with or without the pop steps (`waiting_pile_eq`), so a progression's pile closes on one chord `t` exactly
+  when `t` derives it by the head-final grammar of those rules (`waiting_greedy_sound`, `waiting_greedy_complete`).
+  Its rules are music-conjectures' copy of them on `ZMod n` (`WaitingClock.dep`, places read as notes: `dep_eq`,
+  `pile_eq`), so the theorems proved there hold for them on every clock: the same in every key (`pile_shift`,
+  `closes_shift`, `resolutions_shift`, and a loop's resolutions from every starting chord, `resolutions_rotate`), each
+  rule moving the root by its own number of fifths (`dep_moves`), every settling step but a prolongation and the pop
+  II → IV a strong root move (`settles_strong`), and the endings holding exactly when the fifth goes round the clock in
+  at least 4 steps but not 5 (`endingsHold_iff_order`, from `WaitingClock.endingsByOrder`), so on 12, 19 and 31 notes
+  (`endings_clocks`). They are not `ProgressionClock.depRel` (fewer qualities; IV and ♭VI before V of any family), so
+  that relation's own theorems are not carried over.
 * **Pivot chords** (here). The triads two keys share (`KeyNear.sharedChords`) are counted by music-conjectures'
   general count on the chain of fifths, `Pivots.card_shared` (windows of seven `k` places apart share `7 - w - k`
   placements of a chord of width `w`): `pivots_by_card_shared`, with `k` the places `keyMove` moves the window. The
@@ -55,7 +62,21 @@ proved there (most on every note clock) hold for Hearsight's own definitions. Ev
 * **Flips** (`Bridge/Flips.lean`). `flipSteps` (`Change.lean`) is the distance of music-conjectures' flip graph of
   P, L, R (`flipSteps_eq_dist`), so between two major triads it is twice the steps between their roots on the Tonnetz
   folded onto the clock (`flipSteps_major`, from `FlipDistance.flipGraph_dist_false_false`, proved on every clock and
-  for every set of flips), at most 4 (`flipSteps_major_le_four`).
+  for every set of flips), at most 4 (`flipSteps_major_le_four`); between two minor triads twice the steps between
+  their fifths (`flipSteps_minor`, from `flipGraph_dist_true_true`), from a major to a minor one an odd number
+  (`flipSteps_major_minor`), and never more than 5 (`flipSteps_le_five_of_dist`, from `FlipDistance.flipDist_le_five`).
+  So `Triads.lean`'s `every_triad_within_5`, there by `decide` over 364 words, follows from the general theorem
+  (`every_triad_within_5_of_dist`: a shortest walk read as a word of P, L, R, from every triad, `exists_word_le_five`).
+* **Symmetric scales** (`Bridge/Symmetric.lean`). `Symmetric.lean`'s `keptBy` is membership in the stabiliser of the
+  scale's set of notes (`keptBy_iff_mem_stabilizer`), so music-conjectures' modes of limited transposition
+  (`LimitedTransposition.lean`, Hook 2023 §6.5) give: `limited_transposition` from `ZMod.limitedTransposition_twelve`
+  (`limited_transposition_of_period`); kept by the octave only when the number of distinct notes shares no factor with
+  the clock, on every clock (`kept_only_by_zero_of_coprime`), so `seven_note_scales_only_octave` for every set of
+  seven notes (`seven_note_scales_only_octave_of_coprime`); `keptBy_add` from the stabiliser being a subgroup
+  (`keptBy_add_of_stabilizer`); `stacked_shift_mem` on every clock from `AddAction.stabilizer_le_stabilizer_add`
+  (`stacked_shift_mem_of_stabilizer`, a stack being the pointwise sum, `stacked_toFinset`); and a scale holds the copy
+  of its dividing chord on `r` exactly when `r` is one of its notes (`holdsCopy_iff_mem`, the general half of
+  `chords_held`).
 * **Uniform triadic transformations** (`Bridge/Uniform.lean`). Hearsight's `UTT n` (`UTT.lean`) acts on the triads as
   Hook's `UniformTriadic.UTT n`, on every clock (`act_eq`), so Hook's theorem holds for it on every clock: a one-to-one
   map of the triads that does the same in every key is a UTT (`uniform_of_commute`).
@@ -76,7 +97,9 @@ proved there (most on every note clock) hold for Hearsight's own definitions. Ev
   through the six pads (`count_twelve_hex`) carries over the same way but is not imported: its module takes 20 minutes.
 
 Not linked, and why: music-conjectures' symmetric chords (`Paths/SymmetricChords.lean`) are about arc-transitive
-graphs, not `Symmetric.lean`'s limited transposition.
+graphs, a different notion from `Symmetric.lean`'s limited transposition (linked above through
+`LimitedTransposition.lean`). `Symmetric.lean`'s strips of pads, `inverse_forms` and the chords a scale lists stay facts of
+12 notes checked by `decide`.
 -/
 
 namespace Bridge
@@ -178,36 +201,6 @@ theorem restsOn_eq_destinations (a b c d : ProgressionClock.Chord 12) :
   generalize ProgressionClock.strong (7 : ZMod 12) c.root d.root = s2
   generalize ProgressionClock.strong (7 : ZMod 12) d.root a.root = s3
   cases s0 <;> cases s1 <;> cases s2 <;> cases s3 <;> simp [roles, role]
-
-/-- Hearsight's relation of waiting, as the Boolean relation `Pile` reads. -/
-def waits (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (y x : Waiting.Chord) : Bool :=
-  (Waiting.dep cl y x k pop).isSome
-
-/-- One chord read by Hearsight's pile is one step of music-conjectures' pile. -/
-theorem push_eq (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (x : Waiting.Chord) (st : List Waiting.Chord) :
-    Waiting.push cl k pop x st = Pile.step (waits cl k pop) st x := by
-  induction st with
-  | nil => rfl
-  | cons y rest ih =>
-    simp only [Waiting.push, Pile.step, Pile.settle, waits]
-    split <;> simp_all [Pile.step]
-
-/-- **The same pile.** Reading a progression chord by chord with Hearsight's `push` gives `Pile.pileOf`. -/
-theorem waiting_pile_eq (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (cs : List Waiting.Chord) :
-    cs.foldl (fun p x => Waiting.push cl k pop x p) [] = Pile.pileOf (waits cl k pop) cs := by
-  simp only [Pile.pileOf, push_eq]
-
-/-- **Sound.** If Hearsight's pile reads a progression down to the one chord `t`, `t` derives it. -/
-theorem waiting_greedy_sound (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) {t : Waiting.Chord}
-    {cs : List Waiting.Chord} (h : cs.foldl (fun p x => Waiting.push cl k pop x p) [] = [t]) :
-    Pile.Derives (waits cl k pop) t cs :=
-  Pile.greedy_sound _ (by rwa [waiting_pile_eq] at h)
-
-/-- **Complete.** Whatever `t` derives, Hearsight's pile reads down to `[t]`. -/
-theorem waiting_greedy_complete (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) {t : Waiting.Chord}
-    {cs : List Waiting.Chord} (d : Pile.Derives (waits cl k pop) t cs) :
-    cs.foldl (fun p x => Waiting.push cl k pop x p) [] = [t] := by
-  rw [waiting_pile_eq]; exact Pile.greedy_complete _ d
 
 /-- Hearsight's pivot chords, counted from the two keys' triads, are music-conjectures' count of shared placements of
     the major, minor and diminished triads on the chain of fifths, for the window moved by `keyMove` (read round the

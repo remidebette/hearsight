@@ -17,7 +17,7 @@ path = "../lean"
 [[require]]
 name = "music-conjectures"
 git = "https://github.com/remidebette/music-conjectures.git"
-rev = "3d65ea52c25ab4182368782593bfc30ef248c7c4"
+rev = "7f4d1fd925524c626a1fb3399f3fa501eee037d3"
 
 [[lean_lib]]
 name = "Bridge"
