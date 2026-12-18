@@ -11,6 +11,7 @@ import Bridge.VoiceLeading
 import Bridge.Uniform
 import Bridge.Mirrors
 import Bridge.Tours
+import Bridge.Regions
 
 /-!
 # Bridge: Hearsight's spec and the general theorems of music-conjectures
@@ -66,10 +67,16 @@ proved there (most on every note clock) hold for Hearsight's own definitions. Ev
   (`flipGraph24_iso`), so it has 62 Hamiltonian cycles (`flips_hamiltonian_cycles`, from
   `NeoRiemannian.card_isHamiltonianCycle_plrGraph`), the count `Tours.lean` leaves to the Python.
 
-Not linked, and why: the regions of `Regions.lean` are music-conjectures' connected fundamental domains
-(`Regions.Sweep.Square.count_twelve`, 747; the swap theorem `Regions.Periodic.mo92966_main`), but Hearsight's test of
-connection is a search with fuel, whose correctness is not proved yet; music-conjectures' symmetric chords (`Paths/SymmetricChords.lean`) are about arc-transitive graphs, not
-`Symmetric.lean`'s limited transposition.
+* **Regions** (`Bridge/Regions.lean`). Hearsight's test of connection, a search with fuel, is right for every
+  touching and every list of pads (`connected_iff`: the pads induce a connected graph). So a region with steps 4 and 3
+  is a connected fundamental domain of music-conjectures' note lattice (`isRegion_thirds_iff`; through the six pads,
+  `isRegion_pads_iff`, after a mirror of the second step), every region is linked to every other by moves and swaps
+  (`regions_linked_thirds`, `regions_linked_pads`, from `Regions.Periodic.mo92966_main` and `allLinked_hex`), and there
+  are 747 through the thirds up to moving (`regions_count_thirds`, from `Regions.Sweep.Square.count_twelve`). The 3,487
+  through the six pads (`count_twelve_hex`) carries over the same way but is not imported: its module takes 20 minutes.
+
+Not linked, and why: music-conjectures' symmetric chords (`Paths/SymmetricChords.lean`) are about arc-transitive
+graphs, not `Symmetric.lean`'s limited transposition.
 -/
 
 namespace Bridge

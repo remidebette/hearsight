@@ -258,7 +258,13 @@ is proved below are ours.</p>
 </table></div>
 <p>Not proved in this spec: the counts of 12 notes (747 regions through the thirds, 3,487 through the six pads) and of
 the device, which are computed (section 3), and that swaps link every region to every other, which is proved in Lean with
-Mathlib in the project's second repository, music-conjectures (section 3).</p>
+Mathlib in the project's second repository, music-conjectures (section 3). The bridge between the two
+(<code>spec/bridge/Bridge/Regions.lean</code>) proves that this spec's test of connection, a search that stops after as
+many rounds as there are pads, is right for every set of pads (<code>connected_iff</code>), so this spec's regions are
+music-conjectures' connected fundamental domains (<code>isRegion_thirds_iff</code>, <code>isRegion_pads_iff</code>):
+the swaps link every region of 12 notes to every other, through the thirds and through the six pads
+(<code>regions_linked_thirds</code>, <code>regions_linked_pads</code>), and there are 747 through the thirds
+(<code>regions_count_thirds</code>).</p>
 <p id="proved-tours">Tours of all 24 chords (<a href="chains.html#tours">the guide's figure 3d</a>), in <code>Tours.lean</code>.
 A walk that meets every chord once and comes back is a Hamiltonian cycle; the triads under P, L and R as a graph with
 such cycles, the L and R cycle one of them, is G. Albini and M. P. Bernardi's (“Hamiltonian Graphs as Harmonic Tools”,
