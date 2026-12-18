@@ -44,7 +44,7 @@ induction on the word), and with S, N, H and R′; it keeps the half steps betwe
 Cube Dance and the notes two triads share (`mirror_halfSteps`, `mirror_common`); each flip at a triad
 is the mirror swapping the two notes it keeps (`flip_is_mirror`: J. Hook's contextual inversions,
 pp. 120 and 310; the mirrors and the flips commute, each group the other's centralizer, pp. 328-329,
-of which only the commuting is proved here); the mirror sends the augmented triads to augmented
+of which only the commuting is proved here; the converse is proved in `spec/bridge`, `Bridge.commutes_flips_iff`); the mirror sends the augmented triads to augmented
 triads, the four once each, and a triad's region to its image's (`mirrorAug`, `mirror_augs`,
 `mirror_regionOf`); C's negative harmony, chord by chord (`negative_harmony_C`), E. Levy's pairs
 round C (`levy_pairs_C`), and on every triad the mirror of the home note and its fifth as the mirror

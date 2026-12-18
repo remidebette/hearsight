@@ -1,0 +1,154 @@
+import MusicSpec
+import MusicConjectures.Chords.FlipDistance
+
+/-!
+# Flips: Hearsight's `flipSteps` is the distance of music-conjectures' flip graph
+
+`flipSteps a b` (`MusicSpec/Change.lean`) is the fewest flips P, L, R from the triad `a` to the triad `b`, found by
+growing the ball of triads within `k` flips (`flipBall`). music-conjectures' `FlipDistance.flipGraph K` joins two
+chords one flip of `K` apart, in the coordinates of `ChordDuality` (`(a, false)` the chord `a + S`, `(c, true)` its
+mirror `c - S`, here `S = {0, 4, 7}`), and proves, on every note clock and for every set of flips, that between two
+chords of the same kind the fewest flips are twice the fewest steps between their roots on the note graph
+(`flipGraph_dist_false_false`).
+
+Here: Hearsight's triads in those coordinates (`dual`, a bijection), each flip P, L, R one Wechsel (`wechsel_undual`),
+and so `flipSteps` is the graph distance (`flipSteps_eq_dist`): the ball grows one flip at a time, so a walk of `k`
+flips stays in the ball of `k`, and every triad of the ball of `k` is reached by a walk of at most `k` flips. Then the
+general theorem gives `flipSteps_major`: between two major triads, twice the steps between their roots on the Tonnetz
+folded onto the clock (minor and major thirds, fifths).
+-/
+
+namespace Bridge
+
+open FlipDistance SimpleGraph
+
+/-- Hearsight's triad in the coordinates of `ChordDuality`: the major triad on `r` is `r + S`, `(r, false)`; the minor
+    triad on `r` (notes `r`, `r + 3`, `r + 7`) is `(r + 7) - S`, `(r + 7, true)`. -/
+def dual (t : Triad) : ChordDuality.Chord 12 :=
+  if t.2 then ((show ZMod 12 from t.1), false) else ((show ZMod 12 from (t.1 + 7 : PC)), true)
+
+/-- Back from the coordinates of `ChordDuality` to Hearsight's triads. -/
+def undual (x : ChordDuality.Chord 12) : Triad :=
+  if x.2 then ((show PC from x.1) - 7, false) else ((show PC from x.1), true)
+
+theorem undual_dual : ∀ t : Triad, undual (dual t) = t := by decide
+
+theorem dual_undual : ∀ x : ChordDuality.Chord 12, dual (undual x) = x := by decide
+
+/-- The flips of `ChordDuality` read on Hearsight's triads: `wechsel 4` is R, `wechsel 7` is P, `wechsel 11` is L. -/
+theorem wechsel_undual : ∀ y : ChordDuality.Chord 12,
+    undual (ChordDuality.wechsel 4 y) = R (undual y) ∧ undual (ChordDuality.wechsel 7 y) = P (undual y) ∧
+      undual (ChordDuality.wechsel 11 y) = L (undual y) := by
+  decide
+
+theorem wechsel_snd (k : ZMod 12) (x : ChordDuality.Chord 12) : (ChordDuality.wechsel k x).2 = !x.2 := by
+  rcases x with ⟨a, _ | _⟩ <;> rfl
+
+/-- One step of the flip graph of P, L, R is one Wechsel of `4`, `7` or `11`. -/
+theorem adj_plr {x y : ChordDuality.Chord 12} :
+    (flipGraph plr).Adj x y ↔
+      y = ChordDuality.wechsel 4 x ∨ y = ChordDuality.wechsel 7 x ∨ y = ChordDuality.wechsel 11 x := by
+  have hne : ∀ k, x.2 ≠ (ChordDuality.wechsel k x).2 := fun k => by rw [wechsel_snd]; cases x.2 <;> decide
+  constructor
+  · rintro ⟨-, k, hk, rfl⟩
+    simp only [plr, Set.mem_insert_iff, Set.mem_singleton_iff] at hk
+    rcases hk with rfl | rfl | rfl <;> simp
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨hne _, 4, by simp [plr], rfl⟩
+    · exact ⟨hne _, 7, by simp [plr], rfl⟩
+    · exact ⟨hne _, 11, by simp [plr], rfl⟩
+
+/-- One step of the flip graph, read on Hearsight's triads, is a flip P, L or R, both ways. -/
+theorem adj_undual {x y : ChordDuality.Chord 12} (h : (flipGraph plr).Adj x y) :
+    undual x = P (undual y) ∨ undual x = L (undual y) ∨ undual x = R (undual y) := by
+  have hy := wechsel_undual y
+  rcases adj_plr.mp h.symm with rfl | rfl | rfl
+  · exact Or.inr (Or.inr hy.1)
+  · exact Or.inl hy.2.1
+  · exact Or.inr (Or.inl hy.2.2)
+
+/-- Each flip from the ball of `k` lands in the ball of `k + 1`; the ball of 5 holds all 24 triads. -/
+theorem ball_step_all : ∀ t : Triad, ∀ k : Fin 6, (flipBall t k).all (fun s =>
+    (flipBall t (min (k + 1) 5)).contains (P s) && (flipBall t (min (k + 1) 5)).contains (L s) &&
+      (flipBall t (min (k + 1) 5)).contains (R s)) = true := by
+  decide +kernel
+
+theorem ball_step {t s : Triad} {k : ℕ} (hk : k ≤ 5) (hs : s ∈ flipBall t k) :
+    P s ∈ flipBall t (min (k + 1) 5) ∧ L s ∈ flipBall t (min (k + 1) 5) ∧ R s ∈ flipBall t (min (k + 1) 5) := by
+  have h := List.all_eq_true.mp (ball_step_all t ⟨k, by omega⟩) s hs
+  simp only [Bool.and_eq_true, List.contains_iff_mem] at h
+  exact ⟨h.1.1, h.1.2, h.2⟩
+
+/-- A walk of `L` flips ending on `y` starts in the ball of `min L 5` around `y`. -/
+theorem walk_mem_ball {x y : ChordDuality.Chord 12} (w : (flipGraph plr).Walk x y) :
+    undual x ∈ flipBall (undual y) (min w.length 5) := by
+  induction w with
+  | nil => simp [flipBall]
+  | @cons x v y h w ih =>
+    rw [Walk.length_cons]
+    have hk : min w.length 5 ≤ 5 := Nat.min_le_right _ _
+    have step := ball_step hk ih
+    have e : min (min w.length 5 + 1) 5 = min (w.length + 1) 5 := by omega
+    rw [e] at step
+    rcases adj_undual h with h' | h' | h' <;> rw [h']
+    · exact step.1
+    · exact step.2.1
+    · exact step.2.2
+
+/-- The fewest flips are at most `k` once the triad is in the ball of `k`. -/
+theorem flipSteps_le_all : ∀ a b : Triad, ∀ k : Fin 6, (flipBall a k).contains b → flipSteps a b ≤ k := by
+  decide +kernel
+
+/-- A triad of the ball of `k` is reached by a walk of at most `k` flips. -/
+theorem exists_walk_of_mem_ball (t : Triad) :
+    ∀ (k : ℕ) (s : Triad), s ∈ flipBall t k → ∃ w : (flipGraph plr).Walk (dual t) (dual s), w.length ≤ k
+  | 0, s, hs => by
+    simp only [flipBall, List.mem_singleton] at hs
+    exact ⟨hs ▸ .nil, by subst hs; simp⟩
+  | k + 1, s, hs => by
+    simp only [flipBall, List.mem_eraseDups, List.mem_append, List.mem_flatMap, List.mem_cons,
+      List.not_mem_nil, or_false] at hs
+    rcases hs with hs | ⟨s', hs', hflip⟩
+    · obtain ⟨w, hw⟩ := exists_walk_of_mem_ball t k s hs
+      exact ⟨w, by omega⟩
+    · obtain ⟨w, hw⟩ := exists_walk_of_mem_ball t k s' hs'
+      have hadj : (flipGraph plr).Adj (dual s') (dual s) := by
+        have hy := wechsel_undual (dual s')
+        rw [undual_dual] at hy
+        apply adj_plr.mpr
+        rcases hflip with rfl | rfl | rfl
+        · right; left; rw [← hy.2.1, dual_undual]
+        · right; right; rw [← hy.2.2, dual_undual]
+        · left; rw [← hy.1, dual_undual]
+      exact ⟨w.concat hadj, by rw [Walk.length_concat]; omega⟩
+
+theorem mem_ball_flipSteps : ∀ a b : Triad, (flipBall a (flipSteps a b)).contains b = true := by
+  decide +kernel
+
+/-- **Hearsight's fewest flips are the distance of music-conjectures' flip graph** of P, L, R on 12 notes. -/
+theorem flipSteps_eq_dist (a b : Triad) : flipSteps a b = (flipGraph plr).dist (dual a) (dual b) := by
+  obtain ⟨w, hw⟩ := exists_walk_of_mem_ball a _ b (List.contains_iff_mem.mp (mem_ball_flipSteps a b))
+  have hr : (flipGraph plr).Reachable (dual a) (dual b) := ⟨w⟩
+  obtain ⟨w', hw'⟩ := hr.exists_walk_length_eq_dist
+  have hb := walk_mem_ball w'
+  rw [undual_dual, undual_dual] at hb
+  have h1 := flipSteps_le_all b a ⟨min w'.length 5, by omega⟩ (List.contains_iff_mem.mpr hb)
+  have h2 := dist_le w
+  have hsymm := flipSteps_symm a (mem_triads a.1 a.2) b (mem_triads b.1 b.2)
+  simp only at h1
+  omega
+
+/-- **Between two major triads, twice the steps between their roots** on the note graph (the Tonnetz folded onto the
+    clock: minor thirds, major thirds, fifths, both ways): `flipGraph_dist_false_false`, stated on every note clock,
+    read on Hearsight's flips. -/
+theorem flipSteps_major (r s : PC) :
+    flipSteps (r, true) (s, true) = 2 * (noteGraph plr).dist (show ZMod 12 from r) (show ZMod 12 from s) := by
+  rw [flipSteps_eq_dist]
+  exact flipGraph_dist_false_false _ _
+
+/-- Two major triads are at most four flips apart (music-conjectures' `major_flipDist_le_four`). -/
+theorem flipSteps_major_le_four (r s : PC) : flipSteps (r, true) (s, true) ≤ 4 := by
+  rw [flipSteps_eq_dist]
+  exact major_flipDist_le_four _ _
+
+end Bridge
