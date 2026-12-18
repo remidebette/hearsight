@@ -49,7 +49,8 @@ jobs:
         timeout-minutes: 20
         run: lake exe cache get
       - name: Build the spec and the bridge
-        run: /usr/bin/time -f "bridge: %e s, %M kB at most" lake build
+        run: |
+          /usr/bin/time -f "bridge: %e s, %M kB at most" lake build
       - name: Save Lake packages and build (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
