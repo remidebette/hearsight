@@ -486,6 +486,17 @@ each event went back 101 times in 1779 frames).
   settled against the 12 major and 12 harmonic minor keys (music-conjectures `SettlingKeys.lean`): community dev,
   with ending=2, whole song / live 16 beats 77.3 / 57.8 -> 79.9 / 62.0. The leading-tone vote for a minor home
   (`Costs.leading`, off) is flat there (77.2) and hurts band and jazz. Phrygian dominant prior 0.1 (band dev 66.2 -> 66.9).
+  A root heard both major and minor, each at least a share of its beats (`Costs.third_unsure`, `unsure_thirds`), counts
+  as root and fifth, so the other chords choose the home's mode: on for band mode's heard chords in the whole-song
+  reading only (`BAND_THIRD_UNSURE` 0.35, `keypath_eval --source band`), a Model habit. Measured with cycle, ending and
+  harmonic keys on: whole song, songs fixed and none broken on dev and on the songs set aside; live it loses (early in
+  a song the shares swing: −4.8 per song on dev), and on labelled charts it costs where songs really mix I and i
+  (jazz, classical: up to −5.5 on a held-out half), so both stay off.
+  Band mode's beats are not always sure (Beat This! saves no probabilities: `keypath_eval.beat_sureness` reads the
+  steadiness of the beat intervals and the bars of the usual length around each beat): a stretch whose mean sureness
+  is under `BAND_ARRIVAL_GATE` 0.5 gets no arrival or loop votes (`Costs.arrival_gate`),
+  band mode's default whole song and live, a Model habit. Live, songs fixed and none broken on
+  dev and on the songs set aside (about +2 per song, not significant); whole song unchanged; labelled charts unchanged.
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
@@ -941,6 +952,8 @@ they live.
 | Beat This! | adds a beat now and then, then its flags put the bar back: a bar of one beat | a bar start less than 2 beats after the last one counted isn't counted (the bar before keeps the beat) | `Meter(min_bar=2)` (Display, with the probabilities) | every later bar number one ahead |
 | BTC | hears a 7th or 6th on some beats and not others | the same chord keeps the name shown | the chord display in `live.py` | a line for each change |
 | BTC | names some minor chords major | minor where its minor labels on the root have 0.15 of the major ones' probability over the beat, not, in a minor key shown, its own major chords (♭III, V, ♭VI, ♭VII of natural and harmonic minor) (default); or, with `--no-probs --minor-habit`, where the scale shown and some of its frames say so | `Display.minor_from_probs`, `Display.minor_in_key` | `--no-probs` |
+| BTC (band mode's chords) | hears a minor home chord major on some beats | in the key path's whole-song reading, a root heard both major and minor, each at least 0.35 of its beats, counts as root and fifth | `keypath.unsure_thirds`, `BAND_THIRD_UNSURE` (`keypath_eval --source band`) | `--cost third_unsure=0` |
+| Beat This! (band mode's beats) | its beat grid drifts and bars come and go in places, so arrivals on strong places are guesses | no arrival or loop votes in a stretch whose mean beat sureness is under 0.5 | `keypath.BAND_ARRIVAL_GATE`, `keypath_eval.beat_sureness` (`--source band`) | `--cost arrival_gate=0` |
 | BTC | says no chord on beats where the band plays | the shown chord held through them; the predictions' history takes them as no chord (default) | `Display.through_none` | `--no-chord show` |
 | BTC | spreads a chord's probability over its 7ths and 6ths (another chord's label comes first while the chord as a whole is likelier) | the beat's labels grouped by root and triad, the likeliest group wins | `Display.vote` | `--no-probs` (the label most frames name) |
 | SheetSage2 | an early guess, once in its prefix, steers what follows ("no chord" or a chord's quality can last the whole song; whether it locks depends on when the steps fall) | events join the prefix 8 s after their moment; the lane is shown from re-decoded ones at 0.35 s | `live_worker.py --commit` | `--commit` equal to `--look` |

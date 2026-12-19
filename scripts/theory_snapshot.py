@@ -1945,6 +1945,9 @@ def snap_keypath():
             "keypath.heard_label": table([(n,) for n in labels], lambda n: heard(keypath.heard_label(n))),
             "keypath.read": table([(r,) for r in runs], lambda r: reading(keypath.read(r))),
             "keypath.read repeats": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(repeats=1.0)))),
+            "keypath.votes arrival_gate": table(itertools.product([[dataclasses.replace(h, sure=s, strength=2) for h, s in zip(r, itertools.cycle((1.0, 0.3, 0.6)))] for r in runs], places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(arrival=1.0, cycle=1.0, arrival_gate=0.5)).items())),
+            "keypath.read third_unsure": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(third_unsure=0.25)))),
+            "keypath.follow third_unsure": table([(r,) for r in runs], lambda r: reading(keypath.follow(r, 8.0, keypath.Costs(third_unsure=0.25)))),
             "keypath.read harmonic": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(harmonic=1.0)))),
             "keypath.follow harmonic": table([(r,) for r in runs], lambda r: reading(keypath.follow(r, 8.0, keypath.Costs(harmonic=1.0)))),
             "keypath.harmonic keys": table([(t, m) for t in range(12) for m in keypath.HARMONIC], lambda t, m: [

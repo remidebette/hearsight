@@ -165,6 +165,22 @@ def main() -> None:
           kp.votes(sung, c, kp.Costs(melody=1.0), False)[place("A minor")] - kp.votes(sung, c, kp.Costs(), False)[place("A minor")]
           == 0.75 * sum(math.sqrt(h.beats) for h in sung)
           and kp.votes(chords("C Am F G"), c, kp.Costs(melody=1.0), False) == kp.votes(chords("C Am F G"), c, kp.Costs(), False))
+    mixed = chords("C A♭ B♭ Cm C A♭ B♭ C Cm A♭ B♭ C")
+    check("third unsure: C heard major and minor, between A♭ and B♭: off, A♯ Mixolydian; on, the others choose C minor, "
+          "live too; a root heard one way only is left alone",
+          kp.read(mixed).keys[0] == place("A♯ Mixolydian") and set(kp.read(mixed, kp.Costs(third_unsure=0.25)).keys) == {place("C minor")}
+          and kp.follow(mixed, 16.0, kp.Costs(third_unsure=0.25)).keys[-1] == place("C minor")
+          and not any(h.unsure for h in kp.unsure_thirds(chords("C F G C"), 0.25))
+          and [h.unsure for h in kp.unsure_thirds(chords("C Cm C"), 0.25, causal=True)] == [False, True, True]
+          and kp.candidates(mixed, [kp.KEYS.index(place("C minor"))] * len(mixed), kp.Costs(third_unsure=0.25))[0].homes[0][0] == place("C minor"))
+    shaky = [replace(h, strength=2, sure=0.2) for h in chords("G C G C F C")]
+    check("arrival gate: landings on C from G and F vote for C major on sure beats, also with one unsure beat; in a stretch whose beats are unsure "
+          "(mean sure under the gate) they do not",
+          kp.votes([replace(h, sure=1.0) for h in shaky], c, kp.Costs(arrival=1.0, arrival_gate=0.5), False)[c]
+          - kp.votes(shaky, c, kp.Costs(arrival=1.0, arrival_gate=0.5), False)[c] == 3.0
+          and kp.votes(shaky, c, kp.Costs(arrival=1.0, arrival_gate=0.5), False) == kp.votes(shaky, c, kp.Costs(), False)
+          and kp.votes([replace(h, sure=1.0 if i else 0.2) for i, h in enumerate(shaky)], c, kp.Costs(arrival=1.0, arrival_gate=0.5), False)[c]
+          - kp.votes(shaky, c, kp.Costs(), False)[c] == 3.0)
     loop = chords("Am F C G Am F C G")
     st = kp.candidates(loop, [kp.KEYS.index(k) for k in kp.read(loop).keys if k is not None])
     check("candidates: one stretch, A minor first, C major among the homes offered",

@@ -21,6 +21,10 @@ Sources of labelled chords (`--source`):
                    scaled so that the median chord is 2 beats: seconds, or in the scores (times written bar.beat, kept
                    in that order) their lengths in beats. Songs listed twice in meta.csv (same title, performers or
                    composers, collection and movement: its "artist" column is empty) are read once.
+                   Whole by default (every setting before the split was chosen on all of it); `--dev` and
+                   `--holdout` read one half of each partition, fixed by the file's name (`choco_half`: never
+                   changes, needs no file), so that a setting chosen on the dev half can be checked on songs it has
+                   not seen.
 
   band             band mode's chords of each song, one per beat from its cached dump (models/band/live.py --dump,
                    results.band_dump; none is made here: run section_eval.py or chart_eval.py first), consecutive equal
@@ -52,15 +56,18 @@ Scores, weighted by beats:
              the root a half or whole step off, the same kind), chosen with `--seed`; precision and recall of the
              chords tagged suspect or outside against those planted. With band, no chord is planted: the errors are
              band mode's own, its chord's triad differing from the placed section's
+  interval   the key %'s 95% bootstrap interval, songs resampled with their beats (evalstats.ratio_ci): beats
+             within a song are not independent, so the song is the unit. A change inside it may be noise
 
 Usage:
-  uv run scripts/keypath_eval.py [--source community|band|choco:billboard] [--holdout | --all] [--min-agree 0.6] [--errors 0.1] [--seed 1]
+  uv run scripts/keypath_eval.py [--source community|band|choco:billboard] [--dev | --holdout | --all] [--min-agree 0.6] [--errors 0.1] [--seed 1]
       [--lags 8 16 32] [--hold 8] [--rethink 8] [--within 4] [--out FILE] [--timeline FILE.json] [--limit N]
       prints the counts only; the per-song table (it names the songs: private) goes to <private>/out/keypath/ by
       default
 """
 
 import argparse
+import hashlib
 import csv
 import json
 import random
@@ -75,7 +82,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, keypath as kp, modes, paths, results, scales, songs, theory, triads  # noqa: E402
+from hearsight import chordfile, evalstats, keypath as kp, modes, paths, results, scales, songs, theory, triads  # noqa: E402
 from hearsight.harmony import Chord as LiveChord, KeyTracker  # noqa: E402
 from hearsight.modes import CLOCK  # noqa: E402
 from hearsight.pitch import SHARP_NAMES, Interval, PitchClass, interval, note, triad, up  # noqa: E402
@@ -274,6 +281,12 @@ def choco(path: Path) -> Song | None:
     return Song(path.stem, chords, labels, [TEMPO] * len(chords)) if chords else None
 
 
+def choco_half(path: Path) -> str:
+    """The half of ChoCo a file is in, "dev" or "holdout": the parity of the first byte of its name's SHA-256, so the
+    split is fixed by the name alone and about even in every partition."""
+    return "holdout" if hashlib.sha256(path.stem.encode()).digest()[0] % 2 else "dev"
+
+
 def choco_files(folder: Path, partition: str) -> list[Path]:
     files = sorted(folder.glob(f"{partition}_*.jams"), key=lambda p: int(p.stem.rsplit("_", 1)[1]))
     meta = folder.parent / "meta.csv"
@@ -299,6 +312,30 @@ def _section_label(sec: chordfile.Section, beat: float) -> Label:
     keys = sorted(sec["keys"], key=lambda k: k["beat"])
     k = [k for k in keys if k["beat"] <= beat] or keys[:1]
     return Label(note(k[-1]["tonic"]), SCALE_NAMES.get(k[-1]["scale"].replace(" ", "").lower()))
+
+
+def beat_sureness(beats: Sequence[Sequence[object]], spread: float = 0.05, wide: float = 0.15, around: int = 4) -> dict[float, float]:
+    """How sure each of band mode's beats is (its time -> 0-1), from the beats alone (Beat This! saves no
+    probabilities): the steadiness of the beat intervals around it (1 up to `spread` of their coefficient of
+    variation, 0 from `wide`), times the share of the bars around it (`around` on each side) that have the song's
+    usual number of beats. A beat grid that drifts or bars that come and go make the arrivals on strong places guesses."""
+    t = [float(str(b[0])) for b in beats]
+    if len(t) < 3:
+        return {}
+    gaps = [b - a for a, b in zip(t, t[1:])]
+    starts = [i for i, b in enumerate(beats) if int(str(b[2])) == 1]
+    lengths = [b - a for a, b in zip(starts, starts[1:])]
+    usual = statistics.mode(lengths) if lengths else 0
+    out: dict[float, float] = {}
+    for i, x in enumerate(t):
+        g = gaps[max(0, i - around):i + around]
+        cv = statistics.pstdev(g) / statistics.fmean(g) if len(g) > 1 and statistics.fmean(g) > 0 else 0.0
+        steady = min(1.0, max(0.0, (wide - cv) / (wide - spread)))
+        k = sum(1 for s in starts if s <= i) - 1
+        near = lengths[max(0, k - around):k + around] if k >= 0 else lengths[:around]
+        bars = sum(1 for n in near if n == usual) / len(near) if near else 1.0
+        out[round(x, 3)] = steady * bars
+    return out
 
 
 def band(folder: Path, min_agree: float) -> Song | None:
@@ -339,6 +376,7 @@ def band(folder: Path, min_agree: float) -> Song | None:
             return None
         tonic, pcs = PitchClass(int(k[-1][1])), {int(p) for p in k[-1][3]}
         return tonic, up(tonic, 3) in pcs and up(tonic, 4) not in pcs
+    sure = beat_sureness(dump.get("beats") or [])
     song = Song(folder.name, [], [], [], [], [], [])
     assert song.truth is not None and song.errors is not None and song.shown is not None
     for a, e, lab, n in beats:
@@ -346,7 +384,7 @@ def band(folder: Path, min_agree: float) -> Song | None:
         if h is None:
             continue
         bar = bar_of.get(round(float(a), 3))
-        h = replace(h, strength=0 if bar is None else _bar_strength(bar - bar0, float(n)))
+        h = replace(h, strength=0 if bar is None else _bar_strength(bar - bar0, float(n)), sure=sure.get(round(float(a), 3), 1.0))
         label, truth = where((float(a) + float(e)) / 2)
         if song.chords and song.chords[-1].name == h.name and song.labels[-1] == label \
                 and (song.truth[-1] is None) == (truth is None) and (truth is None or song.truth[-1].name == truth.name):
@@ -535,6 +573,7 @@ def main() -> None:
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--holdout", action="store_true")
     group.add_argument("--all", action="store_true")
+    group.add_argument("--dev", action="store_true", help="the dev songs (the default but for ChoCo, read whole by default)")
     ap.add_argument("--choco", type=Path, default=paths.PRIVATE / "datasets" / "choco" / "v1.0.0" / "jams")
     ap.add_argument("--errors", type=float, default=0.0)
     ap.add_argument("--min-agree", type=float, default=0.6, help="band: share of a section's roots right to place it")
@@ -571,7 +610,10 @@ def main() -> None:
             if s:
                 song_list.append(s)
     elif args.source.startswith("choco:"):
+        half = "holdout" if args.holdout else "dev" if args.dev else None
         for f in choco_files(args.choco, args.source.split(":", 1)[1]):
+            if half and choco_half(f) != half:
+                continue
             s = choco(f)
             if s:
                 song_list.append(s)
@@ -581,9 +623,16 @@ def main() -> None:
 
     readers = ["path"] + [f"live-{lag:g}" for lag in args.lags] + ([] if args.no_tracker else ["tracker"])
     totals = {r: Tally() for r in readers}
+    per_song: dict[str, list[Tally]] = {r: [] for r in readers}   # for the interval: songs are resampled, not beats
     lines = ["| song | reader | " + " | ".join(HEADER) + " |", "|" + "---|" * (len(HEADER) + 2)]
     rng = random.Random(args.seed)
     costs = replace(kp.Costs(), **{k: float(v) for k, v in (c.split("=") for c in args.cost)})
+    # band mode's beats: no arrival or loop votes where they are unsure (keypath.BAND_ARRIVAL_GATE), unless --cost says
+    if args.source == "band" and not any(c.startswith("arrival_gate=") for c in args.cost):
+        costs = replace(costs, arrival_gate=kp.BAND_ARRIVAL_GATE)
+    # band mode's heard chords, whole song: a root heard major and minor counts by root and fifth (keypath.BAND_THIRD_UNSURE)
+    whole = (replace(costs, third_unsure=kp.BAND_THIRD_UNSURE)
+             if args.source == "band" and not any(c.startswith("third_unsure=") for c in args.cost) else costs)
     timeline: list[dict[str, object]] = []
     for song in song_list:
         if song.errors is not None:
@@ -605,13 +654,14 @@ def main() -> None:
                 tally = score(song, chords, planted, keys, None, args.within)
                 keys_read[r] = [None if k is None else f"{SHARP_NAMES[k[0]]} {'minor' if k[1] else 'major'}" for k in tk]
             else:
-                reading = kp.read(chords, costs) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold, args.rethink)
+                reading = kp.read(chords, whole) if r == "path" else kp.follow(chords, float(r.split("-")[1]), costs, args.hold, args.rethink)
                 tally = score(song, chords, planted, [place_key(p) for p in reading.keys], reading.tags, args.within)
                 keys_read[r] = [None if p is None else p.name() for p in reading.keys]
                 if r == "path" and args.timeline:
-                    row["stretches"] = stretches(chords, reading, costs)
+                    row["stretches"] = stretches(chords, reading, whole)
                 tags_read[r] = reading.tags
             totals[r].add(tally)
+            per_song[r].append(tally)
             lines.append(f"| {song.name} | {r} | " + " | ".join(tally.row()) + " |")
 
     print(f"{args.source}: {len(song_list)} songs, {sum(len(s.chords) for s in song_list)} chords, "
@@ -621,6 +671,10 @@ def main() -> None:
     print("reader     " + "  ".join(h.rjust(10) for h in HEADER))
     for r in readers:
         print(f"{r:<10} " + "  ".join(v.rjust(10) for v in totals[r].row()))
+    for r in readers:
+        ci = evalstats.ratio_ci([t.key for t in per_song[r]], [t.key_n for t in per_song[r]])
+        print(f"interval   {r}: key % 95% [{ci[0]:.1%}, {ci[1]:.1%}] over {len(per_song[r])} songs resampled"
+              if ci else f"interval   {r}: too few songs")
     out = args.out or paths.OUT / "keypath" / f"keypath_eval_{args.source.replace(':', '_')}_e{args.errors:g}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

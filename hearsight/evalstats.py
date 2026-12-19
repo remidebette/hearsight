@@ -5,6 +5,8 @@ wrong chord costs it every time), so counting beats would claim a precision we d
 interval and test here resamples songs.
 
   mean_ci        95% bootstrap interval of a mean over songs
+  ratio_ci       95% bootstrap interval of a pooled share (sum of hits / sum of counts, e.g. beats right / beats
+                 labelled), songs resampled with their counts
   paired         a change on the same songs: mean difference, its 95% bootstrap interval, and an exact
                  two-sided sign-flip test (no assumption on the shape of the differences; exact up to
                  16 songs, 100 000 random flips beyond). With n songs the smallest possible p is
@@ -33,6 +35,17 @@ def mean_ci(values: Iterable[float | None], boots: int = 4000) -> tuple[float, f
         return None
     means = x[np.random.default_rng(SEED).integers(0, len(x), (boots, len(x)))].mean(1)
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def ratio_ci(hits: Sequence[float], counts: Sequence[float], boots: int = 4000) -> tuple[float, float] | None:
+    h, c = np.asarray(hits, float), np.asarray(counts, float)
+    keep = c > 0
+    h, c = h[keep], c[keep]
+    if len(c) < 2:
+        return None
+    idx = np.random.default_rng(SEED).integers(0, len(c), (boots, len(c)))
+    shares = h[idx].sum(1) / c[idx].sum(1)
+    return float(np.percentile(shares, 2.5)), float(np.percentile(shares, 97.5))
 
 
 def flip_p(diffs: npt.ArrayLike) -> float:

@@ -50,7 +50,7 @@ whether their notes are in the key's scale. A fact of the 12-note note clock: th
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from math import sqrt
 
@@ -133,6 +133,8 @@ class Heard:
     opens: bool = False
     strength: int = 0
     tune: tuple[tuple[PitchClass, float], ...] = ()   # the melody's notes heard over the chord: (note, how long)
+    sure: float = 1.0      # how sure the beats and bar lines at its start are (0-1; 1 where beats are annotated)
+    unsure: bool = False   # its third is unsure: the same root is heard both major and minor (`unsure_thirds`)
 
 
 def heard(name: str, beats: float = 1.0) -> Heard | None:
@@ -212,6 +214,9 @@ class Costs:
                                  # docstring), at these priors per unit of weight (like `prior`)
     harmonic_prior: float = 0.1
     phrygian_dominant_prior: float = 0.1
+    arrival_gate: float = 0.0    # > 0: no `arrival` or `cycle` votes in a stretch whose mean Heard.sure is below this
+    third_unsure: float = 0.0    # > 0: a root heard major and minor, each at least this share of its beats, counts as
+                                 # its root and fifth only (`unsure_thirds`): the other chords choose the mode
     cycle: float = 0.0           # in `home`, the stretch read as a loop (its last chord followed by its first): for each
                                  # step onto the tonic triad from a chord that leads to it (as in `arrival`, ♭VII by
                                  # `arrival_step`), this times the weight of the place it lands on (`cycle_bar`)
@@ -323,6 +328,10 @@ def cost(h: Heard, key: Place, costs: Costs, prev: Heard | None = None) -> float
     `prev`), plus the mode's prior, times its weight."""
     w = sqrt(max(h.beats, 0.25))
     prior = mode_prior(key.mode, costs)
+    if h.unsure and h.triad is not None:
+        root = h.triad[0]
+        fit = 0.0 if {root, up(root, FIFTH)} <= scale(key) else costs.no_triad_out
+        return (fit - (costs.tonic if root == key.tonic else 0.0) + prior) * w
     t = tag(h, key)
     if t == "no triad":
         return ((0.0 if h.notes <= scale(key) else costs.no_triad_out) + prior) * w
@@ -369,7 +378,7 @@ class Forward:
         here = np.array([cost(h, k, self.costs, prev) if i < DIATONIC or self.costs.harmonic else np.inf
                          for i, k in enumerate(KEYS)])
         if not self.best:
-            first = np.array([self.costs.first if h.triad == tonic_triad(k) else 0.0 for k in KEYS])
+            first = np.array([self.costs.first if rests(h, tonic_triad(k)) else 0.0 for k in KEYS])
             self.best.append(here - first)
             self.back.append(np.arange(len(KEYS)))
         else:
@@ -471,6 +480,49 @@ def resolve_score(loop: list[waiting.Chord], p: Place) -> float | None:
     return waiting.home_score(loop, key, waiting.CLOCKS[12], pop=True)
 
 
+def rests(h: Heard, t: Chord) -> bool:
+    """Whether the chord is the tonic triad `t`: its triad, or its root when its third is unsure (Heard.unsure)."""
+    return h.triad == t or (h.unsure and h.triad is not None and h.triad[0] == t[0])
+
+
+# Model habit (band mode's chord model): the share used for band mode's heard chords in the whole-song reading
+# (keypath_eval --source band, path). Not live (early shares swing) and not for labelled charts (jazz and classical
+# really mix I and i). Measured 2026-12-17, PLAN.md.
+BAND_THIRD_UNSURE = 0.35
+# Model habit (Beat This!, band mode's beats): its beat grid drifts and its bars come and go in places, and the
+# arrivals on strong places are then guesses: band mode's chords read with no `arrival` or `cycle` votes in a stretch
+# whose beats are unsure (Costs.arrival_gate; Heard.sure from keypath_eval.beat_sureness), whole song and live.
+# Measured 2026-12-17, PLAN.md.
+BAND_ARRIVAL_GATE = 0.5
+
+
+def unsure_thirds(chords: Sequence[Heard], share: float, causal: bool = False) -> list[Heard]:
+    """The chords with Heard.unsure set on each major or minor triad whose root is heard both major and minor, each
+    at least `share` of that root's major and minor beats: over the whole song, or (`causal`, live) over the chords
+    heard up to and including each one. A chord recogniser that mishears the third leaves the home's quality to the
+    other chords. Model habit (band mode's chord model: a minor home chord heard major half the time)."""
+    if share <= 0:
+        return list(chords)
+    beats: dict[tuple[PitchClass, str], float] = {}
+    out: list[Heard] = []
+
+    def mixed(root: PitchClass) -> bool:
+        a, b = beats.get((root, "maj"), 0.0), beats.get((root, "min"), 0.0)
+        return a + b > 0 and min(a, b) >= share * (a + b)
+    if not causal:
+        for h in chords:
+            if h.triad is not None and h.triad[1] in ("maj", "min"):
+                beats[h.triad] = beats.get(h.triad, 0.0) + h.beats
+    for h in chords:
+        if h.triad is None or h.triad[1] not in ("maj", "min"):
+            out.append(h)
+            continue
+        if causal:
+            beats[h.triad] = beats.get(h.triad, 0.0) + h.beats
+        out.append(replace(h, unsure=True) if mixed(h.triad[0]) else h)
+    return out
+
+
 def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True) -> dict[Place, float]:
     """For each mode with `key`'s seven notes, how much the chords rest on its tonic triad: its beats (square root
     weight, as `cost`), `costs.first` more when the song opens on it (`opens`: the stretch is the song's first),
@@ -487,29 +539,30 @@ def votes(chords: Sequence[Heard], key: Place, costs: Costs, opens: bool = True)
 
     def vote(p: Place) -> float:
         t = tonic_triad(p)
-        v = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords if h.triad == t)
-        v += costs.first if opens and chords and chords[0].triad == t else 0.0
-        v += costs.section * sum(1 for h in chords if h.opens and h.triad == t)
-        if costs.arrival or costs.cycle:
+        v = sum(sqrt(max(h.beats, 0.25)) * (1 + costs.metre * h.strength) for h in chords if rests(h, t))
+        v += costs.first if opens and chords and rests(chords[0], t) else 0.0
+        v += costs.section * sum(1 for h in chords if h.opens and rests(h, t))
+        gated = costs.arrival_gate > 0 and bool(chords) and sum(h.sure for h in chords) / len(chords) < costs.arrival_gate
+        if (costs.arrival or costs.cycle) and not gated:
             fifth = up(p.tonic, FIFTH)
             down = between(fifth, p.tonic)   # a fifth down (a fourth up)
             fourth = up(p.tonic, down)
             step = up(fourth, down)          # ♭VII: two fifths down
             leads = {(fifth, "maj"), (fourth, "maj"), (fourth, "min")} | ({(step, "maj")} if costs.arrival_step else set())
             v += costs.arrival * sum(1 for a, b in zip(chords, chords[1:])
-                                     if b.triad == t and b.strength >= costs.arrival_level and a.triad in leads)
+                                     if rests(b, t) and b.strength >= costs.arrival_level and a.triad in leads)
             # the cyclic reading (music-conjectures LoopHome.lean: the same votes wherever the loop is cut)
             steps = [(1 if costs.cycle_bar >= 2 else min(b.strength, 1) if costs.cycle_bar else b.strength)
-                     if b.triad == t and a.triad in leads else 0
+                     if rests(b, t) and a.triad in leads else 0
                      for a, b in zip(chords, list(chords[1:]) + list(chords[:1]))]
             inner = sum(steps[:-1]) / max(len(steps) - 1, 1) if costs.cycle_norm else sum(steps[:-1])
             v += costs.cycle * (inner + steps[-1]) if steps else 0.0
         if costs.leading:
             v += costs.leading * sum(sqrt(max(h.beats, 0.25)) for h in chords if h.triad in raised_seventh(p) and p.mode == modes.MINOR)
-        v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if b.triad == t and a.triad == (up(p.tonic, FIFTH), "maj"))
+        v += costs.cadence * sum(1 for a, b in zip(chords, chords[1:]) if rests(b, t) and a.triad == (up(p.tonic, FIFTH), "maj"))
         if costs.melody and sung:
             v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)
-        if costs.ending and chords and chords[-1].triad != t and not (costs.ending_open and chords[0].triad == t):
+        if costs.ending and chords and not rests(chords[-1], t) and not (costs.ending_open and rests(chords[0], t)):
             fifth = up(p.tonic, FIFTH)
             fourth = up(p.tonic, between(fifth, p.tonic))
             if chords[-1].triad in {(fifth, "maj"), (fourth, "maj"), (fourth, "min")}:
@@ -549,6 +602,7 @@ def candidates(chords: Sequence[Heard], path: Sequence[int], costs: Costs | None
     `votes`, with the tags of the whole reading when that stretch takes that home: the model proposes, the listener
     picks the one that feels at home by ear."""
     costs = costs or Costs()
+    chords = unsure_thirds(chords, costs.third_unsure)
     out: list[Stretch] = []
     for a, b in segments(path):
         v = votes(chords[a:b], KEYS[path[a]], costs, a == 0)
@@ -601,6 +655,7 @@ class Reading:
 def read(chords: Sequence[Heard], costs: Costs | None = None) -> Reading:
     """The whole song at once (study mode): the least-cost path, settled, and the tags."""
     f = Forward(costs or Costs())
+    chords = unsure_thirds(chords, f.costs.third_unsure)
     for h in chords:
         f.add(h)
     p = settle(chords, f.path(), f.costs)
@@ -618,6 +673,7 @@ def follow(chords: Sequence[Heard], lag: float, costs: Costs | None = None, hold
     home read first is kept: live, the relative key flips back and forth as chords come). No key is shown until the
     chords heard hold a cadential set of the key read (`is_settled`)."""
     f = Forward(costs or Costs())
+    chords = unsure_thirds(chords, f.costs.third_unsure, causal=True)
     for h in chords:
         f.add(h)
     starts, t = [], 0.0
