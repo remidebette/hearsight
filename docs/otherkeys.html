@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" aria-current="page" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" aria-current="page" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -33,6 +33,7 @@ try {
   <ol>
     <li><a href="#near">How near is another key?</a></li>
     <li><a href="#moving">Moving to another key</a></li>
+    <li><a href="#pivots">Pivot chords</a></li>
   </ol>
 </details></nav>
 
@@ -95,6 +96,31 @@ notes?</p>
 
 <h2 id="moving">Moving to another key</h2>
 <p>Shifting keys inside a piece is a <strong>modulation</strong>: adjacent columns on the grid bring at most one new note.</p>
+<p id="pivots">The smoothest way in goes through a <strong>pivot chord</strong>, a chord both keys own: heard in the
+old key, it turns out to belong to the new one, whose V and I then settle it.</p>
+<figure id="pv-fig">
+<div class="pv-keys" id="pv-keys" role="group" aria-label="The other key: tap one"></div>
+<div class="pv-wrap"><svg id="pv-svg" viewBox="0 0 660 136" role="group" aria-labelledby="pv-t"><title id="pv-t">A strip of the Tonnetz along the line of fifths: the home key's six triads in a row, the other key's six, and the pivot chords both hold; tap a triangle to hear it</title></svg></div>
+<p class="kn-legend" aria-hidden="true"><span class="kn-sw pv-sw-a"></span>home key <span class="kn-sw pv-sw-b"></span>other key <span class="kn-sw pv-sw-ab"></span>pivot chords, in both</p>
+<p class="say" id="pv-say" aria-live="polite"></p>
+<div class="pv-list" id="pv-list" role="group" aria-label="The pivot chords: each plays a way into the other key through it"></div>
+<figcaption class="try"><span><strong class="fig-n">Figure 4</strong> <b class="cap">Try</b> pick G, then tap Am: C, Am, D, G.<br><b class="cap cap-ear">Listen for</b> when does G start to feel like home: on Am, on D, or only on G?</span>
+<span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Two keys share 7 triads when their
+windows do not slide (the relative key), 4 at one place, 2 at two, none further: proved in the spec for the 24 × 24
+pairs of keys, and shown, in the optional Mathlib bridge, to be the count of music-conjectures' <code>Pivots</code>:
+the placements of a chord two windows of seven fifths share, on the chain without end and on the note clocks of 12, 19
+and 31 (<a href="proofs.html#proved-keys">proofs</a>). That count is ours. The pivot chord, and the way in through it
+(old key, pivot, the new key's V and I), are common use.</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: why 7, 4, 2, then none</summary>
+<p>Along the strip a key holds six triangles in a row: its three major and three minor chords (its diminished chord is
+not on this grid). One place along the line of fifths slides the window two triangles, so four stay in both; two
+places leave two, three places none. The diminished chord is shared only with the relative key, which has the same
+seven notes. The count is the same with 19 or 31 notes to the octave, where the fifths and major thirds line up the
+same way.</p>
+</details>
+
 <p>Moving every note by the same distance (same numerals, new names) is a <strong>transposition</strong>, just like the Key menu up top.</p>
 <p id="pentatonic">A <strong>pentatonic</strong> scale uses just five notes (C D E G A or C E♭ F G B♭). Try its loops on <a href="keys.html#kb-penta">Bright and dark</a>.</p>
 <nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="shapes.html"><small>Previous</small>Richer chords</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
@@ -244,10 +270,139 @@ TheoryPages.run(function (g) {
     if (e.target.closest(".kn-key") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
   });
 
-  // A new key: no key picked, the grid drawn again round the new home key
+  // Figure 4: pivot chords. A strip of the Tonnetz along the line of fifths round the home key's major key (its
+  // relative major for a minor key): the notes j fifths up on the lower row, the notes four fifths further (a major
+  // third up) on the upper one, a major triad on each lower note and a minor triad on each upper note between them.
+  // A key's six major and minor triads are six triangles in a row there; a key one place along the line slides them
+  // two triangles. The home key's are lit, the other key's (picked from the keys -3 to +3 places away, with their
+  // relative minors), and the pivot chords both hold (Theory.sharedChords): 7, 4, 2, then none (spec: pivots_by_move).
+  // A pivot plays the way in through it: home I, the pivot, the new key's V and I. The strip follows the key; a pick
+  // only changes the light. Pure: run in Node by scripts/guide_page_test.py ("key pivots").
+  const PV = { lo: -3, hi: 3, jlo: -5, jhi: 5, w: 60, h: 52, x0: 20, y0: 40 };   // h: the height of a side of 60 (√3 / 2)
+  const PV_SUFFIX = { maj: "", min: "m", dim: "°" };   // a triad's name after its root
+  const PV_SHAPE = { maj: "", min: "m", dim: "dim" };   // its shape, as the sound plays it
+  function pivotFigure(home, minor, pick) {
+    const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
+    const wordsOf = (k, m) => keyWords(k, m, GuideSite);
+    const list = (xs) => (xs.length < 2 ? xs.join("") : GuideSite.t("{items} and {last}", { items: xs.slice(0, -1).join(", "), last: xs[xs.length - 1] }));
+    const parent = Theory.keyParent(home, minor), names = Theory.NAMES[minor ? "minor" : "major"][home];
+    const place = (j) => Theory.up(parent, FIFTH * j);   // the note j places along the line of fifths
+    const low = (j) => [PV.x0 + (j - PV.jlo) * PV.w, PV.y0 + PV.h], high = (j) => [PV.x0 + (j - PV.jlo) * PV.w + PV.w / 2, PV.y0];
+    const other = pick && !(pick[0] === home && pick[1] === minor) ? pick : null;
+    const own = Theory.modeChords(home, minor ? "minor" : "major"), theirs = other ? Theory.modeChords(other[0], other[1] ? "minor" : "major") : [];
+    const holds = (cs, r, k) => cs.some((c) => c[0] === r && c[1] === k);
+    const notes = [], tris = [];
+    for (let j = PV.jlo; j <= PV.jhi; j++) {
+      notes.push({ pc: place(j), at: low(j), name: names[place(j)] });
+      if (j < PV.jhi) notes.push({ pc: place(j + 4), at: high(j), name: names[place(j + 4)] });
+    }
+    const tri = (r, k, corners) => {
+      const a = holds(own, r, k), b = holds(theirs, r, k);
+      tris.push({ chord: [r, k], id: `${r}${k === "min" ? "m" : "M"}`, name: names[r] + PV_SUFFIX[k], a, b,
+        points: corners.map((p) => p.join(",")).join(" "), cx: (corners[0][0] + corners[1][0] + corners[2][0]) / 3, cy: (corners[0][1] + corners[1][1] + corners[2][1]) / 3 });
+    };
+    for (let j = PV.jlo; j < PV.jhi; j++) {
+      tri(place(j), "maj", [low(j), low(j + 1), high(j)]);
+      if (j < PV.jhi - 1) tri(place(j + 4), "min", [high(j), low(j + 1), high(j + 1)]);
+    }
+    const span = (on) => { const xs = tris.filter(on).flatMap((t) => t.points.split(" ").map((q) => +q.split(",")[0])); return xs.length ? [Math.min(...xs), Math.max(...xs)] : null; };
+    const keys = [];
+    for (let k = PV.lo; k <= PV.hi; k++) {
+      const major = place(k);
+      [false, true].forEach((m) => {
+        const t = m ? relMinor(major) : major;
+        keys.push({ k, tonic: t, minor: m, name: keyName(t, m), home: t === home && m === minor, picked: !!pick && pick[0] === t && pick[1] === m });
+      });
+    }
+    const pivots = other ? Theory.sharedChords(home, minor, other[0], other[1]).map(([r, k]) => ({ chord: [r, k], name: names[r] + PV_SUFFIX[k],
+      here: Theory.numeral(r, k, home), there: Theory.numeral(r, k, other[0]),
+      seq: [[home, minor ? "m" : ""], [r, PV_SHAPE[k]], [Theory.up(other[0], FIFTH), ""], [other[0], other[1] ? "m" : ""]] })) : [];
+    let say = GuideSite.t("Tap another key: the chords it shares with home light up.");
+    if (other) {
+      const v = { home: wordsOf(home, minor), key: wordsOf(other[0], other[1]), n: pivots.length, chords: list(pivots.map((p) => p.name)),
+        places: Math.abs(Theory.keyMove(home, minor, other[0], other[1])) };
+      say = v.places === 0 ? GuideSite.t("{key} has the same seven notes as {home}: all seven chords are pivots.", v)
+        : v.n ? (v.places === 1 ? GuideSite.t("{home} and {key} share {n} chords: {chords}. The window slides {places} place.", v)
+          : GuideSite.t("{home} and {key} share {n} chords: {chords}. The window slides {places} places.", v))
+          : GuideSite.t("{home} and {key} share no chord: the window slides {places} places, past the last pivot.", v);
+    } else if (pick) say = GuideSite.t("{key} is home: tap another key.", { key: wordsOf(home, minor) });
+    return { notes, tris, keys, pivots, say, homeSpan: span((t) => t.a), otherSpan: span((t) => t.b),
+      homeName: keyName(home, minor), otherName: other ? keyName(other[0], other[1]) : "" };
+  }
+  function drawPivots(svgEl, f) {
+    let out = "";
+    for (const t of f.tris) {
+      out += `<polygon points="${t.points}" class="tr pv-tri${t.chord[1] === "min" ? " min" : ""}${t.a ? " a" : ""}${t.b ? " b" : ""}" data-chord="${t.id}" role="button" tabindex="0" ` +
+        `aria-label="${Util.esc(GuideSite.t("{chord}: hear it", { chord: t.name }))}"/>` +
+        `<text x="${t.cx}" y="${t.cy}" text-anchor="middle" dominant-baseline="central" class="pv-name">${Util.esc(t.name)}</text>`;
+    }
+    for (const n of f.notes) out += `<text x="${n.at[0]}" y="${n.at[1] + (n.at[1] === PV.y0 ? -8 : 14)}" text-anchor="middle" class="kn-small">${Util.esc(n.name)}</text>`;
+    const bracket = (sp, y, dy, cls, label) => (sp ? `<path d="M${sp[0]},${y + dy} V${y} H${sp[1]} V${y + dy}" class="pv-win ${cls}"/>` +
+      `<text x="${(sp[0] + sp[1]) / 2}" y="${y - dy * 0.6}" text-anchor="middle" class="pv-lab ${cls}">${Util.esc(label)}</text>` : "");
+    out += bracket(f.homeSpan, PV.y0 + PV.h + 24, -6, "a", f.homeName) + bracket(f.otherSpan, PV.y0 - 22, 6, "b", f.otherName);
+    svgEl.innerHTML = `<title>${GuideSite.t("A strip of the Tonnetz along the line of fifths: the home key's six triads in a row, the other key's six, and the pivot chords both hold; tap a triangle to hear it")}</title>` + out;
+    homeMarks(svgEl);
+  }
+  const pv = { pick: null, fig: null };
+  const pvSvg = document.getElementById("pv-svg"), pvKeys = document.getElementById("pv-keys"), pvList = document.getElementById("pv-list");
+  // The chord playing lit on the strip (.snd) and its button, nothing else changed; null: none
+  function pvLight(id, i) {
+    pvSvg.querySelectorAll(".pv-tri").forEach((el) => el.classList.toggle("snd", el.dataset.chord === id));
+    pvList.querySelectorAll("[data-pv]").forEach((b) => { const on = +b.dataset.pv === i; b.classList.toggle("now", on); b.setAttribute("aria-pressed", String(on)); });
+  }
+  function renderPivots() {
+    pv.fig = pivotFigure(g.tonic, g.minor, pv.pick);
+    drawPivots(pvSvg, pv.fig);
+    document.getElementById("pv-say").textContent = pv.fig.say;
+    const cell = (c) => `<button type="button" class="kn-cell${c.picked ? " now" : ""}${c.home ? " home" : ""}" data-key="${c.tonic}${c.minor ? "m" : "M"}" aria-pressed="${c.picked}" ` +
+      `aria-label="${Util.esc(GuideSite.t("{key}: pick it", { key: keyWords(c.tonic, c.minor) }))}">${Util.esc(c.name)}<small>${signed(c.k, 0)}</small></button>`;
+    pvKeys.innerHTML = [false, true].map((m) => `<div class="pv-row">${pv.fig.keys.filter((c) => c.minor === m).map(cell).join("")}</div>`).join("");
+    pvList.innerHTML = pv.fig.pivots.map((p, i) => `<button type="button" class="kn-cell pv-pivot" data-pv="${i}" data-seq aria-pressed="false" ` +
+      `aria-label="${Util.esc(GuideSite.t("{chord}, {here} in the home key and {there} in the other: play the way in through it", { chord: p.name, here: p.here, there: p.there }))}">${Util.esc(p.name)}<small>${Util.esc(p.here)} → ${Util.esc(p.there)}</small></button>`).join("");
+  }
+  const pvFig = document.getElementById("pv-fig");
+  pvFig.addEventListener("click", (e) => {
+    const key = e.target.closest("[data-key]");
+    if (key) {
+      const c = pv.fig.keys.find((x) => `${x.tonic}${x.minor ? "m" : "M"}` === key.dataset.key);
+      stopExtra();
+      pv.pick = [c.tonic, c.minor];
+      renderPivots();
+      sound(chordObj([c.tonic, c.minor ? "m" : ""]), modeKey(c.tonic, c.minor ? "minor" : "major"));
+      return;
+    }
+    const tri = e.target.closest(".pv-tri");
+    if (tri) {
+      const t = pv.fig.tris.find((x) => x.id === tri.dataset.chord);
+      stopExtra();
+      sound(chordObj([t.chord[0], PV_SHAPE[t.chord[1]]]), modeKey(g.tonic, g.minor ? "minor" : "major"));
+      return;
+    }
+    const b = e.target.closest("[data-pv]");
+    if (b) {
+      const i = +b.dataset.pv;
+      if (g.extra && g.extra.pivot === i + 1) { stopExtra(); return; }
+      const p = pv.fig.pivots[i], [t, m] = pv.pick;
+      const keyOf = (s) => (s < 2 ? modeKey(g.tonic, g.minor ? "minor" : "major") : modeKey(t, m ? "minor" : "major"));
+      const steps = p.seq.map((c, s) => ({ s, chord: chordObj(c), key: keyOf(s), id: c[1] === "m" ? `${c[0]}m` : c[1] === "" ? `${c[0]}M` : null }));
+      playSeq(steps, false, (st) => pvLight(st.id, i), () => pvLight(null, -1));
+      g.extra.pivot = i + 1;
+    }
+  });
+  pvFig.addEventListener("keydown", (e) => {
+    if (e.target.closest(".pv-tri") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+
+  // A new key: no key picked, the grids drawn again round the new home key; figure 4 picks the key a place to the
+  // sharp side, so that its pivots show at once
   function keyChanged() {
     kn.pick = null;
     renderNear();
+    const p = Theory.up(Theory.keyParent(g.tonic, g.minor), FIFTH);
+    pv.pick = g.minor ? [relMinor(p), true] : [p, false];
+    renderPivots();
+    const wrap = pvSvg.parentNode;   // a phone shows part of the strip: the home key's window in the middle
+    wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
   }
   g.onKey(keyChanged);
   keyChanged();

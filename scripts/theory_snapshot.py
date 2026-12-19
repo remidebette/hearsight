@@ -271,6 +271,7 @@ import math
 import multiprocessing
 import os
 import random
+from fractions import Fraction
 import subprocess
 import sys
 import tempfile
@@ -289,9 +290,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import search_memo  # noqa: E402
 
 search_memo.keep()
-from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, harmony_tree, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
-                      offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
+                      offchord, pads, pitch, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
                       variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.webui import events  # noqa: E402
@@ -319,6 +320,8 @@ def plain(x):
         return str.__str__(x)  # a str subclass (Enum, Literal alias) stores its value
     if isinstance(x, (int, np.integer)):
         return int(x)
+    if isinstance(x, Fraction):
+        return str(x)
     if isinstance(x, (float, np.floating)):
         return round(float(x), 12) + 0.0  # + 0.0: no -0.0
     if dataclasses.is_dataclass(x) and not isinstance(x, type):
@@ -500,6 +503,23 @@ def shares(n, seed):
         total = sum(w)
         out.append(np.array([v / total for v in w]))
     return out
+
+
+def snap_scale_network():
+    sn = scale_network
+    places = [(p,) for p in sn.PLACES]
+    held = [(sn.notes(p), at) for p in sn.PLACES[::7] for at in range(12)] + [(frozenset({0, 1, 2, 3, 4, 5, 6}), 0)]
+    return {"scale_network.notes": table(places, sn.notes), "scale_network.home": table(places, sn.home),
+            "scale_network.mode_steps": table(itertools.product(sn.FAMILIES, range(7)), sn.mode_steps),
+            "scale_network.mode_name": table(places, sn.mode_name),
+            "scale_network.brightness": table(itertools.product(sn.FAMILIES, range(7)), sn.brightness),
+            "scale_network.brighter": table([(f,) for f in sn.FAMILIES], sn.brighter),
+            "scale_network.place_of": table(held, sn.place_of),
+            "scale_network.degree_move": table(itertools.product(sn.PLACES, (1, -1, 3)), sn.degree_move),
+            "scale_network.transpose": table(itertools.product(sn.PLACES, (7, 5, 1)), sn.transpose),
+            "scale_network.one_note": table(places, sn.one_note),
+            "scale_network.home_chord": table(places, sn.home_chord),
+            "scale_network.notes_changed": table(itertools.product(sn.PLACES[::5], sn.PLACES[::11]), sn.notes_changed)}
 
 
 def snap_scales():
@@ -1828,6 +1848,32 @@ def snap_best():
             "pads.later settings": later_settings()}
 
 
+def snap_harmony_tree():
+    """Harmony trees (harmony_tree.py) on made-up sequences: strengths of made-up lengths, the three cheapest trees (as
+    brackets, cost and rules) in two keys, on 12, 19 and 31 notes, with the default costs, no rhythm and the rhythm
+    alone, some chords unread."""
+    w, ht = waiting, harmony_tree
+    pool = [w.Chord(p, f, v) for p in (-4, -2, -1, 0, 1, 2, 3, 5)
+            for f, v in (("maj", ""), ("maj", "7"), ("min", "m7"), ("dim", "ø7"))] + [None]
+    rng = random.Random(5)
+    seqs = [[rng.choice(pool) for _ in range(rng.randint(1, 9))] for _ in range(24)]
+    lengths = [[Fraction(rng.choice([2, 4, 4, 8, 6])) for _ in s] for s in seqs]
+
+    def read(cs, beats, key, cl, costs):
+        strong = ht.strengths(beats, Fraction(4))
+        names = [f"c{i}" for i in range(len(cs))]
+        return [strong] + [[t.text(names), round(t.cost, 9), [p.why for p in t.parts()]]
+                           for t in ht.trees(cs, strong, key, cl, False, costs)]
+    every = [ht.Costs(), ht.Costs(rhythm=0.0), ht.Costs(unexplained=1.0)]
+    return {
+        "harmony_tree.strength": table([(Fraction(o), Fraction(b)) for o in (0, 2, 3, 4, 8, 12, 16, 32, 64, 128, 6) for b in (3, 4)],
+                                       ht.strength),
+        "harmony_tree.trees": table([(cs, bs, k, cl, co) for cs, bs in zip(seqs, lengths, strict=True)
+                                     for k in (w.Key(0, "major"), w.Key(3, "minor")) for cl in w.CLOCKS.values()
+                                     for co in every[:: 1 if cl.n == 12 else 3]], read),
+    }
+
+
 def snap_waiting():
     """Chords left waiting (waiting.py) on made-up chords: the rules on pairs of a pool of chords in two keys, the piles
     and the next chords after made-up progressions, loops' rings and homes, endings, names and spellings, on 12, 19 and
@@ -2045,7 +2091,7 @@ def snap_modes():
     pairs = [(h, hm, t, m) for h, hm in homes for t in range(12) for m in (False, True)]
     out["modes.key_scale"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_scale)
     out["modes.key_parent"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_parent)
-    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation):
+    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation, modes.shared_chords):
         out[f"modes.{f.__name__}"] = table(pairs, f)
     # the chords listed with each scale shown (scales.shown) on every tonic, in a minor and a major key, and with an
     # added note that is not the leading tone or with the leading tone in the scale itself
@@ -3333,7 +3379,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

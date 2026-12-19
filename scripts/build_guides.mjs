@@ -1,5 +1,5 @@
 // The guides (the journey's pages docs/start.html, notes.html, chords.html, loops.html, keys.html, moves.html,
-// change.html, shapes.html, otherkeys.html, chains.html, then the sketchpad sketch.html and layouts.html) built as one standalone HTML file each, for
+// change.html, shapes.html, otherkeys.html, chains.html, then the sketchpad sketch.html, the harmony trees tree.html and layouts.html) built as one standalone HTML file each, for
 // publishing or reading opened from disk: their stylesheets (hearsight/webui/tokens.css, docs/guide.css, the theory
 // pages' theory_pages.css), their classic scripts (guide_site.js, guide_theory.js, guide_sound.js, guide_exquis.js,
 // the theory pages' theory_pages.js) and their modules (the music theory, util.js, the notes' player, the instrument
@@ -18,15 +18,15 @@
 // three), as for a served guide, a classic script a page opened from disk may load. Inlined, each guide would carry
 // all three, read on opening even when nothing is played. When out/guide_sounds/ holds them (guide_sounds.py's
 // default), they are copied to sounds/ beside the built guides; without them the guides fetch the soundfont's site,
-// else play the synth.
+// else are silent and say so.
 //
-// Limits: the smplr trial (?sound-engine=smplr) imports smplr's copy from beside the page, not carried: the synth
-// plays there. The guides' links to the app (its menu, the live listener and study mode in the Tools menu) lead nowhere
+// Limits: the smplr trial (?sound-engine=smplr) imports smplr's copy from beside the page, not carried: they
+// are silent there. The guides' links to the app (its menu, the live listener and study mode in the Tools menu) lead nowhere
 // from disk, as on any copy outside the app: docs/guide.css hides them there and shows the line that says they need the
 // program, its link to the README (../README.md#setup, beside a copy of the repository only).
 //
 // Usage:
-//   npm run guides                                  # out/guides/start.html ... chains.html, sketch.html, layouts.html, proofs.html,
+//   npm run guides                                  # out/guides/start.html ... chains.html, sketch.html, tree.html, layouts.html, proofs.html,
 //                                                   # theory.html, architecture.html, scoring.html, live.html (+ sounds/)
 //   npm run site                                    # the public site, out/site/ (--site: publicPage below, index.html),
 //                                                   # then scripts/site_check.py on it
@@ -43,7 +43,7 @@ import { LANGS, dictionary, translatePage, translateText } from "./i18n.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
 export const PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
-  "otherkeys.html", "chains.html", "sketch.html", "layouts.html"];
+  "otherkeys.html", "chains.html", "sketch.html", "tree.html", "scales.html", "layouts.html"];
 // No module to bundle: their stylesheets and classic scripts inline, nothing else (the technical pages of the Tools
 // menu and the live listener's page of the public site among them)
 export const PLAIN = ["proofs.html", "theory.html", "architecture.html", "scoring.html", "live.html"];
@@ -301,5 +301,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { built, sounds } = await (site ? buildSite(out) : buildGuides(out));
   for (const [page, size] of built) console.log(`${join(out, page)}  ${(size / 1024).toFixed(1)} KB`);
   console.log(sounds.length ? `samples beside them: sounds/${sounds.join(", sounds/")}`
-    : "no samples beside them (uv run scripts/guide_sounds.py, then build again): the soundfont's site, else the synth");
+    : "no samples beside them (uv run scripts/guide_sounds.py, then build again): the soundfont's site, else no sound");
 }

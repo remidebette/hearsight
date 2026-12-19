@@ -295,7 +295,7 @@ one for how near another key is (KeyNear.lean):
   keynear.tsv  a home key's tonic and minor, another key's tonic and minor, the places its window moves on the
                line of fifths (`keyMove`), the notes shared (`sharedNotes`), Lerdahl's printed distance
                (`lerdahlDistance`, "-" where none is printed), the correlation Cohn quotes in thousandths
-               (`kkCorrelation`, "-")       for the 24 x 24 pairs of keys
+               (`kkCorrelation`, "-"), the pivot chords (`sharedChords`)       for the 24 x 24 pairs of keys
 
 one for Tagg's positions (Positions.lean), on loops of up to four chords over five roots:
 
@@ -1355,7 +1355,7 @@ def pentatonicTable : String := String.join <| LineOfFifths.pentatonicTriads.map
 def keyNearTable : String := String.join <| allPCs.flatMap fun h => [false, true].flatMap fun hm =>
   allPCs.flatMap fun t => [false, true].map fun m =>
     let opt := fun (o : Option Nat) => match o with | some v => toString v | none => "-"
-    s!"{h}\t{boolText hm}\t{t}\t{boolText m}\t{KeyNear.keyMove h hm t m}\t{KeyNear.sharedNotes h hm t m}\t{opt (KeyNear.lerdahlDistance h hm t m)}\t{opt (KeyNear.kkCorrelation h hm t m)}\n"
+    s!"{h}\t{boolText hm}\t{t}\t{boolText m}\t{KeyNear.keyMove h hm t m}\t{KeyNear.sharedNotes h hm t m}\t{opt (KeyNear.lerdahlDistance h hm t m)}\t{opt (KeyNear.kkCorrelation h hm t m)}\t{" ".intercalate ((KeyNear.sharedChords h hm t m).map chordText)}\n"
 
 /-- The page's pairs of loops: the name, the verse's numerals and the chorus' . -/
 def sectionPairsTable : String := String.join <| LineOfFifths.sectionPairs.map fun p => s!"{p.1}\t{p.2.1}\t{p.2.2}\n"

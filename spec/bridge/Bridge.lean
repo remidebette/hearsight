@@ -1,7 +1,8 @@
 import MusicSpec
 import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import MusicConjectures.Loops
-import MusicConjectures.GreedyParse
+import MusicConjectures.Harmony.Loops
+import MusicConjectures.Grammar.GreedyParse
+import MusicConjectures.Harmony.Pivots
 
 /-!
 # Bridge: Hearsight's spec and the general theorems of music-conjectures
@@ -25,6 +26,10 @@ definitions proved on in music-conjectures, so the general theorems there apply 
   rules (`waiting_greedy_sound`, `waiting_greedy_complete`). Hearsight's rules are not music-conjectures'
   `ProgressionClock.depRel` (fewer qualities; IV and ♭VI before V of any family), so the theorems about those rules'
   endings are not carried over here.
+* **Pivot chords.** The triads two keys share (`KeyNear.sharedChords`, Other keys' pivot chords) are as many as
+  music-conjectures' count of placements two windows of seven fifths share (`Pivots.shared` on the clock of 12, the
+  window moved by `KeyNear.keyMove`): `pivots_agree`. Its general count, `Pivots.card_shared`, says why: a chord of
+  width `w` on the chain of fifths lies at `7 - w - k` places of both windows `k` places apart.
 -/
 
 namespace Bridge
@@ -114,5 +119,12 @@ theorem waiting_greedy_complete (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bo
     {cs : List Waiting.Chord} (d : Pile.Derives (waits cl k pop) t cs) :
     cs.foldl (fun p x => Waiting.push cl k pop x p) [] = [t] := by
   rw [waiting_pile_eq]; exact Pile.greedy_complete _ d
+
+/-- Hearsight's pivot chords, counted from the two keys' triads, are music-conjectures' count of shared placements of
+    the major, minor and diminished triads on the chain of fifths, for the window moved by `keyMove` (read round the
+    clock of 12), for every pair of the 24 keys. -/
+theorem pivots_agree : ∀ h : PC, ∀ hm : Bool, ∀ t : PC, ∀ m : Bool,
+    (KeyNear.sharedChords h hm t m).length = Pivots.shared 12 7 Pivots.triads ((KeyNear.keyMove h hm t m) % 12).toNat := by
+  decide +kernel
 
 end Bridge

@@ -36,9 +36,6 @@ fr: ◀ Plus sombre
 en: Brighter ▶
 fr: Plus clair ▶
 
-en: Play the scale
-fr: Jouer la gamme
-
 en: The line of fifths round the home note, the mode's window of seven and its centre of gravity
 fr: La ligne des quintes autour de la tonique, la fenêtre de sept notes du mode et son centre de gravité
 
@@ -83,6 +80,9 @@ fr: <strong>Les modes qu’on rencontre.</strong> Dans le rock, surtout les quat
 
 en: <strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against major: brighter, or only stranger?
 fr: <strong>Écoute</strong> (écouté : chaque pas s’assombrit, du lydien au locrien) : sur un C tenu, joue majeur, mixolydien, dorien, puis mineur. Chaque pas te paraît-il plus sombre ? Puis compare lydien et majeur : plus lumineux, ou juste plus étrange ?
+
+en: Beyond these seven: melodic minor, harmonic minor and harmonic major have seven modes each, their scales reached from the seven above by moving one note a half step. Walk them in <a href="scales.html">the scale network</a>.
+fr: Au-delà de ces sept : le mineur mélodique, le mineur harmonique et le majeur harmonique ont chacun sept modes, et on rejoint leurs gammes depuis les sept d’ici en déplaçant une note d’un demi-ton. Parcours-les dans <a href="scales.html">le réseau des gammes</a>.
 
 en: More: the line of fifths, a mode and its centre of gravity
 fr: Pour aller plus loin : la ligne des quintes, un mode et son centre de gravité

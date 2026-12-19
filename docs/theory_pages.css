@@ -672,6 +672,30 @@ details.more[open] > summary { margin-bottom: 6px; }
 .kn-cell:focus-visible { outline: 2px solid var(--shared); outline-offset: 2px; }
 .kn-table td, .kn-table th { padding: 3px 6px; }
 .kn-table tr.on td { background: var(--band-soft); }
+/* Pivot chords (docs/otherkeys.html #pv-fig): a strip of the Tonnetz, the home key's triangles .a, the other key's .b,
+   the pivots both (.a.b); the window of each key bracketed (.pv-win), the chord playing .snd; the keys to pick and the
+   pivots as .kn-cell buttons */
+.pv-wrap { overflow-x: auto; }   /* on a phone the strip keeps a size to read and tap, and scrolls sideways */
+.pv-wrap svg { display: block; width: 100%; min-width: 560px; max-width: 640px; height: auto; margin: 4px auto; }
+.pv-wrap .pv-tri { fill: var(--bg); stroke: var(--line); stroke-width: 1; cursor: pointer; }
+.pv-wrap .pv-tri.a { fill: var(--page-soft); stroke: var(--page); stroke-width: 1.6; }
+.pv-wrap .pv-tri.b { fill: var(--shared-soft); stroke: var(--shared); stroke-width: 1.6; }
+.pv-wrap .pv-tri.a.b { fill: var(--band-soft); stroke: var(--band); stroke-width: 2.4; }
+.pv-wrap .pv-tri.snd { stroke: var(--ink); stroke-width: 3.4; }
+.pv-wrap .pv-tri:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.4; }
+.pv-wrap .pv-name { font-size: 11px; fill: var(--ink); pointer-events: none; }
+.pv-wrap .pv-win { fill: none; stroke-width: 2; }
+.pv-wrap .pv-win.a, .pv-wrap .pv-lab.a { stroke: var(--page); }
+.pv-wrap .pv-win.b, .pv-wrap .pv-lab.b { stroke: var(--shared); }
+.pv-wrap .pv-lab { font-size: 11px; fill: var(--ink); stroke: none; }
+.pv-sw-a { background: var(--page-soft); border: 2px solid var(--page); }
+.pv-sw-b { background: var(--shared-soft); border: 2px solid var(--shared); }
+.pv-sw-ab { background: var(--band-soft); border: 2.4px solid var(--band); }
+.pv-keys { display: grid; gap: 6px; margin: 6px 0; }
+.pv-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 34em; }
+.pv-keys .kn-cell.home { border-color: var(--keys); }
+.pv-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pv-list .kn-cell { min-width: 4.5em; }
 .ks-wrap .ks-win { fill: var(--band-soft); stroke: var(--band); stroke-width: 1.6; }
 .ks-wrap .ks-cell circle { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
 .ks-wrap .ks-cell text { font-size: 13px; fill: var(--muted); }

@@ -150,7 +150,7 @@ the octave, quarter tones).
   `spec/lean/README.md`) so a later move to it is mechanical. Adding Mathlib is a download of
   several GB: ask first, and put that work in a second, optional Lean project.
 - **Checks before and after** a change to theory code: `scripts/quick_check.py` (about 30 s, no
-  GPU) runs 14 checks: `scripts/types_test.py`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
+  GPU) runs 15 checks: `scripts/types_test.py`, `scripts/theory_props_test.py`, `scripts/spec_test.py`,
   `scripts/theory_libs_test.py`, the loop shape and scale tests and `scripts/theory_snapshot.py
   --check` (behaviour unchanged, or each difference explained, then `--accept`: the digests file
   changes in the same commit as the behaviour), `scripts/theory_js_test.py` (the browser's music theory,
@@ -158,7 +158,8 @@ the octave, quarter tones).
   `index.html`, `exquis_pads.js` and the panel's host and link: numerals, pads, chord triangles, the Exquis lights, the pop-out), `scripts/exquis_files_test.py` (the files in
   `exquis/`), `scripts/guide_page_test.py` (the chord moves guide's own JavaScript in Node against
   `hearsight/moves.py`), `scripts/sketch_page_test.py` (the sketchpad's music logic, `docs/sketch.html`, in Node
-  against the Python), `scripts/npm_test.py` (TypeScript over the browser files and the Vitest tests, among them
+  against the Python), `scripts/tree_page_test.py` (the harmony trees page's logic, `docs/tree.html`, in Node against
+  `hearsight/harmony_tree.py`), `scripts/npm_test.py` (TypeScript over the browser files and the Vitest tests, among them
   the order of notions along the guides, `scripts/term_order.test.mjs`: a ratchet against `scripts/term_order_baseline.json`,
   lowered with `node scripts/term_order.mjs --accept` once a page uses fewer notions before their tab,
   `theory.js` against tonal and the elements `<exquis-view>` and `<instrument-panel>` in happy-dom; needs `npm ci` once) and `scripts/scorer_snapshot.py --check` (the scorers on made-up
@@ -168,7 +169,7 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1043 mistakes, about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1065 mistakes, about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules

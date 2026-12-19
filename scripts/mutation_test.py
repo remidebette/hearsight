@@ -66,7 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "out" / "mutation"  # the copies tree1, tree2, ... and the Lean tables they share
 TABLES = WORK / "spec"
 CHECKS = ("types", "properties", "spec", "libraries", "loop shape", "scale", "snapshot", "theory js", "page", "exquis", "guide",
-          "sketch", "npm")
+          "sketch", "tree", "npm")
 LINKED = ("spec", "node_modules")  # folders each copy links to rather than copies
 CHECK = re.compile(r"^(ok|FAIL)\s+(" + "|".join(CHECKS) + r")\b", re.M)
 JOBS = 8  # copies at once by default: 4 took 7.9 min for 100 mistakes, 8 took 6.1, 12 no less (6.2): the CPU is full
@@ -481,9 +481,13 @@ MUTANTS = [
      "a note sent to the MIDI synth also plays on the instruments: every note twice"),
     ("docs/guide_sound.js", "GuideTheory.ready.then(loaded)", "Promise.resolve(null)",
      "the guides never wait for the shared player their loader imports: every guide is silent"),
-    ("docs/guide_sound.js", "const sampled = !!ins && got !== null && player.has(ins, notes);", "const sampled = !!ins && player.has(ins, notes);",
-     "a guide's chord asked for on the synth (got null) plays its samples"),
-    ("docs/guide_sound.js", "sample: sampled ? gain * LEVEL[name][bass ? 0 : 1] : 0", "sample: sampled ? gain * LEVEL[name][bass ? 1 : 0] : 0",
+    ("docs/guide_sound.js", "if (!ins || player.has(ins, notes)) play();", "if (true) player.has(ins, notes) ? play() : notes.forEach((m, i) => player.play(null, m, 1, level(!i)));",
+     "a guide's chord whose samples are not there yet plays on the simple synth, which was not chosen"),
+    ("docs/guide_sound.js", "if (ok && mine === turn) play();", "if (ok) play();",
+     "a guide's chords struck while the samples load all sound at once when they come, stopped ones too"),
+    ("docs/guide_sound.js", "    if (instrumentOf(name).state === \"failed\") player.retry();\n", "",
+     "a guide whose instrument failed once stays silent until the page is loaded again"),
+    ("docs/guide_sound.js", "sample: ins ? gain * LEVEL[name][bass ? 0 : 1] : 0", "sample: ins ? gain * LEVEL[name][bass ? 1 : 0] : 0",
      "a guide's sampled chord has its bass softer than the other notes"),
     ("docs/guide_sound.js", "    else if (W) say(t(\"The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.\"));\n", "",
      "a guide whose shared player is missing is silent and says nothing"),
@@ -703,10 +707,9 @@ MUTANTS = [
      "a built guide looks for the panel's files beside it, which are not there: no on-screen Exquis from disk"),
     ("scripts/build_guides.mjs", '.replace(/<script src="([^":]+)"><\\/script>/g,', '.replace(/<script source="([^":]+)"><\\/script>/g,',
      "the built guides still load guide_theory.js, guide_sound.js and guide_exquis.js beside them: not one file"),
-    ("scripts/build_guides.mjs", "`<html${attrs} data-guide-bundle>`", "`<html${attrs}>`",
+    ("scripts/build_guides.mjs", "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs} data-guide-bundle>`)",
+     "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs}>`)",
      "the built guides are not marked: their loader imports from beside them and finds nothing"),
-    ("scripts/build_guides.mjs", "emptyOutDir: false, cssMinify: false,", "emptyOutDir: false,",
-     "the built guides' styles rewritten by Vite's minifier (its own variables added, the comments gone)"),
     # The player of the seven modes in one sweep, in the layouts guide (from 283)
     ("docs/layouts.html", "PLACE = SWEEP.places.find((pl) => !pl.missing.length);", "PLACE = SWEEP.places[0];",
      "the sweep played from pad 0, where two of the Lydian's notes are on no pad: the pads lit are not the notes heard"),
@@ -2710,6 +2713,30 @@ MUTANTS = [
      "the moves guide: the choice of piano or Tonnetz not kept for the next visit"),
     ("hearsight/webui/sound.js", "    if (cents) src.playbackRate.value = 2 ** (cents / 1200);", "    if (cents) src.playbackRate.value = 2 ** (cents / 100);",
      "a note between two MIDI numbers retuned by semitones where it means cents: 19 and 31 notes far out of tune"),
+    # Harmony trees (harmony_tree.py) and their port (theory.js)
+    ("hearsight/harmony_tree.py", "                if size > 2:\n                    pay += costs.rhythm",
+     "                if size > 1:\n                    pay += costs.rhythm", "the rhythm paid on parts of two chords too"),
+    ("hearsight/harmony_tree.py", "                pay = costs.rule if why else costs.unexplained", "                pay = costs.rule",
+     "a cut no rule explains as cheap as an explained one"),
+    ("hearsight/harmony_tree.py", "    while m % 2 == 0 and v < STRONGEST:", "    while m % 2 == 0 and v <= STRONGEST:",
+     "the first bar stronger than the rates go"),
+    ("hearsight/harmony_tree.py", "top = max(strong[lo + 1:hi])", "top = max(strong[lo:hi])",
+     "the part's first chord counted as a place it could be cut at"),
+    ("hearsight/harmony_tree.py", "why = waiting.dep(y, head, key, clock, pop)", "why = waiting.dep(head, y, key, clock, pop)",
+     "the head read as waiting for the chord before the cut"),
+    ("hearsight/webui/theory.js", "if (size > 2) pay += costs.rhythm", "if (size > 1) pay += costs.rhythm",
+     "the port: the rhythm paid on parts of two chords too"),
+    ("hearsight/webui/theory.js", "HT.rhythm[Math.min(top - strong[cut], HT.strongest)]", "HT.rhythm[Math.min(top - strong[cut - 1], HT.strongest)]",
+     "the port: the strength of the chord before the cut used"),
+    ("hearsight/webui/theory.js", "while (m % 2 === 0 && v < HT.strongest)", "while (m % 2 === 0 && v <= HT.strongest)",
+     "the port: the first bar stronger than the rates go"),
+    ("docs/tree.html", "const costs = (on) => ({ ...COSTS, rhythm: on ? COSTS.rhythm : 0 });",
+     "const costs = (on) => ({ ...COSTS, rhythm: COSTS.rhythm });", "the harmony trees page: the rhythm switch does nothing"),
+    ("docs/tree.html", "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), st.meter);",
+     "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), 4);", "the harmony trees page: bars of 3 beats read as 4"),
+    ("docs/tree.html", "      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "      for (const p of joins) out.arcs.push({ p, a: mid(p.lo), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "the harmony trees page: an arc drawn from the part's first chord, not the one that waits"),
     # Chords left waiting (waiting.py), its port (theory.js) and the sketchpad's What waits
     ("hearsight/waiting.py", 'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, -6)}',
      'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, 6)}',
@@ -2806,6 +2833,27 @@ MUTANTS = [
     ("hearsight/keypath.py", "        gated = costs.arrival_gate > 0 and bool(chords) and sum(h.sure for h in chords) / len(chords) < costs.arrival_gate",
      "        gated = costs.arrival_gate > 0 and bool(chords) and min(h.sure for h in chords) < costs.arrival_gate",
      "the arrival gate shut by one unsure beat, not by the stretch's mean"),
+    # Pivot chords (modes.shared_chords, theory.js's sharedChords, docs/otherkeys.html's figure 4)
+    ("hearsight/modes.py", "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c in other]",
+     "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c not in other]", "the pivots the chords the other key lacks"),
+    ("hearsight/modes.py", "    other = chords_on(tonic, MINOR if minor else MAJOR)\n    return [c for c",
+     "    other = chords_on(tonic, MAJOR)\n    return [c for c", "a minor key's pivots read in its parallel major"),
+    ("hearsight/webui/theory.js", "other.some(([r2, k2]) => r2 === r && k2 === k)", "other.some(([r2]) => r2 === r)",
+     "the browser's pivots matched by root alone: E major taken for Em"),
+    ("docs/otherkeys.html", '[r, PV_SHAPE[k]], [Theory.up(other[0], FIFTH), ""]', '[r, PV_SHAPE[k]], [Theory.up(home, FIFTH), ""]',
+     "the way in through a pivot plays the home key's V, not the new key's"),
+    ("docs/otherkeys.html", "    const other = pick && !(pick[0] === home && pick[1] === minor) ? pick : null;", "    const other = pick;",
+     "home picked as the other key: its seven chords offered as pivots with itself"),
+    ("docs/otherkeys.html", "if (j < PV.jhi) notes.push({ pc: place(j + 4)", "if (j < PV.jhi) notes.push({ pc: place(j + 3)",
+     "the strip's upper row a minor third above the lower, not a major third: its triangles no triads"),
+    ("hearsight/scale_network.py", "for d in (HALF_STEP, interval(-HALF_STEP)):", "for d in (HALF_STEP,):",
+     "the scale network moves a note only up, never down"),
+    ("hearsight/scale_network.py", "reached = place_of(held - {x} | {y}, y if x == at else at)", "reached = place_of(held - {x} | {y}, at)",
+     "a one-note move that moves home loses it"),
+    ("hearsight/webui/theory.js", "for (const d of [1, -1]) {", "for (const d of [1]) {",
+     "the browser's scale network moves a note only up"),
+    ("hearsight/webui/theory.js", "scaleNetwork.brightness(family, a) - scaleNetwork.brightness(family, b) || a - b", "a - b",
+     "the browser lists a family's modes by degree, not from dark to bright"),
 ]
 
 
@@ -2818,10 +2866,10 @@ def remove_copy(copy):
     shutil.rmtree(copy, ignore_errors=True)
 
 
-# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
+# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the harmony trees, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
-GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
+               "otherkeys.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "tree.html", "scales.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):
