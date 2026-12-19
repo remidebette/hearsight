@@ -93,6 +93,12 @@ fr: L’écoute en direct et le mode étude demandent le programme sur un ordina
 en: Sketchpad
 fr: Atelier
 
+en: Harmony trees
+fr: Arbres harmoniques
+
+en: Scale network
+fr: Réseau des gammes
+
 en: Exquis layouts
 fr: Grilles Exquis
 
@@ -128,6 +134,9 @@ fr: Précédent et suivant
 
 en: not yet heard
 fr: à écouter
+
+en: Play the scale
+fr: Jouer la gamme
 
 en: B♭ minor
 fr: B♭ mineur
@@ -176,6 +185,9 @@ fr: Mesurer
 
 en: Half steps
 fr: Demi-tons
+
+en: Play
+fr: Jouer
 
 js: Hearsight, guides to learn to write music by ear and by shape.
 fr: Hearsight, des guides pour apprendre à composer à l’oreille et par les formes.
@@ -237,8 +249,8 @@ fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide res
 js: Loading the {label}…
 fr: Chargement du son « {label} »…
 
-js: The {label} could not be loaded: the simple synth plays.
-fr: Le son « {label} » n’a pas pu être chargé : le synthé simple joue à sa place.
+js: The {label} could not be loaded: try again, or choose another sound in the Sound menu.
+fr: Le son « {label} » n’a pas pu être chargé : réessaie, ou choisis un autre son dans le menu Son.
 
 js: Sound
 fr: Son
@@ -801,6 +813,12 @@ fr: Preuves
 js: Sketchpad
 fr: Atelier
 
+js: Harmony trees
+fr: Arbres harmoniques
+
+js: Scale network
+fr: Réseau des gammes
+
 js: Exquis layouts
 fr: Grilles Exquis
 
@@ -1085,6 +1103,12 @@ fr: Quelles règles de théorie musicale sont vérifiées par ordinateur en Lean
 
 js: Write a chord loop on the Tonnetz or by name, hear it, and try variations.
 fr: Écris ta boucle sur le Tonnetz ou au clavier, écoute-la tourner et teste des variations.
+
+js: See which chord waits for which: a chord progression drawn as a tree, its strong bars helping choose it.
+fr: Vois quel accord en attend un autre : une grille dessinée en arbre, ses mesures fortes aidant à le choisir.
+
+js: Move between 336 seven-note modes one note at a time: Tymoczko's network of diatonic, melodic and harmonic scales.
+fr: Circule parmi 336 modes de sept notes, une note à la fois : le réseau de Tymoczko des gammes diatoniques, mélodiques et harmoniques.
 
 js: Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.
 fr: Compare les grilles Exquis droite et Tonnetz inclinée, leurs formes d’accords et leurs progressions.

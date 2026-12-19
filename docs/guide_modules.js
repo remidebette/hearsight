@@ -9,7 +9,7 @@
    Not loaded by a served guide.
 
    Limits: the player's smplr trial (?sound-engine=smplr) imports smplr's copy from beside the page, which the built
-   file does not carry: there it plays the synth. */
+   file does not carry: there it is silent. */
 import * as Util from "../hearsight/webui/util.js";
 import * as Theory from "../hearsight/webui/theory.js";
 import * as Sound from "../hearsight/webui/sound.js";

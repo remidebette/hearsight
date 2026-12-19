@@ -6,13 +6,13 @@
    hearsight/webui/sound.js (SoundPlayer: the soundfont files read and kept in the browser's cache, the decoding, the
    notes' scheduling, the compressor and the limiter), with the guides' options (OPTIONS): a recorded instrument of
    Fluid R3 GM (CC BY 3.0), pre-rendered one mp3 per note by gleitz/midi-js-soundfonts, electric piano by default
-   (first in the menu), piano or strings; or the simple synth (one triangle wave, the guides' own voice) when chosen,
-   or while the samples are not at hand. The samples come from sounds/<name>.js beside the page when it is there (a
+   (first in the menu), piano or strings; or the simple synth (one triangle wave, the guides' own voice), only when
+   chosen: it never stands in for a recorded instrument. The samples come from sounds/<name>.js beside the page when it is there (a
    page published where it cannot fetch other sites; scripts/guide_sounds.py builds those files), else from the
-   soundfont's site, else the synth plays and the status line says why. Notes are decoded once, so that a page can
-   have them ready before the first tap; the audio context starts on a tap, as browsers require. A chord sounds on
-   the samples only when every one of its notes is decoded, else wholly on the synth (never half and half); its
-   notes start together, 20 ms after the call.
+   soundfont's site, else the guide is silent and the status line says so (the next chord tries again). Notes are decoded once, so that a page can
+   have them ready before the first tap; the audio context starts on a tap, as browsers require. A chord sounds
+   only when every one of its notes is decoded, its notes together, 20 ms after the call; struck before that, it
+   sounds as soon as they are, unless another chord was struck or stop() was called meanwhile.
    Block or arpeggio. A chord (three notes or more) is struck as a block, or, when the reader chose arpeggio in the
    bar's Chords menu, as an arpeggio: the bass first, then the other notes from the lowest up, each started on the
    audio clock (the player's `delay`, never a timer, so a loop keeps its time) and ringing on to the chord's end, so
@@ -26,15 +26,16 @@
    chord struck in the moment before it has loaded is not heard. Its engine is its own, or smplr's for the trial of it
    when the page's address asks (?sound-engine=smplr: hearsight/webui/sound.js).
 
-   - GuideSound.ready(midis): a promise of these notes' samples ({name}) for strike, or of null when the synth will
-     play (chosen, no audio, or the samples could not be had). Call it from the tap: it starts the audio. For a
+   - GuideSound.ready(midis): a promise of these notes' samples ({name}) for strike, or of null when there are
+     none (the synth chosen, no audio, or the samples could not be had). Call it from the tap: it starts the audio. For a
      page whose first chord waits for the samples ("Loading the electric piano…" after 0.3 s).
    - GuideSound.strike(midis, seconds, got): sounds the notes now for `seconds` (then a short fade), on the samples
-     when every note is decoded already, else on the synth at once while the instrument is fetched and decoded for
-     the next call: a loop on a timer never stalls or goes silent waiting for a download. got === null: the synth.
+     when every note is decoded already, else as soon as they are, the instrument fetched and decoded meanwhile
+     (a loop on a timer goes on, silent until then). got === null (ready() had no samples): silent, unless the
+     synth is the sound chosen.
      Returns when each note starts (onsets: [{midi, at, seconds}], `at` in s from the call, the player's `ahead`
     included, the bass first), for the on-screen Exquis to light each note's pad as it sounds (docs/guide_exquis.js);
-    null when nothing sounds (no player, no audio).
+    null when nothing sounds (no player, no audio, no samples to be had).
   - GuideSound.onsets(midis, seconds): that list, as a chord struck now would play: an arpeggio's notes one after
     another (Chords: arpeggio, three notes or more), else all at once. The one rule both the sound and the lights
     follow.
@@ -83,7 +84,7 @@ var GuideSound = (function () {
   const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1" };
   // The notes decoded when a page loads, among those the cut files beside the pages hold (scripts/guide_sounds.py's
   // default, --low 21 --high 108, the whole soundfont: the outer notes only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
-  // not outlive the page, and a note not yet decoded plays its chord on the synth
+  // not outlive the page, and a chord waits for its notes not yet decoded
   const KEPT = Array.from({ length: 79 - 36 + 1 }, (_, i) => 36 + i);
   // Bass, the other notes. These samples peak near -20 dB: set so that a chord is about as loud as the synth's
   // (measured on rendered chords: -22 to -24 dB RMS, peaks under -7 dB); to tune by ear.
@@ -150,16 +151,18 @@ var GuideSound = (function () {
   const asked = new Set();     // every note asked for, decoded again when the sound changes
   // The sound's instrument on the player (its cut file beside the page has the menu's name)
   const instrumentOf = (name) => player.instrument(`${Player.SOUNDFONTS.fluid}${FILES[name]}-mp3.js`, labelOf(name), name);
-  // These notes decoded in the sound chosen: {name}; null: the synth plays them
+  // These notes decoded in the sound chosen: {name}; null: there are none (the synth chosen, or not to be had). An
+  // instrument that failed is asked for again, so that the sound comes back with the connection
   async function samples(midis, quiet) {
     const name = current();
     if (name === "synth") return null;
+    if (instrumentOf(name).state === "failed") player.retry();
     const label = shown(SOUNDS.find((s) => s[0] === name)[1]).toLowerCase(), ins = instrumentOf(name);
     const slow = quiet ? 0 : setTimeout(() => say(t("Loading the {label}…", { label }), true), 300);
     const ok = await player.load(ins, midis);
     clearTimeout(slow);
     if (!ok) {
-      if (!quiet || ins.state !== "ready") say(t("The {label} could not be loaded: the simple synth plays.", { label }));
+      if (!quiet || ins.state !== "ready") say(t("The {label} could not be loaded: try again, or choose another sound in the Sound menu.", { label }));
       return null;
     }
     if (!quiet || loadingSaid) say("");
@@ -206,7 +209,7 @@ var GuideSound = (function () {
   }
   const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
   let arpUntil = 0;            // when the arpeggio struck last has started its last note (clock())
-  const fetching = new Set();   // chords being fetched for next time
+  let turn = 0;                // the last chord struck, or stop(): a chord waiting for its samples gives way to it
   function strike(midis, seconds, got) { return sound(midis, seconds, got, 1, false); }
   // `gain`: the levels' factor (a melody's notes softer than chords); `melody`: the last note the tune, at a chord's
   // upper notes' level, the one before it (a bass) at the bass's, so that a note alone is never struck as a bass
@@ -216,28 +219,27 @@ var GuideSound = (function () {
     if (!player || !player.start()) return null;
     if (clock() < arpUntil) stop();   // an arpeggio still starting its notes
     const name = current(), ins = name === "synth" ? null : instrumentOf(name);
-    const sampled = !!ins && got !== null && player.has(ins, notes);
-    if (ins && got !== null && !sampled) {   // fetched and decoded for the next chord
-      const k = name + ":" + notes.join(",");
-      if (!fetching.has(k)) { fetching.add(k); samples(notes, false).then(() => fetching.delete(k)); }
-    }
+    const mine = ++turn;
+    if (ins && got === null) return null;   // no samples to be had: silent, as the status line says
     const level = (first) => {
       const bass = melody ? first && notes.length > 1 : first;
-      return { synth: gain * SYNTH_LEVEL[bass ? 0 : 1], sample: sampled ? gain * LEVEL[name][bass ? 0 : 1] : 0 };
+      return { synth: gain * SYNTH_LEVEL[bass ? 0 : 1], sample: ins ? gain * LEVEL[name][bass ? 0 : 1] : 0 };
     };
     const plan = onsets(notes, seconds), last = plan[plan.length - 1];
-    if (last && last.at > plan[0].at) {   // an arpeggio
-      plan.forEach((n, i) => player.play(sampled ? ins : null, n.midi, n.seconds, level(!i), n.at - OPTIONS.ahead));
-      arpUntil = clock() + last.at;
-      return plan;
-    }
-    plan.forEach((n, i) => player.play(sampled ? ins : null, n.midi, n.seconds, level(!i)));
+    const play = () => {
+      if (last && last.at > plan[0].at) {   // an arpeggio
+        plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i), n.at - OPTIONS.ahead));
+        arpUntil = clock() + last.at;
+      } else plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i)));
+    };
+    if (!ins || player.has(ins, notes)) play();
+    else samples(notes, false).then((ok) => { if (ok && mine === turn) play(); });
     return plan;
   }
   const stopped = [];
   function onStop(listener) { stopped.push(listener); }
   function stop(fade) {
-    arpUntil = 0;
+    arpUntil = 0; turn++;
     stopped.forEach((f) => f());
     if (player) player.stop(fade === undefined ? STOP_FADE : fade);
   }
@@ -308,7 +310,7 @@ var GuideSound = (function () {
     status.setAttribute("role", "status");
     views.push({ select, status, chords: arp.select, tonnetz: tz.select });
     render();
-    shared.then((p) => {   // fetched and decoded now, every note the cut files hold: no first tap on the synth
+    shared.then((p) => {   // fetched and decoded now, every note the cut files hold: no first tap that waits
       if (!p || current() === "synth") return;
       cleanNotes([...KEPT, ...(opt.notes || [])]).forEach((m) => asked.add(m));
       samples([...asked], true);

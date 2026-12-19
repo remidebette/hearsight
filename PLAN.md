@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1048 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1065 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -179,8 +179,8 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1048 mistakes
-  takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1065 mistakes
+  takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
@@ -463,6 +463,40 @@ each event went back 101 times in 1779 frames).
   of the beats outside) or by majority it settles more often, but never tells a key from its relative minor or a
   mode of the same notes: at best a check on `KeyTracker`'s set of notes, or a speed of first decision, not a
   replacement.
+- **The key as a path through keys** (an experiment, opt-in, nothing wired in): `hearsight/keypath.py` reads the
+  chords as a least-cost path through the 84 keys of the seven modes (a hidden Markov model read by Viterbi, after
+  Temperley 2007 and Raphael and Stoddard 2004), tags each chord in key, borrowed, secondary dominant, pivot or
+  suspect (a likely recognition error: one P, L or R flip from a triad of the key), and keeps a change of key only
+  where the new key's chords hold a cadential set. Study mode reads the whole song; live (`follow`) reads each
+  chord a fixed number of beats later; it keeps the home first shown among the same seven notes unless `rethink`
+  lets the tonic votes of the stretch heard overturn it (off by default). `scripts/keypath_eval.py` scores it and `KeyTracker` on labelled chords with
+  keys over time (the songs' community sections, or ChoCo's partitions with key annotations: Billboard,
+  Isophonics, the Rock Corpus, When in Rome) or band mode's saved chords, with planted recognition errors.
+  Results on the real songs stay in the private notes. Open: a chord misheard as a near chord of the key that is
+  also a borrowed chord (C minor in C major) can't be told apart by the chords alone; the repetition of sections
+  (a borrowed chord comes back in every chorus, an error does not) is a cue in `Costs.repeats` (off by default).
+  Arrivals on the tonic at a strong place (`Costs.arrival`, off) take the place's level (`arrival_level`: 1 any bar
+  line, 2 the first of two bars, after the metre grid's strengths) and may leave out ♭VII-I (`arrival_step=0`).
+  The stretch read as a loop (`Costs.cycle`, off: last chord back to the first, each landing on the tonic weighed
+  by its place, the same wherever the loop is cut, music-conjectures `LoopHome.lean`), with the waiting last chord
+  only when the stretch does not reopen home (`ending_open`): mean of six ChoCo and band sources, dev, whole song /
+  live 16 beats, 70.4 / 63.4 off, 71.7 / 65.5 arrivals with ending, 72.3 / 65.9 cycle with ending_open. Averaging
+  the inner landings (`cycle_norm`) loses that gain where beats are annotated and helps where bar lines are guessed.
+  Harmonic minor keys (`Costs.harmonic`, off): the path also reads the 24 keys of harmonic minor and Phrygian dominant,
+  settled against the 12 major and 12 harmonic minor keys (music-conjectures `SettlingKeys.lean`): community dev,
+  with ending=2, whole song / live 16 beats 77.3 / 57.8 -> 79.9 / 62.0. The leading-tone vote for a minor home
+  (`Costs.leading`, off) is flat there (77.2) and hurts band and jazz. Phrygian dominant prior 0.1 (band dev 66.2 -> 66.9).
+  A root heard both major and minor, each at least a share of its beats (`Costs.third_unsure`, `unsure_thirds`), counts
+  as root and fifth, so the other chords choose the home's mode: on for band mode's heard chords in the whole-song
+  reading only (`BAND_THIRD_UNSURE` 0.35, `keypath_eval --source band`), a Model habit. Measured with cycle, ending and
+  harmonic keys on: whole song, songs fixed and none broken on dev and on the songs set aside; live it loses (early in
+  a song the shares swing: −4.8 per song on dev), and on labelled charts it costs where songs really mix I and i
+  (jazz, classical: up to −5.5 on a held-out half), so both stay off.
+  Band mode's beats are not always sure (Beat This! saves no probabilities: `keypath_eval.beat_sureness` reads the
+  steadiness of the beat intervals and the bars of the usual length around each beat): a stretch whose mean sureness
+  is under `BAND_ARRIVAL_GATE` 0.5 gets no arrival or loop votes (`Costs.arrival_gate`),
+  band mode's default whole song and live, a Model habit. Live, songs fixed and none broken on
+  dev and on the songs set aside (about +2 per song, not significant); whole song unchanged; labelled charts unchanged.
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
@@ -918,6 +952,8 @@ they live.
 | Beat This! | adds a beat now and then, then its flags put the bar back: a bar of one beat | a bar start less than 2 beats after the last one counted isn't counted (the bar before keeps the beat) | `Meter(min_bar=2)` (Display, with the probabilities) | every later bar number one ahead |
 | BTC | hears a 7th or 6th on some beats and not others | the same chord keeps the name shown | the chord display in `live.py` | a line for each change |
 | BTC | names some minor chords major | minor where its minor labels on the root have 0.15 of the major ones' probability over the beat, not, in a minor key shown, its own major chords (♭III, V, ♭VI, ♭VII of natural and harmonic minor) (default); or, with `--no-probs --minor-habit`, where the scale shown and some of its frames say so | `Display.minor_from_probs`, `Display.minor_in_key` | `--no-probs` |
+| BTC (band mode's chords) | hears a minor home chord major on some beats | in the key path's whole-song reading, a root heard both major and minor, each at least 0.35 of its beats, counts as root and fifth | `keypath.unsure_thirds`, `BAND_THIRD_UNSURE` (`keypath_eval --source band`) | `--cost third_unsure=0` |
+| Beat This! (band mode's beats) | its beat grid drifts and bars come and go in places, so arrivals on strong places are guesses | no arrival or loop votes in a stretch whose mean beat sureness is under 0.5 | `keypath.BAND_ARRIVAL_GATE`, `keypath_eval.beat_sureness` (`--source band`) | `--cost arrival_gate=0` |
 | BTC | says no chord on beats where the band plays | the shown chord held through them; the predictions' history takes them as no chord (default) | `Display.through_none` | `--no-chord show` |
 | BTC | spreads a chord's probability over its 7ths and 6ths (another chord's label comes first while the chord as a whole is likelier) | the beat's labels grouped by root and triad, the likeliest group wins | `Display.vote` | `--no-probs` (the label most frames name) |
 | SheetSage2 | an early guess, once in its prefix, steers what follows ("no chord" or a chord's quality can last the whole song; whether it locks depends on when the steps fall) | events join the prefix 8 s after their moment; the lane is shown from re-decoded ones at 0.35 s | `live_worker.py --commit` | `--commit` equal to `--look` |
@@ -1513,8 +1549,8 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 
 ### What the checks see
 
-`scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1048 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+`scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
+plants 1065 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1593,17 +1629,51 @@ author's published script. Ours, not his: reading the motion by the chord's root
   common means a weak move; leave a chord by a third to rest on it; starting on another chord moves the rest,
   not the loop; four chords are three loops; both ends of the row pin the mode; brighter raises the flat end).
 
+### Harmony trees
+
+`hearsight/harmony_tree.py` (port `theory.js` `harmonyTrees`, page `docs/tree.html`, Tools menu): a chord progression
+nested as a tree after Rohrmeier (2020), each part headed by its last chord, a cut explained when the chord before it
+waits for the part's head by `waiting.dep`, else a join no rule explains. CKY keeps the three cheapest trees of each
+part. The rhythm: each chord's metrical strength from the bars (0 off a bar line, then 1 plus the number of times 2
+divides the bar's index, at most 5), and a cut weaker than the strongest place the part could be cut at pays
+`-log2` of how often the treebank's experts cut there (the six rates published in music-conjectures,
+`notes/problems/harmony-syntax.md`). The rules' costs are set by hand (1 bit a rule, 6 bits unexplained, rhythm weight
+1). Costs fitted on the whole treebank stay off the public repository (its licence, CC BY-NC-SA).
+
+Measured on the Jazz Harmony Treebank (Harasim et al., ISMIR 2020; 146 of its 150 tunes, the 4 whose leaves are not
+their first chords left out), `scripts/tree_eval.py`: the share of the experts' parts of two chords or more that the
+cheapest tree also has. One key per tune, from the treebank.
+
+| Setting | Parts found |
+|---|---|
+| Default (rule 1, unexplained 6, rhythm 1) | 2493 / 3775 = **66.0%** |
+| No rhythm (rhythm 0) | 36.0% |
+| Rhythm alone (rules cost nothing, unexplained 0) | 52.9% |
+| Unexplained 2 / 3 / 4 / 8 / 12 | 53.2 / 58.0 / 63.2 / 65.5 / 64.7% |
+| Pop and rock steps on | 65.1% |
+| Key from the head, sus chords as dominants | 66.3% |
+
+For comparison, the certified run of music-conjectures with costs fitted on the treebank finds 70.3% with the rhythm and
+56.8% without. Known gap: iiø7 V7 in a minor key (Eø7 A7 in D minor) is not explained by the waiting rules (ii before
+V wants a minor ii, and A7 is not in the natural minor), so it joins unexplained; a change of the rule goes through the
+Lean spec first.
+
+Not yet heard: the page's three views (tree, arcs, bands), the examples played, and whether the tree the rhythm picks
+reads the phrase as the ear groups it ("Long chords" with and without "Rhythm helps").
+
 ### Still open on the theory code, the spec and the guides
 
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
-order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1048 planted mistakes). Each entry below says what holds and what is left; the
+order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
+`scripts/mutation_test.py` (1065 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
 
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
+1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
+   then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
 1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
    new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
    stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
