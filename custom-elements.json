@@ -809,6 +809,29 @@
               ]
             },
             {
+              "kind": "method",
+              "name": "onLayout",
+              "parameters": [
+                {
+                  "name": "listener"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "keyboard",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "transpose",
+              "parameters": [
+                {
+                  "name": "n"
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "store",
               "type": {

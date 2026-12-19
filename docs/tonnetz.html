@@ -68,6 +68,34 @@ try {
 <p class="gm-say" id="gm-say" aria-live="polite"></p>
 <p class="gm-act"><button type="button" id="gm-go">Start questions</button></p>
 </section>
+<button type="button" class="gm-exq-open" id="gm-exq-open" aria-haspopup="dialog" hidden>Set up my Exquis</button>
+<dialog class="gm-dlg" id="gm-exq-dlg" aria-labelledby="gm-exq-h">
+<form method="dialog">
+<div class="gm-dlg-head"><h2 id="gm-exq-h">My Exquis</h2><button value="close" class="gm-dlg-x" aria-label="Close" title="Close">×</button></div>
+<p class="gm-dlg-lead">Play the game on your Exquis: the grid shows where it lies, you answer by playing, and its pads can show the key.</p>
+<h3>1 · How is it set up?</h3>
+<div class="gm-lays" role="radiogroup" aria-label="Note layout">
+<button type="button" role="radio" data-lay="tonnetz" aria-checked="false"><svg viewBox="0 0 220 150" aria-hidden="true"></svg><b>Tonnetz, turned</b><span>Turn it 60° clockwise: its pads are this grid, a fifth to the right and a major third up-right.</span></button>
+<button type="button" role="radio" data-lay="exquis" aria-checked="false"><svg viewBox="0 0 220 150" aria-hidden="true"></svg><b>Exquis layout, straight</b><span>Its own layout, a half step across. The grid shows the notes it reaches; the shapes are not the grid's.</span></button>
+<button type="button" role="radio" data-lay="" aria-checked="false"><b>No Exquis</b><span>Tap the grid, or play from any MIDI keyboard.</span></button>
+</div>
+<p class="gm-dlg-note" id="gm-lay-how" hidden>In the Exquis app, store an isomorphic layout with up-left (3st) = 4 and up-right (4st) = 7, then hold the keyboard turned 60° clockwise, its long diagonal from left to right: the lowest pad at the left end.</p>
+<div id="gm-exq-more">
+<h3>2 · Its lowest pad</h3>
+<div class="gm-low"><button type="button" id="gm-low-dn" aria-label="An octave lower" title="An octave lower">−</button><select id="gm-low-note" aria-label="Note"></select><select id="gm-low-oct" aria-label="Octave"></select><button type="button" id="gm-low-up" aria-label="An octave higher" title="An octave higher">+</button></div>
+<p class="gm-dlg-note" id="gm-low-say" aria-live="polite"></p>
+<svg class="gm-mini" id="gm-exq-mini" viewBox="0 0 480 372" role="img" aria-label="Your Exquis on the grid"></svg>
+<h3>3 · Connect it</h3>
+<p class="gm-dlg-row"><button type="button" class="gm-connect" id="gm-exq-connect" aria-pressed="false">Connect my Exquis</button></p>
+<p class="gm-dlg-note">You answer by playing it; its layout and lowest pad are read once. Nothing is sent to it as you play.</p>
+<p class="gm-dlg-row"><button type="button" class="gm-connect" id="gm-exq-key" aria-pressed="false">Show the key on my Exquis</button></p>
+<p class="gm-dlg-note">The scale shown on its pads (on Hard, the tonic alone). This keeps its Developer Mode on for its side buttons while on; its pads play as usual. Off, its own key comes back.</p>
+<p class="gm-dlg-note" id="gm-exq-state" role="status"></p>
+<p class="gm-dlg-note">Chrome or Edge, the Exquis plugged into this computer or phone: the browser asks once to use MIDI.</p>
+</div>
+<div class="gm-dlg-foot"><button value="done" class="gm-dlg-done">Done</button></div>
+</form>
+</dialog>
 </main>
 
 <script src="theory_pages.js"></script>
@@ -92,6 +120,15 @@ try {
 // counted as missed. The page keeps
 // its screen bare: the site's menus and the bar behind the ⚙ button, the Instrument button a keyboard
 // (data-gx-icon). Progress and the mode stay on the device (localStorage "hearsight.game"). Not yet heard.
+// My Exquis (a dialog, opened from the Exquis panel's "Set up my Exquis"): the reader's own Exquis, its note layout (the tilted Tonnetz, held turned
+// 60° clockwise, whose pads are this grid's places; or the Exquis's own, held straight) and its lowest pad (pad 0's
+// note), kept with the progress; read from the keyboard instead while its key is shown on it (GuideExquis
+// onDeviceLayout). Set up, the grid draws the keyboard's border round the places that are its pads (GuideExquis.onGrid)
+// and fades the others, without moving. "Connect my Exquis" (GuideExquis.connect) takes the notes played as taps
+// (keysPlayed) and reads its layout once, sending nothing as notes are played; "Show the key on my Exquis"
+// (GuideExquis.keyOn) holds its scale display on the key (the scale shown, on Hard the tonic alone: exKey). The grid
+// moved in Just play moves the keyboard's notes with it (GuideExquis.transpose), as its own transpose would.
+// Not yet tried on the keyboard: each line of that is marked so in PLAN.md (the Tonnetz game).
 TheoryPages.run(function (g) {
   const t = GuideSite.t, svg = document.getElementById("gm-grid");
   const $ = (id) => document.getElementById(id);
@@ -220,24 +257,49 @@ TheoryPages.run(function (g) {
   // every page decodes (36 to 79) are decoded when the moved grid shows them
   const PLAYABLE = [21, 108];
   const moved = (sh) => FIFTH[2] * sh[0] + MAJ3[2] * sh[1];
+  // a place's distance above the home note in the middle, and its pitch (the home note G3 to F♯4), every step right
+  // or up higher, every step left or down lower; the window moved in Just play
+  const shifted = () => (level && level.free ? shift : [0, 0]);
+  const above = (i, j) => FIFTH[2] * (i + shifted()[0]) + MAJ3[2] * (j - 3 + shifted()[1]);
+  const midiAt = (i, j) => 55 + g.between(7, g.tonic) + above(i, j);
+  const make = (tag, attrs, parent) => {
+    const el = document.createElementNS(ns, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return parent.appendChild(el);
+  };
+  let exqG = null;   // the reader's Exquis drawn under the grid's lines
+  const xOf = (i, j) => 240 + 60 * i + 30 * (j - 3), yOf = (j) => 342 - 52 * j;
+  // The places drawn, in a box of rows and of x: seven rows round the home note, 28 to 452 across (the drawing's 480
+  // by 372 units); on a wide screen, or with the reader's Exquis set up, always the big one, eleven rows (115 places),
+  // which holds a tilted Exquis whose middle pad is on the home note and every note of a straight one so placed, each
+  // place the same size (the drawing then shows more of the grid, smaller on screen)
+  const BOX = { j0: 0, j1: 6, x0: 28, x1: 452 }, BIG_BOX = { j0: -2, j1: 8, x0: -60, x1: 540 };
+  const WIDE = window.matchMedia("(min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4)");
+  const placesIn = (b) => {
+    const out = [];
+    for (let j = b.j0; j <= b.j1; j++) for (let i = -30; i <= 30; i++) if (xOf(i, j) >= b.x0 && xOf(i, j) <= b.x1) out.push([i, j]);
+    return out;
+  };
   function build() {
     nodes = []; at = new Map(); tris = []; triAt = new Map();
-    const sh = level && level.free ? shift : [0, 0];
-    for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) {
-      const x = 240 + 60 * i + 30 * (j - 3), y = 342 - 52 * j;
-      if (x < 28 || x > 452) continue;
-      const d = FIFTH[2] * (i + sh[0]) + MAJ3[2] * (j - 3 + sh[1]);
-      // its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, every step left or down lower
-      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d };
+    const set = exqNow(), big = WIDE.matches || !!set, box = big ? BIG_BOX : BOX;
+    // the keyboard moved with the grid, its pads on screen laid out as it is
+    GuideExquis.transpose(moved(shifted()));
+    GuideExquis.place(set ? { pads: set.pads, base: set.low + moved(shifted()) } : null);
+    for (const [i, j] of placesIn(box)) {
+      const n = { i, j, x: xOf(i, j), y: yOf(j), pc: g.up(g.tonic, above(i, j)), midi: midiAt(i, j) };
       n.off = !!(level && level.free) && (n.midi < PLAYABLE[0] || n.midi > PLAYABLE[1]);
       nodes.push(n); at.set(i + "," + j, n);
     }
-    const make = (tag, attrs, parent) => {
-      const el = document.createElementNS(ns, tag);
-      for (const k in attrs) el.setAttribute(k, attrs[k]);
-      return parent.appendChild(el);
-    };
+    // the drawing's box: 28 units round the places across, 30 above and below; with the Exquis's border, the hexagons'
+    // sides (30 across from a place, their corners 60/√3 above and below) and its line
+    const [mx, my] = big ? [34, 38] : [28, 30];
+    const view = [box.x0 - mx, yOf(box.j1) - my, box.x1 - box.x0 + 2 * mx, yOf(box.j0) - yOf(box.j1) + 2 * my].join(" ");
+    svg.setAttribute("viewBox", view); $("gm-exq-mini").setAttribute("viewBox", view);
     svg.replaceChildren(...[...svg.childNodes].filter((n) => n.nodeName === "title"));
+    exqG = make("g", { class: "gm-exq" }, svg);
+    exqMap = exquisOn(nodes.map((n) => [n.i, n.j])); drawExquis(exqG, exqMap);
+    dotScale();
     const lines = make("g", { class: "gm-lines" }, svg);
     const head = make("marker", { id: "gm-head", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, make("defs", {}, svg));
     make("path", { d: "M0,0 L10,5 L0,10 z" }, head);
@@ -280,8 +342,7 @@ TheoryPages.run(function (g) {
   let lit = none();
   function paint() {
     dotScale();
-    const mode = saved.mode, sc = saved.scale && Theory.TABLES.scales[saved.scale];
-    const scale = sc ? sc.map((d) => g.up(g.tonic, d)) : Theory.keyScale(g.tonic, g.minor);
+    const mode = saved.mode, scale = shownScale();
     for (const n of nodes) {
       const shown = n === lit.from || lit.ok.has(n) || lit.no.has(n) || lit.snd.has(n);
       n.label.textContent = mode === "easy" || (mode === "middle" ? shown : n === lit.from) ? g.names[n.pc] : "";
@@ -295,6 +356,7 @@ TheoryPages.run(function (g) {
       c.toggle("no", lit.no.has(n));
       c.toggle("snd", lit.snd.has(n));
       c.toggle("gm-off", !!n.off);
+      c.toggle("gm-away", !!exqMap && !exqMap.on(n.i, n.j));   // not on the reader's Exquis
     }
     for (const tr of tris) {
       const c = tr.el.classList, ok = lit.tOk.has(tr), on = ok || lit.tNo.has(tr) || lit.tSnd.has(tr);
@@ -305,6 +367,8 @@ TheoryPages.run(function (g) {
       tr.label.style.fontSize = dk < 1 ? 12 * dk + "px" : "";
     }
     svg.classList.toggle("demo", !!lit.demo);
+    // on the reader's keyboard, the note a question asks from stays lit until it is answered
+    GuideExquis.mark(level && phase === "ask" && q && !q.done && q.from ? [q.from.midi] : []);
     svg.classList.toggle("chords", !!level && chordy(level));
     // each arrow stops short of both circles
     arrows.replaceChildren(...lit.arrows.map(([a, b]) => {
@@ -325,9 +389,10 @@ TheoryPages.run(function (g) {
   };
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   // A chord, lit as it sounds: its triangle and notes, or (quiet: heard, not seen) its root only
-  function playChord(tr, quiet = false) {
-    const k = g.playKey(), onsets = GuideSound.strike(tr.midis, 1.4);
-    GuideExquis.show({ name: k.names[tr.root.pc] + (tr.minor ? "m" : ""), root: tr.root.pc, pcs: tr.pcs, notes: tr.midis }, k, { onsets });
+  // (own: played on a keyboard, its notes sounding already: only the one just struck sounds, the chord lit until the next)
+  function playChord(tr, quiet = false, own = null) {
+    const k = exKey(), onsets = own ? (GuideSound.strike(own, 1.4), undefined) : GuideSound.strike(tr.midis, 1.4);
+    GuideExquis.show({ name: k.names[tr.root.pc] + (tr.minor ? "m" : ""), root: tr.root.pc, pcs: tr.pcs, notes: tr.midis }, k, onsets ? { onsets } : {});
     lit.snd = new Set(quiet ? [tr.root] : tr.nodes); lit.tSnd = new Set(quiet ? [] : [tr]); paint();
     later(900, () => { lit.snd = new Set(); lit.tSnd = new Set(); paint(); });
   }
@@ -341,15 +406,15 @@ TheoryPages.run(function (g) {
     return t0 + 2500;
   }
   // Notes of the grid played together, each at its own height, lit while they sound
-  function playNodes(list) {
-    const k = g.playKey(), midis = list.map((n) => n.midi), low = list.reduce((a, b) => (b.midi < a.midi ? b : a));
-    const onsets = GuideSound.strike(midis, 1.4);
-    GuideExquis.show({ name: list.map((n) => k.names[n.pc]).join(" "), root: low.pc, pcs: list.map((n) => n.pc), notes: midis }, k, { onsets });
+  function playNodes(list, own = null) {
+    const k = exKey(), midis = list.map((n) => n.midi), low = list.reduce((a, b) => (b.midi < a.midi ? b : a));
+    const onsets = own ? (GuideSound.strike(own, 1.4), undefined) : GuideSound.strike(midis, 1.4);
+    GuideExquis.show({ name: list.map((n) => k.names[n.pc]).join(" "), root: low.pc, pcs: list.map((n) => n.pc), notes: midis }, k, onsets ? { onsets } : {});
     lit.snd = new Set(list); paint();
     later(900, () => { lit.snd = new Set(); paint(); });
   }
   function sound(n) {
-    const k = g.playKey(), onsets = GuideSound.strike([n.midi], 1.1);
+    const k = exKey(), onsets = GuideSound.strike([n.midi], 1.1);
     GuideExquis.show({ name: k.names[n.pc], root: n.pc, pcs: [n.pc], notes: [n.midi] }, k, { onsets });
     lit.snd = new Set([n]); paint();
     timers.push(setTimeout(() => { if (lit.snd.has(n)) { lit.snd = new Set(); paint(); } }, 700));
@@ -678,21 +743,26 @@ TheoryPages.run(function (g) {
     const placed = [...new Set(b.items.flatMap((h) => h.at.map(nodeOn)))].filter((n) => !n.off);
     if (!placed.length) return;
     if (!(level && phase === "ask" && q && q.dyad && !q.done)) { hush(); playNodes(placed); return; }
+    answerPair(placed, b.notes, b.name);
+  });
+  // Two notes given in a two-note question (pcs: the notes' pitch classes, name: what they make): right when they are
+  // just the two asked, any copy; own: played on a keyboard, the note just struck (the other sounding already)
+  function answerPair(placed, pcs, name, own = null) {
     hush(true); lit.no.clear();
     const want = [q.from.pc, q.to.pc], pair = g.names[q.from.pc] + " " + g.names[q.to.pc];
-    if (b.notes.length !== 2 || !want.every((pc) => b.notes.includes(pc))) {
+    if (pcs.length !== 2 || !want.every((pc) => pcs.includes(pc))) {
       q.first = false; placed.forEach((n) => lit.no.add(n));
-      word(t("That's {got}. Listen: yours, then {want}. Try again.", { got: b.name, want: pair }));
-      playNodes(placed); later(1100, () => playNodes([q.from, q.to]));
+      word(t("That's {got}. Listen: yours, then {want}. Try again.", { got: name, want: pair }));
+      playNodes(placed, own); later(1100, () => playNodes([q.from, q.to]));
       go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
     q.done = true; results.push(q.first); placed.forEach((n) => lit.ok.add(n));
     lit.arrows.push(placed[0].midi <= placed[1].midi ? [placed[0], placed[1]] : [placed[1], placed[0]]);
-    playNodes(placed); dots();
+    playNodes(placed, own); dots();
     word(q.first ? t("Yes, {want}.", { want: pair }) : t("That's it, {want}.", { want: pair }));
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
-  });
+  }
   // A triangle tapped: in a chord question, right only at the place asked (each place its own pitches); else it plays
   // A tune, note by note: right at its own height only; a miss plays yours, then the note wanted
   function tapTune(n) {
@@ -715,36 +785,36 @@ TheoryPages.run(function (g) {
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
   // A progression, chord by chord: any copy of the chord asked
-  function tapProg(tr) {
+  function tapProg(tr, own = null) {
     const want = q.chords[q.pos];
-    hush(true); lit.tNo.clear();
+    hush(!own); lit.tNo.clear();
     if (!chordIs(tr, want)) {
       q.first = false; lit.tNo.add(tr);
       const copy = progPath([want])[0];
       word(t("That's {got}. The next chord is {want}. Listen: yours, then it. Try again.", { got: tr.name, want: copy.name }));
-      playChord(tr); later(1100, () => playChord(copy));
+      playChord(tr, false, own); later(1100, () => playChord(copy));
       go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
-    lit.tOk.add(tr); q.pos++; playChord(tr);
+    lit.tOk.add(tr); q.pos++; playChord(tr, false, own);
     if (q.pos < q.chords.length) { word(""); return; }
     q.done = true; results.push(q.first); dots();
     word(q.first ? t("Yes, the whole progression.") : t("That's it, the whole progression."));
     go(results.length < count(level) ? t("Next") : t("See results"), ask);
   }
-  function tapTri(tr) {
+  function tapTri(tr, own = null) {
     if (tr.off) return;
-    if (level && phase === "ask" && q && q.prog && !q.done) return tapProg(tr);
-    if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr); return; }
-    hush(true); lit.tNo.clear();
+    if (level && phase === "ask" && q && q.prog && !q.done) return tapProg(tr, own);
+    if (!level || phase !== "ask" || !q || q.done || !q.chord) { hush(); playChord(tr, false, own); return; }
+    hush(!own); lit.tNo.clear();
     if (tr !== q.want) {
       q.first = false; lit.tNo.add(tr);
       word(t("That's {got}. Listen: yours, then {want}. Try again.", { got: tr.name, want: q.ear ? t("the chord you heard") : q.want.name }));
-      playChord(tr); later(1100, () => playChord(q.want, q.ear));
+      playChord(tr, false, own); later(1100, () => playChord(q.want, q.ear));
       go(t("Back to the lesson?"), () => show(lessonOf()));
       return;
     }
-    q.done = true; results.push(q.first); lit.tOk.add(tr); playChord(tr); dots();
+    q.done = true; results.push(q.first); lit.tOk.add(tr); playChord(tr, false, own); dots();
     word((q.first ? t("Yes, {want}.", { want: tr.name }) : t("That's it, {want}.", { want: tr.name })) + " "
       + (tr.minor ? t("It points down: root, minor third down-right, fifth to the right.")
         : t("It points up: root, major third up-right, fifth to the right.")));
@@ -797,8 +867,192 @@ TheoryPages.run(function (g) {
     go(k + 1 < LEVELS.length ? t("Next level") : t("Back to levels"), () => (k + 1 < LEVELS.length ? open(k + 1) : home(chOf(LEVELS[k]))));
   }
 
+  // ---------------------------------------------------------------- the reader's own Exquis
+  // The scale lit on the grid: the one chosen, else the key's own (major or minor as the bar says)
+  function shownScale() {
+    const sc = saved.scale && Theory.TABLES.scales[saved.scale];
+    return sc ? sc.map((d) => g.up(g.tonic, d)) : Theory.keyScale(g.tonic, g.minor);
+  }
+  // The key on the Exquis's own scale display and on the pads on screen: the scale lit on the grid, on Hard (whose grid
+  // lights none) the tonic alone; spelt as the bar's key
+  function exKey() {
+    const hard = saved.mode === "hard", k = Theory.keyOfScale(g.tonic, hard ? [g.tonic] : shownScale());
+    return { ...k, names: g.names, label: hard ? t("{note}, the tonic alone", { note: g.names[g.tonic] }) : k.label };
+  }
+  const keyOut = () => GuideExquis.show(null, exKey());
+  // The Exquis set up ({pads: "tonnetz" or "exquis", low: pad 0's MIDI note}): the one read from the keyboard while
+  // its key is shown on it, else the one kept; none: no Exquis
+  let deviceSet = null, exqMap = null;
+  const exqNow = () => (saved.exquis ? deviceSet || saved.exquis : null);
+  function exquisOn(drawn) {
+    const set = exqNow();
+    if (!set) return null;
+    return GuideExquis.onGrid({ pads: set.pads, low: set.low + moved(shifted()), seen: Theory.SEEN_PADS, steps: Theory.padNote, note: midiAt, drawn });
+  }
+  // Its border on the grid: round each place that is a pad, a hexagon (the places 60 apart: its corners 60/√3 from the
+  // centre), of which the sides towards a place that is not a pad are drawn; the pads themselves are not, so that the
+  // grid stays readable
+  const CELL = 60 / Math.sqrt(3);
+  const NEAR = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+  const hexAt = (x, y, r) => [0, 1, 2, 3, 4, 5].map((k) => {
+    const a = Math.PI / 6 + Math.PI / 3 * k;
+    return (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1);
+  }).join(" ");
+  function drawExquis(parent, map) {
+    parent.replaceChildren();
+    if (!map) return;
+    const edges = make("g", { class: "gm-exq-edge" }, parent);
+    for (const n of nodes) {
+      if (!map.on(n.i, n.j)) continue;
+      for (const [di, dj] of NEAR) {
+        if (map.on(n.i + di, n.j + dj)) continue;
+        const dx = 60 * di + 30 * dj, dy = -52 * dj, d = Math.hypot(dx, dy), mx = n.x + dx / 2, my = n.y + dy / 2;
+        const px = -dy / d * CELL / 2, py = dx / d * CELL / 2;
+        make("line", { x1: mx + px, y1: my + py, x2: mx - px, y2: my - py }, edges);
+      }
+    }
+  }
+  // Notes played on a keyboard (GuideExquis.onPlayed: the notes held, the note just struck): a note struck is a tap on
+  // the place of its pitch; in a chord question three notes held that make a triangle tap it, in a two-note question
+  // two notes held answer it; each note sounds once, as it is struck
+  const placeOf = (m) => nodes.find((n) => n.midi === m && !n.off);
+  function keysPlayed(notes, struck) {
+    if (struck === null) return;   // a note let go
+    const n = placeOf(struck);
+    if (!n) {
+      GuideSound.strike([struck], 1.1);
+      word(t("That note is not on the grid on screen: move your Exquis an octave up or down."));
+      return;
+    }
+    const asks = level && phase === "ask" && q && !q.done, held = notes.map(placeOf).filter(Boolean);
+    const tri = held.length === 3 && notes.length === 3 ? tris.find((x) => !x.off && x.midis.every((m) => notes.includes(m))) : null;
+    if (asks && q.dyad && held.length === 2 && notes.length === 2) {
+      const said = GuideExquis.nameNotes(notes, g.names);
+      return answerPair(held, said.pcs, said.name, [struck]);
+    }
+    if (tri && (!asks || q.chord || q.prog)) return tapTri(tri, [struck]);
+    if (asks && (q.chord || q.dyad || q.prog)) { hush(); sound(n); return; }   // a chord being built
+    tap(n);
+  }
+  GuideExquis.onPlayed(keysPlayed);
+
+  // My Exquis, the dialog: its layout (three cards with a drawing of the keyboard on a table, turned or straight), its
+  // lowest pad, a preview of the grid with its border, and one switch for the keyboard
+  const dlg = $("gm-exq-dlg"), more = $("gm-exq-more");
+  const OCTAVES = [0, 1, 2, 3, 4, 5, 6], LOW = [12, 95];   // pad 0's octaves in the menus (MIDI: 60 is C4), and its range
+  const octOf = (m) => Math.floor(m / 12) - 1;
+  // where a keyboard set up first goes: its middle pad on the home note (the tilted Tonnetz's pad 30 is 35 half steps
+  // above pad 0; the Exquis layout's middle note 20)
+  const lowFor = (pads) => midiAt(0, 3) - (pads === "tonnetz" ? 35 : 20);
+  function deviceDrawing(el, turned) {
+    // the keyboard on a table, seen from above: its 61 pads, 11 rows of 6 and 5, pad 0 marked; the player at the bottom
+    el.replaceChildren();
+    make("rect", { x: 0, y: 134, width: 220, height: 16, rx: 3, class: "gm-dev-table" }, el);
+    const s = 5.2, w = Math.sqrt(3) * s / 2, h = 1.5 * s, box = make("g", turned ? { transform: "rotate(60 110 66)" } : {}, el);
+    make("rect", { x: 110 - 6 * w - 6, y: 66 - 5 * h - 10, width: 12 * w + 12, height: 10 * h + 20, rx: 6, class: "gm-dev-body" }, box);
+    for (let r = 0; r < 11; r++) for (let x = 0; x <= 10; x++) if ((x + r) % 2 === 0)
+      make("polygon", { points: hexAt(110 - 5 * w + x * w, 66 + 5 * h - r * h, s * 0.94), class: r || x ? "gm-dev-pad" : "gm-dev-low" }, box);
+  }
+  for (const b of dlg.querySelectorAll("[data-lay]")) {
+    const pic = b.querySelector("svg");
+    if (pic) deviceDrawing(pic, b.dataset.lay === "tonnetz");
+    b.onclick = () => {
+      const pads = b.dataset.lay;
+      if (!pads) delete saved.exquis;
+      else saved.exquis = { pads, low: saved.exquis ? saved.exquis.low : lowFor(pads) };
+      save(); exqChanged();
+    };
+  }
+  $("gm-low-oct").replaceChildren(...OCTAVES.map((o) => new Option(String(o), String(o))));
+  const setLow = (m) => {
+    if (!saved.exquis || deviceSet || m < LOW[0] || m > LOW[1]) return;
+    saved.exquis.low = m; save(); exqChanged();
+  };
+  $("gm-low-note").onchange = (e) => setLow(12 * (octOf(saved.exquis.low) + 1) + +e.target.value);
+  $("gm-low-oct").onchange = (e) => setLow(12 * (+e.target.value + 1) + saved.exquis.low % 12);
+  $("gm-low-dn").onclick = () => setLow(saved.exquis.low - 12);
+  $("gm-low-up").onclick = () => setLow(saved.exquis.low + 12);
+  // what the dialog, the options' button and the chip say of the Exquis set up
+  function exquisLook() {
+    const set = exqNow(), lay = set ? set.pads : "";
+    for (const b of dlg.querySelectorAll("[data-lay]")) b.setAttribute("aria-checked", String(b.dataset.lay === lay));
+    more.hidden = !set; $("gm-lay-how").hidden = lay !== "tonnetz";
+    if (!set) return;
+    const names = g.names, note = $("gm-low-note"), oct = $("gm-low-oct");
+    note.replaceChildren(...names.map((nm, pc) => new Option(nm, String(pc))));
+    note.value = String(set.low % 12); oct.value = String(octOf(set.low));
+    for (const el of [note, oct, $("gm-low-dn"), $("gm-low-up")]) el.disabled = !!deviceSet;
+    $("gm-low-dn").disabled ||= set.low - 12 < LOW[0]; $("gm-low-up").disabled ||= set.low + 12 > LOW[1];
+    const shown = nodes.filter((n) => !n.off).length, on = exqMap ? exqMap.count : 0;
+    $("gm-low-say").textContent = [
+      deviceSet ? t("Read from your Exquis: its lowest pad is {note}.", { note: names[set.low % 12] + octOf(set.low) }) : "",
+      t("{n} of the {all} notes on screen are on your Exquis.", { n: on, all: shown }),
+      on < shown / 2 ? t("Few of them: move your Exquis an octave up or down.") : "",
+    ].filter(Boolean).join(" ");
+    miniGrid();
+  }
+  // the preview: the grid as it is drawn now, small, with the border of the Exquis
+  function miniGrid() {
+    const mini = $("gm-exq-mini");
+    mini.replaceChildren();
+    drawExquis(make("g", {}, mini), exqMap);
+    for (const n of nodes) {
+      const el = make("g", { class: "gm-mini-nd" + (exqMap && !exqMap.on(n.i, n.j) ? " gm-away" : "") + (n.pc === g.tonic ? " home" : "") }, mini);
+      make("circle", { cx: n.x, cy: n.y, r: 16 }, el);
+      make("text", { x: n.x, y: n.y, "text-anchor": "middle", "dominant-baseline": "central" }, el).textContent = g.names[n.pc];
+    }
+  }
+  // Another Exquis set up: the grid drawn again (its box may grow or shrink), the question asked kept on the same places
+  // (the seven rows round the home note are always drawn)
+  function exqChanged() {
+    if (exqG) {
+      hush(); build();
+      const again = (n) => n && at.get(n.i + "," + n.j);
+      if (q) {
+        for (const k of ["from", "to", "prev"]) if (q[k]) q[k] = again(q[k]);
+        if (q.path) q.path = q.path.map(again);
+        if (q.want) q.want = triAt.get(triKey(again(q.want.root), q.want.minor));
+      }
+      lit = Object.assign(none(), { from: q && !q.done ? q.from : null });
+    }
+    paint(); exquisLook();
+  }
+  // The keyboard's own layout, read while its key is on: it decides, and is kept as the Exquis set up
+  GuideExquis.onDeviceLayout((found) => {
+    // the notes read are heard ones, the keyboard moved with the grid: its lowest pad as it plays
+    const next = found && saved.exquis ? { pads: found.pads, low: found.low - moved(shifted()) } : null;
+    if (JSON.stringify(next) === JSON.stringify(deviceSet)) return;   // read again every few seconds: only a change
+    deviceSet = next;
+    if (deviceSet && (deviceSet.pads !== saved.exquis.pads || deviceSet.low !== saved.exquis.low)) { saved.exquis = { ...deviceSet }; save(); }
+    exqChanged();
+  });
+  // Two switches: the notes played (and the layout read once), and the key held on its scale display
+  const connect = $("gm-exq-connect"), keyBtn = $("gm-exq-key");
+  let linked = false, keyed = false;
+  const failed = (done) => { if (!done) $("gm-exq-state").textContent = t("The keyboard's switches could not load on this page."); };
+  connect.onclick = async () => failed(await GuideExquis.connect(!linked));
+  keyBtn.onclick = async () => failed(await GuideExquis.keyOn(!keyed));
+  GuideExquis.onKeyboard((st) => {
+    linked = !!st.hear.on;
+    keyed = !!st.key.on && st.key.dir === "page";
+    connect.setAttribute("aria-pressed", String(linked));
+    connect.textContent = linked ? t("Disconnect my Exquis") : t("Connect my Exquis");
+    keyBtn.setAttribute("aria-pressed", String(keyed));
+    keyBtn.textContent = keyed ? t("Stop showing the key on my Exquis") : t("Show the key on my Exquis");
+    $("gm-exq-state").textContent = [st.hear.text, keyed ? st.key.text : ""].filter(Boolean).join(" ");
+  });
+  // opened from the Exquis panel, under its buttons
+  const openExquis = () => { exquisLook(); if (!dlg.open) dlg.showModal(); };
+  const setUp = $("gm-exq-open");
+  setUp.hidden = false;
+  setUp.onclick = openExquis;
+  GuideExquis.attach(setUp);
+  WIDE.addEventListener("change", () => exqChanged());
+  // a tap on the dim ground round the dialog closes it
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
   for (const b of document.querySelectorAll(".gm-modes button")) {
-    b.onclick = () => { saved.mode = b.dataset.mode; save(); if (level && level.free) options(true); else home(chapterShown()); paint(); };
+    b.onclick = () => { saved.mode = b.dataset.mode; save(); keyOut(); if (level && level.free) options(true); else home(chapterShown()); paint(); };
   }
   $("gm-free").onclick = openFree;
   const moveGrid = (to) => {
@@ -849,7 +1103,7 @@ TheoryPages.run(function (g) {
   $("gm-shift0").onclick = () => moveGrid([0, 0]);
   favLook();
   $("gm-scale").replaceChildren(...SCALES.map(([v, label]) => new Option(label, v)));
-  $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); paint(); };
+  $("gm-scale").onchange = (e) => { saved.scale = e.target.value === "key" ? "" : e.target.value; save(); keyOut(); paint(); };
   // the key: the bar's, changed from here too
   $("gm-key").onchange = (e) => { const bar = $("pl-tonic"); bar.value = e.target.value; bar.dispatchEvent(new Event("change")); };
   // the chapter on screen (home), from the address
@@ -876,9 +1130,10 @@ TheoryPages.run(function (g) {
   };
   window.addEventListener("resize", () => { if (document.documentElement.classList.contains("gm-menus")) under(); });
   window.addEventListener("resize", () => { if (dotScale()) paint(); });
-  g.onKey(() => { hush(true); build(); if (level && level.free) { options(true); return; }
+  g.onKey(() => { hush(true); keyOut(); build(); exquisLook(); if (level && level.free) { options(true); return; }
     if (!level) options(false); if (level) (phase === "ask" ? ask() : phase === "lesson" ? show(lessonOf()) : show()); });
   build();
+  keyOut(); exqChanged();
   const atHash = location.hash ? LEVELS.findIndex((l) => l.id === location.hash.slice(1)) : -1;
   if (location.hash === "#" + FREE.id) openFree();
   else if (atHash >= 0 && !locked(atHash)) open(atHash);
