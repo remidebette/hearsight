@@ -22,6 +22,7 @@
 "evalstats.holm": [6, "131f05313e4d36f3"],
 "evalstats.mean_ci": [8, "2d9c3c561d8df6e4"],
 "evalstats.paired": [8, "6cb1edb1991cf3fc"],
+"evalstats.ratio_ci": [6, "1de8e9e067fe2732"],
 "evalstats.verdict": [192, "be71cf3d50c31829"],
 "key_eval.band_timeline": [5, "757a333b9fbb5b72"],
 "key_eval.family": [120, "1c179803888b542a"],

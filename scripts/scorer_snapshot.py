@@ -39,7 +39,7 @@ Covered (made-up inputs; the output says how many cases each function got):
                 unmissed (notes in and out of a part's span and range, at its edges, explained by a score note
                 79 and 81 ms off or an octave off, several parts, none), with note_scores and keys_notes_f1 on
                 what it leaves: recall unchanged
-  evalstats     mean_ci, flip_p (exact up to 16 songs, random beyond), paired, holm, verdict, the constants;
+  evalstats     mean_ci, ratio_ci, flip_p (exact up to 16 songs, random beyond), paired, holm, verdict, the constants;
                 scorecard's LOWER_BETTER and HEADLINE (which way a score is better, which scores compare)
 Not covered: what reads a song or a mode's run (score_truth, placed_score, the run_* replays, reference(),
 band_notes, worker_notes, score_grid, logic and band in loop_eval, scorecard's compared, which reads the
@@ -619,6 +619,9 @@ def snap_evalstats():
     samples = [[], [0.5], [0.5, 0.7], [None, 0.2, 0.4, None], [0.8] * 5, [0.61, 0.72, 0.55, 0.9, 0.48, 0.66, 0.7, 0.81],
                [k / 20 for k in range(20)]]
     out["evalstats.mean_ci"] = table([(s,) for s in samples] + [([0.1, 0.9, 0.5], 100)], evalstats.mean_ci)
+    out["evalstats.ratio_ci"] = table([([], []), ([3.0], [4.0]), ([3.0, 0.0], [4.0, 0.0]), ([3.0, 1.0], [4.0, 2.0]),
+                                       ([10.0, 0.0, 8.0, 5.0, 0.0, 12.0], [10.0, 6.0, 8.0, 10.0, 4.0, 12.0]), ([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 100)],
+                                      evalstats.ratio_ci)
     out["evalstats.flip_p"] = table([([],), ([0.0, 0.0],), ([0.1],), ([0.1, 0.2, 0.3, 0.4, 0.5, 0.6],), ([0.1, -0.2, 0.3, -0.1, 0.05, 0.0, 0.2],),
                                      ([0.1, -0.1] * 4,), ([0.02 * (k + 1) for k in range(16)],), ([0.02 * (k + 1) * (-1) ** k for k in range(16)],),
                                      ([0.01 * (k + 1) for k in range(17)],), ([0.05, -0.04] * 9,)], evalstats.flip_p)
