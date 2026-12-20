@@ -6737,7 +6737,7 @@ def check_appbar(docs: Path) -> tuple[list[str], int]:
         current = re.findall(r'<a href="([^"]+)" aria-current="page"[ >]', tabs.group(1))
         tools = re.findall(r'<a href="([^"]+)" aria-current="page">', block.split('class="guide-tools"', 1)[-1])
         # the tutorial (start.html) has no tab of its own: the site's name leads to it
-        want = ([], [name]) if name in ("layouts.html", "sketch.html", "scales.html") else ([], []) if name == "start.html" else ([name], [])
+        want = ([], [name]) if name in ("layouts.html", "scales.html") else ([], []) if name == "start.html" else ([name], [])
         if (current, tools) != want:
             bad.append(f"{name}: the row marks {current} as the current tab, the Tools menu {tools}")
         if "guide-sound" in block:
