@@ -25,17 +25,17 @@ are counted from the left):
 - **Layout**: hold Settings (2), the second button of the bottom row, and turn the 3rd encoder. Hold the click for
   slot 1.
 
-The user's slots, read in the app on 2026-12-20:
+The user's slots, read in the app on 2026-12-20 (layouts as reordered that day):
 
 | Slot | Scale | Layout |
 |---|---|---|
 | 1 | Major | Exquis with duplicates |
 | 2 | Dorian | Tonnetz tilted |
 | 3 | Phrygian | Tonnetz counter-tilted |
-| 4 | Lydian | 4x4 Drum (36-51) |
-| 5 | Mixolydian | Gen. MIDI Perc. (35-81) |
-| 6 | Natural Minor | 0-60 rainbow |
-| 7 | Locrian | Exquis |
+| 4 | Lydian | Tonnetz |
+| 5 | Mixolydian | 4x4 Drum (36-51) |
+| 6 | Natural Minor | Gen. MIDI Perc. (35-81) |
+| 7 | Locrian | 0-60 rainbow |
 | 8 | Harmonic Minor | Chromatic |
 | 9 | Melodic Minor | |
 | 10 | Major Pentatonic | |
