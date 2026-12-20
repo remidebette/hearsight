@@ -1,7 +1,18 @@
 # Exquis layouts and scales
 
-Files for the Exquis app (Intuitive Instruments). To use them, copy them into
-`Documents\Intuitive Instruments\Exquis\Layouts` and `...\Scales`; the app lists them there.
+Files for the Exquis app (Intuitive Instruments). To use them, copy them into its user folders; the app lists them
+under User in its Layouts and Scales tabs (a double click loads one on the keyboard):
+
+- Windows: `Documents\Intuitive Instruments\Exquis\Layouts` and `...\Scales`;
+- macOS: `~/Documents/Intuitive Instruments/Exquis/Layouts` and `.../Scales` (app 3.1.0, keyboard firmware 3.1.1):
+
+  ```bash
+  cp -n exquis/layouts/*.xqilayout ~/Documents/"Intuitive Instruments/Exquis/Layouts/"
+  cp -n exquis/scales/*.xqiscale ~/Documents/"Intuitive Instruments/Exquis/Scales/"
+  ```
+
+Opening the app sends its project's layout to the keyboard: a layout set on the keyboard before (the tilted Tonnetz,
+say) is replaced by the app's (on the Mac, "Exquis with duplicates" in a new project) until you load yours again.
 
 ## Layouts (`layouts/*.xqilayout`)
 
