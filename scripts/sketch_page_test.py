@@ -72,7 +72,7 @@ from hearsight import loop_shape, modes, moves, pads, shapes, theory, triads, va
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
-MUSIC = re.compile(r'<script id="sketch-music">(.*?)</script>', re.S)
+MUSIC_FILE = ROOT / "docs" / "sketch_music.js"
 PAGE_SCRIPT = re.compile(r"<script>\n// -{10,} the page\n(.*?)</script>", re.S)
 
 # Runs the page's sketchMusic on the cases sent ({code, theory, cases, texts}); what each function gives
@@ -596,7 +596,7 @@ def check_keeping(got) -> tuple[list[str], int]:
 def check_own_theory() -> tuple[list[str], int]:
     """The page's scripts hold no table or rule of the music theory: they read Theory's."""
     text = PAGE.read_text(encoding="utf-8")
-    code = MUSIC.search(text).group(1) + PAGE_SCRIPT.search(text).group(1)
+    code = MUSIC_FILE.read_text(encoding="utf-8") + PAGE_SCRIPT.search(text).group(1)
     bad = []
     for pattern, what in ((r"%\s*12\b", "a bare % 12"), (r"\[\s*0\s*,\s*[34]\s*,\s*7\s*\]", "a triad's notes"),
                           (r"\b(maj|min)\s*:\s*\{", "a table of flips"), (r"requestMIDIAccess|/api/lights", "a keyboard reached"),
@@ -641,11 +641,11 @@ def main():
         sys.exit(0)
     start = time.perf_counter()
     text = PAGE.read_text(encoding="utf-8")
-    code = MUSIC.search(text)
-    if not code:
-        sys.exit("docs/sketch.html: no sketch-music script")
+    if not MUSIC_FILE.exists():
+        sys.exit("docs/sketch_music.js: missing")
+    code = MUSIC_FILE.read_text(encoding="utf-8")
     cases = make_cases()
-    request = {"code": code.group(1), "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "cases": cases, "texts": TEXTS}
+    request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "cases": cases, "texts": TEXTS}
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True,
                           text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:

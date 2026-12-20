@@ -25,7 +25,7 @@ const G = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nr
 const pages = G.JOURNEY.map((p) => p[0]);
 // a page's HTML, its stylesheets left out (happy-dom would fetch them)
 const parse = (name) => new DOMParser().parseFromString(readFileSync(join(DOCS, name), "utf-8").replace(/<link [^>]*>/g, ""), "text/html");
-const docs = Object.fromEntries([...pages, G.TONNETZ, "layouts.html"].map((p) => [p, parse(p)]));
+const docs = Object.fromEntries([...pages, G.SKETCH[0], G.TONNETZ, "layouts.html", "tree.html", "scales.html"].map((p) => [p, parse(p)]));
 // The ids the old theory.html held (its own parts, then the ones it already sent on to change.html, chains.html and
 // loops.html when sections 2 and 3 got pages of their own)
 const THEORY_IDS = ["clock", "f1-t", "ah-strong", "ah-weak", "guide-pages", "exquis", "f5-t", "f6-t", "best-layout",
@@ -39,12 +39,15 @@ describe("the top block", () => {
     const blocks = Object.entries(docs).map(([p, d]) => [p, d.querySelector("body > .guide-top").outerHTML.replace(/ aria-current="page"/g, "")]);
     for (const [p, b] of blocks) expect(b, p).toBe(blocks[0][1]);
   });
-  it("holds the Tonnetz game's tab, then the Docs menu with the journey's pages but the tutorial in order, each one word, its name and its term its title, its own current", () => {
+  it("holds Sketchpad and the Tonnetz game's tabs, then the Docs menu with the journey's pages but the tutorial in order, each one word, its name and its term its title, its own current", () => {
     const title = ([, n, s]) => n + (s ? ": " + s : "");
     for (const [p, d] of Object.entries(docs)) {
       const tabs = [...d.querySelectorAll(".guide-row nav.guides > a")];
-      const tz = G.GAME;
-      expect(tabs.map((a) => [a.getAttribute("href"), text(a), a.getAttribute("title")]), p).toEqual([[G.TONNETZ, tz[3], title(tz)]]);
+      const sk = G.SKETCH, tz = G.GAME;
+      expect(tabs.map((a) => [a.getAttribute("href"), text(a), a.getAttribute("title")]), p).toEqual([
+        [sk[0], sk[3], title(sk)],
+        [tz[0], tz[3], title(tz)],
+      ]);
       const menu = [...d.querySelectorAll(".guide-row nav.guides > details.guide-docs:not([open]) > .gt-menu > a")];
       expect(text(d.querySelector(".guide-row nav.guides > details.guide-docs > summary")), p).toBe("Docs");
       expect(menu.map((a) => [a.getAttribute("href"), text(a), a.getAttribute("title")]), p).toEqual(G.DOCS.map((j) => [j[0], j[3], title(j)]));
@@ -55,13 +58,14 @@ describe("the top block", () => {
       expect(current, p).toEqual(p === "start.html" ? ["/docs/start.html"] : ["/docs/start.html", p]);
     }
   });
-  it("ends with the Tools menu: the app's two, the line said outside it, the guides' tools", () => {
+  it("ends with the Tools menu: the app's two, the line said outside it, the user tools, then internals", () => {
     for (const [p, d] of Object.entries(docs)) {
       const menu = d.querySelector(".guide-row > details.guide-tools:last-child:not([open]) .gt-menu");
       expect(menu, p).toBeTruthy();
       expect([...menu.querySelectorAll("a.gt-app")].map((a) => a.getAttribute("href")), p).toEqual(["/", "/study"]);
       expect(text(menu.querySelector(".gt-alone")), p).toMatch(/need the program on a computer/);
-      expect([...menu.querySelectorAll(":scope > a:not(.gt-app)")].map((a) => [a.getAttribute("href"), text(a)]), p).toEqual(G.TOOLS);
+      expect([...menu.querySelectorAll(":scope > a:not(.gt-app):not(.gt-intern)")].map((a) => [a.getAttribute("href"), text(a)]), p).toEqual(G.TOOLS);
+      expect([...menu.querySelectorAll(":scope > a.gt-intern")].map((a) => [a.getAttribute("href"), text(a)]), p).toEqual(G.INTERNALS);
     }
   });
   it("loads docs/guide_site.js in <head>", () => {
