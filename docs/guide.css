@@ -108,6 +108,7 @@ html:not([data-app]) .appbar h1 a { pointer-events: none; cursor: default; }
 :is(.guide-tools, .guide-docs) .gt-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--ink); text-decoration: none; }
 :is(.guide-tools, .guide-docs) .gt-menu a:hover { background: var(--pad); text-decoration: none; }
 :is(.guide-tools, .guide-docs) .gt-menu a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--keys); }
+:is(.guide-tools, .guide-docs) .gt-menu a.gt-intern { font-size: 0.88em; color: var(--muted); }
 :is(.guide-tools, .guide-docs) .gt-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
 .guide-tools .gt-alone { margin: 0; padding: 6px 14px 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .guide-tools .gt-alone a { display: inline; min-height: 0; padding: 0; color: var(--shared); }

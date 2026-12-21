@@ -34,7 +34,7 @@ en: Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <
 fr: Compose ta <a class="term" href="start.html" data-term="loop">boucle</a> sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou au clavier, écoute-la tourner et teste des variations.
 
 en: Sections of the sketch
-fr: 
+fr: Sections de l’esquisse
 
 en: ▶ Play once
 fr: ▶ Jouer une fois
@@ -55,37 +55,40 @@ en: Tempo, beats a minute
 fr: Tempo, en battements par minute
 
 en: Smooth upper-voice transitions between chords
-fr: 
+fr: Enchaîner les voix aiguës au plus près entre les accords
 
 en: Voice-led
-fr: 
+fr: Voix liées
 
 en: Feel
-fr: 
+fr: Rythme
 
 en: Playback rhythm feel
-fr: 
+fr: Rythme de lecture
 
 en: Held
-fr: 
+fr: Tenu
 
 en: Pulse
-fr: 
+fr: Pulsé
 
 en: Comp
-fr: 
+fr: Accompagné
 
 en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
-fr: 
+fr: Capturer des accords depuis un clavier MIDI (activer « play from my keyboard » dans Instrument)
 
 en: ● MIDI in
-fr: 
+fr: ● Entrée MIDI
 
 en: Download this sketch as a Standard MIDI file (.mid)
-fr: 
+fr: Télécharger cette esquisse en fichier MIDI (.mid)
 
 en: ↓ MIDI
-fr: 
+fr: ↓ MIDI
+
+en: <span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span>
+fr: <span class="unheard">Voix liées et rythme (Tenu / Pulsé / Accompagné) : pas encore écouté</span>
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
@@ -245,6 +248,9 @@ fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music T
 
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
+
+en: The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko, "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback patterns of this page, not yet heard.
+fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Tenu / Pulsé / Accompagné sont des motifs de lecture simples propres à cette page, pas encore écoutés.
 
 js: a chord moved
 fr: un accord déplacé
@@ -601,120 +607,22 @@ js: chords typed
 fr: accords tapés
 
 js: Section
-fr: 
+fr: Section
 
 js: Remove this section
-fr: 
+fr: Retirer cette section
 
 js: Play all
-fr: 
+fr: Tout lire
 
 js: MIDI capture on: enable 'play from my keyboard' in Instrument, then play chords.
-fr: 
+fr: Capture MIDI activée : active « play from my keyboard » dans Instrument, puis joue des accords.
 
 js: captured {chord}
-fr: 
+fr: capturé {chord}
 
 js: Captured {chord}
-fr: 
+fr: Capturé {chord}
 
 js: Exported {n} chords to hearsight-sketch.mid
-fr: 
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-js: 1 bar
-fr: 1 mesure
-
-js: ½ bar
-fr: ½ mesure
-
-js: {n} bars
-fr: {n} mesures
-
-js: parallel
-fr: parallèle
-
-js: leading tone
-fr: sensible
-
-js: relative
-fr: relatif
-
-js: slide
-fr: glissement
-
-js: Nebenverwandt
-fr: Nebenverwandt
-
-js: hexpole
-fr: hexapôle
-
-js: one note kept
-fr: une note gardée
-
-js: a half step up
-fr: un demi-ton plus haut
-
-js: a half step down
-fr: un demi-ton plus bas
-
-js: {label} of {note} (a mediant)
-fr: {label} de {note} (une médiante)
-
-js: {from} up to {to}
-fr: {from} monte à {to}
-
-js: {from} down to {to}
-fr: {from} descend à {to}
-
-js: {notes} held
-fr: notes tenues : {notes}
-
-js: no note held
-fr: aucune note tenue
-
-js: {from} becomes {to}, {numeral}
-fr: {from} devient {to}, {numeral}
-
-js: no shape read
-fr: pas de forme lue
-
-js: Loop {chords} four times round.
-fr: fais tourner {chords} quatre fois.
-
-js: Whether it comes to rest on {chords}, as its shape says.
-fr: si elle se pose bien sur {chords}, comme l’annonce sa forme.
-
-js: and
-fr: et
-
-js: Whether it keeps moving without a place to rest, as its shape says.
-fr: si elle continue d’avancer sans jamais se poser, comme l’annonce sa forme.
-
-js: Where it seems to rest, and whether {home} feels like home.
-fr: où elle semble se poser, et si {home} donne l’impression d’être arrivé.
-
-js: Play {chord}, then {other} (its P), then {chord} again.
-fr: joue {chord}, puis {other} (sa bascule P), puis reviens sur {chord}.
-
-js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il monte d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il descend d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Play {from} → {to} slowly and sing {notes} through the change.
-fr: joue {from} → {to} lentement en chantant {notes} sur le passage.
-
-js: or
-fr: ou
-
-js: The held notes glue the two chords: the sung note never has to move.
-fr: les notes tenues soudent les deux accords : la note chantée n’a jamais besoin de bouger.
-
-js: Hear the two other orders under What to try, each played as long as yours.
-fr: écoute les deux autres ordres dans À essayer, chacun joué autant de temps que le tien.
-
-js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
-fr: si la boucle se pose toujours au même endroit : l’ordre change la forme, pas les accords.
+fr: {n} accords exportés dans hearsight-sketch.mid

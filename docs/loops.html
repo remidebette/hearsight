@@ -822,8 +822,9 @@ TheoryPages.run(function (g) {
     const sk = document.getElementById("pl-sketch");
     if (sk) {
       if (last.length >= 2) {
-        const kLabel = name({ root: tonic, min: 0 }) + (minor ? " minor" : " major");
-        sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + last.map(name).join(" "));
+        const en = Theory.key(tonic, minor ? "minor" : "major").names;
+        const kLabel = en[tonic] + (minor ? " minor" : " major");
+        sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + last.map((c) => en[c.root] + (c.min ? "m" : "")).join(" "));
         sk.hidden = false;
       } else sk.hidden = true;
     }

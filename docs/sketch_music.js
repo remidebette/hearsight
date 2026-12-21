@@ -70,11 +70,14 @@ function sketchMusic(T) {
     }
     return out;
   }
-  // Recognize a chord from held MIDI notes using Theory's qualities table (lowest note as bass, root === bass preferred)
-  function midisToChord(midis) {
+  // Convert held MIDI notes to a chord using GuideExquis's event detail ({root, shape}) when provided, else Theory's qualities table
+  function midisToChord(midis, detail = null) {
     const uniq = [...new Set(midis.filter((m) => Number.isFinite(m)))].sort((a, b) => a - b);
     if (!uniq.length) return null;
     const bassPc = T.pc(uniq[0]);
+    if (detail && typeof detail.root === "number" && typeof detail.shape === "string" && detail.shape in Q) {
+      return chord(detail.root, detail.shape, detail.root === bassPc ? null : bassPc, 1);
+    }
     const pcs = [...new Set(uniq.map((m) => T.pc(m)))];
     if (pcs.length < 2) return null;
     const pcsKey = sortedText(pcs);
@@ -133,8 +136,15 @@ function sketchMusic(T) {
     const feel = FEELS.includes(opts.feel) ? opts.feel : "block";
     const voicings = opts.voiceLead !== false ? voiceLedMidis(seq) : seq.map(midisOf);
     const events = [];
+    const tempoChanges = [];
     let cursor = 0;
+    let curTempo = null;
     for (let i = 0; i < seq.length; i++) {
+      const t = Math.max(40, Math.min(200, seq[i]._tempo || st.tempo || 90));
+      if (t !== curTempo) {
+        tempoChanges.push({ tick: cursor, tempo: t });
+        curTempo = t;
+      }
       const lenTicks = Math.max(1, Math.round(seq[i].bars * BEATS * ppq));
       const hits = feelEvents(seq[i], lenTicks, voicings[i], feel);
       for (const h of hits) {
@@ -143,19 +153,25 @@ function sketchMusic(T) {
         h.midis.forEach((m, j) => {
           const note = Math.max(0, Math.min(127, Math.round(m)));
           const vel = h.bassHit && j === 0 ? 98 : 78;
-          events.push({ tick: start, on: true, note, vel });
-          events.push({ tick: end, on: false, note, vel: 0 });
+          events.push({ tick: start, kind: 2, on: true, note, vel });
+          events.push({ tick: end, kind: 1, on: false, note, vel: 0 });
         });
       }
       cursor += lenTicks;
     }
-    events.sort((a, b) => a.tick - b.tick || (a.on === b.on ? 0 : a.on ? 1 : -1));
+    for (const tc of tempoChanges) {
+      events.push({ tick: tc.tick, kind: 0, tempo: tc.tempo });
+    }
+    events.sort((a, b) => a.tick - b.tick || a.kind - b.kind);
     const track = [];
-    const usPerBeat = Math.round(60000000 / Math.max(40, Math.min(200, st.tempo || 90)));
-    track.push(0x00, 0xff, 0x51, 0x03, (usPerBeat >>> 16) & 0xff, (usPerBeat >>> 8) & 0xff, usPerBeat & 0xff);
     let lastTick = 0;
     for (const ev of events) {
-      track.push(...vlq(ev.tick - lastTick), ev.on ? 0x90 : 0x80, ev.note, ev.vel);
+      if (ev.kind === 0) {
+        const usPerBeat = Math.round(60000000 / ev.tempo);
+        track.push(...vlq(ev.tick - lastTick), 0xff, 0x51, 0x03, (usPerBeat >>> 16) & 0xff, (usPerBeat >>> 8) & 0xff, usPerBeat & 0xff);
+      } else {
+        track.push(...vlq(ev.tick - lastTick), ev.on ? 0x90 : 0x80, ev.note, ev.vel);
+      }
       lastTick = ev.tick;
     }
     track.push(0x00, 0xff, 0x2f, 0x00);

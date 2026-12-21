@@ -196,6 +196,7 @@ try {
   <button type="button" id="sk-midi" title="Download this sketch as a Standard MIDI file (.mid)">↓ MIDI</button>
 </div>
 <p class="status" id="sk-rec-status" role="status"></p>
+<p class="howto" style="margin:2px 0 6px"><span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span></p>
 <div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
 <div class="sk-tools" id="sk-tools"></div>
 <div class="sk-wrap" id="sk-wrap"></div>
@@ -282,6 +283,10 @@ loop, each step settles, holds or moves on.</p>
   (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
+  <li>The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest
+  the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko,
+  "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback
+  patterns of this page, not yet heard.</li>
 </ul>
 </details>
 </main>
@@ -305,7 +310,9 @@ TheoryPages.run(function (g) {
   const S = sketchMusic(Theory);
   const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const kept = S.shelf(storage), DRAFT = "transcriptor.sketchDraft";
-  // Deep-link from guides (?loop=C%20Am%20F%20G&tempo=96) overrides draft for this visit
+  const SECS_KEY = "transcriptor.sketchSections", SEC_IDX_KEY = "transcriptor.sketchSecIdx";
+  const SEC_NAMES = ["A", "B", "C", "D"];
+  // Deep-link from guides (?loop=C%20Am%20F%20G&tempo=96): kept in memory only until the user edits, so it never wipes saved sections
   const urlSketch = (() => {
     try {
       const q = new URLSearchParams(location.search);
@@ -319,7 +326,30 @@ TheoryPages.run(function (g) {
       return { ...base, tempo, chords: got.chords, sel: 0 };
     } catch (e) { return null; }
   })();
-  let st = urlSketch || (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })() || S.start(g.tonic, g.minor);
+  let persist = !urlSketch;
+  const savedSections = (() => {
+    try {
+      const raw = JSON.parse(storage.getItem(SECS_KEY));
+      if (Array.isArray(raw) && raw.length) {
+        const clean = raw.map((x, i) => ({ name: String(x.name || SEC_NAMES[i] || `S${i + 1}`), sketch: x.sketch })).filter((x) => S.unserial(x.sketch));
+        if (clean.length) return clean;
+      }
+    } catch (e) { /* no storage */ }
+    return null;
+  })();
+  const fallbackDraft = (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })() || S.start(g.tonic, g.minor);
+  let sections = urlSketch
+    ? [{ name: "A", sketch: S.serial(urlSketch) }]
+    : (savedSections || [{ name: "A", sketch: S.serial(fallbackDraft) }]);
+  let secIdx = (() => {
+    if (urlSketch) return 0;
+    try {
+      const idx = Number(storage.getItem(SEC_IDX_KEY));
+      if (Number.isInteger(idx) && idx >= 0 && idx < sections.length) return idx;
+    } catch (e) { /* no storage */ }
+    return 0;
+  })();
+  let st = urlSketch || S.unserial(sections[secIdx].sketch) || fallbackDraft;
   // past: [{st, label}] for Undo; picked: a triangle tapped once (its number), or a chord built by hand on the map
   // ({built: chord}: a press swept over notes, sides and triangles, theory_pages.js's touch)
   let past = [], picked = null, placed = null;
@@ -338,6 +368,7 @@ TheoryPages.run(function (g) {
   // ---- edits: each kept for Undo (the choice of a chord alone is not)
   function apply(next, label) {
     if (!next) return false;
+    persist = true;
     past.push({ st, label });
     if (past.length > 50) past.shift();
     st = next;
@@ -391,7 +422,7 @@ TheoryPages.run(function (g) {
       const useFeel = cs.length > 1 ? feel : "block";
       let t = 0;
       cs.forEach((c, i) => {
-        const len = S.seconds(st, c);
+        const len = c._tempo ? (c.bars * S.BEATS * 60) / c._tempo : S.seconds(st, c);
         const notes = voicings[i];
         const hits = S.feelEvents(c, len, notes, useFeel);
         hits.forEach((h, hi) => {
@@ -861,29 +892,19 @@ TheoryPages.run(function (g) {
   $("sk-import-go").addEventListener("click", () => readLine($("sk-import").value, $("sk-keep-status"), false));
 
   // ---- multi-section sketches (A, B, ...), MIDI input capture, and .mid export
-  const SECS_KEY = "transcriptor.sketchSections";
-  const SEC_NAMES = ["A", "B", "C", "D"];
-  let sections = (() => {
-    if (urlSketch) return [{ name: "A", sketch: S.serial(urlSketch) }];
-    try {
-      const raw = JSON.parse(storage.getItem(SECS_KEY));
-      if (Array.isArray(raw) && raw.length) {
-        const clean = raw.map((x, i) => ({ name: String(x.name || SEC_NAMES[i] || `S${i + 1}`), sketch: x.sketch })).filter((x) => S.unserial(x.sketch));
-        if (clean.length) return clean;
-      }
-    } catch (e) { /* no storage */ }
-    return [{ name: "A", sketch: S.serial(st) }];
-  })();
-  let secIdx = 0;
   function saveSections() {
     sections[secIdx].sketch = S.serial(st);
-    try { storage.setItem(SECS_KEY, JSON.stringify(sections)); } catch (e) { /* no storage */ }
+    if (!persist) return;
+    try {
+      storage.setItem(SECS_KEY, JSON.stringify(sections));
+      storage.setItem(SEC_IDX_KEY, String(secIdx));
+    } catch (e) { /* no storage */ }
   }
   function allSectionChords() {
     sections[secIdx].sketch = S.serial(st);
     return sections.flatMap((sec) => {
       const s = S.unserial(sec.sketch);
-      return s ? s.chords : [];
+      return s ? s.chords.map((c) => ({ ...c, _tempo: s.tempo })) : [];
     });
   }
   function renderSections() {
@@ -913,6 +934,7 @@ TheoryPages.run(function (g) {
     }
     const addBtn = $("sk-sec-add");
     if (addBtn) addBtn.addEventListener("click", () => {
+      persist = true;
       sections[secIdx].sketch = S.serial(st);
       const name = SEC_NAMES.find((n) => !sections.some((s) => s.name === n)) || `S${sections.length + 1}`;
       sections.push({ name, sketch: S.serial(st) });
@@ -923,6 +945,7 @@ TheoryPages.run(function (g) {
     const delBtn = $("sk-sec-del");
     if (delBtn) delBtn.addEventListener("click", () => {
       if (sections.length <= 1) return;
+      persist = true;
       stop();
       sections.splice(secIdx, 1);
       secIdx = Math.max(0, secIdx - 1);
@@ -959,7 +982,7 @@ TheoryPages.run(function (g) {
     if (!notes.length) { recLast = ""; clearTimeout(recTimer); return; }
     clearTimeout(recTimer);
     recTimer = setTimeout(() => {
-      const ch = S.midisToChord(notes);
+      const ch = S.midisToChord(notes, e.detail);
       if (!ch) return;
       const id = S.chordId(ch);
       if (id === recLast) return;
@@ -998,7 +1021,9 @@ TheoryPages.run(function (g) {
     renderStrip(); renderTools(); renderJunctions(); renderMap(); renderReadings(); renderWaits(); renderTry(); renderEar();
     $("sk-export").value = S.line(st);
     saveSections();
-    try { storage.setItem(DRAFT, JSON.stringify(S.serial(st))); } catch (e) { /* no storage: the draft is not kept */ }
+    if (persist) {
+      try { storage.setItem(DRAFT, JSON.stringify(S.serial(st))); } catch (e) { /* no storage: the draft is not kept */ }
+    }
   }
   // A Hear playing stops when what to try is drawn again (its rows are gone); the loop goes on
   function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }   // the Hear of What waits too

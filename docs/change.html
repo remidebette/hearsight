@@ -818,8 +818,9 @@ TheoryPages.run(function (g) {
     const ccSk = document.getElementById("cc-sketch");
     if (ccSk) {
       if (cc.trail.length >= 2 && cc.trail.length <= 8) {
-        const kLabel = names[g.tonic] + (g.minor ? " minor" : " major");
-        ccSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + cc.trail.map((c) => names[c.root] + (c.min ? "m" : "")).join(" "));
+        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
+        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
+        ccSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + cc.trail.map((c) => en[c.root] + (c.min ? "m" : "")).join(" "));
         ccSk.hidden = false;
       } else ccSk.hidden = true;
     }

@@ -971,8 +971,10 @@ TheoryPages.run(function (g) {
     const kbSk = document.getElementById("kb-sketch");
     if (kbSk) {
       if (f.chords.length >= 2 && f.chords.length <= 8) {
-        const kLabel = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic][g.tonic] + (g.minor ? " minor" : " major");
-        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + f.chords.map((c) => c.name).join(" "));
+        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
+        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
+        const raw = f.chords.map((c) => Theory.shapeName(c.chord, en));
+        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + raw.join(" "));
         kbSk.hidden = false;
       } else kbSk.hidden = true;
     }

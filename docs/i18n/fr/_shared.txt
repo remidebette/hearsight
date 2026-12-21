@@ -13,7 +13,7 @@ en: Switch light / dark
 fr: Thème clair / sombre
 
 en: Sketchpad: write a chord loop
-fr: 
+fr: Carnet d’accords : écrire une boucle d’accords
 
 en: Sketchpad
 fr: Atelier
@@ -181,7 +181,7 @@ en: Clear
 fr: Effacer
 
 en: Open in Sketchpad →
-fr: 
+fr: Ouvrir dans le carnet →
 
 en: Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.
 fr: Échantillons des instruments : soundfont Fluid R3 GM (CC BY 3.0), pré-rendue par gleitz/midi-js-soundfonts.
@@ -820,7 +820,7 @@ js: Sketchpad
 fr: Atelier
 
 js: write a chord loop
-fr: 
+fr: écrire une boucle d’accords
 
 js: Harmony trees
 fr: Arbres harmoniques
