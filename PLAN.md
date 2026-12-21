@@ -2066,6 +2066,21 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     through `GuideExquis.show`; no sound, MIDI or theme code of its own; a tap on the map always plays its chord,
     the grid never moves. Left out: the flip words of its first branch (`changeLabel` names the same moves). The
     map is still the page's own lattice (copies of each chord), not the shared 24-triangle figure.
+    **Preferred playable Tonnetz zone (for Sketchpad and future unified Tonnetz work):**
+    Around a key's home root `(0, 0)`, a playable Tonnetz should show at least **one octave below via minor thirds**
+    (`−4` steps of `3`, landing at `(−4, +4)`) and **one octave above via major thirds** (`+3` steps of `4`, landing
+    at `(+3, +3)`), with each octave copy of the tonic framed by its diatonic neighbourhood (major/minor chords of the
+    key immediately visible around it). Two reasons drive this shape:
+    - **Ear consistency:** moving strictly left along fifths drops 7 semitones per step, plunging two octaves down in a
+      handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
+      beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
+    - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
+      the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 5]` removes that scroll
+      conflict while keeping the preferred octave region and diatonic neighbours in view.
+    - **Unified sounding, free UI/UX:** across `tonnetz.html`, `sketch.html`, and `theory_pages.js`, the shared part
+      should be the **sounding** (unwrapped pitch mapping via `T.padNote("tonnetz", ...)` so moving right or up-right
+      always climbs in pitch), leaving each page free to tailor its visual layout and interaction. (Still to check:
+      whether this compact region fits neatly on the physical Exquis's 61-pad geometry.)
     **Not yet heard:** the loop played once and round at the default tempo; each move's words against what the
     ear hears (a strong move pulling, a weak one floating); the three flips and the two other orders of a loop by
     Hear; the arpeggios at ½ bar. What to play: C Am F G, then flip the F (P, L, R) and listen for which change
