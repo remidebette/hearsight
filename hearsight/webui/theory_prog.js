@@ -1,10 +1,10 @@
-/* Progression-level music theory split out from theory_core.js (re-exported by theory.js):
+/* Progression-level music theory split out from theory_tables.js (re-exported by theory.js):
    one-octave regions (regions.py), variations (variations.py), applied chords (moves.py),
    chords left waiting (waiting.py), and harmony trees (harmony_tree.py). */
 
-import { N, TABLES, between, up } from "./theory_core.js";
+import { N, TABLES, between, up } from "./theory_tables.js";
 
-/** @import { MoveChord, Pad, VarOption, VarRule, Varied } from "./theory_core.js" */
+/** @import { MoveChord, Pad, VarOption, VarRule, Varied } from "./theory_tables.js" */
 // ---------------------------------------------------------------- one-octave regions (regions.py)
 // A one-octave region: as many pads as the clock has notes, every note on one of them, in one piece. A pad is [a, b]
 // (a steps up-right, b up-left), `steps` a layout's two steps ([4, -3]: the Tonnetz layout), `touching` "thirds" (the

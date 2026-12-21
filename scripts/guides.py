@@ -45,7 +45,7 @@ PAGES = {name: f"{name}.html" for name in ("start", "notes", "chords", "loops", 
 EXQUIS_VIEW = {f"/hearsight/webui/{name}": ROOT / "hearsight" / "webui" / name
                for name in ("instrument_panel.js", "panel_host.js", "exquis_view.js", "exquis_pads.js", "exquis_link.js",
                             "piano_view.js", "piano_keys.js",
-                            "sound.js", "theory.js", "theory_core.js", "theory_prog.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")}
+                            "sound.js", "theory.js", "theory_tables.js", "theory_triads.js", "theory_modes.js", "theory_shapes.js", "theory_prog.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

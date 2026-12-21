@@ -12,5 +12,5 @@
     "lib": ["es2023", "dom"],
     "types": []
   },
-  "files": ["hearsight/webui/theory.js", "hearsight/webui/theory_core.js", "hearsight/webui/theory_prog.js", "hearsight/webui/util.js"]
+  "files": ["hearsight/webui/theory.js", "hearsight/webui/theory_tables.js", "hearsight/webui/theory_triads.js", "hearsight/webui/theory_modes.js", "hearsight/webui/theory_shapes.js", "hearsight/webui/theory_prog.js", "hearsight/webui/util.js"]
 }

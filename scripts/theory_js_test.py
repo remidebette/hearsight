@@ -146,7 +146,7 @@ import search_memo  # noqa: E402
 search_memo.keep()   # the ring's and the fifths' searches, asked for every pair of chords, found once (search_memo.py)
 
 THEORY = ROOT / "hearsight" / "webui" / "theory.js"
-THEORY_CORE = ROOT / "hearsight" / "webui" / "theory_core.js"
+THEORY_CORE = ROOT / "hearsight" / "webui" / "theory_tables.js"
 UTIL = ROOT / "hearsight" / "webui" / "util.js"
 ESCAPED = ["a & b", "<b>", 'say "hi"', "it's", "plain", "♭ ♯ ° · →", "", None, 7]
 TABLES_LINE = re.compile(r"^export const TABLES = .*;$", re.M)
