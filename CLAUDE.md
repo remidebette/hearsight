@@ -108,6 +108,7 @@ Tools to learn music composition. Every change should serve one of these:
   or marked "Model habit (name):" where it lives, and listed in PLAN.md (section E, Model habits).
   Models get replaced: a new one is measured without them, and keeps only those it needs.
 - Keep PLAN.md current (results tables, the roadmap) and README.md when usage changes.
+- **Guide scripts and state:** add any new `docs/*.js` file to the `GUIDE` allowlist regex in `scripts/study_web.py` (else it 404s when served by the app). Build deep-link URLs (`?loop=`) from `Theory`'s English letter names and English `major`/`minor` (never translated labels or solfège), and keep linked state in memory until the user edits so saved `localStorage` data isn't wiped. For multi-section `localStorage` state, load the collection and active index before initializing the active item—never overwrite slot 0 from a single-item draft key on reload.
 
 ## Theory code and the Lean spec
 
@@ -190,7 +191,7 @@ the octave, quarter tones).
   `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow
   that language's own rules, `docs/i18n/<lang>/README.md` (in French: *tu* in prose, the infinitive on buttons, menus
   and level titles, French typography, note names as letters) and its words for each notion, `docs/i18n/terms.tsv`.
-  A script's string is the literal first argument of `t(...)`, or it is not found.
+  A script's string is the literal first argument of `t(...)`, or it is not found. Only edit the translated lines (`fr:`): never alter `en:`/`js:` keys (no blanket find/replace), and confirm with `missing fr <page>` after `check fr`.
 - No reproduction of copyrighted material: no song lyrics, no published scores or chord charts. For
   reference charts, the user types their own from a source they own (planned: bars + chords file
   and an aligner).
