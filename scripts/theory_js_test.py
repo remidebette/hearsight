@@ -112,7 +112,7 @@ What the pages do with it (their own names, voicings, drawings) is checked by pa
 
 Usage:
   uv run scripts/theory_js_test.py [-v]     every comparison, one line each ("n/m as expected")
-  uv run scripts/theory_js_test.py --write  the TABLES line of theory.js from the code, then the checks
+  uv run scripts/theory_js_test.py --write  the TABLES line of theory_tables.js from the code, then the checks
 """
 
 import argparse
@@ -146,6 +146,7 @@ import search_memo  # noqa: E402
 search_memo.keep()   # the ring's and the fifths' searches, asked for every pair of chords, found once (search_memo.py)
 
 THEORY = ROOT / "hearsight" / "webui" / "theory.js"
+THEORY_CORE = ROOT / "hearsight" / "webui" / "theory_tables.js"
 UTIL = ROOT / "hearsight" / "webui" / "util.js"
 ESCAPED = ["a & b", "<b>", 'say "hi"', "it's", "plain", "♭ ♯ ° · →", "", None, 7]
 TABLES_LINE = re.compile(r"^export const TABLES = .*;$", re.M)
@@ -1627,17 +1628,17 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-v", "--verbose", action="store_true", help="every difference")
-    ap.add_argument("--write", action="store_true", help="write the TABLES line of theory.js from the code first")
+    ap.add_argument("--write", action="store_true", help="write the TABLES line of theory_tables.js from the code first")
     args = ap.parse_args()
-    source = THEORY.read_text(encoding="utf-8")
+    source = THEORY_CORE.read_text(encoding="utf-8")
     want_tables = tables()
     line = tables_line(want_tables)
     if args.write:
         if not TABLES_LINE.search(source):
-            sys.exit(f"{THEORY}: no line `export const TABLES = ...;`")
+            sys.exit(f"{THEORY_CORE}: no line `export const TABLES = ...;`")
         source = TABLES_LINE.sub(lambda _: line, source, count=1)
-        THEORY.write_text(source, encoding="utf-8", newline="\n")
-        print(f"wrote the TABLES line of {THEORY.relative_to(ROOT)}")
+        THEORY_CORE.write_text(source, encoding="utf-8", newline="\n")
+        print(f"wrote the TABLES line of {THEORY_CORE.relative_to(ROOT)}")
     node = shutil.which("node")
     if not node:
         print("Node is not installed (no node on PATH): theory.js is not checked")

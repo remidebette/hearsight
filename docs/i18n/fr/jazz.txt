@@ -43,7 +43,7 @@ en: Guide tones only
 fr: Notes guides seules
 
 en: The Tonnetz of the key, the progression drawn chord after chord
-fr: Le Tonnetz de la tonalité, la grille dessinée accord après accord
+fr: Le réseau de la tonalité, l’enchaînement dessiné accord après accord
 
 en: The chord before
 fr: L’accord précédent

@@ -341,19 +341,11 @@ function sketchMusic(T) {
   const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
   const even = (x) => Math.abs(x % 2) === 0;
   const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
-  // Unwrapped MIDI pitch of a Tonnetz point (same rule as tonnetz.html): moving right (+7) or up-right (+4) climbs octaves.
-  // Extreme corners outside [36, 79] are shifted as a whole triad by octaves (T.N) so every tapped triangle stays audible.
-  const midiAt = (tonic, c, r) => VOICE.upper + T.between(VOICE.from, tonic) + T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);
-  function triMidis(tonic, corners) {
-    const raw = corners.map((k) => {
-      const [c, r] = typeof k === "string" ? k.split(",").map(Number) : k;
-      return midiAt(tonic, c, r);
-    });
-    let shift = 0;
-    while (raw[0] + shift < 36) shift += T.N;
-    while (raw[0] + shift > 72) shift -= T.N;
-    return raw.map((m) => m + shift);
-  }
+  // Unwrapped semitone offsets of a triangle's corners on the Tonnetz (handed to theory_pages.js's tonnetzTriMidis)
+  const triOffsets = (corners) => corners.map((k) => {
+    const [c, r] = typeof k === "string" ? k.split(",").map(Number) : k;
+    return T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);
+  });
   const VIEW = { x: (COLS[0] - 1.2) * SIDE / 2, y: -(ROWS[1] + 0.7) * HIGH, w: (COLS[1] - COLS[0] + 2.4) * SIDE / 2,
                  h: (ROWS[1] - ROWS[0] + 1.4) * HIGH };
   function lattice(tonic) {
@@ -593,7 +585,7 @@ function sketchMusic(T) {
 
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
-    seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triMidis, placeAt, place,
+    seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
     neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;
