@@ -1733,13 +1733,13 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { padKeys, sound, soundNote, runs } = JSON.parse(input);
+  const { padKeys, helpers, sound, soundNote, runs } = JSON.parse(input);
   const keyOf = ([tonic, mode]) => ({ tonic, mode, label: tonic + " " + mode,
     names: Array.from({ length: 12 }, (_, i) => mode + tonic + "/" + i) });
   const out = runs.map((steps) => {
     const shown = [];
     const make = new Function("GuideSound", "GuideExquis", "between", "tones", "nameIn", "ownKey",
-      padKeys + "\n" + sound + "\n" + soundNote + "\nconst pads = padKeys(ownKey);\nreturn { sound, soundNote, pads };");
+      padKeys + "\n" + helpers + "\n" + sound + "\n" + soundNote + "\nconst pads = padKeys(ownKey);\nreturn { sound, soundNote, pads };");
     const page = make({ strike: (midis) => midis.map((midi) => ({ midi, at: 0.02 })) }, { show: (c, k, o) => shown.push({ name: c && c.name,
       key: k && [k.tonic, k.mode], notes: c && c.notes, pcs: c && c.pcs, onsets: o && o.onsets }) },
       (a, b) => (((b - a) % 12) + 12) % 12,
@@ -2618,7 +2618,10 @@ def check_theory_pads(node: str, docs: Path) -> tuple[list[str], int]:
          ("notes in a figure's own key", [["note", pc, [2, "major"]] for pc in (2, 6, 9)], [2, "major"])],
         [("notes before any key", [["note", pc, None] for pc in (4, 0)], [4, "major"])],
     ]
-    request = {"padKeys": parts["padKeys"].group(0), "sound": parts["sound"].group(0), "soundNote": parts["soundNote"].group(0),
+    helpers = re.search(r"const TONNETZ_BASS = .*?\n(?=\s*function sound\()", text, re.S)
+    if not helpers:
+        return ["the theory guide: no TONNETZ_BASS sounding helpers in its main script"], 1
+    request = {"padKeys": parts["padKeys"].group(0), "helpers": helpers.group(0), "sound": parts["sound"].group(0), "soundNote": parts["soundNote"].group(0),
                "runs": [[s for _, steps, _ in run for s in steps] for run in runs]}
     done = subprocess.run([node, "-e", THEORY_RUNNER], input=json.dumps(request), capture_output=True, text=True,
                           encoding="utf-8", cwd=ROOT)

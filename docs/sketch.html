@@ -638,7 +638,8 @@ TheoryPages.run(function (g) {
     // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
     if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
     else { picked = i; renderMap(); }
-    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, S.triMidis(st.tonic, t.corners));
+    const offsets = t.corners.map((k) => { const [c, r] = k.split(",").map(Number); return Theory.padNote("tonnetz", (c + r) / 2, (r - c) / 2); });
+    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, g.tonnetzTriMidis(st.tonic, offsets));
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
   }
   // A chord built on the map (b: Theory.builtChord's answer for the notes touched, named from the first one's left
