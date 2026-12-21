@@ -12,6 +12,12 @@ fr: Guides
 en: Switch light / dark
 fr: Thème clair / sombre
 
+en: Sketchpad: write a chord loop
+fr: 
+
+en: Sketchpad
+fr: Atelier
+
 en: The Tonnetz game: levels, quiz
 fr: Le jeu du Tonnetz : niveaux, quiz
 
@@ -89,9 +95,6 @@ fr: Écoute en direct
 
 en: The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.
 fr: L’écoute en direct et le mode étude demandent le programme sur un ordinateur : <a href="../README.md#setup">comment l’installer</a>.
-
-en: Sketchpad
-fr: Atelier
 
 en: Harmony trees
 fr: Arbres harmoniques
@@ -176,6 +179,9 @@ fr: Exemple
 
 en: Clear
 fr: Effacer
+
+en: Open in Sketchpad →
+fr: 
 
 en: Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.
 fr: Échantillons des instruments : soundfont Fluid R3 GM (CC BY 3.0), pré-rendue par gleitz/midi-js-soundfonts.
@@ -812,6 +818,9 @@ fr: Preuves
 
 js: Sketchpad
 fr: Atelier
+
+js: write a chord loop
+fr: 
 
 js: Harmony trees
 fr: Arbres harmoniques

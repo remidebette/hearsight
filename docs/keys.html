@@ -130,7 +130,7 @@ loop sits. The grid under each strip shows the same notes, and never moves.</p>
 <p class="keybar" id="kb-pairs" role="group" aria-label="A verse and a chorus"></p>
 <p class="keybar" id="kb-penta" role="group" aria-label="The five triads of a five-note scale, as loops"></p>
 <div class="ks-wrap"><svg id="kb-strip" viewBox="0 0 412 120" role="group" aria-labelledby="kb-strip-t"><title id="kb-strip-t">The loop's chords on the line of fifths, one row each, its stretch and centre of gravity</title></svg></div>
-<p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button></p>
+<p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button> <a class="minibtn" id="kb-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></p>
 <p class="say" id="kb-say" aria-live="polite"></p>
 <div class="sh-wrap ky-wrap"><svg id="kb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="kb-t"><title id="kb-t">The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord</title></svg></div>
 <figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> compare presets (like I ♭VII IV vs. I ♭VI ♭VII), verse/chorus pairs, or the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads. Tap triangles to add chords, drag to reorder.<br><b class="cap cap-ear">Listen for</b> tighter stretches feel closer to home; wider ones pull darker or sharper.</span>
@@ -968,6 +968,14 @@ TheoryPages.run(function (g) {
     }
     document.getElementById("kb-say").textContent = say;
     document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
+    const kbSk = document.getElementById("kb-sketch");
+    if (kbSk) {
+      if (f.chords.length >= 2 && f.chords.length <= 8) {
+        const kLabel = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic][g.tonic] + (g.minor ? " minor" : " major");
+        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + f.chords.map((c) => c.name).join(" "));
+        kbSk.hidden = false;
+      } else kbSk.hidden = true;
+    }
   }
   function fillAdd() {
     const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];

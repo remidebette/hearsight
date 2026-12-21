@@ -191,6 +191,7 @@ try {
   <button type="button" id="sk-undo">↶ Undo</button>
   <label>Tempo <input type="number" id="sk-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
   <label class="vl" title="Smooth upper-voice transitions between chords"><input type="checkbox" id="sk-vl"> Voice-led</label>
+  <label>Feel <select id="sk-feel" aria-label="Playback rhythm feel"><option value="block">Held</option><option value="pulse">Pulse</option><option value="comp">Comp</option></select></label>
   <button type="button" id="sk-rec" aria-pressed="false" title="Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)">● MIDI in</button>
   <button type="button" id="sk-midi" title="Download this sketch as a Standard MIDI file (.mid)">↓ MIDI</button>
 </div>
@@ -358,6 +359,14 @@ TheoryPages.run(function (g) {
     voiceLead = $("sk-vl").checked;
     try { storage.setItem("transcriptor.sketchVoiceLead", voiceLead ? "1" : "0"); } catch (e) { /* no storage */ }
   });
+  // Rhythm feel (block default, pulse, comp), kept for the next visit
+  let feel = "block";
+  try { const f = storage.getItem("transcriptor.sketchFeel"); if (S.FEELS.includes(f)) feel = f; } catch (e) { /* no storage */ }
+  $("sk-feel").value = feel;
+  $("sk-feel").addEventListener("change", () => {
+    feel = S.FEELS.includes($("sk-feel").value) ? $("sk-feel").value : "block";
+    try { storage.setItem("transcriptor.sketchFeel", feel); } catch (e) { /* no storage */ }
+  });
   function strike(c, len, midis = null) {
     const notes = midis || S.midisOf(c);
     const onsets = GuideSound.strike(notes, len);
@@ -379,11 +388,19 @@ TheoryPages.run(function (g) {
     const round = () => {
       const cs = typeof chords === "function" ? chords() : chords;
       const voicings = voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf);
+      const useFeel = cs.length > 1 ? feel : "block";
       let t = 0;
       cs.forEach((c, i) => {
         const len = S.seconds(st, c);
         const notes = voicings[i];
-        me.timers.push(setTimeout(() => { if (playing === me) { light(i); strike(c, len, notes); } }, t * 1000));
+        const hits = S.feelEvents(c, len, notes, useFeel);
+        hits.forEach((h, hi) => {
+          me.timers.push(setTimeout(() => {
+            if (playing !== me) return;
+            if (hi === 0) light(i);
+            strike(c, h.dur, h.midis);
+          }, (t + h.at) * 1000));
+        });
         t += len;
       });
       me.timers.push(setTimeout(() => {
@@ -961,7 +978,7 @@ TheoryPages.run(function (g) {
   // ---- Standard MIDI File export (.mid)
   $("sk-midi").addEventListener("click", () => {
     const seq = allSectionChords();
-    const bytes = S.midiFile(st, { chords: seq, voiceLead });
+    const bytes = S.midiFile(st, { chords: seq, voiceLead, feel });
     const blob = new Blob([bytes], { type: "audio/midi" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -95,28 +95,69 @@ function sketchMusic(T) {
     while (v > 0) { bytes.unshift((v & 0x7f) | 0x80); v >>>= 7; }
     return bytes;
   }
+  // Playback / export feel patterns (fractions of a chord's length):
+  //   block  single sustained chord (default)
+  //   pulse  steady quarter-chord hits per bar with anchored bass on beat 1
+  //   comp   light syncopated groove (beat 1 full + bass, beat 2.5 push, beat 4 pickup)
+  const FEELS = ["block", "pulse", "comp"];
+  function feelEvents(c, len, notes, feel = "block") {
+    const bass = notes.slice(0, 1), upper = notes.slice(1);
+    if (feel === "pulse" && c.bars >= 0.5) {
+      const steps = Math.max(2, Math.round(c.bars * BEATS));
+      const step = len / steps;
+      return Array.from({ length: steps }, (_, i) => ({
+        at: i * step,
+        dur: step * 0.88,
+        midis: i === 0 ? notes : upper.length ? upper : notes,
+        bassHit: i === 0,
+      }));
+    }
+    if (feel === "comp" && c.bars >= 0.5) {
+      const hits = [
+        { f: 0, d: 0.34, full: true },
+        { f: 0.375, d: 0.34, full: false },
+        { f: 0.75, d: 0.22, full: false },
+      ];
+      return hits.map((h) => ({
+        at: h.f * len,
+        dur: h.d * len,
+        midis: h.full || !upper.length ? notes : upper,
+        bassHit: h.full,
+      }));
+    }
+    return [{ at: 0, dur: len, midis: notes, bassHit: true }];
+  }
   function midiFile(st, opts = {}) {
     const ppq = 480;
     const seq = opts.chords || st.chords || [];
+    const feel = FEELS.includes(opts.feel) ? opts.feel : "block";
     const voicings = opts.voiceLead !== false ? voiceLedMidis(seq) : seq.map(midisOf);
+    const events = [];
+    let cursor = 0;
+    for (let i = 0; i < seq.length; i++) {
+      const lenTicks = Math.max(1, Math.round(seq[i].bars * BEATS * ppq));
+      const hits = feelEvents(seq[i], lenTicks, voicings[i], feel);
+      for (const h of hits) {
+        const start = Math.round(cursor + h.at);
+        const end = Math.max(start + 1, Math.round(cursor + h.at + h.dur));
+        h.midis.forEach((m, j) => {
+          const note = Math.max(0, Math.min(127, Math.round(m)));
+          const vel = h.bassHit && j === 0 ? 98 : 78;
+          events.push({ tick: start, on: true, note, vel });
+          events.push({ tick: end, on: false, note, vel: 0 });
+        });
+      }
+      cursor += lenTicks;
+    }
+    events.sort((a, b) => a.tick - b.tick || (a.on === b.on ? 0 : a.on ? 1 : -1));
     const track = [];
     const usPerBeat = Math.round(60000000 / Math.max(40, Math.min(200, st.tempo || 90)));
-    // Set tempo meta event at tick 0
     track.push(0x00, 0xff, 0x51, 0x03, (usPerBeat >>> 16) & 0xff, (usPerBeat >>> 8) & 0xff, usPerBeat & 0xff);
-    for (let i = 0; i < seq.length; i++) {
-      const dur = Math.max(1, Math.round(seq[i].bars * BEATS * ppq));
-      const notes = voicings[i];
-      notes.forEach((m, j) => {
-        const note = Math.max(0, Math.min(127, Math.round(m)));
-        const vel = j === 0 ? 92 : 80;
-        track.push(...vlq(0), 0x90, note, vel);
-      });
-      notes.forEach((m, j) => {
-        const note = Math.max(0, Math.min(127, Math.round(m)));
-        track.push(...vlq(j === 0 ? dur : 0), 0x80, note, 0);
-      });
+    let lastTick = 0;
+    for (const ev of events) {
+      track.push(...vlq(ev.tick - lastTick), ev.on ? 0x90 : 0x80, ev.note, ev.vel);
+      lastTick = ev.tick;
     }
-    // End of track
     track.push(0x00, 0xff, 0x2f, 0x00);
     const u32 = (v) => [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff];
     const u16 = (v) => [(v >>> 8) & 0xff, v & 0xff];
@@ -516,7 +557,7 @@ function sketchMusic(T) {
   }
 
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
-    tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
+    tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, placeAt, place,
     neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }

@@ -119,7 +119,7 @@ counted as one step too. The counts agree on the nearest and then part ways, and
 <div class="cc-wrap"><svg id="cc-svg" viewBox="0 0 420 300" role="group" aria-labelledby="cc-t"><title id="cc-t">The Tonnetz of the key, the chord you are on lit and every triangle coloured by how near its chord is; tap one to hear it</title></svg></div>
 <p class="cc-keynote">Fixed grid: tapping plays without moving the view. Change key up top to recenter.</p>
 <p class="say" id="cc-say" aria-live="polite"></p>
-<div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="cc-trail"></span><button type="button" id="cc-trail-play" data-label="Play the trail" data-seq>Play the trail</button><button type="button" id="cc-trail-clear">Clear</button></div>
+<div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="cc-trail"></span><button type="button" id="cc-trail-play" data-label="Play the trail" data-seq>Play the trail</button><button type="button" id="cc-trail-clear">Clear</button><a class="minibtn" id="cc-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></div>
 <ol class="cc-list" id="cc-list" aria-label="The 23 other chords, nearest first"></ol>
 <p class="cc-more-row"><button type="button" id="cc-more" aria-expanded="false">More</button></p>
 <figcaption class="try"><span><strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> switch between <em>Notes kept</em>, <em>Half steps</em>, <em>Flips</em> and <em>Flips + fifths</em>. Tap any triangle to hear it and trace its arrows, or press “go” in the list to walk there.<br><b class="cap cap-ear">Listen for</b> compare C → F and C → Fm, or C → G and C → E: which feels nearer?</span> <span class="unheard">not yet heard</span>
@@ -815,6 +815,14 @@ TheoryPages.run(function (g) {
     moreEl.setAttribute("aria-expanded", String(cc.more));
     document.getElementById("cc-trail").innerHTML = cc.trail.map((c, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
       `<span class="cc-step">${Util.esc(names[c.root] + (c.min ? "m" : ""))}</span>`).join("");
+    const ccSk = document.getElementById("cc-sketch");
+    if (ccSk) {
+      if (cc.trail.length >= 2 && cc.trail.length <= 8) {
+        const kLabel = names[g.tonic] + (g.minor ? " minor" : " major");
+        ccSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + cc.trail.map((c) => names[c.root] + (c.min ? "m" : "")).join(" "));
+        ccSk.hidden = false;
+      } else ccSk.hidden = true;
+    }
   }
   // Light the triangles of a chord ({root, min}; null: none): the chord sounding, filled and drawn over its neighbours
   // (last in its group: the grid's shapes and places do not change); `step`, the trail's chord playing (its index)

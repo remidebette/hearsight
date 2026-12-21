@@ -33,6 +33,9 @@ fr: <a href="#sources">D’où viennent les lectures</a>
 en: Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or by name, hear it spin, and test variations.
 fr: Compose ta <a class="term" href="start.html" data-term="loop">boucle</a> sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou au clavier, écoute-la tourner et teste des variations.
 
+en: Sections of the sketch
+fr: 
+
 en: ▶ Play once
 fr: ▶ Jouer une fois
 
@@ -50,6 +53,39 @@ fr: Tempo
 
 en: Tempo, beats a minute
 fr: Tempo, en battements par minute
+
+en: Smooth upper-voice transitions between chords
+fr: 
+
+en: Voice-led
+fr: 
+
+en: Feel
+fr: 
+
+en: Playback rhythm feel
+fr: 
+
+en: Held
+fr: 
+
+en: Pulse
+fr: 
+
+en: Comp
+fr: 
+
+en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
+fr: 
+
+en: ● MIDI in
+fr: 
+
+en: Download this sketch as a Standard MIDI file (.mid)
+fr: 
+
+en: ↓ MIDI
+fr: 
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
@@ -209,102 +245,6 @@ fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music T
 
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
-
-js: 1 bar
-fr: 1 mesure
-
-js: ½ bar
-fr: ½ mesure
-
-js: {n} bars
-fr: {n} mesures
-
-js: parallel
-fr: parallèle
-
-js: leading tone
-fr: sensible
-
-js: relative
-fr: relatif
-
-js: slide
-fr: glissement
-
-js: Nebenverwandt
-fr: Nebenverwandt
-
-js: hexpole
-fr: hexapôle
-
-js: one note kept
-fr: une note gardée
-
-js: a half step up
-fr: un demi-ton plus haut
-
-js: a half step down
-fr: un demi-ton plus bas
-
-js: {label} of {note} (a mediant)
-fr: {label} de {note} (une médiante)
-
-js: {from} up to {to}
-fr: {from} monte à {to}
-
-js: {from} down to {to}
-fr: {from} descend à {to}
-
-js: {notes} held
-fr: notes tenues : {notes}
-
-js: no note held
-fr: aucune note tenue
-
-js: {from} becomes {to}, {numeral}
-fr: {from} devient {to}, {numeral}
-
-js: no shape read
-fr: pas de forme lue
-
-js: Loop {chords} four times round.
-fr: fais tourner {chords} quatre fois.
-
-js: Whether it comes to rest on {chords}, as its shape says.
-fr: si elle se pose bien sur {chords}, comme l’annonce sa forme.
-
-js: and
-fr: et
-
-js: Whether it keeps moving without a place to rest, as its shape says.
-fr: si elle continue d’avancer sans jamais se poser, comme l’annonce sa forme.
-
-js: Where it seems to rest, and whether {home} feels like home.
-fr: où elle semble se poser, et si {home} donne l’impression d’être arrivé.
-
-js: Play {chord}, then {other} (its P), then {chord} again.
-fr: joue {chord}, puis {other} (sa bascule P), puis reviens sur {chord}.
-
-js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il monte d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il descend d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Play {from} → {to} slowly and sing {notes} through the change.
-fr: joue {from} → {to} lentement en chantant {notes} sur le passage.
-
-js: or
-fr: ou
-
-js: The held notes glue the two chords: the sung note never has to move.
-fr: les notes tenues soudent les deux accords : la note chantée n’a jamais besoin de bouger.
-
-js: Hear the two other orders under What to try, each played as long as yours.
-fr: écoute les deux autres ordres dans À essayer, chacun joué autant de temps que le tien.
-
-js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
-fr: si la boucle se pose toujours au même endroit : l’ordre change la forme, pas les accords.
 
 js: a chord moved
 fr: un accord déplacé
@@ -659,3 +599,122 @@ fr: accords ajoutés
 
 js: chords typed
 fr: accords tapés
+
+js: Section
+fr: 
+
+js: Remove this section
+fr: 
+
+js: Play all
+fr: 
+
+js: MIDI capture on: enable 'play from my keyboard' in Instrument, then play chords.
+fr: 
+
+js: captured {chord}
+fr: 
+
+js: Captured {chord}
+fr: 
+
+js: Exported {n} chords to hearsight-sketch.mid
+fr: 
+
+# Gone from the page: translations kept for reuse, dropped at the next update
+
+js: 1 bar
+fr: 1 mesure
+
+js: ½ bar
+fr: ½ mesure
+
+js: {n} bars
+fr: {n} mesures
+
+js: parallel
+fr: parallèle
+
+js: leading tone
+fr: sensible
+
+js: relative
+fr: relatif
+
+js: slide
+fr: glissement
+
+js: Nebenverwandt
+fr: Nebenverwandt
+
+js: hexpole
+fr: hexapôle
+
+js: one note kept
+fr: une note gardée
+
+js: a half step up
+fr: un demi-ton plus haut
+
+js: a half step down
+fr: un demi-ton plus bas
+
+js: {label} of {note} (a mediant)
+fr: {label} de {note} (une médiante)
+
+js: {from} up to {to}
+fr: {from} monte à {to}
+
+js: {from} down to {to}
+fr: {from} descend à {to}
+
+js: {notes} held
+fr: notes tenues : {notes}
+
+js: no note held
+fr: aucune note tenue
+
+js: {from} becomes {to}, {numeral}
+fr: {from} devient {to}, {numeral}
+
+js: no shape read
+fr: pas de forme lue
+
+js: Loop {chords} four times round.
+fr: fais tourner {chords} quatre fois.
+
+js: Whether it comes to rest on {chords}, as its shape says.
+fr: si elle se pose bien sur {chords}, comme l’annonce sa forme.
+
+js: and
+fr: et
+
+js: Whether it keeps moving without a place to rest, as its shape says.
+fr: si elle continue d’avancer sans jamais se poser, comme l’annonce sa forme.
+
+js: Where it seems to rest, and whether {home} feels like home.
+fr: où elle semble se poser, et si {home} donne l’impression d’être arrivé.
+
+js: Play {chord}, then {other} (its P), then {chord} again.
+fr: joue {chord}, puis {other} (sa bascule P), puis reviens sur {chord}.
+
+js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
+fr: seul {from} bouge, il monte d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
+
+js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
+fr: seul {from} bouge, il descend d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
+
+js: Play {from} → {to} slowly and sing {notes} through the change.
+fr: joue {from} → {to} lentement en chantant {notes} sur le passage.
+
+js: or
+fr: ou
+
+js: The held notes glue the two chords: the sung note never has to move.
+fr: les notes tenues soudent les deux accords : la note chantée n’a jamais besoin de bouger.
+
+js: Hear the two other orders under What to try, each played as long as yours.
+fr: écoute les deux autres ordres dans À essayer, chacun joué autant de temps que le tien.
+
+js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
+fr: si la boucle se pose toujours au même endroit : l’ordre change la forme, pas les accords.

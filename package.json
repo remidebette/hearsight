@@ -8,6 +8,7 @@
     "vendor": "node scripts/vendor_lit.mjs && node scripts/vendor_smplr.mjs",
     "manifest": "cem analyze",
     "guides": "node scripts/build_guides.mjs",
+    "sync-nav": "node scripts/sync_guide_nav.mjs",
     "site": "node scripts/build_guides.mjs --site && uv run --no-sync scripts/site_check.py out/site"
   },
   "devDependencies": {
