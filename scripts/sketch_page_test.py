@@ -143,6 +143,24 @@ process.stdin.on("end", async () => {
     none: [rows(S.shelf(null)), S.shelf(null).save("x", st)], junk: [rows(S.shelf(junk))], bad: [rows(S.shelf(bad))],
     roundTrip: S.serial(S.unserial(JSON.parse(JSON.stringify(S.serial(other))))), other: S.serial(other) };
   out.startIn = S.serial(S.start(9, true));
+  // playback helpers: voiceLedMidis, midisToChord, feelEvents, midiFile
+  const vlRepeat = S.voiceLedMidis([...st.chords, ...st.chords, ...st.chords, ...st.chords]);
+  const vlOne = S.voiceLedMidis(st.chords);
+  const midiSamples = [
+    [[48, 60, 64, 67], { root: 0, shape: "" }],
+    [[52, 60, 64, 67], { root: 0, shape: "" }],
+    [[45, 57, 60, 64, 67], { root: 9, shape: "m7" }],
+    [[50, 62, 65, 69, 72], { root: 2, shape: "m7" }],
+    [[48, 60, 63, 66, 69], { root: 0, shape: "dim7" }],
+  ];
+  const recognized = midiSamples.map(([m, d]) => [S.midisToChord(m), S.midisToChord(m, d)]);
+  const feels = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(st.chords[0], 4, S.midisOf(st.chords[0]), f)]));
+  const multiTempoSeq = [
+    { ...st.chords[0], _tempo: 80 }, { ...st.chords[1], _tempo: 80 },
+    { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
+  ];
+  const midBytes = [...S.midiFile(st, { chords: multiTempoSeq, voiceLead: true, feel: "comp" })];
+  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, midBytes };
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
 });
@@ -593,6 +611,64 @@ def check_keeping(got) -> tuple[list[str], int]:
     return bad, len(want_steps) + 5
 
 
+def check_playback(got: dict) -> tuple[list[str], int]:
+    """The sketchpad's playback helpers: voiceLedMidis, midisToChord, feelEvents and midiFile."""
+    p = got["playback"]
+    bad: list[str] = []
+    n = 0
+    # 1. voiceLedMidis: first chord matches midisOf; upper voices stay within MIDI 48..79; bass stays below upper; no drift on repeat
+    n += 1
+    if p["vlOne"][0] != p["vlFirst"]:
+        bad.append(f"voiceLedMidis[0]: {p['vlOne'][0]} != midisOf {p['vlFirst']}")
+    for ci, notes in enumerate(p["vlRepeat"]):
+        n += 1
+        if any(m < 48 or m > 79 for m in notes[1:]):
+            bad.append(f"voiceLedMidis chord {ci}: upper voices out of 48..79: {notes}")
+        if notes[0] >= min(notes[1:]):
+            bad.append(f"voiceLedMidis chord {ci}: bass crosses upper voices: {notes}")
+    n += 1
+    if p["vlRepeat"][4:8] != p["vlRepeat"][12:16]:
+        bad.append(f"voiceLedMidis drifted over repeated loop: {p['vlRepeat'][4:8]} vs {p['vlRepeat'][12:16]}")
+    # 2. midisToChord: same result with and without GuideExquis event detail
+    want_chords = [
+        {"root": 0, "q": "", "bass": None, "bars": 1},
+        {"root": 0, "q": "", "bass": 4, "bars": 1},
+        {"root": 9, "q": "m7", "bass": None, "bars": 1},
+        {"root": 2, "q": "m7", "bass": None, "bars": 1},
+        {"root": 0, "q": "dim7", "bass": None, "bars": 1},
+    ]
+    for i, ((no_det, with_det), want) in enumerate(zip(p["recognized"], want_chords, strict=True)):
+        n += 1
+        if no_det != want or with_det != want:
+            bad.append(f"midisToChord[{i}]: got ({no_det}, {with_det}), want {want}")
+    # 3. feelEvents: expected counts, timings in [0, 4], bassHit flags
+    for feel, want_len, want_bass in (("block", 1, [True]), ("pulse", 4, [True, False, False, False]), ("comp", 3, [True, False, False])):
+        n += 1
+        evs = p["feels"][feel]
+        if len(evs) != want_len:
+            bad.append(f"feelEvents({feel}): {len(evs)} events, want {want_len}")
+        elif [e["bassHit"] for e in evs] != want_bass:
+            bad.append(f"feelEvents({feel}): bassHit {[e['bassHit'] for e in evs]}, want {want_bass}")
+        elif any(e["at"] < 0 or e["at"] + e["dur"] > 4 + 1e-6 for e in evs):
+            bad.append(f"feelEvents({feel}): event outside [0, 4]: {evs}")
+    # 4. midiFile: valid SMF header (MThd, format 0, 1 track, 480 PPQ), MTrk, end-of-track, and both tempo meta events
+    b = bytes(p["midBytes"])
+    n += 1
+    if b[:4] != b"MThd" or b[8:14] != bytes([0, 0, 0, 1, 1, 0xE0]) or b[14:18] != b"MTrk":
+        bad.append(f"midiFile: bad SMF header {b[:18]!r}")
+    n += 1
+    if b[-3:] != b"\xff\x2f\x00":
+        bad.append(f"midiFile: missing end-of-track marker ({b[-4:]!r})")
+    tempos = []
+    for i in range(len(b) - 5):
+        if b[i:i + 3] == b"\xff\x51\x03":
+            tempos.append((b[i + 3] << 16) | (b[i + 4] << 8) | b[i + 5])
+    n += 1
+    if tempos != [750000, 500000]:
+        bad.append(f"midiFile: tempo events {tempos}, want [750000, 500000]")
+    return bad, n
+
+
 def check_own_theory() -> tuple[list[str], int]:
     """The page's scripts hold no table or rule of the music theory: they read Theory's."""
     text = PAGE.read_text(encoding="utf-8")
@@ -663,6 +739,7 @@ def main():
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
+            ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile)"),
             ("own theory", check_own_theory(), " (no rule of the page's own)")):
         passed.append(report(name, bad, n, extra, args.verbose))
     print(f"{sum(passed)}/{len(passed)} kinds pass ({time.perf_counter() - start:.1f} s; in Node {got['ms'] / 1000:.1f} s)")

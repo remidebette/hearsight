@@ -75,8 +75,8 @@ fr: Pulsé
 en: Comp
 fr: Accompagné
 
-en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
-fr: Capturer des accords depuis un clavier MIDI (activer « play from my keyboard » dans Instrument)
+en: Capture chords from a MIDI keyboard (enable 'jouer depuis mon clavier' in Instrument)
+fr: Capturer des accords depuis un clavier MIDI (activer « jouer depuis mon clavier » dans Instrument)
 
 en: ● MIDI in
 fr: ● Entrée MIDI
@@ -613,10 +613,10 @@ js: Remove this section
 fr: Retirer cette section
 
 js: Play all
-fr: Tout lire
+fr: Tout jouer
 
-js: MIDI capture on: enable 'play from my keyboard' in Instrument, then play chords.
-fr: Capture MIDI activée : active « play from my keyboard » dans Instrument, puis joue des accords.
+js: MIDI capture on: enable 'jouer depuis mon clavier' in Instrument, then play chords.
+fr: Capture MIDI activée : active « jouer depuis mon clavier » dans Instrument, puis joue des accords.
 
 js: captured {chord}
 fr: capturé {chord}
