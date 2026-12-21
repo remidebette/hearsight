@@ -17,7 +17,7 @@ what comes next.
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
 | Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
-| Composing | The sketchpad (`docs/sketch.html`, Tools menu: a loop of your own on the map of chords, its moves, readings and what to try) and "another progression from one" in the chord moves guide; not yet heard | Listening to the sketchpad with the user; a loop played in from the Exquis |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): sections A–D, deep-links from `loops`/`moves`/`keys`/`change`, MIDI in/out (`.mid`), voice-leading and Held/Pulse/Comp playback; not yet heard | 1. By-ear pass (Voice-led, Held/Pulse/Comp, MIDI in/out); 2. Rich progression feedback & intention-based next-chord suggestions (`keypath`, `waiting`, `harmony_tree`, `modes`, `moves`, `triads`: resolve, keep moving, darken/borrow, brighten, modulate/pivot, surprise) with 1-click Hear/Keep; 3. Unified Tonnetz **sounding** (pitch mapping/voicing, leaving UI/UX free per page) across `tonnetz.html`, `sketch.html`, and `theory_pages.js`; each playable Tonnetz UI should show at least a compact region around the root (one octave below via minor thirds, one octave above via major thirds) instead of plunging 2 octaves down to the left (to check against the Exquis's 61-pad layout) |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -2066,6 +2066,21 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     through `GuideExquis.show`; no sound, MIDI or theme code of its own; a tap on the map always plays its chord,
     the grid never moves. Left out: the flip words of its first branch (`changeLabel` names the same moves). The
     map is still the page's own lattice (copies of each chord), not the shared 24-triangle figure.
+    **Preferred playable Tonnetz zone (for Sketchpad and future unified Tonnetz work):**
+    Around a key's home root `(0, 0)`, a playable Tonnetz should show at least **one octave below via minor thirds**
+    (`−4` steps of `3`, landing at `(−4, +4)`) and **one octave above via major thirds** (`+3` steps of `4`, landing
+    at `(+3, +3)`), with each octave copy of the tonic framed by its diatonic neighbourhood (major/minor chords of the
+    key immediately visible around it). Two reasons drive this shape:
+    - **Ear consistency:** moving strictly left along fifths drops 7 semitones per step, plunging two octaves down in a
+      handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
+      beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
+    - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
+      the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 3]` removes that scroll
+      conflict while keeping the preferred octave region and diatonic neighbours in view.
+    - **Unified sounding, free UI/UX:** across `tonnetz.html`, `sketch.html`, and `theory_pages.js`, the shared part
+      should be the **sounding** (unwrapped pitch mapping via `T.padNote("tonnetz", ...)` so moving right or up-right
+      always climbs in pitch), leaving each page free to tailor its visual layout and interaction. (Still to check:
+      whether this compact region fits neatly on the physical Exquis's 61-pad geometry.)
     **Not yet heard:** the loop played once and round at the default tempo; each move's words against what the
     ear hears (a strong move pulling, a weak one floating); the three flips and the two other orders of a loop by
     Hear; the arpeggios at ½ bar. What to play: C Am F G, then flip the F (P, L, R) and listen for which change

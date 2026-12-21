@@ -39,14 +39,14 @@ var GuideSite = (function () {
     ["moves.html", "Moves that work", "chord moves, cadences", "Moves"], ["change.html", "The grid of chords", "Tonnetz", "Grid"],
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
-  // The row itself is short (the game, then the books): the Tonnetz game's tab (its own page, not a step of the
-  // journey), then the Docs menu holding every page of the journey but the tutorial, in its order. The tutorial
-  // (start.html) has no tab: the site's name leads to it
-  // GAME: the game's tab, as a tab of the journey is written ([page, plain name, classic term, the words shown])
+  // The row itself is short (compose, play, then the books): Sketchpad, the Tonnetz game, then the Docs menu holding
+  // every page of the journey but the tutorial, in its order. The tutorial (start.html) has no tab: the site's name
+  // leads to it. SKETCH and GAME are written as tabs of the journey ([page, plain name, classic term, words shown]).
+  const SKETCH = ["sketch.html", "Sketchpad", "write a chord loop", "Sketchpad"];
   const GAME = ["tonnetz.html", "The Tonnetz game", "levels, quiz", "Tonnetz Game"], TONNETZ = GAME[0];
   const DOCS = JOURNEY.filter(([p]) => p !== "start.html");
-  const TOOLS = [["sketch.html", "Sketchpad"], ["tree.html", "Harmony trees"], ["scales.html", "Scale network"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
-    ["scoring.html", "How the scoring works"]];
+  const TOOLS = [["tree.html", "Harmony trees"], ["scales.html", "Scale network"], ["layouts.html", "Exquis layouts"]];
+  const INTERNALS = [["architecture.html", "How the code fits together"], ["scoring.html", "How the scoring works"]];
   // The public site (scripts/build_guides.mjs --site, `npm run site`): the repository its footer and its links to the
   // repository's files lead to (empty: the links to the repository's files become plain text and the footer names no
   // repository). Change it here, and only here
@@ -361,6 +361,6 @@ var GuideSite = (function () {
       });
     });
   }
-  return { JOURNEY, GAME, TONNETZ, DOCS, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
+  return { JOURNEY, SKETCH, GAME, TONNETZ, DOCS, TOOLS, INTERNALS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
     get noteNames() { return noteNames; }, solfege, watchNames };
 })();

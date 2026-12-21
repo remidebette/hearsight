@@ -161,7 +161,9 @@ const inlineScripts = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>(
 // definitions, the pages' descriptions
 export function siteStrings() {
   const SITE = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
-  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]), ...SITE.TOOLS.map(([, n]) => n),
+  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]),
+    SITE.SKETCH[1], SITE.SKETCH[2], SITE.SKETCH[3],
+    ...SITE.TOOLS.map(([, n]) => n), ...SITE.INTERNALS.map(([, n]) => n),
     ...SITE.GLOSSARY.map((g) => g.def), ...Object.values(SITE.ABOUT)].filter(Boolean);
 }
 

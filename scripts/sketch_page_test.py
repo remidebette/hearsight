@@ -9,9 +9,9 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                from the tonic (a = (c + r) / 2 steps up-right, b = (r - c) / 2 up-left), each triangle a major
                triad pointing up or a minor one pointing down, its three corners its notes (triads.notes)
   path         each chord of each loop drawn where it is: a major or minor triad on a triangle holding its notes,
-               the copy nearest the chord before among those inside the drawing (their three neighbours drawn: no
-               other copy of it nearer); another chord as dots holding
-               exactly its notes (moves.notes); the closing copy of the first chord the one nearest the last; the
+               the copy nearest the loop's anchor, a point below the first chord (a chord drawn lower sounds lower:
+               in C major, C Am F G has its G under the C); another chord as dots holding
+               exactly its notes (moves.notes); the closing copy of the first chord the first chord's own; the
                selected chord's three neighbours P, L, R (triads.P, L, R) on triangles beside it (sharing an edge)
   junctions    each move, and the one back from the last chord to the first: the root move's name and strong or
                weak (loop_shape.MOVES, strong), the move's short name (triads.change_label: P, L, R, S, N, H, R′, ±½
@@ -72,7 +72,7 @@ from hearsight import loop_shape, modes, moves, pads, shapes, theory, triads, va
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
-MUSIC = re.compile(r'<script id="sketch-music">(.*?)</script>', re.S)
+MUSIC_FILE = ROOT / "docs" / "sketch_music.js"
 PAGE_SCRIPT = re.compile(r"<script>\n// -{10,} the page\n(.*?)</script>", re.S)
 
 # Runs the page's sketchMusic on the cases sent ({code, theory, cases, texts}); what each function gives
@@ -96,7 +96,7 @@ process.stdin.on("end", async () => {
     const r = S.readings(st);
     return {
       key: r.key, line: S.line(st), back: S.parse(S.line(st)),
-      path: placed.path, closing: placed.back, neighbours: S.neighbours(st, placed, st.sel),
+      path: placed.path, anchor: placed.anchor, closing: placed.back, neighbours: S.neighbours(st, placed, st.sel),
       junctions: S.junctions(st).map((j) => ({ ...j, words: S.noteWords(j) })),
       readings: { ...r, key: undefined },
       suggestions: S.suggestions(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ label: i.label, words: i.words,
@@ -143,6 +143,27 @@ process.stdin.on("end", async () => {
     none: [rows(S.shelf(null)), S.shelf(null).save("x", st)], junk: [rows(S.shelf(junk))], bad: [rows(S.shelf(bad))],
     roundTrip: S.serial(S.unserial(JSON.parse(JSON.stringify(S.serial(other))))), other: S.serial(other) };
   out.startIn = S.serial(S.start(9, true));
+  // playback helpers: voiceLedMidis, midisToChord, feelEvents, midiFile
+  const vlRepeat = S.voiceLedMidis([...st.chords, ...st.chords, ...st.chords, ...st.chords]);
+  const vlOne = S.voiceLedMidis(st.chords);
+  const midiSamples = [
+    [[48, 60, 64, 67], { root: 0, shape: "" }],
+    [[52, 60, 64, 67], { root: 0, shape: "" }],
+    [[45, 57, 60, 64, 67], { root: 9, shape: "m7" }],
+    [[50, 62, 65, 69, 72], { root: 2, shape: "m7" }],
+    [[48, 60, 63, 66, 69], { root: 0, shape: "dim7" }],
+  ];
+  const recognized = midiSamples.map(([m, d]) => [S.midisToChord(m), S.midisToChord(m, d)]);
+  const feels = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(st.chords[0], 4, S.midisOf(st.chords[0]), f)]));
+  const multiTempoSeq = [
+    { ...st.chords[0], _tempo: 80 }, { ...st.chords[1], _tempo: 80 },
+    { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
+  ];
+  const midBytes = [...S.midiFile(st, { chords: multiTempoSeq, voiceLead: true, feel: "comp" })];
+  const triCenter = S.triMidis(0, ["0,0", "1,1", "2,0"]);
+  const triRight = S.triMidis(0, ["2,0", "3,1", "4,0"]);
+  const triUp = S.triMidis(0, ["1,1", "2,2", "3,1"]);
+  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, midBytes, triCenter, triRight, triUp };
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
 });
@@ -256,6 +277,12 @@ def check_path(cases, got) -> tuple[list[str], int]:
         points = {(c, r): (p, at) for c, r, p, at in got["lattices"][case["tonic"]]["points"]}
         where = g["line"]
         path = g["path"]
+        # where a chord is drawn is its pitch: the loop is placed round a point below the first chord (lower on the
+        # drawing, lower in pitch), each chord on its copy nearest that point
+        anchor = g["anchor"]
+        n += 1
+        if anchor[1] <= path[0]["mid"][1]:
+            bad.append(f"{where}: the loop's anchor {anchor} is not below the first chord ({path[0]['mid']})")
         for i, (c, p) in enumerate(zip(case["chords"], path, strict=True)):
             n += 1
             t = triad(c)
@@ -265,21 +292,27 @@ def check_path(cases, got) -> tuple[list[str], int]:
                     bad.append(f"{where}: chord {i + 1} drawn on {p}, not a triangle of its notes")
                     continue
                 if i:
-                    near = min(dist(x[3], path[i - 1]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-                    if dist(p["mid"], path[i - 1]["mid"]) > near + 1e-6:
-                        bad.append(f"{where}: chord {i + 1} not on the copy nearest chord {i}")
+                    near = min(dist(x[3], anchor) for x in tris if x[0] == kind and x[1] == t.root and x[5])
+                    if dist(p["mid"], anchor) > near + 1e-6:
+                        bad.append(f"{where}: chord {i + 1} not on the copy nearest the anchor")
             else:
                 held = {points[tuple(d)][0] for d in (p["dots"] or [])}
                 if p["tri"] is not None or held != set(notes_of(c)) or len(p["dots"]) != len(notes_of(c)):
                     bad.append(f"{where}: chord {i + 1} ({c}) as dots {p['dots']} holding {sorted(held)}, not {sorted(notes_of(c))}")
+        # in C major, C Am F G: the G sounds under the C, so it is drawn below it
+        roots = [triad(c) for c in case["chords"]]
+        if case["tonic"] == 0 and [(x.root, x.major) for x in roots if x] == [(0, True), (9, False), (5, True), (7, True)]:
+            n += 1
+            if path[3]["mid"][1] <= path[0]["mid"][1]:
+                bad.append(f"{where}: G drawn at {path[3]['mid']}, not below C at {path[0]['mid']}")
         n += 1
         first, back = case["chords"][0], g["closing"]
         t = triad(first)
         if t is not None:
             kind = "maj" if t.major else "min"
-            near = min(dist(x[3], path[-1]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-            if back["tri"] is None or tris[back["tri"]][1] != t.root or dist(back["mid"], path[-1]["mid"]) > near + 1e-6:
-                bad.append(f"{where}: the way back to the first chord does not end on its copy nearest the last")
+            near = min(dist(x[3], path[0]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
+            if back["tri"] is None or tris[back["tri"]][1] != t.root or dist(back["mid"], path[0]["mid"]) > near + 1e-6:
+                bad.append(f"{where}: the way back to the first chord does not end on its copy nearest chord 1")
         # the selected chord's flips: P, L, R, each sharing an edge (two corners) with its triangle
         n += 1
         t = triad(case["chords"][case["sel"]])
@@ -593,10 +626,72 @@ def check_keeping(got) -> tuple[list[str], int]:
     return bad, len(want_steps) + 5
 
 
+def check_playback(got: dict) -> tuple[list[str], int]:
+    """The sketchpad's playback helpers: voiceLedMidis, midisToChord, feelEvents and midiFile."""
+    p = got["playback"]
+    bad: list[str] = []
+    n = 0
+    # 1. voiceLedMidis: first chord matches midisOf; upper voices stay within MIDI 48..79; bass stays below upper; no drift on repeat
+    n += 1
+    if p["vlOne"][0] != p["vlFirst"]:
+        bad.append(f"voiceLedMidis[0]: {p['vlOne'][0]} != midisOf {p['vlFirst']}")
+    for ci, notes in enumerate(p["vlRepeat"]):
+        n += 1
+        if any(m < 48 or m > 79 for m in notes[1:]):
+            bad.append(f"voiceLedMidis chord {ci}: upper voices out of 48..79: {notes}")
+        if notes[0] >= min(notes[1:]):
+            bad.append(f"voiceLedMidis chord {ci}: bass crosses upper voices: {notes}")
+    n += 1
+    if p["vlRepeat"][4:8] != p["vlRepeat"][12:16]:
+        bad.append(f"voiceLedMidis drifted over repeated loop: {p['vlRepeat'][4:8]} vs {p['vlRepeat'][12:16]}")
+    # 2. midisToChord: same result with and without GuideExquis event detail
+    want_chords = [
+        {"root": 0, "q": "", "bass": None, "bars": 1},
+        {"root": 0, "q": "", "bass": 4, "bars": 1},
+        {"root": 9, "q": "m7", "bass": None, "bars": 1},
+        {"root": 2, "q": "m7", "bass": None, "bars": 1},
+        {"root": 0, "q": "dim7", "bass": None, "bars": 1},
+    ]
+    for i, ((no_det, with_det), want) in enumerate(zip(p["recognized"], want_chords, strict=True)):
+        n += 1
+        if no_det != want or with_det != want:
+            bad.append(f"midisToChord[{i}]: got ({no_det}, {with_det}), want {want}")
+    # 3. feelEvents: expected counts, timings in [0, 4], bassHit flags
+    for feel, want_len, want_bass in (("block", 1, [True]), ("pulse", 4, [True, False, False, False]), ("comp", 3, [True, False, False])):
+        n += 1
+        evs = p["feels"][feel]
+        if len(evs) != want_len:
+            bad.append(f"feelEvents({feel}): {len(evs)} events, want {want_len}")
+        elif [e["bassHit"] for e in evs] != want_bass:
+            bad.append(f"feelEvents({feel}): bassHit {[e['bassHit'] for e in evs]}, want {want_bass}")
+        elif any(e["at"] < 0 or e["at"] + e["dur"] > 4 + 1e-6 for e in evs):
+            bad.append(f"feelEvents({feel}): event outside [0, 4]: {evs}")
+    # 4. midiFile: valid SMF header (MThd, format 0, 1 track, 480 PPQ), MTrk, end-of-track, and both tempo meta events
+    b = bytes(p["midBytes"])
+    n += 1
+    if b[:4] != b"MThd" or b[8:14] != bytes([0, 0, 0, 1, 1, 0xE0]) or b[14:18] != b"MTrk":
+        bad.append(f"midiFile: bad SMF header {b[:18]!r}")
+    n += 1
+    if b[-3:] != b"\xff\x2f\x00":
+        bad.append(f"midiFile: missing end-of-track marker ({b[-4:]!r})")
+    tempos = []
+    for i in range(len(b) - 5):
+        if b[i:i + 3] == b"\xff\x51\x03":
+            tempos.append((b[i + 3] << 16) | (b[i + 4] << 8) | b[i + 5])
+    n += 1
+    if tempos != [750000, 500000]:
+        bad.append(f"midiFile: tempo events {tempos}, want [750000, 500000]")
+    # 5. triMidis: moving right (+7) or up-right (+4) strictly rises in pitch (unwrapped octaves)
+    n += 1
+    if p["triRight"][0] - p["triCenter"][0] != 7 or p["triUp"][0] - p["triCenter"][0] != 4:
+        bad.append(f"triMidis intervals wrong: center={p['triCenter']} right={p['triRight']} up={p['triUp']}")
+    return bad, n
+
+
 def check_own_theory() -> tuple[list[str], int]:
     """The page's scripts hold no table or rule of the music theory: they read Theory's."""
     text = PAGE.read_text(encoding="utf-8")
-    code = MUSIC.search(text).group(1) + PAGE_SCRIPT.search(text).group(1)
+    code = MUSIC_FILE.read_text(encoding="utf-8") + PAGE_SCRIPT.search(text).group(1)
     bad = []
     for pattern, what in ((r"%\s*12\b", "a bare % 12"), (r"\[\s*0\s*,\s*[34]\s*,\s*7\s*\]", "a triad's notes"),
                           (r"\b(maj|min)\s*:\s*\{", "a table of flips"), (r"requestMIDIAccess|/api/lights", "a keyboard reached"),
@@ -641,11 +736,11 @@ def main():
         sys.exit(0)
     start = time.perf_counter()
     text = PAGE.read_text(encoding="utf-8")
-    code = MUSIC.search(text)
-    if not code:
-        sys.exit("docs/sketch.html: no sketch-music script")
+    if not MUSIC_FILE.exists():
+        sys.exit("docs/sketch_music.js: missing")
+    code = MUSIC_FILE.read_text(encoding="utf-8")
     cases = make_cases()
-    request = {"code": code.group(1), "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "cases": cases, "texts": TEXTS}
+    request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "cases": cases, "texts": TEXTS}
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True,
                           text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
@@ -655,7 +750,7 @@ def main():
     passed = []
     for name, (bad, n), extra in (
             ("lattice", check_lattice(got), " (the Tonnetz drawn from pads.pitch, its triangles triads)"),
-            ("path", check_path(cases, got), " (each chord on its triangle or dots, the copy nearest the one before; P, L, R beside it)"),
+            ("path", check_path(cases, got), " (each chord on its triangle or dots, the copy nearest the low anchor, G under C; P, L, R beside it)"),
             ("junctions", check_junctions(cases, got), " (root moves, the flip named, notes held and moving)"),
             ("readings", check_readings(cases, got), " (names, numerals, shape, modes, reading, pairings)"),
             ("suggestions", check_suggestions(cases, got), " (flips, the key's chords, other orders, the variations' steps)"),
@@ -663,6 +758,7 @@ def main():
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
+            ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile)"),
             ("own theory", check_own_theory(), " (no rule of the page's own)")):
         passed.append(report(name, bad, n, extra, args.verbose))
     print(f"{sum(passed)}/{len(passed)} kinds pass ({time.perf_counter() - start:.1f} s; in Node {got['ms'] / 1000:.1f} s)")

@@ -20,7 +20,9 @@ Tools to learn music composition. Every change should serve one of these:
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.
 - **Fixed grids.** Tonnetz and pad figures keep their grid fixed when a chord is picked (a tap, "go"): only the
   highlight and colours move, so the geometry of the moves can be seen. The grid may follow the key; re-centring
-  only by an explicit control.
+  only by an explicit control. On a Tonnetz that sounds what it shows (`T.padNote("tonnetz", ...)`, unwrapped), where
+  a chord is drawn is its pitch: a loop is placed in a low zone round the home chord (G under C, not the higher G
+  beside it), with room for a left hand on the lower octave, even when a flip is then drawn apart from its neighbour.
 - **The Exquis is optional hardware**: every page works without it; with it, the pads show the same.
 - **State of the art as it comes**: new models or papers are measured against the current ones
   before they are adopted.
@@ -108,13 +110,18 @@ Tools to learn music composition. Every change should serve one of these:
   or marked "Model habit (name):" where it lives, and listed in PLAN.md (section E, Model habits).
   Models get replaced: a new one is measured without them, and keeps only those it needs.
 - Keep PLAN.md current (results tables, the roadmap) and README.md when usage changes.
+- **Guide scripts and state.** A new `docs/*.js` file goes in the `GUIDE` list of `scripts/study_web.py`, or the app
+  serves a 404 (the guide check's `served` part catches it). A link into a page (`sketch.html?loop=...`) is built from
+  `Theory`'s letter names and English `major`/`minor`, never from translated labels or Do Ré Mi. A page that keeps
+  work in `localStorage` is tried after a reload and after arriving by a link: a link never overwrites saved work,
+  and what it opens stays in memory until the user edits it.
 
 ## Theory code and the Lean spec
 
 The music maths (notes, distances, chord moves, loop shapes) is stated and proved in `spec/lean/`
 and explained in the guides, tabs of one journey (`docs/start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, and in their Tools menu the
-sketchpad `sketch.html`; their order, top block and old
+`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, with the sketchpad `sketch.html`
+and the Tonnetz game `tonnetz.html` as tabs of their own; their order, top block and old
 addresses in `docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`, with the glossary that gives each notion its
 home tab and the chips that name one early, `<a class="term" data-term="mode">`; shared code `docs/theory_pages.js`); what is proved, tested or neither, and the mathematics behind it,
 is on its own page, `docs/proofs.html`. The Python in `hearsight/` must stay a copy of it that can be
@@ -190,7 +197,9 @@ the octave, quarter tones).
   `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow
   that language's own rules, `docs/i18n/<lang>/README.md` (in French: *tu* in prose, the infinitive on buttons, menus
   and level titles, French typography, note names as letters) and its words for each notion, `docs/i18n/terms.tsv`.
-  A script's string is the literal first argument of `t(...)`, or it is not found.
+  A script's string is the literal first argument of `t(...)`, or it is not found. Only the translated lines (`fr:`) are edited, never the `en:`/`js:` lines
+  (they are the page's own words: changed, the translation no longer reaches the page). To confirm, run `update fr`
+  again: `git diff docs/i18n` then shows only the `fr:` lines filled (`check fr` and `missing fr` do not see it).
 - No reproduction of copyrighted material: no song lyrics, no published scores or chord charts. For
   reference charts, the user types their own from a source they own (planned: bars + chords file
   and an aligner).

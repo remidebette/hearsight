@@ -1,7 +1,7 @@
 # sketch.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
 
 en: Sketchpad · Hearsight guides
-fr: Atelier · Guides Hearsight
+fr: Studio · Guides Hearsight
 
 en: <a href="#sk-fig">Your loop</a>
 fr: <a href="#sk-fig">Ta boucle</a>
@@ -33,6 +33,9 @@ fr: <a href="#sources">D’où viennent les lectures</a>
 en: Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or by name, hear it spin, and test variations.
 fr: Compose ta <a class="term" href="start.html" data-term="loop">boucle</a> sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou au clavier, écoute-la tourner et teste des variations.
 
+en: Sections of the sketch
+fr: Sections de la grille
+
 en: ▶ Play once
 fr: ▶ Jouer une fois
 
@@ -51,6 +54,42 @@ fr: Tempo
 en: Tempo, beats a minute
 fr: Tempo, en battements par minute
 
+en: Smooth upper-voice transitions between chords
+fr: Enchaîner les voix aiguës au plus près entre les accords
+
+en: Voice-led
+fr: Voix liées
+
+en: Feel
+fr: Rythme
+
+en: Playback rhythm feel
+fr: Rythme de lecture
+
+en: Held
+fr: Tenu
+
+en: Pulse
+fr: Pulsé
+
+en: Comp
+fr: Syncopé
+
+en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
+fr: Capturer des accords depuis un clavier MIDI (activer « jouer depuis mon clavier » dans Instrument)
+
+en: ● MIDI in
+fr: ● Entrée MIDI
+
+en: Download this sketch as a Standard MIDI file (.mid)
+fr: Télécharger cette grille en fichier MIDI (.mid)
+
+en: ↓ MIDI
+fr: ↓ MIDI
+
+en: <span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span>
+fr: <span class="unheard">Voix liées et rythme (Tenu / Pulsé / Syncopé) : pas encore écouté</span>
+
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
 
@@ -61,7 +100,7 @@ en: <i class="sw in"></i>a chord of the loop
 fr: <i class="sw in"></i>un accord de la boucle
 
 en: <i class="sw nb"></i>its <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R
-fr: <i class="sw nb"></i>ses <a class="term" href="change.html#flips" data-term="flip">bascules</a> P, L, R
+fr: <i class="sw nb"></i>ses <a class="term" href="change.html#flips" data-term="flip">transformations</a> P, L, R
 
 en: <i class="sw sounding"></i>sounding
 fr: <i class="sw sounding"></i>qui sonne
@@ -193,7 +232,7 @@ en: More: where the readings come from
 fr: Pour aller plus loin : d’où viennent les lectures
 
 en: The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2, pp. 512-522 (read); <a href="change.html#flips">The grid of chords</a>.
-fr: Les bascules P, L et R, le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les chaînes nommées S, N et H : B. Hughes, « Neo-Riemannian Triadic Progressions », dans <em>Open Music Theory</em>, version 2, p. 512-522 (lu) ; <a href="change.html#flips">La grille des accords</a>.
+fr: Les transformations P, L et R, le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les chaînes nommées S, N et H : B. Hughes, « Neo-Riemannian Triadic Progressions », dans <em>Open Music Theory</em>, version 2, p. 512-522 (lu) ; <a href="change.html#flips">La grille des accords</a>.
 
 en: Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three orders proved in Lean: <a href="proofs.html">What is proved</a>).
 fr: Les mouvements forts et faibles de la fondamentale, les rôles, la forme de la boucle et les trois ordres de quatre accords : 12tone, « I Listened To 500 Songs To Prove A Point » (2025, de mémoire : une vidéo, pas un texte) ; <a href="loops.html#model">Boucles</a> (les trois ordres démontrés en Lean : <a href="proofs.html">Ce qui est démontré</a>).
@@ -210,101 +249,8 @@ fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music T
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
 
-js: 1 bar
-fr: 1 mesure
-
-js: ½ bar
-fr: ½ mesure
-
-js: {n} bars
-fr: {n} mesures
-
-js: parallel
-fr: parallèle
-
-js: leading tone
-fr: sensible
-
-js: relative
-fr: relatif
-
-js: slide
-fr: glissement
-
-js: Nebenverwandt
-fr: Nebenverwandt
-
-js: hexpole
-fr: hexapôle
-
-js: one note kept
-fr: une note gardée
-
-js: a half step up
-fr: un demi-ton plus haut
-
-js: a half step down
-fr: un demi-ton plus bas
-
-js: {label} of {note} (a mediant)
-fr: {label} de {note} (une médiante)
-
-js: {from} up to {to}
-fr: {from} monte à {to}
-
-js: {from} down to {to}
-fr: {from} descend à {to}
-
-js: {notes} held
-fr: notes tenues : {notes}
-
-js: no note held
-fr: aucune note tenue
-
-js: {from} becomes {to}, {numeral}
-fr: {from} devient {to}, {numeral}
-
-js: no shape read
-fr: pas de forme lue
-
-js: Loop {chords} four times round.
-fr: fais tourner {chords} quatre fois.
-
-js: Whether it comes to rest on {chords}, as its shape says.
-fr: si elle se pose bien sur {chords}, comme l’annonce sa forme.
-
-js: and
-fr: et
-
-js: Whether it keeps moving without a place to rest, as its shape says.
-fr: si elle continue d’avancer sans jamais se poser, comme l’annonce sa forme.
-
-js: Where it seems to rest, and whether {home} feels like home.
-fr: où elle semble se poser, et si {home} donne l’impression d’être arrivé.
-
-js: Play {chord}, then {other} (its P), then {chord} again.
-fr: joue {chord}, puis {other} (sa bascule P), puis reviens sur {chord}.
-
-js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il monte d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
-fr: seul {from} bouge, il descend d’un demi-ton jusqu’à {to} : la couleur change, la fondamentale reste.
-
-js: Play {from} → {to} slowly and sing {notes} through the change.
-fr: joue {from} → {to} lentement en chantant {notes} sur le passage.
-
-js: or
-fr: ou
-
-js: The held notes glue the two chords: the sung note never has to move.
-fr: les notes tenues soudent les deux accords : la note chantée n’a jamais besoin de bouger.
-
-js: Hear the two other orders under What to try, each played as long as yours.
-fr: écoute les deux autres ordres dans À essayer, chacun joué autant de temps que le tien.
-
-js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
-fr: si la boucle se pose toujours au même endroit : l’ordre change la forme, pas les accords.
+en: The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko, "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback patterns of this page, not yet heard.
+fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Tenu / Pulsé / Syncopé sont des motifs de lecture simples propres à cette page, pas encore écoutés.
 
 js: a chord moved
 fr: un accord déplacé
@@ -361,7 +307,7 @@ js: Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, "I Li
 fr: Mouvements forts de la fondamentale (un degré, une quarte ou une quinte) et mouvements faibles : 12tone, « I Listened To 500 Songs To Prove A Point » (2025), de mémoire.
 
 js: The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read.
-fr: Les bascules P, L, R et les chaînes S, N, H, nommées quand un enchaînement en est une : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
+fr: Les transformations P, L, R et les chaînes S, N, H, nommées quand un enchaînement en est une : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
 
 js: R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it.
 fr: R′ : R. Morris (1998), de seconde main, par G. Capuzzo (2004), p. 178. Les voix qui bougent : l’appariement qui bouge le moins au total, comme le compte La grille des accords.
@@ -373,7 +319,7 @@ js: {note} minor
 fr: {note} mineur
 
 js: The loop on the grid of chords: {chords}; each triangle a chord to hear
-fr: La boucle sur la grille des accords : {chords} ; chaque triangle, un accord à écouter
+fr: La boucle sur le réseau des accords : {chords} ; chaque triangle, un accord à écouter
 
 js: {chord} put in
 fr: {chord} mis à la place
@@ -478,7 +424,7 @@ js: , reached by a {move}
 fr: , atteint par {move}
 
 js: Its flips
-fr: Ses bascules
+fr: Ses transformations
 
 js: One note moves, two stay: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read.
 fr: Une note bouge, deux restent : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
@@ -659,3 +605,24 @@ fr: accords ajoutés
 
 js: chords typed
 fr: accords tapés
+
+js: Section
+fr: Section
+
+js: Remove this section
+fr: Retirer cette section
+
+js: Play all
+fr: Tout jouer
+
+js: MIDI capture on: enable 'play from my keyboard' in Instrument, then play chords.
+fr: Capture MIDI activée : active « jouer depuis mon clavier » dans Instrument, puis joue des accords.
+
+js: captured {chord}
+fr: capturé {chord}
+
+js: Captured {chord}
+fr: Capturé {chord}
+
+js: Exported {n} chords to hearsight-sketch.mid
+fr: {n} accords exportés dans hearsight-sketch.mid
