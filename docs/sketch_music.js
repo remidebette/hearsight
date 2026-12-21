@@ -335,7 +335,9 @@ function sketchMusic(T) {
   // ---- the map: Theory's Tonnetz pad layout (padNote: a steps up-right, b up-left) drawn flat, the tonic in the
   // middle. Columns c = a - b, rows r = a + b: one column right is a fifth up, one row up a major third up-right.
   // Every small triangle is a triad: pointing up, major (root bottom-left), pointing down, minor (root top-left)
-  const SIDE = 56, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-10, 10], ROWS = [-3, 3];
+  // Compact playable region around the root: at least 1 octave below via minor thirds (-4, +4) and
+  // 1 octave above via major thirds (+3, +3), with playable major/diatonic neighbours visible around each C.
+  const SIDE = 52, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-8, 8], ROWS = [-5, 5];
   const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
   const even = (x) => Math.abs(x % 2) === 0;
   const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
