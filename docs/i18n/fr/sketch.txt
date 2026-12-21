@@ -73,7 +73,7 @@ en: Pulse
 fr: Pulsé
 
 en: Comp
-fr: Accompagné
+fr: Syncopé
 
 en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
 fr: Capturer des accords depuis un clavier MIDI (activer « jouer depuis mon clavier » dans Instrument)
@@ -88,7 +88,7 @@ en: ↓ MIDI
 fr: ↓ MIDI
 
 en: <span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span>
-fr: <span class="unheard">Voix liées et rythme (Tenu / Pulsé / Accompagné) : pas encore écouté</span>
+fr: <span class="unheard">Voix liées et rythme (Tenu / Pulsé / Syncopé) : pas encore écouté</span>
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
@@ -100,7 +100,7 @@ en: <i class="sw in"></i>a chord of the loop
 fr: <i class="sw in"></i>un accord de la boucle
 
 en: <i class="sw nb"></i>its <a class="term" href="change.html#flips" data-term="flip">flips</a> P, L, R
-fr: <i class="sw nb"></i>ses <a class="term" href="change.html#flips" data-term="flip">bascules</a> P, L, R
+fr: <i class="sw nb"></i>ses <a class="term" href="change.html#flips" data-term="flip">transformations</a> P, L, R
 
 en: <i class="sw sounding"></i>sounding
 fr: <i class="sw sounding"></i>qui sonne
@@ -232,7 +232,7 @@ en: More: where the readings come from
 fr: Pour aller plus loin : d’où viennent les lectures
 
 en: The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2, pp. 512-522 (read); <a href="change.html#flips">The grid of chords</a>.
-fr: Les bascules P, L et R, le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les chaînes nommées S, N et H : B. Hughes, « Neo-Riemannian Triadic Progressions », dans <em>Open Music Theory</em>, version 2, p. 512-522 (lu) ; <a href="change.html#flips">La grille des accords</a>.
+fr: Les transformations P, L et R, le <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les chaînes nommées S, N et H : B. Hughes, « Neo-Riemannian Triadic Progressions », dans <em>Open Music Theory</em>, version 2, p. 512-522 (lu) ; <a href="change.html#flips">La grille des accords</a>.
 
 en: Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three orders proved in Lean: <a href="proofs.html">What is proved</a>).
 fr: Les mouvements forts et faibles de la fondamentale, les rôles, la forme de la boucle et les trois ordres de quatre accords : 12tone, « I Listened To 500 Songs To Prove A Point » (2025, de mémoire : une vidéo, pas un texte) ; <a href="loops.html#model">Boucles</a> (les trois ordres démontrés en Lean : <a href="proofs.html">Ce qui est démontré</a>).
@@ -250,7 +250,7 @@ en: The steps that make another progression from one, each with its own source (
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
 
 en: The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko, "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback patterns of this page, not yet heard.
-fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Tenu / Pulsé / Accompagné sont des motifs de lecture simples propres à cette page, pas encore écoutés.
+fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Tenu / Pulsé / Syncopé sont des motifs de lecture simples propres à cette page, pas encore écoutés.
 
 js: a chord moved
 fr: un accord déplacé
@@ -307,7 +307,7 @@ js: Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, "I Li
 fr: Mouvements forts de la fondamentale (un degré, une quarte ou une quinte) et mouvements faibles : 12tone, « I Listened To 500 Songs To Prove A Point » (2025), de mémoire.
 
 js: The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read.
-fr: Les bascules P, L, R et les chaînes S, N, H, nommées quand un enchaînement en est une : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
+fr: Les transformations P, L, R et les chaînes S, N, H, nommées quand un enchaînement en est une : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
 
 js: R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it.
 fr: R′ : R. Morris (1998), de seconde main, par G. Capuzzo (2004), p. 178. Les voix qui bougent : l’appariement qui bouge le moins au total, comme le compte La grille des accords.
@@ -319,7 +319,7 @@ js: {note} minor
 fr: {note} mineur
 
 js: The loop on the grid of chords: {chords}; each triangle a chord to hear
-fr: La boucle sur la grille des accords : {chords} ; chaque triangle, un accord à écouter
+fr: La boucle sur le réseau des accords : {chords} ; chaque triangle, un accord à écouter
 
 js: {chord} put in
 fr: {chord} mis à la place
@@ -424,7 +424,7 @@ js: , reached by a {move}
 fr: , atteint par {move}
 
 js: Its flips
-fr: Ses bascules
+fr: Ses transformations
 
 js: One note moves, two stay: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read.
 fr: Une note bouge, deux restent : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
