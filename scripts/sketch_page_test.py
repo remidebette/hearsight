@@ -160,9 +160,9 @@ process.stdin.on("end", async () => {
     { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
   ];
   const midBytes = [...S.midiFile(st, { chords: multiTempoSeq, voiceLead: true, feel: "comp" })];
-  const triCenter = S.triMidis(0, ["0,0", "1,1", "2,0"]);
-  const triRight = S.triMidis(0, ["2,0", "3,1", "4,0"]);
-  const triUp = S.triMidis(0, ["1,1", "2,2", "3,1"]);
+  const triCenter = S.triOffsets(["0,0", "1,1", "2,0"]);
+  const triRight = S.triOffsets(["2,0", "3,1", "4,0"]);
+  const triUp = S.triOffsets(["1,1", "2,2", "3,1"]);
   out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, midBytes, triCenter, triRight, triUp };
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
@@ -681,10 +681,10 @@ def check_playback(got: dict) -> tuple[list[str], int]:
     n += 1
     if tempos != [750000, 500000]:
         bad.append(f"midiFile: tempo events {tempos}, want [750000, 500000]")
-    # 5. triMidis: moving right (+7) or up-right (+4) strictly rises in pitch (unwrapped octaves)
+    # 5. triOffsets: moving right (+7) or up-right (+4) gives unwrapped semitone offsets for tonnetzTriMidis
     n += 1
-    if p["triRight"][0] - p["triCenter"][0] != 7 or p["triUp"][0] - p["triCenter"][0] != 4:
-        bad.append(f"triMidis intervals wrong: center={p['triCenter']} right={p['triRight']} up={p['triUp']}")
+    if p["triCenter"] != [0, 4, 7] or p["triRight"][0] - p["triCenter"][0] != 7 or p["triUp"][0] - p["triCenter"][0] != 4:
+        bad.append(f"triOffsets intervals wrong: center={p['triCenter']} right={p['triRight']} up={p['triUp']}")
     return bad, n
 
 
