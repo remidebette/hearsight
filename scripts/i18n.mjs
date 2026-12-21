@@ -43,8 +43,8 @@ const DOCS = join(ROOT, "docs");
 export const I18N = join(DOCS, "i18n");
 export const LANGS = { fr: "Français" };
 // The pages written in each language: the journey, the Tools menu's pages and the others the site carries
-export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html",
-  "shapes.html", "otherkeys.html", "blues.html", "jazz.html", "chains.html", "sketch.html", "layouts.html", "proofs.html", "theory.html",
+export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html",
+  "shapes.html", "otherkeys.html", "blues.html", "jazz.html", "chains.html", "sketch.html", "tree.html", "scales.html", "layouts.html", "proofs.html", "theory.html",
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)
 const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "hearsight/webui/util.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
@@ -161,7 +161,9 @@ const inlineScripts = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>(
 // definitions, the pages' descriptions
 export function siteStrings() {
   const SITE = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
-  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]), ...SITE.TOOLS.map(([, n]) => n),
+  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]),
+    SITE.SKETCH[1], SITE.SKETCH[2], SITE.SKETCH[3],
+    ...SITE.TOOLS.map(([, n]) => n), ...SITE.INTERNALS.map(([, n]) => n),
     ...SITE.GLOSSARY.map((g) => g.def), ...Object.values(SITE.ABOUT)].filter(Boolean);
 }
 
@@ -190,12 +192,29 @@ export function writeCatalogue(file, lang, entries, title) {
 }
 const catFile = (lang, page) => join(I18N, lang, page === SHARED ? SHARED : page.replace(/\.html$/, ".txt"));
 
-// The dictionary of a page in a language: {text: Map(en → tr), js: {en: tr}} from its catalogue and the shared one
+// A language's typography, set when the site is built so that the catalogues may be typed with plain spaces: in French
+// (docs/i18n/fr/README.md, Voice) a no-break space before : ; ? ! and inside « guillemets »
+const TYPESET = {
+  fr: (s) => s.replace(/ ([:;?!])(?=\s|$|<|[)»])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»"),
+};
+export const typeset = (lang, s) => (TYPESET[lang] ? TYPESET[lang](s) : s);
+// What a language's typography forbids, in a translation's text (tags, code and {names} aside): [reason]
+const TYPO_RULES = {
+  fr: [[/'/, "a straight apostrophe (write ’)"], [/—/, "an em dash"], [/[\p{L}\d)][?!](?=[\s)»]|$)/u, "? or ! with no space before it"]],
+};
+export const typoProblems = (lang, s) => {
+  const text = s.replace(/<code>[\s\S]*?<\/code>/g, " ").replace(/<[^>]*>/g, " ").replace(/\{\w+\}/g, "x").replace(/https?:\S+/g, " ");
+  return (TYPO_RULES[lang] || []).filter(([re]) => re.test(text)).map(([, why]) => why);
+};
+
+// The dictionary of a page in a language: {text: Map(en → tr), js: {en: tr}} from its catalogue and the shared one,
+// typeset
 export function dictionary(lang, page) {
   const text = new Map(), js = {};
   for (const e of [...readCatalogue(catFile(lang, SHARED)), ...readCatalogue(catFile(lang, page))]) {
     if (!e.tr) continue;
-    if (e.kind === "js") js[e.en] = e.tr; else text.set(e.en, e.tr);
+    const tr = typeset(lang, e.tr);
+    if (e.kind === "js") js[e.en] = tr; else text.set(e.en, tr);
   }
   return { text, js };
 }
@@ -277,6 +296,7 @@ export function check(lang) {
       if (!e.tr || e.gone) continue;
       if (e.kind === "en" && tagsOf(e.en).join("|") !== tagsOf(e.tr).join("|")) problems.push(`${lang}/${f}: tags or links differ: ${e.en.slice(0, 70)}`);
       if (varsOf(e.en) !== varsOf(e.tr)) problems.push(`${lang}/${f}: {names} differ: ${e.en.slice(0, 70)}`);
+      for (const why of typoProblems(lang, e.tr)) problems.push(`${lang}/${f}: ${why}: ${e.tr.slice(0, 70)}`);
     }
   }
   return problems;
@@ -333,7 +353,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else if (cmd === "check") {
     const problems = check(lang);
     for (const p of problems) console.log(p);
-    console.log(problems.length ? `${problems.length} problem(s)` : "translations keep their tags, links and {names}");
+    console.log(problems.length ? `${problems.length} problem(s)` : "translations keep their tags, links and {names}, and the language's typography");
     process.exit(problems.length ? 1 : 0);
   } else if (cmd === "missing") {
     for (const page of rest) for (const e of readCatalogue(catFile(lang, page))) if (!e.tr && !e.gone) console.log(`${e.kind}: ${e.en}`);

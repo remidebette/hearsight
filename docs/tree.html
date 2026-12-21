@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmony trees · Hearsight guides</title>
+<link rel="stylesheet" href="../hearsight/webui/tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="theory_pages.css">
+<script>
+// The light / dark choice of the whole app (transcriptor.theme, kept as JSON as the app's pages keep it; the guides'
+// earlier key, transcriptor.docTheme, when that one is not set), set here before the page is drawn: the other
+// theme never shows first. The ◐ button's handler is in the page's own script
+try {
+  const t = JSON.parse(localStorage.getItem("transcriptor.theme")) || localStorage.getItem("transcriptor.docTheme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch (e) { /* no storage */ }
+</script>
+<script src="guide_site.js"></script>
+<script src="guide_theory.js"></script>
+<script src="guide_sound.js"></script>
+<script src="guide_exquis.js"></script>
+<style>
+/* The harmony tree's own parts; the rest is the guides' (theory_pages.css: the figures, the folds, the "i" sources,
+   the marks of what is not yet heard) */
+.tr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; }
+.tr-bar button, .tr-row button, .tr-picked button {
+  font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 4px 12px; min-height: 40px; cursor: pointer; }
+.tr-bar button:hover:not(:disabled), .tr-row button:hover:not(:disabled), .tr-picked button:hover:not(:disabled) { border-color: var(--ink); }
+.tr-bar button:disabled, .tr-picked button:disabled { color: var(--muted); cursor: default; }
+.tr-bar button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+.tr-bar label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+.tr-bar input, .tr-bar select { font: inherit; min-height: 40px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); }
+.tr-bar input { width: 4.2em; }
+.tr-bar .lab { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.tr-bar .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.tr-bar .seg button { border: 0; border-radius: 0; }
+.tr-bar .seg button + button { border-left: 1px solid var(--line); }
+/* The drawing: the chords along the bottom, wider for a longer chord, scrolled sideways on a narrow screen */
+.tr-wrap { overflow-x: auto; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.tr-wrap svg { display: block; }
+#tr-svg text { fill: var(--ink); font-size: 13px; }
+#tr-svg .small { font-size: 10.5px; fill: var(--muted); }
+#tr-svg [role="button"] { cursor: pointer; }
+#tr-svg [role="button"]:focus { outline: none; }
+#tr-svg [role="button"]:focus-visible rect, #tr-svg [role="button"]:focus-visible .hit { stroke: var(--ink); stroke-width: 2; }
+#tr-svg .cell rect { fill: var(--panel); stroke: var(--line); }
+#tr-svg .cell.home rect { stroke: var(--keys); stroke-width: 2; }
+#tr-svg .cell.in rect { fill: var(--shared-soft); stroke: var(--shared); }
+#tr-svg .cell.sel rect { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 3; }
+#tr-svg .cell.snd rect { fill: var(--band-soft); }
+#tr-svg .cell text { font-weight: 600; }
+#tr-svg .dot { fill: var(--muted); }
+#tr-svg .barline { stroke: var(--line); }
+#tr-svg .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+#tr-svg .edge.none { stroke-dasharray: 4 3; stroke: var(--miss); }
+#tr-svg .edge.on { stroke: var(--shared); stroke-width: 2.5; }
+#tr-svg .node .hit { fill: var(--bg); stroke: none; }
+#tr-svg .node text { font-weight: 600; }
+#tr-svg .node.on .hit { fill: var(--shared-soft); }
+#tr-svg .why { font-size: 10.5px; fill: var(--muted); }
+#tr-svg .why.none { fill: var(--miss); }
+#tr-svg .arc { fill: none; stroke: var(--shared); stroke-width: 2; }
+#tr-svg .arc.none { stroke: var(--miss); stroke-dasharray: 4 3; }
+#tr-svg .arc.on { stroke-width: 3.5; }
+#tr-svg .arc-hit { fill: none; stroke: transparent; stroke-width: 16; }
+#tr-svg .band rect { fill: var(--shared-soft); stroke: var(--shared); stroke-width: 1.2; }
+#tr-svg .band.none rect { fill: var(--miss-soft); stroke: var(--miss); stroke-dasharray: 4 3; }
+#tr-svg .band.on rect { stroke-width: 2.5; }
+.tr-picked { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tr-picked p { margin: 0; flex: 1 1 18em; }
+.tr-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.tr-row input { font: inherit; flex: 1 1 16em; min-height: 40px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); }
+#tr-note { margin: 8px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
+.legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.sw.in { background: var(--shared-soft); border-color: var(--shared); }
+.sw.sounding { background: var(--band-soft); border-color: var(--band); }
+.sw.home { border: 2px solid var(--keys); }
+.sw.none { border: 1.5px dashed var(--miss); }
+.sw.dots { border: 0; width: auto; height: auto; font-size: 0.7rem; letter-spacing: -1px; }
+</style>
+</head>
+<body data-gx-low="36">
+<div class="guide-top">
+<header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html" aria-current="page">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
+</div>
+<div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><details>
+  <summary class="title">Contents</summary>
+  <ol>
+    <li><a href="#tr-fig">The tree</a></li>
+    <li><a href="#type">Type chords</a></li>
+    <li><a href="#read">How to read it</a></li>
+    <li><a href="#rhythm">The rhythm chooses</a></li>
+    <li><a href="#sources">Where it comes from</a></li>
+  </ol>
+</details></nav>
+
+<main>
+<header>
+  <h1>Harmony trees</h1>
+  <p class="sub">See which chord waits for which: a progression drawn as a tree, its strong bars helping choose it.</p>
+</header>
+
+<figure id="tr-fig">
+<div class="tr-bar" role="group" aria-label="Progressions to start from">
+  <span class="lab">Start from</span>
+  <span id="tr-examples" class="tr-bar" style="margin:0"></span>
+</div>
+<div class="tr-bar" role="group" aria-label="Play">
+  <button type="button" id="tr-play" aria-pressed="false">▶ Play</button>
+  <button type="button" id="tr-stop">■ Stop</button>
+  <label>Tempo <input type="number" id="tr-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
+  <label>Bars of <select id="tr-meter" aria-label="Beats a bar"><option value="4">4 beats</option><option value="3">3 beats</option></select></label>
+</div>
+<div class="tr-bar" role="group" aria-label="How to draw it">
+  <span class="seg" id="tr-views" role="group" aria-label="View"><button type="button" data-view="tree">Tree</button><button type="button" data-view="arcs">Arcs</button><button type="button" data-view="bands">Bands</button></span>
+  <button type="button" id="tr-rhythm" aria-pressed="true">Rhythm helps</button>
+  <button type="button" id="tr-pop" aria-pressed="false">Pop and rock steps</button>
+</div>
+<div class="tr-bar" role="group" aria-label="Readings, cheapest first" id="tr-readings"></div>
+<div class="tr-wrap" id="tr-wrap"></div>
+<p class="legend" aria-label="What the drawing shows"><span><i class="sw in"></i>the part chosen</span><span><i class="sw sounding"></i>sounding</span><span><i class="sw home"></i>the key's home chord</span><span><i class="sw dots">⋮</i>how strong the bar is</span><span><i class="sw none"></i>a join no rule explains</span></p>
+<div class="tr-bar" role="group" aria-label="The chord chosen: its length" id="tr-lengths"></div>
+<div class="tr-picked" id="tr-picked"></div>
+<p id="tr-note" role="status"></p>
+<figcaption class="try"><span><b class="cap">Try</b> tap a branch to hear its part, then <strong>Without its preparation</strong>. Make a chord two bars long, or switch <strong>Rhythm helps</strong> off, and watch the tree regroup.<br><b class="cap cap-ear">Listen for</b> each branch landing on the chord it waits for, and the big joins falling on the strong bars.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="type">Type chords</h2>
+<div class="tr-row"><input type="text" id="tr-typed" placeholder="C Am Dm G7 C, or A minor: Am*2 Dm E7 Am" autocomplete="off"
+    spellcheck="false" aria-label="Chords by name" aria-describedby="tr-typed-hint">
+  <button type="button" id="tr-typed-use">Draw its tree</button></div>
+<p class="howto" id="tr-typed-hint">Chart names (Cmaj7, G7, F♯m7♭5, B♭). Add <code>*2</code> or <code>*1/2</code> for
+the bars a chord lasts; put a key before a colon. 2 to 24 chords.</p>
+<p class="status" id="tr-typed-status" role="status"></p>
+
+<h2 id="read">How to read it</h2>
+<p>Read left to right, a chord can wait for a later chord that settles it: a V waits for its I, a ii for its V. A
+branch of the tree groups a few chords that all end up waiting for its last chord, the one it is named after. Each
+join says by which rule the left part waits for the right one: an applied dominant (V/X), a fifth down in the key,
+ii before V, a tritone substitute, IV or ♭VI before V. The same rules as <a href="sketch.html#waits">What waits</a> in
+the sketchpad.</p>
+<p>Several trees can fit the same chords. The readings are listed cheapest first, in bits: each join costs a little,
+a join no rule explains costs much more, and the rhythm adds its own cost to each join.</p>
+
+<h2 id="rhythm">The rhythm chooses</h2>
+<p>The dots under each chord say how strong its bar is: the first bar the strongest, then every eighth, fourth and
+second bar. Where a branch of three chords or more splits in two, a split at its strongest bar is cheap and a split at
+a weaker bar dearer, as in the trees drawn by hand for jazz standards: they split at the strongest place 45% of the
+times they could, one step weaker 19%, then 10%, 6%, 3% and 2%. On those trees the harmony alone finds 36% of the
+experts' branches, the rhythm alone 53%, both 66%.</p>
+<details class="more"><summary>More: what this program chose</summary>
+<p>Every rule costs the same (1 bit) and a join no rule explains 6 bits, so the harmony says which trees can be drawn
+and the rhythm picks among them. A cheapest tree is found for these costs; music-conjectures proves in Lean that such a
+parser returns a cheapest tree whatever the costs. Limits: one key for the whole progression, every branch named
+after its last chord, bars counted from the first chord.</p>
+</details>
+
+<details class="more" id="sources"><summary>More: where it comes from</summary>
+<ul>
+  <li>The trees and their rules: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1),
+  2020, rules (1)-(13), pp. 16-19 (roots and families only); the pop and rock steps: <em>Open Music Theory</em>,
+  version 2, "Modal Schemas" after Spicer 2017, pp. 605-643.</li>
+  <li>The rates of splits at strong bars: measured on the experts' trees of the Jazz Harmony Treebank (D. Harasim,
+  C. Finkensiep, P. Ericson, T. J. O'Donnell and M. Rohrmeier, "The Jazz Harmony Treebank", ISMIR 2020) in the
+  music-conjectures project, notes/problems/harmony-syntax.md, "Costs that see the rhythm"; only those six rates are
+  used here.</li>
+  <li>That the parser returns a cheapest tree: music-conjectures, Grammar/GrammarCut.lean, bestCut_optimal; this page's
+  copy is tested against the Python (<a href="proofs.html#tested">What is proved</a>).</li>
+</ul>
+</details>
+</main>
+</div>
+
+<script src="theory_pages.js"></script>
+<script id="tree-music">
+// ---------------------------------------------------------------- the progression and its trees (pure functions,
+// run in Node by scripts/tree_page_test.py)
+// A progression is a key (tonic, minor), a tempo, beats a bar and 2 to 24 chords, each {root, q, bass, bars}: as the
+// sketchpad writes them (root and bass as pitch classes, the quality as theory.js's tables write it, the length in
+// bars). Every rule of music is Theory's (T): the chords read on the chain of fifths (waitChordOf, placeOfName), the
+// trees and the strengths (harmonyTrees, treeStrengths: hearsight/harmony_tree.py), the names and numerals (shapeName,
+// keyChord, degree), the typed names (typedChart). What is the page's own: the examples, the line typed, where each
+// chord and branch is drawn. Limits: a chord holding no major, minor or diminished triad (sus, aug) is read as no
+// chord the rules know, and joins only as a join no rule explains.
+function treeMusic(T) {
+  "use strict";
+  const Q = T.TABLES.qualities;
+  const LENGTHS = [0.5, 1, 2, 3, 4], MIN = 2, MAX = 24, METERS = [4, 3];
+  const TEMPO = { low: 40, high: 200, start: 100 };
+  const VOICE = { bass: 36, upper: 55, from: 7 };   // MIDI: the bass from C2, the other notes from G3 to F♯4
+  const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+  // Progressions to start from: three of Rohrmeier's examples (2020: Fig. 4, p. 21; Fig. 6, p. 26; Fig. 8, p. 29) as
+  // chord lines, and made-up ones where the bars move the tree
+  const EXAMPLES = [
+    { id: "rr", label: t("Two turnarounds"), line: "C major: C A7 Dm G7 C E7 Am D7 G7 C" },
+    { id: "long", label: t("Long chords"), line: "C major: Dm7 G7 Cmaj7*2 Am7*2 Dm7 G7 Cmaj7*2" },
+    { id: "f4", label: t("Rohrmeier, Fig. 4"), line: "C major: C Dm E7 Am Dm G C" },
+    { id: "f8", label: t("Rohrmeier, Fig. 8"), line: "D major: Em7 A7 Dmaj7 Dm7 G7 Cmaj7 Cm7 F7 B♭maj7 Em7 A7 Dmaj7" },
+    { id: "f6", label: t("Rohrmeier, Fig. 6"), line: "D minor: E♭7 Dm E♭7 Dm E♭7 Dm Em7♭5 A7 Dm" },
+    { id: "pop", label: t("A pop phrase"), line: "C major: C*2 F*2 Am*2 F G C*2", pop: true },
+  ];
+  const START = EXAMPLES[0];
+
+  const chord = (root, q, bass = null, bars = 1) => ({ root, q, bass, bars });
+  const tonesOf = (c) => Q[c.q].tones.map((d) => T.up(c.root, d));
+  const notesOf = (c) => [...new Set([c.bass === null ? c.root : c.bass, ...tonesOf(c)])];
+  const midisOf = (c) => [VOICE.bass + (c.bass === null ? c.root : c.bass), ...tonesOf(c).map((p) => VOICE.upper + T.between(VOICE.from, p))];
+  const modeOf = (st) => (st.minor ? "minor" : "major");
+  const keyOf = (st) => ({ ...T.key(st.tonic, modeOf(st)), mode: modeOf(st) });
+  const nameOf = (key, c) => T.shapeName([c.root, c.q], key.names) + (c.bass === null ? "" : "/" + key.names[c.bass]);
+  // A chord's numeral in the key: theory.js's for the shapes it lists, else its root's degree and its quality
+  const numeralOf = (key, c) => (T.SHAPES.includes(c.q) ? T.keyChord([c.root, c.q], key.tonic, key.mode).numeral
+    : T.degree(c.root, key.tonic, key.scale) + ` (${c.q})`);
+  const panelChord = (key, c) => ({ name: nameOf(key, c), root: c.root, pcs: notesOf(c), notes: midisOf(c) });
+  const seconds = (st, c) => (c.bars * st.meter * 60) / st.tempo;
+
+  // ---- the line of text: "A minor: Am*2 Dm E7 Am"
+  const barsText = (b) => (b < 1 ? "1/" + Math.round(1 / b) : String(b));
+  function readBars(s) {
+    const m = /^(\d+)(?:\/(\d+))?$/.exec(s.replace("½", "1/2"));
+    if (!m) return null;
+    const v = m[2] ? +m[1] / +m[2] : +m[1];
+    return LENGTHS.includes(v) ? v : null;
+  }
+  function readKey(text) {
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    if (!words.length || words.length > 2) return null;
+    const tonic = T.readChordName(words[0][0].toUpperCase() + words[0].slice(1));
+    const mode = (words[1] || "major").toLowerCase();
+    if (!tonic || tonic.quality || tonic.bass !== null || !["major", "minor"].includes(mode)) return null;
+    return { tonic: tonic.root, minor: mode === "minor" };
+  }
+  function parse(text) {
+    let key = null, body = text;
+    const unread = [], chords = [], colon = text.indexOf(":");
+    if (colon >= 0) {
+      key = readKey(text.slice(0, colon));
+      if (!key) unread.push(text.slice(0, colon).trim() + ":");
+      body = text.slice(colon + 1);
+    }
+    for (const word of body.split(/(?:->|=>|→|[|,\s])+/).filter(Boolean)) {
+      const [name, len, ...more] = word.split("*");
+      const bars = len === undefined ? 1 : readBars(len);
+      const got = T.typedChart(name, 0);
+      if (more.length || bars === null || got.unread.length || got.chart.length !== 1) { unread.push(word); continue; }
+      const [root, q, bass] = got.chart[0];
+      chords.push(chord(root, q, bass, bars));
+    }
+    return { key, chords, unread };
+  }
+  const line = (st) => `${keyOf(st).names[st.tonic]} ${modeOf(st)}: `
+    + st.chords.map((c) => nameOf(keyOf(st), c) + (c.bars === 1 ? "" : "*" + barsText(c.bars))).join(" ");
+  // A progression from a line read (null when a word is not read or the count is out of bounds)
+  function fromLine(text, base) {
+    const got = parse(text);
+    if (got.unread.length || got.chords.length < MIN || got.chords.length > MAX) return null;
+    return { ...base, ...(got.key || {}), chords: got.chords, sel: 0, part: null, reading: 0 };
+  }
+  const start = (tonic, minor) => fromLine(START.line, { tonic, minor, tempo: TEMPO.start, meter: 4, view: "tree", rhythm: true, pop: false });
+
+  // ---- the trees: each chord read on the chain of fifths from its name in the key (C♯ and D♭ two places), on 12 notes
+  const CLOCK = T.TABLES.waiting.clocks["12"];
+  const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
+  const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
+  const COSTS = T.TABLES.harmonyTree.costs;
+  // The readings (the 3 cheapest trees), the strengths, the cheapest tree with the rhythm switched the other way
+  // (other: to say when the rhythm changed it), and the chords not read
+  function readings(st) {
+    const key = keyOf(st), wk = waitKey(st), ws = st.chords.map((c) => waitChord(key, c));
+    const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), st.meter);
+    const costs = (on) => ({ ...COSTS, rhythm: on ? COSTS.rhythm : 0 });
+    const trees = T.harmonyTrees(ws, strong, wk, CLOCK, st.pop, costs(st.rhythm), 3);
+    const other = T.harmonyTrees(ws, strong, wk, CLOCK, st.pop, costs(!st.rhythm), 1)[0];
+    const unread = st.chords.filter((c, i) => !ws[i]).map((c) => nameOf(key, c));
+    return { trees, strong, other, unread };
+  }
+  const sameTree = (a, b) => T.treeText(a, a ? T.treeParts(a).map((p) => String(p.lo)) : []) === T.treeText(b, b ? T.treeParts(b).map((p) => String(p.lo)) : []);
+  const unexplained = (tr) => T.treeParts(tr).filter((p) => p.left && !p.why).length;
+  const brackets = (st, tr) => T.treeText(tr, st.chords.map((c) => nameOf(keyOf(st), c)));
+  // The words for a rule a join was made by
+  const RULE_WORDS = { prolongs: t("prolongs"), "V/X": t("applied dominant"), "diatonic fifth": t("a fifth down in the key"),
+    "vii°/X": t("leading-tone chord"), "ii before V": t("ii before V"), "tritone sub": t("tritone substitute"), "IV → V": t("IV before V"),
+    "♭VI → V": t("♭VI before V"), plagal: t("IV to I"), "♭VII → I": t("♭VII to I"), "♭VI → ♭VII": t("♭VI to ♭VII"), "II → IV": t("II to IV"),
+    "♭VII → IV": t("♭VII to IV") };
+  const ruleWords = (why) => (why ? RULE_WORDS[why] || why : t("no rule"));
+
+  // ---- where things are drawn: x by the bars (BAR px a bar), the tree's levels from the top
+  const BAR = 84, PAD = 16, ROW = 46, CELL = 40, BANDS = 44;
+  const ARC = { least: 18, rise: 0.45, most: 220 };   // an arc's height: the least, how it rises with its length, the most
+  function place(st, tr, view) {
+    let at = 0;
+    const xs = st.chords.map((c) => { const x = PAD + at * BAR; at += c.bars; return { x, w: c.bars * BAR }; });
+    const width = Math.max(PAD * 2 + at * BAR, 320);
+    const mid = (i) => xs[i].x + xs[i].w / 2;
+    const parts = tr ? T.treeParts(tr) : [];
+    const depth = new Map(), x = new Map();
+    const walk = (p, d) => {
+      depth.set(p, d);
+      if (p.left && p.right) { walk(p.left, d + 1); walk(p.right, d + 1); x.set(p, (x.get(p.left) + x.get(p.right)) / 2); }
+      else x.set(p, mid(p.lo));
+    };
+    if (tr) walk(tr, 0);
+    const deepest = Math.max(0, ...depth.values());
+    const out = { width, xs, mid, nodes: [], arcs: [], bands: [] };
+    if (view === "tree") {
+      out.top = 28;
+      out.cellY = out.top + deepest * ROW + 18;
+      for (const p of parts) out.nodes.push({ p, x: x.get(p), y: p.left ? out.top + depth.get(p) * ROW : out.cellY });
+    } else if (view === "arcs") {
+      const joins = parts.filter((p) => p.left), h = (p) => Math.min(ARC.most, ARC.least + (mid(p.hi - 1) - mid(p.cut - 1)) * ARC.rise);
+      out.cellY = Math.max(0, ...joins.map(h)) + 30;
+      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });
+    } else {
+      out.cellY = 14;
+      const rows = [];
+      const sorted = parts.filter((p) => p.hi - p.lo >= 2).sort((a, b) => (a.hi - a.lo) - (b.hi - b.lo) || a.lo - b.lo);
+      for (const p of sorted) {
+        let r = 0;
+        while ((rows[r] || []).some((q) => !(q.hi <= p.lo || q.lo >= p.hi))) r++;
+        (rows[r] = rows[r] || []).push(p);
+        out.bands.push({ p, r, x: xs[p.lo].x + 2, w: xs[p.hi - 1].x + xs[p.hi - 1].w - xs[p.lo].x - 4 });
+      }
+      out.rows = rows.length;
+    }
+    out.height = view === "bands" ? out.cellY + CELL + BANDS + (out.rows || 0) * 34 + 6 : out.cellY + CELL + 30;
+    return out;
+  }
+
+  // ---- edits (null when nothing changes)
+  const copy = (st) => ({ ...st, chords: st.chords.map((c) => ({ ...c })) });
+  const edits = {
+    bars(st, i, b) {
+      if (!LENGTHS.includes(b) || !st.chords[i] || st.chords[i].bars === b) return null;
+      const out = copy(st);
+      out.chords[i].bars = b;
+      return { ...out, part: null, reading: 0 };
+    },
+  };
+
+  return { LENGTHS, MIN, MAX, METERS, TEMPO, EXAMPLES, START, chord, tonesOf, notesOf, midisOf, keyOf, nameOf, numeralOf,
+    panelChord, seconds, barsText, readBars, parse, line, fromLine, start, waitKey, waitChord, readings, sameTree,
+    unexplained, brackets, ruleWords, place, edits, BAR, CELL, BANDS };
+}
+if (typeof module !== "undefined") module.exports = treeMusic;
+</script>
+<script>
+// ---------------------------------------------------------------- the page
+// The harmony tree on the guides' shared parts (docs/theory_pages.js, `g`): the key of the bar at the top, the light /
+// dark button, the Chords and Sound menus, the folds and the "i" sources. The sound is the guides' (GuideSound.strike),
+// each chord shown on the instrument panel (GuideExquis.show); the page's own is the timing of a progression at its
+// tempo, one sequence at a time. The drawing never moves when a branch is tapped: only the highlight does. Not yet
+// heard.
+TheoryPages.run(function (g) {
+  const $ = (id) => document.getElementById(id);
+  if (!$("tr-fig")) return;
+  const esc = Util.esc, t = GuideSite.t;
+  const S = treeMusic(Theory);
+  const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const DRAFT = "hearsight.treeDraft";
+  let st = (() => {
+    try { const x = JSON.parse(storage.getItem(DRAFT)); return x && S.fromLine(x.line, { ...S.start(g.tonic, g.minor), ...x.opts }); } catch (e) { return null; }
+  })() || S.start(g.tonic, g.minor);
+  const key = () => S.keyOf(st);
+
+  function barKey(tonic, minor) {
+    if (tonic === g.tonic && minor === g.minor) return false;
+    $("pl-tonic").value = String(tonic);
+    $("pl-mode").value = minor ? "1" : "0";
+    $("pl-tonic").dispatchEvent(new Event("change"));
+    return true;
+  }
+  // A new key in the bar moves the chords with it (the same numerals), as the sketchpad's do
+  g.onKey(() => {
+    const d = Theory.between(st.tonic, g.tonic);
+    st = { ...st, tonic: g.tonic, minor: g.minor, chords: st.chords.map((c) => ({ ...c, root: Theory.up(c.root, d), bass: c.bass === null ? null : Theory.up(c.bass, d) })) };
+    render();
+  });
+  function set(next) {
+    if (!next) return;
+    stop();
+    st = next;
+    if (!barKey(st.tonic, st.minor)) render();
+  }
+
+  // ---- sound: one sequence at a time
+  let playing = null;   // {timers, light}
+  function strike(c, len) {
+    const onsets = GuideSound.strike(S.midisOf(c), len);
+    GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });
+  }
+  function stop() {
+    if (!playing) return;
+    const was = playing;
+    playing = null;
+    was.timers.forEach(clearTimeout);
+    lit = -1; paint();
+    $("tr-play").setAttribute("aria-pressed", "false");
+    GuideSound.stop();
+  }
+  let lit = -1;
+  // Plays the chords lo..hi-1 at their lengths, each lit while it sounds
+  function play(lo, hi) {
+    stop();
+    const me = playing = { timers: [] };
+    let at = 0;
+    for (let i = lo; i < hi; i++) {
+      const c = st.chords[i], len = S.seconds(st, c);
+      me.timers.push(setTimeout(() => { if (playing === me) { lit = i; paint(); strike(c, len); } }, at * 1000));
+      at += len;
+    }
+    me.timers.push(setTimeout(() => { if (playing === me) stop(); }, at * 1000));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+
+  // ---- controls
+  $("tr-examples").innerHTML = S.EXAMPLES.map((x) => `<button type="button" data-ex="${x.id}" aria-pressed="false">${esc(x.label)}</button>`).join("");
+  for (const b of $("tr-examples").querySelectorAll("[data-ex]")) b.addEventListener("click", () => {
+    const x = S.EXAMPLES.find((e) => e.id === b.dataset.ex);
+    set(S.fromLine(x.line, { ...st, pop: !!x.pop }));
+  });
+  $("tr-play").addEventListener("click", () => {
+    if (playing) { stop(); return; }
+    $("tr-play").setAttribute("aria-pressed", "true");
+    play(0, st.chords.length);
+  });
+  $("tr-stop").addEventListener("click", stop);
+  $("tr-tempo").addEventListener("change", () => {
+    const v = Math.round(+$("tr-tempo").value);
+    if (v >= S.TEMPO.low && v <= S.TEMPO.high) set({ ...st, tempo: v }); else $("tr-tempo").value = String(st.tempo);
+  });
+  $("tr-meter").addEventListener("change", () => set({ ...st, meter: +$("tr-meter").value, part: null, reading: 0 }));
+  for (const b of $("tr-views").querySelectorAll("[data-view]")) b.addEventListener("click", () => set({ ...st, view: b.dataset.view }));
+  $("tr-rhythm").addEventListener("click", () => set({ ...st, rhythm: !st.rhythm, part: null, reading: 0 }));
+  $("tr-pop").addEventListener("click", () => set({ ...st, pop: !st.pop, part: null, reading: 0 }));
+  function readLine() {
+    const got = S.parse($("tr-typed").value), status = $("tr-typed-status");
+    if (got.unread.length) { status.textContent = t("Not read: {names}", { names: got.unread.join(", ") }); return; }
+    const next = S.fromLine($("tr-typed").value, st);
+    if (!next) { status.textContent = t("A progression here holds {min} to {max} chords.", { min: S.MIN, max: S.MAX }); return; }
+    status.textContent = "";
+    set(next);
+  }
+  $("tr-typed-use").addEventListener("click", readLine);
+  $("tr-typed").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); readLine(); } });
+
+  // ---- the drawing
+  let r = null, at = null;   // the readings and where things are, of the last render
+  const partOf = (p) => p.lo + "," + p.hi;
+  const isOn = (p) => st.part === partOf(p);
+  function choose(lo, hi) {
+    stop();
+    st = { ...st, part: lo + "," + hi, sel: hi - lo === 1 ? lo : st.sel };
+    render();
+    play(lo, hi);
+  }
+  function draw() {
+    const tr = r.trees[Math.min(st.reading, r.trees.length - 1)], k = key();
+    at = S.place(st, tr, st.view);
+    const parts = [];
+    const btn = (p, label, inner) => `<g role="button" tabindex="0" data-part="${partOf(p)}" aria-label="${esc(label)}">${inner}</g>`;
+    const names = st.chords.map((c) => S.nameOf(k, c));
+    const partWords = (p) => t("{chords}: waits for {head}", { chords: names.slice(p.lo, p.hi).join(" "), head: names[p.hi - 1] });
+    // the branches
+    if (st.view === "tree") {
+      const pos = new Map(at.nodes.map((n) => [n.p, n]));
+      for (const n of at.nodes) if (n.p.left) for (const [c, dep] of [[n.p.left, true], [n.p.right, false]]) {
+        const m = pos.get(c), cls = "edge" + (dep && !n.p.why ? " none" : "") + (isOn(n.p) ? " on" : "");
+        parts.push(`<line class="${cls}" x1="${n.x}" y1="${n.y + 8}" x2="${m.x}" y2="${m.p.left ? m.y - 12 : m.y}"></line>`);
+        if (dep) parts.push(`<text class="why${n.p.why ? "" : " none"}" x="${(n.x + m.x) / 2 - 4}" y="${(n.y + m.y) / 2}" text-anchor="end">${esc(n.p.why ? n.p.why : "?")}</text>`);
+      }
+      for (const n of at.nodes) if (n.p.left) {
+        const label = S.numeralOf(k, st.chords[n.p.hi - 1]);
+        parts.push(btn(n.p, partWords(n.p), `<g class="node${isOn(n.p) ? " on" : ""}"><rect class="hit" x="${n.x - 26}" y="${n.y - 13}" width="52" height="22" rx="6"></rect>`
+          + `<text x="${n.x}" y="${n.y + 3}" text-anchor="middle">${esc(label)}</text></g>`));
+      }
+    } else if (st.view === "arcs") {
+      for (const a of at.arcs) {
+        const d = `M ${a.a} ${a.y} C ${a.a} ${a.y - a.h} ${a.b} ${a.y - a.h} ${a.b} ${a.y}`;
+        parts.push(btn(a.p, partWords(a.p), `<path class="arc-hit" d="${d}"></path><path class="arc${a.p.why ? "" : " none"}${isOn(a.p) ? " on" : ""}" d="${d}"></path>`
+          + `<path class="arc${a.p.why ? "" : " none"}" d="M ${a.b - 5} ${a.y - 9} L ${a.b} ${a.y} L ${a.b + 5} ${a.y - 9}"></path>`
+          + `<text class="why${a.p.why ? "" : " none"}" x="${(a.a + a.b) / 2}" y="${a.y - a.h * 0.75 - 4}" text-anchor="middle">${esc(a.p.why || "?")}</text>`));
+      }
+    } else {
+      for (const b of at.bands) {
+        const y = at.cellY + S.CELL + S.BANDS + b.r * 34, label = S.numeralOf(k, st.chords[b.p.hi - 1]) + (b.p.why ? " · " + b.p.why : " · ?");
+        parts.push(btn(b.p, partWords(b.p), `<g class="band${b.p.why ? "" : " none"}${isOn(b.p) ? " on" : ""}"><rect x="${b.x}" y="${y}" width="${b.w}" height="28" rx="6"></rect>`
+          + `<text x="${b.x + 8}" y="${y + 18}">${esc(label)}</text></g>`));
+      }
+    }
+    // the chords, their bars' strengths under them
+    const inPart = st.part ? st.part.split(",").map(Number) : null;
+    st.chords.forEach((c, i) => {
+      const { x, w } = at.xs[i], y = at.cellY;
+      const cls = "cell" + (Theory.between(k.tonic, c.root) === 0 && Theory.TABLES.qualities[c.q].family === (st.minor ? "minor" : "major") ? " home" : "")
+        + (inPart && i >= inPart[0] && i < inPart[1] ? " in" : "") + (i === st.sel ? " sel" : "") + (i === lit ? " snd" : "");
+      const dots = Array.from({ length: r.strong[i] }, (_, j) => `<circle class="dot" cx="${x + 6}" cy="${y + S.CELL + 8 + j * 6}" r="2.2"></circle>`).join("");
+      parts.push(`<line class="barline" x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + S.CELL + 4}"${r.strong[i] ? "" : ' stroke-dasharray="2 3"'}></line>`);
+      parts.push(`<g role="button" tabindex="0" class="${cls}" data-chord="${i}" aria-label="${esc(t("{name}, {n} bars", { name: names[i], n: S.barsText(c.bars) }))}">`
+        + `<rect x="${x + 2}" y="${y}" width="${w - 4}" height="${S.CELL}" rx="8"></rect>`
+        + `<text x="${x + w / 2}" y="${y + 17}" text-anchor="middle">${esc(names[i])}</text>`
+        + `<text class="small" x="${x + w / 2}" y="${y + 32}" text-anchor="middle">${esc(S.numeralOf(k, c))}</text></g>` + dots);
+    });
+    $("tr-wrap").innerHTML = `<svg id="tr-svg" width="${at.width}" height="${at.height}" viewBox="0 0 ${at.width} ${at.height}" role="group" aria-label="${esc(t("The tree over the chords"))}">${parts.join("")}</svg>`;
+    for (const el of $("tr-wrap").querySelectorAll("[data-part]")) {
+      const [lo, hi] = el.dataset.part.split(",").map(Number);
+      el.addEventListener("click", () => choose(lo, hi));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(lo, hi); } });
+    }
+    for (const el of $("tr-wrap").querySelectorAll("[data-chord]")) {
+      const i = +el.dataset.chord;
+      const pick = () => { stop(); st = { ...st, sel: i, part: null }; render(); play(i, i + 1); };
+      el.addEventListener("click", pick);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    }
+  }
+  // Only the sounding chord changes while a progression plays
+  function paint() {
+    for (const el of $("tr-wrap").querySelectorAll("[data-chord]")) el.classList.toggle("snd", +el.dataset.chord === lit);
+  }
+
+  function render() {
+    r = S.readings(st);
+    $("tr-tempo").value = String(st.tempo);
+    $("tr-meter").value = String(st.meter);
+    for (const b of $("tr-examples").querySelectorAll("[data-ex]")) {
+      const x = S.EXAMPLES.find((e) => e.id === b.dataset.ex), e = S.fromLine(x.line, st);
+      b.setAttribute("aria-pressed", String(!!e && S.line(e) === S.line(st)));
+    }
+    for (const b of $("tr-views").querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === st.view));
+    $("tr-rhythm").setAttribute("aria-pressed", String(st.rhythm));
+    $("tr-pop").setAttribute("aria-pressed", String(st.pop));
+    $("tr-readings").innerHTML = `<span class="lab">${esc(t("Readings"))}</span>` + r.trees.map((tr, i) =>
+      `<button type="button" data-reading="${i}" aria-pressed="${i === st.reading}" title="${esc(S.brackets(st, tr))}">${esc(t("{n}: {bits} bits", { n: i + 1, bits: tr.cost.toFixed(1) }))}</button>`).join("");
+    for (const b of $("tr-readings").querySelectorAll("[data-reading]")) b.addEventListener("click", () => set({ ...st, reading: +b.dataset.reading, part: null }));
+    draw();
+    // the chord chosen: its length
+    const c = st.chords[st.sel], k = key();
+    $("tr-lengths").innerHTML = `<span class="lab">${esc(t("{name} lasts", { name: S.nameOf(k, c) }))}</span>` + S.LENGTHS.map((b) =>
+      `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(b === 1 ? t("1 bar") : b < 1 ? t("½ bar") : t("{n} bars", { n: b }))}</button>`).join("");
+    for (const b of $("tr-lengths").querySelectorAll("[data-bars]")) b.addEventListener("click", () => set(S.edits.bars(st, st.sel, +b.dataset.bars)));
+    // the branch chosen: what waits for what, and the two ways to hear it
+    const tr = r.trees[Math.min(st.reading, r.trees.length - 1)];
+    const p = st.part && Theory.treeParts(tr).find((q) => q.lo + "," + q.hi === st.part);
+    const names = st.chords.map((x) => S.nameOf(k, x));
+    if (p && p.left) {
+      $("tr-picked").innerHTML = `<p>${esc(t("{left} waits for {right}: {rule}.", { left: names.slice(p.lo, p.cut).join(" "), right: names.slice(p.cut, p.hi).join(" "), rule: S.ruleWords(p.why) }))}</p>`
+        + `<button type="button" id="tr-hear-part">${esc(t("Hear the branch"))}</button><button type="button" id="tr-hear-head">${esc(t("Without its preparation"))}</button>`;
+      $("tr-hear-part").addEventListener("click", () => play(p.lo, p.hi));
+      $("tr-hear-head").addEventListener("click", () => play(p.cut, p.hi));
+    } else $("tr-picked").innerHTML = `<p>${esc(t("Tap a branch to hear its chords and see which rule joins them."))}</p>`;
+    // what changed the tree
+    const notes = [];
+    if (r.unread.length) notes.push(t("Read as no chord the rules know: {names}.", { names: r.unread.join(", ") }));
+    const none = S.unexplained(tr);
+    if (none) notes.push(none === 1 ? t("One join no rule explains (dashed).") : t("{n} joins no rule explains (dashed).", { n: none }));
+    if (r.other && !S.sameTree(r.other, r.trees[0]))
+      notes.push(st.rhythm ? t("Without the rhythm the cheapest tree would be {tree}.", { tree: S.brackets(st, r.other) })
+        : t("With the rhythm the cheapest tree would be {tree}.", { tree: S.brackets(st, r.other) }));
+    else notes.push(t("The rhythm does not change the cheapest tree here."));
+    $("tr-note").textContent = notes.join(" ");
+    $("tr-typed").placeholder = S.line(st);
+    try { storage.setItem(DRAFT, JSON.stringify({ line: S.line(st), opts: { tempo: st.tempo, meter: st.meter, view: st.view, rhythm: st.rhythm, pop: st.pop } })); } catch (e) { /* not kept */ }
+  }
+  if (!barKey(st.tonic, st.minor)) render();
+});
+</script>
+</body>
+</html>

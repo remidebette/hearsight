@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -103,6 +103,8 @@ play to hear each one.</p>
 Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against
 major: brighter, or only stranger?</p>
 </details>
+<p>Beyond these seven: melodic minor, harmonic minor and harmonic major have seven modes each, their scales
+reached from the seven above by moving one note a half step. Walk them in <a href="scales.html">the scale network</a>.</p>
 <details class="more"><summary>More: the line of fifths, a mode and its centre of gravity</summary>
 <p>The <strong>line of fifths</strong> lays the notes a fifth apart, from the home note: one place right is a fifth up
 (C to G), one place left a fifth down (C to F). Further right is called the sharp side, further left the flat side. A
@@ -128,7 +130,7 @@ loop sits. The grid under each strip shows the same notes, and never moves.</p>
 <p class="keybar" id="kb-pairs" role="group" aria-label="A verse and a chorus"></p>
 <p class="keybar" id="kb-penta" role="group" aria-label="The five triads of a five-note scale, as loops"></p>
 <div class="ks-wrap"><svg id="kb-strip" viewBox="0 0 412 120" role="group" aria-labelledby="kb-strip-t"><title id="kb-strip-t">The loop's chords on the line of fifths, one row each, its stretch and centre of gravity</title></svg></div>
-<p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button></p>
+<p class="keybar"><button type="button" id="kb-play" data-seq data-label="Play the loop">Play the loop</button> <a class="minibtn" id="kb-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></p>
 <p class="say" id="kb-say" aria-live="polite"></p>
 <div class="sh-wrap ky-wrap"><svg id="kb-svg" viewBox="0 0 356 314" role="group" aria-labelledby="kb-t"><title id="kb-t">The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord</title></svg></div>
 <figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> compare presets (like I ♭VII IV vs. I ♭VI ♭VII), verse/chorus pairs, or the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads. Tap triangles to add chords, drag to reorder.<br><b class="cap cap-ear">Listen for</b> tighter stretches feel closer to home; wider ones pull darker or sharper.</span>
@@ -966,6 +968,16 @@ TheoryPages.run(function (g) {
     }
     document.getElementById("kb-say").textContent = say;
     document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
+    const kbSk = document.getElementById("kb-sketch");
+    if (kbSk) {
+      if (f.chords.length >= 2 && f.chords.length <= 8) {
+        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
+        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
+        const raw = f.chords.map((c) => Theory.shapeName(c.chord, en));
+        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + raw.join(" "));
+        kbSk.hidden = false;
+      } else kbSk.hidden = true;
+    }
   }
   function fillAdd() {
     const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];

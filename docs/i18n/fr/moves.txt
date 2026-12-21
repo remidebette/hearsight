@@ -37,7 +37,7 @@ en: The two moves home: each a button that plays it
 fr: Les deux retours à la tonique : un bouton pour jouer chacun
 
 en: <b class="cap">Try</b> tap I, IV and V, then play V → I and IV → I.<br><b class="cap cap-ear">Listen for</b> which ending feels sharper and more final, and which softer?
-fr: <b class="cap">Essaie</b> touche I, IV et V, puis joue V → I et IV → I.<br><b class="cap cap-ear">Écoute</b> quelle fin sonne plus nette et définitive, et laquelle plus douce ?
+fr: <b class="cap">Essaie</b> joue I, IV et V, puis V → I et IV → I.<br><b class="cap cap-ear">Écoute</b> quelle fin sonne plus nette et définitive, et laquelle plus douce ?
 
 en: V → I, the authentic cadence: Open Music Theory, "Introduction to Harmony, Cadences, and Phrase Endings", p. 378, or perfect cadence: Tagg, pp. 258-259; IV → I, the "Amen" ending, a plagal cadence: Tagg, p. 259 (the sources at the foot of the page).
 fr: V → I, la cadence parfaite (« authentic cadence ») : Open Music Theory, « Introduction to Harmony, Cadences, and Phrase Endings », p. 378, ou « perfect cadence » : Tagg, p. 258-259 ; IV → I, la fin « Amen », une cadence plagale : Tagg, p. 259 (sources en bas de page).
@@ -91,7 +91,7 @@ en: Long progressions, read move by move
 fr: Lire de longues grilles, enchaînement par enchaînement
 
 en: Tap any chord to hear it, or play the whole strip. Quiet marks underneath show chords added to lead into the next one (like an <strong>applied dominant</strong> “V of F”, an applied ii, or a <strong>tritone sub</strong>).
-fr: Touche un accord ou joue toute la bande. Les annotations discrètes dessous repèrent les accords ajoutés pour amener le suivant (<strong>dominante secondaire</strong> « V de F », ii secondaire ou <strong>substitution tritonique</strong>).
+fr: Joue un accord ou toute la bande. Les annotations discrètes dessous repèrent les accords ajoutés pour amener le suivant (<strong>dominante secondaire</strong> « V de F », ii secondaire ou <strong>substitution tritonique</strong>).
 
 en: More: how applied chords and chains are read
 fr: En détail : comment lire les dominantes secondaires et leurs chaînes
@@ -106,7 +106,7 @@ en: Make your own variation
 fr: Crée ta propre variation
 
 en: Tap any chord on the strip to insert a lead-in chord, substitute it, or rotate the loop, or type your own chords below.
-fr: Touche un accord de la bande pour insérer un accord d’approche, le substituer ou faire tourner la boucle, ou saisis ta propre grille.
+fr: Choisis un accord de la bande pour insérer un accord d’approche, le substituer ou faire tourner la boucle, ou saisis ta propre grille.
 
 en: More: the textbook moves used here
 fr: En détail : les transformations proposées
@@ -739,13 +739,13 @@ js: Undo
 fr: Annuler
 
 js: None yet: pick a chord on the strip, then one of its steps.
-fr: Aucune pour l’instant : touche un accord sur la bande, puis une transformation.
+fr: Aucune pour l’instant : choisis un accord sur la bande, puis une transformation.
 
 js: {numeral}, chord {at} of {count}
 fr: {numeral}, accord {at} sur {count}
 
 js: No step from {chord} here: pick another chord.
-fr: Aucune étape depuis {chord} ici : touche un autre accord.
+fr: Aucune étape depuis {chord} ici : choisis un autre accord.
 
 js: Not read: {names}
 fr: Non reconnu : {names}

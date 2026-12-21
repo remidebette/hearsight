@@ -5,6 +5,8 @@ wrong chord costs it every time), so counting beats would claim a precision we d
 interval and test here resamples songs.
 
   mean_ci        95% bootstrap interval of a mean over songs
+  ratio_ci       95% bootstrap interval of a pooled share (sum of hits / sum of counts, e.g. beats right / beats
+                 labelled), songs resampled with their counts
   paired         a change on the same songs: mean difference, its 95% bootstrap interval, and an exact
                  two-sided sign-flip test (no assumption on the shape of the differences; exact up to
                  16 songs, 100 000 random flips beyond). With n songs the smallest possible p is
@@ -35,6 +37,17 @@ def mean_ci(values: Iterable[float | None], boots: int = 4000) -> tuple[float, f
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
+def ratio_ci(hits: Sequence[float], counts: Sequence[float], boots: int = 4000) -> tuple[float, float] | None:
+    h, c = np.asarray(hits, float), np.asarray(counts, float)
+    keep = c > 0
+    h, c = h[keep], c[keep]
+    if len(c) < 2:
+        return None
+    idx = np.random.default_rng(SEED).integers(0, len(c), (boots, len(c)))
+    shares = h[idx].sum(1) / c[idx].sum(1)
+    return float(np.percentile(shares, 2.5)), float(np.percentile(shares, 97.5))
+
+
 def flip_p(diffs: npt.ArrayLike) -> float:
     d = np.asarray(diffs, float)
     d = d[d != 0]
@@ -63,7 +76,8 @@ def holm(ps: Sequence[float]) -> list[float]:
     """Holm-adjusted p values, in the order given."""
     order = np.argsort(ps)
     out, top = [0.0] * len(ps), 0.0
-    for rank, i in enumerate(order):
+    for rank, idx in enumerate(order):
+        i = int(idx)
         top = max(top, min(1.0, (len(ps) - rank) * ps[i]))
         out[i] = top
     return out

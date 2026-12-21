@@ -24,13 +24,13 @@ block chords	accords plaqués
 piano key | white key | black key	touche
 loop	boucle
 progression | chord progression	grille | enchaînement
-home chord	accord de tonique | tonique | accord de repos | accord maison
-home note	tonique | note de départ | note maison
+home chord	tonique | accord de repos | accord de tonique
+home note	tonique | note de départ
 tonic	tonique
 numeral | Roman numeral	degré | chiffre romain
 strong move	mouvement fort
 weak move	mouvement faible
-signpost	panneau
+signpost	repère
 connector	relais
 shuttle	navette
 scale	gamme
@@ -56,11 +56,11 @@ dominant	dominante
 subdominant	sous-dominante
 leading note | leading tone | leading-tone	sensible
 tendency tone	note attractive
-applied chord | applied dominant | secondary dominant	dominante secondaire | accord secondaire | accord appliqué
+applied chord | applied dominant | secondary dominant	dominante secondaire | accord secondaire
 tritone substitution | tritone substitute	substitution tritonique | substitut tritonique
 substitution	substitution
-Tonnetz	Tonnetz
-flip	bascule
+Tonnetz	Tonnetz | réseau
+flip	transformation
 voice leading | voice-leading	conduite des voix
 mediant	médiante
 richer chord	accord enrichi
@@ -69,8 +69,8 @@ diminished	diminué
 half-diminished	demi-diminué
 augmented	augmenté
 suspended	suspendu
-colour note	note de couleur
-slash chord	accord sur basse | accord renversé
+colour note	enrichissement | note ajoutée
+slash chord	accord sur basse
 inversion	renversement
 voicing	disposition
 modulation	modulation
@@ -83,7 +83,7 @@ mirror	miroir
 negative harmony	harmonie négative
 theorem	théorème
 not yet heard	à écouter | pas encore écouté
-sketchpad	atelier | carnet de croquis
+sketchpad	studio
 guide tone | guide tones	note guide | notes guides
 tension | tensions	tension | tensions
 avoid note | avoid notes	note à éviter | notes à éviter

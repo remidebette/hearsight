@@ -16,7 +16,8 @@ what comes next.
 | Tool | State | Next (one thread each) |
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
-| Composing | The sketchpad (`docs/sketch.html`, Tools menu: a loop of your own on the map of chords, its moves, readings and what to try) and "another progression from one" in the chord moves guide; not yet heard | Listening to the sketchpad with the user; a loop played in from the Exquis |
+| Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): sections A–D, deep-links from `loops`/`moves`/`keys`/`change`, MIDI in/out (`.mid`), voice-leading and Held/Pulse/Comp playback; not yet heard | 1. By-ear pass (Voice-led, Held/Pulse/Comp, MIDI in/out); 2. Rich progression feedback & intention-based next-chord suggestions (`keypath`, `waiting`, `harmony_tree`, `modes`, `moves`, `triads`: resolve, keep moving, darken/borrow, brighten, modulate/pivot, surprise) with 1-click Hear/Keep; 3. Unified Tonnetz **sounding** (pitch mapping/voicing, leaving UI/UX free per page) across `tonnetz.html`, `sketch.html`, and `theory_pages.js`; each playable Tonnetz UI should show at least a compact region around the root (one octave below via minor thirds, one octave above via major thirds) instead of plunging 2 octaves down to the left (to check against the Exquis's 61-pad layout) |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -24,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 14 quick checks; 1021 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1116 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -33,6 +34,7 @@ Read the status above, then only the sections of your tool (find them by their h
 | Tool | Sections |
 |---|---|
 | Guides, theory code, spec | "Post-transcription logic on perfect notes" (from "Four chords in another order"; "Still open on the theory code, the spec and the guides" with the theory entries; the catalogue of chord moves; "Pad layouts"); `spec/lean/README.md`; `docs/proofs.html` ("Proved, tested, or neither") |
+| Tonnetz game | "The Tonnetz game"; `docs/i18n/fr/README.md` for its French |
 | Pad layouts, Exquis link | D. Display and instrument ("Still open on the keyboard's key"); "Pad layouts"; `exquis/README.md` |
 | Keys mode | A. Keys mode; "Live capture + live piano notes"; "Live chords, beats, loop and key" |
 | Band mode | B. Band mode; E. Models and measurement (Model habits) |
@@ -177,8 +179,8 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1021 mistakes
-  takes about 1 h 55 on 8 copies, since every mistake runs all 14 checks. Day to day: `--only` the
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1116 mistakes
+  takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
@@ -453,6 +455,48 @@ each event went back 101 times in 1779 frames).
 
 #### Open (band mode)
 
+- **Cadential sets** (an experiment, opt-in, nothing wired in): `hearsight/cadential.py` keeps the keys whose seven
+  triads hold the triads heard and calls the key settled when those triads are a cadential set (Mazzola, *The Topos
+  of Music*, 2002; Flieder, arXiv:2609.22975, Definition 5.3 p. 51; the five minimal sets of a major key proved in
+  music-conjectures, `CadentialSets.lean`). `scripts/cadential_eval.py` compares it with band mode's key on the
+  cached dumps (its per-song table stays in the private folder). Strict, it fails on the first chord outside the scale; tolerant (10%
+  of the beats outside) or by majority it settles more often, but never tells a key from its relative minor or a
+  mode of the same notes: at best a check on `KeyTracker`'s set of notes, or a speed of first decision, not a
+  replacement.
+- **The key as a path through keys** (an experiment, opt-in, nothing wired in): `hearsight/keypath.py` reads the
+  chords as a least-cost path through the 84 keys of the seven modes (a hidden Markov model read by Viterbi, after
+  Temperley 2007 and Raphael and Stoddard 2004), tags each chord in key, borrowed, secondary dominant, pivot or
+  suspect (a likely recognition error: one P, L or R flip from a triad of the key), and keeps a change of key only
+  where the new key's chords hold a cadential set. Study mode reads the whole song; live (`follow`) reads each
+  chord a fixed number of beats later; it keeps the home first shown among the same seven notes unless `rethink`
+  lets the tonic votes of the stretch heard overturn it (off by default). `scripts/keypath_eval.py` scores it and `KeyTracker` on labelled chords with
+  keys over time (the songs' community sections, or ChoCo's partitions with key annotations: Billboard,
+  Isophonics, the Rock Corpus, When in Rome) or band mode's saved chords, with planted recognition errors.
+  Results on the real songs stay in the private notes. Open: a chord misheard as a near chord of the key that is
+  also a borrowed chord (C minor in C major) can't be told apart by the chords alone; the repetition of sections
+  (a borrowed chord comes back in every chorus, an error does not) is a cue in `Costs.repeats` (off by default).
+  Arrivals on the tonic at a strong place (`Costs.arrival`, off) take the place's level (`arrival_level`: 1 any bar
+  line, 2 the first of two bars, after the metre grid's strengths) and may leave out ♭VII-I (`arrival_step=0`).
+  The stretch read as a loop (`Costs.cycle`, off: last chord back to the first, each landing on the tonic weighed
+  by its place, the same wherever the loop is cut, music-conjectures `LoopHome.lean`), with the waiting last chord
+  only when the stretch does not reopen home (`ending_open`): mean of six ChoCo and band sources, dev, whole song /
+  live 16 beats, 70.4 / 63.4 off, 71.7 / 65.5 arrivals with ending, 72.3 / 65.9 cycle with ending_open. Averaging
+  the inner landings (`cycle_norm`) loses that gain where beats are annotated and helps where bar lines are guessed.
+  Harmonic minor keys (`Costs.harmonic`, off): the path also reads the 24 keys of harmonic minor and Phrygian dominant,
+  settled against the 12 major and 12 harmonic minor keys (music-conjectures `SettlingKeys.lean`): community dev,
+  with ending=2, whole song / live 16 beats 77.3 / 57.8 -> 79.9 / 62.0. The leading-tone vote for a minor home
+  (`Costs.leading`, off) is flat there (77.2) and hurts band and jazz. Phrygian dominant prior 0.1 (band dev 66.2 -> 66.9).
+  A root heard both major and minor, each at least a share of its beats (`Costs.third_unsure`, `unsure_thirds`), counts
+  as root and fifth, so the other chords choose the home's mode: on for band mode's heard chords in the whole-song
+  reading only (`BAND_THIRD_UNSURE` 0.35, `keypath_eval --source band`), a Model habit. Measured with cycle, ending and
+  harmonic keys on: whole song, songs fixed and none broken on dev and on the songs set aside; live it loses (early in
+  a song the shares swing: −4.8 per song on dev), and on labelled charts it costs where songs really mix I and i
+  (jazz, classical: up to −5.5 on a held-out half), so both stay off.
+  Band mode's beats are not always sure (Beat This! saves no probabilities: `keypath_eval.beat_sureness` reads the
+  steadiness of the beat intervals and the bars of the usual length around each beat): a stretch whose mean sureness
+  is under `BAND_ARRIVAL_GATE` 0.5 gets no arrival or loop votes (`Costs.arrival_gate`),
+  band mode's default whole song and live, a Model habit. Live, songs fixed and none broken on
+  dev and on the songs set aside (about +2 per song, not significant); whole song unchanged; labelled charts unchanged.
 - A minor song shown in its parallel major, and minor chords shown major over power chords: left to try,
   the third from the melody (band mode's voice and lead notes, ~1 s late live), or a chord model with a
   class for chords with no third (a "5" shown instead of a guessed major).
@@ -908,6 +952,8 @@ they live.
 | Beat This! | adds a beat now and then, then its flags put the bar back: a bar of one beat | a bar start less than 2 beats after the last one counted isn't counted (the bar before keeps the beat) | `Meter(min_bar=2)` (Display, with the probabilities) | every later bar number one ahead |
 | BTC | hears a 7th or 6th on some beats and not others | the same chord keeps the name shown | the chord display in `live.py` | a line for each change |
 | BTC | names some minor chords major | minor where its minor labels on the root have 0.15 of the major ones' probability over the beat, not, in a minor key shown, its own major chords (♭III, V, ♭VI, ♭VII of natural and harmonic minor) (default); or, with `--no-probs --minor-habit`, where the scale shown and some of its frames say so | `Display.minor_from_probs`, `Display.minor_in_key` | `--no-probs` |
+| BTC (band mode's chords) | hears a minor home chord major on some beats | in the key path's whole-song reading, a root heard both major and minor, each at least 0.35 of its beats, counts as root and fifth | `keypath.unsure_thirds`, `BAND_THIRD_UNSURE` (`keypath_eval --source band`) | `--cost third_unsure=0` |
+| Beat This! (band mode's beats) | its beat grid drifts and bars come and go in places, so arrivals on strong places are guesses | no arrival or loop votes in a stretch whose mean beat sureness is under 0.5 | `keypath.BAND_ARRIVAL_GATE`, `keypath_eval.beat_sureness` (`--source band`) | `--cost arrival_gate=0` |
 | BTC | says no chord on beats where the band plays | the shown chord held through them; the predictions' history takes them as no chord (default) | `Display.through_none` | `--no-chord show` |
 | BTC | spreads a chord's probability over its 7ths and 6ths (another chord's label comes first while the chord as a whole is likelier) | the beat's labels grouped by root and triad, the likeliest group wins | `Display.vote` | `--no-probs` (the label most frames name) |
 | SheetSage2 | an early guess, once in its prefix, steers what follows ("no chord" or a chord's quality can last the whole song; whether it locks depends on when the steps fall) | events join the prefix 8 s after their moment; the lane is shown from re-decoded ones at 0.35 s | `live_worker.py --commit` | `--commit` equal to `--look` |
@@ -1503,8 +1549,8 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 
 ### What the checks see
 
-`scripts/quick_check.py` runs 14 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1021 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+`scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
+plants 1116 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1583,17 +1629,54 @@ author's published script. Ours, not his: reading the motion by the chord's root
   common means a weak move; leave a chord by a third to rest on it; starting on another chord moves the rest,
   not the loop; four chords are three loops; both ends of the row pin the mode; brighter raises the flat end).
 
+### Harmony trees
+
+`hearsight/harmony_tree.py` (port `theory.js` `harmonyTrees`, page `docs/tree.html`, Tools menu): a chord progression
+nested as a tree after Rohrmeier (2020), each part headed by its last chord, a cut explained when the chord before it
+waits for the part's head by `waiting.dep`, else a join no rule explains. CKY keeps the three cheapest trees of each
+part. The rhythm: each chord's metrical strength from the bars (0 off a bar line, then 1 plus the number of times 2
+divides the bar's index, at most 5), and a cut weaker than the strongest place the part could be cut at pays
+`-log2` of how often the treebank's experts cut there (the six rates published in music-conjectures,
+`notes/problems/harmony-syntax.md`). The rules' costs are set by hand (1 bit a rule, 6 bits unexplained, rhythm weight
+1). Costs fitted on the whole treebank stay off the public repository (its licence, CC BY-NC-SA).
+
+Measured on the Jazz Harmony Treebank (Harasim et al., ISMIR 2020; 146 of its 150 tunes, the 4 whose leaves are not
+their first chords left out), `scripts/tree_eval.py`: the share of the experts' parts of two chords or more that the
+cheapest tree also has. One key per tune, from the treebank.
+
+| Setting | Parts found |
+|---|---|
+| Default (rule 1, unexplained 6, rhythm 1) | 2493 / 3775 = **66.0%** |
+| No rhythm (rhythm 0) | 36.0% |
+| Rhythm alone (rules cost nothing, unexplained 0) | 52.9% |
+| Unexplained 2 / 3 / 4 / 8 / 12 | 53.2 / 58.0 / 63.2 / 65.5 / 64.7% |
+| Pop and rock steps on | 65.1% |
+| Key from the head, sus chords as dominants | 66.3% |
+
+For comparison, the certified run of music-conjectures with costs fitted on the treebank finds 70.3% with the rhythm and
+56.8% without. Known gap: iiø7 V7 in a minor key (Eø7 A7 in D minor) is not explained by the waiting rules (ii before
+V wants a minor ii, and A7 is not in the natural minor), so it joins unexplained; a change of the rule goes through the
+Lean spec first.
+
+Not yet heard: the page's three views (tree, arcs, bands), the examples played, and whether the tree the rhythm picks
+reads the phrase as the ear groups it ("Long chords" with and without "Rhythm helps").
+
 ### Still open on the theory code, the spec and the guides
 
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
-order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (14 checks) and
-`scripts/mutation_test.py` (1021 planted mistakes). Each entry below says what holds and what is left; the
+order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
+`scripts/mutation_test.py` (1116 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
 
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
+1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
+   then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
+1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
+   new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
+   stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
 1. **Chord moves, "Making another progression from one"**: from each start of the menu, pick a chord, take a
    step of each heading (add in front of it, put in its place, start the loop on it), Play after each; then
    chords typed by name ("Cmaj7 Fmaj7", "D7 Dm7 G7 Cmaj7", a loop, a minor key). Does each result sound like
@@ -2026,6 +2109,21 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     through `GuideExquis.show`; no sound, MIDI or theme code of its own; a tap on the map always plays its chord,
     the grid never moves. Left out: the flip words of its first branch (`changeLabel` names the same moves). The
     map is still the page's own lattice (copies of each chord), not the shared 24-triangle figure.
+    **Preferred playable Tonnetz zone (for Sketchpad and future unified Tonnetz work):**
+    Around a key's home root `(0, 0)`, a playable Tonnetz should show at least **one octave below via minor thirds**
+    (`−4` steps of `3`, landing at `(−4, +4)`) and **one octave above via major thirds** (`+3` steps of `4`, landing
+    at `(+3, +3)`), with each octave copy of the tonic framed by its diatonic neighbourhood (major/minor chords of the
+    key immediately visible around it). Two reasons drive this shape:
+    - **Ear consistency:** moving strictly left along fifths drops 7 semitones per step, plunging two octaves down in a
+      handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
+      beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
+    - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
+      the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 3]` removes that scroll
+      conflict while keeping the preferred octave region and diatonic neighbours in view.
+    - **Unified sounding, free UI/UX:** across `tonnetz.html`, `sketch.html`, and `theory_pages.js`, the shared part
+      should be the **sounding** (unwrapped pitch mapping via `T.padNote("tonnetz", ...)` so moving right or up-right
+      always climbs in pitch), leaving each page free to tailor its visual layout and interaction. (Still to check:
+      whether this compact region fits neatly on the physical Exquis's 61-pad geometry.)
     **Not yet heard:** the loop played once and round at the default tempo; each move's words against what the
     ear hears (a strong move pulling, a weak one floating); the three flips and the two other orders of a loop by
     Hear; the arpeggios at ½ bar. What to play: C Am F G, then flip the F (P, L, R) and listen for which change
@@ -2052,6 +2150,13 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     as a replacement, the major tonic for the minor, the ii-V space;
   - an idea raised and dropped: each applied chord also naming the chord its whole chain ends on (Fmaj7 for Am7
     D7 Gm7 C7 Fmaj7). Not built; following each mark to the end gives it.
+36. **Pivot chords**, figure 4 of Other keys (`otherkeys.html#pivots`; `modes.shared_chords`, `theory.js`'s
+    `sharedChords`; `KeyNear.sharedChords`, `pivots_by_move`): a strip of the Tonnetz along the line of fifths, the
+    home key's six triads in a row and another key's (up to three places away), the pivots both hold lit; each pivot
+    plays the way in, home I, pivot, the new key's V and I. Two keys share 7, 4, 2, then no triads as the window
+    slides 0, 1, 2, 3 or more places: proved on the 24 × 24 keys, and in `spec/bridge` the same as music-conjectures'
+    `Pivots` count (`Bridge.pivots_agree`; there on 12, 19 and 31 notes). **Not heard:** where the new key takes
+    over (on the pivot, its V or its I), and whether a pivot shared by more keys sounds smoother.
 
 ### Parked and to discuss
 
@@ -2272,6 +2377,70 @@ a major third, up-left a minor third) and the Tonnetz one (right a fifth), both 
   in a row" for the bands.
 - [ ] To discuss: whether the live page shows the shape of the chord heard on the pads; the rigid mirror gives a
   third layout (up-right +4, up-left +1), not the Tonnetz one.
+
+### The Tonnetz game (`docs/tonnetz.html`)
+
+**Where it sits.** The site is a short tutorial (Start, the home page) that forks at its last step into the game (the
+Tonnetz tab, marked "beta" on every link to it) or the docs (the journey's tabs, grouped in the Docs menu; the grid of
+chords, `change.html`, stays there). Tools: the sketchpad and Transcriptor.
+
+**Organisation.**
+- The home screen, top to bottom: the options (difficulty Easy / Medium / Hard, key, scale shown), **Just play**, then
+  the chapters as cards (how many of their levels are done fills each card's circle), then Review and Train my ear
+  (coming). A chapter opens on its own screen (`#chapter-N`, kept on reload) with its levels and a way back; back from
+  a level returns to its chapter.
+- Chapter 1, Intervals: half steps up, down; octaves up, down; Quiz; fifths, major thirds, minor thirds (each up, then
+  down: one direction per level, never mixed); Play a tune; Chapter 1 quiz.
+- Chapter 2, Chords: power chords (a note and its fifth), two notes together (a fifth, major third or minor third:
+  the grid's sides); major chords, minor chords; Quiz; Major or minor? (by ear, only the root lit); thirds of chords,
+  fifths of chords (which chord has this note as its third / fifth); Around one note (root, third or fifth); Play a
+  chord progression; Chapter 2 quiz. Chords are the grid's triangles, which answer taps only in chord levels.
+- Level titles never give the answer away; the line under a title names the step, never where it lies on the grid.
+- **Just play**: a free Tonnetz with no questions (`#play`); every note, side and triangle plays; the options sit above
+  its grid. Buttons under it move the grid by a fifth, a major third or a minor third, up or down (like the Exquis's
+  transpose; each arrow moves the window the way it points, a fifth higher to the right), and ↺ brings it back to the key's grid; a hold on ☆ keeps the place as the favourite (kept with the progress), a tap
+  on ★ goes back to it; pitch goes with the grid (no octave
+  fold), at most four octaves either way; places outside the piano, A0 to C8 (MIDI 21 to 108), are greyed and silent. The sound
+  files hold that whole range; pages still decode only 36 to 79 on load, the game the rest when its moved grid shows it.
+- On a wide screen the grid sits beside a column of words and buttons: the same 7 rows, drawn larger (triangles
+  wider apart, at most 1.75 times, 840 by 651 px), its circles and names at their usual size (1.25 px a unit). The
+  room left round it is for a bigger grid (more rows or columns) later.
+- Gestures come with the chapters: Chapter 1 answers with notes only; from Chapter 2, and in Just play, the grid takes
+  the site's touch (`theory_pages.js`): a side tapped plays its two notes, a press swept over triangles and sides
+  builds a chord (C7, Cmaj7, sus, dim...), each note at its own height.
+- A note's circle is small unless it carries a name (Easy, or a note asked, played or shown); a wider unseen ring
+  takes the taps.
+
+**Mechanics.**
+- A level: a Show (the step played along the grid, arrows drawn as the notes sound), then 5 questions (a quiz 10).
+  Easy questions first (the step twice from a sure place, then the wrap round the grid's edge, then random).
+- The grid never moves: each dot has one fixed pitch, rising to the right and upwards (MIDI = home + 7i + 4(j − 3));
+  an answer counts only at the asked height. Half steps and octaves go round the top and bottom edges.
+- Right answers green, wrong red; every sound is lit on the grid. After a wrong answer the action button offers "Back to
+  the lesson?" (never forced); a missed question comes back after it; a level or quiz left halfway resumes, reload
+  included.
+- Score: a quiz passes at 8 of 10; each level keeps its best first-try score as a ring round its circle, reset by ↺
+  (tapped twice).
+- Locks: quizzes are always open (a shortcut for those who know). Each chapter's lessons are open up to its first
+  quiz; a lesson after a quiz of its own chapter opens once that quiz, or a later one, is passed, or every lesson
+  before it is done. Passing a later quiz counts for the earlier ones.
+- Difficulty: Easy names every note and lights the key's scale; Medium names the notes played and lights the scale;
+  Hard rings only the home note and names only the note asked. "Scale shown" picks the key's own or any scale of
+  `Theory.TABLES.scales`, used everywhere in the game (Easy and Medium).
+- Focus: the site's menus and the key bar hide behind ⚙; a level fits one screen. Progress, mode, scale and runs are
+  kept in localStorage `hearsight.game`.
+- Tunes (public-domain melodies) are played at their exact height; progressions take any copy of a chord. Neither
+  goes into quizzes.
+
+**Installable app (PWA).** The site builds a manifest per language (opening on the game, icons drawn by `scripts/app_icons.mjs`) and
+one service worker, `sw.js` (`scripts/build_guides.mjs`, `writeApp`): the game, Start and the samples are kept from
+the install on, every other page once opened; pages are fetched first when online. Not yet tried on a phone.
+
+**Not yet heard**: the whole game; Major or minor?; the resampled top C. **Known**: key spelling can show D♭ where
+C♯ is meant in third questions.
+
+**Next**: Review (spaced repetition, Leitner boxes 0/1/3/7/21 days); Train my ear; Chapter 3, chord moves (P, L, R);
+composing endings; the Exquis lights following the difficulty.
 
 ### Keys mode on perfect notes and the study pages
 

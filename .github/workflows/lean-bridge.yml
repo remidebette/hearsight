@@ -1,0 +1,72 @@
+# Builds the Lean spec (spec/lean, core Lean) and the bridge (spec/bridge, with Mathlib and music-conjectures), so a
+# proof or a link that breaks fails here. Its own workflow, run only when a file under spec/ or this file changes, so
+# the quick checks never wait on it. Lake rebuilds only what changed because the two .lake folders are cached (saved by
+# pushes to main, read by pull requests); Mathlib's own cache is fetched only when no .lake for the same pins is found.
+name: Lean bridge
+on:
+  pull_request:
+    paths:
+      - "spec/**"
+      - ".github/workflows/lean-bridge.yml"
+  push:
+    branches: [main]
+    paths:
+      - "spec/**"
+      - ".github/workflows/lean-bridge.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lean-bridge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: spec/bridge
+    steps:
+      - uses: actions/checkout@v4
+      # music-conjectures modules built side by side outgrow the runner's 16 GB of memory and the
+      # runner is shut down (exit 143): give it swap on the larger /mnt disk, as music-conjectures' CI does.
+      - name: Add swap
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Lake packages and build
+        id: lake-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            spec/bridge/.lake
+            spec/lean/.lake
+          key: bridge-${{ hashFiles('spec/bridge/lean-toolchain', 'spec/bridge/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            bridge-${{ hashFiles('spec/bridge/lean-toolchain', 'spec/bridge/lake-manifest.json') }}-
+      # Its parallel downloads have no retries: stop it after 20 min (it takes a few).
+      - name: Fetch the Mathlib cache
+        if: steps.lake-cache.outputs.cache-matched-key == ''
+        timeout-minutes: 20
+        run: lake exe cache get
+      - name: Build the spec and the bridge
+        run: |
+          /usr/bin/time -f "bridge: %e s, %M kB at most" lake build
+      - name: Save Lake packages and build (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            spec/bridge/.lake
+            spec/lean/.lake
+          key: ${{ steps.lake-cache.outputs.cache-primary-key }}

@@ -40,13 +40,13 @@ en: The line of fifths round the home note, the mode's window of seven and its c
 fr: La ligne des quintes autour de la tonique, la fenêtre de sept notes du mode et son centre de gravité
 
 en: The Tonnetz of the home note, the mode's notes lit; tap a triangle to hear its chord
-fr: Le Tonnetz de la tonique, notes du mode allumées ; touche un triangle pour l’entendre
+fr: Le Tonnetz de la tonique, notes du mode allumées ; joue un triangle pour l’entendre
 
 en: Its triads
 fr: Ses triades
 
 en: The mode's triads: tap one to hear it
-fr: Les triades du mode : touche-en une pour l’entendre
+fr: Les triades du mode : joue-en une pour l’entendre
 
 en: Same notes
 fr: Mêmes notes
@@ -55,7 +55,7 @@ en: The same notes on another home note (the relative modes)
 fr: Les mêmes notes sur une autre tonique (les modes relatifs)
 
 en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> press <strong>Darker</strong> or <strong>Brighter</strong> (one note changes per step) and play the scale or tap any outlined triad.<br><b class="cap cap-ear">Listen for</b> each step shifting a shade darker, Lydian to Locrian.
-fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> clique sur <strong>Plus sombre</strong> ou <strong>Plus clair</strong> (une seule note bouge à chaque pas), puis joue la gamme ou touche une triade entourée.<br><b class="cap cap-ear">Écoute</b> chaque pas s’assombrir d’une nuance, du lydien au locrien.
+fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> clique sur <strong>Plus sombre</strong> ou <strong>Plus clair</strong> (une seule note bouge à chaque pas), puis joue la gamme ou une triade entourée.<br><b class="cap cap-ear">Écoute</b> chaque pas s’assombrir d’une nuance, du lydien au locrien.
 
 en: heard: darker step by step
 fr: écouté : plus sombre pas à pas
@@ -80,6 +80,9 @@ fr: <strong>Les modes qu’on rencontre.</strong> Dans le rock, surtout les quat
 
 en: <strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against major: brighter, or only stranger?
 fr: <strong>Écoute</strong> (écouté : chaque pas s’assombrit, du lydien au locrien) : sur un C tenu, joue majeur, mixolydien, dorien, puis mineur. Chaque pas te paraît-il plus sombre ? Puis compare lydien et majeur : plus lumineux, ou juste plus étrange ?
+
+en: Beyond these seven: melodic minor, harmonic minor and harmonic major have seven modes each, their scales reached from the seven above by moving one note a half step. Walk them in <a href="scales.html">the scale network</a>.
+fr: Au-delà de ces sept : le mineur mélodique, le mineur harmonique et le majeur harmonique ont chacun sept modes, et on rejoint leurs gammes depuis les sept d’ici en déplaçant une note d’un demi-ton. Parcours-les dans <a href="scales.html">le réseau des gammes</a>.
 
 en: More: the line of fifths, a mode and its centre of gravity
 fr: Pour aller plus loin : la ligne des quintes, un mode et son centre de gravité
@@ -106,7 +109,7 @@ en: The loop
 fr: La boucle
 
 en: The loop's chords: tap one to hear it, drag one to move it, or focus it and press the arrow keys
-fr: Les accords de la boucle : touche-en un pour l’entendre, glisse pour le déplacer, ou utilise les flèches
+fr: Les accords de la boucle : joue-en un pour l’entendre, glisse pour le déplacer, ou utilise les flèches
 
 en: Add a chord
 fr: Ajouter un accord
@@ -130,10 +133,10 @@ en: The loop's chords on the line of fifths, one row each, its stretch and centr
 fr: Les accords de la boucle sur la ligne des quintes, une rangée chacun, sa portion et son centre de gravité
 
 en: The Tonnetz of the home note, the loop's chords drawn on it; tap a triangle to add its chord
-fr: Le Tonnetz de la tonique, avec la boucle dessinée ; touche un triangle pour ajouter un accord
+fr: Le Tonnetz de la tonique, avec la boucle dessinée ; joue un triangle pour ajouter un accord
 
 en: <strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> compare presets (like I ♭VII IV vs. I ♭VI ♭VII), verse/chorus pairs, or the <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatonic</a> triads. Tap triangles to add chords, drag to reorder.<br><b class="cap cap-ear">Listen for</b> tighter stretches feel closer to home; wider ones pull darker or sharper.
-fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> compare les exemples (I ♭VII IV contre I ♭VI ♭VII), les duos couplet/refrain ou les triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a>. Touche un triangle pour ajouter un accord, glisse pour réordonner.<br><b class="cap cap-ear">Écoute</b> plus la plage est serrée, plus la boucle reste près de chez elle.
+fr: <strong class="fig-n">Figure 2</strong> <b class="cap">Essaie</b> compare les exemples (I ♭VII IV contre I ♭VI ♭VII), les duos couplet/refrain ou les triades <a class="term" href="otherkeys.html#pentatonic" data-term="pentatonic">pentatoniques</a>. Joue un triangle pour ajouter un accord, glisse pour réordonner.<br><b class="cap cap-ear">Écoute</b> plus la plage est serrée, plus la boucle reste près de chez elle.
 
 en: heard: tighter windows sound closer to home
 fr: écouté : plage serrée = plus près de la tonique
@@ -181,7 +184,7 @@ en: More: seven modes from one formula, and what pins one
 fr: Pour aller plus loin : sept modes, une seule formule, et ce qui fixe un mode
 
 en: The columns are thirteen notes a fifth apart, the home note in the middle; the first and the last are the same note under two names. Each row is a mode, the brightest at the top, and holds seven notes in a row. An orange outline marks the two ends of a row: its tritone. A mode that lacks a note chosen (amber) has a cross under that note. To begin with the notes are those of the chords i, ♭III, v and ♭VII, which two modes hold: click the note at either end of the Dorian row to choose between them. Around a home note such as D♭ the outer columns need double flats: that is how those notes are written there, not a fault of the drawing.
-fr: Treize notes de quinte en quinte, la tonique au centre ; chaque ligne est un mode (le plus clair en haut), son triton encadré en orange aux deux bouts. Une croix signale une note absente du mode. Au départ, les notes de i, ♭III, v et ♭VII conviennent à deux modes : touche un des bouts du dorien pour les départager. Autour de D♭, les doubles bémols aux extrémités sont normaux.
+fr: Treize notes de quinte en quinte, la tonique au centre ; chaque ligne est un mode (le plus clair en haut), son triton encadré en orange aux deux bouts. Une croix signale une note absente du mode. Au départ, les notes de i, ♭III, v et ♭VII conviennent à deux modes : joue un des bouts du dorien pour les départager. Autour de D♭, les doubles bémols aux extrémités sont normaux.
 
 en: <strong>Seven modes from one formula.</strong> Spread 7 notes as evenly as 12 allow, and you get the scale: the note <em>k</em> steps above the home note sits ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ half steps above it. The seven values of <em>b</em>, 0 to 6, give the seven modes from the darkest to the brightest: Locrian, Phrygian, minor, Dorian, Mixolydian, major, Lydian. One more for <em>b</em> raises one note by a half step and keeps the six others. Each mode is the major scale read from another of its notes: D Dorian has the notes of C major <span class="tag lean">proved</span>.
 fr: <strong>Sept modes, une seule formule.</strong> Répartis 7 notes aussi régulièrement que possible parmi 12 : la <em>k</em>-ième note tombe à ⌊(12 × <em>k</em> + <em>b</em>) / 7⌋ demi-tons de la tonique. Pour <em>b</em> de 0 à 6, on obtient les sept modes du locrien au lydien. Augmenter <em>b</em> de 1 monte une seule note d’un demi-ton. Chaque mode est la gamme majeure lue depuis une autre note (D dorien = les notes de C majeur) <span class="tag lean">démontré</span>.
@@ -205,7 +208,7 @@ en: Mode
 fr: Mode
 
 en: Mode chords (tap to toggle):
-fr: Accords du mode (touche pour activer/couper) :
+fr: Accords du mode (clique pour activer/couper) :
 
 en: Chords of the mode
 fr: Accords du mode
@@ -220,7 +223,7 @@ en: Show them all
 fr: Tout afficher
 
 en: <b class="cap">Try</b> toggle chords or add an outside chord, then tap any loop to hear it.
-fr: <b class="cap">Essaie</b> coupe ou ajoute un accord, puis touche une boucle pour l’entendre.
+fr: <b class="cap">Essaie</b> coupe ou ajoute un accord, puis joue une boucle pour l’entendre.
 
 en: More: the labels, how many loops, and three more rules of thumb
 fr: Pour aller plus loin : les étiquettes, le nombre de boucles, et trois autres règles pratiques
@@ -286,7 +289,7 @@ en: one in Dm B♭ F C
 fr: un dans Dm B♭ F C
 
 en: <strong>How many loops.</strong> The seven chords of a scale make 210 loops of four different chords, a loop read from each of its chords counted once: 80 Cascades, 40 Discs, 44 that swing between signpost and destination, 22 of connectors only and 24 subdued <span class="tag all">every case</span>. The seven modes share these 210 loops: a mode only says which chord is home. Each loop holds four chords, so it starts on the home chord of four modes, and each mode has 120 loops from its home chord. In five modes the loop arrives on the home chord in 32 of them, passed through in 48, a start in 32 and left floating in 8. In Lydian and Locrian the home note is one of the tritone's notes and has a third weak move: 36, 24, 36 and 24. Most songs leave the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord out, and the figure does too to begin with (except in Locrian, where it is the home chord), which leaves 60 loops from the home chord.
-fr: <strong>Combien de boucles.</strong> Avec les sept accords d’une gamme, on fait 210 boucles de quatre accords différents (une boucle comptée une seule fois, quel que soit l’accord d’où on la lit) : 80 Cascades, 40 Disques, 44 qui balancent entre panneau et destination, 22 faites seulement de relais et 24 effacées <span class="tag all">tous les cas</span>. Les sept modes se partagent ces 210 boucles : un mode dit seulement quel accord est la tonique. Chaque boucle contient quatre accords : elle part donc de l’accord de tonique de quatre modes, et chaque mode a 120 boucles qui partent de son accord de tonique. Dans cinq modes, la boucle arrive sur l’accord de tonique dans 32 d’entre elles, y passe dans 48, en part dans 32 et le laisse flotter dans 8. En lydien et en locrien, la tonique est l’une des deux notes du triton et a un troisième mouvement faible : 36, 24, 36 et 24. La plupart des chansons laissent de côté l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, et la figure aussi au départ (sauf en locrien, où c’est lui l’accord de tonique), ce qui laisse 60 boucles partant de l’accord de tonique.
+fr: <strong>Combien de boucles.</strong> Avec les sept accords d’une gamme, on fait 210 boucles de quatre accords différents (une boucle comptée une seule fois, quel que soit l’accord d’où on la lit) : 80 Cascades, 40 Disques, 44 qui balancent entre repère et destination, 22 faites seulement de relais et 24 effacées <span class="tag all">tous les cas</span>. Les sept modes se partagent ces 210 boucles : un mode dit seulement quel accord est la tonique. Chaque boucle contient quatre accords : elle part donc de l’accord de tonique de quatre modes, et chaque mode a 120 boucles qui partent de son accord de tonique. Dans cinq modes, la boucle arrive sur l’accord de tonique dans 32 d’entre elles, y passe dans 48, en part dans 32 et le laisse flotter dans 8. En lydien et en locrien, la tonique est l’une des deux notes du triton et a un troisième mouvement faible : 36, 24, 36 et 24. La plupart des chansons laissent de côté l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, et la figure aussi au départ (sauf en locrien, où c’est lui l’accord de tonique), ce qui laisse 60 boucles partant de l’accord de tonique.
 
 en: The page reads each loop with its own copy of the rule in <code>hearsight/modes.py</code>. When it loads, it reads 42 loops written into it from that code and compares; a difference would show under the figure. The labels themselves are a choice of what to look at, like the shared notes of the list above: they say how a loop sits in a mode, not whether it is good.
 fr: La page lit chaque boucle avec sa propre copie de la règle de <code>hearsight/modes.py</code>. Au chargement, elle relit 42 boucles inscrites dans la page à partir de ce code et compare ; une différence s’afficherait sous la figure. Les étiquettes elles-mêmes sont un choix de ce qu’on regarde, comme les notes communes de la liste ci-dessus : elles disent comment une boucle se place dans un mode, pas si elle est bonne.
@@ -361,7 +364,7 @@ js: extreme loop (all connectors)
 fr: boucle extrême (que des relais)
 
 js: extreme loop (signpost and destination)
-fr: boucle extrême (panneau et destination)
+fr: boucle extrême (repère et destination)
 
 js: subdued loop
 fr: boucle effacée
@@ -514,7 +517,7 @@ js: centre {centre}
 fr: centre {centre}
 
 js: {say} Tap a triangle to hear its chord.
-fr: {say} Touche un triangle pour entendre son accord.
+fr: {say} Joue un triangle pour entendre son accord.
 
 js: Sounding: {chord} ({numeral}).
 fr: On entend : {chord} ({numeral}).
@@ -601,7 +604,7 @@ js: Remove {numeral}
 fr: Retirer {numeral}
 
 js: {say} Tap a triangle to add its chord.
-fr: {say} Touche un triangle pour ajouter son accord.
+fr: {say} Joue un triangle pour ajouter son accord.
 
 js: Then {numerals}: {words}
 fr: Puis {numerals} : {words}

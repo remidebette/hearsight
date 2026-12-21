@@ -18,6 +18,8 @@
      the key's home chord and how many are marked so (.home), the triangles marked wrongly, the home outlines drawn
      (.home-mark) and the triangles whose chord cannot be read.
    A triangle's chord: data-chord ("0M", "9m"), data-c ("0maj"), data-root and data-min, or its aria-label ("C major").
+   Each press's result carries `run`, its run's `index` (else its place in `runs`): the checker splits the runs among
+   several copies of this script, side by side, and puts the results back in order by it.
    Read by scripts/guide_page_test.py (the kind "taps"), which says what is wrong. Usage:
      node scripts/guide_taps.mjs < '{"docs": "docs", "theory": ".../theory.js", "util": ".../util.js",
        "runs": [{"page": "change.html", "key": {"tonic": 0, "minor": false}, "setup": ["#cc-fig [data-measure=halfSteps]"],
@@ -59,6 +61,9 @@ async function load(page, key, chords) {
   w.setInterval = (f, ms = 0) => { timers.set(next, { f, at: now + ms, every: Math.max(ms, 1) }); return next++; };
   w.clearTimeout = w.clearInterval = (id) => { timers.delete(id); };
   w.requestAnimationFrame = () => 0;
+  // Math.random seeded (a page's random pick, chains.html's next chord, the same on every run: runs comparable)
+  let seed = 1;
+  w.Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   w.cancelAnimationFrame = () => {};
   delete w.IntersectionObserver;
   const run = (ms) => {
@@ -94,10 +99,24 @@ async function load(page, key, chords) {
   }
   // each chord struck with what is lit then: in a figure of keys.html (the cadence's chord .now, the key .snd on its
   // grid), and in every figure the elements marked sounding (.snd, .now), each with its chord when it says one
-  const lit = () => ({ now: [...w.document.querySelectorAll(".now[data-cad]")].map((e) => +e.dataset.cad),
-    sounding: [...w.document.querySelectorAll("svg .kn-key.snd")].map((e) => e.dataset.chord), marked: marked() });
-  const marked = () => [...w.document.querySelectorAll("figure .snd, figure .now")].map((e) =>
-    ({ fig: figId(e.closest("figure")), chord: chordOf(e) }));
+  // (one walk over the elements marked .snd or .now, each list read from it in the document's order)
+  let activeFig = null, activeFigId = null;
+  const setActiveFig = (fig, id) => { activeFig = fig; activeFigId = id; };
+  const markedIn = (els) => els.flatMap((e) => {
+    const f = e.parentElement && e.parentElement.closest("figure");
+    return f ? [{ fig: figId(f), chord: chordOf(e) }] : [];
+  });
+  const lit = () => {
+    const els = sounding(activeFig || w.document);
+    return { now: els.filter((e) => e.classList.contains("now") && e.hasAttribute("data-cad")).map((e) => +e.dataset.cad),
+      sounding: els.filter((e) => e.classList.contains("snd") && e.classList.contains("kn-key") && e.parentElement && e.parentElement.closest("svg"))
+        .map((e) => e.dataset.chord),
+      marked: activeFig ? els.map((e) => ({ fig: activeFigId, chord: chordOf(e) })) : markedIn(els) };
+  };
+  const marked = () => {
+    const els = sounding(activeFig || w.document);
+    return activeFig ? els.map((e) => ({ fig: activeFigId, chord: chordOf(e) })) : markedIn(els);
+  };
   // (and the onsets handed with it: when its notes start, for the pads)
   w.GuideExquis = { show(c, k, o) { if (c && !(o && o.pointed)) struck.push({ root: c.root, pcs: [...c.pcs], name: c.name, t: now,
     notes: c.notes ? [...c.notes] : null, onsets: o && o.onsets ? o.onsets.map((x) => ({ midi: x.midi, at: x.at })) : null, ...lit() }); },
@@ -126,7 +145,66 @@ async function load(page, key, chords) {
   run(5000);
   struck.length = 0;
   strikes.length = 0;
-  return { w, doc, run, struck, strikes, marked, clock: () => now };
+  return { w, doc, run, struck, strikes, marked, setActiveFig, clock: () => now };
+}
+
+// The elements below `root` that `pred` takes, in the document's order (`first`: the first one alone), walked by hand:
+// the test's own look-ups run after every chord struck, and happy-dom's selector matching (with the cache notes it
+// leaves on each element visited) cost about half of the run's time
+function below(root, pred, first = false) {
+  const out = [];
+  const go = (e) => {
+    for (let c = e.firstElementChild; c; c = c.nextElementSibling) {
+      if (pred(c)) { out.push(c); if (first) return true; }
+      if (go(c)) return true;
+    }
+    return false;
+  };
+  go(root);
+  return out;
+}
+// The microtasks queued meanwhile run (the page's MutationObservers told, its promises taken further), as a browser
+// runs them after each event: the presses follow each other in one go, so without it they waited for the end of the
+// run, their records holding every element drawn and taken away (gigabytes after a few hundred presses)
+const settle = () => new Promise((r) => setImmediate(r));
+function sounding(root) {
+  const out = [];
+  const go = (parent) => {
+    for (let c = parent.firstElementChild; c; c = c.nextElementSibling) {
+      const cls = c.getAttribute("class");
+      if (cls && ((cls.includes("snd") && c.classList.contains("snd")) || (cls.includes("now") && c.classList.contains("now")))) {
+        out.push(c);
+      }
+      go(c);
+    }
+  };
+  go(root);
+  return out;
+}
+const inSvg = (e) => !!(e.parentElement && e.parentElement.closest("svg"));
+
+function pickControl(fig, selKind, targetIdx) {
+  let seen = 0;
+  if (selKind === "button") {
+    const go = (parent) => {
+      for (let el = parent.firstElementChild; el; el = el.nextElementSibling) {
+        if (el.tagName === "BUTTON" && seen++ === targetIdx) return el;
+        const hit = go(el);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return go(fig);
+  }
+  const go = (parent, insideSvg) => {
+    for (let el = parent.firstElementChild; el; el = el.nextElementSibling) {
+      if (insideSvg && el.getAttribute("role") === "button" && seen++ === targetIdx) return el;
+      const hit = go(el, insideSvg || el.tagName.toLowerCase() === "svg");
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return go(fig, false);
 }
 
 // A triangle's chord, "0M" or "9m" (its root's pitch class, M major, m minor; "" when it says none): from data-chord,
@@ -153,29 +231,55 @@ function idOf(c) {
 // A drawing's grid: its viewBox and its triangles (corners and chord), the triangles marked as the key's home chord
 // (.home), those that are that chord, the home marks drawn (.home-mark) and the triangles whose chord cannot be read
 function drawing(svg, home) {
-  const tris = [...svg.querySelectorAll(".tr")].filter((el) => el.getAttribute("points") && !el.closest(".home-marks"));
-  const grid = tris.map((el) => el.getAttribute("points").trim().split(/\s+/).sort().join(" ") + "|" + chordOf(el)).sort();
-  const all = [...svg.querySelectorAll(".tr")];
-  return { grid: (svg.getAttribute("viewBox") || "") + "#" + grid.join(";"), tris: tris.length,
-    marked: all.filter((el) => el.classList.contains("home")).length,
-    wrong: all.filter((el) => el.classList.contains("home") !== (chordOf(el) === home)).map((el) => chordOf(el) || "?").slice(0, 4),
-    homes: all.filter((el) => chordOf(el) === home).length,
-    on: all.filter((el) => el.classList.contains("on")).map(chordOf).sort().join(" "),
-    marks: svg.querySelectorAll(".home-mark").length,
-    outlined: all.filter((el) => chordOf(el) === home && el.getAttribute("points") && !el.classList.contains("back")).length,
-    unread: all.filter((el) => !chordOf(el) && !el.classList.contains("twin")).length };
+  const grid = [], wrong = [], on = [];
+  let tris = 0, marked = 0, homes = 0, marks = 0, outlined = 0, unread = 0;
+  const visit = (parent, inHomeMarks) => {
+    for (let el = parent.firstElementChild; el; el = el.nextElementSibling) {
+      const cls = el.getAttribute("class") || "";
+      let nextHomeMarks = inHomeMarks;
+      if (cls.includes("tr") || cls.includes("home-mark") || cls.includes("home-marks")) {
+        const cl = el.classList;
+        nextHomeMarks = inHomeMarks || cl.contains("home-marks");
+        if (cl.contains("home-mark")) marks++;
+        if (cl.contains("tr")) {
+          const ch = chordOf(el);
+          const pts = el.getAttribute("points");
+          if (pts && !nextHomeMarks) {
+            grid.push(pts.trim().split(/\s+/).sort().join(" ") + "|" + ch);
+            tris++;
+          }
+          const isHome = cl.contains("home");
+          const wantHome = ch === home;
+          if (isHome) marked++;
+          if (wantHome) homes++;
+          if (isHome !== wantHome && wrong.length < 4) wrong.push(ch || "?");
+          if (cl.contains("on")) on.push(ch);
+          if (wantHome && pts && !cl.contains("back")) outlined++;
+          if (!ch && !cl.contains("twin")) unread++;
+        }
+      }
+      visit(el, nextHomeMarks);
+    }
+  };
+  visit(svg, (svg.getAttribute("class") || "").includes("home-marks") && svg.classList.contains("home-marks"));
+  grid.sort();
+  on.sort();
+  return { grid: (svg.getAttribute("viewBox") || "") + "#" + grid.join(";"), tris, marked, wrong, homes,
+    on: on.join(" "), marks, outlined, unread };
 }
 
-const figId = (f) => f.id || (f.querySelector("[id]") || {}).id || "?";
+const figId = (f) => f.id || (below(f, (el) => !!el.id, true)[0] || {}).id || "?";
 const label = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 50);
 
 // Every control of a figure: the buttons (not the key bar's, the sound menu's or the theme's) and the triangles and
 // other tappable shapes of its drawings ([role=button] in an <svg>)
-function controls(doc) {
+function controls(doc, figs = null) {
+  const figSet = figs ? new Set(figs) : null;
   const out = [];
   for (const fig of doc.querySelectorAll("figure")) {
     if (!fig.querySelector("svg .tr, svg [role=button], button")) continue;
     const id = figId(fig);
+    if (figSet && !figSet.has(id)) continue;
     fig.querySelectorAll("svg [role=button]").forEach((b, i) => out.push({ fig: id, kind: "tap", sel: ["svg [role=button]", i] }));
     fig.querySelectorAll("button").forEach((b, i) => out.push({ fig: id, kind: "button", sel: ["button", i] }));
   }
@@ -183,30 +287,39 @@ function controls(doc) {
 }
 
 const results = [];
-for (const { page, key, setup = [], chords = null } of input.runs) {
-  const { w, doc, run, struck, strikes, marked, clock } = await load(page, key, chords);
+for (const [i, { page, key, setup = [], chords = null, figs = null, index = i }] of input.runs.entries()) {
+  const { w, doc, run, struck, strikes, marked, setActiveFig, clock } = await load(page, key, chords);
   for (const sel of setup) { doc.querySelector(sel).dispatchEvent(new w.MouseEvent("click", { bubbles: true })); run(30000); }
   const home = `${key.tonic}${key.minor ? "m" : "M"}`;
-  for (const c of controls(doc)) {
-    const fig = [...doc.querySelectorAll("figure")].find((f) => figId(f) === c.fig);
-    const el = fig && fig.querySelectorAll(c.sel[0])[c.sel[1]];
-    const res = { page, key, setup, mode: chords, fig: c.fig, kind: c.kind, label: el ? label(el) : "", played: [], seq: false, drawings: [] };
+  const figsById = new Map(below(doc, (f) => f.tagName === "FIGURE").map((f) => [figId(f), f]));
+  let prevFig = null, prevAfter = null;
+  for (const c of controls(doc, figs)) {
+    let fig = figsById.get(c.fig);
+    if (!fig || !fig.isConnected) {
+      fig = below(doc, (f) => f.tagName === "FIGURE").find((f) => figId(f) === c.fig);
+      if (fig) figsById.set(c.fig, fig);
+    }
+    const el = fig && pickControl(fig, c.sel[0], c.sel[1]);
+    const res = { run: index, page, key, setup, mode: chords, fig: c.fig, kind: c.kind, label: el ? label(el) : "", played: [], seq: false, drawings: [] };
     if (!el || el.disabled) continue;   // gone with a list drawn again, or not to be pressed now
     res.seq = !!el.closest("[data-seq]");
-    const svgs = () => [...fig.querySelectorAll("svg")].filter((s) => s.querySelector(".tr"));
-    const before = svgs().map((s) => drawing(s, home));
+    const svgs = () => below(fig, (s) => s.tagName.toLowerCase() === "svg").filter((s) => below(s, (el) => el.classList.contains("tr"), true).length);
+    const before = (c.fig === prevFig && prevAfter !== null) ? prevAfter : svgs().map((s) => drawing(s, home));
     struck.length = 0;
     strikes.length = 0;
+    setActiveFig(fig, c.fig);
     try {
       el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
       run(30000);
     } catch (e) { res.error = String(e && e.stack || e).slice(0, 300); }
+    await settle();
     res.played = struck.map((s) => s.name);
     res.lit = struck.map((s) => ({ now: s.now, sounding: s.sounding }));
     // the figure's elements marked sounding as each chord struck, and after the press (the clock 30 s on): how long
     // after the last chord struck
     res.marks = struck.map((s) => s.marked.filter((m) => m.fig === c.fig).map((m) => m.chord));
     res.after = marked().filter((m) => m.fig === c.fig).map((m) => m.chord);
+    setActiveFig(null, null);
     res.quiet = struck.length ? (clock() - struck[struck.length - 1].t) / 1000 : null;
     if (chords) {
       res.strikes = strikes.map((s) => ({ ...s, notes: [...s.notes] }));
@@ -214,12 +327,13 @@ for (const { page, key, setup = [], chords = null } of input.runs) {
     }
     res.chords = struck.map((s) => idOf(s));
     res.tapped = c.kind === "tap" && el.classList.contains("tr") && /^\d+[Mm]$/.test(chordOf(el)) ? chordOf(el) : "";
-    res.drawings = svgs().map((s, i) => {
-      const a = drawing(s, home);
-      return { svg: s.id || "", same: !!before[i] && before[i].grid === a.grid, onSame: !!before[i] && before[i].on === a.on,
-        tris: a.tris, homes: a.homes, marked: a.marked,
-        wrong: a.wrong, marks: a.marks, outlined: a.outlined, unread: a.unread };
-    });
+    const afterList = svgs().map((s) => [s, drawing(s, home)]);
+    res.drawings = afterList.map(([s, a], idx) => ({ svg: s.id || "", same: !!before[idx] && before[idx].grid === a.grid,
+      onSame: !!before[idx] && before[idx].on === a.on,
+      tris: a.tris, homes: a.homes, marked: a.marked,
+      wrong: a.wrong, marks: a.marks, outlined: a.outlined, unread: a.unread }));
+    prevFig = c.fig;
+    prevAfter = afterList.map(([, a]) => a);
     results.push(res);
   }
   w.happyDOM.abort();

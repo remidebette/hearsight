@@ -15,7 +15,7 @@ next mistake, plant it, run the checks and take it out again. The report keeps t
 scorers' check is not run: its result never was part of the report.
 
 Side by side without collisions: everything a check writes goes under its own copy (out/ of the copy:
-the spec tables, the snapshot's cases, Hypothesis' cache; mypy's cache in the copy), except Lean's
+the spec tables, the snapshot's cases, Hypothesis' cache; ty runs read-only), except Lean's
 build, which lives in the one spec/lean linked from every copy. So Lean runs once, in the unchanged
 run, before anything runs beside it, even that run's other checks (which read the tables): it builds the
 project and writes the tables and what the spec states into that copy's out/spec, which is copied to
@@ -67,10 +67,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "out" / "mutation"  # the copies tree1, tree2, ... and the Lean tables they share
 TABLES = WORK / "spec"
 CHECKS = ("types", "properties", "spec", "libraries", "loop shape", "scale", "snapshot", "theory js", "page", "exquis", "guide",
-          "sketch", "npm")
+          "sketch", "tree", "npm")
 LINKED = ("spec", "node_modules")  # folders each copy links to rather than copies
 CHECK = re.compile(r"^(ok|FAIL)\s+(" + "|".join(CHECKS) + r")\b", re.M)
 JOBS = 8  # copies at once by default: 4 took 7.9 min for 100 mistakes, 8 took 6.1, 12 no less (6.2): the CPU is full
+CHECK_JOBS = 2  # processes for each copy's properties and figure taps (HEARSIGHT_JOBS; their own default is the CPUs)
 SNAPSHOT_WORKERS = 4  # processes for each copy's snapshot (its own default, one per part, would be 28 a copy)
 LIMIT = 300  # seconds: checks still running then are stopped (a mistake that makes the code loop for ever)
 
@@ -457,7 +458,7 @@ MUTANTS = [
      "a note of an instrument still downloading plays on the synth: the replay's first notes in two sounds"),
     ("hearsight/webui/sound.js", "if (got && gen === generation && late < seconds)", "if (got && late < seconds)",
      "a note decoded after the replay was stopped still sounds"),
-    ("hearsight/webui/sound.js", "const t = audio.ctx.currentTime + opt.ahead + (delay || 0);", "const t = audio.ctx.currentTime + (delay || 0);",
+    ("hearsight/webui/sound.js", "const t = audio.ctx.currentTime + opt.ahead + (delay || 0), cents", "const t = audio.ctx.currentTime + (delay || 0), cents",
      "the guides' chords not started 20 ms ahead: their notes may start apart"),
     ("hearsight/webui/sound.js", "gain.gain.value = vol * vol;", "gain.gain.value = vol;",
      "the notes' volume at first not squared: the slider's level differs before and after it is moved"),
@@ -481,9 +482,13 @@ MUTANTS = [
      "a note sent to the MIDI synth also plays on the instruments: every note twice"),
     ("docs/guide_sound.js", "GuideTheory.ready.then(loaded)", "Promise.resolve(null)",
      "the guides never wait for the shared player their loader imports: every guide is silent"),
-    ("docs/guide_sound.js", "const sampled = !!ins && got !== null && player.has(ins, notes);", "const sampled = !!ins && player.has(ins, notes);",
-     "a guide's chord asked for on the synth (got null) plays its samples"),
-    ("docs/guide_sound.js", "sample: sampled ? gain * LEVEL[name][bass ? 0 : 1] : 0", "sample: sampled ? gain * LEVEL[name][bass ? 1 : 0] : 0",
+    ("docs/guide_sound.js", "if (!ins || player.has(ins, notes)) play();", "if (true) player.has(ins, notes) ? play() : notes.forEach((m, i) => player.play(null, m, 1, level(!i)));",
+     "a guide's chord whose samples are not there yet plays on the simple synth, which was not chosen"),
+    ("docs/guide_sound.js", "if (ok && mine === turn) play();", "if (ok) play();",
+     "a guide's chords struck while the samples load all sound at once when they come, stopped ones too"),
+    ("docs/guide_sound.js", "    if (instrumentOf(name).state === \"failed\") player.retry();\n", "",
+     "a guide whose instrument failed once stays silent until the page is loaded again"),
+    ("docs/guide_sound.js", "sample: ins ? gain * LEVEL[name][bass ? 0 : 1] : 0", "sample: ins ? gain * LEVEL[name][bass ? 1 : 0] : 0",
      "a guide's sampled chord has its bass softer than the other notes"),
     ("docs/guide_sound.js", "    else if (W) say(t(\"The sound could not be loaded (hearsight/webui/sound.js): the guide is silent.\"));\n", "",
      "a guide whose shared player is missing is silent and says nothing"),
@@ -703,10 +708,9 @@ MUTANTS = [
      "a built guide looks for the panel's files beside it, which are not there: no on-screen Exquis from disk"),
     ("scripts/build_guides.mjs", '.replace(/<script src="([^":]+)"><\\/script>/g,', '.replace(/<script source="([^":]+)"><\\/script>/g,',
      "the built guides still load guide_theory.js, guide_sound.js and guide_exquis.js beside them: not one file"),
-    ("scripts/build_guides.mjs", "`<html${attrs} data-guide-bundle>`", "`<html${attrs}>`",
+    ("scripts/build_guides.mjs", "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs} data-guide-bundle>`)",
+     "const bundled = inlinePlain(html, DOCS)\n      .replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs}>`)",
      "the built guides are not marked: their loader imports from beside them and finds nothing"),
-    ("scripts/build_guides.mjs", "emptyOutDir: false, cssMinify: false,", "emptyOutDir: false,",
-     "the built guides' styles rewritten by Vite's minifier (its own variables added, the comments gone)"),
     # The player of the seven modes in one sweep, in the layouts guide (from 283)
     ("docs/layouts.html", "PLACE = SWEEP.places.find((pl) => !pl.missing.length);", "PLACE = SWEEP.places[0];",
      "the sweep played from pad 0, where two of the Lydian's notes are on no pad: the pads lit are not the notes heard"),
@@ -800,7 +804,7 @@ MUTANTS = [
     ("hearsight/webui/exquis_pads.js", "leans = k.leans || null;", "leans = null;",
      "the panel's legend drops the form leant towards: \"added G♯ (leading tone)\" with harmonic minor in the key"),
     # The replay's notes queued ahead on the audio clock, on a timer as well as on frames (from 320)
-    ("hearsight/webui/sound.js", "const t = audio.ctx.currentTime + opt.ahead + (delay || 0);", "const t = audio.ctx.currentTime + opt.ahead;",
+    ("hearsight/webui/sound.js", "const t = audio.ctx.currentTime + opt.ahead + (delay || 0), cents", "const t = audio.ctx.currentTime + opt.ahead, cents",
      "a note given ahead of its time sounds at once: the replay's notes all start when queued, up to 1.5 s early"),
     ("hearsight/webui/sound.js", "const at = Math.max(t, audio.ctx.currentTime + opt.ahead), late = at - t;",
      "const at = audio.ctx.currentTime + opt.ahead, late = 0;",
@@ -2623,7 +2627,7 @@ MUTANTS = [
     ("docs/guide_site.js", '"home": "chains.html", "id": "torus"', '"home": "chains.html", "id": "tori"',
      "a term's home naming an id its page does not hold"),
     # The first tabs made for a beginner: Notes' clocks (958 on, before renumbering)
-    ("docs/theory_pages.js", "    const midi = 55 + between(7, pc), inside", "    const midi = 55 + pc, inside",
+    ("docs/theory_pages.js", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + pc;",
      "a note alone struck at the wrong pitch: C as G3, every note seven half steps off"),
     ("docs/notes.html", "    const scale = Theory.keyScale(tonic, minor), say", "    const scale = Theory.keyScale(tonic, false), say",
      "Notes' key figure lights the major scale's notes in a minor key"),
@@ -2767,20 +2771,23 @@ MUTANTS = [
      "the browser's pairings of four roots: the third pairing counts a wrong pair"),
     ("hearsight/webui/theory.js", "  return [[a, b, c, d], [a, b, d, c], [a, c, b, d]];", "  return [[a, b, c, d], [a, b, d, c], [a, d, b, c]];",
      "the browser's three loops of four chords: the third is the first backwards, the same loop"),
-    ("docs/sketch.html", "at: i, back: i === n - 1 }));", "at: i, back: i === 0 }));",
+    ("docs/sketch_music.js", "at: i, back: i === n - 1 }));", "at: i, back: i === 0 }));",
      "the sketchpad: the move back to the first chord marked on the first junction"),
-    ("docs/sketch.html", "held: names(xs.filter((p) => ys.includes(p))),", "held: names(xs.filter((p) => !ys.includes(p))),",
+    ("docs/sketch_music.js", "held: names(xs.filter((p) => ys.includes(p))),", "held: names(xs.filter((p) => !ys.includes(p))),",
      "the sketchpad: the notes that leave named as the notes held"),
-    ("docs/sketch.html", "const majorHome = (st) => (st.minor ? T.up(st.tonic, -VT.degrees.minorHome) : st.tonic);",
+    ("docs/sketch_music.js", "const majorHome = (st) => (st.minor ? T.up(st.tonic, -VT.degrees.minorHome) : st.tonic);",
      "const majorHome = (st) => (st.minor ? T.up(st.tonic, VT.degrees.minorHome) : st.tonic);",
      "the sketchpad: a minor key's progressions tried from the wrong major home"),
-    ("docs/sketch.html", "if (st.chords.length >= MAX || at < 0", "if (st.chords.length > MAX || at < 0",
+    ("docs/sketch_music.js", "if (st.chords.length >= MAX || at < 0", "if (st.chords.length > MAX || at < 0",
      "the sketchpad: a ninth chord let into the loop"),
-    ("docs/sketch.html", 'items: T.reorderings([0, 1, 2, 3]).slice(1)', 'items: T.reorderings([0, 1, 2, 3]).slice(0)',
+    ("docs/sketch_music.js", 'items: T.reorderings([0, 1, 2, 3]).slice(1)', 'items: T.reorderings([0, 1, 2, 3]).slice(0)',
      "the sketchpad: the loop itself offered as one of its other orders"),
     ("docs/sketch.html", 'el.classList.toggle("snd", i >= 0 && +el.dataset.step === i);', 'el.classList.toggle("snd", i >= 0 && +el.dataset.step === i + 1);',
      "the sketchpad: the map lights the next chord of the loop, not the one sounding"),
-    ("docs/sketch.html", "    GuideExquis.show(S.panelChord(key(), c), g.playKey(), { onsets });\n", "",
+    ("docs/sketch_music.js", "const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] + HIGH * 1.5];",
+     "const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] - HIGH * 1.5];",
+     "the sketchpad places the loop round a point above the first chord: G drawn over C, sounding too high"),
+    ("docs/sketch.html", "    GuideExquis.show({ ...S.panelChord(key(), c), notes }, g.playKey(), { onsets });\n", "",
      "the sketchpad: the instrument panel not shown what the loop plays"),
     ("docs/moves.html", "return [Theory.gridSteps([0, 0], p), Math.abs(y)]; });", "return [Math.abs(y)]; });",
      "the moves guide on the Tonnetz: a chord's root put on the tonic's row however far, not on the nearest pad"),
@@ -2789,6 +2796,149 @@ MUTANTS = [
      "the moves guide on the Tonnetz: a minor triad's triangle drawn as a major one's"),
     ("docs/moves.html", "try { setView(localStorage.getItem(VIEW_KEY)); }", "try { setView(\"piano\"); }",
      "the moves guide: the choice of piano or Tonnetz not kept for the next visit"),
+    ("hearsight/webui/sound.js", "    if (cents) src.playbackRate.value = 2 ** (cents / 1200);", "    if (cents) src.playbackRate.value = 2 ** (cents / 100);",
+     "a note between two MIDI numbers retuned by semitones where it means cents: 19 and 31 notes far out of tune"),
+    # Harmony trees (harmony_tree.py) and their port (theory.js)
+    ("hearsight/harmony_tree.py", "                if size > 2:\n                    pay += costs.rhythm",
+     "                if size > 1:\n                    pay += costs.rhythm", "the rhythm paid on parts of two chords too"),
+    ("hearsight/harmony_tree.py", "                pay = costs.rule if why else costs.unexplained", "                pay = costs.rule",
+     "a cut no rule explains as cheap as an explained one"),
+    ("hearsight/harmony_tree.py", "    while m % 2 == 0 and v < STRONGEST:", "    while m % 2 == 0 and v <= STRONGEST:",
+     "the first bar stronger than the rates go"),
+    ("hearsight/harmony_tree.py", "top = max(strong[lo + 1:hi])", "top = max(strong[lo:hi])",
+     "the part's first chord counted as a place it could be cut at"),
+    ("hearsight/harmony_tree.py", "why = waiting.dep(y, head, key, clock, pop)", "why = waiting.dep(head, y, key, clock, pop)",
+     "the head read as waiting for the chord before the cut"),
+    ("hearsight/webui/theory.js", "if (size > 2) pay += costs.rhythm", "if (size > 1) pay += costs.rhythm",
+     "the port: the rhythm paid on parts of two chords too"),
+    ("hearsight/webui/theory.js", "HT.rhythm[Math.min(top - strong[cut], HT.strongest)]", "HT.rhythm[Math.min(top - strong[cut - 1], HT.strongest)]",
+     "the port: the strength of the chord before the cut used"),
+    ("hearsight/webui/theory.js", "while (m % 2 === 0 && v < HT.strongest)", "while (m % 2 === 0 && v <= HT.strongest)",
+     "the port: the first bar stronger than the rates go"),
+    ("docs/tree.html", "const costs = (on) => ({ ...COSTS, rhythm: on ? COSTS.rhythm : 0 });",
+     "const costs = (on) => ({ ...COSTS, rhythm: COSTS.rhythm });", "the harmony trees page: the rhythm switch does nothing"),
+    ("docs/tree.html", "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), st.meter);",
+     "const strong = T.treeStrengths(st.chords.map((c) => c.bars * st.meter), 4);", "the harmony trees page: bars of 3 beats read as 4"),
+    ("docs/tree.html", "      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "      for (const p of joins) out.arcs.push({ p, a: mid(p.lo), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
+     "the harmony trees page: an arc drawn from the part's first chord, not the one that waits"),
+    # Chords left waiting (waiting.py), its port (theory.js) and the sketchpad's What waits
+    ("hearsight/waiting.py", 'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, -6)}',
+     'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, 6)}',
+     "a diminished triad's fifth as the augmented fourth: another note on 19 and 31, vii° out of the key there"),
+    ("hearsight/waiting.py", 'if at(PLACES["fifth"]) and y.major_like and y.seventh != "maj7":', 'if at(PLACES["fifth"]) and y.major_like:',
+     "a major seventh taken as an applied dominant"),
+    ("hearsight/waiting.py", 'if at(PLACES["leading tone"]) and y.family == "dim":', 'if at(PLACES["leading tone"]):',
+     "any chord a half step below settles as vii°/X"),
+    ("hearsight/waiting.py", 'if at(PLACES["flat two"]) and y.dominant and x.seventh == "":', 'if at(PLACES["flat two"]) and y.dominant:',
+     "a tritone substitute allowed before a seventh chord"),
+    ("hearsight/waiting.py", "if same_note(rx, PLACES[\"fifth\"], clock) and x.major_like:", "if same_note(rx, PLACES[\"fifth\"], clock):",
+     "IV → V settles on a minor v"),
+    ("hearsight/waiting.py", "    if len(p) > 1 and is_tonic(p[-1], key, clock):", "    if p and is_tonic(p[-1], key, clock):",
+     "a pile of the tonic alone counts as -1 waiting"),
+    ("hearsight/waiting.py", "            s += 3 if why in CADENTIAL and is_tonic(nxt, key, clock) else 1",
+     "            s += 3 if why in CADENTIAL else 1", "every cadential step scored as a cadence home, wherever it lands"),
+    ("hearsight/waiting.py", "        return \"Phrygian half\" if at(ra, -4) and a.family == \"min\" else \"half\"",
+     "        return \"Phrygian half\" if at(ra, -4) else \"half\"", "♭VI → V called a Phrygian half cadence"),
+    ("hearsight/waiting.py", "    return LETTERS.index(note[0]) - 1 + 7 * (note.count(\"♯\") - note.count(\"♭\"))",
+     "    return LETTERS.index(note[0]) - 1 + 7 * (note.count(\"♭\") - note.count(\"♯\"))", "a sharp read as a flat in a note's name"),
+    ("hearsight/waiting.py", "        return \"maj\" if r + 4 in window else \"min\"", "        return \"maj\" if r + 3 in window else \"min\"",
+     "the key's chords offered with the wrong families"),
+    ("hearsight/waiting.py", "        seventh = \"ø7\" if 10 in tones else \"°7\" if 9 in tones else \"\"",
+     "        seventh = \"°7\" if 10 in tones else \"ø7\" if 9 in tones else \"\"", "half-diminished and diminished sevenths swapped"),
+    ("hearsight/waiting.py", "    return clock.note(place) * 12 / clock.n", "    return clock.note(place) * 12 / (clock.n - 1)",
+     "a note clock's pitches spread over a little more than an octave"),
+    ("hearsight/webui/theory.js", "  for (let i = p.length - 1; i >= 0 && waitDep(p[i], z, key, clock, pop); i--) n++;",
+     "  for (let i = p.length - 1; i >= 0 && waitDep(p[i], z, key, clock, pop); i -= 2) n++;",
+     "the port counts every other waiting chord a chord settles"),
+    ("hearsight/webui/theory.js", "  tension.sort((a, b) => +a.back - +b.back || +a.far - +b.far);", "  tension.sort((a, b) => +a.far - +b.far);",
+     "the port offers new tensions that come back to the same chord first"),
+    ("docs/sketch_music.js", "const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });",
+     "const waitKey = (st) => ({ tonic: T.placeOf(st.tonic), mode: modeOf(st) });",
+     "the sketchpad reads the key's tonic as spelled on C, not as the key names it (G♭ major read as F♯)"),
+    # The cadential-set reading of the key (cadential.py, opt-in)
+    ("hearsight/cadential.py", "return set(heard) <= own and all(key_chords(t, mode) == own for t in holding(heard, mode))",
+     "return set(heard) <= own and len(holding(heard, mode)) <= 2",
+     "a set two keys hold taken as cadential (C Am Em settles C major)"),
+    ("hearsight/cadential.py", "if c in key_chords(t, self.mode) and w >= self.min_weight], t, self.mode)]",
+     "if c in key_chords(t, self.mode) and w > self.min_weight], t, self.mode)]",
+     "a triad needs more than min_weight to count"),
+    # The key path (keypath.py, opt-in)
+    ("hearsight/keypath.py", "for n in (triads.P(t), triads.L(t), triads.R(t))]",
+     "for n in (triads.P(t), triads.L(t))]",
+     "a chord one R flip from the key's triad not taken as misheard (A♭ for Fm)"),
+    ("hearsight/keypath.py", "    return cadential.is_cadential(own, modes.parent(key.tonic, key.mode), modes.MAJOR)",
+     "    return bool(own)",
+     "any in-key triad settles a stretch: borrowed runs become changes of key"),
+    ("hearsight/keypath.py", "            if starts[i] + chords[i].beats - since >= hold:",
+     "            if starts[i] - since >= hold:",
+     "the live hold counts from the chord's start, not its end"),
+    ("hearsight/keypath.py", "            while j >= 0 and i - j <= PIVOTS and path[j] == path[i - 1] and chords[j].triad is not None \\",
+     "            while j >= 0 and i - j <= PIVOTS + 1 and path[j] == path[i - 1] and chords[j].triad is not None \\",
+     "one pivot too many before a change"),
+    ("hearsight/keypath.py", "for j in range(len(chords)) if j != i)",
+     "for j in range(len(chords)))",
+     "a chord counted as coming back by finding itself: no chord is ever suspect for being heard once"),
+    ("hearsight/keypath.py", "            if rethink is None or v[now] - v[shown] < rethink:",
+     "            if rethink is None or v[now] - v[shown] <= 0:",
+     "live, the home within the same notes changes on any lead, not only one of rethink"),
+    ("hearsight/keypath.py", "        best = sorted(v, key=lambda p: (-v[p], KEYS.index(p)))[:most]",
+     "        best = sorted(v, key=lambda p: (v[p], KEYS.index(p)))[:most]",
+     "the homes offered least likely first"),
+    ("hearsight/keypath.py", "                                     if rests(b, t) and b.strength >= costs.arrival_level and a.triad in leads)",
+     "                                     if rests(b, t) and b.strength >= 2 and a.triad in leads)",
+     "arrivals counted from the two-bar level whatever arrival_level says"),
+    ("hearsight/keypath.py", "        if c is not None and (not out or out[-1] != c):",
+     "        if c is not None:",
+     "a chord held over several entries read as several steps of the loop"),
+    ("hearsight/keypath.py", "            if chords[-1].triad in {(fifth, \"maj\"), (fourth, \"maj\"), (fourth, \"min\")}:",
+     "            if chords[-1].triad in {(fifth, \"maj\"), (fifth, \"min\"), (fourth, \"maj\"), (fourth, \"min\")}:",
+     "a stretch ending on minor v counted as leading home"),
+    ("hearsight/keypath.py", "            v += costs.melody * total * sum(d for n, d in sung if n == p.tonic) / sum(d for _, d in sung)",
+     "            v += costs.melody * total * sum(1 for n, d in sung if n == p.tonic) / len(sung)",
+     "the melody's notes counted, not how long they are held"),
+    ("hearsight/keypath.py", "                     for a, b in zip(chords, list(chords[1:]) + list(chords[:1]))]",
+     "                     for a, b in zip(chords, list(chords[1:]))]",
+     "the cyclic reading without the step from the last chord back to the first"),
+    ("hearsight/keypath.py", "        if costs.ending and chords and not rests(chords[-1], t) and not (costs.ending_open and rests(chords[0], t)):",
+     "        if costs.ending and chords and not rests(chords[-1], t):",
+     "ending_open ignored"),
+    ("hearsight/keypath.py", "        here = np.array([cost(h, k, self.costs, prev) if i < DIATONIC or self.costs.harmonic else np.inf",
+     "        here = np.array([cost(h, k, self.costs, prev) if True else np.inf",
+     "the harmonic minor keys read with Costs.harmonic off"),
+    ("hearsight/keypath.py", '_SHAPE = {"maj": (4, 7), "min": (3, 7), "dim": (3, 6), "aug": (4, 8)}',
+     '_SHAPE = {"maj": (4, 7), "min": (3, 7), "dim": (3, 6), "aug": (4, 7)}',
+     "an augmented triad's notes taken as a major triad's when settling a harmonic key"),
+    ("hearsight/keypath.py", "        return a + b > 0 and min(a, b) >= share * (a + b)",
+     "        return a + b > 0 and max(a, b) >= share * (a + b)",
+     "a root heard one way only taken as unsure of its third"),
+    ("hearsight/keypath.py", "    return h.triad == t or (h.unsure and h.triad is not None and h.triad[0] == t[0])",
+     "    return h.triad == t",
+     "a chord whose third is unsure no longer counted on its home"),
+    ("hearsight/keypath.py", "        gated = costs.arrival_gate > 0 and bool(chords) and sum(h.sure for h in chords) / len(chords) < costs.arrival_gate",
+     "        gated = costs.arrival_gate > 0 and bool(chords) and min(h.sure for h in chords) < costs.arrival_gate",
+     "the arrival gate shut by one unsure beat, not by the stretch's mean"),
+    # Pivot chords (modes.shared_chords, theory.js's sharedChords, docs/otherkeys.html's figure 4)
+    ("hearsight/modes.py", "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c in other]",
+     "    return [c for c in chords_on(home, MINOR if home_minor else MAJOR) if c not in other]", "the pivots the chords the other key lacks"),
+    ("hearsight/modes.py", "    other = chords_on(tonic, MINOR if minor else MAJOR)\n    return [c for c",
+     "    other = chords_on(tonic, MAJOR)\n    return [c for c", "a minor key's pivots read in its parallel major"),
+    ("hearsight/webui/theory.js", "other.some(([r2, k2]) => r2 === r && k2 === k)", "other.some(([r2]) => r2 === r)",
+     "the browser's pivots matched by root alone: E major taken for Em"),
+    ("docs/otherkeys.html", '[r, PV_SHAPE[k]], [Theory.up(other[0], FIFTH), ""]', '[r, PV_SHAPE[k]], [Theory.up(home, FIFTH), ""]',
+     "the way in through a pivot plays the home key's V, not the new key's"),
+    ("docs/otherkeys.html", "    const other = pick && !(pick[0] === home && pick[1] === minor) ? pick : null;", "    const other = pick;",
+     "home picked as the other key: its seven chords offered as pivots with itself"),
+    ("docs/otherkeys.html", "if (j < PV.jhi) notes.push({ pc: place(j + 4)", "if (j < PV.jhi) notes.push({ pc: place(j + 3)",
+     "the strip's upper row a minor third above the lower, not a major third: its triangles no triads"),
+    ("hearsight/scale_network.py", "for d in (HALF_STEP, interval(-HALF_STEP)):", "for d in (HALF_STEP,):",
+     "the scale network moves a note only up, never down"),
+    ("hearsight/scale_network.py", "reached = place_of(held - {x} | {y}, y if x == at else at)", "reached = place_of(held - {x} | {y}, at)",
+     "a one-note move that moves home loses it"),
+    ("hearsight/webui/theory.js", "for (const d of [1, -1]) {", "for (const d of [1]) {",
+     "the browser's scale network moves a note only up"),
+    ("hearsight/webui/theory.js", "scaleNetwork.brightness(family, a) - scaleNetwork.brightness(family, b) || a - b", "a - b",
+     "the browser lists a family's modes by degree, not from dark to bright"),
 ]
 
 
@@ -2801,21 +2951,21 @@ def remove_copy(copy):
     shutil.rmtree(copy, ignore_errors=True)
 
 
-# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the layouts, the two technical pages and the live listener's page their
+# The guides' pages a copy holds: the journey's tabs, the old first page, the sketchpad, the harmony trees, the layouts, the two technical pages and the live listener's page their
 # Tools menu links to (scripts/guide_site.test.mjs reads them all)
-GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "shapes.html",
-               "otherkeys.html", "blues.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
+GUIDE_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html", "shapes.html",
+               "otherkeys.html", "blues.html", "jazz.html", "chains.html", "proofs.html", "theory.html", "sketch.html", "tree.html", "scales.html", "layouts.html", "architecture.html", "scoring.html", "live.html")
 
 
 def make_copy(copy):
     """A copy of what the quick checks read, with spec/ and node_modules/ linked to the real ones."""
     remove_copy(copy)
-    for folder in ("hearsight", "scripts", "exquis", "docs/i18n"):
+    for folder in ("hearsight", "scripts", "exquis", "docs/i18n"):  # docs/i18n: the catalogues scripts/i18n.test.mjs reads
         shutil.copytree(ROOT / folder, copy / folder, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     band = [f"models/band/{f.name}" for f in (ROOT / "models" / "band").glob("*.py")]  # live.py and what it imports
     for file in ("pyproject.toml", "package.json", "vercel.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
                  "custom-elements.json", "custom-elements-manifest.config.mjs", *(f"docs/{p}" for p in GUIDE_PAGES),
-                 "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js",
+                 "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js", "docs/sketch_music.js",
                  "docs/guide.css", "docs/guide_site.js", "docs/guide_sound.js", "docs/guide_exquis.js", "docs/guide_theory.js", "docs/guide_modules.js", *band):
         (copy / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, copy / file)
@@ -2853,7 +3003,7 @@ def run_checks(copy, tables=None, only=CHECKS):
     """{check: passed} from the copy's quick checks (`only` those), or None if they did not end within LIMIT seconds.
     With `tables`, the spec check reads Lean's tables and statements from there instead of running Lean."""
     env = {**os.environ, "PYTHONPATH": str(copy), "PYTHONIOENCODING": "utf-8", "SNAPSHOT_WORKERS": str(SNAPSHOT_WORKERS),
-           "SNAPSHOT_FIRST_DIFFERENCE": "1"}
+           "SNAPSHOT_FIRST_DIFFERENCE": "1", "HEARSIGHT_JOBS": os.environ.get("HEARSIGHT_JOBS", str(CHECK_JOBS))}
     if tables:
         env["SPEC_TABLES"] = str(tables)
     proc = subprocess.Popen([sys.executable, str(copy / "scripts" / "quick_check.py"), "--only", *only], cwd=copy,

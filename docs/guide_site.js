@@ -40,8 +40,14 @@ var GuideSite = (function () {
     ["shapes.html", "Richer chords", "sevenths", "Sevenths"], ["otherkeys.html", "Other keys", "modulation", "Keys"],
     ["blues.html", "Blues", "twelve bars, the blues scale", "Blues"], ["jazz.html", "Jazz", "guide tones, two-five-one", "Jazz"],
     ["chains.html", "Math fun", "cycles, tours, the mirror", "Math"], ["proofs.html", "What is proved", "Lean, sources", "Proofs"]];
-  const TOOLS = [["sketch.html", "Sketchpad"], ["layouts.html", "Exquis layouts"], ["architecture.html", "How the code fits together"],
-    ["scoring.html", "How the scoring works"]];
+  // The row itself is short (compose, play, then the books): Sketchpad, the Tonnetz game, then the Docs menu holding
+  // every page of the journey but the tutorial, in its order. The tutorial (start.html) has no tab: the site's name
+  // leads to it. SKETCH and GAME are written as tabs of the journey ([page, plain name, classic term, words shown]).
+  const SKETCH = ["sketch.html", "Sketchpad", "write a chord loop", "Sketchpad"];
+  const GAME = ["tonnetz.html", "The Tonnetz game", "levels, quiz", "Tonnetz Game"], TONNETZ = GAME[0];
+  const DOCS = JOURNEY.filter(([p]) => p !== "start.html");
+  const TOOLS = [["tree.html", "Harmony trees"], ["scales.html", "Scale network"], ["layouts.html", "Exquis layouts"]];
+  const INTERNALS = [["architecture.html", "How the code fits together"], ["scoring.html", "How the scoring works"]];
   // The public site (scripts/build_guides.mjs --site, `npm run site`): the repository its footer and its links to the
   // repository's files lead to (empty: the links to the repository's files become plain text and the footer names no
   // repository). Change it here, and only here
@@ -54,6 +60,7 @@ var GuideSite = (function () {
     "loops.html": "Build a chord loop, swap chords live, and hear the same loop in Roman numerals in any key.",
     "keys.html": "Slide between the seven modes from brightest to darkest and hear loops that live in each.",
     "moves.html": "Hear cadences and classic chord moves in any key, on piano or Tonnetz.",
+    "tonnetz.html": "Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.",
     "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
     "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
     "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
@@ -62,6 +69,8 @@ var GuideSite = (function () {
     "chains.html": "Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.",
     "proofs.html": "Which music-theory rules are machine-checked in Lean, and the sources behind these guides.",
     "sketch.html": "Write a chord loop on the Tonnetz or by name, hear it, and try variations.",
+    "tree.html": "See which chord waits for which: a chord progression drawn as a tree, its strong bars helping choose it.",
+    "scales.html": "Move between 336 seven-note modes one note at a time: Tymoczko's network of diatonic, melodic and harmonic scales.",
     "layouts.html": "Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.",
     "architecture.html": "How Transcriptor fits together: the live listener, models, guides, and checks.",
     "scoring.html": "How Transcriptor scores what it hears against known answers.",
@@ -341,18 +350,27 @@ var GuideSite = (function () {
       watchNames(document.documentElement);
       const toc = document.querySelector("nav.toc > details");
       if (toc && matchMedia("(min-width: 1100px)").matches) toc.open = true;
-      // a phone's row of tabs scrolls sideways (guide.css): the current tab in view, the page itself not scrolled
-      const tab = document.querySelector("nav.guides a[aria-current]"), row = tab && tab.parentElement;
-      if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+      // the Docs menu names the page open beside its word ("Docs · Chords"), so that the row still says where the
+      // reader is
+      for (const docs of document.querySelectorAll("details.guide-docs")) {
+        const on = docs.querySelector("a[aria-current]");
+        if (on && !docs.querySelector(".gd-here")) {
+          const here = document.createElement("span");
+          here.className = "gd-here";
+          here.textContent = on.textContent;
+          docs.querySelector("summary").append(here);
+        }
+      }
       peek();
-      const tools = document.querySelector("details.guide-tools");
-      if (!tools) return;
-      document.addEventListener("click", (e) => { if (tools.open && !tools.contains(e.target)) tools.open = false; });
+      // the menus (Docs, Tools) close at a click elsewhere or Escape, and one opening closes the other
+      const menus = [...document.querySelectorAll("details.guide-tools, details.guide-docs")];
+      document.addEventListener("click", (e) => { for (const m of menus) if (m.open && !m.contains(e.target)) m.open = false; });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && tools.open) { tools.open = false; tools.querySelector("summary").focus(); }
+        const m = menus.find((x) => x.open);
+        if (e.key === "Escape" && m) { m.open = false; m.querySelector("summary").focus(); }
       });
     });
   }
-  return { JOURNEY, TOOLS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
+  return { JOURNEY, SKETCH, GAME, TONNETZ, DOCS, TOOLS, INTERNALS, SITE_REPO, ABOUT, MOVED, GLOSSARY, homeOf, target, t, lang: I18N.lang, base: I18N.base,
     get noteNames() { return noteNames; }, solfege, watchNames };
 })();

@@ -336,7 +336,8 @@ CATALOGUE: tuple[Move, ...] = (
           [(5, None), (5, None), (0, None)], [MAJOR, ("m", "m6", "m6"), MAJOR], [_p(1, 8, 7)]),
     _move("cliche", "The line inside the chord", "クリシェ", COLOUR,
           "The chord stands still while one inner note walks down by half steps.",
-          [(9, None)] * 4, [("m",) * 3, (theory.MINOR_MAJOR_SEVENTH,) * 3, ("m7",) * 3, ("m6",) * 3],
+          [(9, None)] * 4, [("m", "m", "m"), (theory.MINOR_MAJOR_SEVENTH, theory.MINOR_MAJOR_SEVENTH, theory.MINOR_MAJOR_SEVENTH),
+                              ("m7", "m7", "m7"), ("m6", "m6", "m6")],
           [_p(0, 9, 8), _p(1, 8, 7), _p(2, 7, 6)], exact=True),
     _move("bass-walks", "The bass walks down", "オンコード", BASS_LINES,
           "The bass slides down the scale while the notes above barely move: one smooth singing line.",
@@ -797,7 +798,7 @@ def name_quality(name: ChordName) -> str | None:
     'Maj7', '-7'), or a capital M before a number ('M7' is maj7, as `name_tones` reads it). A name is never guessed:
     'Cxyz' and 'C7alt' give None."""
     q = name.quality.replace("#", "♯").replace("b", "♭")
-    found = []
+    found: list[str | None] = []
     for text in (q, q.replace("(", "").replace(")", "")):
         found += [text, QUALITY_SPELLINGS.get(text)]
         found += [to + text[len(p):] for p, to in QUALITY_PREFIXES if text.startswith(p)]
@@ -1109,7 +1110,7 @@ def tendency_words(t: Tendency, home: PitchClass, before: Mapping[PitchClass, st
 
     def name(d: Interval, names: Mapping[PitchClass, str] | None) -> str:
         note = up(home, d)
-        return (names or {}).get(note) or usual[note]
+        return (names.get(note) if names else None) or usual[note]
     head = f"the {t.kind} {name(t.note, before)}"
     if t.outcome == "resolves" and t.to is not None:
         return f"{head} {TENDENCY_VERBS[t.kind]} {name(t.to, after)}"

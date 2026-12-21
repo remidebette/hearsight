@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as Theory from "../hearsight/webui/theory.js";
 import * as Util from "../hearsight/webui/util.js";
 
@@ -27,18 +27,22 @@ const scripts = [/<script id="moves-music">([\s\S]*?)<\/script>/, /<script>\s*(\
 const SITE = new Function(readFileSync(join(ROOT, "docs", "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
 const markup = body.slice(body.indexOf(">") + 1).replace(/<script[\s\S]*?<\/script>/g, "") + block;
 
-let log;
+const runScripts = new Function(scripts.join("\n"));
+
+let log, stopRun;
 function load() {
+  stopRun?.();
+  stopRun = null;
   log = [];
   document.body.innerHTML = markup;
   globalThis.Theory = Theory;
   globalThis.Util = Util;
   globalThis.GuideSound = { ready: async () => null, strike: (notes) => log.push(["strike", notes]), stop: () => log.push(["stop"]),
-    controls: () => {} };
+    controls: (_el, opts) => { stopRun = opts && opts.onChange; } };
   globalThis.GuideExquis = { show: (chord) => log.push(["show", chord && chord.name]), onDeviceKey: () => {} };
   globalThis.GuideTheory = { run: (f) => f() };
   globalThis.GuideSite = SITE;
-  new Function(scripts.join("\n"))();
+  runScripts();
 }
 const $ = (sel) => document.querySelector(sel);
 const all = (sel) => [...document.querySelectorAll(sel)];
@@ -58,9 +62,14 @@ const take = (text) => {
 const choose = (sel, value) => { const s = $(sel); s.value = String(value); s.dispatchEvent(new Event("change")); };
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
+const stopPlayers = () => {
+  stopRun?.();
+  stopRun = null;
+};
+
 describe("making another progression from one (moves.html #variations)", () => {
-  // a chord a tile of the last test struck sounds a moment later (its samples awaited): let it pass first
-  beforeEach(async () => { await new Promise((r) => setTimeout(r, 30)); load(); });
+  beforeEach(() => { load(); });
+  afterEach(() => { stopPlayers(); });
 
   it("lists the starts, chooses the last chord and lists its steps under their headings", () => {
     expect(all("#var-start option").map((o) => o.textContent)).toEqual([
@@ -377,7 +386,8 @@ describe("making another progression from one (moves.html #variations)", () => {
 // the cards hidden, Home and two ways back drawn and played), on at any level past Triads in the bar, by "Show them"
 // under the cards or by a link to a part it shows; no checkbox of its own
 describe("richer chords by the level in the bar (moves.html #richer-part)", () => {
-  beforeEach(async () => { await new Promise((r) => setTimeout(r, 30)); location.hash = ""; load(); });
+  beforeEach(() => { location.hash = ""; load(); });
+  afterEach(() => { stopPlayers(); });
   const shown = (sel) => !$(sel).hidden;
   it("opens at Triads: triads only, the richer moves and the parts hidden, the level shown", () => {
     expect($("#richer")).toBeNull();
@@ -416,7 +426,8 @@ describe("richer chords by the level in the bar (moves.html #richer-part)", () =
 // the level switch untouched. Where each note lies is checked against the Python by scripts/guide_page_test.py
 // ("tonnetz"); this checks that the switch draws it
 describe("piano or Tonnetz (moves.html #view-seg)", () => {
-  beforeEach(async () => { await new Promise((r) => setTimeout(r, 30)); location.hash = ""; localStorage.clear(); load(); });
+  beforeEach(() => { location.hash = ""; localStorage.clear(); load(); });
+  afterEach(() => { stopPlayers(); });
   const pressed = () => all("#view-seg button").map((b) => b.getAttribute("aria-pressed"));
   const grids = (card) => all(`${card} .pk svg`).map((s) => s.querySelectorAll(".tz-pad").length);
   it("starts on the piano, and draws the cards on the Tonnetz when asked, kept for the next visit", () => {

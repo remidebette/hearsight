@@ -11,5 +11,8 @@ export default defineConfig({
     // A test's time limit: Vitest's 5 s is too short for the guide pages' tests while the other quick checks run
     // beside them on a small machine (a cloud copy of 4 cores timed out on moves_variations)
     testTimeout: 60000,
+    // The same for a test's setup (beforeEach: a guide page loaded in happy-dom; Vitest's 10 s was passed on
+    // GitHub's runner with the other checks beside it)
+    hookTimeout: 60000,
   },
 });

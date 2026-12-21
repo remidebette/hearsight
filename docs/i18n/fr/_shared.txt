@@ -12,8 +12,20 @@ fr: Guides
 en: Switch light / dark
 fr: Thème clair / sombre
 
-en: Start
-fr: Départ
+en: Sketchpad: write a chord loop
+fr: Studio : écrire une boucle d’accords
+
+en: Sketchpad
+fr: Studio
+
+en: The Tonnetz game: levels, quiz
+fr: Le jeu du Tonnetz : niveaux, quiz
+
+en: Tonnetz Game
+fr: Jeu du Tonnetz
+
+en: Docs
+fr: Docs
 
 en: Notes: notes, half steps
 fr: Notes : notes, demi-tons
@@ -96,8 +108,11 @@ fr: Écoute en direct
 en: The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.
 fr: L’écoute en direct et le mode étude demandent le programme sur un ordinateur : <a href="../README.md#setup">comment l’installer</a>.
 
-en: Sketchpad
-fr: Atelier
+en: Harmony trees
+fr: Arbres harmoniques
+
+en: Scale network
+fr: Réseau des gammes
 
 en: Exquis layouts
 fr: Grilles Exquis
@@ -177,6 +192,9 @@ fr: Exemple
 en: Clear
 fr: Effacer
 
+en: Open in Sketchpad →
+fr: Ouvrir dans le studio →
+
 en: Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.
 fr: Échantillons des instruments : soundfont Fluid R3 GM (CC BY 3.0), pré-rendue par gleitz/midi-js-soundfonts.
 
@@ -249,8 +267,8 @@ fr: Le son n’a pas pu être chargé (hearsight/webui/sound.js) : le guide res
 js: Loading the {label}…
 fr: Chargement du son « {label} »…
 
-js: The {label} could not be loaded: the simple synth plays.
-fr: Le son « {label} » n’a pas pu être chargé : le synthé simple joue à sa place.
+js: The {label} could not be loaded: try again, or choose another sound in the Sound menu.
+fr: Le son « {label} » n’a pas pu être chargé : réessaie, ou choisis un autre son dans le menu Son.
 
 js: Sound
 fr: Son
@@ -258,8 +276,8 @@ fr: Son
 js: Chords
 fr: Accords
 
-js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (hold and sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes
-fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (maintiens et balaie un accord connu, jusqu’à quatre notes), extensions (tout accord connu), ou tout (note seule ou n’importe quelles notes balayées). Toucher un côté joue ses deux notes
+js: What a press on a Tonnetz plays: triads (a triangle, or a sweep of three notes: dim, aug, sus), sevenths (sweep a named chord of up to four notes), extensions (a named chord of any size), or all (single notes too, any notes swept). A tap on a side plays its two notes. On a touch screen one finger on the Tonnetz plays, two fingers scroll
+fr: Ce que joue un appui sur le Tonnetz : triades (un triangle, ou trois notes balayées : dim, aug, sus), septièmes (balaie un accord connu, jusqu’à quatre notes), extensions (tout accord connu), ou tout (note seule ou n’importe quelles notes balayées). Toucher un côté joue ses deux notes. Sur un écran tactile, un doigt sur le Tonnetz joue, deux doigts font défiler
 
 js: major
 fr: majeur
@@ -637,7 +655,7 @@ js: follow the song
 fr: suivre le morceau
 
 js: The chord as a triangle through its three pads, and the three chords one flip away (P, L, R: two notes kept, one moved by a half or whole step) as dashed triangles beside it. Point at a letter for the move. Once the key is known, the key's own chords are shaded faintly around it, each with its numeral (I ii iii IV V vi in a major key): one copy of each, their roots kept within an octave so they sound close together, joined side by side where they can be (in C major two groups, such as Am C Em G beside Dm F). With nothing played, the chord playing goes to its place among them, so the key's chords stay put. A diminished or augmented chord (vii°, ♭III+) is three pads in a line, drawn as a dashed line
-fr: L’accord en triangle sur ses trois pads, et ses trois voisins à une bascule (P, L, R) en tirets. Survole une lettre pour voir l’enchaînement. Une fois la tonalité connue, ses accords sont légèrement ombrés autour avec leurs degrés (I ii iii IV V vi). Un accord diminué ou augmenté (vii°, ♭III+) s’aligne en trait pointillé
+fr: L’accord en triangle sur ses trois pads, et ses trois voisins à une transformation (P, L, R) en tirets. Survole une lettre pour voir l’enchaînement. Une fois la tonalité connue, ses accords sont légèrement ombrés autour avec leurs degrés (I ii iii IV V vi). Un accord diminué ou augmenté (vii°, ♭III+) s’aligne en trait pointillé
 
 js: chord triangles
 fr: triangles d’accords
@@ -823,7 +841,16 @@ js: Proofs
 fr: Preuves
 
 js: Sketchpad
-fr: Atelier
+fr: Studio
+
+js: write a chord loop
+fr: écrire une boucle d’accords
+
+js: Harmony trees
+fr: Arbres harmoniques
+
+js: Scale network
+fr: Réseau des gammes
 
 js: Exquis layouts
 fr: Grilles Exquis
@@ -910,7 +937,7 @@ js: This guide's way of reading a loop from how its roots move, with no key: whe
 fr: La façon dont ce guide lit une boucle d’après le mouvement de ses fondamentales, sans tenir compte de la tonalité : où commence une suite de mouvements forts et où elle arrive.
 
 js: The part a chord plays in a loop, from the moves into and out of it: a signpost starts a run of strong moves, a destination ends it, a connector passes it on.
-fr: Le rôle d’un accord dans une boucle, d’après les mouvements qui y mènent et en partent : un panneau ouvre une suite de mouvements forts, une destination la termine, un relais la prolonge.
+fr: Le rôle d’un accord dans une boucle, d’après les mouvements qui y mènent et en partent : un repère ouvre une suite de mouvements forts, une destination la termine, un relais la prolonge.
 
 js: A loop of only two chords, going back and forth.
 fr: Une boucle de deux accords seulement, qui font l’aller-retour.
@@ -1000,7 +1027,7 @@ js: A grid of notes, a fifth apart one way and a third apart the others, where e
 fr: Une grille de notes, à une quinte dans un sens et à une tierce dans les autres, où chaque triangle est un accord majeur ou mineur et où deux triangles côte à côte partagent deux notes.
 
 js: Moving one note of a triad by a step or two, keeping the other two, to reach a neighbouring triad; the three flips are named P, L and R.
-fr: Déplacer une note d’une triade d’un ou deux demi-tons en gardant les deux autres, pour atteindre une triade voisine ; les trois bascules s’appellent P, L et R.
+fr: Déplacer une note d’une triade d’un ou deux demi-tons en gardant les deux autres, pour atteindre une triade voisine ; les trois transformations s’appellent P, L et R.
 
 js: How each note of one chord goes to a note of the next, each line of notes being a voice.
 fr: Comment chaque note d’un accord va à une note du suivant, chaque ligne de notes étant une voix.
@@ -1009,7 +1036,7 @@ js: A chord whose root is a third away from another's; a chromatic mediant also 
 fr: Un accord dont la fondamentale est à une tierce de celle d’un autre ; une médiante chromatique apporte aussi des notes hors de la tonalité (C vers E majeur).
 
 js: A chord with more than a plain major or minor triad in it: a seventh or a colour note added, or a note of the triad changed, as in suspended and diminished chords.
-fr: Un accord qui contient plus qu’une simple triade majeure ou mineure : une septième ou une note de couleur ajoutée, ou une note de la triade changée, comme dans les accords suspendus et diminués.
+fr: Un accord qui contient plus qu’une simple triade majeure ou mineure : une septième ou un enrichissement ajouté, ou une note de la triade changée, comme dans les accords suspendus et diminués.
 
 js: A fourth note added a seventh above a triad's root, giving a seventh chord such as G7 or Cmaj7.
 fr: Une quatrième note ajoutée une septième au-dessus de la fondamentale d’une triade, ce qui donne un accord de septième comme G7 ou Cmaj7.
@@ -1066,13 +1093,13 @@ js: A tension a half step above a note of the chord: held over the chord it rubs
 fr: Une tension un demi-ton au-dessus d’une note de l’accord : tenue, elle frotte et veut redescendre, comme F sur Cmaj7.
 
 js: A chain of flips that comes back to the chord it started from.
-fr: Une chaîne de bascules qui revient à l’accord de départ.
+fr: Une chaîne de transformations qui revient à l’accord de départ.
 
 js: Of six notes: the cycle of P and L flips uses six notes only, two augmented triads.
-fr: De six notes : le cycle des bascules P et L n’utilise que six notes, deux triades augmentées.
+fr: De six notes : le cycle des transformations P et L n’utilise que six notes, deux triades augmentées.
 
 js: A scale of eight notes, half and whole steps in turn; the cycle of P and R flips stays inside one.
-fr: Une gamme de huit notes, demi-tons et tons en alternance ; le cycle des bascules P et R reste à l’intérieur d’une seule.
+fr: Une gamme de huit notes, demi-tons et tons en alternance ; le cycle des transformations P et R reste à l’intérieur d’une seule.
 
 js: The six chords around an augmented triad, each one half step from it in one note.
 fr: Les six accords autour d’une triade augmentée, chacun à un demi-ton d’elle sur une seule note.
@@ -1107,8 +1134,11 @@ fr: Glisse entre les sept modes, du plus clair au plus sombre, et écoute les bo
 js: Hear cadences and classic chord moves in any key, on piano or Tonnetz.
 fr: Écoute cadences et enchaînements clés dans chaque tonalité, au piano ou sur le Tonnetz.
 
+js: Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.
+fr: Apprends le Tonnetz en niveaux courts : repère demi-tons, octaves, quintes et tierces à l’oreille et à l’œil.
+
 js: Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.
-fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois bascules d’une note mènent aux voisins.
+fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois transformations d’une note mènent aux voisins.
 
 js: Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.
 fr: Au-delà des triades : accords de septième, formes enrichies sur la grille et accords sur basse.
@@ -1123,13 +1153,19 @@ js: Play seventh chords in a row: the two-five-one, its tritone sub, and the gui
 fr: Enchaîne des accords de septième : le deux-cinq-un, sa substitution tritonique et les notes guides qui mènent chaque accord au suivant.
 
 js: Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.
-fr: Joue avec la géométrie harmonique : cycles de bascules, tours des 24 accords, tore et harmonie négative.
+fr: Joue avec la géométrie harmonique : cycles de transformations, tours des 24 accords, tore et harmonie négative.
 
 js: Which music-theory rules are machine-checked in Lean, and the sources behind these guides.
 fr: Quelles règles de théorie musicale sont vérifiées par ordinateur en Lean, et leurs sources.
 
 js: Write a chord loop on the Tonnetz or by name, hear it, and try variations.
 fr: Écris ta boucle sur le Tonnetz ou au clavier, écoute-la tourner et teste des variations.
+
+js: See which chord waits for which: a chord progression drawn as a tree, its strong bars helping choose it.
+fr: Vois quel accord en attend un autre : une grille dessinée en arbre, ses mesures fortes aidant à le choisir.
+
+js: Move between 336 seven-note modes one note at a time: Tymoczko's network of diatonic, melodic and harmonic scales.
+fr: Circule parmi 336 modes de sept notes, une note à la fois : le réseau de Tymoczko des gammes diatoniques, mélodiques et harmoniques.
 
 js: Compare the upright Exquis and tilted Tonnetz pad layouts, chord shapes, and progressions.
 fr: Compare les grilles Exquis droite et Tonnetz inclinée, leurs formes d’accords et leurs progressions.

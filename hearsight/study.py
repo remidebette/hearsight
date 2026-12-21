@@ -33,7 +33,7 @@ which instruments carry the harmony.
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import NotRequired, Protocol, TypedDict
+from typing import NotRequired, Protocol, TypedDict, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -42,9 +42,6 @@ from hearsight import harmony
 from hearsight.harmony import CHORDS, MATCHED, Chord, Key, KeyTracker, extend
 from hearsight.pitch import Interval, Pitch, PitchClass, Quality, between, pc, up
 from hearsight.theory import NoteRole
-
-# mypy: allow-redefinition
-# (a few locals change type once: the beats found become an array, the grid's bar lengths their most common one)
 
 FPS = 100
 CHANGE = 0.6  # cost of each chord segment (score units of harmony.chord_score, times beats)
@@ -137,7 +134,7 @@ def global_period(x: npt.NDArray[np.float64], min_bpm: float = 50, max_bpm: floa
     i = int(np.argmax(score))
     lag = float(lags[i])
     if 0 < i < len(lags) - 1:
-        a, b, c = score[i - 1], score[i], score[i + 1]
+        a, b, c = float(score[i - 1]), float(score[i]), float(score[i + 1])
         if a - 2 * b + c < 0:
             lag += 0.5 * (a - c) / (a - 2 * b + c)
     return lag
@@ -425,9 +422,8 @@ def voicing(notes: Iterable[Note], t0: float, t1: float) -> list[Pitch] | None:
     [t0, t1), as sorted MIDI pitches, or None."""
     upper = sorted((n for n in notes if n.family not in LEADS and n.family != "bass" and t0 - 0.05 <= n.onset < t1),
                    key=lambda n: n.onset)
-    groups: Counter[tuple[Pitch, ...]]
-    current: list[Note]
-    groups, current = Counter(), []
+    groups: Counter[tuple[Pitch, ...]] = Counter()
+    current: list[Note] = []
     for n in upper + [None]:
         if current and (n is None or n.onset - current[0].onset > 0.04):
             if len({x.pitch for x in current}) >= 3:
@@ -470,8 +466,8 @@ def bar_chart(study: Study, notes: Iterable[Note]) -> list[Bar]:
                 cells[-1] = (cells[-1][0] + 1, cells[-1][1], cells[-1][2])
             else:
                 cells.append((1, c, run_of.get(j)))
-        bars.append({"start": float(edges[a]), "end": float(edges[b]), "beats": b - a, "first_beat": a,
-                     "chords": cells})
+        bars.append({"start": float(edges[a]), "end": float(edges[b]), "beats": cast(int | np.intp, b - a),
+                     "first_beat": a, "chords": cells})
     return bars
 
 
@@ -522,9 +518,8 @@ def sections(bars: Sequence[Bar], min_similar: float = 0.6, named: dict[int, str
     else:
         best = {p: max((cut(p, o) for o in range(p)), key=repetition) for p in (4, 8)}
         blocks = best[8] if repetition(best[8]) >= repetition(best[4]) - 0.05 else best[4]
-    patterns: list[list[tuple[PitchClass | None, ...]]]
-    raw: list[Section]
-    patterns, raw = [], []
+    patterns: list[list[tuple[PitchClass | None, ...]]] = []
+    raw: list[Section] = []
     for a, b in blocks:
         unit = labels[a:b]
         if all(x is None for lab in unit for x in lab):
@@ -548,8 +543,8 @@ def sections(bars: Sequence[Bar], min_similar: float = 0.6, named: dict[int, str
         s["times"] = s["bars"] // s["unit"] if s["bars"] % s["unit"] == 0 else 1
     if named:
         return raw
-    size: Counter[str]
-    count, size = Counter(s["letter"] for s in raw), Counter()
+    count = Counter(s["letter"] for s in raw)
+    size: Counter[str] = Counter()
     for s in raw:
         size[s["letter"]] += s["bars"]
     recurring = [x for x, _ in size.most_common() if count[x] >= 2 and x != "–"][:2]
@@ -597,7 +592,7 @@ def bass_role(notes: Sequence[Note], study: Study, bars: Sequence[Bar], first: i
     top_pc, top_n = Counter(pc(n.pitch) for n in line).most_common(1)[0]
     last = bars[min(first + count, len(bars)) - 1]
     b0, b1 = bars[first]["first_beat"], last["first_beat"] + last["beats"]
-    roots = {c.root for c in study.chords[b0:b1] if c}
+    roots = {c.root for c in study.chords[int(b0):int(b1)] if c}
     if top_n / len(line) >= 0.7 and roots - {top_pc}:
         role = f"pedal: {study.names[top_pc]} held under the changing chords"
     elif per_beat >= 0.9 and stepwise >= 0.45:

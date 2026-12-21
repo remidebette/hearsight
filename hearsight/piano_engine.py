@@ -29,9 +29,9 @@ from typing import Protocol, cast
 import numpy as np
 import numpy.typing as npt
 import torch
-from piano_transcription_inference import config
-from piano_transcription_inference.models import Note_pedal
-from piano_transcription_inference.utilities import RegressionPostProcessor
+from piano_transcription_inference import config  # ty: ignore[import-not-found]
+from piano_transcription_inference.models import Note_pedal  # ty: ignore[import-not-found]
+from piano_transcription_inference.utilities import RegressionPostProcessor  # ty: ignore[import-not-found]
 
 SAMPLE_RATE: int = config.sample_rate  # 16 kHz
 FPS: int = config.frames_per_second  # 100 frames/s
@@ -57,7 +57,7 @@ def record_graph(model: torch.nn.Module, static_in: torch.Tensor) -> tuple[torch
     runs the recorded pass in one call, on what `static_in` holds then, into the same output tensors. Three
     warm-up runs on a side stream first, as PyTorch asks before recording."""
     with torch.no_grad():
-        side = torch.cuda.Stream()  # type: ignore[no-untyped-call]  # torch leaves Stream() unannotated
+        side = torch.cuda.Stream()  # torch leaves Stream() unannotated
         side.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(side):
             for _ in range(3):
@@ -115,7 +115,7 @@ class _Outputs(torch.nn.Module):
         self.model = model
 
     def forward(self, audio: torch.Tensor) -> tuple[torch.Tensor, ...]:
-        out = self.model(audio)
+        out: dict[str, torch.Tensor] = self.model(audio)
         return tuple(out[k] for k in sorted(out))
 
 
@@ -128,7 +128,7 @@ class CoreMLModel:
     It uses PyTorch's TorchScript exporter (dynamo=False): it handles the GRUs with no extra package."""
 
     def __init__(self, checkpoint: str | os.PathLike[str], win: int) -> None:
-        import onnxruntime as ort  # macOS only: a dependency there
+        import onnxruntime as ort  # ty: ignore[import-not-found]  # macOS only: a dependency there
 
         ckpt = Path(checkpoint)
         path = ckpt.with_name(f"{ckpt.stem}.notes-{win}.onnx")

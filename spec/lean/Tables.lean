@@ -5,7 +5,7 @@ import MusicSpec
 
     lake exe tables <folder>
 
-Writes ninety-four tab-separated files into `<folder>`. Sixty-seven on finite inputs:
+Writes one hundred and four tab-separated files into `<folder>`. Seventy-seven on finite inputs:
 
   strong.tsv  a, b, strong a b                  for the 144 root pairs
   roles.tsv   in, out, role                     for the 4 strong/weak combinations
@@ -73,6 +73,16 @@ Writes ninety-four tab-separated files into `<folder>`. Sixty-seven on finite in
                                                 for the eight settings (Pads.lean)
   comesback.tsv  a clock's size n, a step k, after how many steps of k the same note comes back
                                                 for n 12, 19, 24, 31 and k from -30 to 30 (Clock.lean)
+  waitdep.tsv a clock's n and fifth, a mode (the key on C), two chords (place:family:seventh, `-` for none), the rule
+              by which the first waits for the second without and with the pop steps, the ending they make
+              (`-` for none)                    for 3 clocks x 6 modes x 120 x 75 chords: 162,000 rows (Waiting.lean)
+  waitpile.tsv  a clock, a key (C major or A minor), four chords of a pool of nine, then without and with the pop
+              steps the pile after each chord (top first, `/` between piles) and what waits
+                                                for 3 x 2 x 6,561 progressions (Waiting.lean)
+  waitring.tsv  a clock, three chords of the pool, then without and with the pop steps the ring and the home
+              (tonic, mode, score in half points; ties to C)
+                                                for 3 x 729 loops (Waiting.lean)
+  waitnames.tsv  a place, its name              for places -21 to 21 (Waiting.lean)
   best.tsv    p, q, the range, the different notes, the complete range, the notes under the hand on 12
               notes, and whether the layout is a Tonnetz
                                                 for the 841 layouts with |p| + |q| ≤ 20 (BestLayout.lean)
@@ -303,7 +313,7 @@ one for how near another key is (KeyNear.lean):
   keynear.tsv  a home key's tonic and minor, another key's tonic and minor, the places its window moves on the
                line of fifths (`keyMove`), the notes shared (`sharedNotes`), Lerdahl's printed distance
                (`lerdahlDistance`, "-" where none is printed), the correlation Cohn quotes in thousandths
-               (`kkCorrelation`, "-")       for the 24 x 24 pairs of keys
+               (`kkCorrelation`, "-"), the pivot chords (`sharedChords`)       for the 24 x 24 pairs of keys
 
 one for Tagg's positions (Positions.lean), on loops of up to four chords over five roots:
 
@@ -673,6 +683,57 @@ def stripsTable : String := String.join <|
 /-- After how many steps of k the same note comes back, on clocks of 12, 19, 24 and 31 notes, k from −30 to 30. -/
 def comesBackTable : String := String.join <| [12, 19, 24, 31].flatMap fun (n : Nat) =>
   (List.range 61).map fun (i : Nat) => let k := (i : Int) - 30; s!"{n}\t{k}\t{Clock.comesBack n k}\n"
+
+/-! ## Chords left waiting -/
+
+def waitChordText (c : Waiting.Chord) : String :=
+  s!"{c.place}:{c.family.name}:{if c.seventh == .none then "-" else c.seventh.name}"
+
+def waitRuleText (r : Option Waiting.Rule) : String := (r.map Waiting.Rule.name).getD "-"
+
+/-- The eight kinds of chord the waiting rules read. -/
+def waitKinds : List (Waiting.Family × Waiting.Seventh) :=
+  [(.maj, .none), (.maj, .dom), (.maj, .maj7), (.min, .none), (.min, .m7), (.dim, .none), (.dim, .half), (.dim, .dim7)]
+
+/-- The later chord's kinds: the rules read its family and whether it has a seventh. -/
+def waitLaterKinds : List (Waiting.Family × Waiting.Seventh) := [(.maj, .none), (.maj, .dom), (.maj, .maj7), (.min, .none), (.dim, .none)]
+
+/-- A pool of nine chords on C: I, ii⁷, IV, V⁷, vi, viiø⁷, ♭VII, ♭VI, ♭II⁷. -/
+def waitPool : List Waiting.Chord :=
+  [⟨0, .maj, .none⟩, ⟨2, .min, .m7⟩, ⟨-1, .maj, .none⟩, ⟨1, .maj, .dom⟩, ⟨3, .min, .none⟩, ⟨5, .dim, .half⟩,
+   ⟨-2, .maj, .none⟩, ⟨-4, .maj, .none⟩, ⟨-5, .maj, .dom⟩]
+
+def waitPlaces : List Int := (List.range 15).map fun (i : Nat) => (i : Int) - 7
+
+def waitDepTable : String := String.join <| Waiting.clocks.flatMap fun cl => Waiting.modes.flatMap fun m =>
+  let k : Waiting.Key := ⟨0, m⟩
+  waitPlaces.flatMap fun py => waitKinds.flatMap fun (fy, sy) => waitPlaces.flatMap fun px => waitLaterKinds.map fun (fx, sx) =>
+    let y : Waiting.Chord := ⟨py, fy, sy⟩
+    let x : Waiting.Chord := ⟨px, fx, sx⟩
+    s!"{cl.n}\t{cl.g}\t{m.name}\t{waitChordText y}\t{waitChordText x}\t{waitRuleText (Waiting.dep cl y x k false)}\t{waitRuleText (Waiting.dep cl y x k true)}\t{(Waiting.ending cl y x k).getD "-"}\n"
+
+def waitPilesText (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (cs : List Waiting.Chord) : String :=
+  let ps := Waiting.piles cl k pop cs
+  s!"{"/".intercalate (ps.map fun p => " ".intercalate (p.map waitChordText))}\t{",".intercalate (ps.map fun p => toString (Waiting.waiting cl k p))}"
+
+def waitPileTable : String := String.join <| Waiting.clocks.flatMap fun cl =>
+  ([(⟨0, .major⟩ : Waiting.Key), ⟨3, .minor⟩]).flatMap fun k =>
+  waitPool.flatMap fun a => waitPool.flatMap fun b => waitPool.flatMap fun c => waitPool.map fun d =>
+    let cs := [a, b, c, d]
+    s!"{cl.n}\t{k.tonic}\t{k.mode.name}\t{" ".intercalate (cs.map waitChordText)}\t{waitPilesText cl k false cs}\t{waitPilesText cl k true cs}\n"
+
+def waitRingText (cl : Waiting.Clock) (pop : Bool) (loop : List Waiting.Chord) : String :=
+  let (k, s) := Waiting.home cl pop 0 loop
+  s!"{",".intercalate ((Waiting.ring cl k pop loop).map waitRuleText)}\t{k.tonic}\t{k.mode.name}\t{s}"
+
+def waitRingTable : String := String.join <| Waiting.clocks.flatMap fun cl =>
+  waitPool.flatMap fun a => waitPool.flatMap fun b => waitPool.map fun c =>
+    let loop := [a, b, c]
+    s!"{cl.n}\t{" ".intercalate (loop.map waitChordText)}\t{waitRingText cl false loop}\t{waitRingText cl true loop}\n"
+
+def waitNamesTable : String := String.join <| (List.range 43).map fun (i : Nat) =>
+  let p := (i : Int) - 21
+  s!"{p}\t{Waiting.name p}\n"
 
 /-- The four measures and the Tonnetz test of every layout with |p| + |q| ≤ 20. -/
 def bestTable : String := String.join <| BestLayout.near.map fun (p, q) =>
@@ -1326,7 +1387,7 @@ def pentatonicTable : String := String.join <| LineOfFifths.pentatonicTriads.map
 def keyNearTable : String := String.join <| allPCs.flatMap fun h => [false, true].flatMap fun hm =>
   allPCs.flatMap fun t => [false, true].map fun m =>
     let opt := fun (o : Option Nat) => match o with | some v => toString v | none => "-"
-    s!"{h}\t{boolText hm}\t{t}\t{boolText m}\t{KeyNear.keyMove h hm t m}\t{KeyNear.sharedNotes h hm t m}\t{opt (KeyNear.lerdahlDistance h hm t m)}\t{opt (KeyNear.kkCorrelation h hm t m)}\n"
+    s!"{h}\t{boolText hm}\t{t}\t{boolText m}\t{KeyNear.keyMove h hm t m}\t{KeyNear.sharedNotes h hm t m}\t{opt (KeyNear.lerdahlDistance h hm t m)}\t{opt (KeyNear.kkCorrelation h hm t m)}\t{" ".intercalate ((KeyNear.sharedChords h hm t m).map chordText)}\n"
 
 /-- The page's pairs of loops: the name, the verse's numerals and the chorus' . -/
 def sectionPairsTable : String := String.join <| LineOfFifths.sectionPairs.map fun p => s!"{p.1}\t{p.2.1}\t{p.2.2}\n"
@@ -1557,6 +1618,10 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile (dir / "pentatonic.tsv") pentatonicTable
     IO.FS.writeFile (dir / "keynear.tsv") keyNearTable
     IO.FS.writeFile (dir / "across.tsv") acrossTable
+    IO.FS.writeFile (dir / "waitdep.tsv") waitDepTable
+    IO.FS.writeFile (dir / "waitpile.tsv") waitPileTable
+    IO.FS.writeFile (dir / "waitring.tsv") waitRingTable
+    IO.FS.writeFile (dir / "waitnames.tsv") waitNamesTable
     return 0
   | _ =>
     IO.eprintln "usage: tables <folder>"

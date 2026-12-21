@@ -1,5 +1,5 @@
 /* What the pages of the guides share (docs/start.html, notes.html, chords.html, loops.html, keys.html, change.html,
-   shapes.html, otherkeys.html, blues.html, jazz.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
+   shapes.html, otherkeys.html, blues.html, jazz.html, chains.html, the sketchpad sketch.html and the scale network scales.html): the light / dark button, the Sound menu, the folds a link opens and
    the contents' highlight, then, once the music theory has loaded, the key chosen in the bar at the top and what the
    figures of several pages use. One copy, so that no page keeps its own (each page's own figures are in its own
    script).
@@ -115,8 +115,24 @@ GuideTheory.run(function () {
   // switch is on, in the key `k` of its figure; a figure with no key shows it in the key the pads already
   // show (pads.for), so that its chords do not move the pads: a new tonic places pad 0 again.
   // Struck as a block or an arpeggio as the bar's Chords menu says (GuideSound); the pads fill as its notes start.
+  // Unified Tonnetz sounding (shared by theory_pages.js, tonnetz.html and sketch.html):
+  //   tonnetzNoteMidi(pc)                   single pitch in the home octave (G3..F♯4, MIDI 55..66)
+  //   tonnetzChordMidis(root, pcs)          bass at C2..B2 (36..47) + upper tones in G3..F♯4
+  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right/up climbs octaves)
+  //   tonnetzTriMidis(tonic, offsets, ...)  unwrapped triad shifted by whole octaves (N) only to stay inside [low, high]
+  const TONNETZ_BASS = 36, TONNETZ_UPPER = 55, TONNETZ_FROM = 7;
+  const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);
+  const tonnetzChordMidis = (root, pcs) => [TONNETZ_BASS + root, ...pcs.map(tonnetzNoteMidi)];
+  const tonnetzMidi = (tonic, offset = 0) => tonnetzNoteMidi(tonic) + offset;
+  function tonnetzTriMidis(tonic, offsets, low = 36, high = 72) {
+    const raw = offsets.map((d) => tonnetzMidi(tonic, d));
+    let shift = 0;
+    while (raw[0] + shift < low) shift += N;
+    while (raw[0] + shift > high) shift -= N;
+    return raw.map((m) => m + shift);
+  }
   function sound(c, k, seconds = 1.1) {
-    const notes = [36 + c.root, ...tones(c).map((p) => 55 + between(7, p))], inside = pads.for(c, k);
+    const notes = tonnetzChordMidis(c.root, tones(c)), inside = pads.for(c, k);
     const onsets = GuideSound.strike(notes, seconds);
     GuideExquis.show({ name: nameIn(inside.names, c), root: c.root, pcs: tones(c), notes }, inside, { onsets });
   }
@@ -124,7 +140,7 @@ GuideTheory.run(function () {
   // shown on the on-screen Exquis as a chord of that one note, in the key `k` (none: the key the pads show). Pure with
   // `sound`: scripts/guide_page_test.py runs it in Node.
   function soundNote(pc, k) {
-    const midi = 55 + between(7, pc), inside = pads.for({ root: pc, min: false }, k);
+    const midi = tonnetzNoteMidi(pc), inside = pads.for({ root: pc, min: false }, k);
     const onsets = GuideSound.strike([midi], 1.1);
     GuideExquis.show({ name: inside.names[pc], root: pc, pcs: [pc], notes: [midi] }, inside, { onsets });
   }
@@ -236,9 +252,11 @@ GuideTheory.run(function () {
   // middle, away from its sides: a major or minor chord). A quick tap on a triangle is left to the drawing's own
   // click, as before; a tap on a note or a side, or a press held and swept over more of them, builds a chord of every
   // note touched, named from the left note of the first thing touched (Theory.builtChord: C triangle then the side
-  // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse the sweep starts at
-  // once; on a touch screen after a hold (HOLD ms without moving; 260 was felt as too long), so that a finger moving at once still scrolls the
-  // page. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
+  // G-B♭ is C7, two minor thirds in a row C°, the side C-G then F Csus4; our rule). With a mouse or a finger the sweep
+  // starts at once: one finger on the drawing plays it, as on an instrument (touch-action none, set before the first
+  // press), and two fingers scroll the page, or the drawing's box when it is wider than the screen. A hold of 180 ms
+  // was too long for a quick sweep: a finger moving sooner scrolled the page. Start's story (data-tz-hold) keeps that
+  // hold (HOLD ms without moving), since a swipe there turns its steps. The sweep is silent, its parts drawn and the chord's name shown as they come; on release the chord sounds
   // once: the drawing's own onBuilt(b) runs, with b: {tonic,
   // notes, items, chord: builtChord's answer or null, name} (set by onBuilt(svg, f)), or, without one, the chord plays and its name shows.
   // The touched parts are drawn over the triangles (.tz-built) until the next tap. Pure geometry: tzGeometry, tzHit.
@@ -357,7 +375,7 @@ GuideTheory.run(function () {
   function soundBuilt(b, k) {
     if (b.notes.length === 1) { soundNote(b.notes[0], k); return; }
     const root = b.chord && b.chord.bass === null ? b.chord.chord[0] : b.tonic;
-    const notes = [36 + root, ...b.notes.map((p) => 55 + between(7, p))], inside = pads.for({ root, min: false }, k);
+    const notes = tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
     const onsets = GuideSound.strike(notes, 1.1);
     GuideExquis.show({ name: b.name, root, pcs: b.notes, notes }, inside, { onsets });
   }
@@ -366,12 +384,18 @@ GuideTheory.run(function () {
   const onBuilt = (svg, f) => { builtBy.set(svg, f); };
   // Every flat Tonnetz of the page takes the touch, from its first press (the drawings are made by the pages' own
   // scripts, some after a key or a choice)
+  // scripts, some after a key or a choice), and each is marked as soon as it is drawn, so that a finger's first press
+  // already finds it taking the touch (touch-action is read when a finger lands)
+  const take = (svg) => { if (svg && !touched.has(svg) && tzFlat(svg)) { touched.add(svg); touch(svg); } };
   for (const type of ["pointerdown", "touchstart"]) {
-    document.addEventListener(type, (e) => {
-      const svg = e.target instanceof Element ? e.target.closest("svg") : null;
-      if (svg && !touched.has(svg) && tzFlat(svg)) { touched.add(svg); touch(svg); }
-    }, { capture: true, passive: true });
+    document.addEventListener(type, (e) => take(e.target instanceof Element ? e.target.closest("svg") : null),
+      { capture: true, passive: true });
   }
+  let scan = 0;
+  const scanAll = () => { scan = 0; for (const svg of document.querySelectorAll("svg")) take(svg); };
+  new MutationObserver(() => { if (!scan) scan = requestAnimationFrame(scanAll); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanAll); else scanAll();
   function touch(svg) {
     const ns = "http://www.w3.org/2000/svg";
     const layer = document.createElementNS(ns, "g");
@@ -382,9 +406,18 @@ GuideTheory.run(function () {
     const mk = (tag, attrs) => { const e = layer.appendChild(document.createElementNS(ns, tag)); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
     function draw(label) {
       layer.replaceChildren();
-      for (const h of items.filter((x) => x.kind === "triangle")) mk("polygon", { points: h.at.map((p) => toSvg(p).join(",")).join(" "), class: "tz-tri" });
-      for (const h of items.filter((x) => x.kind === "side")) {
-        const [a, b] = h.at.map(toSvg);
+      // every triangle whose three notes are all touched, by its middle or by two of its sides (C-E then E-G draws C)
+      const hit = new Set(items.flatMap((h) => h.at.map((p) => p.join(","))));
+      for (const tr of geo.tris.filter((x) => x.cs.every((c) => hit.has(c.at.join(",")))))
+        mk("polygon", { points: tr.cs.map((c) => toSvg(c.at).join(",")).join(" "), class: "tz-tri" });
+      // and every side whose two ends are touched, swept or not (C then G draws the fifth C-G)
+      const sides = new Set();
+      for (const tr of geo.tris) for (let k = 0; k < 3; k++) {
+        const ends = [tr.cs[k].at, tr.cs[(k + 1) % 3].at], ks = ends.map((p) => p.join(","));
+        const key = ks.slice().sort().join("|");
+        if (sides.has(key) || !ks.every((x) => hit.has(x))) continue;
+        sides.add(key);
+        const [a, b] = ends.map(toSvg);
         mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "tz-side" });
       }
       const seen = new Set();
@@ -507,21 +540,49 @@ GuideTheory.run(function () {
       addEventListener("pointermove", move);
       addEventListener("pointerup", up);
     });
-    // touch: a hold starts the sweep; a finger that moves first scrolls
+    // touch: one finger sweeps at once (Start's story: after a hold, a finger that moves first scrolls); two scroll
+    const hold = svg.closest("[data-tz-hold]") !== null;
+    let pan = null;
+    const grab = () => {
+      held = true;
+      // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
+      if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
+      draw(items.length > 1 ? label() : "");
+    };
+    const mid = (ts) => ({ x: (ts[0].clientX + ts[1].clientX) / 2, y: (ts[0].clientY + ts[1].clientY) / 2 });
     svg.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) { start = null; clearTimeout(timer); return; }
+      clearTimeout(timer);
+      if (e.touches.length !== 1) {
+        // a second finger: what the first had started is let go, and the two scroll
+        start = null; held = false; clear();
+        pan = !hold && e.touches.length === 2 ? mid(e.touches) : null;
+        return;
+      }
       const t = e.touches[0];
       start = { x: t.clientX, y: t.clientY };
       held = false;
       if (!begin(t.clientX, t.clientY)) { start = null; return; }
-      timer = setTimeout(() => {
-        held = true;
-        // the drawing's focus (a triangle focused by an earlier tap) is let go, so that it does not hold the press
-        if (document.activeElement && svg.contains(document.activeElement)) document.activeElement.blur();
-        draw(items.length > 1 ? label() : "");
-      }, HOLD);
+      if (hold) timer = setTimeout(grab, HOLD); else grab();
     }, { passive: true });
+    // the page's scroll by two fingers, which touch-action none leaves to us: sideways the nearest box that scrolls
+    // sideways (a drawing wider than the screen), up and down the page; at once, each step following the fingers
+    // (the pages' smooth scrolling would start an animation that the next move cuts short: a scroll far slower
+    // than the fingers)
+    function scrollBy2(dx, dy) {
+      let box = svg.parentElement;
+      while (box && !(box.scrollWidth > box.clientWidth && /auto|scroll/.test(getComputedStyle(box).overflowX))) box = box.parentElement;
+      if (box && dx) box.scrollBy({ left: -dx, behavior: "instant" });
+      if (dy) window.scrollBy({ top: -dy, behavior: "instant" });
+    }
     svg.addEventListener("touchmove", (e) => {
+      if (pan) {
+        if (e.touches.length !== 2) return;
+        e.preventDefault();
+        const m = mid(e.touches);
+        scrollBy2(m.x - pan.x, m.y - pan.y);
+        pan = m;
+        return;
+      }
       if (!start) return;
       const t = e.touches[0];
       if (!held) {
@@ -533,6 +594,7 @@ GuideTheory.run(function () {
     }, { passive: false });
     svg.addEventListener("touchend", (e) => {
       clearTimeout(timer);
+      if (pan) { if (e.touches.length < 2) pan = null; e.preventDefault(); return; }
       if (!start) return;
       start = null;
       // the press is ours: no click is made of it (a lone triangle gets its own, sent by `end`)
@@ -543,6 +605,7 @@ GuideTheory.run(function () {
     // a browser that takes a long touch for itself cancels it: a press already held still ends as one
     svg.addEventListener("touchcancel", () => {
       clearTimeout(timer);
+      pan = null;
       const was = held && start;
       start = null; held = false;
       if (was) end(true); else clear();
@@ -550,6 +613,7 @@ GuideTheory.run(function () {
     // no menu nor selection from a long touch on the drawing
     svg.addEventListener("contextmenu", (e) => e.preventDefault());
     svg.classList.add("tz-touch");
+    if (!hold) svg.classList.add("tz-sweep");
     return { clear };
   }
 
@@ -698,6 +762,7 @@ GuideTheory.run(function () {
   setKey();
   TheoryPages.start({
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
+    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi, tonnetzTriMidis,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
     isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
     onKey: (f) => { keyed.push(f); }, beforePlay: (f) => { beforePlay.push(f); },

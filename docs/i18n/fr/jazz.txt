@@ -175,7 +175,7 @@ en: <strong>Rhythm changes</strong>, after the <a href="blues.html#twelve-bars">
 fr: Les <strong>rhythm changes</strong>, après le <a href="blues.html#twelve-bars">blues</a> la forme de jazz la plus courante : une section A de turnarounds, I vi ii V deux fois, I I7 IV iv, I vi ii V ; puis le pont, III7 VI7 II7 V7, chaque dominante tombant d’une quinte sur la suivante et la dernière sur la tonique. Le morceau entier est AABA : la section A deux fois, le pont, puis A à nouveau.
 
 en: <strong>The Coltrane changes</strong> on C: Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Three steps of a major third make twelve half steps, back home. The homes C, A♭, E are the augmented triad of <a href="chains.html#hubs">Math fun</a>, the hub between the <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> of major and minor chords.
-fr: <strong>Les changements de Coltrane</strong> sur C : Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Trois pas d’une tierce majeure font douze demi-tons : retour à la maison. Les toniques C, A♭, E forment la triade augmentée de <a href="chains.html#hubs">Côté maths</a>, le carrefour entre les <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> d’accords majeurs et mineurs.
+fr: <strong>Les changements de Coltrane</strong> sur C : Dm7, E♭7 A♭maj7, B7 Emaj7, G7 Cmaj7. Trois pas d’une tierce majeure font douze demi-tons : retour à la tonique. Les toniques C, A♭, E forment la triade augmentée de <a href="chains.html#hubs">Côté maths</a>, le carrefour entre les <a class="term" data-term="cycle" href="chains.html#cycles">cycles</a> d’accords majeurs et mineurs.
 
 en: Upper structures
 fr: Structures supérieures

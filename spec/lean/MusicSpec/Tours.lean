@@ -25,7 +25,8 @@ What depends on the 12 notes: the triads, P, L, R and the transpositions, so eve
 (`decide` on the 24, labelled "on 12 notes"); the general part (`Tour`) holds for any graph of chords.
 Not stated here: how many tours there are in all. scripts/theory_props_test.py counts them in the Python
 (`triads.tours`, `tour_kinds`): 62 Hamiltonian cycles of the P, L, R graph, 8 up to where they start and which way
-round, a count computed there and not proved.
+round, a count computed there. The 62 is proved in `spec/bridge` from music-conjectures' count
+(`Bridge.flips_hamiltonian_cycles`); the 8 kinds are not.
 
 Sources (read): G. Albini and M. P. Bernardi, "Hamiltonian Graphs as Harmonic Tools", MCM 2017, LNAI 10527:
 a Hamiltonian cycle of a chord graph as a complete sequence through its chords (p. 221); the triads under P, L, R

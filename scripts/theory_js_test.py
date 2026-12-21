@@ -77,6 +77,9 @@ its functions are ports of the Python's. This runs the file in Node, without a b
   keysread    keyOfScale, the key the on-screen Exquis shows for a scale read from the keyboard ("key from my
               Exquis"), on the same sets on C, G and A♭ (where the major and minor keys spell apart): a mode as key gives it, another named scale spelled as the minor or major
               key by its third, a set with no name by its degrees (a rule of the page: key_read here states it)
+  network     scaleNetwork (scale_network.py): on the 336 places, the notes, home, mode's name, brightness, chord on
+              home, the one-note moves with the notes each changes, the degree moves and the moves by a fifth up and down
+              and a half step; each family's modes from dark to bright
   pads        padNote on a patch of 13 x 13 pads in both layouts (pads.pitch; pads.tsv)
   octaves     the one-octave regions of the pads (hearsight/regions.py): REGION_TOUCH, REGION_BLOCK, SEEN_PADS and
               REGION_COUNTS (the lengths of regions.regions on 12 notes with the Tonnetz layout's steps); every
@@ -117,23 +120,30 @@ import html
 import functools
 import itertools
 import json
+import multiprocessing
 import os
 import random
+from fractions import Fraction
 import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
-from hearsight import loop_shape as ls, modes, pads, pitch, regions, scales, shapes, theory, triads, variations  # noqa: E402
+from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
 from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, FLAT_NAMES, SHARP_NAMES, TRIAD_QUALITY, Interval, PitchClass, between,  # noqa: E402
                             chord_notes, pc, up)
+import search_memo  # noqa: E402
+
+search_memo.keep()   # the ring's and the fifths' searches, asked for every pair of chords, found once (search_memo.py)
 
 THEORY = ROOT / "hearsight" / "webui" / "theory.js"
 UTIL = ROOT / "hearsight" / "webui" / "util.js"
@@ -197,12 +207,19 @@ def tables():
         "names": guide_names(),
         "scales": {name: [int(d) for d in intervals] for name, (intervals, _) in scales.SCALES.items()},
         "symmetric": {name: [int(d) for d in scales.symmetric(name)] for name in scales.SYMMETRIC},
+        "scaleNetwork": {"families": {f: [int(d) for d in s] for f, s in scale_network.FAMILIES.items()},
+                         "modeNames": {f: list(n) for f, n in scale_network.MODE_NAMES.items()},
+                         "sevenths": {",".join(map(str, t)): q for t, q in scale_network.SEVENTHS.items()}},
         "pads": {layout: {"ur": pads.STEPS[layout][0], "ul": pads.STEPS[layout][1], "turns": pads.SETTINGS[layout].turns}
                  for layout in pads.LAYOUTS},
         "qualities": {q: {"tones": [int(i) for i in chord_moves.tones(q)], "family": chord_moves.family(chord_moves.tones(q))}
                       for q in every_quality()},
         "variations": variation_tables(),
         "applied": applied_tables(),
+        "waiting": waiting_tables(),
+        "harmonyTree": {"rhythm": list(harmony_tree.RHYTHM), "strongest": harmony_tree.STRONGEST,
+                        "costs": {"rule": harmony_tree.Costs.rule, "unexplained": harmony_tree.Costs.unexplained,
+                                  "rhythm": harmony_tree.Costs.rhythm}},
         "shapeTables": shape_tables(),
         "modeTables": {"references": list(modes.REFERENCES),
                        "mixtureLoops": [{"name": n, "chords": [[d, sh] for d, sh in cs]} for n, cs in modes.MIXTURE_LOOPS],
@@ -212,6 +229,18 @@ def tables():
                        "lerdahlRegions": [list(r) for r in modes.LERDAHL_REGIONS],
                        "kkQuoted": [list(q) for q in modes.KK_QUOTED], "cohnLerdahl": [list(q) for q in modes.COHN_LERDAHL]},
     }
+
+
+def waiting_tables():
+    """What the port of waiting.py needs: its places, families, sevenths, modes, the pop steps and the three clocks."""
+    w = waiting
+    return {"places": w.PLACES, "familyPlaces": {k: list(v) for k, v in w.FAMILY_PLACES.items()},
+            "seventhPlace": w.SEVENTH_PLACE, "modes": w.MODES, "tonicFamily": w.TONIC_FAMILY,
+            "popSteps": [[a, b, n] for (a, b), n in w.POP_STEPS.items()], "cadential": list(w.CADENTIAL),
+            "clocks": {str(n): [c.n, c.g] for n, c in w.CLOCKS.items()}, "letters": w.LETTERS,
+            "familySevenths": {k: list(v) for k, v in w.FAMILY_SEVENTHS.items()},
+            "quality": {f"{f}:{v}": q for (f, v), q in w.QUALITY.items()},
+            "twelveTriads": {k: list(v) for k, v in w.TWELVE_TRIADS.items()}}
 
 
 def shape_tables():
@@ -309,8 +338,8 @@ def variation_tables():
     }
 
 
-def tables_line():
-    return "export const TABLES = " + json.dumps(tables(), ensure_ascii=False, separators=(",", ":")) + ";"
+def tables_line(want=None):
+    return "export const TABLES = " + json.dumps(tables() if want is None else want, ensure_ascii=False, separators=(",", ":")) + ";"
 
 
 # Runs theory.js on the inputs sent on stdin and answers each batch as lines of text, in the spec tables' formats
@@ -396,7 +425,7 @@ process.stdin.on("end", () => {
   out.lineConsts = JSON.stringify([T.SUPERMODE, T.MODES.map((m) => T.modeWindow(m.name)), T.SECTION_PAIRS, T.PENTATONIC_TRIADS]);
   const opt = (v) => (v === null ? "-" : String(v)), keys24 = R.flatMap((t) => [false, true].map((m) => [t, m]));
   out.keyNear = keys24.flatMap(([h, hm]) => keys24.map(([t, m]) => [h, hm, t, m, T.keyMove(h, hm, t, m), T.sharedNotes(h, hm, t, m),
-    opt(T.lerdahlDistance(h, hm, t, m)), opt(T.kkCorrelation(h, hm, t, m))].join("\t")));
+    opt(T.lerdahlDistance(h, hm, t, m)), opt(T.kkCorrelation(h, hm, t, m)), T.sharedChords(h, hm, t, m).map(([r, k]) => r + ":" + k).join(" ")].join("\t")));
   const vl = (ms) => ms.map((m) => m.from + ">" + m.to + "/" + m.steps + (m.up ? "u" : "d")).join(",");
   out.change = triads.flatMap((a) => triads.map((b) => [a[0], a[1] === "maj", b[0], b[1] === "maj", T.held(a, b).length,
     T.halfSteps(a, b), T.largestStep(a, b), T.flipSteps(a, b), T.changeName(a, b)].join("\t")));
@@ -512,6 +541,15 @@ process.stdin.on("end", () => {
   out.keys = T.MODES.flatMap((m) => R.map((t) => JSON.stringify(T.key(t, m.name))));
   out.scaleNames = [0, 7].flatMap((t) => scales.map((s0) => T.scaleName(t, s0.map((x) => T.up(x, t))) ?? "none"));
   out.keysRead = [0, 7, 8].flatMap((t) => scales.map((s0) => JSON.stringify(T.keyOfScale(t, s0.map((x) => T.up(x, t))))));
+  // the scale network (scale_network.py): every place, its notes, home, name, brightness, chord and moves
+  const SNW = T.scaleNetwork, placeText = (p) => p.family + ":" + p.tonic + ":" + p.degree;
+  out.network = SNW.FAMILIES.flatMap((f) => R.flatMap((t) => [0, 1, 2, 3, 4, 5, 6].map((d) => {
+    const p = { family: f, tonic: t, degree: d }, c = SNW.homeChord(p);
+    return [placeText(p), SNW.notes(p).join(","), SNW.home(p), SNW.modeName(p), SNW.brightness(f, d), c.tones.join(",") + ":" + (c.quality ?? "none"),
+      SNW.oneNote(p).map((m) => m.from + ">" + m.to + "=" + placeText(m.place) + "/" + SNW.notesChanged(p, m.place)).join(" "),
+      [1, -1].map((b) => placeText(SNW.degreeMove(p, b))).join(" "), [7, 5, 1].map((b) => placeText(SNW.transpose(p, b))).join(" ")].join("\t");
+  })));
+  out.networkOrder = SNW.FAMILIES.map((f) => SNW.brighter(f).join(","));
   out.pads = [];
   for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) out.pads.push(a + "\t" + b + "\t" + T.padNote("exquis", a, b) + "\t" + T.padNote("tonnetz", a, b));
   // one-octave regions (regions.py): the tables, every region of the clocks sent, the functions on the regions sent
@@ -578,34 +616,30 @@ def tagg_loops():
     return [(c, h) for n in range(1, 6) for c in itertools.product(roots, repeat=n) for h in roots]
 
 
-def shape_checks(report, got, item, vl):
-    """Chords of any shape: theory.js's port of hearsight/shapes.py and triads.voices, steps_apart, largest_apart against
-    the Python and Shapes.lean's tables."""
-    sh, pad = (lambda c: f"{c.root}:{c.shape}"), (lambda p: f"{p[0]}:{p[1]}")
+def _mp_context():
+    return multiprocessing.get_context("forkserver" if "forkserver" in multiprocessing.get_all_start_methods() else "spawn")
+
+
+def _want_shapes():
+    """Python expected outputs for shape_checks, computed in a worker process."""
+    sh = lambda c: f"{c.root}:{c.shape}"  # noqa: E731
+    pad = lambda p: f"{p[0]}:{p[1]}"  # noqa: E731
+    item = lambda t: f"{t.root}:{'maj' if t.major else 'min'}"  # noqa: E731
+    vl = lambda ms: ",".join(f"{m.start}>{m.to}/{m.steps}{'u' if m.up else 'd'}" for m in ms)  # noqa: E731
     quality = {"maj": "", "min": "m", "dim": "dim", "aug": "aug"}
-    py_rows = ["\t".join([s, ",".join(map(str, shapes.tones(s))), ",".join(map(pad, shapes.footprint(s))),
-                          ",".join(f"{pad(t.at)}:{str(t.triad.major).lower()}" for t in shapes.triangles(s)),
-                          ",".join(f"{pad(p)}-{pad(q)}" for p, q in shapes.lines(s)), ",".join(map(pad, shapes.ringed(s))),
-                          "-" if shapes.twin(s) is None else str(shapes.twin(s)), ",".join(map(sh, shapes.same_notes(shapes.Chord(pitch.PitchClass(0), s)))),
-                          ",".join(f"{r}:{quality[k]}" for r, k in shapes.triads_in(shapes.Chord(pitch.PitchClass(0), s)))])
-               for s in shapes.SHAPES]
-    report("each shape's distances, footprint on the Tonnetz, triangles, other sides, ringed notes, mirror twin, the "
-           "chords of the same notes and the triads in it on C (shapes.tones, footprint, triangles, lines, ringed, twin, "
-           "same_notes, triads_in)", got["shapeRows"], py_rows)
-    lean = spec_rows("shapes.tsv")
-    if lean is not None:
-        report("the shapes (shapes.tsv)", got["shapeRows"], ["\t".join(row) for row in lean])
+    shape_rows = ["\t".join([s, ",".join(map(str, shapes.tones(s))), ",".join(map(pad, shapes.footprint(s))),
+                             ",".join(f"{pad(t.at)}:{str(t.triad.major).lower()}" for t in shapes.triangles(s)),
+                             ",".join(f"{pad(p)}-{pad(q)}" for p, q in shapes.lines(s)), ",".join(map(pad, shapes.ringed(s))),
+                             "-" if shapes.twin(s) is None else str(shapes.twin(s)), ",".join(map(sh, shapes.same_notes(shapes.Chord(pitch.PitchClass(0), s)))),
+                             ",".join(f"{r}:{quality[k]}" for r, k in shapes.triads_in(shapes.Chord(pitch.PitchClass(0), s)))])
+                  for s in shapes.SHAPES]
     titem = lambda r, k: item(triads.Triad(r, k == "maj")) if k in ("maj", "min") else f"{r}:{k}"  # noqa: E731
-    report("every chord of every shape: its names, notes, the chords of the same notes, the triads in it, the shape "
-           "turned over (shapes.name, notes, same_notes, triads_in, turned)", got["shapeAll"],
-           ["\t".join([shapes.name(c), shapes.name(c, FLAT_NAMES), ",".join(map(str, shapes.notes(c))),
-                       ",".join(map(sh, shapes.same_notes(c))), ",".join(titem(r, k) for r, k in shapes.triads_in(c)),
-                       ",".join(map(str, shapes.turned(c.shape)))]) for c in shapes.ALL])
-    report("each shape on every 5th root in the 12 mirrors through C, its notes and its twin's chord (shapes.mirror, "
-           "mirror_chord)", got["shapeMirror"],
-           [",".join(map(str, shapes.mirror(c, pitch.PitchClass(0), q))) + "\t"
-            + ((lambda x: "-" if x is None else sh(x))(shapes.mirror_chord(c, pitch.PitchClass(0), q)))
-            for c in shapes.ALL if c.root % 5 == 0 for q in NOTES])
+    shape_all = ["\t".join([shapes.name(c), shapes.name(c, FLAT_NAMES), ",".join(map(str, shapes.notes(c))),
+                            ",".join(map(sh, shapes.same_notes(c))), ",".join(titem(r, k) for r, k in shapes.triads_in(c)),
+                            ",".join(map(str, shapes.turned(c.shape)))]) for c in shapes.ALL]
+    shape_mirror = [",".join(map(str, shapes.mirror(c, pitch.PitchClass(0), q))) + "\t"
+                    + ((lambda x: "-" if x is None else sh(x))(shapes.mirror_chord(c, pitch.PitchClass(0), q)))
+                    for c in shapes.ALL if c.root % 5 == 0 for q in NOTES]
     py_built = []
     for m in range(1 << 11):
         xs = [0, *(i + 1 for i in range(11) if m & (1 << i))]
@@ -614,76 +648,41 @@ def shape_checks(report, got, item, vl):
         for t in xs:
             b = shapes.built(pitch.PitchClass(t), [pitch.PitchClass(x) for x in xs])
             py_built.append(f"{','.join(map(str, xs))}\t{t}\t" + ("-" if b is None else f"{sh(b.chord)}/{'-' if b.bass is None else b.bass}"))
-    report("every set of up to six notes holding C, named from each of its notes (shapes.built)", got["built"], py_built)
-    report("the 75 chords of four notes, each set of notes once (shapes.SEVENTHS)", [got["sevenths"]],
-           [",".join(map(sh, shapes.SEVENTHS))])
+    sevenths = [",".join(map(sh, shapes.SEVENTHS))]
     py_change = [f"{sh(a)}\t{sh(b)}\t{len(shapes.change(a, b).kept)}\t{triads.steps_apart(shapes.notes(a), shapes.notes(b))}\t"
                  f"{triads.largest_apart(shapes.notes(a), shapes.notes(b))}" for a in shapes.SEVENTHS for b in shapes.SEVENTHS]
-    report("the notes kept, the half steps and the voice that moves most between the 5,625 pairs of chords of four notes "
-           "(shapes.change, triads.steps_apart, largest_apart)", got["shapeChange"], py_change)
-    lean = spec_rows("shapechange.tsv")
-    if lean is not None:
-        report("changing a chord of four notes (shapechange.tsv)", got["shapeChange"], ["\t".join(row) for row in lean])
-    report("the 74 others seen from each chord of four notes, with the voices that move (shapes.changes, triads.voices)",
-           got["shapeChanges"], [" ".join("/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest),
-                                                    vl(x.moves)]) for x in shapes.changes(c)) for c in shapes.SEVENTHS])
-    report("the 74 others grouped nearest first under each measure (shapes.ranked)", got["shapeRanked"],
-           ["|".join(",".join(sh(x.chord) for x in g) for g in shapes.ranked(c, m)) for m in shapes.MEASURES for c in shapes.SEVENTHS])
-    report("the chords one and two half steps away, one voice each (shapes.neighbours)", got["neighbours"],
-           ["\t".join(",".join(map(sh, shapes.neighbours(c, k))) for k in (1, 2)) for c in shapes.SEVENTHS])
-    report("the chord of four notes holding each four-note chord's notes (shapes.canonical)", got["canonical"],
-           [sh(shapes.canonical(c)) for c in shapes.ALL if c.shape in shapes.FOUR])
+    shape_changes = [" ".join("/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest),
+                                        vl(x.moves)]) for x in shapes.changes(c)) for c in shapes.SEVENTHS]
+    shape_ranked = ["|".join(",".join(sh(x.chord) for x in g) for g in shapes.ranked(c, m)) for m in shapes.MEASURES for c in shapes.SEVENTHS]
+    neighbours = ["\t".join(",".join(map(sh, shapes.neighbours(c, k))) for k in (1, 2)) for c in shapes.SEVENTHS]
+    canonical = [sh(shapes.canonical(c)) for c in shapes.ALL if c.shape in shapes.FOUR]
     py_triads = ["\t".join([",".join(f"{x}/{sh(c)}" for x, c in shapes.added(t)),
                             *(",".join(map(str, both)) + "=" + ("-" if c is None else sh(c))
                               for both, c in (shapes.flip_union(t, f) for f in "LRP"))]) for t in triads.TRIADS]
-    report("the notes added to each triad that make a chord of four notes, and its flips' unions (shapes.added, "
-           "flip_union)", got["shapeTriads"], py_triads)
-    lean = spec_rows("shapetriads.tsv")
-    if lean is not None:
-        report("triads inside sevenths (shapetriads.tsv)", [
-            "\t".join([g.split("\t")[0], *(u.split("=")[1] for u in g.split("\t")[1:])]) for g in got["shapeTriads"]],
-            ["\t".join(row[2:]) for row in lean])
-    report("the sevenths of the 7 modes (shapes.sevenths)", got["modeSevenths"],
-           [",".join(f"{d}:{s}" for d, s in shapes.sevenths(n)) for n in modes.BRIGHTNESS])
-    lean = spec_rows("modesevenths.tsv")
-    if lean is not None:
-        report("the sevenths of the modes (modesevenths.tsv)", got["modeSevenths"], [row[1] for row in lean])
+    mode_sevenths = [",".join(f"{d}:{s}" for d, s in shapes.sevenths(n)) for n in modes.BRIGHTNESS]
     kc = lambda k: f"{sh(k.chord)}/{k.numeral}/{'null' if k.borrowed is None else k.borrowed}"  # noqa: E731
-    report("the sevenths of the 7 modes on the 12 home notes, their numerals and borrowing (shapes.key_sevenths)",
-           got["keySevenths"], [",".join(map(kc, shapes.key_sevenths(h, n))) for h in NOTES for n in modes.BRIGHTNESS])
-    report("the 75 chords of four notes read in the 7 modes on C, D and F♯: numeral and borrowing (shapes.key_chord, "
-           "modes.borrowing_notes)", got["keyChord"],
-           [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
-            for n in modes.BRIGHTNESS])
-    report("the progressions and forms of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
-           "(shapes.progression, steps)", got["progressions"],
-           [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
-               "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
-               for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
-    report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"],
-           [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL])
-    report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
-           got["guideSteps"], [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES])
-    report("the names of the tensions above a root (shapes.TENSION_NAMES)", [got["tensionNames"]],
-           [json.dumps({str(k): v for k, v in shapes.TENSION_NAMES.items()}, ensure_ascii=False, separators=(",", ":"))])
+    key_sevenths = [",".join(map(kc, shapes.key_sevenths(h, n))) for h in NOTES for n in modes.BRIGHTNESS]
+    key_chord = [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
+                 for n in modes.BRIGHTNESS]
+    progressions = [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
+        "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
+        for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES]
+    guide_tones = [",".join(map(str, shapes.guide_tones(c))) for c in shapes.ALL]
+    guide_steps = [" ".join(vl(ms) for ms in shapes.guide_steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES]
+    tension_names = [json.dumps({str(k): v for k, v in shapes.TENSION_NAMES.items()}, ensure_ascii=False, separators=(",", ":"))]
     tn = lambda ts: "none" if ts is None else ",".join(f"{t.note}:{t.name}{'!' if t.avoid else ''}" for t in ts)  # noqa: E731
-    report("every chord's tensions and avoid notes in the 7 modes on C, D and F♯ (shapes.key_tensions)", got["tensions"],
-           [tn(shapes.key_tensions(c, pitch.PitchClass(h), n)) for c in shapes.ALL for h in (0, 2, 6) for n in modes.BRIGHTNESS])
-    report("the nine upper structures over the dominant seventh on the 12 roots (shapes.upper_structures)", got["upper"],
-           ["/".join([u.label, sh(u.triad), ",".join(str(int(x)) for x in u.tensions), ",".join(u.names)])
-            for h in NOTES for u in shapes.upper_structures(pitch.PitchClass(h))])
-    report("the Blues tab's twelve-bar forms on the 12 home notes (shapes.blues_bars)", got["bluesBars"],
-           [" | ".join(" ".join(map(sh, bar)) for bar in shapes.blues_bars(f, pitch.PitchClass(h))) for f in shapes.BLUES_FORMS for h in NOTES])
-    report("both blues scales on C, D and F♯ over every chord, each note's name and role (shapes.blue_notes)", got["blueNotes"],
-           [",".join(f"{int(b.note)}:{b.name}:{b.role}" for b in shapes.blue_notes(c, pitch.PitchClass(h), n))
-            for n in shapes.BLUES_SCALES for h in (0, 2, 6) for c in shapes.ALL])
+    tensions = [tn(shapes.key_tensions(c, pitch.PitchClass(h), n)) for c in shapes.ALL for h in (0, 2, 6) for n in modes.BRIGHTNESS]
+    upper = ["/".join([u.label, sh(u.triad), ",".join(str(int(x)) for x in u.tensions), ",".join(u.names)])
+             for h in NOTES for u in shapes.upper_structures(pitch.PitchClass(h))]
+    blues_bars = [" | ".join(" ".join(map(sh, bar)) for bar in shapes.blues_bars(f, pitch.PitchClass(h)))
+                  for f in shapes.BLUES_FORMS for h in NOTES]
+    blue_notes = [",".join(f"{int(b.note)}:{b.name}:{b.role}" for b in shapes.blue_notes(c, pitch.PitchClass(h), n))
+                  for n in shapes.BLUES_SCALES for h in (0, 2, 6) for c in shapes.ALL]
     box = [(i, j, k) for i in range(-1, 3) for j in range(-1, 3) for k in range(-1, 3)]
-    report("Gollin's lattice: the note and the two tetrahedra at 64 points from the 12 notes (shapes.gollin_note, gollin_chord)",
-           got["gollin"], [f"{int(shapes.gollin_note(q, pitch.PitchClass(o)))}/{sh(shapes.gollin_chord(q, False, pitch.PitchClass(o)))}/"
-                           f"{sh(shapes.gollin_chord(q, True, pitch.PitchClass(o)))}" for o in NOTES for q in box])
+    gollin = [f"{int(shapes.gollin_note(q, pitch.PitchClass(o)))}/{sh(shapes.gollin_chord(q, False, pitch.PitchClass(o)))}/"
+              f"{sh(shapes.gollin_chord(q, True, pitch.PitchClass(o)))}" for o in NOTES for q in box]
     fl = lambda fs: "none" if fs is None else ",".join(f"{sh(f.chord)}:{'.'.join(str(int(x)) for x in f.kept)}:{vl(f.moves)}" for f in fs)  # noqa: E731
-    report("the 7 and ø7 sharing three, then two notes with every chord (shapes.seventh_flips)", got["seventhFlips"],
-           [fl(shapes.seventh_flips(c)) for c in shapes.ALL])
+    seventh_flips = [fl(shapes.seventh_flips(c)) for c in shapes.ALL]
     small = [*shapes.THREE, *shapes.FOUR]
     py_voices = []
     for a in small:
@@ -693,8 +692,75 @@ def shape_checks(report, got, item, vl):
                 ys = shapes.notes(b)
                 py_voices.append(f"{triads.steps_apart(xs, ys)}\t{triads.largest_apart(xs, ys)}\t{vl(triads.voices(xs, ys))}\t"
                                  f"{len(triads.pairings(xs, ys))}")
+    return {
+        "shapeRows": shape_rows, "shapeAll": shape_all, "shapeMirror": shape_mirror, "built": py_built,
+        "sevenths": sevenths, "shapeChange": py_change, "shapeChanges": shape_changes, "shapeRanked": shape_ranked,
+        "neighbours": neighbours, "canonical": canonical, "shapeTriads": py_triads, "modeSevenths": mode_sevenths,
+        "keySevenths": key_sevenths, "keyChord": key_chord, "progressions": progressions, "voices": py_voices,
+        "guideTones": guide_tones, "guideSteps": guide_steps, "tensionNames": tension_names, "tensions": tensions,
+        "upper": upper, "bluesBars": blues_bars, "blueNotes": blue_notes, "gollin": gollin, "seventhFlips": seventh_flips,
+    }
+
+
+def shape_checks(report, got, want):
+    """Chords of any shape: theory.js's port of hearsight/shapes.py and triads.voices, steps_apart, largest_apart against
+    the Python and Shapes.lean's tables."""
+    report("each shape's distances, footprint on the Tonnetz, triangles, other sides, ringed notes, mirror twin, the "
+           "chords of the same notes and the triads in it on C (shapes.tones, footprint, triangles, lines, ringed, twin, "
+           "same_notes, triads_in)", got["shapeRows"], want["shapeRows"])
+    lean = spec_rows("shapes.tsv")
+    if lean is not None:
+        report("the shapes (shapes.tsv)", got["shapeRows"], ["\t".join(row) for row in lean])
+    report("every chord of every shape: its names, notes, the chords of the same notes, the triads in it, the shape "
+           "turned over (shapes.name, notes, same_notes, triads_in, turned)", got["shapeAll"], want["shapeAll"])
+    report("each shape on every 5th root in the 12 mirrors through C, its notes and its twin's chord (shapes.mirror, "
+           "mirror_chord)", got["shapeMirror"], want["shapeMirror"])
+    report("every set of up to six notes holding C, named from each of its notes (shapes.built)", got["built"], want["built"])
+    report("the 75 chords of four notes, each set of notes once (shapes.SEVENTHS)", [got["sevenths"]], want["sevenths"])
+    report("the notes kept, the half steps and the voice that moves most between the 5,625 pairs of chords of four notes "
+           "(shapes.change, triads.steps_apart, largest_apart)", got["shapeChange"], want["shapeChange"])
+    lean = spec_rows("shapechange.tsv")
+    if lean is not None:
+        report("changing a chord of four notes (shapechange.tsv)", got["shapeChange"], ["\t".join(row) for row in lean])
+    report("the 74 others seen from each chord of four notes, with the voices that move (shapes.changes, triads.voices)",
+           got["shapeChanges"], want["shapeChanges"])
+    report("the 74 others grouped nearest first under each measure (shapes.ranked)", got["shapeRanked"], want["shapeRanked"])
+    report("the chords one and two half steps away, one voice each (shapes.neighbours)", got["neighbours"], want["neighbours"])
+    report("the chord of four notes holding each four-note chord's notes (shapes.canonical)", got["canonical"], want["canonical"])
+    report("the notes added to each triad that make a chord of four notes, and its flips' unions (shapes.added, "
+           "flip_union)", got["shapeTriads"], want["shapeTriads"])
+    lean = spec_rows("shapetriads.tsv")
+    if lean is not None:
+        report("triads inside sevenths (shapetriads.tsv)", [
+            "\t".join([g.split("\t")[0], *(u.split("=")[1] for u in g.split("\t")[1:])]) for g in got["shapeTriads"]],
+            ["\t".join(row[2:]) for row in lean])
+    report("the sevenths of the 7 modes (shapes.sevenths)", got["modeSevenths"], want["modeSevenths"])
+    lean = spec_rows("modesevenths.tsv")
+    if lean is not None:
+        report("the sevenths of the modes (modesevenths.tsv)", got["modeSevenths"], [row[1] for row in lean])
+    report("the sevenths of the 7 modes on the 12 home notes, their numerals and borrowing (shapes.key_sevenths)",
+           got["keySevenths"], want["keySevenths"])
+    report("the 75 chords of four notes read in the 7 modes on C, D and F♯: numeral and borrowing (shapes.key_chord, "
+           "modes.borrowing_notes)", got["keyChord"], want["keyChord"])
+    report("the progressions and forms of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
+           "(shapes.progression, steps)", got["progressions"], want["progressions"])
+    report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"], want["guideTones"])
+    report("the guide tones' voices through the Jazz tab's progressions on the 12 home notes (shapes.guide_steps)",
+           got["guideSteps"], want["guideSteps"])
+    report("the names of the tensions above a root (shapes.TENSION_NAMES)", [got["tensionNames"]], want["tensionNames"])
+    report("every chord's tensions and avoid notes in the 7 modes on C, D and F♯ (shapes.key_tensions)", got["tensions"],
+           want["tensions"])
+    report("the nine upper structures over the dominant seventh on the 12 roots (shapes.upper_structures)", got["upper"],
+           want["upper"])
+    report("the Blues tab's twelve-bar forms on the 12 home notes (shapes.blues_bars)", got["bluesBars"], want["bluesBars"])
+    report("both blues scales on C, D and F♯ over every chord, each note's name and role (shapes.blue_notes)", got["blueNotes"],
+           want["blueNotes"])
+    report("Gollin's lattice: the note and the two tetrahedra at 64 points from the 12 notes (shapes.gollin_note, gollin_chord)",
+           got["gollin"], want["gollin"])
+    report("the 7 and ø7 sharing three, then two notes with every chord (shapes.seventh_flips)", got["seventhFlips"],
+           want["seventhFlips"])
     report("from each three- and four-note shape on C to every shape on every 5th root: the half steps, the voice that "
-           "moves most, the voices and the pairings (triads.steps_apart, largest_apart, voices, pairings)", got["voices"], py_voices)
+           "moves most, the voices and the pairings (triads.steps_apart, largest_apart, voices, pairings)", got["voices"], want["voices"])
 
 
 # The clocks whose one-octave regions are listed whole: the Tonnetz layout's steps on 12 notes, steps 2 and 1 on 7
@@ -731,58 +797,73 @@ def regions_sent():
             "spec": spec, "bases": REGION_BASES}
 
 
-def region_checks(report, got, sent):
-    """The one-octave regions: theory.js's port of hearsight/regions.py against the Python, on the cases sent."""
+def _want_regions(sent):
+    """Python expected outputs for region_checks, computed in a worker process."""
     pads_text = lambda cells: " ".join(f"{a},{b}" for a, b in sorted(cells))  # noqa: E731
     swaps_text = lambda found: " ".join(f"{p[0]},{p[1]}>{q[0]},{q[1]}" for p, q in found)  # noqa: E731
     touch = json.dumps({t: [list(p) for p in ps] for t, ps in regions.TOUCH.items()}, separators=(",", ":"))
     counts = json.dumps({t: len(listed_regions(pads.STEPS["tonnetz"], t, 12)) for t in ("thirds", "pads")}, separators=(",", ":"))
-    report("the touching pads, the block, the device's pads as seen, in the order of pads.WINDOW turned, and the counts "
-           "on 12 notes (regions.TOUCH, BLOCK, SEEN; REGION_COUNTS: the lengths of regions.regions)", got["regionTables"],
-           [touch, pads_text(regions.BLOCK), " ".join(f"{a},{b}" for a, b in map(pads.turn, pads.WINDOW)), counts])
-    for (steps, touching, n), listed in zip(sent["lists"], got["regionLists"], strict=True):
-        report(f"every one-octave region with steps {steps} on {n} notes, touching by {touching} (regions.regions)",
-               listed, [pads_text(c) for c in listed_regions(tuple(steps), touching, n)])
-    want = []
+    region_tables = [touch, pads_text(regions.BLOCK), " ".join(f"{a},{b}" for a, b in map(pads.turn, pads.WINDOW)), counts]
+    listed_lists = [[pads_text(c) for c in listed_regions(tuple(steps), touching, n)] for steps, touching, n in sent["lists"]]
+    want_rows = []
     for cells, placed, steps, touching, n, moved in sent["regions"]:
-        steps, cells = tuple(steps), [tuple(p) for p in cells]
-        found = regions.swaps(cells, steps, touching, n)
-        want.append("\t".join(map(str, [
-            str(regions.is_region(cells, steps, touching, n)).lower(),
-            str(regions.is_region(cells, pads.STEPS["exquis"], touching, n)).lower(),
-            str(regions.connected(cells, touching)).lower(), swaps_text(found),
-            " | ".join(pads_text(regions.swap(cells, p, q)) for p, q in found), regions.width(cells, touching),
+        steps_t, cells_t = tuple(steps), [tuple(p) for p in cells]
+        found = regions.swaps(cells_t, steps_t, touching, n)
+        want_rows.append("\t".join(map(str, [
+            str(regions.is_region(cells_t, steps_t, touching, n)).lower(),
+            str(regions.is_region(cells_t, pads.STEPS["exquis"], touching, n)).lower(),
+            str(regions.connected(cells_t, touching)).lower(), swaps_text(found),
+            " | ".join(pads_text(regions.swap(cells_t, p, q)) for p, q in found), regions.width(cells_t, touching),
             " ".join(f"{a},{b}:{str(up).lower()}:{a},{b} {a + 1},{b - 1} {a + 1 if up else a},{b if up else b - 1}"
-                     for (a, b), up in regions.triangles(cells)),
+                     for (a, b), up in regions.triangles(cells_t)),
             pads_text(regions.at_corner(map(tuple, moved))), pads_text(regions.at_corner(map(tuple, moved))),
-            ",".join(str(regions.note_at(steps, tuple(p), n)) for p in moved),
-            swaps_text(regions.swaps([tuple(p) for p in placed], steps, touching, n, regions.SEEN)) if placed else "-"])))
-    report(f"on {len(want)} regions: isRegion (in both layouts), padsConnected, regionSwaps, regionSwap after each, "
-           "regionWidth, padTriangles, atCorner and shapeKey of a moved copy, noteAt, regionSwaps on the device's pads "
-           "after placing (regions.is_region, connected, swaps, swap, width, triangles, at_corner, note_at, placements)",
-           got["regionRows"], want, lambda i: f"{sent['regions'][i][3]}, {pads_text(sent['regions'][i][0])}")
+            ",".join(str(regions.note_at(steps_t, tuple(p), n)) for p in moved),
+            swaps_text(regions.swaps([tuple(p) for p in placed], steps_t, touching, n, regions.SEEN)) if placed else "-"])))
     others = sent["others"]
-    report("the block and a row of 7, and sets that are not regions: a repeated note, two pieces, too few pads, none "
-           "(regions.is_region, connected)", got["notRegions"],
-           [f"{str(regions.is_region([tuple(p) for p in c], tuple(s), t, n)).lower()}\t"
-            f"{str(regions.connected([tuple(p) for p in c], t)).lower()}" for c, s, t, n in others],
-           lambda i: pads_text(others[i][0]))
+    want_not = [f"{str(regions.is_region([tuple(p) for p in c], tuple(s), t, n)).lower()}\t"
+                f"{str(regions.connected([tuple(p) for p in c], t)).lower()}" for c, s, t, n in others]
     patch = lambda cells: [(a - 5 + len(cells) % 3, b - 5) for a in range(11) for b in range(11)]  # noqa: E731
 
     def copies(cells, steps, n):
-        cells = [tuple(p) for p in cells]
+        cells_t = [tuple(p) for p in cells]
         out = []
-        for p in patch(cells):
+        for p in patch(cells_t):
             try:
-                out.append("{},{}".format(*regions.copy_of(cells, tuple(steps), p, n)))
+                out.append("{},{}".format(*regions.copy_of(cells_t, tuple(steps), p, n)))
             except ValueError:
                 out.append("-")
         return " ".join(out)
     sets = [(c, s, n) for c, _, s, _, n, _ in sent["regions"]] + [(c, s, n) for c, s, _, n in others]
+    want_copies = [copies(*x) for x in sets]
+    want_bases = [" ".join(f"{a},{b}" for a, b in regions.period_basis(tuple(s), n)) for s, n in sent["bases"]]
+    return {
+        "regionTables": region_tables, "listedLists": listed_lists, "regionRows": want_rows,
+        "notRegions": want_not, "regionCopies": want_copies, "periodBases": want_bases,
+    }
+
+
+def region_checks(report, got, sent, want):
+    """The one-octave regions: theory.js's port of hearsight/regions.py against the Python, on the cases sent."""
+    pads_text = lambda cells: " ".join(f"{a},{b}" for a, b in sorted(cells))  # noqa: E731
+    report("the touching pads, the block, the device's pads as seen, in the order of pads.WINDOW turned, and the counts "
+           "on 12 notes (regions.TOUCH, BLOCK, SEEN; REGION_COUNTS: the lengths of regions.regions)", got["regionTables"],
+           want["regionTables"])
+    for (steps, touching, n), listed, expected in zip(sent["lists"], got["regionLists"], want["listedLists"], strict=True):
+        report(f"every one-octave region with steps {steps} on {n} notes, touching by {touching} (regions.regions)",
+               listed, expected)
+    report(f"on {len(want['regionRows'])} regions: isRegion (in both layouts), padsConnected, regionSwaps, regionSwap after each, "
+           "regionWidth, padTriangles, atCorner and shapeKey of a moved copy, noteAt, regionSwaps on the device's pads "
+           "after placing (regions.is_region, connected, swaps, swap, width, triangles, at_corner, note_at, placements)",
+           got["regionRows"], want["regionRows"], lambda i: f"{sent['regions'][i][3]}, {pads_text(sent['regions'][i][0])}")
+    others = sent["others"]
+    report("the block and a row of 7, and sets that are not regions: a repeated note, two pieces, too few pads, none "
+           "(regions.is_region, connected)", got["notRegions"], want["notRegions"],
+           lambda i: pads_text(others[i][0]))
+    sets = [(c, s, n) for c, _, s, _, n, _ in sent["regions"]] + [(c, s, n) for c, s, _, n in others]
     report(f"the copy holding each of 121 pads, for {len(sets)} sets, regions or not (regions.copy_of: padCopy)",
-           got["regionCopies"], [copies(*x) for x in sets], lambda i: pads_text(sets[i][0]))
+           got["regionCopies"], want["regionCopies"], lambda i: pads_text(sets[i][0]))
     report("the periods' basis on clocks of 1 to 24 notes (regions.period_basis: periodBasis)", got["periodBases"],
-           [" ".join(f"{a},{b}" for a, b in regions.period_basis(tuple(s), n)) for s, n in sent["bases"]], lambda i: str(sent["bases"][i]))
+           want["periodBases"], lambda i: str(sent["bases"][i]))
     lean = spec_rows("octaveregions.tsv")
     if lean is not None:
         report("every region on 12 notes (steps 4 and 3) and on 7 (2 and 1), both touchings: its swaps, width and "
@@ -1098,6 +1179,141 @@ def chart_of_tones(text, by_tones):
     return out
 
 
+# The port of waiting.py on the cases sent: {path, pairs: [[y, x, key, clock, pop]], piles: [[chords, key, clock, pop]],
+# loops: [[loop, clock, pop]], names: [place], twelve: [semitones]}
+WAITING_DRIVER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { path, pairs, piles, loops, names, twelve, nexts, spelled, qualities, pitches } = JSON.parse(input);
+  const T = require(path);
+  const ch = (c) => ({ place: c[0], family: c[1], seventh: c[2] }), ky = (k) => ({ tonic: k[0], mode: k[1] });
+  const txt = (p) => p.map((c) => c.place + c.family + c.seventh).join(" ");
+  process.stdout.write(JSON.stringify({
+    pairs: pairs.map(([y, x, k, cl, pop]) => [T.waitDep(ch(y), ch(x), ky(k), cl, pop) ?? "-", T.waitEnding(ch(y), ch(x), ky(k), cl) ?? "-"]),
+    piles: piles.map(([cs, k, cl, pop]) => T.waitPile(cs.map(ch), ky(k), cl, pop).map((p) => txt(p) + "/" + T.waitCount(p, ky(k), cl)).join(" | ")),
+    loops: loops.map(([lp, cl, pop]) => { const [k, sc] = T.waitHome(lp.map(ch), cl, pop, 0);
+      return [k.tonic + " " + k.mode + " " + sc, T.waitRing(lp.map(ch), k, cl, pop).map((w) => w ?? "-").join(",")]; }),
+    names: names.map(T.placeName), twelve: twelve.map(T.placeOf), spelled: spelled.map(T.placeOfName),
+    qualities: qualities.map(([r, ts]) => { const c = T.waitChordOf(r, ts); return c ? txt([c]) + ">" + T.waitQuality(c) : "-"; }),
+    pitches: pitches.map(([p, cl]) => T.clockSemitones(p, cl).toFixed(9)),
+    nexts: nexts.map(([cs, k, cl, pop]) => { const p = T.waitPile(cs.map(ch), ky(k), cl, pop).at(-1), got = T.nextChords(p, ky(k), cl, pop);
+      return [txt(T.waitCandidates(ky(k), cl)), ...["resolve", "prolong", "tension", "home"].map((g) => got[g].map((it) => txt(it.chords) + "/" + it.why + "/" + it.waits).join(" | "))]; }),
+  }));
+});
+"""
+
+
+def check_waiting(node, report):
+    """waiting.py and its port in theory.js on drawn chords, progressions and loops, on 12, 19 and 31 notes."""
+    w = waiting
+    rng = random.Random(7)
+    kinds = [("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", ""), ("min", "m7"), ("dim", ""), ("dim", "ø7"), ("dim", "°7")]
+    draw = lambda: (rng.randint(-7, 7), *rng.choice(kinds))  # noqa: E731
+    keys = [(0, m) for m in w.MODES] + [(-3, "major"), (3, "minor"), (6, "dorian")]
+    clocks = [[c.n, c.g] for c in w.CLOCKS.values()]
+    C = lambda t: w.Chord(t[0], t[1], t[2])  # noqa: E731
+    K = lambda k: w.Key(k[0], k[1])  # noqa: E731
+    Cl = lambda c: w.Clock(c[0], c[1])  # noqa: E731
+    pairs = [[draw(), draw(), rng.choice(keys), cl, pop] for cl in clocks for pop in (False, True) for _ in range(1500)]
+    piles = [[[draw() for _ in range(rng.randint(1, 10))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(300)]
+    loops = [[[draw() for _ in range(rng.randint(2, 6))], cl, rng.random() < 0.5] for cl in clocks for _ in range(60)]
+    names, twelve = list(range(-21, 22)), list(range(12))
+    spelled = [w.name(p) for p in names]
+    qualities = [[r, [int(i) for i in chord_moves.tones(q)]] for q in every_quality() for r in ("C", "F♯", "B♭", "E", "D♭", "G", "A♯", "C♭", "E♯")]
+    pitches = [[p, cl] for p in range(-20, 21) for cl in clocks]
+    nexts = [[[draw() for _ in range(rng.randint(1, 5))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(40)]
+    done = subprocess.run([node, "-e", WAITING_DRIVER], input=json.dumps({"path": str(THEORY), "pairs": pairs, "piles": piles,
+                          "loops": loops, "names": names, "twelve": twelve,
+                          "nexts": nexts, "spelled": spelled, "qualities": qualities, "pitches": pitches}, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        print(f"FAIL the port of waiting.py in Node (code {done.returncode}): {done.stderr.strip()[-800:]}")
+        report.failed += 1
+        return
+    got = json.loads(done.stdout)
+    txt = lambda p: " ".join(f"{c.place}{c.family}{c.seventh}" for c in p)  # noqa: E731
+    report("waitDep and waitEnding on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending)",
+           got["pairs"], [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-"]
+                          for y, x, k, cl, pop in pairs])
+    report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"],
+           [" | ".join(f"{txt(p)}/{w.waiting(p, K(k), Cl(cl))}" for p in w.pile([C(c) for c in cs], K(k), Cl(cl), pop))
+            for cs, k, cl, pop in piles])
+    want_loops = []
+    for lp, cl, pop in loops:
+        k, sc = w.home([C(c) for c in lp], Cl(cl), pop, 0)
+        want_loops.append([f"{k.tonic} {k.mode} {sc:g}", ",".join(r or "-" for r in w.ring([C(c) for c in lp], k, Cl(cl), pop))])
+    report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)",
+           got["loops"], want_loops)
+    report("placeName, placeOf and placeOfName (waiting.name, place_of, place_of_name)", [got["names"], got["twelve"], got["spelled"]],
+           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names])
+    report("waitChordOf and waitQuality on every quality of the tables on 9 roots (waiting.chord_of, QUALITY)", got["qualities"],
+           [(lambda c: f"{txt([c])}>{w.QUALITY[(c.family, c.seventh)]}" if c else "-")(w.chord_of(r, ts)) for r, ts in qualities])
+    report("clockSemitones (waiting.semitones)", got["pitches"], [f"{w.semitones(p, Cl(cl)):.9f}" for p, cl in pitches])
+    want_next = []
+    for cs, k, cl, pop in nexts:
+        p = w.pile([C(c) for c in cs], K(k), Cl(cl), pop)[-1]
+        nx = w.next_chords(p, K(k), Cl(cl), pop)
+        want_next.append([txt(w.candidates(K(k), Cl(cl)))] + [" | ".join(f"{txt(ch)}/{why}/{n}" for ch, why, n in nx[g])
+                                                              for g in ("resolve", "prolong", "tension", "home")])
+    report("waitCandidates and nextChords (resolve, prolong, tension, wayHome) after 120 drawn progressions (waiting.candidates, next_chords)",
+           got["nexts"], want_next)
+
+
+# The port of harmony_tree.py on the cases sent: {path, cases: [[chords (null: unread), beats, bar, key, clock, pop, costs]]}
+TREE_DRIVER = r"""
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => { input += c; });
+process.stdin.on("end", () => {
+  const { path, cases } = JSON.parse(input);
+  const T = require(path);
+  const ch = (c) => (c ? { place: c[0], family: c[1], seventh: c[2] } : null);
+  process.stdout.write(JSON.stringify(cases.map(([cs, beats, bar, k, cl, pop, costs]) => {
+    const strong = T.treeStrengths(beats, bar), names = cs.map((c, i) => "c" + i);
+    const ts = T.harmonyTrees(cs.map(ch), strong, { tonic: k[0], mode: k[1] }, cl, pop, costs ?? undefined);
+    return [strong.join(","), ...ts.map((t) => T.treeText(t, names) + " " + t.cost.toFixed(9) + " "
+      + T.treeParts(t).map((p) => p.why ?? "-").join(","))];
+  })));
+});
+"""
+
+
+def check_tree(node, report):
+    """harmony_tree.py and its port in theory.js on drawn sequences (some chords unread), lengths and costs, on 12,
+    19 and 31 notes."""
+    w, ht = waiting, harmony_tree
+    rng = random.Random(11)
+    kinds = [("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", ""), ("min", "m7"), ("dim", ""), ("dim", "ø7"), ("dim", "°7")]
+    draw = lambda: None if rng.random() < 0.08 else (rng.randint(-7, 7), *rng.choice(kinds))  # noqa: E731
+    keys = [(0, m) for m in w.MODES] + [(-3, "major"), (3, "minor")]
+    clocks = [[c.n, c.g] for c in w.CLOCKS.values()]
+    costs = [None, [1.0, 6.0, 0.0], [0.5, 3.0, 2.0], [1.0, 1.0, 1.0]]
+    cases = [[[draw() for _ in range(rng.randint(1, 12))], [], rng.choice([3, 4]), rng.choice(keys), cl, rng.random() < 0.3,
+              rng.choice(costs)] for cl in clocks for _ in range(150)]
+    for c in cases:
+        c[1] = [rng.choice([1, 2, 4, 8, 6]) for _ in c[0]]
+    sent = [[cs, beats, bar, k, cl, pop, None if co is None else dict(zip(("rule", "unexplained", "rhythm"), co))]
+            for cs, beats, bar, k, cl, pop, co in cases]
+    done = subprocess.run([node, "-e", TREE_DRIVER], input=json.dumps({"path": str(THEORY), "cases": sent}, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        print(f"FAIL the port of harmony_tree.py in Node (code {done.returncode}): {done.stderr.strip()[-800:]}")
+        report.failed += 1
+        return
+    want = []
+    for cs, beats, bar, k, cl, pop, co in cases:
+        strong = ht.strengths([Fraction(b) for b in beats], Fraction(bar))
+        chords = [None if c is None else w.Chord(c[0], c[1], c[2]) for c in cs]
+        names = [f"c{i}" for i in range(len(cs))]
+        got = ht.trees(chords, strong, w.Key(k[0], k[1]), w.Clock(cl[0], cl[1]), pop, ht.Costs() if co is None else ht.Costs(*co))
+        want.append([",".join(map(str, strong))] + [f"{t.text(names)} {t.cost:.9f} " + ",".join(p.why or "-" for p in t.parts())
+                                                    for t in got])
+    report("treeStrengths and harmonyTrees (the 3 cheapest, their costs and rules) on 450 drawn sequences, on 12, 19 and 31 "
+           "notes (harmony_tree.strengths, trees)", json.loads(done.stdout), want)
+
+
 def check_applied(node, report, var_cases, chain_charts):
     """The port of the applied chords against moves.py and the spec's tables (applied.tsv, appliedcharts.tsv,
     appliedminor.tsv, across.tsv)."""
@@ -1180,6 +1396,233 @@ def check_applied(node, report, var_cases, chain_charts):
                [row[first:first + 2] for row in lean], lambda i: " ".join(lean[i][:first]))
 
 
+def _run_driver(node, script, payload, label):
+    done = subprocess.run([node, "-e", script], input=json.dumps(payload, ensure_ascii=False), capture_output=True, text=True,
+                          encoding="utf-8", cwd=ROOT)
+    return done.returncode, done.stdout, done.stderr, label
+
+
+def _want_loops_orders():
+    roots = list(itertools.product(NOTES, repeat=4))
+    want_shapes = []
+    for four in roots:
+        sh = ls.shape([(r, 1) for r in four])
+        want_shapes.append("\t".join([sh["kind"], sh["name"], ",".join(sh["roles"]), ",".join(map(str, sh["anchors"])), ls.label(sh)])
+                           if sh else "none\t\t\t\t")
+    want_orders = [",".join(map(str, ls.pairings(list(four)))) + "\t" + "|".join(",".join(map(str, o)) for o in ls.reorderings(list(four)))
+                   for four in roots]
+    return roots, want_shapes, want_orders
+
+
+def _want_readings(pool):
+    return [reading_text(modes.reading(loop, PitchClass(h), modes.BRIGHTNESS[b])) for b, h, loop in pool]
+
+
+def _want_degrees_scales(scales_, names):
+    want_deg = []
+    for t in (0, 7):
+        for s in scales_:
+            notes = [up(PitchClass(x), t) for x in s]
+            tonic = PitchClass(t)
+            want_deg.append("\t".join([",".join(theory.degree(up(tonic, d), tonic, notes) for d in NOTES),
+                                       *(",".join(theory.numeral(up(tonic, d), TRIAD_QUALITY[k], tonic, notes) for d in NOTES) for k in KINDS)]))
+    want_st = [" ".join(f"{between(PitchClass(t), r)}:{k}" for r, k in theory.scale_triads(PitchClass(t), [up(PitchClass(x), t) for x in s]))
+               for t in (0, 7) for s in scales_]
+    want_sn = [scales.named(PitchClass(t), [up(PitchClass(x), t) for x in s]) or "none" for t in (0, 7) for s in scales_]
+    want_sym = [scales.symmetric_named(PitchClass(t), [up(PitchClass(x), t) for x in s]) or "none" for t in (0, 7) for s in scales_]
+    read_on = (0, 7, 8)
+    want_kr = [key_read(PitchClass(t), [up(PitchClass(x), t) for x in s], names) for t in read_on for s in scales_]
+    return want_deg, want_st, want_sn, want_sym, want_kr
+
+
+def _want_mixture_lines():
+    index = {m: i for i, m in enumerate(modes.BRIGHTNESS)}
+
+    def mix_row(loop, h, p):
+        x = modes.mixture(loop, PitchClass(h), modes.BRIGHTNESS[p])
+        return "\t".join([";".join(",".join(map(str, c)) for c in loop), str(h), str(p),
+                          ";".join(",".join(str(index[m]) for m in hd) for hd in x["held"]), ",".join(map(str, x["counts"])),
+                          ",".join(str(index[m]) for m in x["pure"]), str(index[x["mode"]]),
+                          ",".join("-" if b is None else str(b) for b in x["borrowed"]),
+                          ",".join("-" if m is None else str(index[m]) for m in x["source"])])
+
+    def line_row(loop, h, p):
+        x = modes.line_reading(loop, PitchClass(h), modes.BRIGHTNESS[p])
+        ks = modes.line_place([int(between(PitchClass(h), y)) for c in loop for y in c], inside=modes.mode_window(x["mode"]))
+        return "\t".join(map(str, (";".join(",".join(map(str, c)) for c in loop), h, p, x["low"],
+                                   ";".join(",".join("-" if k is None else str(k) for k in c) for c in x["chords"]),
+                                   x["span"][0], x["span"][1], sum(ks), len(ks), ",".join(str(index[m]) for m in x["fits"]),
+                                   index[x["mode"]], ",".join(f"{k}:{by}" for k, by in x["outside"]), int(x["supermode"]),
+                                   "-" if x["roots"] is None else f"{x['roots'][0]}:{x['roots'][1]}",
+                                   ",".join(f"{a}:{b}" for a, b in x["forms"]))))
+
+    all36 = [chord_notes(PitchClass(r), TRIAD_QUALITY[k]) for r in NOTES for k in ("maj", "min", "dim")]
+    py_mixture = [mix_row([a, b], 0, p) for a in all36 for b in all36 for p in range(7)]
+    py_mixture += [mix_row([shapes.notes(shapes.Chord(up(PitchClass(h), Interval(d)), sh)) for d, sh in cs], h, p)
+                   for _, cs in modes.MIXTURE_LOOPS for h in NOTES for p in range(7)]
+    py_line_reading = [line_row([a, b], 0, p) for a in all36 for b in all36 for p in range(7)]
+    py_line_reading += [line_row([shapes.notes(shapes.Chord(up(PitchClass(h), Interval(d)), sh)) for d, sh in cs], h, p)
+                        for _, cs in modes.MIXTURE_LOOPS for h in NOTES for p in range(7)]
+    return py_mixture, py_line_reading
+
+
+def _want_varied(var_cases):
+    want = []
+    for chart, minor, loop in var_cases:
+        found = variations.options(chart, minor, loop)
+        applied = " | ".join(f"{chart_text(v.chart)}/{','.join(map(str, v.changed))}"
+                             for v in (variations.apply(chart, o) for o in found))
+        want.append([options_text(found), applied, " | ".join(chart_text(r) for r in variations.rotations(chart))])
+    return want
+
+
+def _want_applied(charts, settings, words, kinds):
+    cm = chord_moves
+    want_rows = []
+    for c in charts:
+        chart = cm._chart_of(c)
+        spans = cm._merge([cm._seen(cm.HOME, x) for x in chart])
+        merged_str = ",".join(f"{a}-{b}" for _, a, b in spans)
+        for loop, minor in settings:
+            across = cm.applied_across(chart, cm.HOME, loop, minor)
+            want_rows.append([applied_text(cm.applied_by_chord(chart, cm.HOME, loop, minor)), applied_text(across),
+                              ",".join(map(str, cm.left_chords(across))), merged_str])
+    want_words = [applied_words_want(k, c, loop, minor) for k, c, loop, minor in words]
+    want_kinds = [[cm.applied_words(kind, t, over), cm.applied_mark(kind, t, over)] for kind, t, over in kinds]
+    return want_rows, want_words, want_kinds
+
+
+def _waiting_inputs():
+    w = waiting
+    rng = random.Random(7)
+    kinds = [("maj", ""), ("maj", "7"), ("maj", "maj7"), ("min", ""), ("min", "m7"), ("dim", ""), ("dim", "ø7"), ("dim", "°7")]
+    draw = lambda: (rng.randint(-7, 7), *rng.choice(kinds))  # noqa: E731
+    keys = [(0, m) for m in w.MODES] + [(-3, "major"), (3, "minor"), (6, "dorian")]
+    clocks = [[c.n, c.g] for c in w.CLOCKS.values()]
+    pairs = [[draw(), draw(), rng.choice(keys), cl, pop] for cl in clocks for pop in (False, True) for _ in range(1500)]
+    piles = [[[draw() for _ in range(rng.randint(1, 10))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(300)]
+    loops = [[[draw() for _ in range(rng.randint(2, 6))], cl, rng.random() < 0.5] for cl in clocks for _ in range(60)]
+    names, twelve = list(range(-21, 22)), list(range(12))
+    spelled = [w.name(p) for p in names]
+    qualities = [[r, [int(i) for i in chord_moves.tones(q)]] for q in every_quality() for r in ("C", "F♯", "B♭", "E", "D♭", "G", "A♯", "C♭", "E♯")]
+    pitches = [[p, cl] for p in range(-20, 21) for cl in clocks]
+    nexts = [[[draw() for _ in range(rng.randint(1, 5))], rng.choice(keys), cl, rng.random() < 0.5] for cl in clocks for _ in range(40)]
+    return {"pairs": pairs, "piles": piles, "loops": loops, "names": names, "twelve": twelve,
+            "nexts": nexts, "spelled": spelled, "qualities": qualities, "pitches": pitches}
+
+
+def _want_waiting(inp):
+    w = waiting
+    C = lambda t: w.Chord(t[0], t[1], t[2])  # noqa: E731
+    K = lambda k: w.Key(k[0], k[1])  # noqa: E731
+    Cl = lambda c: w.Clock(c[0], c[1])  # noqa: E731
+    txt = lambda p: " ".join(f"{c.place}{c.family}{c.seventh}" for c in p)  # noqa: E731
+    want_pairs = [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-"]
+                  for y, x, k, cl, pop in inp["pairs"]]
+    want_piles = [" | ".join(f"{txt(p)}/{w.waiting(p, K(k), Cl(cl))}" for p in w.pile([C(c) for c in cs], K(k), Cl(cl), pop))
+                  for cs, k, cl, pop in inp["piles"]]
+    want_loops = []
+    for lp, cl, pop in inp["loops"]:
+        k, sc = w.home([C(c) for c in lp], Cl(cl), pop, 0)
+        want_loops.append([f"{k.tonic} {k.mode} {sc:g}", ",".join(r or "-" for r in w.ring([C(c) for c in lp], k, Cl(cl), pop))])
+    want_qualities = [(lambda c: f"{txt([c])}>{w.QUALITY[(c.family, c.seventh)]}" if c else "-")(w.chord_of(r, ts))
+                      for r, ts in inp["qualities"]]
+    want_pitches = [f"{w.semitones(p, Cl(cl)):.9f}" for p, cl in inp["pitches"]]
+    want_next = []
+    for cs, k, cl, pop in inp["nexts"]:
+        p = w.pile([C(c) for c in cs], K(k), Cl(cl), pop)[-1]
+        nx = w.next_chords(p, K(k), Cl(cl), pop)
+        want_next.append([txt(w.candidates(K(k), Cl(cl)))] + [" | ".join(f"{txt(ch)}/{why}/{n}" for ch, why, n in nx[g])
+                                                              for g in ("resolve", "prolong", "tension", "home")])
+    return want_pairs, want_piles, want_loops, want_qualities, want_pitches, want_next
+
+
+def _report_waiting(report, got, inp, want):
+    w = waiting
+    want_pairs, want_piles, want_loops, want_qualities, want_pitches, want_next = want
+    names, twelve = inp["names"], inp["twelve"]
+    report("waitDep and waitEnding on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending)",
+           got["pairs"], want_pairs)
+    report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"], want_piles)
+    report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)", got["loops"], want_loops)
+    report("placeName, placeOf and placeOfName (waiting.name, place_of, place_of_name)", [got["names"], got["twelve"], got["spelled"]],
+           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names])
+    report("waitChordOf and waitQuality on every quality of the tables on 9 roots (waiting.chord_of, QUALITY)", got["qualities"], want_qualities)
+    report("clockSemitones (waiting.semitones)", got["pitches"], want_pitches)
+    report("waitCandidates and nextChords (resolve, prolong, tension, wayHome) after 120 drawn progressions (waiting.candidates, next_chords)",
+           got["nexts"], want_next)
+
+
+def _applied_inputs(var_cases, chain_charts):
+    cm = chord_moves
+    charts = applied_cases(var_cases, chain_charts)
+    settings = [(loop, minor) for minor in (False, True) for loop in (False, True)]
+    rows = [[as_data(c), loop, minor] for c in charts for loop, minor in settings]
+    words = []
+    for i, c in enumerate(charts):
+        k = i % len(NOTES)
+        loop, minor = settings[i % len(settings)]
+        words.append((k, c, loop, minor))
+    kinds = [[kind, target, over] for kind in cm.APPLIED_KINDS for target in ("F", "C7", "B♭m7♭5")
+             for over in ([], ["Dm7"], ["Dm7", "G7"])]
+    by_tones = {frozenset(int(i) for i in cm.tones(q)): q for q in every_quality()}
+    spec = {}
+    lean = spec_rows("applied.tsv")
+    if lean is not None:
+        spec["applied.tsv"] = (lean, [[[[int(ra), qa, (int(ra) + int(ba)) % 12],
+                                    [(int(ra) + int(d)) % 12, qb, (int(ra) + int(d) + int(bb)) % 12]], loop, False]
+                                  for qa, ra, ba, d, qb, bb, *_ in lean for loop in (False, True)])
+    for name, minor in (("appliedcharts.tsv", False), ("appliedminor.tsv", True)):
+        lean = spec_rows(name)
+        if lean is not None:
+            spec[name] = (lean, [[chart_of_tones(row[0], by_tones), loop, minor] for row in lean for loop in (False, True)])
+    lean = spec_rows("across.tsv")
+    if lean is not None:
+        spec["across.tsv"] = (lean, [[chart_of_tones(row[0], by_tones), loop, minor] for row in lean
+                                     for minor in (False, True) for loop in (False, True)])
+    all_rows = rows + [r for _, rs in spec.values() for r in rs]
+    request = {"path": str(THEORY), "rows": all_rows, "kinds": kinds,
+               "words": [{"chart": as_data(c), "loop": loop, "minor": minor,
+                          "names": {chord_text(x): cm.spelled(cm.KEYS[k], x) for x in c}} for k, c, loop, minor in words]}
+    return charts, settings, rows, words, kinds, spec, request
+
+
+def _report_applied(report, got, meta, want):
+    cm = chord_moves
+    charts, settings, rows, words, _, spec, _ = meta
+    want_rows, want_words, want_kinds = want
+    where = lambda i: f"{chart_text(charts[i // 4])} (loop {settings[i % 4][0]}, minor {settings[i % 4][1]})"  # noqa: E731
+    report(f"the applied chords on {len(charts)} charts, each as a line and a loop, the key major and minor ({len(rows)}): "
+           "the catalogue, the minor forms, the progressions, the guide's starts, 2,000 drawn for the variations, the "
+           "charts the chains reach, 2,000 drawn with applied chords: the one pass, the reading across, the chords left, "
+           "the held chords merged (moves.applied_by_chord, applied_across, left_chords, _merge)",
+           got["rows"][:len(rows)], want_rows, where)
+    report(f"the applied chords' words, marks and line of the chords left on the same {len(words)} charts, each in one "
+           "of the 12 keys, as a line or a loop, the key major or minor (moves.chord_applied_words, chord_left_words; "
+           "told minor, applied_words and applied_mark on applied_across)", got["words"], want_words,
+           lambda i: f"{cm.KEYS[words[i][0]]}, {chart_text(words[i][1])} (loop {words[i][2]}, minor {words[i][3]})")
+    report("each kind's words and mark, with no chord between, one and two (moves.applied_words, applied_mark)",
+           got["kinds"], want_kinds)
+    report("the chords between a chord and its target among 1, 2, 3 and 5 chords (moves._between)", got["between"],
+           [",".join(map(str, cm._between(i, to, n))) for n in (1, 2, 3, 5) for i in range(n) for to in range(n)])
+    at = len(rows)
+    for name, (lean, rs) in spec.items():
+        part = got["rows"][at:at + len(rs)]
+        at += len(rs)
+        if name == "across.tsv":
+            report(f"the reading across, as a line and a loop, the key major and minor (across.tsv, {len(lean)} rows)",
+                   [[part[4 * i + j][1] for j in range(4)] for i in range(len(lean))], [row[1:5] for row in lean],
+                   lambda i: lean[i][0])
+            continue
+        def kinds_only(text):
+            return ",".join(x.split(":")[0] for x in text.split(","))
+        first = 6 if name == "applied.tsv" else 1
+        report(f"the one pass{' on two chords' if name == 'applied.tsv' else ''}, as a line and a loop"
+               f"{', the key minor' if 'minor' in name else ''} ({name}, {len(lean)} rows)",
+               [[kinds_only(part[2 * i][0]), kinds_only(part[2 * i + 1][0])] for i in range(len(lean))],
+               [row[first:first + 2] for row in lean], lambda i: " ".join(lean[i][:first]))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -1187,7 +1630,8 @@ def main():
     ap.add_argument("--write", action="store_true", help="write the TABLES line of theory.js from the code first")
     args = ap.parse_args()
     source = THEORY.read_text(encoding="utf-8")
-    line = tables_line()
+    want_tables = tables()
+    line = tables_line(want_tables)
     if args.write:
         if not TABLES_LINE.search(source):
             sys.exit(f"{THEORY}: no line `export const TABLES = ...;`")
@@ -1222,13 +1666,45 @@ def main():
                          "chains": [{"key": key, "chart": as_data(chart), "minor": minor, "loop": loop, "picks": picks}
                                     for key, chart, minor, loop, picks in chains],
                          "names": names, "typed": typed_names(), "typedCharts": TYPED_CHARTS}
-    done = subprocess.run([node, "-e", DRIVER], input=json.dumps(request, ensure_ascii=False), capture_output=True, text=True,
-                          encoding="utf-8", cwd=ROOT)
-    if done.returncode:
-        print(f"FAIL theory.js in Node (code {done.returncode}): {done.stderr.strip()[-800:]}")
+
+    names_guide = guide_names()
+    waiting_inp = _waiting_inputs()
+    applied_meta = _applied_inputs(var_cases, reached)
+    lean_var = spec_rows("variations.tsv")
+    lean_vc = spec_rows("variationcharts.tsv")
+
+    jobs = int(os.environ.get("HEARSIGHT_JOBS") or min(8, os.cpu_count() or 1))
+    py_pool = ProcessPoolExecutor(max_workers=max(1, min(9, jobs)), mp_context=_mp_context())
+    py_shapes_f = py_pool.submit(_want_shapes)
+    py_regions_f = py_pool.submit(_want_regions, region_cases)
+    py_readings_f = py_pool.submit(_want_readings, pool)
+    py_mix_f = py_pool.submit(_want_mixture_lines)
+    py_deg_f = py_pool.submit(_want_degrees_scales, scales_, names_guide)
+    py_loops_f = py_pool.submit(_want_loops_orders)
+    py_var_f = py_pool.submit(_want_varied, var_cases)
+    py_app_f = py_pool.submit(_want_applied, applied_meta[0], applied_meta[1], applied_meta[3], applied_meta[4])
+    py_wait_f = py_pool.submit(_want_waiting, waiting_inp)
+
+    node_pool = ThreadPoolExecutor(max_workers=5)
+    driver_f = node_pool.submit(_run_driver, node, DRIVER, request, "theory.js")
+    applied_f = node_pool.submit(_run_driver, node, APPLIED_DRIVER, applied_meta[6], "the port of the applied chords")
+    waiting_f = node_pool.submit(_run_driver, node, WAITING_DRIVER, {"path": str(THEORY), **waiting_inp}, "the port of waiting.py")
+    var_spec_f = (node_pool.submit(_run_driver, node, OPTIONS_DRIVER, {
+        "path": str(THEORY), "applied": False,
+        "rows": [[spec_chart(given), False, False] for given, *_ in lean_var] + [[spec_chart(given), True, True] for given, *_ in lean_var],
+    }, "the port of variations.py") if lean_var is not None else None)
+    vc_spec_f = (node_pool.submit(_run_driver, node, OPTIONS_DRIVER, {
+        "path": str(THEORY), "applied": True,
+        "rows": [[spec_chart(given), minor == "true", loop == "true"] for given, minor, loop, *_ in lean_vc],
+    }, "the port of variations.py") if lean_vc is not None else None)
+
+    rc, stdout, stderr, label = driver_f.result()
+    if rc:
+        node_pool.shutdown(wait=False)
+        py_pool.shutdown(wait=False)
+        print(f"FAIL {label} in Node (code {rc}): {stderr.strip()[-800:]}")
         sys.exit(1)
-    got = json.loads(done.stdout)
-    want_tables = tables()
+    got = json.loads(stdout)
     report("TABLES as Node reads them", [got["tables"].get(k) for k in want_tables], list(want_tables.values()),
            lambda i: list(want_tables)[i])
 
@@ -1386,17 +1862,7 @@ def main():
            ["\t".join(",".join(modes.brighter(m, k) or "-" for k in (-7, -1, 0, 1, 3, 7)) for m in modes.BRIGHTNESS)])
     index = {m: i for i, m in enumerate(modes.BRIGHTNESS)}
 
-    def mix_row(loop, h, p):
-        x = modes.mixture(loop, PitchClass(h), modes.BRIGHTNESS[p])
-        return "\t".join([";".join(",".join(map(str, c)) for c in loop), str(h), str(p),
-                          ";".join(",".join(str(index[m]) for m in hd) for hd in x["held"]), ",".join(map(str, x["counts"])),
-                          ",".join(str(index[m]) for m in x["pure"]), str(index[x["mode"]]),
-                          ",".join("-" if b is None else str(b) for b in x["borrowed"]),
-                          ",".join("-" if m is None else str(index[m]) for m in x["source"])])
-    all36 = [chord_notes(PitchClass(r), TRIAD_QUALITY[k]) for r in NOTES for k in ("maj", "min", "dim")]
-    py_mixture = [mix_row([a, b], 0, p) for a in all36 for b in all36 for p in range(7)]
-    py_mixture += [mix_row([shapes.notes(shapes.Chord(up(PitchClass(h), Interval(d)), sh)) for d, sh in cs], h, p)
-                   for _, cs in modes.MIXTURE_LOOPS for h in NOTES for p in range(7)]
+    py_mixture, py_line_reading = py_mix_f.result()
     report("loops read as one mode or a mixture: every two of the 36 triads on C, the guide's loops on the 12 home notes, "
            "each preferring the 7 modes (modes.mixture)", got["mixture"], py_mixture)
     lean = spec_rows("mixture.tsv")
@@ -1412,6 +1878,7 @@ def main():
     lean = spec_rows("line.tsv")
     if lean is not None:
         report("positions on the line (line.tsv)", got["line"], ["\t".join(row) for row in lean])
+    index = {m: i for i, m in enumerate(modes.BRIGHTNESS)}
     py_line_set = []
     for s_ in range(4096):
         ds = [d for d in NOTES if s_ >> d & 1]
@@ -1424,18 +1891,6 @@ def main():
     if lean is not None:
         report("sets on the line (lineset.tsv)", got["lineSet"], ["\t".join(row) for row in lean])
 
-    def line_row(loop, h, p):
-        x = modes.line_reading(loop, PitchClass(h), modes.BRIGHTNESS[p])
-        ks = modes.line_place([int(between(PitchClass(h), y)) for c in loop for y in c], inside=modes.mode_window(x["mode"]))
-        return "\t".join(map(str, (";".join(",".join(map(str, c)) for c in loop), h, p, x["low"],
-                                   ";".join(",".join("-" if k is None else str(k) for k in c) for c in x["chords"]),
-                                   x["span"][0], x["span"][1], sum(ks), len(ks), ",".join(str(index[m]) for m in x["fits"]),
-                                   index[x["mode"]], ",".join(f"{k}:{by}" for k, by in x["outside"]), int(x["supermode"]),
-                                   "-" if x["roots"] is None else f"{x['roots'][0]}:{x['roots'][1]}",
-                                   ",".join(f"{a}:{b}" for a, b in x["forms"]))))
-    py_line_reading = [line_row([a, b], 0, p) for a in all36 for b in all36 for p in range(7)]
-    py_line_reading += [line_row([shapes.notes(shapes.Chord(up(PitchClass(h), Interval(d)), sh)) for d, sh in cs], h, p)
-                        for _, cs in modes.MIXTURE_LOOPS for h in NOTES for p in range(7)]
     report("loops on the line of fifths: every two of the 36 triads on C, the guide's loops on the 12 home notes, each "
            "preferring the 7 modes (modes.line_reading)", got["lineReading"], py_line_reading)
     lean = spec_rows("linereading.tsv")
@@ -1453,11 +1908,12 @@ def main():
     keys24 = [(PitchClass(t), m) for t in NOTES for m in (False, True)]
     opt = lambda v: "-" if v is None else str(v)
     report("how near another key is, for the 24 x 24 pairs of keys: the window's move on the line, the notes shared, "
-           "Lerdahl's printed distance, the correlation Cohn quotes (modes.key_move, shared_notes, lerdahl_distance, "
-           "kk_correlation)", got["keyNear"],
+           "Lerdahl's printed distance, the correlation Cohn quotes, the pivot chords (modes.key_move, shared_notes, "
+           "lerdahl_distance, kk_correlation, shared_chords)", got["keyNear"],
            ["\t".join([str(int(h)), str(hm).lower(), str(int(t)), str(m).lower(), str(modes.key_move(h, hm, t, m)),
                        str(modes.shared_notes(h, hm, t, m)), opt(modes.lerdahl_distance(h, hm, t, m)),
-                       opt(modes.kk_correlation(h, hm, t, m))]) for h, hm in keys24 for t, m in keys24])
+                       opt(modes.kk_correlation(h, hm, t, m)),
+                       " ".join(f"{int(r)}:{k}" for r, k in modes.shared_chords(h, hm, t, m))]) for h, hm in keys24 for t, m in keys24])
     lean = spec_rows("keynear.tsv")
     if lean is not None:
         report("how near another key is (keynear.tsv)", got["keyNear"], ["\t".join(row) for row in lean])
@@ -1500,7 +1956,7 @@ def main():
            [",".join(change_text(c) for c in triads.changes(t)) for t in triads.TRIADS])
     report("the 23 others grouped nearest first under each measure (triads.ranked)", got["ranked"],
            ["|".join(",".join(item(c.triad) for c in g) for g in triads.ranked(t, m)) for m in triads.MEASURES for t in triads.TRIADS])
-    shape_checks(report, got, item, vl)
+    shape_checks(report, got, py_shapes_f.result())
 
     def octa_item(c):
         return f"{c.low}:dim7" if isinstance(c, triads.Diminished) else item(c)
@@ -1578,13 +2034,8 @@ def main():
     lean = spec_rows("strong.tsv")
     if lean is not None:
         report("strong root moves (strong.tsv)", got["strong"], [row[2] for row in lean])
-    roots = list(itertools.product(NOTES, repeat=4))
-    want = []
-    for four in roots:
-        sh = ls.shape([(r, 1) for r in four])
-        want.append("\t".join([sh["kind"], sh["name"], ",".join(sh["roles"]), ",".join(map(str, sh["anchors"])), ls.label(sh)])
-                    if sh else "none\t\t\t\t")
-    report("the shape of every loop of four roots (loop_shape.shape, label)", got["shapes"], want,
+    roots, want_shapes, want_orders = py_loops_f.result()
+    report("the shape of every loop of four roots (loop_shape.shape, label)", got["shapes"], want_shapes,
            lambda i: " ".join(SHARP_NAMES[r] for r in roots[i]))
     lean = spec_rows("loops.tsv")
     if lean is not None:
@@ -1592,8 +2043,7 @@ def main():
                ["\t".join(row[4:]) for row in lean], lambda i: " ".join(lean[i][:4]))
 
     report("the pairings and the three loops of every four roots (loop_shape.pairings, reorderings)", got["orders"],
-           [",".join(map(str, ls.pairings(list(four)))) + "\t" + "|".join(",".join(map(str, o)) for o in ls.reorderings(list(four)))
-            for four in roots], lambda i: " ".join(SHARP_NAMES[r] for r in roots[i]))
+           want_orders, lambda i: " ".join(SHARP_NAMES[r] for r in roots[i]))
     lean = spec_rows("orders.tsv")
     if lean is not None:
         report("the pairings and the three loops of every four roots (orders.tsv)", got["orders"],
@@ -1632,31 +2082,22 @@ def main():
     report("the modes that fit each set of notes, on C and D (modes.fits)", got["fits"],
            [",".join(modes.fits([up(PitchClass(x), h) for x in s], PitchClass(h))) for h in (0, 2) for s in scales_])
     report("readings of the loops of ten chords of each mode on D (modes.reading)", got["readings"][:len(pool)],
-           [reading_text(modes.reading(loop, PitchClass(h), modes.BRIGHTNESS[b])) for b, h, loop in pool],
-           lambda i: f"{modes.BRIGHTNESS[pool[i][0]]}, {pool[i][2]}")
+           py_readings_f.result(), lambda i: f"{modes.BRIGHTNESS[pool[i][0]]}, {pool[i][2]}")
     if spec_readings is not None:
         report("readings of the spec's pool (readings.tsv)", got["readings"][len(pool):],
                ["\t".join(row[3:]) for row in spec_readings], lambda i: " ".join(spec_readings[i][:3]))
 
     # degrees, numerals, the triads of a scale
-    want = []
-    for t in (0, 7):
-        for s in scales_:
-            notes = [up(PitchClass(x), t) for x in s]
-            tonic = PitchClass(t)
-            want.append("\t".join([",".join(theory.degree(up(tonic, d), tonic, notes) for d in NOTES),
-                                   *(",".join(theory.numeral(up(tonic, d), TRIAD_QUALITY[k], tonic, notes) for d in NOTES) for k in KINDS)]))
+    want_deg, want_st, want_sn, want_sym, want_kr = py_deg_f.result()
     where = lambda i: f"{SHARP_NAMES[(0, 7)[i // len(scales_)]]}, scale {scales_[i % len(scales_)]}"  # noqa: E731
-    report("degree and the numerals of the four triads, 4096 scales on C and G (theory.py)", got["degrees"], want, where)
+    report("degree and the numerals of the four triads, 4096 scales on C and G (theory.py)", got["degrees"], want_deg, where)
     lean = spec_rows("degrees.tsv")
     if lean is not None:
         by_scale = {row[0]: "\t".join(row[1:]) for row in lean}
         report("degree and numeral of a major chord, 4096 scales on C (degrees.tsv)",
                ["\t".join(row.split("\t")[:2]) for row in got["degrees"][:len(scales_)]],
                [by_scale.get(",".join(map(str, s)), "missing") for s in scales_], where)
-    report("the triads of 4096 scales on C and G (theory.scale_triads)", got["scaleTriads"],
-           [" ".join(f"{between(PitchClass(t), r)}:{k}" for r, k in theory.scale_triads(PitchClass(t), [up(PitchClass(x), t) for x in s]))
-            for t in (0, 7) for s in scales_], where)
+    report("the triads of 4096 scales on C and G (theory.scale_triads)", got["scaleTriads"], want_st, where)
     lean = spec_rows("scaletriads.tsv")
     if lean is not None:
         by_scale = {row[0]: row[1] for row in lean}
@@ -1665,7 +2106,7 @@ def main():
                [by_scale.get(",".join(map(str, scales_[i])), "missing") for i in held], lambda j: scales_[held[j]])
 
     # keys and pads
-    names = guide_names()
+    names = names_guide
     shown = shown_keys()
     report("the chords listed with each scale shown, in a minor and a major key, on the 12 tonics (modes.key_triads)",
            got["keyChords"], [" ".join(f"{r}:{k}" for r, k in modes.key_triads(PitchClass(t), s, added)) for t, s, added in shown],
@@ -1689,33 +2130,41 @@ def main():
     report("the 84 keys handed to the on-screen Exquis", [json.loads(k) for k in got["keys"]],
            [{"tonic": t, "scale": [int(up(PitchClass(t), d)) for d in modes.steps(m)], "names": names[m][t],
              "label": f"{names[m][t][t]} {m}"} for m in modes.BRIGHTNESS for t in NOTES])
-    report("the name of each set of notes as a scale, 4096 on C and G (scales.named)", got["scaleNames"],
-           [scales.named(PitchClass(t), [up(PitchClass(x), t) for x in s]) or "none" for t in (0, 7) for s in scales_], where)
-    report("the symmetric scale each set of notes makes, 4096 on C and G (scales.symmetric_named)", got["symmetricNames"],
-           [scales.symmetric_named(PitchClass(t), [up(PitchClass(x), t) for x in s]) or "none" for t in (0, 7) for s in scales_], where)
+    report("the name of each set of notes as a scale, 4096 on C and G (scales.named)", got["scaleNames"], want_sn, where)
+    report("the symmetric scale each set of notes makes, 4096 on C and G (scales.symmetric_named)", got["symmetricNames"], want_sym, where)
     # on A♭ too, where the major and the minor key spell apart (G♯ minor): the spelling taken by the third shows
     read_on = (0, 7, 8)
     report("the key read from the keyboard's scale display, 4096 scales on C, G and A♭ (keyOfScale)",
-           [json.loads(k) for k in got["keysRead"]], [key_read(PitchClass(t), [up(PitchClass(x), t) for x in s], names)
-                                                      for t in read_on for s in scales_],
+           [json.loads(k) for k in got["keysRead"]], want_kr,
            lambda i: f"{SHARP_NAMES[read_on[i // len(scales_)]]}, scale {scales_[i % len(scales_)]}")
+    sn = scale_network
+
+    def place_text(p):
+        return f"{p.family}:{p.tonic}:{p.degree}"
+
+    def chord_text_(p):
+        tones, q = sn.home_chord(p)
+        return ",".join(map(str, tones)) + ":" + (q or "none")
+    want = ["\t".join([place_text(p), ",".join(str(up(p.tonic, d)) for d in sn.FAMILIES[p.family]), str(sn.home(p)),
+                       sn.mode_name(p), str(sn.brightness(p.family, p.degree)), chord_text_(p),
+                       " ".join(f"{x}>{y}={place_text(q)}/{sn.notes_changed(p, q)}" for x, y, q in sn.one_note(p)),
+                       " ".join(place_text(sn.degree_move(p, b)) for b in (1, -1)),
+                       " ".join(place_text(sn.transpose(p, Interval(b))) for b in (7, 5, 1))]) for p in sn.PLACES]
+    report("the 336 places of the scale network: notes, home, name, brightness, chord and moves (scale_network.py)",
+           got["network"], want)
+    report("the four families' modes from dark to bright (scale_network.brighter)", got["networkOrder"],
+           [",".join(map(str, sn.brighter(f))) for f in sn.FAMILIES])
     want = [f"{a}\t{b}\t{pads.pitch('exquis', (a, b))}\t{pads.pitch('tonnetz', (a, b))}" for a in range(-6, 7) for b in range(-6, 7)]
     report("the note of a pad in both layouts (pads.pitch)", got["pads"], want)
     lean = spec_rows("pads.tsv")
     if lean is not None:
         report("the note of a pad in both layouts (pads.tsv)", got["pads"], ["\t".join(row) for row in lean])
-    region_checks(report, got, region_cases)
+    region_checks(report, got, region_cases, py_regions_f.result())
     # another progression from one (variations.py)
     report("the rules in order (variations.RULES)", got["rules"], [r.id for r in variations.RULES])
-    want = []
-    for chart, minor, loop in var_cases:
-        found = variations.options(chart, minor, loop)
-        applied = " | ".join(f"{chart_text(v.chart)}/{','.join(map(str, v.changed))}"
-                             for v in (variations.apply(chart, o) for o in found))
-        want.append([options_text(found), applied, " | ".join(chart_text(r) for r in variations.rotations(chart))])
     where = lambda i: f"{chart_text(var_cases[i][0])} (minor {var_cases[i][1]}, loop {var_cases[i][2]})"  # noqa: E731
     report(f"options, the chart each gives and the rotations on {len(var_cases)} charts: the catalogue, the minor forms, "
-           "the progressions, the guide's starts, 2,000 drawn (variations.options, apply, rotations)", got["varied"], want, where)
+           "the progressions, the guide's starts, 2,000 drawn (variations.options, apply, rotations)", got["varied"], py_var_f.result(), where)
     want_ladder = [" | ".join(f"{r.id}:{chart_text(r.chart)}/{','.join(map(str, r.changed))}"
                               for r in variations.ladder(chart, minor, loop)) for chart, minor, loop in var_cases]
     report(f"the ladder (sevenths, ii-Vs, tritone substitutes, ninths) on the same {len(var_cases)} charts "
@@ -1723,18 +2172,24 @@ def main():
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")
-    lean = spec_rows("variations.tsv")
-    if lean is not None:
-        rows = [[spec_chart(given), False, False] for given, *_ in lean] + [[spec_chart(given), True, True] for given, *_ in lean]
-        lean_got = js_options(node, rows)
+    if var_spec_f is not None:
+        rc, out_v, err_v, lbl_v = var_spec_f.result()
+        if rc:
+            print(f"FAIL {lbl_v} in Node (code {rc}): {err_v.strip()[-800:]}")
+            lean_got = []
+        else:
+            lean_got = json.loads(out_v)
         report("options on two chords, a major key as a line and a minor key as a loop (variations.tsv)", lean_got,
-               [row[1] for row in lean] + [row[2] for row in lean], lambda i: lean[i % len(lean)][0])
-    lean = spec_rows("variationcharts.tsv")
-    if lean is not None:
-        rows = [[spec_chart(given), minor == "true", loop == "true"] for given, minor, loop, *_ in lean]
-        lean_got = js_options(node, rows, applied=True)
+               [row[1] for row in lean_var] + [row[2] for row in lean_var], lambda i: lean_var[i % len(lean_var)][0])
+    if vc_spec_f is not None:
+        rc, out_vc, err_vc, lbl_vc = vc_spec_f.result()
+        if rc:
+            print(f"FAIL {lbl_vc} in Node (code {rc}): {err_vc.strip()[-800:]}")
+            lean_got = []
+        else:
+            lean_got = json.loads(out_vc)
         report("options and the chart each gives on 2,000 drawn charts (variationcharts.tsv)", lean_got,
-               [[row[3], row[4]] for row in lean], lambda i: lean[i][0])
+               [[row[3], row[4]] for row in lean_vc], lambda i: lean_vc[i][0])
     # a start typed by name: chordname.read (root, quality as written, bass) and moves.name_quality
     typed = typed_names()
     want_names = []
@@ -1751,7 +2206,21 @@ def main():
         want_typed.append([chart_text(chart), " | ".join(unread)])
     report(f"progressions typed by name, {len(TYPED_CHARTS)}: the separators, the key, names not read "
            "(variations.typed_chart)", got["typed"], want_typed, lambda i: TYPED_CHARTS[i][0])
-    check_applied(node, report, var_cases, reached)
+    rc_a, out_a, err_a, lbl_a = applied_f.result()
+    if rc_a:
+        print(f"FAIL {lbl_a} in Node (code {rc_a}): {err_a.strip()[-800:]}")
+        report.failed += 1
+    else:
+        _report_applied(report, json.loads(out_a), applied_meta, py_app_f.result())
+    rc_w, out_w, err_w, lbl_w = waiting_f.result()
+    if rc_w:
+        print(f"FAIL {lbl_w} in Node (code {rc_w}): {err_w.strip()[-800:]}")
+        report.failed += 1
+    else:
+        _report_waiting(report, json.loads(out_w), waiting_inp, py_wait_f.result())
+    check_tree(node, report)
+    node_pool.shutdown()
+    py_pool.shutdown()
     report("Util.esc: text made safe in HTML and its quoted attributes (html.escape), null and undefined empty",
            got["esc"], [html.escape(x).replace("&#x27;", "&#39;") if isinstance(x, str) else "" if x is None else str(x) for x in ESCAPED] + [""])
     if not SPEC.exists():

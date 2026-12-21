@@ -1,4 +1,5 @@
 #!/bin/sh
-# The quick checks (scripts/quick_check.py, about 30 s, no GPU) before anything reaches GitHub.
+# The quick checks (scripts/quick_check.py, no GPU) before anything reaches GitHub: those the pushed changes concern
+# (git hands the hook what is pushed, on stdin); all of them for a push to main. All: HEARSIGHT_ALL_CHECKS=1 git push.
 # Skip: git push --no-verify.
-exec uv run --quiet --no-sync scripts/quick_check.py
+exec uv run --quiet --no-sync scripts/quick_check.py --push

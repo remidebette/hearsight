@@ -229,7 +229,7 @@ body.richer .richer-more { display: none; }
 <body data-gx-low="48">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="start.html" title="Start">Start</a><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="sketch.html">Sketchpad</a><a href="layouts.html">Exquis layouts</a><a href="architecture.html">How the code fits together</a><a href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><label>Key<select id="key"></select></label><div class="seg" role="group" aria-label="Notes in each chord"><button type="button" data-level="tri" aria-pressed="true">Triads</button><button type="button" data-level="sev" aria-pressed="false">Sevenths</button><button type="button" data-level="col" aria-pressed="false">Colour</button></div><div class="seg" id="view-seg" role="group" aria-label="Chords drawn on"><button type="button" data-view="piano" aria-pressed="true">Piano</button><button type="button" data-view="tonnetz" aria-pressed="false">Tonnetz</button></div><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -300,7 +300,7 @@ body.richer .richer-more { display: none; }
     <p class="var-hint" id="var-typed-hint">Set the key menu first; typed chords follow it.</p>
     <p class="var-hint var-unread" id="var-typed-status" role="status"></p>
     <div class="long" id="var-now"><p class="lead"></p><div class="strip"></div><p class="left-line" hidden></p>
-      <button type="button" class="playbtn" aria-pressed="false">▶ Play</button></div>
+      <button type="button" class="playbtn" aria-pressed="false">▶ Play</button> <a class="minibtn" id="var-sketch" href="sketch.html">Open in Sketchpad →</a></div>
     <div class="var-actions" id="var-actions"></div>
     <div class="var-steps" id="var-steps"></div>
   </section>
@@ -1116,6 +1116,13 @@ function init() {
     now.querySelector(".strip").innerHTML = html;
     now.querySelector(".left-line").textContent = applied.left || "";
     now.querySelector(".left-line").hidden = !applied.left;
+    const sk = $("var-sketch");
+    if (sk && chords.length >= 2 && chords.length <= 8) {
+      const k = pk();
+      const kLabel = k.names[k.tonic] + (minor ? " minor" : " major");
+      sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + chords.map((c) => c.name).join(" "));
+      sk.hidden = false;
+    } else if (sk) sk.hidden = true;
     now.querySelector(".lead").textContent = t("{key}, {how}: {count}. Pick one.", { key: pk().label,
       how: round ? t("played as a loop") : t("played once through"), count: counted(chords.length, t("{n} chord"), t("{n} chords")).toLowerCase() });
     const old = now.querySelector(".playbtn"), btn = old.cloneNode(true);   // a fresh button: no listener of the last chart

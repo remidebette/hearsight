@@ -127,9 +127,9 @@ class OffChordNotes:
         """{pitch class: (strikes, families)} of the notes off the shown chord heard since it began."""
         c = self.chord
         self.notes = [n for n in self.notes if (n[3] if n[3] is not None else now) > now - self.keep_s]
-        strikes: dict[PitchClass, int]
-        families: dict[PitchClass, set[str]]
-        strikes, held, families = {}, set(), {}
+        strikes: dict[PitchClass, int] = {}
+        held = set()
+        families: dict[PitchClass, set[str]] = {}
         for _, pitch, on, off, family in self.notes:
             pc = pitch_class(pitch)
             assert c is not None  # heard() needs a chord shown: c["since"] below already failed without one
