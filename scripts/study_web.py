@@ -87,7 +87,7 @@ from study_report import DATA, TRANSCRIBED  # noqa: E402
 
 WEBUI = ROOT / "hearsight" / "webui"
 SHARED = ("instrument_panel.js", "panel_host.js", "exquis_view.js", "exquis_pads.js", "exquis_link.js", "sound.js",
-          "piano_view.js", "piano_keys.js", "theory.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")
+          "piano_view.js", "piano_keys.js", "theory.js", "theory_tables.js", "theory_triads.js", "theory_modes.js", "theory_shapes.js", "theory_prog.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")
 PAGES = {"/": "home.html", "/study": "study.html", "/song": "index.html", "/pages.css": "pages.css",
          **{f"/{name}": name for name in SHARED}}
 # (a script must come as JavaScript: a browser refuses a module of another type, theory.js and util.js are modules)

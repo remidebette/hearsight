@@ -6956,7 +6956,7 @@ def check_modules(node: str, docs: Path) -> tuple[list[str], int]:
     with tempfile.TemporaryDirectory() as tmp:
         published = Path(tmp) / "published"   # a published copy: the guide with the files beside it, Lit in vendor/
         (published / "vendor").mkdir(parents=True)
-        for f in ("theory.js", "util.js", "sound.js", lit):
+        for f in ("theory.js", "theory_tables.js", "theory_triads.js", "theory_modes.js", "theory_shapes.js", "theory_prog.js", "util.js", "sound.js", lit):
             shutil.copy2(webui / f, published / f)
         cases = [("served", "http:", (docs / "start.html").as_uri(), loaded, "../hearsight/webui/"),
                  ("published", "https:", (published / "start.html").as_uri(), loaded, ""),
@@ -7029,6 +7029,7 @@ def check_served(docs: Path) -> tuple[list[str], int]:
     theory = json.loads(found.group(1)) if found else []
     found = re.search(r"const VENDOR = (\[[^\]]*\]);", (docs / "guide_theory.js").read_text(encoding="utf-8"))
     theory += json.loads(found.group(1)) if found else []   # Lit, which the guides' import map names
+    theory += re.findall(r'^export \* from "\./([a-z_]+[.]js)";$', (webui / "theory.js").read_text(encoding="utf-8"), re.M)  # its parts
     theory.append("vendor/smplr.min.js")   # smplr, which sound.js imports for its trial (engine "smplr")
     for name in GUIDES:   # the stylesheets the guides link from there (tokens.css)
         theory += re.findall(r'<link rel="stylesheet" href="\.\./hearsight/webui/([a-z_]+[.]css)"',
