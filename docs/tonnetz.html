@@ -228,7 +228,7 @@ TheoryPages.run(function (g) {
       if (x < 28 || x > 452) continue;
       const d = FIFTH[2] * (i + sh[0]) + MAJ3[2] * (j - 3 + sh[1]);
       // its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, every step left or down lower
-      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: 55 + g.between(7, g.tonic) + d };
+      const n = { i, j, x, y, pc: g.up(g.tonic, d), midi: g.tonnetzMidi(g.tonic, d) };
       n.off = !!(level && level.free) && (n.midi < PLAYABLE[0] || n.midi > PLAYABLE[1]);
       nodes.push(n); at.set(i + "," + j, n);
     }
