@@ -117,8 +117,8 @@ fr: Noms de grille (Cmaj7, G7, F♯m7♭5, B♭). Ajoute <code>*2</code> ou <cod
 en: How to read it
 fr: Comment le lire
 
-en: Read left to right, a chord can wait for a later chord that settles it: a V waits for its I, a ii for its V. A branch of the tree groups a few chords that all end up waiting for its last chord, the one it is named after. Each join says by which rule the left part waits for the right one: an applied dominant (V/X), a fifth down in the key, ii before V, a tritone substitute, IV or ♭VI before V. The same rules as <a href="sketch.html#waits">What waits</a> in the sketchpad.
-fr: Lu de gauche à droite, un accord peut attendre un accord plus loin qui le résout : un V attend son I, un ii son V. Une branche de l’arbre regroupe quelques accords qui finissent tous par attendre son dernier accord, celui qui lui donne son nom. Chaque lien dit par quelle règle la partie gauche attend la droite : une dominante secondaire (V/X), une quinte plus bas dans la tonalité, ii avant V, une substitution tritonique, IV ou ♭VI avant V. Les mêmes règles que <a href="sketch.html#waits">Ce qui attend</a> dans le studio.
+en: Read left to right, a chord can wait for a later chord that settles it: a V waits for its I, a ii for its V. A branch of the tree groups a few chords that all end up waiting for its last chord, the one it is named after. Each join says by which rule the left part waits for the right one: an applied dominant (V/X), a fifth down in the key, ii before V, a tritone substitute, IV or ♭VI before V; then three jazz moves: a passing diminished seventh (♯iv°7 to I), a dominant seventh to the one a half step down (B♭7 A7 A♭7 G7), a major seventh to the one a major third down (the keys of the Coltrane changes, C A♭ E). The same rules as <a href="sketch.html#waits">What waits</a> in the sketchpad.
+fr: Lu de gauche à droite, un accord peut attendre un accord plus loin qui le résout : un V attend son I, un ii son V. Une branche de l’arbre regroupe quelques accords qui finissent tous par attendre son dernier accord, celui qui lui donne son nom. Chaque lien dit par quelle règle la partie gauche attend la droite : une dominante secondaire (V/X), une quinte plus bas dans la tonalité, ii avant V, une substitution tritonique, IV ou ♭VI avant V ; puis trois mouvements du jazz : une septième diminuée de passage (♯iv°7 vers I), une septième de dominante vers celle un demi-ton plus bas (B♭7 A7 A♭7 G7), une septième majeure vers celle une tierce majeure plus bas (les tonalités des changements de Coltrane, C A♭ E). Les mêmes règles que <a href="sketch.html#waits">Ce qui attend</a> dans le studio.
 
 en: Several trees can fit the same chords. The readings are listed cheapest first, in bits: each join costs a little, a join no rule explains costs much more, and the rhythm adds its own cost to each join.
 fr: Plusieurs arbres vont aux mêmes accords. Les lectures sont rangées de la moins chère à la plus chère, en bits : chaque lien coûte un peu, un lien qu’aucune règle n’explique coûte bien plus, et le rythme ajoute son propre coût à chaque lien.
@@ -138,8 +138,8 @@ fr: Chaque règle coûte pareil (1 bit) et un lien qu’aucune règle n’expliq
 en: More: where it comes from
 fr: Plus : d’où ça vient
 
-en: The trees and their rules: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643.
-fr: Les arbres et leurs règles : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (fondamentales et familles seulement) ; les pas pop et rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643.
+en: The trees and their rules: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643; the three jazz moves: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-9, p. 228; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, §10.6, pp. 374-377; D. Demsey, "Chromatic third relations in the music of John Coltrane", <em>Annual Review of Jazz Studies</em> 5, 1991. The blues examples are the <a href="blues.html#more-forms">Blues tab</a>'s forms.
+fr: Les arbres et leurs règles : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (fondamentales et familles seulement) ; les pas pop et rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643 ; les trois mouvements du jazz : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, fig. 10-9, p. 228 ; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, § 10.6, p. 374-377 ; D. Demsey, « Chromatic third relations in the music of John Coltrane », <em>Annual Review of Jazz Studies</em> 5, 1991. Les exemples de blues sont les formes de l’<a href="blues.html#more-forms">onglet Blues</a>.
 
 en: The rates of splits at strong bars: measured on the experts' trees of the Jazz Harmony Treebank (D. Harasim, C. Finkensiep, P. Ericson, T. J. O'Donnell and M. Rohrmeier, "The Jazz Harmony Treebank", ISMIR 2020) in the music-conjectures project, notes/problems/harmony-syntax.md, "Costs that see the rhythm"; only those six rates are used here.
 fr: Les taux de coupe aux mesures fortes : mesurés sur les arbres d’experts du Jazz Harmony Treebank (D. Harasim, C. Finkensiep, P. Ericson, T. J. O’Donnell et M. Rohrmeier, « The Jazz Harmony Treebank », ISMIR 2020) dans le projet music-conjectures, notes/problems/harmony-syntax.md, « Costs that see the rhythm » ; seuls ces six taux servent ici.
@@ -164,6 +164,12 @@ fr: Rohrmeier, fig. 6
 
 js: A pop phrase
 fr: Une phrase pop
+
+js: A jazz blues
+fr: Un blues jazz
+
+js: The Bird blues
+fr: Le Bird blues
 
 js: prolongs
 fr: prolonge
@@ -203,6 +209,15 @@ fr: II vers IV
 
 js: ♭VII to IV
 fr: ♭VII vers IV
+
+js: passing diminished seventh
+fr: septième diminuée de passage
+
+js: dominant a half step down
+fr: dominante un demi-ton plus bas
+
+js: key a major third down
+fr: tonalité une tierce majeure plus bas
 
 js: no rule
 fr: aucune règle

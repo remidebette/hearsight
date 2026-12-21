@@ -689,13 +689,14 @@ def comesBackTable : String := String.join <| [12, 19, 24, 31].flatMap fun (n : 
 def waitChordText (c : Waiting.Chord) : String :=
   s!"{c.place}:{c.family.name}:{if c.seventh == .none then "-" else c.seventh.name}"
 
-def waitRuleText (r : Option Waiting.Rule) : String := (r.map Waiting.Rule.name).getD "-"
+def waitRuleText (r : Option Waiting.Move) : String := (r.map Waiting.Move.name).getD "-"
 
 /-- The eight kinds of chord the waiting rules read. -/
 def waitKinds : List (Waiting.Family × Waiting.Seventh) :=
   [(.maj, .none), (.maj, .dom), (.maj, .maj7), (.min, .none), (.min, .m7), (.dim, .none), (.dim, .half), (.dim, .dim7)]
 
-/-- The later chord's kinds: the rules read its family and whether it has a seventh. -/
+/-- The later chord's kinds: the rules read its family, whether it has a seventh, and whether that seventh is a
+    dominant's or a major seventh (the jazz moves). -/
 def waitLaterKinds : List (Waiting.Family × Waiting.Seventh) := [(.maj, .none), (.maj, .dom), (.maj, .maj7), (.min, .none), (.dim, .none)]
 
 /-- A pool of nine chords on C: I, ii⁷, IV, V⁷, vi, viiø⁷, ♭VII, ♭VI, ♭II⁷. -/

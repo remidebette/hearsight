@@ -1915,6 +1915,16 @@ def snap_waiting():
                                    (0, 3, 7, 10), (0, 3, 6), (0, 3, 6, 10), (0, 3, 6, 9), (0, 5, 7), (0, 4, 8), (0, 3, 7, 11))], w.chord_of),
         "waiting.semitones": table([(p, cl) for p in range(-12, 13) for cl in clocks], w.semitones),
         "waiting.place_of": table([(x,) for x in range(-13, 14)], w.place_of),
+        # The three jazz moves: every root above a °7, a 7 or a maj7 before a chord of the same kind or a triad, then
+        # made-up chains of each (♯iv°7 I, dominants down by half steps, maj7s down by major thirds) piled
+        "waiting.dep jazz": table([(w.Chord(p, f, v), w.Chord(0, f2, v2), keys[0], cl, False) for p in range(-8, 9)
+                                   for f, v in (("dim", "°7"), ("maj", "7"), ("maj", "maj7"))
+                                   for f2, v2 in (("maj", ""), (f, v)) for cl in clocks], w.dep),
+        "waiting.pile jazz": table([(cs, keys[0], cl, False) for cs in (
+            [w.Chord(-1, "maj", "7"), w.Chord(6, "dim", "°7"), w.Chord(0, "maj", "7")],
+            [w.Chord(-2, "maj", "7"), w.Chord(3, "maj", "7"), w.Chord(-4, "maj", "7"), w.Chord(1, "maj", "7")],
+            [w.Chord(0, "maj", "maj7"), w.Chord(-4, "maj", "maj7"), w.Chord(4, "maj", "maj7"), w.Chord(0, "maj", "maj7")])
+            for cl in clocks], w.pile),
     }
 
 

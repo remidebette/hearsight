@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1116 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1120 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -179,7 +179,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1116 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1120 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1550,7 +1550,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1116 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1120 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1658,6 +1658,15 @@ For comparison, the certified run of music-conjectures with costs fitted on the 
 V wants a minor ii, and A7 is not in the natural minor), so it joins unexplained; a change of the rule goes through the
 Lean spec first.
 
+The three jazz moves (2026-12, always on, tried after the rules and the pop steps as music-conjectures' `JazzRules` does:
+a passing °7 a tritone above a major-like chord, a dominant seventh a half step above a dominant seventh, a maj7 a major
+third above a maj7; Levine, Tymoczko, Demsey, Rohrmeier) move the scores little: default 2492 / 3775 = **66.0%** (was
+2493), no rhythm 36.4% (was 36.0%), pop steps on 65.7% (was 65.1%), key from the head with sus as dominants 66.4% (was
+66.3%); rhythm alone unchanged, 52.9%. On the Blues tab's forms (`tree.html`'s two new examples, `Waiting.lean`'s jazz
+forms): the jazz blues closes with the pop steps (its ♯iv°7 by the passing °7), the minor blues closes, the descending
+blues leaves iiø7 and vi7 waiting (the iiø7 V7 gap above, and ii before a tritone-substitute V), and the major-third cycle
+closes on 12 notes only.
+
 Not yet heard: the page's three views (tree, arcs, bands), the examples played, and whether the tree the rhythm picks
 reads the phrase as the ear groups it ("Long chords" with and without "Rhythm helps").
 
@@ -1666,7 +1675,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1116 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1120 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear

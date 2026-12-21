@@ -5,7 +5,7 @@ The rules (Rohrmeier, "The Syntax of Jazz Harmony", Music Theory and Analysis 7(
 pp. 16-19). A chord y can wait for, and be settled by, a later chord x (`dep`). The rules are tried in this order,
 and each names how far the roots are as a place on the chain of fifths (PLACES: a fifth is 1, a fourth -1, a whole
 step 2, a major third 4, a minor third -3, the leading tone's half step 5, ♭II's -5, a minor seventh -2, a major
-sixth 3, ♭VI -4, the tritone 6):
+sixth 3, ♭VI -4, the tritone 6, the chromatic half step 7):
 
   prolongs        y and x on the same root, of the same family
   V/X             y a fifth above x, major-like, not a major seventh (the applied dominant)
@@ -18,6 +18,19 @@ sixth 3, ♭VI -4, the tritone 6):
 With `pop` (Open Music Theory, version 2, "Modal Schemas" and the pop-rock chapters after Spicer 2017,
 pp. 605-643), five steps of pop and rock harmony settle too: IV or iv → I, ♭VII → I, ♭VI → ♭VII, II → IV and
 ♭VII → IV.
+
+Then, always, three jazz moves, tried last, as music-conjectures adds them after its rules (JazzRules.lean, `jazzRel`):
+
+  passing °7        y a diminished seventh a tritone above x, x major-like: ♯iv°7 → I (M. Levine, The Jazz Theory
+                    Book, Sher Music 1995, ch. 10, the jazz blues; Rohrmeier 2020 reads diminished chords as passing
+                    chords or dominant substitutes)
+  half-step V7      y and x dominant sevenths, y a half step above x, either half step: ♭II's -5 (B♭7 → A7) or the
+                    chromatic half step's 7 (A7 → A♭7), the falling dominants of the descending blues (Levine, ch. 10,
+                    Fig. 10-9, p. 228; D. Tymoczko, A Geometry of Music, Oxford UP 2011, §10.6, pp. 374-377)
+  major-third keys  y and x major sevenths, y a major third above x: the keys of Coltrane's changes, C → A♭ → E → C
+                    (D. Demsey, "Chromatic third relations in the music of John Coltrane", Annual Review of Jazz
+                    Studies 5, 1991). Three such steps come back home only where the fifth's order divides 12: on 19
+                    and 31 notes A♭ → E is 8 places, a diminished fourth, and A♭maj7 stays waiting.
 
 The pile (`pile`). Reading left to right, each new chord takes off the top of the pile every waiting chord it
 settles, then goes on the pile itself. What a chord leaves waiting is the pile less a tonic chord at its bottom
@@ -59,7 +72,7 @@ Mode = Literal["lydian", "major", "mixolydian", "dorian", "minor", "phrygian"]
 
 # Places on the chain of fifths (fifths up from the root)
 PLACES = {"fifth": 1, "fourth": -1, "whole step": 2, "major third": 4, "minor third": -3, "leading tone": 5,
-          "flat two": -5, "minor seventh": -2, "major sixth": 3, "flat six": -4, "tritone": 6}
+          "flat two": -5, "minor seventh": -2, "major sixth": 3, "flat six": -4, "tritone": 6, "chromatic half step": 7}
 # A family's notes as places from its root: major (root, major third, fifth), minor, diminished (minor third,
 # diminished fifth: six fifths down, not the augmented fourth six up, which is another note on 19 and 31)
 FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, -6)}
@@ -169,6 +182,12 @@ def dep(y: Chord, x: Chord, key: Key, clock: Clock, pop: bool = False) -> str | 
         for (a, b), name in POP_STEPS.items():
             if same_note(ry, a, clock) and same_note(rx, b, clock):
                 return name
+    if y.seventh == "°7" and at(PLACES["tritone"]) and x.major_like:
+        return "passing °7"
+    if y.dominant and x.dominant and (at(PLACES["flat two"]) or at(PLACES["chromatic half step"])):
+        return "half-step V7"
+    if y.seventh == "maj7" and x.seventh == "maj7" and at(PLACES["major third"]):
+        return "major-third keys"
     return None
 
 

@@ -14,6 +14,7 @@ import Bridge.Tours
 import Bridge.Regions
 import Bridge.Symmetric
 import Bridge.Waiting
+import Bridge.Jazz
 
 /-!
 # Bridge: Hearsight's spec and the general theorems of music-conjectures
@@ -40,14 +41,25 @@ proved there (most on every note clock) hold for Hearsight's own definitions. Ev
   sketchpad's What waits) is music-conjectures' pile (`Pile.pileOf`) for its own relation of waiting, on every note
   clock and with or without the pop steps (`waiting_pile_eq`), so a progression's pile closes on one chord `t` exactly
   when `t` derives it by the head-final grammar of those rules (`waiting_greedy_sound`, `waiting_greedy_complete`).
-  Its rules are music-conjectures' copy of them on `ZMod n` (`WaitingClock.dep`, places read as notes: `dep_eq`,
-  `pile_eq`), so the theorems proved there hold for them on every clock: the same in every key (`pile_shift`,
+  Its rules before the three jazz moves (`Waiting.baseDep`) are music-conjectures' copy of them on `ZMod n`
+  (`WaitingClock.dep`, places read as notes: `dep_eq`, `pile_eq`; `dep_base`: `Waiting.dep` gives a rule exactly when
+  they do), and its jazz moves are those of `JazzRules.jazzRel` (`jazz_eq_jazzRel`; each moving the root by its own
+  places, `jazz_moves`), so the theorems proved there hold for them on every clock: the same in every key (`pile_shift`,
   `closes_shift`, `resolutions_shift`, and a loop's resolutions from every starting chord, `resolutions_rotate`), each
   rule moving the root by its own number of fifths (`dep_moves`), every settling step but a prolongation and the pop
   II → IV a strong root move (`settles_strong`), and the endings holding exactly when the fifth goes round the clock in
   at least 4 steps but not 5 (`endingsHold_iff_order`, from `WaitingClock.endingsByOrder`), so on 12, 19 and 31 notes
-  (`endings_clocks`). They are not `ProgressionClock.depRel` (fewer qualities; IV and ♭VI before V of any family), so
-  that relation's own theorems are not carried over.
+  (`endings_clocks`; the jazz moves do not touch them, `ends_agree`). They are not `ProgressionClock.depRel` (fewer
+  qualities; IV and ♭VI before V of any family), so that relation's own theorems are not carried over.
+* **Jazz** (`Bridge/Jazz.lean`). The Jazz tab's facts, proved on 12 notes by `decide` in `Shapes.lean`, read as places
+  of music-conjectures' chain (`Harmony/JazzClock.lean`, `Harmony/GollinClock.lean`): Hearsight's guide tones of
+  Dm7 G7 Cmaj7 are the places of `ProgressionClock.guideTones`, so its ii–V–I follows from it (`guideTones_places`,
+  `guide_two_five_one_of_clock`); the Coltrane cycle comes back after three major thirds because the fifth's order
+  divides 12 (`coltrane_back_of_three`, from `coltrane_three`), `k` of them on any clock exactly when it divides `4k`
+  (`coltrane_returns_places`), not on 19 or 31 notes (`coltrane_open_clocks`); the nine upper structures are
+  `ProgressionClock.upperStructures` reordered, only II left on 19 and 31 (`upperStructures_eq`); C7 and Eø7 are
+  `GollinClock`'s chords, their three common notes `threeCommon`'s and Eø7 C7's only three-note neighbour
+  (`gollin_chords`, `three_common_of_clock`, `threeNeighbours_eq`).
 * **Pivot chords** (here). The triads two keys share (`KeyNear.sharedChords`) are counted by music-conjectures'
   general count on the chain of fifths, `Pivots.card_shared` (windows of seven `k` places apart share `7 - w - k`
   placements of a chord of width `w`): `pivots_by_card_shared`, with `k` the places `keyMove` moves the window. The
