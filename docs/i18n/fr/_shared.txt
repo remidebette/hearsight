@@ -1012,7 +1012,7 @@ js: A chord whose root is a third away from another's; a chromatic mediant also 
 fr: Un accord dont la fondamentale est à une tierce de celle d’un autre ; une médiante chromatique apporte aussi des notes hors de la tonalité (C vers E majeur).
 
 js: A chord with more than a plain major or minor triad in it: a seventh or a colour note added, or a note of the triad changed, as in suspended and diminished chords.
-fr: Un accord qui contient plus qu’une simple triade majeure ou mineure : une septième ou une enrichissement ajoutée, ou une note de la triade changée, comme dans les accords suspendus et diminués.
+fr: Un accord qui contient plus qu’une simple triade majeure ou mineure : une septième ou un enrichissement ajouté, ou une note de la triade changée, comme dans les accords suspendus et diminués.
 
 js: A fourth note added a seventh above a triad's root, giving a seventh chord such as G7 or Cmaj7.
 fr: Une quatrième note ajoutée une septième au-dessus de la fondamentale d’une triade, ce qui donne un accord de septième comme G7 ou Cmaj7.
