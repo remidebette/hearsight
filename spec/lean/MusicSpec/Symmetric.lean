@@ -65,7 +65,10 @@ the 12-note octave (12 = 3 major thirds = 4 minor thirds), and so is the reducti
 (12 = 3 × 4: a line along the major-third axis repeats every 3 pads, the pattern of lines every 4).
 On 24 notes (quarter tones) the same recipe with every distance doubled gives the same scales on the
 even steps (`augmented_in_24`). In Mathlib's words a stack is the pointwise sum `chord + moves` of two
-`Finset`s of `ZMod n`, and a symmetric scale is a set fixed by the subgroup its chord generates.
+`Finset`s of `ZMod n`, and a symmetric scale is a set fixed by the subgroup its chord generates. The bridge with
+Mathlib (`spec/bridge/Bridge/Symmetric.lean`) proves `keptBy` is membership in that stabiliser and derives
+`limited_transposition`, `keptBy_add`, `stacked_shift_mem` and `seven_note_scales_only_octave` (on every clock: a size
+that shares no factor with it) from music-conjectures' modes of limited transposition (`LimitedTransposition.lean`).
 -/
 
 namespace Symmetric

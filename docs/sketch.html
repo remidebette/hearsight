@@ -413,12 +413,12 @@ TheoryPages.run(function (g) {
   }
   // Plays chords (a list, or a function giving the list at each round of a loop), each for its length at the tempo;
   // light(i) lights the one sounding (lit first, so that what is lit is what sounds), light(-1) at the end
-  function play(chords, { loop = false, owner, light = () => {} }) {
+  function play(chords, { loop = false, owner, light = () => {}, midis = null }) {
     stop();
     const me = playing = { owner, timers: [], light };
     const round = () => {
       const cs = typeof chords === "function" ? chords() : chords;
-      const voicings = voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf);
+      const voicings = midis ? [midis] : (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf));
       const useFeel = cs.length > 1 ? feel : "block";
       let t = 0;
       cs.forEach((c, i) => {
@@ -442,7 +442,7 @@ TheoryPages.run(function (g) {
     round();
   }
   // One chord alone (a tile or a triangle tapped): whatever plays stops, this chord sounds, lit while it does
-  const playOne = (c, light) => play([c], { owner: "one", light });
+  const playOne = (c, light, midis = null) => play([c], { owner: "one", light, midis });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   const looping = () => !!playing && (playing.owner === "loop" || playing.owner === "once");
   // The loop's own playing: its tiles and its chords on the map lit
@@ -638,7 +638,7 @@ TheoryPages.run(function (g) {
     // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
     if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
     else { picked = i; renderMap(); }
-    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); });
+    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, S.triMidis(st.tonic, t.corners));
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
   }
   // A chord built on the map (b: Theory.builtChord's answer for the notes touched, named from the first one's left

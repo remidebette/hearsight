@@ -64,15 +64,15 @@ of the shapes fit), each one group by swaps that stay on the 61 pads. They are t
 the enumeration grows up to 11,373 sets of 10 pads.
 
 **Not proved here**: that the swaps link every region to every other one. That is proved in Lean with
-Mathlib in this project's second repository, music-conjectures (`MusicConjectures.Periodic.mo92966_main`,
-file MusicConjectures/GridSwaps.lean), for the square grid of any dimension and any subgroup of finite
+Mathlib in this project's second repository, music-conjectures (`Regions.Periodic.mo92966_main`,
+file MusicConjectures/Regions/GridSwaps.lean), for the square grid of any dimension and any subgroup of finite
 index: here `thirds`, on any clock. The proof reads a region with a spanning tree as a spanning tree of
 the grid folded by the notes, and a swap as a leaf of that tree hung elsewhere; that such leaf exchanges
 link all spanning trees of a graph with no cut vertex is, for simple graphs, Theorem 1 of A. Kaneko and K.
 Yoshimoto, "The connectivities of leaf graphs of 2-connected graphs", J. Combin. Theory Ser. B 76 (1999),
 pp. 155-169 (read: pp. 155-158, 169), studied before by H. Broersma and Li Xueliang,
 Ars Combin. 43 (1996), pp. 225-231 (read second hand).
-The six touching pads are proved there too (`allLinked_hex`, MusicConjectures/PadsAndTriads.lean);
+The six touching pads are proved there too (`Regions.Periodic.allLinked_hex`, MusicConjectures/Regions/PadsAndTriads.lean);
 here that case is computed again (one group). Not in this spec, which has no Mathlib.
 
 Skipped: that moving a set keeps it in one piece, and that a swap's result is in one piece when the pad

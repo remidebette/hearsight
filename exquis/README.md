@@ -1,7 +1,50 @@
 # Exquis layouts and scales
 
-Files for the Exquis app (Intuitive Instruments). To use them, copy them into
-`Documents\Intuitive Instruments\Exquis\Layouts` and `...\Scales`; the app lists them there.
+Files for the Exquis app (Intuitive Instruments). To use them, copy them into its user folders; the app lists them
+under User in its Layouts and Scales tabs (a double click loads one on the keyboard):
+
+- Windows: `Documents\Intuitive Instruments\Exquis\Layouts` and `...\Scales`;
+- macOS: `~/Documents/Intuitive Instruments/Exquis/Layouts` and `.../Scales` (app 3.1.0, keyboard firmware 3.1.1):
+
+  ```bash
+  cp -n exquis/layouts/*.xqilayout ~/Documents/"Intuitive Instruments/Exquis/Layouts/"
+  cp -n exquis/scales/*.xqiscale ~/Documents/"Intuitive Instruments/Exquis/Scales/"
+  ```
+
+Opening the app sends its project's layout to the keyboard: a layout set on the keyboard before (the tilted Tonnetz,
+say) is replaced by the app's (on the Mac, "Exquis with duplicates" in a new project) until you load yours again.
+
+## On the keyboard itself (standalone slots)
+
+The keyboard holds its own list of scales and layouts, set in the app under Menu > Standalone Settings (tabs Scales
+and Layouts), and steps through them without the app. The controls (User Guide 3.1.0, pages 5 and 6; the encoders
+are counted from the left):
+
+- **Root**: hold Settings (1), the first button of the bottom row (gear icon), and turn the 2nd encoder.
+- **Scale**: hold Settings (1) and turn the 3rd encoder. Click it for a random slot, hold the click for slot 1.
+- **Layout**: hold Settings (2), the second button of the bottom row, and turn the 3rd encoder. Hold the click for
+  slot 1.
+
+The user's slots, read in the app on 2026-12-20 (layouts as reordered that day):
+
+| Slot | Scale | Layout |
+|---|---|---|
+| 1 | Major | Exquis with duplicates |
+| 2 | Dorian | Tonnetz tilted |
+| 3 | Phrygian | Tonnetz counter-tilted |
+| 4 | Lydian | Tonnetz |
+| 5 | Mixolydian | 4x4 Drum (36-51) |
+| 6 | Natural Minor | Gen. MIDI Perc. (35-81) |
+| 7 | Locrian | 0-60 rainbow |
+| 8 | Harmonic Minor | Chromatic |
+| 9 | Melodic Minor | |
+| 10 | Major Pentatonic | |
+| 11 | Minor Pentatonic | |
+| 12 | Phrygian Dominant | |
+| 13 | Whole Tone | |
+| 14 | Chromatic | |
+
+Developer Mode's scale number (`07`, `hearsight/webui/exquis_link.js`) counts these slots from 0: 5 is slot 6.
 
 ## Layouts (`layouts/*.xqilayout`)
 
