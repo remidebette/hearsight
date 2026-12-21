@@ -2075,7 +2075,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
       beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
     - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
-      the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 5]` removes that scroll
+      the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 3]` removes that scroll
       conflict while keeping the preferred octave region and diatonic neighbours in view.
     - **Unified sounding, free UI/UX:** across `tonnetz.html`, `sketch.html`, and `theory_pages.js`, the shared part
       should be the **sounding** (unwrapped pitch mapping via `T.padNote("tonnetz", ...)` so moving right or up-right

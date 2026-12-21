@@ -402,9 +402,11 @@ function sketchMusic(T) {
     const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
     return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
-  // The loop's path: each chord at the copy nearest a slightly lowered anchor from the first chord (so V/G sits
-  // naturally below I/C instead of up-left or high to the right, keeping the loop inside the lower-center zone);
-  // the first chord's copy the one whose path stays nearest the middle of the drawing (then the shortest).
+  // The loop's path: where a chord is drawn is the pitch it sounds at (T.padNote, unwrapped), so each chord goes to
+  // the copy nearest an anchor half a side left and a row and a half below the first chord: G under C, not the G
+  // beside it, which sounds too high, and room for a left hand on the lower octave. A flip is then not always drawn
+  // on the triangle next to the chord before (C to Em). The first chord's copy is the one whose path stays nearest
+  // the middle of the drawing (then the shortest); `anchor`, the point used; `back`, the first chord again.
   function place(st) {
     const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
     const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
@@ -417,10 +419,10 @@ function sketchMusic(T) {
       for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], anchor));
       const far = Math.max(...path.map((p) => dist(p.mid, [0, 0])));
       const length = path.slice(1).reduce((sum, p, i) => sum + dist(p.mid, path[i].mid), 0);
-      if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length };
+      if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length, anchor };
     }
     const path = best.path;
-    return { lattice: lat, path, back: placeAt(lat, first, path[0].mid) };
+    return { lattice: lat, path, anchor: best.anchor, back: placeAt(lat, first, path[0].mid) };
   }
   // The three chords one flip from chord i, each at its copy beside the chord's (they share an edge with it)
   function neighbours(st, placed, i) {

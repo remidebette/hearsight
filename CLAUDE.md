@@ -20,7 +20,9 @@ Tools to learn music composition. Every change should serve one of these:
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.
 - **Fixed grids.** Tonnetz and pad figures keep their grid fixed when a chord is picked (a tap, "go"): only the
   highlight and colours move, so the geometry of the moves can be seen. The grid may follow the key; re-centring
-  only by an explicit control.
+  only by an explicit control. On a Tonnetz that sounds what it shows (`T.padNote("tonnetz", ...)`, unwrapped), where
+  a chord is drawn is its pitch: a loop is placed in a low zone round the home chord (G under C, not the higher G
+  beside it), with room for a left hand on the lower octave, even when a flip is then drawn apart from its neighbour.
 - **The Exquis is optional hardware**: every page works without it; with it, the pads show the same.
 - **State of the art as it comes**: new models or papers are measured against the current ones
   before they are adopted.
