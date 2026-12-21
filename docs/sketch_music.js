@@ -337,7 +337,7 @@ function sketchMusic(T) {
   // Every small triangle is a triad: pointing up, major (root bottom-left), pointing down, minor (root top-left)
   // Compact playable region around the root: at least 1 octave below via minor thirds (-4, +4) and
   // 1 octave above via major thirds (+3, +3), with playable major/diatonic neighbours visible around each C.
-  const SIDE = 52, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-6, 6], ROWS = [-5, 5];
+  const SIDE = 52, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-6, 6], ROWS = [-5, 3];
   const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
   const even = (x) => Math.abs(x % 2) === 0;
   const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
@@ -402,17 +402,19 @@ function sketchMusic(T) {
     const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
     return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
-  // The loop's path: each chord at the copy nearest the first chord (keeps the loop compact around the home region
-  // instead of drifting outward along the grid); the first chord's copy the one whose path stays nearest the middle
-  // of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop closing)
+  // The loop's path: each chord at the copy nearest a slightly lowered anchor from the first chord (so V/G sits
+  // naturally below I/C instead of up-left or high to the right, keeping the loop inside the lower-center zone);
+  // the first chord's copy the one whose path stays nearest the middle of the drawing (then the shortest).
   function place(st) {
     const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
     const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
       : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
+    const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] + HIGH * 1.5];
     let best = null;
     for (const s of starts) {
+      const anchor = anchorOf(s);
       const path = [s];
-      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], s.mid));
+      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], anchor));
       const far = Math.max(...path.map((p) => dist(p.mid, [0, 0])));
       const length = path.slice(1).reduce((sum, p, i) => sum + dist(p.mid, path[i].mid), 0);
       if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length };

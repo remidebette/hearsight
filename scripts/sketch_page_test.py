@@ -277,6 +277,7 @@ def check_path(cases, got) -> tuple[list[str], int]:
         points = {(c, r): (p, at) for c, r, p, at in got["lattices"][case["tonic"]]["points"]}
         where = g["line"]
         path = g["path"]
+        anchor = (path[0]["mid"][0] - 52 * 0.5, path[0]["mid"][1] + (52 * math.sqrt(3) / 2) * 1.5)
         for i, (c, p) in enumerate(zip(case["chords"], path, strict=True)):
             n += 1
             t = triad(c)
@@ -286,9 +287,9 @@ def check_path(cases, got) -> tuple[list[str], int]:
                     bad.append(f"{where}: chord {i + 1} drawn on {p}, not a triangle of its notes")
                     continue
                 if i:
-                    near = min(dist(x[3], path[0]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-                    if dist(p["mid"], path[0]["mid"]) > near + 1e-6:
-                        bad.append(f"{where}: chord {i + 1} not on the copy nearest chord 1")
+                    near = min(dist(x[3], anchor) for x in tris if x[0] == kind and x[1] == t.root and x[5])
+                    if dist(p["mid"], anchor) > near + 1e-6:
+                        bad.append(f"{where}: chord {i + 1} not on the copy nearest the anchor")
             else:
                 held = {points[tuple(d)][0] for d in (p["dots"] or [])}
                 if p["tri"] is not None or held != set(notes_of(c)) or len(p["dots"]) != len(notes_of(c)):
