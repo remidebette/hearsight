@@ -108,14 +108,18 @@ Tools to learn music composition. Every change should serve one of these:
   or marked "Model habit (name):" where it lives, and listed in PLAN.md (section E, Model habits).
   Models get replaced: a new one is measured without them, and keeps only those it needs.
 - Keep PLAN.md current (results tables, the roadmap) and README.md when usage changes.
-- **Guide scripts and state:** add any new `docs/*.js` file to the `GUIDE` allowlist regex in `scripts/study_web.py` (else it 404s when served by the app). Build deep-link URLs (`?loop=`) from `Theory`'s English letter names and English `major`/`minor` (never translated labels or solfège), and keep linked state in memory until the user edits so saved `localStorage` data isn't wiped. For multi-section `localStorage` state, load the collection and active index before initializing the active item—never overwrite slot 0 from a single-item draft key on reload.
+- **Guide scripts and state.** A new `docs/*.js` file goes in the `GUIDE` list of `scripts/study_web.py`, or the app
+  serves a 404 (the guide check's `served` part catches it). A link into a page (`sketch.html?loop=...`) is built from
+  `Theory`'s letter names and English `major`/`minor`, never from translated labels or Do Ré Mi. A page that keeps
+  work in `localStorage` is tried after a reload and after arriving by a link: a link never overwrites saved work,
+  and what it opens stays in memory until the user edits it.
 
 ## Theory code and the Lean spec
 
 The music maths (notes, distances, chord moves, loop shapes) is stated and proved in `spec/lean/`
 and explained in the guides, tabs of one journey (`docs/start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, and in their Tools menu the
-sketchpad `sketch.html`; their order, top block and old
+`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, with the sketchpad `sketch.html`
+and the Tonnetz game `tonnetz.html` as tabs of their own; their order, top block and old
 addresses in `docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`, with the glossary that gives each notion its
 home tab and the chips that name one early, `<a class="term" data-term="mode">`; shared code `docs/theory_pages.js`); what is proved, tested or neither, and the mathematics behind it,
 is on its own page, `docs/proofs.html`. The Python in `hearsight/` must stay a copy of it that can be
@@ -191,7 +195,9 @@ the octave, quarter tones).
   `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow
   that language's own rules, `docs/i18n/<lang>/README.md` (in French: *tu* in prose, the infinitive on buttons, menus
   and level titles, French typography, note names as letters) and its words for each notion, `docs/i18n/terms.tsv`.
-  A script's string is the literal first argument of `t(...)`, or it is not found. Only edit the translated lines (`fr:`): never alter `en:`/`js:` keys (no blanket find/replace), and confirm with `missing fr <page>` after `check fr`.
+  A script's string is the literal first argument of `t(...)`, or it is not found. Only the translated lines (`fr:`) are edited, never the `en:`/`js:` lines
+  (they are the page's own words: changed, the translation no longer reaches the page). To confirm, run `update fr`
+  again: `git diff docs/i18n` then shows only the `fr:` lines filled (`check fr` and `missing fr` do not see it).
 - No reproduction of copyrighted material: no song lyrics, no published scores or chord charts. For
   reference charts, the user types their own from a source they own (planned: bars + chords file
   and an aligner).
