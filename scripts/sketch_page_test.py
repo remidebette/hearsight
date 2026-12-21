@@ -286,9 +286,9 @@ def check_path(cases, got) -> tuple[list[str], int]:
                     bad.append(f"{where}: chord {i + 1} drawn on {p}, not a triangle of its notes")
                     continue
                 if i:
-                    near = min(dist(x[3], path[i - 1]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-                    if dist(p["mid"], path[i - 1]["mid"]) > near + 1e-6:
-                        bad.append(f"{where}: chord {i + 1} not on the copy nearest chord {i}")
+                    near = min(dist(x[3], path[0]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
+                    if dist(p["mid"], path[0]["mid"]) > near + 1e-6:
+                        bad.append(f"{where}: chord {i + 1} not on the copy nearest chord 1")
             else:
                 held = {points[tuple(d)][0] for d in (p["dots"] or [])}
                 if p["tri"] is not None or held != set(notes_of(c)) or len(p["dots"]) != len(notes_of(c)):
@@ -298,9 +298,9 @@ def check_path(cases, got) -> tuple[list[str], int]:
         t = triad(first)
         if t is not None:
             kind = "maj" if t.major else "min"
-            near = min(dist(x[3], path[-1]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-            if back["tri"] is None or tris[back["tri"]][1] != t.root or dist(back["mid"], path[-1]["mid"]) > near + 1e-6:
-                bad.append(f"{where}: the way back to the first chord does not end on its copy nearest the last")
+            near = min(dist(x[3], path[0]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
+            if back["tri"] is None or tris[back["tri"]][1] != t.root or dist(back["mid"], path[0]["mid"]) > near + 1e-6:
+                bad.append(f"{where}: the way back to the first chord does not end on its copy nearest chord 1")
         # the selected chord's flips: P, L, R, each sharing an edge (two corners) with its triangle
         n += 1
         t = triad(case["chords"][case["sel"]])

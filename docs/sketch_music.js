@@ -402,9 +402,9 @@ function sketchMusic(T) {
     const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
     return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
-  // The loop's path: each chord at the copy nearest the chord before; the first chord's copy the one whose path stays
-  // nearest the middle of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop
-  // closing)
+  // The loop's path: each chord at the copy nearest the first chord (keeps the loop compact around the home region
+  // instead of drifting outward along the grid); the first chord's copy the one whose path stays nearest the middle
+  // of the drawing (then the shortest). `back`: the first chord again, nearest the last (the loop closing)
   function place(st) {
     const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
     const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
@@ -412,13 +412,13 @@ function sketchMusic(T) {
     let best = null;
     for (const s of starts) {
       const path = [s];
-      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], path[i - 1].mid));
+      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], s.mid));
       const far = Math.max(...path.map((p) => dist(p.mid, [0, 0])));
       const length = path.slice(1).reduce((sum, p, i) => sum + dist(p.mid, path[i].mid), 0);
       if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length };
     }
     const path = best.path;
-    return { lattice: lat, path, back: placeAt(lat, first, path[path.length - 1].mid) };
+    return { lattice: lat, path, back: placeAt(lat, first, path[0].mid) };
   }
   // The three chords one flip from chord i, each at its copy beside the chord's (they share an edge with it)
   function neighbours(st, placed, i) {
