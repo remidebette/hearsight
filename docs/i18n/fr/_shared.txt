@@ -13,10 +13,10 @@ en: Switch light / dark
 fr: Thème clair / sombre
 
 en: Sketchpad: write a chord loop
-fr: Atelier : écrire une boucle d’accords
+fr: Studio : écrire une boucle d’accords
 
 en: Sketchpad
-fr: Atelier
+fr: Studio
 
 en: The Tonnetz game: levels, quiz
 fr: Le jeu du Tonnetz : niveaux, quiz
@@ -181,7 +181,7 @@ en: Clear
 fr: Effacer
 
 en: Open in Sketchpad →
-fr: Ouvrir dans l’atelier →
+fr: Ouvrir dans le studio →
 
 en: Instrument samples: Fluid R3 GM soundfont (CC BY 3.0), pre-rendered by gleitz/midi-js-soundfonts.
 fr: Échantillons des instruments : soundfont Fluid R3 GM (CC BY 3.0), pré-rendue par gleitz/midi-js-soundfonts.
@@ -817,7 +817,7 @@ js: Proofs
 fr: Preuves
 
 js: Sketchpad
-fr: Atelier
+fr: Studio
 
 js: write a chord loop
 fr: écrire une boucle d’accords

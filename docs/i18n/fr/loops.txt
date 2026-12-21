@@ -82,7 +82,7 @@ en: The chords of the key: tap one to put it in the place chosen
 fr: Les accords de la tonalité : joue-en un pour le placer
 
 en: Want more room? Open the <a href="sketch.html">sketchpad</a>.
-fr: Besoin de plus d’espace ? Ouvre <a href="sketch.html">l’Atelier</a>.
+fr: Besoin de plus d’espace ? Ouvre <a href="sketch.html">le Studio</a>.
 
 en: <strong class="fig-n">Figure 1</strong> <b class="cap">Try</b> play the loop, then tap any slot and swap in a chord below.<br><b class="cap cap-ear">Listen for</b> which chord feels like the place to stop?
 fr: <strong class="fig-n">Figure 1</strong> <b class="cap">Essaie</b> lance la boucle, choisis une case et échange-la avec un accord ci-dessous.<br><b class="cap cap-ear">Écoute</b> quel accord donne envie de s’y arrêter ?

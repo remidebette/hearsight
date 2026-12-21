@@ -190,7 +190,7 @@ en: <a href="layouts.html">Exquis layouts</a>: compare pad layouts and hand shap
 fr: <a href="layouts.html">Grilles Exquis</a> : compare les grilles et les positions de main.
 
 en: <a href="sketch.html">Sketchpad</a>: write a loop, hear it, and test variations.
-fr: <a href="sketch.html">Atelier</a> : écris ta boucle, écoute-la et teste des variations.
+fr: <a href="sketch.html">Studio</a> : écris ta boucle, écoute-la et teste des variations.
 
 en: <a rel="next" href="notes.html"><small>Next</small>Notes</a>
 fr: <a rel="next" href="notes.html"><small>Suivant</small>Notes</a>

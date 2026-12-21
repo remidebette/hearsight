@@ -1,7 +1,7 @@
 # sketch.html: the English pieces and their translation (Français); scripts/i18n.mjs says how
 
 en: Sketchpad · Hearsight guides
-fr: Atelier · Guides Hearsight
+fr: Studio · Guides Hearsight
 
 en: <a href="#sk-fig">Your loop</a>
 fr: <a href="#sk-fig">Ta boucle</a>
@@ -34,7 +34,7 @@ en: Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <
 fr: Compose ta <a class="term" href="start.html" data-term="loop">boucle</a> sur la <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grille</a> ou au clavier, écoute-la tourner et teste des variations.
 
 en: Sections of the sketch
-fr: Sections de l’esquisse
+fr: Sections de la grille
 
 en: ▶ Play once
 fr: ▶ Jouer une fois
@@ -82,7 +82,7 @@ en: ● MIDI in
 fr: ● Entrée MIDI
 
 en: Download this sketch as a Standard MIDI file (.mid)
-fr: Télécharger cette esquisse en fichier MIDI (.mid)
+fr: Télécharger cette grille en fichier MIDI (.mid)
 
 en: ↓ MIDI
 fr: ↓ MIDI
