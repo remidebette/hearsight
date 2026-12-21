@@ -112,7 +112,7 @@ What the pages do with it (their own names, voicings, drawings) is checked by pa
 
 Usage:
   uv run scripts/theory_js_test.py [-v]     every comparison, one line each ("n/m as expected")
-  uv run scripts/theory_js_test.py --write  the TABLES line of theory.js from the code, then the checks
+  uv run scripts/theory_js_test.py --write  the TABLES line of theory_tables.js from the code, then the checks
 """
 
 import argparse
@@ -1572,7 +1572,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-v", "--verbose", action="store_true", help="every difference")
-    ap.add_argument("--write", action="store_true", help="write the TABLES line of theory.js from the code first")
+    ap.add_argument("--write", action="store_true", help="write the TABLES line of theory_tables.js from the code first")
     args = ap.parse_args()
     source = THEORY_CORE.read_text(encoding="utf-8")
     want_tables = tables()

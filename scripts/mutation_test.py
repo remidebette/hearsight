@@ -573,9 +573,9 @@ MUTANTS = [
      "the pages' copy of Lit is not the Lit package.json installs (an update without npm run vendor)"),
     ("hearsight/webui/server.py", ', "/vendor/lit-core.min.js": "text/javascript",', ",",
      "the live tools do not serve the copy of Lit: the live page's elements never load"),
-    ("scripts/study_web.py", '"theory.js", "util.js", "vendor/lit-core.min.js", ', '"theory.js", "util.js", ',
+    ("scripts/study_web.py", '"theory_prog.js", "util.js", "vendor/lit-core.min.js", ', '"theory_prog.js", "util.js", ',
      "the app does not serve the copy of Lit: the song page's and the guides' elements never load"),
-    ("scripts/guides.py", '"theory.js", "util.js", "vendor/lit-core.min.js", ', '"theory.js", "util.js", ',
+    ("scripts/guides.py", '"theory_prog.js", "util.js", "vendor/lit-core.min.js", ', '"theory_prog.js", "util.js", ',
      "scripts/guides.py does not serve the copy of Lit: the guides' elements never load"),
     # <exquis-view> (from 222): front-end stack, step 4
     ("hearsight/webui/exquis_view.js", 'send("settings-change", { settings: this.settings, place })',
