@@ -6956,7 +6956,7 @@ def check_modules(node: str, docs: Path) -> tuple[list[str], int]:
     with tempfile.TemporaryDirectory() as tmp:
         published = Path(tmp) / "published"   # a published copy: the guide with the files beside it, Lit in vendor/
         (published / "vendor").mkdir(parents=True)
-        for f in ("theory.js", "util.js", "sound.js", lit):
+        for f in ("theory.js", "theory_core.js", "theory_prog.js", "util.js", "sound.js", lit):
             shutil.copy2(webui / f, published / f)
         cases = [("served", "http:", (docs / "start.html").as_uri(), loaded, "../hearsight/webui/"),
                  ("published", "https:", (published / "start.html").as_uri(), loaded, ""),
