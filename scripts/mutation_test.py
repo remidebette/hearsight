@@ -2554,7 +2554,7 @@ MUTANTS = [
     ("docs/guide_site.js", '"home": "chains.html", "id": "torus"', '"home": "chains.html", "id": "tori"',
      "a term's home naming an id its page does not hold"),
     # The first tabs made for a beginner: Notes' clocks (958 on, before renumbering)
-    ("docs/theory_pages.js", "    const midi = 55 + between(7, pc), inside", "    const midi = 55 + pc, inside",
+    ("docs/theory_pages.js", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + pc;",
      "a note alone struck at the wrong pitch: C as G3, every note seven half steps off"),
     ("docs/notes.html", "    const scale = Theory.keyScale(tonic, minor), say", "    const scale = Theory.keyScale(tonic, false), say",
      "Notes' key figure lights the major scale's notes in a minor key"),
