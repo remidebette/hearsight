@@ -2556,6 +2556,8 @@ MUTANTS = [
     # The first tabs made for a beginner: Notes' clocks (958 on, before renumbering)
     ("docs/theory_pages.js", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + pc;",
      "a note alone struck at the wrong pitch: C as G3, every note seven half steps off"),
+    ("docs/theory_pages.js", "while (raw[0] + shift > high) shift -= N;", "while (raw[0] + shift > high) shift -= 1;",
+     "a triangle tapped high on the sketch's Tonnetz brought down by half steps: another chord sounds"),
     ("docs/notes.html", "    const scale = Theory.keyScale(tonic, minor), say", "    const scale = Theory.keyScale(tonic, false), say",
      "Notes' key figure lights the major scale's notes in a minor key"),
     ("docs/notes.html", "      lit = [fig, pc];\n      paint();\n      const onsets", "      const onsets",
