@@ -18,7 +18,7 @@ chord, a seventh chord after a seventh chord: the schema's own when it is writte
 
 How often songs go there (`next_chords`). NEXT_COUNTS (hearsight/next_data.py, written by scripts/next_count.py) holds,
 for real songs, how many go from one chord, or from two in a row, to each next one, in numerals above the home note:
-200 rock songs (the Rock Corpus: T. de Clercq and D. Temperley, "A corpus analysis of rock harmony", Popular Music 30(1),
+199 rock songs (the Rock Corpus: T. de Clercq and D. Temperley, "A corpus analysis of rock harmony", Popular Music 30(1),
 2011) and the songs of the Billboard Hot 100, 1958-1991 (McGill Billboard: J. A. Burgoyne, J. Wild and I. Fujinaga, ISMIR
 2011), both from ChoCo (J. de Berardinis et al., Scientific Data 10, 2023, CC BY 4.0). A song counts once for each way it
 goes, however often it plays it. The last two chords are looked up, or the last one alone when under MIN_AMONG songs play

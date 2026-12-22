@@ -74,7 +74,13 @@ NEXT_COUNTS: dict[str, dict[str, dict[str, tuple[int, dict[str, int]]]]] = {{
 
 def plain(text) -> str:
     """A title or a name to compare: letters and digits alone, what is in brackets left out."""
-    return re.sub(r"[^a-z0-9]", "", re.sub(r"\\(.*?\\)", "", str(text).lower()))
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", str(text).lower()))
+
+
+def names(file: Path) -> tuple[str, str]:
+    """A ChoCo song's title, and its title and performer, to compare."""
+    meta = json.loads(file.read_text(encoding="utf-8"))["file_metadata"]
+    return plain(meta["title"]), f"{plain(meta['title'])}/{plain(meta.get('artist'))}"
 
 
 def runs(song: keypath_eval.Song) -> list[tuple[bool, list[schemas.Heard]]]:
@@ -96,12 +102,11 @@ def runs(song: keypath_eval.Song) -> list[tuple[bool, list[schemas.Heard]]]:
     return [(minor[t] > major[t], cs) for t, cs in out if minor[t] != major[t]]
 
 
-def songs_of(choco: Path, partition: str, folder: str) -> dict[tuple[str, str], list[tuple[bool, list[schemas.Heard]]]]:
-    """{(title, performer): its runs} for a partition, each song once."""
+def songs_of(choco: Path, partition: str, folder: str) -> dict[str, list[tuple[bool, list[schemas.Heard]]]]:
+    """{title and performer: its runs} for a partition, each song once."""
     out = {}
     for f in keypath_eval.choco_files(choco / "partitions" / partition / "choco" / folder, partition):
-        meta = json.loads(f.read_text(encoding="utf-8"))["file_metadata"]
-        name = (plain(meta["title"]), plain(meta.get("artist")))
+        name = names(f)[1]
         song = None if name in out else keypath_eval.choco(f)
         if song is not None:
             out[name] = runs(song)
@@ -168,8 +173,7 @@ def one_home(choco: Path) -> list[tuple[str, str, PitchClass, bool, Triads]]:
     out = {}
     for partition, folder in SETS.values():
         for f in keypath_eval.choco_files(choco / "partitions" / partition / "choco" / folder, partition):
-            meta, song = json.loads(f.read_text(encoding="utf-8"))["file_metadata"], keypath_eval.choco(f)
-            name = f"{plain(meta['title'])}/{plain(meta.get('artist'))}"
+            name, song = names(f)[1], keypath_eval.choco(f)
             kinds = {minor for minor, _ in runs(song)} if song else set()
             homes = {label.tonic for label in song.labels if label} if song else set()
             if name in out or len(homes) != 1 or len(kinds) != 1:
@@ -244,8 +248,8 @@ def main() -> None:
     if not (args.choco / "partitions").is_dir():
         sys.exit(f"no ChoCo in {args.choco}: scripts/move_count.py says how to fetch it")
     sets = {name: songs_of(args.choco, *where) for name, where in SETS.items()}
-    titles = {title for title, _ in sets["rock"]}
-    sets["both"] = {**sets["rock"], **{k: v for k, v in sets["pop"].items() if k[0] not in titles}}
+    titles = {name.split("/")[0] for name in sets["rock"]}
+    sets["both"] = {**sets["rock"], **{k: v for k, v in sets["pop"].items() if k.split("/")[0] not in titles}}
     known = one_home(args.choco)
     if args.check:
         check(known)
@@ -254,7 +258,7 @@ def main() -> None:
     if hashlib.sha256(args.chordonomicon.read_bytes()).hexdigest() != COPY_SHA:
         print("note: not the copy these counts were made from (another SHA-256)")
     sets.update(chordonomicon(args.chordonomicon, HomeGuess([(h, m, t) for _, _, h, m, t in known])))
-    counts = {name: schemas.count_next({k if isinstance(k, str) else "/".join(k): v for k, v in songs.items()}) for name, songs in sets.items()}
+    counts = {name: schemas.count_next(songs) for name, songs in sets.items()}
     said = ", ".join(f"{name}: {len(songs)} songs" for name, songs in sets.items())
     print(said)
     if args.chords:

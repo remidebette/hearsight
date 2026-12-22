@@ -2930,11 +2930,3 @@ fr:
 
 en: <a rel="prev" href="chains.html"><small>Previous</small>Math fun</a>
 fr: 
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-en: Where songs go next (<a href="sketch.html#try">the sketchpad's What to try</a>; <code>hearsight/schemas.py</code>, <code>theory.js</code>'s port): the stock progressions of pop, rock, soul and blues, each with its source, and the chord they play after the chords so far, the longest agreement first; how many rock and chart songs go to each, counted by <code>scripts/next_count.py</code>, the most first
-fr: Où vont les morceaux ensuite (<a href="sketch.html#try">« À essayer », dans le Studio</a> ; <code>hearsight/schemas.py</code>, porté dans <code>theory.js</code>) : les progressions courantes de la pop, du rock, de la soul et du blues, chacune avec sa source, et l’accord qu’elles jouent après les accords déjà là, celles qui suivent déjà le plus d’accords de la boucle d’abord ; combien de morceaux de rock et de tubes vont à chacun, comptés par <code>scripts/next_count.py</code>, les plus nombreux d’abord
-
-en: The progressions: from the books named beside each. The styles they are listed under, the neo soul ones, the order and the sevenths: choices of this program <span class="tag none">not in the spec</span>, <span class="tag none">pinned</span> by the snapshot, the port compared with the Python by <code>scripts/theory_js_test.py</code> and the page by <code>scripts/sketch_page_test.py</code>. The counts: from two public sets of charts, for rock and pop only
-fr: Les progressions : tirées des livres nommés à côté de chacune. Les styles où elles sont rangées, celles de la neo soul, l’ordre et les septièmes : des choix de ce programme, <span class="tag none">hors de la spécification</span>, <span class="tag none">figés</span> par l’instantané, le port comparé au Python par <code>scripts/theory_js_test.py</code> et la page par <code>scripts/sketch_page_test.py</code>. Les comptes : tirés de deux recueils publics de grilles, pour le rock et la pop seulement

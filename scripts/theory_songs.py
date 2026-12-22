@@ -1,0 +1,409 @@
+"""How much of what songs play next do a few rules of theory explain? The rules against counts, on songs neither has seen.
+
+A song is read as runs of triads above its home (next_count.runs), from the Rock Corpus and McGill Billboard (ChoCo). A
+model gives each of the 23 other triads a chance of coming next. Its score is the surprise of the songs' real next chord,
+in bits (less is better, each song counting once), and how often that chord is among its first four.
+
+The rules, in four groups, the key first:
+
+  key      how many notes are outside the key; the home chord; the roots IV, V and ♭VII
+  root     how the root moves: a fifth down or up, a step up or down, a third up or down
+  settles  the chord settles the last one (hearsight/waiting.py: M. Rohrmeier 2020, rules (1)-(13), pp. 16-19), and the
+           five steps of pop and rock (Open Music Theory, version 2, pp. 605-643)
+  shape    how the voices move: notes held, half steps moved (triads.half_steps), the flips P, L and R
+
+A rule says nothing of how much it matters, so each has a weight, fitted on songs, for major and minor homes apart (a
+log-linear model, the usual one for a choice among several: D. McFadden 1974). Counted models: how common each chord is
+(23 numbers a kind of home), and what follows each chord (552).
+
+Two views, each fitted and scored on itself:
+
+  all   every change of chord, so a loop played eight times counts eight times
+  new   a change the first time its song plays it: closer to someone who writes, and who has not chosen it yet
+
+`memory`: a song plays its own loop again. A model with memory mixes its guess with what followed the same chord earlier
+in this song, then with what followed the same two chords; the weight of its guess is fitted.
+
+Limits: triads only, no metre, no melody, no form; the weights come from songs, so the rules are not free of them; what
+"explained" means here is the share of the gap between two models, so it says nothing of how a chord sounds.
+
+  uv run scripts/theory_songs.py [--choco DIR] [--misses] [--memory] [--styles] [--check]
+
+      (no option)  the rules against the counts, each half of the songs predicted from the other
+      --misses     the changes songs play more, or less, than the rules say
+      --memory     what the song's own loop explains
+      --styles     rock and pop learned apart, each tried on the other
+      --check      made-up songs that follow a known rule: the weights must come back
+
+Isophonics is set aside: no option reads it, until a final reading (PLAN.md, "Can theory catch up with the songs?").
+"""
+
+import argparse
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+import keypath_eval  # noqa: E402
+import next_count  # noqa: E402
+
+from hearsight import triads, waiting  # noqa: E402
+from hearsight.pitch import PitchClass, between  # noqa: E402
+
+CHORDS = triads.TRIADS
+SIZE = len(CHORDS)
+ME = np.arange(SIZE)
+HOME = PitchClass(0)
+SCALE = ({0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10})   # major, natural minor, above the home note
+NUMERAL = ("I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII")
+GROUPS = {"key": ("outside", "home", "IV", "V", "♭VII"),
+          "root": ("fifth down", "fifth up", "step up", "step down", "third up", "third down"),
+          "settles": ("settles", "pop step"),
+          "shape": ("holds one", "holds two", "half steps", "P", "L", "R")}
+RIDGE = 0.5        # pulls the weights towards 0, so a rule never seen stays finite: our choice
+PULL = 6           # how many changes the chords' frequencies count for when what follows a chord is counted: our choice
+KEEP = (0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32)   # how many earlier changes a guess is worth beside the song's own: tried on the songs learned from
+
+
+@dataclass(frozen=True)
+class Song:
+    name: str
+    half: str
+    style: str
+    runs: list[tuple[int, list[int]]]   # (0 major or 1 minor, the chords as places in CHORDS)
+
+
+def numeral(i: int) -> str:
+    word = NUMERAL[between(HOME, CHORDS[i].root)]
+    return word if CHORDS[i].major else word.lower()
+
+
+def rules(minor: int) -> dict[str, np.ndarray]:
+    """{rule: its value for each chord (row) and next chord (column)} above a major or a minor home."""
+    key, clock = waiting.Key(0, "minor" if minor else "major"), waiting.CLOCKS[12]
+    named = [waiting.Chord(waiting.place_of(between(HOME, c.root)), "maj" if c.major else "min") for c in CHORDS]
+    home = next(i for i, c in enumerate(CHORDS) if c.root == HOME and c.major != bool(minor))
+    out = {name: np.zeros((SIZE, SIZE)) for group in GROUPS.values() for name in group}
+    for i, a in enumerate(CHORDS):
+        for j, b in enumerate(CHORDS):
+            if i == j:
+                continue
+            step, move = between(a.root, b.root), triads.move_between(a, b)
+            jazz = waiting.dep(named[i], named[j], key, clock) is not None
+            values = {"outside": sum(n not in SCALE[minor] for n in triads.notes(b)), "home": j == home,
+                      "IV": b.root == 5, "V": b.root == 7, "♭VII": b.root == 10,
+                      "fifth down": step == 5, "fifth up": step == 7, "step up": step in (1, 2), "step down": step in (10, 11),
+                      "third up": step in (3, 4), "third down": step in (8, 9),
+                      "settles": jazz, "pop step": not jazz and waiting.dep(named[i], named[j], key, clock, True) is not None,
+                      "holds one": len(triads.held(a, b)) == 1, "holds two": len(triads.held(a, b)) == 2,
+                      "half steps": triads.steps_apart(triads.notes(a), triads.notes(b)), **{f: move == f for f in "PLR"}}
+            for name, value in values.items():
+                out[name][i, j] = float(value)
+    return out
+
+
+RULES = (rules(0), rules(1))
+FREQUENT = [np.tile(np.eye(SIZE)[j], (SIZE, 1)) for j in range(SIZE)]   # a weight for each chord: how common it is
+
+
+def design(groups: tuple[str, ...]) -> list[np.ndarray]:
+    """The rules of these groups (or rules named alone) as one array for each kind of home; "each chord": a weight a chord."""
+    out = []
+    for minor in (0, 1):
+        columns = []
+        for g in groups:
+            columns += FREQUENT if g == "each chord" else [RULES[minor][r] for r in GROUPS.get(g, (g,))]
+        out.append(np.stack(columns, -1))
+    return out
+
+
+# ---------- the songs ----------
+
+def read_songs(choco: Path) -> list[Song]:
+    """The two sets, a song found in both read once: by title alone, since the Rock Corpus often names no performer."""
+    place = {(int(c.root), "maj" if c.major else "min"): i for i, c in enumerate(CHORDS)}
+    out: dict[str, Song] = {}
+    for style, (partition, folder) in next_count.SETS.items():
+        earlier = {name.split("/")[0] for name in out}
+        for f in keypath_eval.choco_files(choco / "partitions" / partition / "choco" / folder, partition):
+            title, name = next_count.names(f)
+            song = None if title in earlier or name in out else keypath_eval.choco(f)
+            if song is None:
+                continue
+            parts = []
+            for minor, chords in next_count.runs(song):
+                run: list[int] = []
+                for x in [*chords, None]:
+                    i = None if x is None else place.get((int(x[0]), x[1]))   # a diminished chord ends the run
+                    if i is None:
+                        parts.append((int(minor), run))
+                        run = []
+                    elif not run or run[-1] != i:
+                        run.append(i)
+            parts = [(m, r) for m, r in parts if len(r) > 1]
+            if parts:
+                out[name] = Song(name, keypath_eval.choco_half(f), style, parts)
+    return list(out.values())
+
+
+def changes(song: Song, view: str) -> list[tuple[int, int, int]]:
+    """A song's changes (kind of home, chord, next chord), in order; "new": each the first time only."""
+    every = [(m, a, b) for m, run in song.runs for a, b in zip(run, run[1:], strict=False)]
+    return every if view == "all" else list(dict.fromkeys(every))
+
+
+def table(songs: list[Song], view: str) -> np.ndarray:
+    """How often each change is played, a song weighing the square root of its number of changes."""
+    out = np.zeros((2, SIZE, SIZE))
+    for song in songs:
+        found = changes(song, view)
+        for m, a, b in found:
+            out[m, a, b] += len(found) ** -0.5
+    return out
+
+
+# ---------- the models ----------
+
+def chances(scores: np.ndarray) -> np.ndarray:
+    scores = scores.copy()
+    scores[..., ME, ME] = -np.inf   # a chord held is no change
+    scores -= scores.max(-1, keepdims=True)
+    p = np.exp(scores)
+    return p / p.sum(-1, keepdims=True)
+
+
+def fit(played: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """The weights that make the changes played likeliest (Newton's method, the step halved while it does not help)."""
+    def worth(w: np.ndarray) -> float:
+        p = chances(x @ w)
+        return float((played * np.log(np.where(played > 0, p, 1))).sum() - RIDGE / 2 * w @ w)
+    w, out = np.zeros(x.shape[-1]), played.sum(1)
+    for _ in range(100):
+        p = chances(x @ w)
+        mean = np.einsum("ab,abk->ak", p, x)
+        slope = np.einsum("ab,abk->k", played, x) - out @ mean - RIDGE * w
+        if np.abs(slope).max() < 1e-6:
+            return w
+        spread = np.einsum("a,ab,abk,abl->kl", out, p, x, x, optimize=True) - np.einsum("a,ak,al->kl", out, mean, mean)
+        step, size, now = np.linalg.solve(spread + RIDGE * np.eye(len(w)), slope), 1.0, worth(w)
+        while worth(w + size * step) < now and size > 1e-9:
+            size /= 2
+        w = w + size * step
+    if np.abs(slope).max() > 1e-3:
+        raise RuntimeError("the weights did not settle")
+    return w
+
+
+def ruled(played: np.ndarray, groups: tuple[str, ...]) -> np.ndarray:
+    x = design(groups)
+    return np.stack([chances(x[m] @ fit(played[m], x[m])) for m in (0, 1)])
+
+
+def counted(played: np.ndarray) -> np.ndarray:
+    """What follows each chord, counted, leaning on how common the chords are where few songs go."""
+    common = played.sum(1) + 0.1
+    prior = PULL * common / common.sum(-1, keepdims=True)
+    p = played + prior[:, None]
+    p[:, ME, ME] = 0
+    return p / p.sum(-1, keepdims=True)
+
+
+FROM_NOTHING = {"nothing known": (), "the key": ("key",), "the key, the root's move": ("key", "root"),
+                "the key, the root's move, what settles": ("key", "root", "settles"),
+                "all the rules, with the shape": ("key", "root", "settles", "shape"),
+                "the shape alone": ("shape",), "counted: how common each chord is": ("each chord",)}
+ON_TOP = {"how common each chord is": ("each chord",), "+ the root's move": ("each chord", "root"),
+          "+ what settles": ("each chord", "settles"), "+ the shape": ("each chord", "shape"),
+          "+ the flips P, L, R alone": ("each chord", "P", "L", "R"),
+          "+ the root's move, what settles": ("each chord", "root", "settles"),
+          "+ all the rules": ("each chord", "root", "settles", "shape")}
+FOLLOWS = "counted: what follows each chord"
+
+
+def models(songs: list[Song], view: str, sets: dict[str, tuple[str, ...]]) -> dict[str, np.ndarray]:
+    played = table(songs, view)
+    out = {name: ruled(played, groups) if groups else chances(np.zeros((2, SIZE, SIZE))) for name, groups in sets.items()}
+    return {**out, FOLLOWS: counted(played)}
+
+
+# ---------- the scores ----------
+
+def among(p: np.ndarray, b: int, first: int) -> float:
+    """Whether `b` is among the `first` likeliest, chords as likely as it sharing the places left."""
+    above, level = int((p > p[b] + 1e-12).sum()), int((np.abs(p - p[b]) <= 1e-12).sum())
+    return min(1.0, max(0.0, (first - above) / level))
+
+
+def score(p: np.ndarray, songs: list[Song], view: str) -> np.ndarray:
+    """A row a song: the bits of a change, the share of its next chords among the first four."""
+    top = np.array([[[among(p[m, a], b, 4) if a != b else 0 for b in range(SIZE)] for a in range(SIZE)] for m in (0, 1)])
+    rows = []
+    for song in songs:
+        m, a, b = np.array(changes(song, view)).T
+        rows.append((-np.log2(p[m, a, b]).mean(), top[m, a, b].mean()))
+    return np.array(rows)
+
+
+def halves(songs: list[Song]) -> list[tuple[list[Song], list[Song]]]:
+    dev = [s for s in songs if s.half == "dev"]
+    rest = [s for s in songs if s.half != "dev"]
+    return [(dev, rest), (rest, dev)]
+
+
+def interval(x: np.ndarray) -> str:
+    return f"{x.mean():+.2f} ± {1.96 * x.std(ddof=1) / len(x) ** 0.5:.2f}"
+
+
+def show(title: str, folds: list[tuple[list[Song], list[Song]]], view: str, sets: dict[str, tuple[str, ...]]) -> None:
+    """Each model's bits, the gap to the counts, and the share of the way from the first model to the counts."""
+    found: dict[str, list[np.ndarray]] = defaultdict(list)
+    for learned, tried in folds:
+        for name, p in models(learned, view, sets).items():
+            found[name].append(score(p, tried, view))
+    rows = {name: np.concatenate(parts) for name, parts in found.items()}
+    start, goal = next(iter(rows.values()))[:, 0], rows[FOLLOWS][:, 0]
+    print(f"\n{title} ({len(goal)} songs)\n{'':44}{'bits':>5}  {'gap to the counts':17}{'explained':>9}{'first 4':>9}")
+    for name, r in rows.items():
+        print(f"  {name:42}{r[:, 0].mean():5.2f}  {interval(r[:, 0] - goal):17}{(start - r[:, 0]).mean() / (start - goal).mean():9.0%}{r[:, 1].mean():9.0%}")
+
+
+# ---------- what the rules miss ----------
+
+def misses(songs: list[Song], view: str, groups: tuple[str, ...], fewest: int = 30, rows: int = 7) -> None:
+    """The changes songs play more, or less, than the rules say: a song that leaves the chord counts once, with the share
+    of its departures that go there; the rules learned from the other half. Printed when the 95% interval leaves out 0."""
+    gaps: dict[tuple[int, int, int], list[tuple[float, float]]] = defaultdict(list)
+    for learned, tried in halves(songs):
+        p = ruled(table(learned, view), groups)
+        for song in tried:
+            left: dict[tuple[int, int], Counter[int]] = defaultdict(Counter)
+            for m, a, b in changes(song, view):
+                left[m, a][b] += 1
+            for (m, a), to in left.items():
+                for b in range(SIZE):
+                    if b != a:
+                        gaps[m, a, b].append((to[b] / to.total(), p[m, a, b]))
+    for m, kind in enumerate(("major", "minor")):
+        found = []
+        for (minor, a, b), pairs in gaps.items():
+            x = np.array(pairs)
+            d = x[:, 0] - x[:, 1]
+            if minor == m and len(x) >= fewest and abs(d.mean()) > 1.96 * d.std(ddof=1) / len(x) ** 0.5:
+                found.append((d.mean() * len(x), f"{numeral(a)} → {numeral(b)} {x[:, 0].mean():.0%} against {x[:, 1].mean():.0%} ({len(x)})"))
+        found.sort()
+        print(f"  {kind}, songs more than the rules (songs that leave the chord): {'; '.join(t for d, t in found[::-1][:rows] if d > 0)}")
+        print(f"  {kind}, songs less than the rules: {'; '.join(t for d, t in found[:rows] if d < 0)}")
+
+
+# ---------- the song's own loop ----------
+
+def remembered(p: np.ndarray, song: Song, keep: float, two: bool) -> np.ndarray:
+    """The chance given to each change of the song, in order, when the song's earlier changes are remembered: after the
+    same chord, and with `two` after the same two chords. Nothing later in the song is read."""
+    after: dict[tuple[int, int], np.ndarray] = defaultdict(lambda: np.zeros(SIZE))
+    pair: dict[tuple[int, int, int], np.ndarray] = defaultdict(lambda: np.zeros(SIZE))
+    out = []
+    for m, run in song.runs:
+        for i, (a, b) in enumerate(zip(run, run[1:], strict=False)):
+            seen = after[m, a]
+            guess = (seen + keep * p[m, a]) / (seen.sum() + keep)
+            if two and i:
+                more = pair[m, run[i - 1], a]
+                guess = (more + keep * guess) / (more.sum() + keep)
+                more[b] += 1
+            out.append(guess[b])
+            seen[b] += 1
+    return np.array(out)
+
+
+def memory(songs: list[Song]) -> None:
+    sets = {"nothing known": (), "the key, the root's move, what settles": ("key", "root", "settles"),
+            "all the rules, with the shape": ("key", "root", "settles", "shape")}
+    found: dict[str, list[tuple[float, float, float]]] = defaultdict(list)
+    again = []
+    for learned, tried in halves(songs):
+        for name, p in models(learned, "all", sets).items():
+            for label, two in (("no memory", None), ("after the same chord", False), ("and the same two", True)):
+                def bits(song: Song, keep: float, p=p, two=two) -> np.ndarray:
+                    if two is None:
+                        m, a, b = np.array(changes(song, "all")).T
+                        return -np.log2(p[m, a, b])
+                    return -np.log2(remembered(p, song, keep, two))
+                keep = 0.0 if two is None else min(KEEP, key=lambda k: np.mean([bits(s, k).mean() for s in learned]))
+                for song in tried:
+                    every = changes(song, "all")
+                    first = np.array([c not in every[:i] for i, c in enumerate(every)])
+                    x = bits(song, keep)
+                    found[f"{name:42}{label}"].append((x.mean(), x[first].mean(), x[~first].mean() if (~first).any() else np.nan))
+        again += [1 - len(changes(s, "new")) / len(changes(s, "all")) for s in tried]
+    print(f"\nThe song's own loop ({len(again)} songs; {np.mean(again):.0%} of a song's changes were played earlier in it)")
+    print(f"{'':68}{'bits':>5}{'first time':>12}{'played before':>15}")
+    for name, rows in found.items():
+        x = np.array(rows)
+        print(f"  {name:66}{x[:, 0].mean():5.2f}{x[:, 1].mean():12.2f}{np.nanmean(x[:, 2]):15.2f}")
+
+
+# ---------- the method, on songs that follow a known rule ----------
+
+def check() -> bool:
+    """600 made-up songs whose next chord follows known weights: the fit must find them, and the rules explain all of it."""
+    names, true = ("outside", "home", "fifth down"), np.array([-1.0, 1.0, 1.5])
+    p = np.stack([chances(x @ true) for x in design(names)])
+    draw = np.random.default_rng(0)
+    songs = []
+    for k in range(600):
+        run = [int(draw.integers(SIZE))]
+        while len(run) < 60:
+            run.append(int(draw.choice(SIZE, p=p[k % 2, run[-1]])))
+        songs.append(Song(str(k), "dev" if k % 4 < 2 else "holdout", "made up", [(k % 2, run)]))
+    played = table(songs, "all") * 59 ** 0.5
+    weights = [fit(played[m], design(names)[m]) for m in (0, 1)]
+    near = all(np.abs(w - true).max() < 0.05 for w in weights)
+    learned, tried = halves(songs)[0]
+    best, ours = (score(q, tried, "all")[:, 0].mean() for q in (p, ruled(table(learned, "all"), names)))
+    whole = [remembered(p, s, 1e12, True) for s in songs[:5]]   # a guess worth everything: memory changes nothing
+    same = all(np.allclose(w, p[np.array(changes(s, "all")).T[0], np.array(changes(s, "all")).T[1], np.array(changes(s, "all")).T[2]]) for w, s in zip(whole, songs, strict=False))
+    loop = Song("loop", "dev", "made up", [(0, [0, 1, 2, 3] * 10)])
+    held = remembered(p, loop, 0.1, True)[-4:].min() > 0.95
+    for name, ok in (("the weights come back", near), ("the rules found are as good as the true ones", ours - best < 0.01),
+                     ("no memory when the guess is worth everything", same), ("a loop played ten times is expected", held)):
+        print(f"{'ok  ' if ok else 'FAIL'} {name}")
+    return near and ours - best < 0.01 and same and held
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--choco", type=Path, default=ROOT / "data" / "choco")
+    for option in ("--misses", "--memory", "--styles", "--check"):
+        ap.add_argument(option, action="store_true")
+    args = ap.parse_args()
+    if args.check:
+        sys.exit(not check())
+    songs = read_songs(args.choco)
+    rock, pop = ([s for s in songs if s.style == style] for style in ("rock", "pop"))
+    print(f"{len(songs)} songs: rock {len(rock)}, pop {len(pop)}")
+    if args.misses:
+        for view in ("all", "new"):
+            print(f"\nWhat all the rules miss, {'every change' if view == 'all' else 'a change the first time its song plays it'}")
+            misses(songs, view, ("key", "root", "settles", "shape"))
+    if args.memory:
+        memory(songs)
+    if args.styles:
+        for view in ("all", "new"):
+            for sets in (FROM_NOTHING, ON_TOP):
+                show(f"Learned from pop, tried on rock, {view}", [(pop, rock)], view, sets)
+                show(f"Learned from rock, tried on pop, {view}", [(rock, pop)], view, sets)
+    if not (args.misses or args.memory or args.styles):
+        for view, words in (("all", "Every change"), ("new", "A change the first time its song plays it")):
+            show(f"{words}, from nothing", halves(songs), view, FROM_NOTHING)
+            show(f"{words}, on top of how common each chord is", halves(songs), view, ON_TOP)
+
+
+if __name__ == "__main__":
+    main()

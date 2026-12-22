@@ -14,7 +14,10 @@ Tools to learn music composition. Every change should serve one of these:
   something sounds is checked by ear with the user. Sessions can't listen: when a change needs ears,
   say exactly what to play and what to listen for, and leave it marked as not yet heard.
 - **Show before telling.** Prefer an interactive, playable figure (Tonnetz, hexagonal pads, piano,
-  guitar as a reference) to a paragraph. Neo-Riemannian theory and the Tonnetz are the centre.
+  guitar as a reference) to a paragraph.
+- **The key explains, the Tonnetz anchors.** A page gives its reasons with the key first: home, the key's notes, the
+  degrees, how the root moves. The Tonnetz is the picture that makes a pattern easy to remember. Neo-Riemannian theory
+  (P, L, R) builds the grid and stays in the theory pages: do not lead an explanation or a suggestion with it.
 - **Cite the work built on** (books, papers, with pages), in the code where the rule lives and in the
   guide that shows it.
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.
