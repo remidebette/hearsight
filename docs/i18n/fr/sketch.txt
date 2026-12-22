@@ -501,6 +501,9 @@ fr: finit sur IV
 js: ends on vi
 fr: finit sur vi
 
+js: way home
+fr: retour à la tonique
+
 js: In {key}:
 fr: En {key} :
 
@@ -663,6 +666,9 @@ fr: {name} ({note}) au-dessus
 js: then {w} waiting
 fr: puis {w} en attente
 
+js: {rule}: {words}
+fr: {rule} : {words}
+
 js: From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).
 fr: Depuis {chord}, accord {n} de ta boucle (choisis un autre accord pour partir de celui-là).
 
@@ -737,9 +743,6 @@ fr: mixolydien
 
 js: dorian
 fr: dorien
-
-js: phrygian
-fr: phrygien
 
 js: {note} {mode}
 fr: {note} {mode}

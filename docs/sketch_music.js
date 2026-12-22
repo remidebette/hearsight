@@ -490,7 +490,7 @@ function sketchMusic(T) {
         : [...st.chords.slice(o.at), ...st.chords.slice(0, o.at)].map((x) => x.bars);
       const rule = T.VARIATION_RULES.find((r) => r.id === o.rule);
       steps.push({ family: fam, label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
-        words: T.variationWords(chartName, chart, o, st.minor, true),
+        words: T.variationWords(chartName, chart, o, st.minor, true, t),
         chords: v.chart.map((m, k) => ({ ...back(m), bars: bars[k] })),
         sel: { adding: o.at + g, replacing: o.at, rotating: 0 }[fam] });
     }

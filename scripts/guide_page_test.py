@@ -5972,7 +5972,7 @@ def check_home_lines(node: str, docs: Path) -> tuple[list[str], int, str]:
                  'pairs[USED[n][1]] + "</small><small>" +\n        (lines.arrives || "") + "</small></button>";',
                  # the labels of the lines where both readings show
                  '{ content: "home"; }', '{ content: "lands"; }',
-                 '"</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +\n        lines.arrives',
+                 '"</strong><small>" + g.positionsWord(lines.home) + "</small><small>" + r.shape.label + ", " +\n        lines.arrives',
                  "const lines = loopLines(r.loop, own[0], num);",
                  "playSeq(loop.map((c, i) => ({ chord: c, key: k, i })), true,"):
         n += 1

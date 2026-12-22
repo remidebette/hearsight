@@ -37,6 +37,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TABLES } from "../hearsight/webui/theory.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
@@ -48,7 +49,7 @@ export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.htm
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)
 const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "hearsight/webui/util.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
-  "docs/theory_pages.js", "docs/sketch_music.js", "hearsight/webui/instrument_panel.js", "hearsight/webui/panel_host.js",
+  "docs/theory_pages.js", "docs/sketch_music.js", "hearsight/webui/theory_prog.js", "hearsight/webui/instrument_panel.js", "hearsight/webui/panel_host.js",
   "hearsight/webui/piano_view.js", "hearsight/webui/exquis_view.js"];
 const SHARED = "_shared.txt";
 // A piece found on this many pages or more goes to the shared catalogue
@@ -157,6 +158,10 @@ export function scriptStrings(src) {
   return out;
 }
 const inlineScripts = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+// The sentences of the theory's tables the pages say through t (theory.js, written from hearsight/variations.py): the ways
+// to make another progression, by name and in a sentence, what each gives, and which form of the ii it is
+export const theoryStrings = () => [...TABLES.variations.rules.flatMap((r) => [r.name, r.says]),
+  ...Object.values(TABLES.variations.what), ...Object.values(TABLES.variations.otherForm)];
 // What docs/guide_site.js holds for people to read: the tabs' names and terms, the Tools' names, the glossary's
 // definitions, the pages' descriptions
 export function siteStrings() {
@@ -264,7 +269,7 @@ export function update(lang, pages = SITE_PAGES) {
   const addShared = (kind, en) => { const k = kind + ":" + en; if (!sharedSeen.has(k)) { sharedSeen.add(k); shared.push({ kind, en }); } };
   for (const page of SITE_PAGES) for (const e of found[page]) if (e.kind === "en" && count.get(e.en) >= SHARED_FROM) addShared("en", e.en);
   for (const f of SHARED_SCRIPTS) for (const s of scriptStrings(readFileSync(join(ROOT, f), "utf-8"))) addShared("js", s);
-  for (const s of siteStrings()) addShared("js", s);
+  for (const s of [...siteStrings(), ...theoryStrings()]) addShared("js", s);
   const merge = (file, want, title) => {
     const old = readCatalogue(file);
     const tr = new Map(old.filter((e) => e.tr).map((e) => [e.kind + ":" + e.en, e.tr]));

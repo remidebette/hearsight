@@ -111,7 +111,7 @@
                     one-octave regions of the pads (every note once, in one piece), the swap of one pad, a region's
                     width and whole triangles, the copy of a region that holds a pad (the pavement); a pad is [a, b]
      VARIATION_RULES, variationOptions(chart, homeMinor, loop), variationApply(chart, option), rotations(chart),
-                    variationWords(name, chart, option, homeMinor, loop), keySeventh(c, after), ninthOf(c),
+                    variationWords(name, chart, option, homeMinor, loop, t), keySeventh(c, after), ninthOf(c),
                     jazzLadder(chart, homeMinor, loop)    variations.RULES, options, apply, rotations, key_seventh,
                     ninth_of, ladder
                     and words: another progression from one; a chord is [root, quality, bass] up from the major

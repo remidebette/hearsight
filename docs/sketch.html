@@ -779,7 +779,7 @@ TheoryPages.run(function (g) {
     "ii before V": GuideSite.t("ii before V"), "major-third keys": GuideSite.t("major-third keys"),
     "passing °7": GuideSite.t("passing °7"), "deceptive": GuideSite.t("deceptive"),
     "Phrygian half": GuideSite.t("Phrygian half"), "ends on IV": GuideSite.t("ends on IV"),
-    "ends on vi": GuideSite.t("ends on vi") };
+    "ends on vi": GuideSite.t("ends on vi"), "way home": GuideSite.t("way home") };
   const word = (w) => WORDS[w] || w;
   function renderReadings() {
     const r = S.readings(st), k = r.key, items = [];
@@ -795,7 +795,7 @@ TheoryPages.run(function (g) {
                     still: GuideSite.t("The root never moves: no shape.") }[r.noShape];
       items.push(`<span class="what">${esc(GuideSite.t("Its shape:"))}</span> ${esc(why)} ${src(SRC.shape)}`);
     }
-    items.push(`<span class="what">${esc(GuideSite.t("Home and the positions:"))}</span> ${esc(lines.home || GuideSite.t("{home} is not in the loop: no positions", { home: r.home }))} ${src(SRC.tagg)}`);
+    items.push(`<span class="what">${esc(GuideSite.t("Home and the positions:"))}</span> ${esc(g.positionsWord(lines.home) || GuideSite.t("{home} is not in the loop: no positions", { home: r.home }))} ${src(SRC.tagg)}`);
     let modes = `<span class="what">${esc(GuideSite.t("Modes on {home} that hold all its notes:", { home: r.home }))}</span> ${esc(r.fits.length ? r.fits.map(word).join(", ") : GuideSite.t("none of the seven"))}.`;
     if (r.reading) {
       const rd = r.reading, mode = r.mode, own = word(mode);
@@ -833,7 +833,7 @@ TheoryPages.run(function (g) {
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
     if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
-    return `<b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}`;
+    return `<b>${esc(it.label)}</b> ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
   function hearRows(box, owner, chordsOf) {

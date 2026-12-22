@@ -189,4 +189,22 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(theirs.length).toBeGreaterThan(15);
     for (const w of theirs.filter(Boolean)) expect(words, w).toContain(`"${w}": GuideSite.t(`);
   });
+
+  it("says each suggestion, position and wait in the page's language", () => {
+    open(link("C major: Dm7 G7 Cmaj7 Fm"));
+    const site = globalThis.GuideSite, plain = site.t;
+    try {
+      site.t = (s, vars) => "«" + plain(s, vars) + "»";   // a language that marks what goes through t
+      open(link("C major: Dm7 G7 Cmaj7 Fm"));
+      const outside = (el) => { let s = el.textContent, was; do { was = s; s = s.replace(/«[^«»]*»/g, ""); } while (s !== was); return s; };
+      let rows = 0;
+      for (const want of all("#sk-wants button").map((b, i) => i)) {
+        all("#sk-wants button")[want].click();
+        for (const b of all("#sk-tries li .txt b, #sk-tries li details.src")) b.remove();   // the chords, and the sources cited
+        for (const row of all("#sk-tries li .txt")) { rows++; expect(outside(row).replace(/[♭♯]?[iIvV]+[°ø]?(maj)?\d*/g, ""), row.textContent).not.toMatch(/[a-z]{3,}/i); }
+      }
+      expect(rows).toBeGreaterThan(8);
+      expect($("#sk-reads").textContent).toMatch(/«home»/);
+    } finally { site.t = plain; }
+  });
 });

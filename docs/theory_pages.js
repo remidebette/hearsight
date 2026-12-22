@@ -665,6 +665,22 @@ GuideTheory.run(function () {
       arrives: shape ? (at.length ? t("arrives on {chords}", { chords: at.reduce((x, y) => t("{a} and {b}", { a: x, b: y })) }) : t("keeps moving")) : null };
   }
 
+  // Tagg's line (Theory.positionsLine: "C home · Am outgoing · F medial · G incoming", or a shuttle's name) in the
+  // page's language
+  const POSITION_WORDS = { home: GuideSite.t("home"), outgoing: GuideSite.t("outgoing"), medial: GuideSite.t("medial"),
+    incoming: GuideSite.t("incoming"), and: GuideSite.t("and") };
+  const SHUTTLE_WORDS = { phrygian: GuideSite.t("phrygian"), supertonic: GuideSite.t("supertonic"), mediantal: GuideSite.t("mediantal"),
+    plagal: GuideSite.t("plagal"), quintal: GuideSite.t("quintal"), submediantal: GuideSite.t("submediantal"),
+    aeolian: GuideSite.t("aeolian"), subtonic: GuideSite.t("subtonic") };
+  const positionsWord = (s) => {
+    if (!s) return s;
+    const m = /^(.+) home ↔ (.+): (?:(an?) (\w+) shuttle|a shuttle with no type name)$/.exec(s);
+    if (!m) return s.replace(/\b(home|outgoing|medial|incoming|and)\b/g, (w) => POSITION_WORDS[w]);
+    const v = { home: m[1], other: m[2], kind: SHUTTLE_WORDS[m[4]] || m[4] };
+    return !m[3] ? GuideSite.t("{home} home ↔ {other}: a shuttle with no type name", v)
+      : m[3] === "an" ? GuideSite.t("{home} home ↔ {other}: an {kind} shuttle", v) : GuideSite.t("{home} home ↔ {other}: a {kind} shuttle", v);
+  };
+
   // A clock of the twelve notes (docs/notes.html, chords.html, shapes.html): C at the top, round by half steps or, with `fifths`,
   // round by fifths (each note a fifth above the one before), drawn once into `svg` and never moved: the ring, a
   // triangle joining a chord's notes, and each note a button (data-pc) that calls onTap(pc). Returns paint(names,
@@ -873,7 +889,7 @@ GuideTheory.run(function () {
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
     tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi, tonnetzTriMidis,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
-    isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, shapeGrid, sketchLink, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
+    isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, positionsWord, shapeGrid, sketchLink, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
     onKey: (f) => { keyed.push(f); }, beforePlay: (f) => { beforePlay.push(f); },
   });
 });

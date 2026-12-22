@@ -424,7 +424,7 @@ TheoryPages.run(function (g) {
       const fit = r.pinned ? GuideSite.t("pins {mode}", v) : r.fits.length > others.length ? GuideSite.t("also fits {modes}", v)
         : others.length ? GuideSite.t("leaves the mode: fits {modes}", v) : GuideSite.t("leaves the mode: fits no mode on {home}", v);
       return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + r.loop.map((c) => nameIn(spelling, c)).join(" ") +
-        '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +
+        '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + g.positionsWord(lines.home) + "</small><small>" + r.shape.label + ", " +
         lines.arrives + "</small><small>" + GuideSite.t("home chord: {role}", { role: ROLE_WORDS[r.home] }) + "</small><small>" +
         GuideSite.t("home {way}", { way: WAY_WORDS[r.way_home] }) + "</small><small>" + fit + "</small></button>";
     }).join("") || '<p class="hint">' + GuideSite.t("No loop fits these choices.") + "</p>";

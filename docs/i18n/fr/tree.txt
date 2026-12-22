@@ -180,20 +180,11 @@ fr: dominante secondaire
 js: a fifth down in the key
 fr: une quinte plus bas dans la tonalité
 
-js: leading-tone chord
-fr: accord de sensible
-
 js: ii before V
 fr: ii avant V
 
 js: tritone substitute
 fr: substitution tritonique
-
-js: IV before V
-fr: IV avant V
-
-js: ♭VI before V
-fr: ♭VI avant V
 
 js: IV to I
 fr: IV vers I

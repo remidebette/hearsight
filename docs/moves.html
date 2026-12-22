@@ -716,7 +716,7 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
       undo() { const st = steps.pop(); if (st) chosen = st.chosen; },
       again() { steps = []; chosen = first; },
       // the steps in words in key k, oldest first
-      steps: (k) => steps.map((st) => Theory.variationWords(nameIn(k), st.before, st.option, start.minor, start.loop)),
+      steps: (k) => steps.map((st) => Theory.variationWords(nameIn(k), st.before, st.option, start.minor, start.loop, t)),
     };
   }
   // What the section offers for the chosen chord: its name and numeral, then the options at its place by family
@@ -733,7 +733,7 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
           option, index: found.indexOf(option), rule: Theory.VARIATION_RULES.find((r) => r.id === option.rule),
           chords: (family === "rotating" ? Theory.variationApply(now, option).chart : option.gives).map(name).join(" "),
           form: Theory.variationForm(now, option, state.start.minor, state.start.loop),
-          words: Theory.variationWords(name, now, option, state.start.minor, state.start.loop) })),
+          words: Theory.variationWords(name, now, option, state.start.minor, state.start.loop, t) })),
       })).filter((g) => g.rows.length),
     };
   }
@@ -1153,7 +1153,7 @@ function init() {
     $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(t("{numeral}, chord {at} of {count}", { numeral: ch.num, at: ch.at + 1, count: got.count }))}</small></h3>`
       + (rows.length ? got.groups.map((g) => `<h4>${HEADINGS[g.family]}</h4><ul class="var-acts">${g.rows.map((r) =>
         `<li><button type="button" class="var-act" data-option="${r.index}" title="${esc(r.words)}"><b>${esc(r.chords)}</b>
-        <span class="what">${esc(r.rule.name)}${r.form ? `, ${esc(r.form)}` : ""}</span></button><small class="src">${esc(r.rule.says)} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
+        <span class="what">${esc(t(r.rule.name))}${r.form ? `, ${esc(t(r.form))}` : ""}</span></button><small class="src">${esc(t(r.rule.says))} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
         : `<p class="none">${esc(t("No step from {chord} here: pick another chord.", { chord: ch.name }))}</p>`);
     for (const b of $("var-actions").querySelectorAll(".var-act")) {
       const o = rows.find((r) => r.index === +b.dataset.option);

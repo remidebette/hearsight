@@ -468,29 +468,32 @@ export function variationForm(chart, option, homeMinor = false, loop = false) {
 }
 
 // The option in words (variations.words): "C7 added before F: the applied V7 of F". `name` names a chord in the key
-// shown (the Python takes the key's name and names with moves.spelled; theory.js names no seventh chord, the page does)
+// shown (the Python takes the key's name and names with moves.spelled; theory.js names no seventh chord, the page does);
+// `t` says a sentence in the page's language, its {names} filled in (the guides' Util.t), the English without one
+/** @type {(s: string, vars?: Record<string, unknown>) => string} */
+const inEnglish = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 /** @param {(c: MoveChord) => string} name  @param {MoveChord[]} chart  @param {VarOption} option
-    @param {boolean} [homeMinor]  @param {boolean} [loop]  @returns {string} */
-export function variationWords(name, chart, option, homeMinor = false, loop = false) {
+    @param {boolean} [homeMinor]  @param {boolean} [loop]  @param {typeof inEnglish} [t]  @returns {string} */
+export function variationWords(name, chart, option, homeMinor = false, loop = false, t = inEnglish) {
   if (option.rule === "rotation") {
-    return `the loop started on ${name(chart[option.at])}: ${variationApply(chart, option).chart.map(name).join(" ")}`;
+    return t("the loop started on {chord}: {chords}", { chord: name(chart[option.at]), chords: variationApply(chart, option).chart.map(name).join(" ") });
   }
   const c = chart[option.at], [, after] = around(chart, option.at, loop);
   let what;
   if (option.rule in VT.beforeV) {
-    what = VT.what[option.rule].replace("{numeral}", VT.beforeV[option.rule][homeMinor ? 1 : 0]);
+    what = t(VT.what[option.rule], { numeral: VT.beforeV[option.rule][homeMinor ? 1 : 0] });
   } else if (option.rule === "flat-vii-for-v") {
-    what = famOf(c) === "dominant" ? `the backdoor dominant of ${name(/** @type {MoveChord} */ (after))}` : "♭VII in place of V";
+    what = famOf(c) === "dominant" ? t("the backdoor dominant of {after}", { after: name(/** @type {MoveChord} */ (after)) }) : t("♭VII in place of V");
   } else if (option.rule === "v-for-flat-vii") {
-    what = "V in place of VII";
+    what = t("V in place of VII");
   } else {
-    what = VT.what[option.rule].replace("{target}", name(c)).replace("{after}", after === null ? "" : name(after))
-      .replace("{numeral}", homeMinor ? "VI in place of i" : "vi in place of I");
+    what = t(VT.what[option.rule], { target: name(c), after: after === null ? "" : name(after),
+      numeral: homeMinor ? t("VI in place of i") : t("vi in place of I") });
   }
   const form = variationForm(chart, option, homeMinor, loop);
-  if (form) what += ", " + form;
-  const added = option.gives.map(name).join(" ");
-  return ruleFamily(option.rule) === "adding" ? `${added} added before ${name(c)}: ${what}` : `${name(c)} replaced by ${added}: ${what}`;
+  if (form) what += ", " + t(form);
+  const said = { given: option.gives.map(name).join(" "), chord: name(c), what };
+  return ruleFamily(option.rule) === "adding" ? t("{given} added before {chord}: {what}", said) : t("{chord} replaced by {given}: {what}", said);
 }
 
 // ---------------------------------------------------------------- the applied chords (moves.py)

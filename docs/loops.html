@@ -670,7 +670,7 @@ key.</p>
 // are docs/theory_pages.js's (g); this page's own rules are its drawings, the loops kept and the line of fifths.
 TheoryPages.run(function (g) {
   const { N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, modeKey, numeralIn, numeral,
-    playKey, stopExtra, playSeq, homeMarks } = g;
+    playKey, stopExtra, playSeq, homeMarks, positionsWord } = g;
   let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
   const ruleEl = document.getElementById("loop-rule");
   if (!ruleEl) return;
@@ -683,21 +683,6 @@ TheoryPages.run(function (g) {
   const ROLE_WORDS = { destination: GuideSite.t("destination"), signpost: GuideSite.t("signpost"),
     connector: GuideSite.t("connector"), island: GuideSite.t("island") };
   const kindWord = (label) => KIND_WORDS[label] || label, roleWord = (role) => ROLE_WORDS[role] || role;
-  // Tagg's line (Theory.positionsLine: "C home · Am outgoing · F medial · G incoming", or a shuttle's name) in the
-  // page's language
-  const POSITION_WORDS = { home: GuideSite.t("home"), outgoing: GuideSite.t("outgoing"), medial: GuideSite.t("medial"),
-    incoming: GuideSite.t("incoming"), and: GuideSite.t("and") };
-  const SHUTTLE_WORDS = { phrygian: GuideSite.t("phrygian"), supertonic: GuideSite.t("supertonic"), mediantal: GuideSite.t("mediantal"),
-    plagal: GuideSite.t("plagal"), quintal: GuideSite.t("quintal"), submediantal: GuideSite.t("submediantal"),
-    aeolian: GuideSite.t("aeolian"), subtonic: GuideSite.t("subtonic") };
-  const positionsWord = (s) => {
-    if (!s) return s;
-    const m = /^(.+) home ↔ (.+): (?:(an?) (\w+) shuttle|a shuttle with no type name)$/.exec(s);
-    if (!m) return s.replace(/\b(home|outgoing|medial|incoming|and)\b/g, (w) => POSITION_WORDS[w]);
-    const v = { home: m[1], other: m[2], kind: SHUTTLE_WORDS[m[4]] || m[4] };
-    return !m[3] ? GuideSite.t("{home} home ↔ {other}: a shuttle with no type name", v)
-      : m[3] === "an" ? GuideSite.t("{home} home ↔ {other}: an {kind} shuttle", v) : GuideSite.t("{home} home ↔ {other}: a {kind} shuttle", v);
-  };
   // g.loopLines with Tagg's line in the page's language
   const loopLines = (...args) => {
     const lines = g.loopLines(...args);
