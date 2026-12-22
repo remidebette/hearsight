@@ -2466,7 +2466,7 @@ after a first look at the moves missed there, so the songs set aside have the la
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
 
-**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and two rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
+**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and three rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
 of suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
 rules explain. The aim is reasons, not better guesses, and the reasons come from the key first: home, the key's notes, the
 degrees, how the root moves. The Tonnetz is the picture that anchors a pattern, not the explanation.
@@ -2573,15 +2573,38 @@ home (42 of them rock), and there the rules already do as well as the counts, or
 So these songs cannot tell a good rule of the minor key from a useless one. It does not say that F → G is rare: 35% of the songs that
 leave ♭VI go there, and the page gives that count and the name of the aeolian cadence. What is not shown is a rule behind it.
 
+**The dominant home, tried and kept, with a caution** (the third rule). The major chord on the fifth note of the key goes to the home
+chord: G to C in C, E to Am in A minor, the authentic cadence (*Open Music Theory*, "Introduction to Harmony, Cadences, and Phrase
+Endings", p. 378). Written down before the first run. Added to all the rules and the borrowed dominant:
+
+| View | All songs | Rock | Pop | On the chords it speaks of (735 songs) |
+|---|---|---|---|---|
+| Every change | −0.009 ± 0.004 | −0.012 ± 0.008 | −0.008 ± 0.004 | −0.027 ± 0.015 |
+| First time | −0.004 ± 0.002 | −0.006 ± 0.005 | −0.004 ± 0.002 | −0.038 ± 0.009 |
+
+Each half of the songs passes alone. The rules together now explain 95% / 75% (90% / 73% before). G → C goes from 40% to 46% by the
+rules, against 52% of the songs (first time); the next chord is not among the first four more often. Above a minor home alone it shows
+nothing (−0.005 ± 0.008, −0.003 ± 0.003).
+
+*The caution, found after*: the mark is too easy for a rule of one step. Each of the 552 single steps above a major home, tried as
+a rule of its own (`--steps`), gives 144 that pass, 134 of them because songs play the step less than the rules say. Ten pass
+because songs play it more: VI → II, V → I, vi → IV, IV → iv, iii → ii, iii → IV, I → ♭III, i → iv, ♭VI → ♭II and IV → V. V → I is the
+strongest of the ten every change, and level with VI → II the first time. So the pass says that songs play G → C more than the other rules say;
+it does not show why. The reason is the book's, not the songs'. The borrowed dominant speaks of four steps, so it is less exposed.
+The page is unchanged: "Go home" already offers C after G, but its only reason there is "V/X", not the key's words (B climbs a half step
+to C, home: step 6). **Not yet heard**: G then C in C.
+
 **A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
 learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
 
 The steps left:
 
 4. *One new rule at a time*, from a source with its page, written down before it is tested, kept when it lowers the bits on songs
-   it has not seen with an interval that leaves out zero. The borrowed dominant is in, the minor climb is out (above). Next, in the major key, where there is room: V → I
-   comes home (G to C: 52% of the songs, 40% by the rules), then iii → IV (Em to F: 30%, 13%). The minor key waits for more songs
-   whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
+   it has not seen with an interval that leaves out zero. The borrowed dominant and the dominant home are in, the minor climb is out (above). From now on a rule must speak of several
+   steps, since one alone passes too easily: iii → IV (Em to F) is no longer tried by itself, `--steps` has it already. Next, one idea
+   for several of the misses that are left: the chords of a major key in three groups, home (I, vi, iii), away (IV, ii), and the pull back (V), each
+   leading to the next. It speaks of vi → IV, iii → IV and ii → V, all played more than the rules say. Its page in a book is
+   to be read first. The minor key waits for more songs whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
 5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
    Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
 6. *On the page*: a counted chord says its reason in the words of the key ("a fifth down, home", "D has an F♯ that pulls to G"),
