@@ -97,6 +97,7 @@ its functions are ports of the Python's. This runs the file in Node, without a b
               variationcharts.tsv
   schemas     the stock progressions' next chord (schemas.next_in_schemas) on the same charts, with every style and
               with each alone
+  songs next  songsNext, where songs go next with the songs counted (schemas.next_chords), on the same charts and styles
   applied     the applied chords (moves.py): held chords merged, the one pass (applied_by_chord) and the reading
               across (applied_across), as a line and a loop, the key major and minor, and the chords left, on
               the variations' charts, the charts the chains reach, 34 typed charts and drawn ones with applied
@@ -250,7 +251,8 @@ def waiting_tables():
 def schema_tables():
     """What the port of schemas.py needs: the stock progressions with their chords, the styles, and the degrees a
     chord's family is read by (minor and major third, flat and perfect fifth)."""
-    return {"styles": list(schemas.STYLES), "degrees": [int(pitch.MINOR_THIRD), int(pitch.MAJOR_THIRD), int(FLAT_FIFTH), int(FIFTH)],
+    return {"styles": list(schemas.STYLES), "countedIn": {s or "": name for s, name in schemas.COUNTED_IN.items()}, "share": schemas.SHARE,
+            "degrees": [int(pitch.MINOR_THIRD), int(pitch.MAJOR_THIRD), int(FLAT_FIFTH), int(FIFTH)],
             "list": [{**s._asdict(), "styles": list(s.styles), "chords": [[int(d), q] for d, q in s.chords]} for s in schemas.SCHEMAS]}
 
 
@@ -359,7 +361,7 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { path, util, escaped, scales, readings, clocks, shown, words, loops, varied, regionCases } = JSON.parse(input);
+  const { nextCounts, path, util, escaped, scales, readings, clocks, shown, words, loops, varied, regionCases } = JSON.parse(input);
   const T = require(path), out = {};
   out.esc = escaped.map((x) => require(util).esc(x === null ? undefined : x)).concat([require(util).esc(null)]);
   const R = [...Array(T.N).keys()], KINDS = T.KINDS;
@@ -603,6 +605,8 @@ process.stdin.on("end", () => {
     .map((r) => r.id + ":" + r.chart.map(chordText).join(" ") + "/" + r.changed.join(",")).join(" | "));
   out.schemas = varied.charts.map(([chart, minor]) => [[], ...T.STYLES.map((s) => [s])].map((styles) =>
     T.schemaNext(chart, minor, styles).map((x) => `${chordText(x.chord)}/${x.run}/${x.schemas.join(",")}`).join(" ")));
+  out.follows = varied.charts.map(([chart, minor]) => ["", ...T.STYLES].map((style) => T.songsNext(chart, minor, style, nextCounts)
+    .map((x) => `${chordText(x.chord)}/${x.songs}/${x.among}/${x.after}/${x.schemas.join(",")}`).join(" ")));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -1667,6 +1671,8 @@ def main():
     request = {"path": str(THEORY), "util": str(UTIL), "escaped": ESCAPED, "scales": scales_, "clocks": [12, 24],
                "readings": [[b, h, [list(c) for c in loop]] for b, h, loop in pool + spec_pool], "shown": shown_keys(), "words": added_cases(),
                "loops": [[list(c), h, h == 9] for c, h in tagg_loops()]}
+    counts_js = (ROOT / "docs" / "next_counts.js").read_text(encoding="utf-8")
+    request["nextCounts"] = json.loads(counts_js[counts_js.index("var NEXT_COUNTS = ") + len("var NEXT_COUNTS = "):].strip().rstrip(";"))
     region_cases = regions_sent()
     request["regionCases"] = region_cases
     var_cases, chains = variation_cases(), variation_chains()
@@ -2186,6 +2192,13 @@ def main():
                   for styles in [(), *((s,) for s in schemas.STYLES)]] for chart, minor, _ in var_cases]
     report(f"what the stock progressions play next on the same {len(var_cases)} charts, every style and each alone "
            "(schemas.next_in_schemas)", got["schemas"], want_next, where)
+    want_counts = json.loads(json.dumps(schemas.NEXT_COUNTS))
+    report("the songs counted, docs/next_counts.js against hearsight/next_data.py (scripts/next_count.py --write)",
+           [request["nextCounts"].get(k) for k in want_counts], list(want_counts.values()), lambda i: list(want_counts)[i])
+    want_follows = [[" ".join(f"{chart_text([x.chord])}/{x.songs}/{x.among}/{x.after}/{','.join(map(str, x.schemas))}" for x in schemas.next_chords(chart, minor, style))
+                     for style in (None, *schemas.STYLES)] for chart, minor, _ in var_cases]
+    report(f"where songs go next on the same {len(var_cases)} charts, counted, every style and each alone "
+           "(schemas.next_chords)", got["follows"], want_follows, where)
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")

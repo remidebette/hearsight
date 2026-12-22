@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1152 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1156 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1152 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1156 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1551,7 +1551,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1152 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1156 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1676,7 +1676,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1152 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1156 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -2429,13 +2429,21 @@ key? The songs set aside are not read, and the results stay in the private notes
 sound: the charts are few, and nobody has listened. It showed that C Am had no F after it: the steps that follow a chord
 came from the waiting rules alone (what settles, prolongs or waits), and vi to IV is none of these.
 
-**Where songs go next** (`hearsight/schemas.py`) answers that: 37 stock progressions of pop, rock, soul and blues, each with
-its source (*Open Music Theory*'s pop schemas, Tagg, Biamonte, Temperley, Levine), and the chord they play after the chords so
-far. A style narrows them: pop, rock, soul and funk, neo soul, blues. The styles are mostly our reading, and the neo soul
-group is ours: no book read here lists its progressions. The gain is measured on the private songs
-(`scripts/sketch_songs.py`, `--style`, `--heard`) and its numbers stay out of here; the list was written after a first look at the moves missed there, so
-the songs set aside have the last word, at a milestone. Not counted: how often a song goes to each chord. A count by style needs
-a corpus: the Rock Corpus for rock, a set with genres for soul and funk (both to download, so to ask first).
+**Where songs go next** (`hearsight/schemas.py`) answers that, from two things:
+
+- 37 stock progressions of pop, rock, soul and blues, each with its source (*Open Music Theory*'s pop schemas, Tagg,
+  Biamonte, Temperley, Levine), and the chord they play after the chords so far. The styles are mostly our reading, and
+  the neo soul group is ours: no book read here lists its progressions.
+- Counts of songs (`scripts/next_count.py`, `hearsight/next_data.py`, `docs/next_counts.js`): how many go from a chord, or
+  from two in a row, to each next one. Rock reads the Rock Corpus (200 songs), pop McGill Billboard (729), no style both
+  (908). The chord most songs go to comes first, and one no book lists is added when a tenth of the songs go there. After
+  C Am, 21 of 46 rock songs go to F.
+
+Soul, neo soul and blues keep the books' order: neither set notes a genre. Chordonomicon does, but its authors have taken
+it down ("temporarily not available", their GitHub page, seen 2026-12-22), and it gives no key: a song's home would have to
+be guessed, and the guess measured on the two sets above first. The gain is measured on the private songs
+(`scripts/sketch_songs.py`, `--style`, `--heard`) and its numbers stay out of here; the list of progressions was written
+after a first look at the moves missed there, so the songs set aside have the last word, at a milestone.
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
 

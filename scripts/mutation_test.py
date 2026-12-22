@@ -2878,11 +2878,18 @@ MUTANTS = [
      "a triad offered after a seventh chord"),
     ("hearsight/schemas.py", 'Schema("singer/songwriter in minor", "i ♭VI ♭III ♭VII"', 'Schema("singer/songwriter in minor", "i ♭VI ♭VII ♭III"',
      "a stock progression with two chords the wrong way round"),
-    ("hearsight/webui/theory_prog.js", "      const back = chart.findLast((x) =>", "      const back = chart.find((x) =>",
+    ("hearsight/webui/theory_prog.js", "  const c = chart.findLast((x) =>", "  const c = chart.find((x) =>",
      "theory.js's stock progressions: a chord comes back as it was first played, not last"),
     ("hearsight/webui/theory_prog.js", "(schema.loop || run <= p) && agree(", "agree(",
      "theory.js's stock progressions: a cadence agrees with the chords before its first"),
-    ("docs/sketch_music.js", "T.schemaNext(chart.slice(0, i + 1), st.minor,", "T.schemaNext(chart, st.minor,",
+    ("hearsight/schemas.py", "        elif songs * SHARE >= among:", "        elif songs * SHARE <= among:",
+     "where songs go next: only the chords few songs go to are added"),
+    ("hearsight/schemas.py", "for n in range(len(words), 0, -1) if", "for n in range(1, len(words) + 1) if",
+     "where songs go next: counted after the last chord alone, never after two"),
+    ("hearsight/schemas.py", '[words[i]].add(song)', '[words[i]].add(f"{song}{i}")', "a song counted each time it goes there"),
+    ("hearsight/webui/theory_prog.js", "    if (songs * ST.share < among) return [];\n", "",
+     "theory.js's where songs go next: every chord counted is offered, however few songs go there"),
+    ("docs/sketch_music.js", "T.songsNext(chart.slice(0, i + 1), st.minor,", "T.songsNext(chart, st.minor,",
      "the sketchpad's Where songs go next: read from the loop's last chord, not the chosen one"),
     ("docs/sketch_music.js", "      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = name(beside[1]); continue; }\n", "",
      "the sketchpad's Where songs go next: the chord the loop already goes to, offered again"),
@@ -3039,7 +3046,7 @@ def make_copy(copy):
     band = [f"models/band/{f.name}" for f in (ROOT / "models" / "band").glob("*.py")]  # live.py and what it imports
     for file in ("pyproject.toml", "package.json", "vercel.json", "tsconfig.json", "tsconfig.views.json", "vitest.config.mjs",
                  "custom-elements.json", "custom-elements-manifest.config.mjs", *(f"docs/{p}" for p in GUIDE_PAGES),
-                 "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js", "docs/sketch_music.js",
+                 "docs/theory_pages.css", "docs/theory_pages.js", "docs/move_counts.js", "docs/next_counts.js", "docs/sketch_music.js",
                  "docs/guide.css", "docs/guide_site.js", "docs/guide_sound.js", "docs/guide_exquis.js", "docs/guide_theory.js", "docs/guide_modules.js", *band):
         (copy / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, copy / file)

@@ -327,7 +327,7 @@ def main():
             continue
         lines = dict.fromkeys(filter(None, (section_line(s) for s in chordfile.sections(folder))))
         asked += [(folder.name, line) for line in lines]
-    request = {"code": (ROOT / "docs" / "sketch_music.js").read_text(encoding="utf-8"), "theory": str(ROOT / "hearsight" / "webui" / "theory.js"),
+    request = {"code": "".join((ROOT / "docs" / f).read_text(encoding="utf-8") for f in ("next_counts.js", "sketch_music.js")), "theory": str(ROOT / "hearsight" / "webui" / "theory.js"),
                "lines": [line for _, line in asked], "pop": args.pop, "style": args.style}
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8")
     if done.returncode:

@@ -517,18 +517,22 @@ function dressed(c, after, like) {
   if (TABLES.qualities[like].tones.length <= 3) return [c[0], triad, null];
   return c[1] !== triad ? c : keySeventh(c, after);
 }
+// The chords with one held counted once (schemas._once), and the chart's last chord on a root and of a family, without
+// its bass (schemas._back)
+/** @param {[number, string][]} chords */
+const heardOnce = (chords) => chords.filter((x, i) => !i || x[0] !== chords[i - 1][0] || x[1] !== chords[i - 1][1]);
+/** @param {MoveChord[]} chart  @param {number} root  @param {string} family  @returns {MoveChord | null} */
+function playedBefore(chart, root, family) {
+  const c = chart.findLast((x) => x[0] === root && thirdFamily(x[1]) === family);
+  return c ? [c[0], c[1], null] : null;
+}
 // What the schemas play after the chart's last chord: [{chord, run, schemas}]: the more of the last chords agree with a
 // schema the earlier, then the more schemas agree with that many, then their order (each chord's schemas too); styles:
 // only the schemas listed under one of them (none given: all)
 /** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {string[]} [styles]
     @returns {{chord: MoveChord, run: number, schemas: number[]}[]} */
 export function schemaNext(chart, homeMinor = false, styles = []) {
-  /** @type {[number, string][]} */
-  const heard = [];
-  for (const c of chart) {
-    const f = thirdFamily(c[1]), last = heard[heard.length - 1];
-    if (!last || last[0] !== c[0] || last[1] !== f) heard.push([c[0], f]);
-  }
+  const heard = heardOnce(chart.map((c) => [c[0], thirdFamily(c[1])]));
   if (!heard.length) return [];
   /** @type {Map<string, {chord: MoveChord, runs: Map<number, number>}>} */
   const found = new Map();
@@ -544,8 +548,7 @@ export function schemaNext(chart, homeMinor = false, styles = []) {
       while (run < Math.min(heard.length, n) && (schema.loop || run <= p) && agree(heard[heard.length - 1 - run], (p - run + n) % n)) run++;
       if (!run) continue;
       const q = (p + 1) % n, follows = schema.loop || q + 1 < n ? cs[(q + 1) % n] : null;
-      const back = chart.findLast((x) => x[0] === cs[q][0] && thirdFamily(x[1]) === own[q]);
-      const c = back ? /** @type {MoveChord} */ ([back[0], back[1], null]) : dressed(cs[q], follows, chart[chart.length - 1][1]);
+      const c = playedBefore(chart, cs[q][0], own[q]) || dressed(cs[q], follows, chart[chart.length - 1][1]);
       const key = c[0] + ":" + c[1], had = found.get(key) || { chord: c, runs: new Map() };
       had.runs.set(at, Math.max(had.runs.get(at) || 0, run));
       found.set(key, had);
@@ -555,6 +558,46 @@ export function schemaNext(chart, homeMinor = false, styles = []) {
     const by = [...runs].sort((a, b) => b[1] - a[1] || a[0] - b[0]), run = by[0][1];
     return { chord, run, schemas: by.map((x) => x[0]), agree: by.filter((x) => x[1] === run).length };
   }).sort((a, b) => b.run - a.run || b.agree - a.agree || a.schemas[0] - b.schemas[0]).map(({ chord, run, schemas }) => ({ chord, run, schemas }));
+}
+
+// A chord as docs/next_counts.js writes it above its home note (schemas.word_of), and read back as [distance, quality]
+/** @param {number} d  @param {string} family */
+const countWord = (d, family) => (family === "min" || family === "dim" ? TABLES.numerals[d].toLowerCase() : TABLES.numerals[d])
+  + (family === "dim" ? "°" : family === "open" ? "5" : "");
+/** @param {string} word  @returns {[number, string]} */
+function readCountWord(word) {
+  const numeral = word.replace(/[°5]$/, ""), upper = numeral.toUpperCase();
+  return [TABLES.numerals.indexOf(upper), word.endsWith("°") ? "dim" : word.endsWith("5") ? "5" : numeral === upper ? "" : "m"];
+}
+// Where songs go after the chart's last chord (schemas.next_chords): the chords counted in the style's songs ("": every
+// one), the most songs first, one no schema gives when enough of them go there; then the schemas' others, not counted. counts: NEXT_COUNTS of
+// docs/next_counts.js (schemas.NEXT_COUNTS), which only the page that shows it loads
+/** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {string} [style]
+    @param {Record<string, Record<string, Record<string, [number, Record<string, number>]>>>} [counts]
+    @returns {{chord: MoveChord, schemas: number[], songs: number, among: number, after: number}[]} */
+export function songsNext(chart, homeMinor = false, style = "", counts = {}) {
+  const known = schemaNext(chart, homeMinor, style ? [style] : []);
+  const heard = heardOnce(chart.map((c) => [c[0], thirdFamily(c[1])]));
+  if (!heard.length) return [];
+  const home = homeMinor ? VT.degrees.minorHome : 0, like = chart[chart.length - 1][1];
+  /** @type {[number, string][]} */
+  const said = like === "5" ? heardOnce(heard.map((x) => [x[0], "open"])) : heard;
+  const words = said.slice(-2).map((x) => countWord(between(home, x[0]), x[1]));
+  const rows = like !== "5" && said[said.length - 1][1] === "open" ? {} : (counts[ST.countedIn[style]] || {})[homeMinor ? "minor" : "major"] || {};
+  const after = [2, 1].find((n) => n <= words.length && words.slice(-n).join(" ") in rows) || 0;
+  /** @type {[number, Record<string, number>]} */
+  const [among, to] = after ? rows[words.slice(-after).join(" ")] : [0, {}];
+  const out = Object.entries(to).flatMap(([word, songs]) => {
+    const [d, q] = readCountWord(word), root = up(home, d), family = thirdFamily(q);
+    const x = known.find((k) => k.chord[0] === root && thirdFamily(k.chord[1]) === family);
+    if (x) return [{ chord: x.chord, schemas: x.schemas, songs, among, after }];
+    if (songs * ST.share < among) return [];
+    // a chord off the key leans on the key's chord a fifth below, when there is one (schemas._target)
+    const target = up(root, VS.fourth), inKey = VT.diatonic.some((k) => k[0] === target);
+    return [{ chord: playedBefore(chart, root, family) || dressed([root, q, null], inKey ? [target, "", null] : null, like), schemas: [], songs, among, after }];
+  });
+  const rest = known.filter((k) => !out.some((x) => x.chord[0] === k.chord[0] && x.chord[1] === k.chord[1]));
+  return [...out, ...rest.map((k) => ({ chord: k.chord, schemas: k.schemas, songs: 0, among: 0, after: 0 }))];
 }
 
 // ---------------------------------------------------------------- the applied chords (moves.py)

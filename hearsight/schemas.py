@@ -16,6 +16,17 @@ The chord offered is as rich as the one it follows (`dressed`): a triad after a 
 chord, a seventh chord after a seventh chord: the schema's own when it is written with one (the blues), else the key's
 (variations.key_seventh). A chord already played comes back as it was (C7 in a blues, not Cmaj7).
 
+How often songs go there (`next_chords`). NEXT_COUNTS (hearsight/next_data.py, written by scripts/next_count.py) holds,
+for real songs, how many go from one chord, or from two in a row, to each next one, in numerals above the home note:
+200 rock songs (the Rock Corpus: T. de Clercq and D. Temperley, "A corpus analysis of rock harmony", Popular Music 30(1),
+2011) and the songs of the Billboard Hot 100, 1958-1991 (McGill Billboard: J. A. Burgoyne, J. Wild and I. Fujinaga, ISMIR
+2011), both from ChoCo (J. de Berardinis et al., Scientific Data 10, 2023, CC BY 4.0). A song counts once for each way it
+goes, however often it plays it. The last two chords are looked up, or the last one alone when under MIN_AMONG songs play
+the two. The chords counted come first, the most songs first; one no schema gives is added when at least a tenth of the
+songs go there; the schemas' chords with no count follow in their own order. Rock reads the Rock Corpus, pop the Billboard
+songs, no style both; soul, neo soul and blues have no count (no genre is noted in either set) and keep the schemas' order.
+After a power chord the roots alone are counted, whatever the songs' chords on them; after a sus chord nothing is.
+
 Sources. The pop and rock ones: *Open Music Theory*; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock
 Music", Music Theory Spectrum 32(2) 2010; D. Temperley, *The Musical Language of Rock*, Oxford UP 2018; P. Tagg,
 *Everyday Tonality II*, 2014 (his two-chord shuttles pp. 371-400, his loops pp. 401-450). The blues: M. Levine, *The
@@ -26,22 +37,26 @@ absent from gospel, soul and blues, p. 400, and names the I ♭VII IV loop in a 
 reading), the group "neo soul" (ii-V chains and applied dominants, whose rules have sources, put together under that
 name by us), the ranking, and the dressing.
 
-Limits: the 12-note clock (the numerals name its notes); no rhythm: how long each chord lasts is not read; how often a
-song goes there is not counted, so a schema offered is a known way to go on, not the likeliest.
+Limits: the 12-note clock (the numerals name its notes); no rhythm: how long each chord lasts is not read. The counts are
+of triads (a seventh is folded in, a sus or power chord in a song breaks its chain), of songs in English, most from before
+1992; a home is minor when its minor chord is played longer than its major one (ours: neither set says).
 """
 
 import re
-from collections.abc import Collection, Sequence
+from collections import defaultdict
+from collections.abc import Collection, Mapping, Sequence
 from typing import Literal, NamedTuple
 
 from hearsight import moves, theory
 from hearsight.moves import MINOR_HOME, Chord
+from hearsight.next_data import NEXT_COUNTS
 from hearsight.pitch import FIFTH, FLAT_FIFTH, MAJOR_THIRD, MINOR_THIRD, Interval, between, up
-from hearsight.variations import key_seventh
+from hearsight.variations import SCALE, key_seventh
 
 Style = Literal["pop", "rock", "soul", "neo soul", "blues"]
 STYLES: tuple[Style, ...] = ("pop", "rock", "soul", "neo soul", "blues")   # "soul": soul and funk
 ThirdFamily = Literal["maj", "min", "dim", "open"]
+Heard = tuple[Interval, ThirdFamily]   # a chord as compared: its root as a distance, its family
 
 OMT = "Open Music Theory, version 2, the pop schemas, pp. 605-643"
 TAGG = "P. Tagg, Everyday Tonality II (2014)"
@@ -125,6 +140,8 @@ def _read(word: str) -> tuple[Interval, str]:
     m = _WORD.fullmatch(word)
     assert m is not None, word
     sign, roman, seventh = str(m[1]), str(m[2]), str(m[3])
+    if seventh == "°":
+        return Interval(theory.NUMERALS.index(sign + roman.upper())), "dim"
     root = Interval(theory.NUMERALS.index(sign + roman.upper()))
     if roman.isupper():
         return root, seventh
@@ -141,7 +158,7 @@ def third_family(quality: str) -> ThirdFamily:
     return "dim" if FLAT_FIFTH in tones and FIFTH not in tones else "min"
 
 
-def _agree(a: tuple[Interval, ThirdFamily], b: tuple[Interval, ThirdFamily]) -> bool:
+def _agree(a: Heard, b: Heard) -> bool:
     return a[0] == b[0] and (a[1] == b[1] or "open" in (a[1], b[1]))
 
 
@@ -162,14 +179,20 @@ def dressed(chord: Chord, after: Chord | None, like: str) -> Chord:
     return chord if chord.quality != triad else key_seventh(chord, after)
 
 
+def _once(chords: Sequence[Heard]) -> list[Heard]:
+    """The chords with one held counted once."""
+    return [x for i, x in enumerate(chords) if not i or x != chords[i - 1]]
+
+
+def _back(chart: Sequence[Chord], x: Heard) -> Chord | None:
+    """The chart's last chord on this root and of this family, without its bass: a chord comes back as it was."""
+    return next((Chord(c.root, c.quality) for c in reversed(chart) if (c.root, third_family(c.quality)) == x), None)
+
+
 def next_in_schemas(chart: Sequence[Chord], home_minor: bool = False, styles: Collection[Style] = ()) -> list[Next]:
     """What the schemas play after the chart's last chord, in the order the module docstring says. `styles`: only the
     schemas listed under one of them (none given: all)."""
-    heard: list[tuple[Interval, ThirdFamily]] = []
-    for c in chart:
-        x = (c.root, third_family(c.quality))
-        if not heard or heard[-1] != x:
-            heard.append(x)
+    heard = _once([(c.root, third_family(c.quality)) for c in chart])
     if not heard:
         return []
     found: dict[Chord, dict[int, int]] = {}   # for each chord, the schemas that go there and how many chords agree
@@ -187,8 +210,7 @@ def next_in_schemas(chart: Sequence[Chord], home_minor: bool = False, styles: Co
                 continue
             q = (p + 1) % n
             follows = cs[(q + 1) % n] if schema.loop or q + 1 < n else None
-            c = next((Chord(x.root, x.quality) for x in reversed(chart) if (x.root, third_family(x.quality)) == own[q]),
-                     None) or dressed(cs[q], follows, chart[-1].quality)
+            c = _back(chart, own[q]) or dressed(cs[q], follows, chart[-1].quality)
             by = found.setdefault(c, {})
             by[at] = max(by.get(at, 0), run)
 
@@ -198,3 +220,84 @@ def next_in_schemas(chart: Sequence[Chord], home_minor: bool = False, styles: Co
         return -best, -len(agree), agree[0]
     return [Next(c, max(found[c].values()), tuple(sorted(found[c], key=lambda at: (-found[c][at], at))))
             for c in sorted(found, key=rank)]
+
+
+# ---------- how often songs go there ----------
+
+MIN_AMONG = 10   # songs that play a chord, or two in a row, for what follows to be counted
+MIN_SONGS = 3    # songs that go to a chord for it to be kept
+SHARE = 10       # a chord no schema gives is offered when one song in SHARE goes there
+# The songs each style is counted in (the keys of NEXT_COUNTS); None: every style
+COUNTED_IN: dict[Style | None, str] = {None: "both", "rock": "rock", "pop": "pop"}
+
+
+class Follow(NamedTuple):
+    """A chord to go on to: the chord, up from the major home; the schemas that go there, by their place in SCHEMAS;
+    the songs that go there, among those that play the last `after` chords (all 0 when not counted)."""
+    chord: Chord
+    schemas: tuple[int, ...]
+    songs: int
+    among: int
+    after: int
+
+
+def word_of(x: Heard) -> str:
+    """A chord as NEXT_COUNTS writes it, above its home note: 'IV', 'vi', 'vii°', 'I5' for a root alone."""
+    numeral = theory.NUMERALS[int(x[0])]
+    return {"maj": numeral, "min": numeral.lower(), "dim": numeral.lower() + "°", "open": numeral + "5"}[x[1]]
+
+
+def count_next(songs: Mapping[str, Sequence[tuple[bool, Sequence[Heard]]]]) -> dict[str, dict[str, tuple[int, dict[str, int]]]]:
+    """NEXT_COUNTS for one set of songs, each its runs of chords (whether the home is minor, the chords above it): for
+    "major" and "minor", after one chord or two in a row, how many songs go on from there and how many to each next chord,
+    the most first (MIN_AMONG, MIN_SONGS); the same with the roots alone."""
+    seen: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for song, runs in songs.items():
+        for minor, chords in runs:
+            for run in (_once(chords), _once([(root, "open") for root, _ in chords])):
+                words = [word_of(x) for x in run]
+                for i in range(1, len(words)):
+                    for before in range(1, min(i, 2) + 1):
+                        seen["minor" if minor else "major", " ".join(words[i - before:i])][words[i]].add(song)
+    out: dict[str, dict[str, tuple[int, dict[str, int]]]] = {"major": {}, "minor": {}}
+    for (kind, before_words), after in sorted(seen.items()):
+        among = len(set[str]().union(*after.values()))
+        kept = {w: len(s) for w, s in sorted(after.items(), key=lambda ws: (-len(ws[1]), ws[0])) if len(s) >= MIN_SONGS}
+        if among >= MIN_AMONG and kept:
+            out[kind][before_words] = among, kept
+    return out
+
+
+def _target(c: Chord) -> Chord | None:
+    """The chord of the key a fifth below, that an off-key major chord leans on (D in C: G), or None."""
+    root = between(moves.HOME, up(up(moves.HOME, c.root), theory.FOURTH))
+    return Chord(root, "") if root in SCALE else None
+
+
+def next_chords(chart: Sequence[Chord], home_minor: bool = False, style: Style | None = None) -> list[Follow]:
+    """Where songs go after the chart's last chord, in the style (None: every one): the chords counted, the most songs
+    first, then the schemas' others (the module docstring)."""
+    known = next_in_schemas(chart, home_minor, () if style is None else (style,))
+    heard = _once([(c.root, third_family(c.quality)) for c in chart])
+    if not heard:
+        return []
+    home = MINOR_HOME if home_minor else Interval(0)
+    power = chart[-1].quality == "5"
+    said = _once([(x[0], "open") for x in heard]) if power else heard
+    words = [word_of((between(up(moves.HOME, home), up(moves.HOME, x[0])), x[1])) for x in said[-2:]]
+    read = style in COUNTED_IN and (power or heard[-1][1] != "open")
+    counts = NEXT_COUNTS[COUNTED_IN[style]]["minor" if home_minor else "major"] if read else {}
+    after = next((n for n in range(len(words), 0, -1) if " ".join(words[-n:]) in counts), 0)
+    among, to = counts[" ".join(words[-after:])] if after else (0, dict[str, int]())
+    out: list[Follow] = []
+    for word, songs in to.items():
+        root, quality = _read(word)
+        c = Chord(between(moves.HOME, up(up(moves.HOME, home), root)), quality)
+        x = (c.root, third_family(quality))
+        given = next((k for k in known if (k.chord.root, third_family(k.chord.quality)) == x), None)
+        if given is not None:
+            out.append(Follow(given.chord, given.schemas, songs, among, after))
+        elif songs * SHARE >= among:
+            out.append(Follow(_back(chart, x) or dressed(c, _target(c), chart[-1].quality), (), songs, among, after))
+    counted = {f.chord for f in out}
+    return out + [Follow(x.chord, x.schemas, 0, 0, 0) for x in known if x.chord not in counted]

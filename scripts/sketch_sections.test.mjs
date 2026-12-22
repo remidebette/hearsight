@@ -10,7 +10,7 @@ import { openPage } from "./guide_page.mjs";
 
 const SECTIONS = "transcriptor.sketchSections";
 // The page opened at `search` ("?loop=..."), on what the storage holds
-const open = (search = "") => openPage("sketch.html", { search, scripts: ["sketch_music.js"] });
+const open = (search = "") => openPage("sketch.html", { search, scripts: ["next_counts.js", "sketch_music.js"] });
 const link = (line) => "?loop=" + encodeURIComponent(line);
 const $ = (sel) => document.querySelector(sel);
 const all = (sel) => [...document.querySelectorAll(sel)];
@@ -140,11 +140,12 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     all("#sk-strip .slot")[1].click();
     style("rock");
     expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: F\./);
-    expect(labels()).toEqual([]);
+    expect(labels()).not.toContain("F");
     type("C5 Bb5");
     all("#sk-strip .slot")[1].click();
     style("rock");
-    expect(labels()).toEqual(["F5", "C5"]);
+    expect(labels()).toEqual(["F5", "C5", "G5"]);
+    expect($("#sk-tries li").textContent).toMatch(/\d+ of \d+ rock songs, after C5 B♭5/);
     expect($("#sk-tries li").textContent).toMatch(/double plagal: I ♭VII IV/);
     style("neo soul");   // no progression of this style: said, with the styles still there to choose from
     expect(labels()).toEqual([]);

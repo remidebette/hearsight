@@ -38,7 +38,7 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                surprise by how far modes.borrowing_notes finds the new chord borrowed against the old; what settles
                or opens a tension after the chord, as waiting.next_chords gives it; no change twice, none the loop
                itself, the part to hear inside it; Where songs go next, with every style and each alone, against
-               schemas.next_in_schemas on the chords up to the chosen one (the chord the loop goes to left out)
+               schemas.next_chords on the chords up to the chosen one (the chord the loop goes to left out)
   sections     the loops offered for another section: the choruses of modes.SECTION_PAIRS, the way into the relative
                key and the two keys a fifth away through one of modes.shared_chords; the forms of shapes.BLUES_FORMS
   text         the line of a sketch read back gives the same key and chords (every loop above); typed lines with
@@ -124,7 +124,8 @@ process.stdin.on("end", async () => {
       ladder: S.ladder(st).map((r) => ({ ...r, chords: r.chords.map(row) })),
       tries: S.tries(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ ...i, chords: i.chords.map(row) })) })),
       styled: ["", ...T.STYLES].map((s) => S.tries(st, false, s).find((g) => g.id === "songs")).map((g) => ({ there: g.there,
-        items: g.items.map((i) => ({ label: i.label, sel: i.sel, chords: i.chords.map(row), schemas: i.schemas.map((x) => x.name) })) })),
+        items: g.items.map((i) => ({ label: i.label, sel: i.sel, chords: i.chords.map(row), schemas: i.schemas.map((x) => x.name),
+          counted: [i.songs, i.among, i.played] })) })),
       sections: S.otherSections(st).map((x) => ({ ...x, chords: x.chords.map(row) })), forms: S.forms(st).map((f) => ({ ...f, chords: f.chords.map(row) })),
       names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
       waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
@@ -689,16 +690,19 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             bad.append(f"{where}: a change given twice, equal to the loop, or heard past its end")
         # where songs go next: the stock progressions' chords after the ones up to it, less the one the loop goes to
         follows = [c[:2] for c in cs[i + 1:i + 2]]
+        played = [chord_name(c, g["names"]) for k, c in enumerate(cs[:i + 1])
+                  if not k or (c[0], schemas.third_family(c[1])) != (cs[k - 1][0], schemas.third_family(cs[k - 1][1]))]
         for style, made_ in zip(("", *schemas.STYLES), g["styled"], strict=True):
             n += 1
             want, there = [], None
-            for x in schemas.next_in_schemas(chart[:i + 1], case["minor"], (style,) if style else ()):
+            for x in schemas.next_chords(chart[:i + 1], case["minor"], style or None):
                 c = in_key(home, x.chord)
                 if follows and follows[0][0] == c[0] and schemas.third_family(follows[0][1]) == schemas.third_family(c[1]):
                     there = chord_name(cs[i + 1], g["names"])
                 elif len(cs) < MAX:
-                    want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas]))
-            if [(x["chords"], x["sel"], x["label"], x["schemas"]) for x in made_["items"]] != want or made_["there"] != there:
+                    want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
+                                 [x.songs, x.among, played[-x.after:] if x.after else []]))
+            if [(x["chords"], x["sel"], x["label"], x["schemas"], x["counted"]) for x in made_["items"]] != want or made_["there"] != there:
                 bad.append(f"{where}: the songs of style '{style}' go on to {[x['label'] for x in made_['items']]} (already there: {made_['there']}), expected {[w[2] for w in want]} ({there})")
         # a chord in place of the chosen one: under darker, brighter, swap or surprise by how far it is borrowed
         old = shade(case, cs[i]) or 0
@@ -987,7 +991,7 @@ def main():
     text = PAGE.read_text(encoding="utf-8")
     if not MUSIC_FILE.exists():
         sys.exit("docs/sketch_music.js: missing")
-    code = MUSIC_FILE.read_text(encoding="utf-8")
+    code = (ROOT / "docs" / "next_counts.js").read_text(encoding="utf-8") + MUSIC_FILE.read_text(encoding="utf-8")
     cases = make_cases()
     request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "sounding": sounding(),
                "cases": cases, "texts": TEXTS}

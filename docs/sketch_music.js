@@ -584,8 +584,8 @@ function sketchMusic(T) {
   // under is this page's:
   //   richer    the whole loop with sevenths, two-fives, their tritone substitutes, ninths (ladder)
   //   colour    the chosen chord with a note of the key on top (colours), or held on in another colour
-  //   songs     after it: what the stock progressions of pop, rock, soul and blues play next (Theory.schemaNext, on the
-  //             chords up to it), of one style when one is given; always there, empty when none goes on from it. The
+  //   songs     after it: where songs go next (Theory.songsNext, on the chords up to it): what they play most, counted,
+  //             and what the stock progressions of pop, rock, soul and blues play, of one style when one is given; always there, empty when none goes on from it. The
   //             chord the loop goes to already is not offered but named (`there`). A chord here can be under another
   //             heading too: it is another reason to play it
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
@@ -594,6 +594,8 @@ function sketchMusic(T) {
   //   surprise  another chord in its place, or the same with a note, that no mode on the home note holds
   //   order     the same chords in another order, or begun on another
   const HEAR = 8;
+  // docs/next_counts.js, loaded beside this file; without it nothing is counted
+  const COUNTS = typeof NEXT_COUNTS === "undefined" ? {} : NEXT_COUNTS;
   // How far a chord leans from the key: 0 inside it (a minor key's raised seventh too), below 0 darker, above 0
   // brighter (Theory.borrowingNotes: the places along the chain of modes), null when no mode on the home note holds it
   function shade(st, c) {
@@ -635,12 +637,15 @@ function sketchMusic(T) {
       for (const it of w.next.prolong) put("colour", after(it));
     }
     const { chart, back } = chartOf(st), before = new Set(seen);
+    const heard = st.chords.slice(0, i + 1), family = (c) => T.thirdFamily(c.q);
+    const played = heard.filter((c, k) => !k || c.root !== heard[k - 1].root || family(c) !== family(heard[k - 1])).map(name);
     let there = null;
     seen.clear();
-    for (const x of T.schemaNext(chart.slice(0, i + 1), st.minor, style ? [style] : [])) {
+    for (const x of T.songsNext(chart.slice(0, i + 1), st.minor, style, COUNTS)) {
       const c = back(x.chord);
       if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = name(beside[1]); continue; }
-      put("songs", { ...after({ chords: [c] }), schemas: x.schemas.map((at) => T.SCHEMAS[at]) });
+      put("songs", { ...after({ chords: [c] }), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
+        songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after) : [] });
     }
     for (const k of before) seen.add(k);
     for (const it of groups.orders || []) put("order", it);

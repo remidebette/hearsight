@@ -10,7 +10,7 @@ import * as Theory from "../hearsight/webui/theory.js";
 import { openPage } from "./guide_page.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const S = new Function(readFileSync(join(ROOT, "docs", "sketch_music.js"), "utf-8") + "\nreturn sketchMusic;")()(Theory);
+const S = new Function(readFileSync(join(ROOT, "docs", "next_counts.js"), "utf-8") + readFileSync(join(ROOT, "docs", "sketch_music.js"), "utf-8") + "\nreturn sketchMusic;")()(Theory);
 const $ = (sel) => document.querySelector(sel);
 // What the link opens: {key, chords: [[root, shape, bars]]}, null while it is hidden
 function opened(id) {

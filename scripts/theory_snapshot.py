@@ -164,7 +164,8 @@ says how many cases each function got):
               from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
   schemas     SCHEMAS with their chords, _read (each numeral of theirs), third_family (every quality), _agree (two families
               on two roots), _from_major_home, dressed (every quality after eight), next_in_schemas on made-up charts in
-              both kinds of key, with every style, each alone and two
+              both kinds of key, with every style, each alone and two; NEXT_COUNTS, _once, _back, word_of, _target,
+              count_next on made-up songs, next_chords on the same charts, every style and each alone
   keypath     tag, borrowed_from (every triad in the seven modes on C, G and A), meant, heard and heard_label (chord
               names and labels), repeated, read (with and without repeats), votes, candidates, and follow (live, two lags,
               with and without hold, with and without rethink) on seeded progressions in four modes, one with a change of key
@@ -1900,7 +1901,16 @@ def snap_schemas():
     fams = ("maj", "min", "dim", "open")
     return {
         "schemas.SCHEMAS": [[[], plain([(tuple(x), x.chords) for x in s.SCHEMAS])]],
-        "schemas._read": table([(w,) for w in dict.fromkeys(w for x in s.SCHEMAS for w in x.numerals.split())], s._read),
+        "schemas._read": table([(w,) for w in dict.fromkeys(w for x in s.SCHEMAS for w in x.numerals.split())] + [("vii°",), ("♭II5",)], s._read),
+        "schemas.NEXT_COUNTS": [[[], plain(s.NEXT_COUNTS)]],
+        "schemas._once": table([([(c.root, s.third_family(c.quality)) for c in ch for _ in range(k)],) for ch in charts[:40] for k in (1, 2)], s._once),
+        "schemas._back": table([(ch, (pitch.Interval(r), f)) for ch in charts[30:60] for r in (0, 5, 9) for f in fams], s._back),
+        "schemas.word_of": table([((pitch.Interval(r), f),) for r in range(12) for f in fams], s.word_of),
+        "schemas._target": table([(c,) for c in pool], s._target),
+        "schemas.count_next": table([({f"song {k}": [(rng.random() < 0.3, [(pitch.Interval(rng.choice((0, 0, 5, 7, 9, 10))), rng.choice(fams[:2]))
+                                                                           for _ in range(rng.randint(0, 9))]) for _ in range(rng.randint(1, 3))]
+                                       for k in range(n)},) for n in (0, 9, 25, 60)], s.count_next),
+        "schemas.next_chords": table([(c, minor, st) for c in charts for minor in (False, True) for st in (None, *s.STYLES)], s.next_chords),
         "schemas.third_family": table([(q,) for q in qs], s.third_family),
         "schemas._agree": table([((pitch.Interval(a), f), (pitch.Interval(0), h)) for a in (0, 5) for f in fams for h in fams], s._agree),
         "schemas._from_major_home": table([(x, i) for x in s.SCHEMAS for i in range(6)], s._from_major_home),
