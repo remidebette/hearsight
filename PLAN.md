@@ -34,7 +34,7 @@ Read the status above, then only the sections of your tool (find them by their h
 | Tool | Sections |
 |---|---|
 | Guides, theory code, spec | "Post-transcription logic on perfect notes" (from "Four chords in another order"; "Still open on the theory code, the spec and the guides" with the theory entries; the catalogue of chord moves; "Pad layouts"); `spec/lean/README.md`; `docs/proofs.html` ("Proved, tested, or neither") |
-| Composing, the sketchpad | "Composing: from a loop to a song"; theory entry 35; `docs/proofs.html` (the sketchpad's rows) |
+| Composing, the sketchpad | "Composing: from a loop to a song" (with "Can theory catch up with the songs?"); theory entry 35; `docs/proofs.html` (the sketchpad's rows) |
 | Tonnetz game | "The Tonnetz game"; `docs/i18n/fr/README.md` for its French |
 | Pad layouts, Exquis link | D. Display and instrument ("Still open on the keyboard's key"); "Pad layouts"; `exquis/README.md` |
 | Keys mode | A. Keys mode; "Live capture + live piano notes"; "Live chords, beats, loop and key" |
@@ -2459,6 +2459,60 @@ CC BY-NC 4.0, so these three tables are not for commercial use. The gain is meas
 after a first look at the moves missed there, so the songs set aside have the last word, at a milestone.
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
+
+**Can theory catch up with the songs?** (an experiment, planned; a first trial is measured below). The page has two kinds of
+suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
+rules explain. The aim is reasons, not better guesses: the rules already put the song's next chord among their first four
+almost as often as the counts do.
+
+The trial (2026-12-22): 799 songs of the Rock Corpus and Billboard that keep one home (17 found in both read once), triads only, each half predicted by
+what the other half taught. A model gives each next chord a chance; bits a change is how surprised it is by the song (less
+is better). The rules' weights are fitted on songs, major and minor apart.
+
+| What it knows | Weights | Bits a change | Song's chord in the first 4 |
+|---|---|---|---|
+| Nothing | 0 | 4.52 | 17% |
+| Shared notes, small moves of the voices | 3 | 4.12 | 42% |
+| + the notes of the key | 4 | 3.05 | 76% |
+| + home, root by fifth or step, IV, V, ♭VII | 12 | 2.73 | 77% |
+| Counted: how common each chord is | 23 | 2.72 | 80% |
+| Counted: what follows each chord | 552 | 2.55 | 82% |
+
+Two questions are mixed there: which chords a key uses, and what follows what. Knowing how common each chord is does as well
+as the 12 rules, so those mostly explain the first. For the second, the chords' frequencies are given to every model, and
+what is left to explain is small (0.14 bits). The share of it each theory explains:
+
+| Theory, on top of the frequencies | Both sets | Learned on Billboard, tested on the Rock Corpus |
+|---|---|---|
+| Shared notes, small moves | 34% | 31% |
+| The flips P, L, R | 15% | 20% |
+| Root by fifth | 36% | 19% |
+| Root by fifth, step or third | 65% | 48% |
+| What settles (`waiting.dep`, Rohrmeier's rules) | 24% | 7% |
+| The same with the five pop steps | 52% | 27% |
+| All of them | 95% | 67% |
+
+These shares are rough: on the 164 rock songs the gap itself is 0.13 ± 0.04 bits.
+
+The flips' weights are negative: songs make those moves less often than the chords' frequencies alone predict. So
+the Tonnetz's nearest chords are not where these songs go most; that says nothing of how the moves sound.
+
+The steps, each a table here before the next one starts:
+
+1. *Make the trial repeatable*: `scripts/theory_songs.py`, the models above, a run under a minute, the 95% interval of each gap.
+   Isophonics, not read in the trial, is set aside for the last word (songs shared with the other sets taken out).
+2. *Name what the rules miss.* First leads, songs against the 12 rules: vi → IV 32% against 11%, ♭VII → IV 40% against 24%; in
+   minor ♭VI → ♭VII 38% against 23%, i → IV 19% against 7%, V → i 68% against 48%. A song's own loop is the first suspect.
+3. *Test the loop*: does "the chord this song played here last time" beat every rule? If so, the theory to look for is one of
+   whole loops (`loop_shape.py`), not of pairs of chords.
+4. *One new rule at a time*, from a source with its page, written down before it is tested. It is kept when it lowers the bits
+   on songs it has not seen, with an interval that leaves out zero.
+5. *Rock against pop*: the same rules, the weights fitted for each. Which rule changes weight is what makes the style, in the
+   theory's words. Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
+6. *On the page*: a counted chord says the rule that explains it ("falls a fifth", "shares two notes"), or that songs do it and
+   no rule here says why. Rules of distance also reach the 19 and 31 note clocks, where there are no songs to count. Heard first.
+
+Stop after step 3 if the loop explains the rest, and after step 4 if three rules in a row bring nothing.
 
 **Next, in order.** Each step is heard before the next one starts.
 
