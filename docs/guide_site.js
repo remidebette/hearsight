@@ -61,7 +61,7 @@ var GuideSite = (function () {
     "keys.html": "Slide between the seven modes from brightest to darkest and hear loops that live in each.",
     "moves.html": "Hear cadences and classic chord moves in any key, on piano or Tonnetz.",
     "tonnetz.html": "Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.",
-    "change.html": "Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.",
+    "change.html": "See a key's chords side by side on the Tonnetz grid, and hear where each chord can go next.",
     "shapes.html": "Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.",
     "otherkeys.html": "Hear nearby keys, test cadences across keys, and see modulation and transposition.",
     "blues.html": "Play the twelve-bar blues and its variants on the chord grid, and hear the blues scale rub against each chord.",

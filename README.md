@@ -2,14 +2,15 @@
 
 Tools to learn music composition: recent music theory and its mathematics, always checked against
 music people actually made, and grounded in listening. Showing often builds intuition better than
-telling, so the tools are visual and playable. At the centre is neo-Riemannian theory and the
-Tonnetz, with notes on an isomorphic hexagonal layout (the Exquis keyboard is optional hardware; the
-layouts stay open to other clock sizes, such as quarter tones).
+telling, so the tools are visual and playable. The key gives the reasons: home, the notes of the key,
+how the root moves. The Tonnetz, a grid of notes where every triangle is a chord, is the picture that
+makes a pattern easy to remember, on the screen and on an isomorphic hexagonal keyboard (the Exquis is
+optional hardware; the layouts stay open to other clock sizes, such as quarter tones).
 
 The parts:
 
-- **The guides** (`docs/`): playable pages on the theory (triads and P, L, R, cycles, loop shapes,
-  modes), the pad layouts, chord moves with "another progression from one", and a sketchpad to write a chord loop
+- **The guides** (`docs/`): playable pages on the theory (chords, keys and modes, loop shapes, the
+  Tonnetz and its geometry), the pad layouts, chord moves with "another progression from one", and a sketchpad to write a chord loop
   of your own. Served by the app
   (menu Theory) or alone by `scripts/guides.py`.
 - **Transcriptor**, the listen tool: it breaks music down into key, chords, beats and loop.

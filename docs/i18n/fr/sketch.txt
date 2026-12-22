@@ -923,8 +923,3 @@ fr: Capturé {chord}
 
 js: Exported {n} chords to hearsight-sketch.mid
 fr: {n} accords exportés dans hearsight-sketch.mid
-
-# Gone from the page: translations kept for reuse, dropped at the next update
-
-js: Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. Counted: songs that go there at least once, in 200 rock songs (the Rock Corpus, T. de Clercq and D. Temperley 2011) and 729 of the Billboard Hot 100, 1958-1991 (McGill Billboard, J. A. Burgoyne and others 2011), from ChoCo (CC BY 4.0); soul, neo soul and blues in users' charts, their homes guessed (Chordonomicon, S. Kantarelis and others 2024, CC BY-NC 4.0). Which style a progression is listed under is mostly our choice.
-fr: Open Music Theory, version 2, les schémas de la pop, p. 605-643 ; P. Tagg, Everyday Tonality II ; N. Biamonte 2010 et D. Temperley 2018 sur le rock ; M. Levine sur le blues : chaque ligne donne la sienne. Comptés : les morceaux qui y vont au moins une fois, parmi 200 morceaux de rock (le Rock Corpus, T. de Clercq et D. Temperley 2011) et 729 du Billboard Hot 100, 1958-1991 (McGill Billboard, J. A. Burgoyne et d’autres 2011), tirés de ChoCo (CC BY 4.0) ; la soul, la neo soul et le blues dans des grilles d’utilisateurs, leurs toniques devinées (Chordonomicon, S. Kantarelis et d’autres 2024, CC BY-NC 4.0). Le style où une progression est rangée est surtout notre choix.

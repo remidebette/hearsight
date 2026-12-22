@@ -32,11 +32,11 @@ try {
 <nav class="toc" aria-label="Contents"><details>
   <summary class="title">Contents</summary>
   <ol>
-    <li><a href="#flips">One chord, three neighbours</a></li>
-    <li><a href="#tonnetz">The whole grid: chords on the Tonnetz</a>
+    <li><a href="#tonnetz">The key on the grid</a>
       <ol>
         <li><a href="#change">Where can I go from this chord?</a></li>
       </ol></li>
+    <li><a href="#flips">One chord, three neighbours</a></li>
     <li><a href="#exquis">On the Exquis</a>
       <ol>
         <li><a href="#best-layout">Which layout is best</a></li>
@@ -52,55 +52,16 @@ try {
 <main>
 <header>
   <h1>The grid of chords</h1>
-  <p class="sub">Every triangle is a chord; neighbours share two notes. Pick a flip and listen.</p>
+  <p class="sub">The key says why chords go together; the grid is the picture that helps you remember it.</p>
 </header>
 
-<h2 id="flips">One chord, three neighbours: P, L, R</h2>
-<figure class="mv-fig" id="mv-flips" data-moves="PLR">
-<p class="keybar" role="group" aria-label="The flip, and the chord it starts from"><span><button type="button" data-move="P" aria-pressed="true">P, parallel</button><button type="button" data-move="L" aria-pressed="false">L, leading-tone</button><button type="button" data-move="R" aria-pressed="false">R, relative</button></span><span><button type="button" data-from="maj" aria-pressed="true">from major</button><button type="button" data-from="min" aria-pressed="false">from minor</button></span><button type="button" class="mv-play" data-label="Play the move" data-seq>Play the move</button></p>
-<div class="mv-wrap"><svg viewBox="0 0 320 180" role="group" aria-label="The flip chosen on a patch of the Tonnetz, each triangle a button that plays its chord"></svg></div>
-<p class="say" aria-live="polite"></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> pick P, L or R and play: ringed notes stay, the arrow shows the one that moves.</span> <span class="unheard">not yet heard</span>
-<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>After B. Hughes,
-“Neo-Riemannian Triadic Progressions”, <em>Open Music Theory</em>, pp. 512-522; the flips as mirrors after A. Crans,
-T. Fiore and R. Satyendra, “Musical Actions of Dihedral Groups”; where the three come from (Oettingen and Riemann's
-<em>Wechsel</em>, D. Lewin's revival, the letters P and L after B. Hyer, 1989), each flip one note moving and P and L
-one half step: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 17-18 and 29-30; the flips as members of one group
-of 24 moves, the dihedral group, made by L and R alone, and moves on chords that commute with moving the key:
-J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 301-308 and 328-329 (<a href="proofs.html#sources">sources</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).</div></details></figcaption>
-</figure>
-<p>Three sides, three <strong>flips</strong> (P, L and R), each holding two notes and nudging the third by a step. That note-to-note motion is <strong>voice leading</strong>.</p>
-<details class="more"><summary>More: what each flip does, and what its letter means</summary>
-<p>The figure starts on the home chord of the key in the bar at the top (amber), or on its relative with “from major”
-or “from minor”, and lands on the green triangle across one side. Every triangle plays its chord.</p>
-<p><strong>Listen for</strong> (not yet heard by anyone): from C major, P: C and G hold, E sinks a half step to E♭ and
-the chord darkens to C minor. L: E and G hold, C sinks a half step to B (E minor). R: C and E hold, G rises a whole step
-to A (A minor). From minor (A minor): P lifts C to C♯, L lifts E to F, R lowers A to G.</p>
-<p>Each flip turns a major chord into a minor one and back, the same flip twice comes back, and a flip does not depend
-on the key: R takes C major to A minor exactly as it takes G major to E minor. The names say what a minor chord gets:
-P the major chord on the same root (A minor to A major), R its relative major a minor third up (A minor to C major), L
-the major chord a major third down (A minor to F major). L is named after the leading tone, the note a half step under
-a root: from C major the root C falls to B, the leading tone of C. A flip is a small move for the hand: two notes
-held, one moved by a step. Counting flips counts those shared-note steps on the grid; it is not a measure of how
-near two chords sound. In a key, a count of P, L and R alone fit listeners' ratings worse than one that also counts
-the move by a fifth (C. Krumhansl, 1998, Table 3, p. 272); without a key, R and L were rated the nearest moves and P
-far, as far as chords that share one note (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16). And the closeness is in the
-voices, not in the letters: the algebra of the moves does not by itself say how far the notes go (J. Hook, p. 310).</p>
-<p><strong>Heard in.</strong> R is about 7% of the chord changes in 739 chart hits, L about 5%, P under 1%: for scale, a fifth up or down between two chords of the same kind is 43%.</p>
-<p><strong>Heard in.</strong> How often each move comes in 739 chart hits (McGill Billboard: the three flips 12.7% of their 58,589 changes between two major or minor chords, a loop counted each time it comes round), from a major and from a minor chord, with the songs of the four sets that hold it; and songs where it is annotated, with the two chords as the chart writes them. Not yet checked by ear here.</p>
-<div class="tablewrap"><table class="heard">
-  <tr><th>Move</th><th>From major</th><th>From minor</th><th>Heard in</th></tr>
-  <tr><td>P</td><td>0.6% (89 songs)</td><td>0.2% (36)</td><td><em>In My Life</em>, the Beatles (D to Dm); <em>Space Oddity</em>, David Bowie (F to Fm); <em>Crying</em>, Roy Orbison (G to Gm); <em>Kashmir</em>, Led Zeppelin (Dm to D)</td></tr>
-  <tr><td>L</td><td>1.8% (171)</td><td>3.2% (239)</td><td><em>Eleanor Rigby</em>, the Beatles (C to Em); <em>Nothing Else Matters</em>, Metallica (C to Em); <em>Layla</em>, Derek and the Dominos (Dm to B♭); <em>Every Breath You Take</em>, the Police (F♯m to D); <em>Zombie</em>, the Cranberries (Em to Cmaj7)</td></tr>
-  <tr><td>R</td><td>4.2% (306)</td><td>2.7% (222)</td><td><em>Fast Car</em>, Tracy Chapman (A to F♯m); <em>Jessie's Girl</em>, Rick Springfield (D to Bm); <em>The Times They Are A-Changin'</em>, Bob Dylan (G to Em); <em>Just Like Heaven</em>, the Cure (Bm to D); <em>Karma Police</em>, Radiohead (Em to G)</td></tr>
-</table></div>
-</details>
-
 <!-- ============================================================ the map -->
-<h2 id="tonnetz">The whole grid: chords on the Tonnetz</h2>
+<h2 id="tonnetz">The key on the grid</h2>
+<p>The six major and minor chords of a key sit side by side in one strip (in C: Dm, F, Am, C, Em, G), with IV two triangles
+to the left of home and V two to the right.</p>
+<details class="more"><summary>More: where the root is, and how the grid repeats</summary>
 <p>The Tonnetz lays the twelve notes on a grid of triangles: right a fifth, up-right a major third, down-right a minor
 third. Each small triangle is a triad, major pointing up, minor pointing down.</p>
-<details class="more"><summary>More: where the root is, and how the grid repeats</summary>
 <p>The name means “tone network”. Pointing up, a triangle's root is at the bottom left (C, E, G); pointing down, at the
 top left (A, C, E). The grid repeats: three major thirds up, or four minor thirds, and you are on the same note again.</p>
 </details>
@@ -108,21 +69,23 @@ top left (A, C, E). The grid repeats: three major thirds up, or four minor third
 <span id="shared"></span><span id="near"></span><!-- the old figures 2d and 2f, now this one -->
 <h3 id="change">Where can I go from this chord?</h3>
 <details class="more"><summary>More: how near is a chord?</summary>
-<p>From any major or minor chord there are 23 others. How near each is depends on what you count: the notes the two
-share, how far the three voices move, how many flips across the grid lead there, or the flips with a move by a fifth
+<p>In a song, first ask what the chord is in the key: home, a chord of the key, or one that borrows a note from outside.
+The figure starts there.</p>
+<p>The other buttons leave the key aside. From any major or minor chord there are 23 others, and how near each is depends on what you count: the notes the two
+share, how far the three voices move, how many steps across the grid lead there, or those steps with a move by a fifth
 counted as one step too. The counts agree on the nearest and then part ways, and each is right about what it counts.</p>
 </details>
 
 <figure id="cc-fig">
-<p class="keybar" role="group" aria-label="How to measure, and the songs"><span role="group" aria-label="Measure"><button type="button" data-measure="kept" aria-pressed="true">Notes kept</button><button type="button" data-measure="halfSteps" aria-pressed="false">Half steps</button><button type="button" data-measure="flips" aria-pressed="false">Flips</button><button type="button" data-measure="withFifths" aria-pressed="false">Flips + fifths</button></span><span><button type="button" id="cc-songs" aria-pressed="false">Songs</button></span></p>
-<p class="cc-legend" id="cc-legend">Grouped by the notes the two chords share: 2, 1 or none.</p>
-<div class="cc-wrap"><svg id="cc-svg" viewBox="0 0 420 300" role="group" aria-labelledby="cc-t"><title id="cc-t">The Tonnetz of the key, the chord you are on lit and every triangle coloured by how near its chord is; tap one to hear it</title></svg></div>
+<p class="keybar" role="group" aria-label="How to measure, and the songs"><span role="group" aria-label="Measure"><button type="button" data-measure="key" aria-pressed="true">The key</button><button type="button" data-measure="kept" aria-pressed="false">Notes kept</button><button type="button" data-measure="halfSteps" aria-pressed="false">Half steps</button><button type="button" data-measure="flips" aria-pressed="false">Grid steps</button><button type="button" data-measure="withFifths" aria-pressed="false">Grid steps + fifths</button></span><span><button type="button" id="cc-songs" aria-pressed="false">Songs</button></span></p>
+<p class="cc-legend" id="cc-legend">The chords made only of the key's notes, in one strip, home outlined. Paler: one note from outside the key.</p>
+<div class="cc-wrap"><svg id="cc-svg" viewBox="0 0 420 300" role="group" aria-labelledby="cc-t"><title id="cc-t">The key's chords on the Tonnetz, side by side, the chord you are on lit; tap one to hear it</title></svg></div>
 <p class="cc-keynote">Fixed grid: tapping plays without moving the view. Change key up top to recenter.</p>
 <p class="say" id="cc-say" aria-live="polite"></p>
 <div class="cc-trail" role="group" aria-label="The chords you went through"><span class="cc-trail-chords" id="cc-trail"></span><button type="button" id="cc-trail-play" data-label="Play the trail" data-seq>Play the trail</button><button type="button" id="cc-trail-clear">Clear</button><a class="minibtn" id="cc-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></div>
-<ol class="cc-list" id="cc-list" aria-label="The 23 other chords, nearest first"></ol>
+<ol class="cc-list" id="cc-list" aria-label="The 23 other chords, the key's own first"></ol>
 <p class="cc-more-row"><button type="button" id="cc-more" aria-expanded="false">More</button></p>
-<figcaption class="try"><span><strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> switch between <em>Notes kept</em>, <em>Half steps</em>, <em>Flips</em> and <em>Flips + fifths</em>. Tap any triangle to hear it and trace its arrows, or press “go” in the list to walk there.<br><b class="cap cap-ear">Listen for</b> compare C → F and C → Fm, or C → G and C → E: which feels nearer?</span> <span class="unheard">not yet heard</span>
+<figcaption class="try"><span><strong class="fig-n">Figure 2i</strong> <b class="cap">Try</b> tap the strip from left to right, then a paler chord just outside it. Press “go” in the list to walk there.<br><b class="cap cap-ear">Listen for</b> in C, play C → G → C, then C → E → Am. E brings in G♯, a note from outside the key: do you hear it climb to A?</span> <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The half steps in all as the
 measure of how close two chords are, R. Cohn's “voice-leading work”: <em>Audacious Euphony</em> (2012), p. 6; without
 a key it fit listeners' ratings worst of the three counts A. Milne and S. Holland compared with notes kept and flips
@@ -142,7 +105,7 @@ as a distance, the “taxicab distance”, [5]. What listeners' ratings say: C. 
 <em>Journal of Music Theory</em> 42/2 (1998), pp. 265-281 (read): two older data sets re-analysed, both measured
 from C major only, one of them chord tension rated inside a C-major context (pp. 275 and 277); a count of P, R, L
 and the move by a fifth (D) fit them better than P, R, L alone or D, P, R (Table 3, p. 272); the paths from C of each count,
-Tables 1 and 2, pp. 270-271 (F one D, F minor a D and a P). Flips + fifths is her Model 3: D moves a chord up or down
+Tables 1 and 2, pp. 270-271 (F one D, F minor a D and a P). Grid steps + fifths is her Model 3: D moves a chord up or down
 a fifth, keeping major or minor, both ways one move (p. 266), and the distance is the fewest moves (p. 269). The rows
 write D for the fifth up and D⁻¹ for the fifth down, after Krumhansl; J. Hook, after D. Lewin, names D the fifth
 down, C to F (“Uniform Triadic Transformations”, <em>Journal of Music Theory</em> 46, 2002, p. 65). From C
@@ -176,14 +139,66 @@ et al., <em>Scientific Data</em> 10, 2023; CC BY 4.0) and counted by <code>scrip
 <code>docs/move_counts.js</code>. That file holds, for now, only the numbers published from an earlier count: a
 row without one says so. A count is how often, not how good: a rare move is not a wrong one.</span></div></details></figcaption>
 </figure>
-<details class="more"><summary>More: the three measures, what the colours and numbers say, and the songs</summary>
+<h2 id="flips">One chord, three neighbours</h2>
+<p>From home in C, two neighbours are in the key: Am, its relative (vi), and Em (iii). The third, Cm, is the home chord of C
+minor and borrows its E♭.</p>
+<figure class="mv-fig" id="mv-flips" data-moves="RLP">
+<p class="keybar" role="group" aria-label="The flip, and the chord it starts from"><span><button type="button" data-move="R" aria-pressed="true">R, relative</button><button type="button" data-move="L" aria-pressed="false">L, leading-tone</button><button type="button" data-move="P" aria-pressed="false">P, parallel</button></span><span><button type="button" data-from="maj" aria-pressed="true">from major</button><button type="button" data-from="min" aria-pressed="false">from minor</button></span><button type="button" class="mv-play" data-label="Play the move" data-seq>Play the move</button></p>
+<div class="mv-wrap"><svg viewBox="0 0 320 180" role="group" aria-label="The flip chosen on a patch of the Tonnetz, each triangle a button that plays its chord"></svg></div>
+<p class="say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure 2</strong> <b class="cap">Try</b> pick R, L or P and play: the line says what each chord is in the key. Ringed notes stay, the arrow shows the one that moves.</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>After B. Hughes,
+“Neo-Riemannian Triadic Progressions”, <em>Open Music Theory</em>, pp. 512-522; the flips as mirrors after A. Crans,
+T. Fiore and R. Satyendra, “Musical Actions of Dihedral Groups”; where the three come from (Oettingen and Riemann's
+<em>Wechsel</em>, D. Lewin's revival, the letters P and L after B. Hyer, 1989), each flip one note moving and P and L
+one half step: R. Cohn, <em>Audacious Euphony</em> (2012), pp. 17-18 and 29-30; the flips as members of one group
+of 24 moves, the dihedral group, made by L and R alone, and moves on chords that commute with moving the key:
+J. Hook, <em>Exploring Musical Spaces</em> (2023), pp. 301-308 and 328-329 (<a href="proofs.html#sources">sources</a>). How often each move comes, and the songs: counted by <code>scripts/move_count.py</code> in the McGill Billboard charts (J. A. Burgoyne, J. Wild, I. Fujinaga, ISMIR 2011, pp. 633-638) and three more sets as converted by ChoCo (J. de Berardinis et al., <em>Scientific Data</em> 10, 2023): Isophonics, USPop 2002 and the Rock Corpus (<a href="proofs.html#sources">sources</a>).</div></details></figcaption>
+</figure>
+<p>These three moves are called <strong>flips</strong>: the triangle turns over one side, two notes stay and the third slides by a step. That note-to-note motion is <strong>voice leading</strong>.</p>
+<details class="more"><summary>More: what each flip does, and what its letter means</summary>
+<p>The figure starts on the home chord of the key in the bar at the top (amber), or on its relative with “from major”
+or “from minor”, and lands on the green triangle across one side. Every triangle plays its chord.</p>
+<p><strong>Listen for</strong> (not yet heard by anyone): from C major, P: C and G hold, E sinks a half step to E♭ and
+the chord darkens to C minor. L: E and G hold, C sinks a half step to B (E minor). R: C and E hold, G rises a whole step
+to A (A minor). From minor (A minor): P lifts C to C♯, L lifts E to F, R lowers A to G.</p>
+<p>Each flip turns a major chord into a minor one and back, the same flip twice comes back, and a flip does not depend
+on the key: R takes C major to A minor exactly as it takes G major to E minor. So a flip says where the hand goes, and the
+key says what the chord does: in C, R from C lands on vi, but R from G lands on iii. The names say what a minor chord gets:
+P the major chord on the same root (A minor to A major), R its relative major a minor third up (A minor to C major), L
+the major chord a major third down (A minor to F major). L is named after the leading tone, the note a half step under
+a root: from C major the root C falls to B, the leading tone of C. A flip is a small move for the hand: two notes
+held, one moved by a step. Counting flips counts those shared-note steps on the grid; it is not a measure of how
+near two chords sound. In a key, a count of P, L and R alone fit listeners' ratings worse than one that also counts
+the move by a fifth (C. Krumhansl, 1998, Table 3, p. 272); without a key, R and L were rated the nearest moves and P
+far, as far as chords that share one note (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16). And the closeness is in the
+voices, not in the letters: the algebra of the moves does not by itself say how far the notes go (J. Hook, p. 310).</p>
+<p><strong>Heard in.</strong> R is about 7% of the chord changes in 739 chart hits, L about 5%, P under 1%: for scale, a fifth up or down between two chords of the same kind is 43%.</p>
+<p><strong>Heard in.</strong> How often each move comes in 739 chart hits (McGill Billboard: the three flips 12.7% of their 58,589 changes between two major or minor chords, a loop counted each time it comes round), from a major and from a minor chord, with the songs of the four sets that hold it; and songs where it is annotated, with the two chords as the chart writes them. Not yet checked by ear here.</p>
+<div class="tablewrap"><table class="heard">
+  <tr><th>Move</th><th>From major</th><th>From minor</th><th>Heard in</th></tr>
+  <tr><td>P</td><td>0.6% (89 songs)</td><td>0.2% (36)</td><td><em>In My Life</em>, the Beatles (D to Dm); <em>Space Oddity</em>, David Bowie (F to Fm); <em>Crying</em>, Roy Orbison (G to Gm); <em>Kashmir</em>, Led Zeppelin (Dm to D)</td></tr>
+  <tr><td>L</td><td>1.8% (171)</td><td>3.2% (239)</td><td><em>Eleanor Rigby</em>, the Beatles (C to Em); <em>Nothing Else Matters</em>, Metallica (C to Em); <em>Layla</em>, Derek and the Dominos (Dm to B♭); <em>Every Breath You Take</em>, the Police (F♯m to D); <em>Zombie</em>, the Cranberries (Em to Cmaj7)</td></tr>
+  <tr><td>R</td><td>4.2% (306)</td><td>2.7% (222)</td><td><em>Fast Car</em>, Tracy Chapman (A to F♯m); <em>Jessie's Girl</em>, Rick Springfield (D to Bm); <em>The Times They Are A-Changin'</em>, Bob Dylan (G to Em); <em>Just Like Heaven</em>, the Cure (Bm to D); <em>Karma Police</em>, Radiohead (Em to G)</td></tr>
+</table></div>
+</details>
+
+<details class="more"><summary>More on figure 2i: the key, the other measures, what the colours and numbers say, and the songs</summary>
+<p><strong>The key</strong> groups the other 23 chords by how many of their notes lie outside the key's seven: none, one,
+two or three. The strip is drawn strong round the home chord; its copies elsewhere on the grid are paler, and so are the
+chords with one note from outside, each with its numeral. Change the key at the top: the names change, the shape of the strip
+does not. Each row says how the root moves (up a fifth, down a third) and names the notes from outside. In a minor key the
+seven notes are those of the natural minor scale, so the major V counts one note from outside: G♯ in A minor, the note that
+climbs home to A.</p>
+<p>Counted in 887 rock and pop songs, the key's seven notes with its main chords (home, IV, V and ♭VII) say most of what
+there is to say about the next chord; whether the next chord is a flip away adds little to that (<code>scripts/theory_songs.py</code>).</p>
 <p>The amber triangle is the chord you are on. It starts on the home chord of the key in the bar at the top, which
 keeps an orange outline inside its triangles wherever you go; a row's “go” makes that chord the one you are on, so you
 can walk a progression one change at a time. A tap on a triangle, or a row's ▶, only plays that chord, alone (ringed
 in black while it is the last tapped): play the chord you are on first yourself to hear the change. The grid does not move: it is the key's, its home note in the same place whatever chord you are on, and
 only the light and the colours move, so the shape of each kind of move (the nine a half step away, the three flips)
 can be seen from one chord to the next; the key in the bar at the top alone redraws it. The trail keeps the last eight chords: Play the trail plays them in turn, Clear starts again from where
-you are. Under Notes kept, Flips and Flips + fifths each triangle is coloured by how near its chord is, the stronger the
+you are. Under Notes kept, Grid steps and Grid steps + fifths each triangle is coloured by how near its chord is, the stronger the
 colour the nearer, with the number under its name (notes kept, flips or steps); a chord shows wherever it lies on the grid, every copy
 the same colour. Under Half steps only the zone is lit (below).</p>
 <p><strong>Notes kept</strong> counts what the two chords share: 2 for the three flips P, L and R (a side of the
@@ -194,9 +209,9 @@ on the grid, named, with its short name under it (solid when one note moves, das
 not move: a row's “go” draws the zone again round that chord, where it was lit. Tap one of the nine: it plays, the
 notes kept are ringed, an arrow goes from each note that moves, and the line under the grid says which. The voices of a row say which way each moves and how far
 (“E→E♭ ↓½”: E down a half step to E♭). Beyond the nine, by the note that moves most, twelve chords move no note
-more than a whole step and two move one a step and a half (from C, B♭ minor and F♯): from every chord 9, 12 and 2. <strong>Flips</strong> counts the fewest of P, L and R that lead there: steps
+more than a whole step and two move one a step and a half (from C, B♭ minor and F♯): from every chord 9, 12 and 2. <strong>Grid steps</strong> counts the fewest of P, L and R that lead there: steps
 across a side of the grid, each keeping two notes. It counts shared-note steps on the grid, not how near the chords
-sound. <strong>Flips + fifths</strong> counts the fewest steps where a step is a flip or the move to the same kind of
+sound. <strong>Grid steps + fifths</strong> counts the fewest steps where a step is a flip or the move to the same kind of
 chord a fifth up or down (from C, G is V and F is IV; from C minor, Gm is v and Fm iv). On the grid a fifth slides the
 triangle one note right or left along its row, past the triangle between (C to G past Em: L then R, two flips);
 counted as one step, it brings F and G next to C with the three flips. Each row shows one shortest way, the move and the chord it reaches. This is
@@ -426,7 +441,7 @@ proved</a>.</p>
 
 <script src="theory_pages.js"></script>
 <script>
-// The figures of single moves (section 2): where a chord can go, by three measures (figure 2i), the three flips and
+// The figures of single moves (section 2): where a chord can go, in the key and by four measures (figure 2i), the three flips and
 // S, N, H (figures 2 and 2b). The music theory is hearsight/webui/theory.js's (Theory, loaded by
 // docs/guide_theory.js); the key, the sound, the grid's notes and the pairing of the notes a move moves (noteMoves)
 // are docs/theory_pages.js's (g); this page's own rules are its drawings.
@@ -503,6 +518,14 @@ TheoryPages.run(function (g) {
   // A chord said in words, for the triangles' labels: "C major", "A minor"
   const chordWords = (name, min) => (min ? GuideSite.t("{name} minor", { name }) : GuideSite.t("{name} major", { name }));
   const triKey = (corners) => corners.map((a) => a.join(",")).sort().join(" ");
+  // What the move is in the key of the bar: the two chords by numeral, and the notes that come from outside the key
+  function keyLine(f) {
+    const scale = Theory.key(g.tonic, g.minor ? "minor" : "major").scale, kind = (c) => (c.min ? "min" : "maj");
+    const roman = (c) => Theory.numeral(c.root, kind(c), g.tonic);
+    const out = Theory.chordNotes(f.to.root, kind(f.to)).filter((x) => !scale.includes(x)).map((x) => names[x]);
+    const words = { key: chordWords(names[g.tonic], g.minor), from: roman(f.from), to: roman(f.to), notes: out.join(", ") };
+    return out.length ? GuideSite.t("In {key}: {from} to {to}, with {notes} from outside the key.", words) : GuideSite.t("In {key}: {from} to {to}, a chord of the key.", words);
+  }
   function renderMove(m) {
     const f = moveFigure(m.move, moveStart(m), names), chain = f.chains[Math.min(m.chain, f.chains.length - 1)];
     m.now = f;
@@ -547,7 +570,7 @@ TheoryPages.run(function (g) {
     const chainsEl = m.el.querySelector(".mv-chains");
     if (chainsEl) chainsEl.innerHTML = f.chains.map((c, i) => `<button type="button" data-chain="${i}" aria-pressed="${c === chain}">` +
       `${c.flips.join(" ")}</button>`).join("");
-    m.el.querySelector(".say").textContent = m.chainShown ? `${f.say} ${chain.say}` : f.say;
+    m.el.querySelector(".say").textContent = `${keyLine(f)} ${m.chainShown ? `${f.say} ${chain.say}` : f.say}`;
     for (const b of m.el.querySelectorAll(".mv-play, .mv-walk")) b.textContent = b.dataset.label;
   }
   // An arrow from a note's circle (radius r) at [x1, y1] to another's at [x2, y2], bent to one side, its head the marker
@@ -630,6 +653,11 @@ TheoryPages.run(function (g) {
   // beside it, not above or below), as a row with its triangle (`k`, in the patch), how many notes move and what the
   // line under the grid says; the copy taken (`k`, `at`) is the one nearest `at` (the triangle of a row's "go"; the
   // middle of the box when none) whose nine all lie in the box, so that "go" lights the zone where that chord was lit.
+  // Under "key" (the key's own view, the first shown) the groups do not depend on the chord you are on: how many of a
+  // chord's notes are outside the key's seven (0 to 3), each group in the order of the roots above home, major before
+  // minor. Whatever the measure, a row names those notes (`outside`) and says how the root moves (`way`, the shorter way
+  // round: a fact of the twelve notes), a triangle has its numeral and its count (`out`), and `strip` lists the
+  // triangles of the row of the home chord that hold the key's chords side by side: the six, once each (checked).
   // Pure: scripts/guide_page_test.py runs it in Node for the 24 chords, the four measures and the 24 keys against
   // triads.ranked, near, change_label, fifth_path_names, theory.numeral and the grid's steps, checks that the grid is the same from
   // every chord of a key and that the zone holds the nine, each touching the chord as the notes it keeps and moves say.
@@ -639,11 +667,20 @@ TheoryPages.run(function (g) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const start = [home.root, home.min ? "min" : "maj"], scale = Theory.key(tonic, minor ? "minor" : "major").scale;
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
-    const groups = Theory.ranked(...start, measure), dists = groups.map((g) => Theory.distance(g[0], measure));
+    const outside = (c) => Theory.chordNotes(...c).filter((x) => !scale.includes(x)), byKey = measure === "key";
+    const degree = (c) => 2 * Theory.between(tonic, c.chord[0]) + (c.chord[1] === "min" ? 1 : 0);
+    const groups = !byKey ? Theory.ranked(...start, measure) : [0, 1, 2, 3].map((n) => Theory.ranked(...start, "kept").flat()
+      .filter((c) => outside(c.chord).length === n).sort((a, b) => degree(a) - degree(b))).filter((g) => g.length);
+    const dists = groups.map((g) => (byKey ? outside(g[0].chord).length : Theory.distance(g[0], measure)));
+    // how the root moves, by the half steps up from the chord you are on (twelve notes: the names of the intervals)
+    const WAYS = [t("same root"), t("root up a half step"), t("root up a whole step"), t("root up a minor third"), t("root up a major third"),
+      t("root down a fifth"), t("root a tritone away"), t("root up a fifth"), t("root down a major third"), t("root down a minor third"),
+      t("root down a whole step"), t("root down a half step")];
     const count = (c) => (Theory.TABLES.named.includes(c.counted) ? `${c.counted} from ${home.min ? "minor" : "major"}` : c.counted);
     const size = (n) => (n === 1 ? "½" : n % 2 ? `${(n - 1) / 2}½` : `${n / 2}`);   // half steps as steps: ½, 1, 1½
     const row = (c) => ({ root: c.chord[0], min: c.chord[1] === "min", name: label(c.chord),
       numeral: Theory.numeral(c.chord[0], c.chord[1], tonic), inKey: Theory.chordNotes(...c.chord).every((x) => scale.includes(x)),
+      outside: outside(c.chord).map((x) => names[x]), way: WAYS[Theory.between(home.root, c.chord[0])],
       short: Theory.changeLabel(start, c.chord), kept: c.kept, halfSteps: c.halfSteps, largest: c.largest, flips: c.flips, moves: c.moves,
       withFifths: c.withFifths, path: Theory.fifthPathNames(start, c.chord).map((m, i) => `${m} ${label(Theory.fifthPath(start, c.chord)[i][1])}`),
       voices: c.moves.map((m) => `${names[m.from]}→${names[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", "), count: count(c) });
@@ -652,11 +689,16 @@ TheoryPages.run(function (g) {
       const up = (x - y) % 2 === 0, c = up ? [gridNote(tonic, [x, y]), "maj"] : [gridNote(tonic, [x, y + 1]), "min"];
       const [distance, level, steps] = where.get(c.join()) || [0, -1, 0];
       return { root: c[0], min: c[1] === "min", name: label(c), at: [x, y], distance, steps, level,
+        numeral: Theory.numeral(c[0], c[1], tonic), out: outside(c).length,
         corners: up ? [[x, y], [x + 1, y + 1], [x + 2, y]] : [[x, y + 1], [x + 1, y], [x + 2, y + 1]] };
     };
     const tris = [], notes = [], b = CC_BOX;
     for (let y = b.bottom; y < b.top; y++) for (let x = b.left; x + 2 <= b.right; x++) tris.push(tri(x, y));
     for (let y = b.bottom; y <= b.top; y++) for (let x = b.left; x <= b.right; x++) if ((x - y) % 2 === 0) notes.push({ pc: gridNote(tonic, [x, y]), at: [x, y] });
+    // The key's chords side by side: from the home chord's triangle, its row left and right while the notes are the key's
+    const homeAt = minor ? [0, -1] : [0, 0], rowAt = (x) => tris.findIndex((c) => c.at[0] === x && c.at[1] === homeAt[1]), strip = [];
+    for (let x = homeAt[0]; rowAt(x) >= 0 && !tris[rowAt(x)].out; x--) strip.unshift(rowAt(x));
+    for (let x = homeAt[0] + 1; rowAt(x) >= 0 && !tris[rowAt(x)].out; x++) strip.push(rowAt(x));
     // The zone: round each copy of the chord in the box, the nearest copy of each of the nine; the copy kept the one
     // nearest `at` whose nine are all in the box (three times the middles, so that the distances stay whole)
     const mid = (t) => [0, 1].map((d) => t.corners.reduce((s, a) => s + a[d], 0));
@@ -689,18 +731,24 @@ TheoryPages.run(function (g) {
           kept: r.kept.length ? t("keeps {notes}", { notes: list(r.kept.map((p) => names[p])) }) : t("keeps no note"),
           voices: r.voices, every: n.moving === 3 ? t(", every note") : "", steps: halfSteps(r.halfSteps) }) };
     }) };
-    const unit = { kept: (d) => (3 - d === 1 ? t("1 note kept") : t("{n} notes kept", { n: 3 - d })),
+    const unit = { key: (d) => (d === 0 ? t("Chords of the key") : d === 1 ? t("One note from outside the key") : t("{n} notes from outside the key", { n: d })),
+      kept: (d) => (3 - d === 1 ? t("1 note kept") : t("{n} notes kept", { n: 3 - d })),
       halfSteps: (d) => (d === 1 ? t("no note moves more than ½ step") : d === 2 ? t("no note moves more than a whole step") : t("a note moves {size} steps", { size: size(d) })),
       flips: (d) => (d === 1 ? t("1 flip") : t("{n} flips", { n: d })), withFifths: (d) => (d === 1 ? t("1 step, flips or fifths") : t("{n} steps, flips or fifths", { n: d })) }[measure];
     const out = groups.map((g, i) => ({ distance: dists[i], label: unit(dists[i]), rows: g.map(row) }));
     return { home: { root: home.root, min: home.min, name: label(start), numeral: Theory.numeral(home.root, start[1], tonic) },
-      measure, groups: out, levels: dists.length, patch: { box: b, tris, notes }, zone,
-      say: t("From {chord}, nearest by {measure}: {chords} ({label}).", { chord: label(start),
+      measure, groups: out, levels: dists.length, patch: { box: b, tris, notes }, zone, strip,
+      say: byKey && home.root === tonic && home.min === minor
+        ? t("The key's chords, side by side: {chords}. You are home, on {chord}.", { chords: strip.map((k) => tris[k].name).join(", "), chord: label(start) })
+        : byKey ? t("The key's chords, side by side: {chords}. You are on {chord}, {numeral}.", { chords: strip.map((k) => tris[k].name).join(", "),
+          chord: label(start), numeral: Theory.numeral(home.root, start[1], tonic) }) : t("From {chord}, nearest by {measure}: {chords} ({label}).", { chord: label(start),
         measure: { kept: t("notes kept"), halfSteps: t("half steps"), flips: t("flips"), withFifths: t("flips and fifths") }[measure],
         chords: out[0].rows.map((r) => r.name).join(", "), label: out[0].label }) };
   }
   // The figure: changeFigure from the chord you are on (cc.now, the key's home chord to begin with) on the key's grid,
-  // which nothing but the key in the bar redraws. Notes kept and Flips: the triangles shaded by level (stronger nearer:
+  // which nothing but the key in the bar redraws. The key (the first view): the strip of the key's chords strong, their
+  // copies and the chords with one note from outside paler (CC_KEY), each with its numeral, the rest nearly blank; a
+  // row says how the root moves and names the notes from outside. Notes kept and Flips: the triangles shaded by level (stronger nearer:
   // CC_SHADE, fill-opacity), the number of the measure under each name; the list under it, a group at a time, the
   // nearest shown (and the next when the nearest holds fewer than three), the rest behind More. Half steps: the zone
   // alone, the chord you are on lit at the copy kept (cc.at) and the nine round it lit (solid when one note moves,
@@ -711,19 +759,20 @@ TheoryPages.run(function (g) {
   // a row's "go" makes it the chord you are on and adds it to the trail (the last CC_TRAIL). The key's home chord keeps
   // its outline (homeMarks) whatever chord you are on or tap. Songs shows each row's share in docs/move_counts.js
   // (MOVE_COUNTS, McGill Billboard), never its place.
-  const CC_TRAIL = 8, CC_SHADE = [0.55, 0.38, 0.26, 0.17, 0.1, 0.05], CC_ZONE = [0.5, 0.34, 0.22];
+  const CC_TRAIL = 8, CC_SHADE = [0.55, 0.38, 0.26, 0.17, 0.1, 0.05], CC_ZONE = [0.5, 0.34, 0.22], CC_KEY = [0.5, 0.16, 0.08, 0.02];
   const ccFig = document.getElementById("cc-fig");
-  const cc = { now: null, at: null, pick: -1, tap: null, measure: "kept", songs: false, more: false, trail: [], fig: null };
+  const cc = { now: null, at: null, pick: -1, tap: null, measure: "key", songs: false, more: false, trail: [], fig: null };
   const ccCounts = typeof MOVE_COUNTS === "object" ? MOVE_COUNTS : null;
   function ccShare(row) {
     const cell = ccCounts && ccCounts.rows[row.count] && ccCounts.rows[row.count].billboard;
     return cell ? { share: cell[0], songs: cell[1] } : null;
   }
-  const ccNum = (r) => [GuideSite.t("kept {n}", { n: r.kept.length }), r.halfSteps === 1 ? GuideSite.t("1 half step") : GuideSite.t("{count} half steps", { count: r.halfSteps }),
+  const ccNum = (r) => (cc.measure === "key" ? [r.way] : [GuideSite.t("kept {n}", { n: r.kept.length }), r.halfSteps === 1 ? GuideSite.t("1 half step") : GuideSite.t("{count} half steps", { count: r.halfSteps }),
     r.flips === 1 ? GuideSite.t("1 flip") : GuideSite.t("{n} flips", { n: r.flips }),
-    ...(cc.measure === "withFifths" ? [r.withFifths === 1 ? GuideSite.t("1 step with fifths") : GuideSite.t("{n} steps with fifths", { n: r.withFifths })] : [])].join(" · ");
+    ...(cc.measure === "withFifths" ? [r.withFifths === 1 ? GuideSite.t("1 step with fifths") : GuideSite.t("{n} steps with fifths", { n: r.withFifths })] : [])]).join(" · ");
   // The line under the buttons: what the measure chosen shows
-  const CC_LEGEND = { kept: GuideSite.t("Grouped by the notes the two chords share: 2, 1 or none."),
+  const CC_LEGEND = { key: GuideSite.t("The chords made only of the key's notes, in one strip, home outlined. Paler: one note from outside the key."),
+    kept: GuideSite.t("Grouped by the notes the two chords share: 2, 1 or none."),
     halfSteps: GuideSite.t("Lit round the chord you are on: the nine where each note moves at most a half step. Solid, one note moves; dashed, two; dotted, all three. Tap one to hear it and see which."),
     flips: GuideSite.t("Grouped by the fewest flips P, L, R that lead there: shared-note steps on the grid, not how near they sound."),
     withFifths: GuideSite.t("Grouped by the fewest steps, each a flip P, L, R or a move by a fifth up or down (V, IV): Krumhansl's 1998 count of moves, which fit her data, in a key, better than P, L, R alone; without a key, notes kept fit listeners better (Milne and Holland 2016). Which sounds nearer to you?") };
@@ -732,7 +781,7 @@ TheoryPages.run(function (g) {
       ? `<span class="cc-song"><span class="cc-bar"><span style="width:${Math.min(100, s.share * 4)}%"></span></span>${s.share}%${s.songs === null ? "" : ` · ${GuideSite.t("{n} songs", { n: s.songs })}`}</span>`
       : `<span class="cc-song cc-none">${GuideSite.t("not counted yet")}</span>`;
     return `<li class="cc-row"><span class="cc-chord"><strong>${Util.esc(r.name)}</strong> <span class="cc-numeral">${Util.esc(r.numeral)}</span>` +
-      `${r.short ? ` <span class="cc-short">${Util.esc(r.short)}</span>` : ""}${r.inKey ? "" : ` <span class="cc-out">${GuideSite.t("outside the key")}</span>`}</span>` +
+      `${r.short && cc.measure !== "key" ? ` <span class="cc-short">${Util.esc(r.short)}</span>` : ""}${r.inKey ? "" : ` <span class="cc-out">${cc.measure === "key" ? GuideSite.t("{notes} from outside", { notes: r.outside.join(", ") }) : GuideSite.t("outside the key")}</span>`}</span>` +
       `<span class="cc-nums">${ccNum(r)}</span><span class="cc-voices">${r.voices ? Util.esc(r.voices) : GuideSite.t("no voice moves")}</span>` +
       (cc.measure === "withFifths" ? `<span class="cc-path">${Util.esc(r.path.join(" → "))}</span>` : "") + song +
       `<span class="cc-act"><button type="button" class="cc-play" data-root="${r.root}" data-min="${r.min}" aria-label="${GuideSite.t("Play {chord}", { chord: Util.esc(r.name) })}">▶</button>` +
@@ -743,7 +792,7 @@ TheoryPages.run(function (g) {
     const f = changeFigure(cc.now, cc.measure, g.tonic, g.minor, names, cc.at), svgEl = document.getElementById("cc-svg");
     cc.fig = f;
     cc.at = f.zone.at;
-    const half = f.measure === "halfSteps", zoneOf = new Map(f.zone.rows.map((r, i) => [r.k, i]));
+    const half = f.measure === "halfSteps", inKey = f.measure === "key", strip = new Set(f.strip), zoneOf = new Map(f.zone.rows.map((r, i) => [r.k, i]));
     const pick = half ? f.zone.rows[cc.pick] || null : null, tapped = cc.tap && `${cc.tap.root}${cc.tap.min ? "m" : "M"}`;
     const W = 64, H = 56, M = 16, R = 11, { box } = f.patch;
     const px = (a) => M + (a[0] - box.left) * W / 2, py = (a) => M + (box.top - a[1]) * H;
@@ -757,19 +806,20 @@ TheoryPages.run(function (g) {
       const on = half ? k === f.zone.k : t.level < 0, id = `${t.root}${t.min ? "m" : "M"}`;
       const cls = (on ? " on" : r ? ` z${r.moving}${z === cc.pick ? " pick" : ""}` : half ? " off" : "") +
         (id === tapped ? " snd" : "");
-      const shade = on ? 1 : r ? CC_ZONE[r.moving - 1] : half ? 0.04 : CC_SHADE[Math.min(t.level, CC_SHADE.length - 1)];
+      const shade = on ? 1 : r ? CC_ZONE[r.moving - 1] : half ? 0.04 : inKey ? CC_KEY[strip.has(k) ? 0 : t.out ? Math.min(t.out + 1, 3) : 1] : CC_SHADE[Math.min(t.level, CC_SHADE.length - 1)];
       const said = (on ? GuideSite.t(", the chord you are on") : r ? (r.moving === 1 ? GuideSite.t(", {short}, 1 note moving a half step", { short: r.short })
-        : GuideSite.t(", {short}, {n} notes moving a half step", { short: r.short, n: r.moving })) : half ? "" : `, ${f.groups[t.level].label}`) +
+        : GuideSite.t(", {short}, {n} notes moving a half step", { short: r.short, n: r.moving })) : half ? "" : inKey ? `, ${t.numeral}` : `, ${f.groups[t.level].label}`) +
         (isHome(t) ? GuideSite.t(", the home chord of the key") : "");
       const poly = `<polygon points="${pts}" class="tr cc${t.min ? " min" : ""}${cls}" fill-opacity="${shade}" data-k="${k}" ` +
         `data-chord="${id}" role="button" tabindex="0" aria-label="${chordWords(names[t.root], t.min)}${said}"/>`;
       if (on || r) lit += poly; else polys += poly;
       const y = t.min ? cy - 7 : cy + 1;   // every name in the same place, lit or not
-      words += `<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${half && !on && !r ? "tn" : "tl"}">${t.name}</text>`;
+      words += `<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${(half && !on && !r) || (inKey && !on && t.out) ? "tn" : "tl"}">${t.name}</text>`;
       // the short name under it, smaller and lighter than the name; with one of the nine picked, only the picked
       // one's, so that its arrows and notes are not crossed by the others' letters
       if (r && (!pick || z === cc.pick)) words += `<text x="${cx}" y="${y + 13}" text-anchor="middle" dominant-baseline="central" class="cc-z m${r.moving}">${r.short}</text>`;
-      else if (!half && !on) words += `<text x="${cx}" y="${y + 14}" text-anchor="middle" dominant-baseline="central" class="cc-n">${f.measure === "kept" ? 3 - t.distance : f.measure === "halfSteps" ? t.steps : t.distance}</text>`;
+      else if (inKey && t.out < 2) words += `<text x="${cx}" y="${y + (t.min ? 13 : 10)}" text-anchor="middle" dominant-baseline="central" class="cc-n cc-r">${t.numeral}</text>`;
+      else if (!half && !on && !inKey) words += `<text x="${cx}" y="${y + 14}" text-anchor="middle" dominant-baseline="central" class="cc-n">${f.measure === "kept" ? 3 - t.distance : f.measure === "halfSteps" ? t.steps : t.distance}</text>`;
     });
     if (pick) {   // the chord picked in the zone: its notes and the chord's, the notes kept ringed, an arrow for each that moves
       const from = f.patch.tris[f.zone.k], to = f.patch.tris[pick.k];
@@ -784,6 +834,7 @@ TheoryPages.run(function (g) {
       }
     }
     svgEl.innerHTML = `<title id="cc-t">${half ? GuideSite.t("{chord} and the nine chords where each note moves at most a half step, named on the grid; tap one to hear it and see its notes move", { chord: f.home.name })
+      : inKey ? GuideSite.t("The key's chords side by side on the Tonnetz, {chord} lit; tap one to hear it", { chord: f.home.name })
       : GuideSite.t("{chord} and the 23 other chords on the Tonnetz, coloured by {measure}; tap one to hear it", { chord: f.home.name,
         measure: { kept: GuideSite.t("the notes they keep"), flips: GuideSite.t("the fewest flips"), withFifths: GuideSite.t("the fewest steps, flips or fifths") }[cc.measure] })}</title>` +
       `<defs><marker id="cc-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>` +

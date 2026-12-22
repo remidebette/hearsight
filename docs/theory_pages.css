@@ -557,6 +557,7 @@ details.more[open] > summary { margin-bottom: 6px; }
 #cc-svg .mv-words text { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 #cc-svg .tl { font-size: 20px; }
 #cc-svg .cc-n { font-size: 14px; font-weight: 600; fill: var(--muted); pointer-events: none; }
+#cc-svg .cc-r { font-size: 11.5px; }   /* the numerals of the key's view */
 /* Half steps: the zone round the chord you are on, by how many notes move (solid one, dashed two, dotted three), the
    chord picked outlined, the rest of the grid pale with its names muted */
 #cc-svg .tr.cc.z1, #cc-svg .tr.cc.z2, #cc-svg .tr.cc.z3 { stroke: var(--page); stroke-width: 2.2; }

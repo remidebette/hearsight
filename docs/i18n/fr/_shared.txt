@@ -156,6 +156,9 @@ fr: Jouer la gamme
 en: B♭ minor
 fr: B♭ mineur
 
+en: C minor
+fr: C mineur
+
 en: A minor
 fr: A mineur
 
@@ -1302,8 +1305,8 @@ fr: Écoute cadences et enchaînements clés dans chaque tonalité, au piano ou 
 js: Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.
 fr: Apprends le Tonnetz en niveaux courts : repère demi-tons, octaves, quintes et tierces à l’oreille et à l’œil.
 
-js: Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.
-fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois transformations d’une note mènent aux voisins.
+js: See a key's chords side by side on the Tonnetz grid, and hear where each chord can go next.
+fr: Vois les accords d’une tonalité côte à côte sur la grille du Tonnetz, et entends où chacun peut aller ensuite.
 
 js: Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.
 fr: Au-delà des triades : accords de septième, formes enrichies sur la grille et accords sur basse.

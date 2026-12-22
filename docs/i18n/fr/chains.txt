@@ -36,17 +36,20 @@ fr: <a href="#gollin">Les septièmes de Gollin en trois dimensions</a>
 en: Chains and cycles
 fr: Chaînes et cycles
 
-en: Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.
-fr: De la géométrie harmonique à manipuler : cycles de transformations, Cube Dance, tore, miroirs et tours des 24 accords.
+en: The other pages explain music with the key; here you play with the shapes of the grid: cycles, rings, mirrors, and 24-chord tours.
+fr: Les autres pages expliquent la musique par la tonalité ; ici, tu joues avec les formes de la grille : cycles, anneaux, miroirs et parcours des 24 accords.
 
 en: Chains of flips
 fr: Chaînes de transformations
 
-en: More: any chord from any other, by a chain of flips
-fr: En détail : d’un accord à n’importe quel autre, par une chaîne de transformations
+en: More: the chain of a key, and any chord from any other
+fr: Pour aller plus loin : la chaîne d’une tonalité, et d’un accord à n’importe quel autre
 
-en: Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C major.
-fr: D’un accord majeur ou mineur, une chaîne de transformations mène à n’importe quel autre. Aucun n’est à plus de cinq transformations de C majeur.
+en: The six major and minor chords of a key are one chain, each a third from the next: in C, Dm, F, Am, C, Em, G. One step further on either side, B♭ or Bm, and you are out of the key.
+fr: Les six accords majeurs et mineurs d’une tonalité forment une seule chaîne, de tierce en tierce : en C, Dm, F, Am, C, Em, G. Un pas de plus d’un côté ou de l’autre, B♭ ou Bm, et tu sors de la tonalité.
+
+en: The chain goes on past the key. Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C major.
+fr: La chaîne continue hors de la tonalité. D’un accord majeur ou mineur, une chaîne de transformations mène à n’importe quel autre. Aucun n’est à plus de cinq transformations de C majeur.
 
 en: Try: in <a href="chords.html#all-24">figure 3</a>, click C, then a green neighbour, then one of its own: each click is one flip.
 fr: Essaie dans la <a href="chords.html#all-24">figure 3</a> : joue C, puis un voisin vert, puis l’un des siens. Chaque pas est une transformation.
@@ -72,8 +75,8 @@ fr: Chemin
 en: Notes shared with C
 fr: Notes communes avec C
 
-en: A minor, E minor, C minor
-fr: A mineur, E mineur, C mineur
+en: A minor, E minor
+fr: A mineur, E mineur
 
 en: G major (a fifth up)
 fr: G majeur (une quinte au-dessus)
@@ -87,17 +90,29 @@ fr: F majeur (une quinte en dessous)
 en: R then L: C, Am, F
 fr: R puis L : C, Am, F
 
-en: E, A♭, A, E♭ major
-fr: E, A♭, A, E♭ majeur
-
 en: D minor (a whole step up)
 fr: D mineur (un ton au-dessus)
 
-en: The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. B♭ minor is the one chord that needs all 5 flips.
-fr: La deuxième colonne donne le degré de l’accord en C, en chiffres romains : le degré où se trouve sa fondamentale, en majuscules pour un accord majeur et en minuscules pour un accord mineur ; un ♭ ou un ♯ signale une fondamentale hors de la gamme de C majeur. B♭ mineur est le seul accord qui demande les 5 transformations.
+en: i, outside the key
+fr: i, hors de la tonalité
 
-en: The four chords in the fourth row are the <strong>chromatic mediants</strong>: major chords a third away that leave the key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998, Table 3, p. 272); without a key, C to E (or A♭) was rated about as alike as C to G, and C to A (or E♭) farther, about as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16).
-fr: Les quatre accords de la 4e ligne sont les <strong>médiantes chromatiques</strong> (C → E, C → A♭) : deux transformations seulement, comme F et G, alors qu’ils sortent de C majeur. Te semblent-ils aussi proches ? Les transformations ne mesurent pas l’oreille : en tonalité, ajouter la quinte colle mieux aux auditeurs (Krumhansl, 1998) ; hors tonalité, Milne et Holland (2016) trouvent C → E proche de C → G.
+en: E, A♭, A, E♭ major
+fr: E, A♭, A, E♭ majeur
+
+en: III, ♭VI, VI, ♭III, outside the key
+fr: III, ♭VI, VI, ♭III, hors de la tonalité
+
+en: II, outside the key
+fr: II, hors de la tonalité
+
+en: ♭vii, outside the key
+fr: ♭vii, hors de la tonalité
+
+en: The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. The first rows are the chords of the key: the number of flips does not say which those are, since D minor (ii) takes 3 and C minor only 1. B♭ minor is the one chord that needs all 5 flips.
+fr: La deuxième colonne donne le degré de l’accord en C, en chiffres romains : le degré où se trouve sa fondamentale, en majuscules pour un accord majeur et en minuscules pour un accord mineur ; un ♭ ou un ♯ signale une fondamentale hors de la gamme de C majeur. Les premières lignes sont les accords de la tonalité : le nombre de transformations ne dit pas lesquels, puisque D mineur (ii) en demande 3 et C mineur une seule. B♭ mineur est le seul accord qui demande les 5 transformations.
+
+en: The four major chords a third away are the <strong>chromatic mediants</strong>: they leave the key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998, Table 3, p. 272); without a key, C to E (or A♭) was rated about as alike as C to G, and C to A (or E♭) farther, about as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16).
+fr: Les quatre accords majeurs à une tierce sont les <strong>médiantes chromatiques</strong> (C → E, C → A♭) : deux transformations seulement, comme F et G, alors qu’ils sortent de C majeur. Te semblent-ils aussi proches ? Les transformations ne mesurent pas l’oreille : en tonalité, ajouter la quinte colle mieux aux auditeurs (Krumhansl, 1998) ; hors tonalité, Milne et Holland (2016) trouvent C → E proche de C → G.
 
 en: The flips are defined for major and minor triads only. A seventh chord, a sus chord or a power chord (root and fifth, no third) is not a triangle on this grid.
 fr: Les transformations ne valent que pour les triades majeures et mineures. Un accord de septième, un accord sus ou un power chord (fondamentale et quinte, sans tierce) ne forme pas un triangle sur cette grille.
@@ -105,8 +120,8 @@ fr: Les transformations ne valent que pour les triades majeures et mineures. Un 
 en: Cycles of two flips
 fr: Cycles de deux transformations
 
-en: Use two flips in turn and the first chord comes back: P and L after 6 chords, P and R after 8, L and R after all 24.
-fr: Alternez deux transformations et le premier accord revient : P et L après 6 accords, P et R après 8, L et R après les 24.
+en: Use two flips in turn and the first chord comes back: L and R go through every key, one after the other (24 chords), while P and L (6 chords) and P and R (8) fit in no key.
+fr: Alterne deux transformations et le premier accord revient : L et R passent par toutes les tonalités, l’une après l’autre (24 accords), tandis que P et L (6 accords) et P et R (8) ne tiennent dans aucune.
 
 en: Which two flips
 fr: Quelle paire de transformations
@@ -144,8 +159,8 @@ fr: Le cycle de P et L reste dans la gamme augmentée (hexatonique, six notes :
 en: The augmented triads between the cycles
 fr: Les triades augmentées entre les cycles
 
-en: An augmented triad (C, E, G♯) is a straight line on the Tonnetz. The four of them, with the P and L cycles between, make a ring: the Cube Dance.
-fr: Une triade augmentée (C, E, G♯) est une ligne droite sur le Tonnetz. Les quatre triades augmentées, avec les cycles de P et L entre elles, forment un anneau : la Cube Dance.
+en: No major key holds an augmented triad: in C, G B D♯ is V with its fifth raised, and D♯ climbs to E. On the Tonnetz it is a straight line, and the four of them, with the P and L cycles between, make a ring: the Cube Dance.
+fr: Aucune tonalité majeure ne contient d’accord augmenté : en C, G B D♯ est le V à la quinte haussée, et D♯ monte à E. Sur le Tonnetz, c’est une ligne droite, et les quatre forment un anneau avec les cycles de P et L entre eux : la danse des cubes.
 
 en: The way between the last two chords
 fr: Le chemin entre les deux derniers accords
@@ -198,8 +213,8 @@ fr: Sur les pads, avec la disposition Tonnetz, les lignes de la figure 2c sont l
 en: H, the far side of the cycle
 fr: H, l’autre bout du cycle
 
-en: H keeps no note, yet every note moves only a half step: C, E, G to B, E♭, A♭. The two chords are the six notes of their P and L cycle, the corners of an octahedron, each note opposite its neighbour a half step away.
-fr: H ne garde aucune note, et pourtant chaque note ne bouge que d’un demi-ton : de C, E, G à B, E♭, A♭. Les deux accords sont les six notes de leur cycle de P et L, les sommets d’un octaèdre, chaque note à l’opposé de sa voisine à un demi-ton.
+en: C and A♭ minor share no note, and no major key holds both; yet each note moves only a half step: C, E, G to B, E♭, A♭. This move is H, and the two chords' six notes are the corners of an octahedron.
+fr: C et A♭ mineur n’ont aucune note commune, et aucune tonalité majeure ne les contient tous deux ; pourtant chaque note ne bouge que d’un demi-ton : C, E, G vers B, E♭, A♭. C’est le mouvement H, et les six notes des deux accords sont les sommets d’un octaèdre.
 
 en: The chord at the top
 fr: L’accord du haut
@@ -264,8 +279,8 @@ fr: <strong>Entendu dans.</strong> H est le plus rare des sept enchaînements :
 en: The diminished seventh chords between the P and R cycles
 fr: Les accords de septième diminuée entre les cycles de P et R
 
-en: A diminished seventh chord (C, E♭, F♯, A) is four notes a minor third apart: on the Tonnetz a straight line down-right. The three of them, with the P and R cycles between, make a ring, as the augmented triads and the P and L cycles do in the Cube Dance.
-fr: Un accord de septième diminuée (C, E♭, F♯, A), ce sont quatre notes à une tierce mineure l’une de l’autre : sur le Tonnetz, une ligne droite vers le bas à droite. Les trois accords de septième diminuée, avec les cycles de P et R entre eux, forment un anneau, comme les triades augmentées et les cycles de P et L dans la Cube Dance.
+en: In C minor, B°7 (B, D, F, A♭) leads home: B climbs to C. On the Tonnetz such a chord, four notes a minor third apart, is a straight line down-right, and the three of them make a ring with the P and R cycles.
+fr: En C mineur, B°7 (B, D, F, A♭) ramène à la tonique : B monte à C. Sur le Tonnetz, un tel accord, quatre notes à une tierce mineure l’une de l’autre, est une ligne droite vers le bas à droite, et les trois forment un anneau avec les cycles de P et R.
 
 en: The three diminished seventh chords and the three cycles of P and R as a ring, each chord a button that plays it
 fr: Les trois accords de septième diminuée et les trois cycles de P et R en anneau, chaque accord un bouton qui le joue
@@ -498,8 +513,8 @@ fr: <strong>Autres horloges.</strong> La règle est la même pour n’importe qu
 en: The mirror: a loop turned upside down
 fr: Le miroir : une boucle à l’envers
 
-en: Swap two notes (like C and G) and every chord flips upside down, major to minor: what songwriters call <strong>negative harmony</strong>.
-fr: Échange deux notes (comme C et G) et chaque accord se renverse, majeur en mineur : c’est ce qu’on appelle <strong>l’harmonie négative</strong>.
+en: Swap C and G, turn every chord upside down, and a loop in C major becomes a loop in C minor: C G Dm F gives Cm Fm B♭ Gm. Songwriters call it <strong>negative harmony</strong>.
+fr: Échange C et G, retourne chaque accord, et une boucle en C majeur devient une boucle en C mineur : C G Dm F donne Cm Fm B♭ Gm. C’est ce qu’on appelle l’<strong>harmonie négative</strong>.
 
 en: The loop
 fr: La boucle
@@ -570,8 +585,8 @@ fr: <strong>Glisser.</strong> pas de gamme + fait monter chaque accord d’une n
 en: Play all 24 chords once
 fr: Jouer les 24 accords une fois chacun
 
-en: Five repeating flip patterns that visit all 24 triads once and return home.
-fr: Cinq motifs de transformations qui parcourent les 24 triades une seule fois avant de revenir au départ.
+en: Five repeating patterns of moves visit all 24 triads once and come home. On the way each settles in one key for four chords or more, named under the grid, then drifts to another.
+fr: Cinq motifs répétés passent une fois par chacun des 24 accords et reviennent au départ. En chemin, chacun s’installe dans une tonalité pour quatre accords ou plus, nommés sous la grille, puis glisse vers une autre.
 
 en: Which tour
 fr: Quel tour
@@ -636,8 +651,8 @@ fr: Les mêmes enchaînements, un par un, chacun avec sa sonorité : <a href="c
 en: Gollin's sevenths in three dimensions
 fr: Les septièmes de Gollin en trois dimensions
 
-en: Add a third axis to the Tonnetz, a minor seventh, and the seventh chords become solids: each dominant seventh a tetrahedron pointing up (C E G B♭), each half-diminished seventh one pointing down (B D F A). C7 and Eø7 share three notes: only C moves, a whole step up to D.
-fr: Ajoute au Tonnetz un troisième axe, une septième mineure, et les accords de septième deviennent des solides : chaque septième de dominante un tétraèdre pointe en haut (C E G B♭), chaque septième demi-diminuée un tétraèdre pointe en bas (B D F A). C7 et Eø7 partagent trois notes : seul C bouge, d’un ton vers le haut, jusqu’à D.
+en: C7 and Eø7 do the same job, both lead to F, and they share three notes: only C moves, a whole step up to D. Add a third axis to the Tonnetz, a minor seventh, and such chords become solids: C7 a tetrahedron pointing up, Eø7 one pointing down.
+fr: C7 et Eø7 jouent le même rôle, tous deux mènent à F, et ils partagent trois notes : seul C bouge, un ton plus haut, vers D. Ajoute au Tonnetz un troisième axe, une septième mineure, et ces accords deviennent des solides : C7 un tétraèdre pointé vers le haut, Eø7 un autre pointé vers le bas.
 
 en: The block
 fr: Le bloc

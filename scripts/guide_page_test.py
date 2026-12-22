@@ -305,7 +305,7 @@ the three levels in the relative minor of each of the 12 keys, and checks what c
                the script names is in the page, each figure marked heard (what was heard) or not yet heard
   taps         the theory guide's figures pressed, in Node (scripts/guide_taps.mjs: each page loaded in happy-dom with
                its own scripts, theory_pages.js and theory.js, stand-ins for the sound, the on-screen Exquis and the
-               clock; needs `npm ci`): change.html (under Notes kept, Half steps and Flips + fifths), chains.html, shapes.html,
+               clock; needs `npm ci`): change.html (under Notes kept, Half steps and Grid steps + fifths), chains.html, shapes.html,
                keys.html, loops.html, start.html, chords.html, otherkeys.html and notes.html (its clocks: a note tapped
                is struck alone), in C major and A minor, every triangle and tappable shape of a drawing and
                then every button of a figure pressed in turn. A tap on a triangle plays exactly one chord, the
@@ -3478,12 +3478,12 @@ def check_move_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
         said = f"{m}: {label(t)} to {label(u)} {keeps}; {lst(moved)}: {total} half step{'' if total == 1 else 's'} in all."
         if f["say"] != said:
             bad.append(f"{where}: says {f['say']!r}, where {said!r}")
-    for line in ('<figure class="mv-fig" id="mv-flips" data-moves="PLR">', '<figure class="mv-fig" id="mv-more" data-moves="SNH">',
+    for line in ('<figure class="mv-fig" id="mv-flips" data-moves="RLP">', '<figure class="mv-fig" id="mv-more" data-moves="SNH">',
                  'data-k="${k}" data-key="${key}" data-chord="${t.root}${t.min ? "m" : "M"}" role="button" tabindex="0"', "sound(t, playKey())",
                  "playSeq(steps, false, (s) => moveLight(m, s.at)", 'class="mv-play" data-label="Play the move" data-seq',
                  'class="mv-walk" data-label="Play the chain"', "for (const m of mvFigs) renderMove(m);",
                  '<g>${layer.join("")}</g><g class="mv-words">${words}</g><g class="mv-arrows">${arrows}</g><g class="mv-dots">${dots}</g>',
-                 '<li><a href="#flips">One chord, three neighbours</a></li>', '<h2 id="flips">One chord, three neighbours: P, L, R</h2>'):
+                 '<li><a href="#flips">One chord, three neighbours</a></li>', '<h2 id="flips">One chord, three neighbours</h2>', "`${keyLine(f)} ${"):
         n += 1
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
@@ -4342,6 +4342,44 @@ def check_change_zone(f: dict, home: dict, tonic: int, at, names: list[str]) -> 
     return ""
 
 
+# How the root moves, as figure 2i's key view says it, by the half steps up (twelve notes)
+ROOT_WAYS = ("same root", "root up a half step", "root up a whole step", "root up a minor third", "root up a major third",
+             "root down a fifth", "root a tritone away", "root up a fifth", "root down a major third", "root down a minor third",
+             "root down a whole step", "root down a half step")
+
+
+def check_key_view(f: dict, t: triads.Triad, tonic: PitchClass, minor: bool, names: list[str]) -> str:
+    """Figure 2i's key view from the triad `t`, against Python: the 23 others grouped by how many of their notes are
+    outside the key's seven (modes.steps), each group by the root above home, major before minor; each row's notes from
+    outside and how its root moves; each triangle's numeral (theory.numeral) and count; the strip: the key's six major
+    and minor chords, once each, triangles side by side in the home chord's row, home among them; the line under it."""
+    from hearsight import theory  # noqa: PLC0415
+    from hearsight.pitch import TRIAD_QUALITY  # noqa: PLC0415
+    scale = {up(tonic, d) for d in modes.steps("minor" if minor else "major")}
+    out = {u: [names[x] for x in triads.notes(u) if x not in scale] for u in triads.TRIADS}
+    label = lambda u: names[u.root] + ("" if u.major else "m")  # noqa: E731
+    others = sorted((u for u in triads.TRIADS if u != t), key=lambda u: (len(out[u]), between(tonic, u.root), not u.major))
+    want = [(len(out[u]), label(u), out[u], ROOT_WAYS[between(t.root, u.root)]) for u in others]
+    got = [(g["distance"], r["name"], r["outside"], r["way"]) for g in f["groups"] for r in g["rows"]]
+    if got != want:
+        return f"the rows {got[:4]}..., where Python gives {want[:4]}..."
+    tris = f["patch"]["tris"]
+    for c in tris:
+        u = triads.Triad(PitchClass(c["root"]), not c["min"])
+        if (c["out"], c["numeral"]) != (len(out[u]), theory.numeral(u.root, TRIAD_QUALITY["maj" if u.major else "min"], tonic)):
+            return f"the triangle {c['name']}: {c['numeral']}, {c['out']} notes from outside"
+    strip = [tris[k] for k in f["strip"]]
+    own = [label(u) for u in triads.TRIADS if not out[u]]
+    if sorted(c["name"] for c in strip) != sorted(own) or len({c["at"][1] for c in strip}) != 1 or \
+            [c["at"][0] for c in strip] != list(range(strip[0]["at"][0], strip[0]["at"][0] + 6)):
+        return f"the strip {[(c['name'], c['at']) for c in strip]}, where the key's chords are {own}"
+    at_home = t == triads.Triad(tonic, not minor)
+    here = f"You are home, on {label(t)}." if at_home else f"You are on {label(t)}, {theory.numeral(t.root, TRIAD_QUALITY['maj' if t.major else 'min'], tonic)}."
+    if f["say"] != f"The key's chords, side by side: {', '.join(c['name'] for c in strip)}. {here}":
+        return f"says {f['say']!r}"
+    return ""
+
+
 def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     """The theory guide's "Where can I go from this chord?" (figure 2i, docs/change.html): its own changeFigure, cut
     from the page with gridNote and CC_BOX and run in Node with theory.js, from each of the 24 chords under each of
@@ -4357,7 +4395,8 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     (its notes by the grid's own steps), its distance, level and half steps in all the chord's group's and its own, the
     chord itself level -1, all 24
     triads in it; the notes the grid's; the zone of Half steps (check_change_zone) from every chord in every key, and
-    with each copy of the chord and each triangle of its zone tapped. Then the songs table: docs/move_counts.js read back (move_count.read_counts)
+    with each copy of the chord and each triangle of its zone tapped; the key's own view (check_key_view) from every
+    chord in every key. Then the songs table: docs/move_counts.js read back (move_count.read_counts)
     has every row of move_count.rows() and only those, and the earlier figures' "Heard in" tables show its numbers,
     rounded as written; then the page's lines."""
     import move_count  # noqa: PLC0415 (scripts/ is on the path when this runs as a script)
@@ -4487,6 +4526,16 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         if len(seen_grids) != 1:
             bad.append(f"the theory guide, changeFigure in {names[tonic]} {'minor' if minor else 'major'} by {measure}: the grid "
                        f"moves when the chord changes ({len(seen_grids)} different grids)")
+    # The key's own view: from each chord in each key
+    key_cases = [({"root": int(t.root), "min": not t.major}, "key", k, minor) for t in triads.TRIADS for k in range(12) for minor in (False, True)]
+    done = run_chunk(key_cases)
+    if done.returncode:
+        return [f"the theory guide's changeFigure by the key failed in Node (code {done.returncode}): {done.stderr.strip()[-400:]}"], 1, ""
+    for f, (home, _, tonic, minor) in zip(json.loads(done.stdout), key_cases, strict=True):
+        n += 1
+        why = check_key_view(f, triads.Triad(PitchClass(home["root"]), not home["min"]), PitchClass(tonic), minor, names)
+        if why:
+            bad.append(f"the theory guide, changeFigure from {f['home']['name']} by the key, in {names[tonic]} {'minor' if minor else 'major'}: {why}")
     # The songs table and the numbers the earlier figures show from it
     data = move_count.read_counts(docs / "move_counts.js")
     n += 1
@@ -4503,7 +4552,7 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
     if len(heard) != 22:   # P L R, S N H and R′ with the four mediants, each from major and minor
         bad.append(f"the theory guide: {len(heard)} cells of \"Heard in\" in change.html, not 22")
     for line in ('<figure id="cc-fig">', '<svg id="cc-svg"', 'id="cc-list"', 'id="cc-songs" aria-pressed="false"', 'id="cc-trail-play"',
-                 'id="cc-trail-clear"', 'id="cc-more"', 'data-measure="kept" aria-pressed="true"', 'data-measure="halfSteps"',
+                 'id="cc-trail-clear"', 'id="cc-more"', 'data-measure="key" aria-pressed="true"', 'measure: "key"', 'data-measure="kept"', 'data-measure="halfSteps"',
                  'data-measure="flips"', 'data-measure="withFifths"', "changeFigure(cc.now, cc.measure, g.tonic, g.minor, names, cc.at)", '<script src="move_counts.js"></script>',
                  '<span class="unheard">not yet heard</span>', 'href="proofs.html#proved-change"',
                  "if (b.classList.contains(\"cc-play\")) { ccTap(target); return; }",
@@ -4513,11 +4562,11 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             bad.append(f"the theory guide's change.html: no `{line}`")
     n += 1
     fold = page.find('<details class="more" id="earlier">')
-    if not (page.find('<h2 id="flips">') < page.find('<figure class="mv-fig" id="mv-flips"') < page.find('<h2 id="tonnetz">')
-            < page.find('<figure id="cc-fig">') < fold < page.find('<figure class="mv-fig" id="mv-more"')) \
-            or page.find('<figure') != page.find('<figure class="mv-fig" id="mv-flips"') or "sh-fig" in page or "nr-fig" in page:
-        bad.append("the theory guide's change.html: the three flips (figure 2) not first, then the map and figure 2i, the "
-                   "earlier figure 2b inside the fold after it; or the folded figures 2d or 2f back")
+    if not (page.find('<h2 id="tonnetz">') < page.find('<figure id="cc-fig">') < page.find('<h2 id="flips">')
+            < page.find('<figure class="mv-fig" id="mv-flips"') < fold < page.find('<figure class="mv-fig" id="mv-more"')) \
+            or page.find('<figure') != page.find('<figure id="cc-fig">') or "sh-fig" in page or "nr-fig" in page:
+        bad.append("the theory guide's change.html: the key on the grid (figure 2i) not first, then the three neighbours "
+                   "(figure 2), the earlier figure 2b inside the fold after it; or the folded figures 2d or 2f back")
     return bad, n, f"{len(cases)} cases and {len(taps)} taps of the zone, {len(heard)} cells of the earlier figures"
 
 

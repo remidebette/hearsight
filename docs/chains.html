@@ -52,12 +52,14 @@ try {
 <main>
 <header>
   <h1>Chains and cycles</h1>
-  <p class="sub">Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.</p>
+  <p class="sub">The other pages explain music with the key; here you play with the shapes of the grid: cycles, rings, mirrors, and 24-chord tours.</p>
 </header>
 
 <h3 id="chains">Chains of flips</h3>
-<details class="more"><summary>More: any chord from any other, by a chain of flips</summary>
-<p>Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C
+<details class="more"><summary>More: the chain of a key, and any chord from any other</summary>
+<p>The six major and minor chords of a key are one chain, each a third from the next: in C, Dm, F, Am, C, Em, G. One step
+further on either side, B♭ or Bm, and you are out of the key.</p>
+<p>The chain goes on past the key. Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C
 major.</p>
 <p class="try"><span>Try: in <a href="chords.html#all-24">figure 3</a>, click C, then a green neighbour, then one of its own: each click is one
 flip.</span> <span class="unheard">not yet heard</span></p>
@@ -66,18 +68,20 @@ flip.</span> <span class="unheard">not yet heard</span></p>
 <p>Along the middle row of figure 2 (from C: F, Am, C, Em, G) each chord is one flip from the next.</p>
 <div class="tablewrap"><table>
   <tr><th>From C major to</th><th>In the key of C</th><th>Flips</th><th>Path</th><th>Notes shared with C</th></tr>
-  <tr><td>A minor, E minor, C minor</td><td>vi, iii, i</td><td>1</td><td>R, L, P</td><td>2</td></tr>
+  <tr><td>A minor, E minor</td><td>vi, iii</td><td>1</td><td>R, L</td><td>2</td></tr>
   <tr><td>G major (a fifth up)</td><td>V</td><td>2</td><td>L then R: C, Em, G</td><td>1 (G)</td></tr>
   <tr><td>F major (a fifth down)</td><td>IV</td><td>2</td><td>R then L: C, Am, F</td><td>1 (C)</td></tr>
-  <tr><td>E, A♭, A, E♭ major</td><td>III, ♭VI, VI, ♭III</td><td>2</td><td>L P, P L, R P, P R</td><td>1</td></tr>
   <tr><td>D minor (a whole step up)</td><td>ii</td><td>3</td><td>R, L, R: C, Am, F, Dm</td><td>0</td></tr>
-  <tr><td>D major</td><td>II</td><td>4</td><td>L, R, L, R: C, Em, G, Bm, D</td><td>0</td></tr>
-  <tr><td>B♭ minor</td><td>♭vii</td><td>5</td><td>P, L, R, L, R</td><td>0</td></tr>
+  <tr><td>C minor</td><td>i, outside the key</td><td>1</td><td>P</td><td>2</td></tr>
+  <tr><td>E, A♭, A, E♭ major</td><td>III, ♭VI, VI, ♭III, outside the key</td><td>2</td><td>L P, P L, R P, P R</td><td>1</td></tr>
+  <tr><td>D major</td><td>II, outside the key</td><td>4</td><td>L, R, L, R: C, Em, G, Bm, D</td><td>0</td></tr>
+  <tr><td>B♭ minor</td><td>♭vii, outside the key</td><td>5</td><td>P, L, R, L, R</td><td>0</td></tr>
 </table></div>
 <p>The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and
-small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. B♭ minor is the one chord that
-needs all 5 flips.</p>
-<p>The four chords in the fourth row are the <strong>chromatic mediants</strong>: major chords a third away that leave the
+small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. The first rows are the chords of the
+key: the number of flips does not say which those are, since D minor (ii) takes 3 and C minor only 1. B♭ minor is the one
+chord that needs all 5 flips.</p>
+<p>The four major chords a third away are the <strong>chromatic mediants</strong>: they leave the
 key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they
 are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count
 that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998,
@@ -88,8 +92,8 @@ as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16)
 </details>
 
 <h3 id="cycles">Cycles of two flips</h3>
-<p>Use two flips in turn and the first chord comes back: P and L after 6 chords, P and R after 8, L and R after all
-24.</p>
+<p>Use two flips in turn and the first chord comes back: L and R go through every key, one after the other (24 chords), while
+P and L (6 chords) and P and R (8) fit in no key.</p>
 
 <figure id="cy-fig">
 <p class="keybar" role="group" aria-label="Which two flips"><span class="cy-pairs"><button type="button" class="cy-pair" data-pair="PL" aria-pressed="true">P and L</button><button type="button" class="cy-pair" data-pair="PR" aria-pressed="false">P and R</button><button type="button" class="cy-pair" data-pair="LR" aria-pressed="false">L and R</button></span><button type="button" id="cy-play" data-seq>Play</button></p>
@@ -128,8 +132,8 @@ for C major), so walking it drifts from key to key, one sharp at a time.</p>
 </details>
 
 <h3 id="hubs">The augmented triads between the cycles</h3>
-<p>An augmented triad (C, E, G♯) is a straight line on the Tonnetz. The four of them, with the P and L cycles between,
-make a ring: the Cube Dance.</p>
+<p>No major key holds an augmented triad: in C, G B D♯ is V with its fifth raised, and D♯ climbs to E. On the Tonnetz it is a
+straight line, and the four of them, with the P and L cycles between, make a ring: the Cube Dance.</p>
 <figure id="dc-fig">
 <p class="keybar" role="group" aria-label="The way between the last two chords"><button type="button" id="dc-play" data-seq disabled>Play the way</button></p>
 <p class="say" id="dc-say" aria-live="polite"></p>
@@ -200,8 +204,8 @@ table).</p>
 </details>
 
 <h3 id="pole">H, the far side of the cycle</h3>
-<p>H keeps no note, yet every note moves only a half step: C, E, G to B, E♭, A♭. The two chords are the six notes of
-their P and L cycle, the corners of an octahedron, each note opposite its neighbour a half step away.</p>
+<p>C and A♭ minor share no note, and no major key holds both; yet each note moves only a half step: C, E, G to B, E♭, A♭. This
+move is H, and the two chords' six notes are the corners of an octahedron.</p>
 
 <figure id="hp-fig">
 <p class="keybar" role="group" aria-label="The chord at the top"><span><button type="button" data-from="maj" aria-pressed="true">from major</button><button type="button" data-from="min" aria-pressed="false">from minor</button></span><span role="group" aria-label="The octahedron"><button type="button" data-view="solid" aria-pressed="true">solid</button><button type="button" data-view="flat" aria-pressed="false">flat</button></span><button type="button" id="hp-play" data-seq data-label="Play">Play</button></p>
@@ -251,9 +255,8 @@ steps; H keeps none and moves 3. All of it is proved for the 24 chords (<a href=
 </details>
 
 <h3 id="dim7">The diminished seventh chords between the P and R cycles</h3>
-<p>A diminished seventh chord (C, E♭, F♯, A) is four notes a minor third apart: on the Tonnetz a straight line down-right.
-The three of them, with the P and R cycles between, make a ring, as the augmented triads and the P and L cycles do in
-the Cube Dance.</p>
+<p>In C minor, B°7 (B, D, F, A♭) leads home: B climbs to C. On the Tonnetz such a chord, four notes a minor third apart, is a
+straight line down-right, and the three of them make a ring with the P and R cycles.</p>
 
 <figure id="tw-fig">
 <p class="keybar" role="group" aria-label="The way between the last two chords"><button type="button" id="tw-play" data-seq disabled>Play the way</button></p>
@@ -456,7 +459,7 @@ only the counts change. On 24 notes the two thirds reach half the notes: no shap
 </details>
 
 <h3 id="mirror">The mirror: a loop turned upside down</h3>
-<p>Swap two notes (like C and G) and every chord flips upside down, major to minor: what songwriters call <strong>negative harmony</strong>.</p>
+<p>Swap C and G, turn every chord upside down, and a loop in C major becomes a loop in C minor: C G Dm F gives Cm Fm B♭ Gm. Songwriters call it <strong>negative harmony</strong>.</p>
 
 <figure id="mi-fig">
 <p class="keybar" role="group" aria-label="The loop"><span class="mi-presets" role="group" aria-label="Loops"></span><span class="mi-slots" role="group" aria-label="The chord a tap changes"></span></p>
@@ -528,7 +531,7 @@ chord has no step on the scale) and do not step onto the diminished chord, which
 </details>
 
 <h3 id="tours">Play all 24 chords once</h3>
-<p>Five repeating flip patterns that visit all 24 triads once and return home.</p>
+<p>Five repeating patterns of moves visit all 24 triads once and come home. On the way each settles in one key for four chords or more, named under the grid, then drifts to another.</p>
 
 <figure id="tr-fig">
 <p class="keybar" role="group" aria-label="Which tour"><span class="tr-tours"><button type="button" data-tour="LR" aria-pressed="true">LR</button><button type="button" data-tour="PRLR" aria-pressed="false">PRLR</button><button type="button" data-tour="PLPLRL" aria-pressed="false">PLPLRL</button><button type="button" data-tour="PRPRPRLR" aria-pressed="false">PRPRPRLR</button><button type="button" data-tour="PRPRLRLR" aria-pressed="false">PRPRLRLR</button></span></p>
@@ -576,9 +579,8 @@ which one sounds like it is going somewhere?</p>
 flips: <a href="#cycles">above</a>.</p>
 </details>
 <h3 id="gollin">Gollin's sevenths in three dimensions</h3>
-<p>Add a third axis to the Tonnetz, a minor seventh, and the seventh chords become solids: each dominant seventh a
-tetrahedron pointing up (C E G B♭), each half-diminished seventh one pointing down (B D F A). C7 and Eø7 share three
-notes: only C moves, a whole step up to D.</p>
+<p>C7 and Eø7 do the same job, both lead to F, and they share three notes: only C moves, a whole step up to D. Add a third
+axis to the Tonnetz, a minor seventh, and such chords become solids: C7 a tetrahedron pointing up, Eø7 one pointing down.</p>
 
 <figure id="gl-fig">
 <p class="keybar" role="group" aria-label="The block"><button type="button" id="gl-play" data-seq data-label="Play">Play</button><button type="button" id="gl-centre">Re-centre</button></p>

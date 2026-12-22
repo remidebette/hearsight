@@ -2379,6 +2379,14 @@ MUTANTS = [
      "the numeral of a mediant given to F from C (R then L), not to A"),
     ("hearsight/webui/theory_triads.js", "  return numeral(b[0], b[1], a[0]);\n}", "  return numeral(b[0], b[1], 0);\n}",
      "the browser's numeral of a mediant counted from C, not from the chord you are on"),
+    # figure 2i's key view (docs/change.html)
+    ("docs/change.html", "      .filter((c) => outside(c.chord).length === n)", "      .filter((c) => outside(c.chord).length === (n || 1))",
+     "figure 2i's key view: the chords of the key missing, those with one note from outside said to be the key's"),
+    ("docs/change.html", "const homeAt = minor ? [0, -1] : [0, 0]", "const homeAt = [0, 0]",
+     "figure 2i's strip drawn in the row above the home chord in a minor key"),
+    ("docs/change.html", 't("root down a fifth"), t("root a tritone away"), t("root up a fifth")',
+     't("root up a fifth"), t("root a tritone away"), t("root down a fifth")',
+     "figure 2i's rows: V said to be a fifth down from home, IV a fifth up"),
     # figure 2i's zone of Half steps (docs/change.html)
     ("docs/change.html", "    const far = (p, q) => [(p[0] - q[0]) ** 2 + 3 * (p[1] - q[1]) ** 2, Math.abs(p[1] - q[1])];",
      "    const far = (p, q) => [(p[0] - q[0]) ** 2 + 3 * (p[1] - q[1]) ** 2, -Math.abs(p[1] - q[1])];",

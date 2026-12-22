@@ -1,7 +1,7 @@
 # Hearsight: plan, status and measurements
 
 Hearsight is a set of tools to learn music composition, grounded in listening and shown visually,
-centred on neo-Riemannian theory and the Tonnetz on a hexagonal layout (README, CLAUDE.md "What
+where the key gives the reasons and the Tonnetz, on a hexagonal layout, is the picture to remember (README, CLAUDE.md "What
 Hearsight is for"). Its listen tool, **Transcriptor**, analyses whatever plays on the PC live and shows
 notes, chord, key and scale, mapped onto the Exquis layout so it can be replayed quickly. The guides,
 the spec and the Exquis link grew out of it.
@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1158 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1161 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1158 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1161 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1551,7 +1551,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1158 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1161 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1676,7 +1676,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1158 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1161 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1871,6 +1871,12 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     figure 3c's box fixed per key and mirror. Left as explicit controls that redraw: the start-chord buttons
     (from major / minor) of 2, 2b, 2e, 2h and the cycle, mirror, loop and layout choosers. The rule is in
     CLAUDE.md. Figures 2d and 2f folded into 2i (ids `#shared`, `#near` kept as anchors). **Not yet heard.**
+    *The key first (December 2026, the user's direction: "explain things with the key", the Tonnetz as a visual anchor).*
+    The page opens on **The key on the grid**: figure 2i starts on a view of its own, The key, the strip of the key's
+    six chords (Dm F Am C Em G in C) strong round home, each numeral, the notes from outside and the root's move in the
+    list. Notes kept, Half steps, Grid steps (P, L, R) and Grid steps + fifths are its other buttons. The three
+    neighbours come after it, and their line says the numerals first. This replaces "the three flips first". `chains.html`
+    stays the maths page: each figure's lead now says what the shape does to a key. **Not yet heard**: C E Am in figure 2i.
 17. **Seventh chords and other shapes**, now the tab Richer chords (`docs/shapes.html`; `hearsight/shapes.py`, 20
     shapes; `triads.pairings`, `voices`; `MusicSpec/Shapes.lean`): the footprint (the drawing with the least sum of
     grid steps between every two notes: ours), the mirror of each shape (7 ↔ ø7, maj9 ↔ m9; m6 → 7 one way), the
@@ -2038,7 +2044,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       with `node scripts/term_order.mjs --accept`. Early uses at first glance are zero on every tab. Limits: text a
       script writes is read only for Moves that work's cards; a word with two meanings counts in both.
     - *First screens done* for Notes, Chords, Loops, Bright and dark, Moves that work (cards of triads first,
-      "With richer chords" a switch, `data-switch`), The map of chords (the three flips first), Start ("Learn to
+      "With richer chords" a switch, `data-switch`), The map of chords (the key on the grid first; the three flips came first until December 2026), Start ("Learn to
       write music by ear and by shape": four loops, the journey tab by tab, Tools), Richer chords, Other keys.
     - *The public build* (`npm run site`: `out/site/`, then `scripts/site_check.py`): `build_guides.mjs --site`
       takes the single-file guides and per page (`publicPage`) removes the app's menu, sends the Tools menu's live
