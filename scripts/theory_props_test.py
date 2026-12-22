@@ -222,7 +222,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 os.environ.setdefault("HYPOTHESIS_STORAGE_DIRECTORY", str(ROOT / "out" / "hypothesis"))
 from hypothesis import given, settings, strategies as st  # noqa: E402
 from hearsight import (analysis, best_layout, chordname, gm, harmony, loop_shape as ls, midi_out, modes, moves,  # noqa: E402
-                      pads, reference, scales, shapes, theory, triads, utt, variations)
+                      pads, reference, scales, schemas, shapes, theory, triads, utt, variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.harmony import CHORDS, EXTENDED, FLAT_MAJOR, FLAT_NAMES, MATCHED, SHARP_NAMES, Chord  # noqa: E402
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, TRIAD_QUALITY, Interval, PitchClass, between, chord_notes,  # noqa: E402
@@ -3972,6 +3972,24 @@ class Recorder:
         return [now]
 
 
+def borrowed_dominant_props():
+    """schemas.borrowed_pull, which reads a chord's third, against the rule as it was written down before it was tried on
+    songs: a major chord with any note outside the key goes a fifth down to a major or minor chord of the key."""
+    scale = {int(up(moves.HOME, d)) for d in moves.MAJOR_SCALE}
+    triad = lambda r, q: {int(up(moves.HOME, Interval((r + d) % 12))) for d in ((0, 4, 7) if q == "" else (0, 3, 7))}  # noqa: E731
+    bad, found = {}, []
+    for r, q, t, k in itertools.product(range(12), ("", "m"), range(12), ("", "m")):
+        want = q == "" and not triad(r, q) <= scale and t == (r + 5) % 12 and triad(t, k) <= scale
+        got = schemas.borrowed_pull(moves.Chord(Interval(r), q), moves.Chord(Interval(t), k))
+        if (got is not None) != want or want and (got != ((r + 4) % 12, t) or (got[1] - got[0]) % 12 != 1):
+            bad[r, q, t, k] = f"{got}, expected {'a pull' if want else None}"
+        found += [(r, t, k)] if want else []
+    if found != [(2, 7, ""), (4, 9, "m"), (9, 2, "m"), (11, 4, "m")]:
+        bad["the key's"] = found
+    report("a borrowed dominant (a major chord with a note outside the key, a fifth above a chord of the key) is one whose "
+           "third is outside, a half step under the next root: in C, D to G, E to Am, A to Dm, B to Em", bad, 12 * 2 * 12 * 2)
+
+
 def feed_live_props():
     """analysis.feed_live on every recording of 0 to 1000 samples, with stand-ins for the engine and the Analyzer."""
     bad = {}
@@ -4064,6 +4082,7 @@ SECTIONS = (
     mode_chain_props,
     "Chord moves (hearsight/moves.py)",
     moves_props,
+    borrowed_dominant_props,
     "The guides (docs/start.html and the other tabs)",
     guide_tables,
     "Pads: the two layouts and chord shapes, and the layouts guide (docs/layouts.html)",

@@ -122,6 +122,7 @@
                     plays after a chart's last one: [{chord, run, schemas}], a chord as variationOptions' above
      songsNext(chart, homeMinor, style, counts)    schemas.next_chords: the same with the songs that go there counted
                     (counts: docs/next_counts.js), the most songs first: [{chord, schemas, songs, among, after}]
+     borrowedPull(a, b)    schemas.borrowed_pull: a borrowed dominant's third and the root it climbs to, else null
      appliedByChord(chart, loop, minor), appliedAcross(chart, loop, minor), merge(chart), leftChords(applied),
      chordsBetween(i, to, n), appliedWords(kind, target, over), appliedMark(kind, target, over),
      chordAppliedWords(name, chart, loop, minor, short), chordLeftWords(name, chart, loop, minor)    moves.py's

@@ -586,8 +586,8 @@ function sketchMusic(T) {
   //   colour    the chosen chord with a note of the key on top (colours), or held on in another colour
   //   songs     after it: where songs go next (Theory.songsNext, on the chords up to it): what they play most, counted,
   //             and what the stock progressions of pop, rock, soul and blues play, of one style when one is given; always there, empty when none goes on from it. The
-  //             chord the loop goes to already is not offered but named (`there`). A chord here can be under another
-  //             heading too: it is another reason to play it
+  //             chord the loop goes to already is not offered but named (`there`, with its `pull`). A chord here can be under another
+  //             heading too: it is another reason to play it. A chord the chosen one pulls to says so (`pull`: pullTo)
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
   //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
   //   darker, brighter, swap    another chord in its place, by how far it is borrowed (shade) against the chord there
@@ -614,8 +614,15 @@ function sketchMusic(T) {
       (out[id] = out[id] || []).push({ ...item, from: whole ? 0 : Math.max(0, i - 2), to: whole ? item.chords.length : Math.min(item.chords.length, i + grown + 3) });
     };
     const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, 12, pop);
+    // why the chosen chord goes to `c`, when it is its borrowed dominant (Theory.borrowedPull): the note from outside the
+    // key and the root it climbs to, named from the chord (E's third is G♯, whatever the key calls that note)
+    const pullTo = (c) => {
+      const home = majorHome(st), own = st.chords[i], place = T.placeOfName(key.names[own.root]);
+      const p = T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null]);
+      return p ? { pull: { from: T.placeName(place + T.TABLES.waiting.places["major third"]), to: T.placeName(place + T.TABLES.waiting.places.fourth) } } : {};
+    };
     const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
-      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
+      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(it.chords.length === 1 ? pullTo(it.chords[0]) : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
     const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
     const inPlace = (it) => {
       const x = it.chords[i];
@@ -639,18 +646,18 @@ function sketchMusic(T) {
     const { chart, back } = chartOf(st), before = new Set(seen);
     const heard = st.chords.slice(0, i + 1), family = (c) => T.thirdFamily(c.q);
     const played = heard.filter((c, k) => !k || c.root !== heard[k - 1].root || family(c) !== family(heard[k - 1])).map(name);
-    let there = null;
+    let there = { there: null };
     seen.clear();
     for (const x of T.songsNext(chart.slice(0, i + 1), st.minor, style, COUNTS)) {
       const c = back(x.chord);
-      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = name(beside[1]); continue; }
+      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }
       put("songs", { ...after({ chords: [c] }), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
         songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after) : [] });
     }
     for (const k of before) seen.add(k);
     for (const it of groups.orders || []) put("order", it);
     for (const it of groups.steps) if (it.family === "rotating") put("order", it);
-    return ["richer", "colour", "songs", "home", "moving", "darker", "brighter", "swap", "surprise", "order"].filter((id) => out[id]).map((id) => ({ id, items: out[id], ...(id === "songs" ? { there } : {}) }));
+    return ["richer", "colour", "songs", "home", "moving", "darker", "brighter", "swap", "surprise", "order"].filter((id) => out[id]).map((id) => ({ id, items: out[id], ...(id === "songs" ? there : {}) }));
   }
 
   // ---- another section: loops to set beside this one, each {id, tonic, minor, chords}, and why

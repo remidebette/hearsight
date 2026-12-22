@@ -850,7 +850,9 @@ TheoryPages.run(function (g) {
   const FEW = 4;   // how many changes are shown before More
   let want = "richer", more = false;
   // A change as a row: its words, the chords to hear as chips (the ones already there dimmed), Hear and Keep
+  const pullWords = (pull) => GuideSite.t("{from} is outside the key and climbs to {to}", pull);   // a borrowed dominant (S.tries)
   function tryWords(k, it) {
+    const pull = it.pull ? esc(pullWords(it.pull)) + " · " : "";   // the key's own reason first, when there is one
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
     if (it.schemas) {
@@ -859,11 +861,11 @@ TheoryPages.run(function (g) {
         : set === "soul" ? GuideSite.t("{n} of {all} soul and funk songs, after {chords}", vars) : set === "neo soul" ? GuideSite.t("{n} of {all} neo soul songs, after {chords}", vars)
         : set === "blues" ? GuideSite.t("{n} of {all} blues songs, after {chords}", vars)
         : GuideSite.t("{n} of {all} rock and chart songs, after {chords}", vars);
-      if (!it.schemas.length) return `<b>${esc(it.label)}</b> ${esc(count)}`;
+      if (!it.schemas.length) return `<b>${esc(it.label)}</b> ${pull}${esc(count)}`;
       const [first, ...others] = it.schemas, more = others.length === 1 ? GuideSite.t("and 1 other") : GuideSite.t("and {n} others", { n: others.length });
-      return `<b>${esc(it.label)}</b> ${count ? esc(count) + " · " : ""}${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
+      return `<b>${esc(it.label)}</b> ${pull}${count ? esc(count) + " · " : ""}${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
     }
-    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
+    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${pull}${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
     return `<b>${esc(it.label)}</b> ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
@@ -904,7 +906,7 @@ TheoryPages.run(function (g) {
     };
     const styles = group.id !== "songs" ? "" : `<div class="sk-wants" role="group" aria-label="${esc(GuideSite.t("Style"))}">` + ["", ...Theory.STYLES].map((s) =>
       `<button type="button" data-style="${esc(s)}" aria-pressed="${s === wstyle}">${esc(s ? STYLE_WORDS[s] : GuideSite.t("All styles"))}</button>`).join("") + "</div>";
-    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
+    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}${group.pull ? ` ${esc(pullWords(group.pull))}.` : ""}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
     $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div>${styles}${none}<ul>` + items.map((it, i) =>
       `<li data-item="${i}"><span class="txt">${tryWords(k, it)}</span>`
         + `<span class="chips" aria-hidden="true">${it.chords.slice(it.from, it.to).map((x, j) => chip(k, x, j, old(it)[it.from + j])).join("")}</span>`

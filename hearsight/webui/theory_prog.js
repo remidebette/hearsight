@@ -560,6 +560,17 @@ export function schemaNext(chart, homeMinor = false, styles = []) {
   }).sort((a, b) => b.run - a.run || b.agree - a.agree || a.schemas[0] - b.schemas[0]).map(({ chord, run, schemas }) => ({ chord, run, schemas }));
 }
 
+// The borrowed dominant (schemas.borrowed_pull): the note of `a` from outside the key, its major third, and the root of
+// `b`, a chord of the key a fifth below, that it climbs a half step to: [third, root], both up from the major home; else null
+/** @param {MoveChord} a  @param {MoveChord} b  @returns {[number, number] | null} */
+export function borrowedPull(a, b) {
+  const inKey = (/** @type {number} */ d) => VT.diatonic.some((k) => k[0] === d);
+  const [minorThird, majorThird, , fifth] = ST.degrees, third = up(a[0], majorThird), family = thirdFamily(b[1]);
+  if (thirdFamily(a[1]) !== "maj" || qualityOf(a[1]).tones.includes(VS.majorSeventh) || inKey(third) || b[0] !== up(a[0], VS.fourth)) return null;
+  const notes = family === "maj" ? [0, majorThird, fifth] : family === "min" ? [0, minorThird, fifth] : null;
+  return notes && notes.every((d) => inKey(up(b[0], d))) ? [third, b[0]] : null;
+}
+
 // A chord as docs/next_counts.js writes it above its home note (schemas.word_of), and read back as [distance, quality]
 /** @param {number} d  @param {string} family */
 const countWord = (d, family) => (family === "min" || family === "dim" ? TABLES.numerals[d].toLowerCase() : TABLES.numerals[d])

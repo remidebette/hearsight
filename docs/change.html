@@ -522,7 +522,8 @@ TheoryPages.run(function (g) {
   function keyLine(f) {
     const scale = Theory.key(g.tonic, g.minor ? "minor" : "major").scale, kind = (c) => (c.min ? "min" : "maj");
     const roman = (c) => Theory.numeral(c.root, kind(c), g.tonic);
-    const out = Theory.chordNotes(f.to.root, kind(f.to)).filter((x) => !scale.includes(x)).map((x) => names[x]);
+    const place = Theory.placeOfName(names[f.to.root]), notes = Theory.chordNotes(f.to.root, kind(f.to));
+    const out = Theory.TABLES.waiting.familyPlaces[kind(f.to)].map((d) => Theory.placeName(place + d)).filter((_, i) => !scale.includes(notes[i]));
     const words = { key: chordWords(names[g.tonic], g.minor), from: roman(f.from), to: roman(f.to), notes: out.join(", ") };
     return out.length ? GuideSite.t("In {key}: {from} to {to}, with {notes} from outside the key.", words) : GuideSite.t("In {key}: {from} to {to}, a chord of the key.", words);
   }
@@ -668,6 +669,9 @@ TheoryPages.run(function (g) {
     const start = [home.root, home.min ? "min" : "maj"], scale = Theory.key(tonic, minor ? "minor" : "major").scale;
     const label = (c) => names[c[0]] + (c[1] === "min" ? "m" : "");
     const outside = (c) => Theory.chordNotes(...c).filter((x) => !scale.includes(x)), byKey = measure === "key";
+    // a chord's three notes named from its root's name (E: E G♯ B, though C's own name for that note is A♭)
+    const spelled = (c) => Theory.TABLES.waiting.familyPlaces[c[1]].map((d) => Theory.placeName(Theory.placeOfName(names[c[0]]) + d));
+    const named = (c, x) => spelled(c)[Theory.chordNotes(...c).indexOf(x)];
     const degree = (c) => 2 * Theory.between(tonic, c.chord[0]) + (c.chord[1] === "min" ? 1 : 0);
     const groups = !byKey ? Theory.ranked(...start, measure) : [0, 1, 2, 3].map((n) => Theory.ranked(...start, "kept").flat()
       .filter((c) => outside(c.chord).length === n).sort((a, b) => degree(a) - degree(b))).filter((g) => g.length);
@@ -680,10 +684,10 @@ TheoryPages.run(function (g) {
     const size = (n) => (n === 1 ? "½" : n % 2 ? `${(n - 1) / 2}½` : `${n / 2}`);   // half steps as steps: ½, 1, 1½
     const row = (c) => ({ root: c.chord[0], min: c.chord[1] === "min", name: label(c.chord),
       numeral: Theory.numeral(c.chord[0], c.chord[1], tonic), inKey: Theory.chordNotes(...c.chord).every((x) => scale.includes(x)),
-      outside: outside(c.chord).map((x) => names[x]), way: WAYS[Theory.between(home.root, c.chord[0])],
+      outside: spelled(c.chord).filter((_, i) => !scale.includes(Theory.chordNotes(...c.chord)[i])), way: WAYS[Theory.between(home.root, c.chord[0])],
       short: Theory.changeLabel(start, c.chord), kept: c.kept, halfSteps: c.halfSteps, largest: c.largest, flips: c.flips, moves: c.moves,
       withFifths: c.withFifths, path: Theory.fifthPathNames(start, c.chord).map((m, i) => `${m} ${label(Theory.fifthPath(start, c.chord)[i][1])}`),
-      voices: c.moves.map((m) => `${names[m.from]}→${names[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", "), count: count(c) });
+      voices: c.moves.map((m) => `${named(start, m.from)}→${named(c.chord, m.to)} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", "), count: count(c) });
     const where = new Map(groups.flatMap((g, i) => g.map((c) => [c.chord.join(), [dists[i], i, c.halfSteps]])));
     const tri = (x, y) => {
       const up = (x - y) % 2 === 0, c = up ? [gridNote(tonic, [x, y]), "maj"] : [gridNote(tonic, [x, y + 1]), "min"];

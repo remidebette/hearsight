@@ -28,6 +28,12 @@ songs, no style both. Soul, neo soul and blues read users' charts by the artists
 al., arXiv 2410.22046, 2024, CC BY-NC 4.0: 3597, 1068 and 2860 songs), where each song's home is guessed, not given.
 After a power chord the roots alone are counted, whatever the songs' chords on them; after a sus chord nothing is.
 
+Why they go there (`borrowed_pull`): one reason in the words of the key, the borrowed dominant. A major chord whose third
+is outside the key goes a fifth down to a chord of the key, the third climbing a half step to its root: in C and in A
+minor D to G (F♯ to G), E to Am, A to Dm, B to Em, and no other. It is the applied dominant ("a chord altered from the
+key": Open Music Theory, "Tonicization", p. 447; moves.py reads it in a chart); that songs go there more than other rules
+say is measured in scripts/theory_songs.py.
+
 Sources. The pop and rock ones: *Open Music Theory*; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock
 Music", Music Theory Spectrum 32(2) 2010; D. Temperley, *The Musical Language of Rock*, Oxford UP 2018; P. Tagg,
 *Everyday Tonality II*, 2014 (his two-chord shuttles pp. 371-400, his loops pp. 401-450). The blues: M. Levine, *The
@@ -49,7 +55,7 @@ from collections.abc import Collection, Mapping, Sequence
 from typing import Literal, NamedTuple
 
 from hearsight import moves, theory
-from hearsight.moves import MINOR_HOME, Chord
+from hearsight.moves import MAJOR_SEVENTH, MINOR_HOME, Chord
 from hearsight.next_data import NEXT_COUNTS
 from hearsight.pitch import FIFTH, FLAT_FIFTH, MAJOR_THIRD, MINOR_THIRD, Interval, between, up
 from hearsight.variations import SCALE, key_seventh
@@ -268,6 +274,19 @@ def count_next(songs: Mapping[str, Sequence[tuple[bool, Sequence[Heard]]]]) -> d
         if among >= MIN_AMONG and kept:
             out[kind][before_words] = among, kept
     return out
+
+
+def borrowed_pull(a: Chord, b: Chord) -> tuple[Interval, Interval] | None:
+    """The note of `a` from outside the key and the root of `b` it climbs a half step to, when `a` is a borrowed dominant
+    of `b` (the module docstring); None when it is not. Both up from the major home: a minor key's seven notes are the
+    same (the natural minor). A chord with a major seventh is no dominant (moves.py)."""
+    def above(c: Chord, d: Interval) -> Interval:
+        return between(moves.HOME, up(up(moves.HOME, c.root), d))
+    third, family = above(a, MAJOR_THIRD), third_family(b.quality)
+    if third_family(a.quality) != "maj" or MAJOR_SEVENTH in moves.tones(a.quality) or third in SCALE or b.root != above(a, theory.FOURTH):
+        return None
+    own = family in ("maj", "min") and all(d in SCALE for d in (b.root, above(b, MAJOR_THIRD if family == "maj" else MINOR_THIRD), above(b, FIFTH)))
+    return (third, b.root) if own else None
 
 
 def _target(c: Chord) -> Chord | None:

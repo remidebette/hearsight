@@ -123,9 +123,9 @@ process.stdin.on("end", async () => {
         played: S.withNote(st.chords[st.sel], x.note) })), plain: S.midisOf(st.chords[st.sel]),
       ladder: S.ladder(st).map((r) => ({ ...r, chords: r.chords.map(row) })),
       tries: S.tries(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ ...i, chords: i.chords.map(row) })) })),
-      styled: ["", ...T.STYLES].map((s) => S.tries(st, false, s).find((g) => g.id === "songs")).map((g) => ({ there: g.there,
+      styled: ["", ...T.STYLES].map((s) => S.tries(st, false, s).find((g) => g.id === "songs")).map((g) => ({ there: g.there, pull: g.pull || null,
         items: g.items.map((i) => ({ label: i.label, sel: i.sel, chords: i.chords.map(row), schemas: i.schemas.map((x) => x.name),
-          counted: [i.songs, i.among, i.played] })) })),
+          counted: [i.songs, i.among, i.played], pull: i.pull || null })) })),
       sections: S.otherSections(st).map((x) => ({ ...x, chords: x.chords.map(row) })), forms: S.forms(st).map((f) => ({ ...f, chords: f.chords.map(row) })),
       names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
       waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
@@ -645,6 +645,15 @@ def shade(case, c) -> int | None:
     return 0 if notes <= own else modes.borrowing_notes(notes, tonic, modes.MINOR if case["minor"] else modes.MAJOR)
 
 
+def pull_words(a, b, root: str) -> dict | None:
+    """What a row says of a borrowed dominant (schemas.borrowed_pull): its third, a major third above its root's name on
+    the chain of fifths, and the root it climbs to, a fourth above."""
+    if schemas.borrowed_pull(a, b) is None:
+        return None
+    place = waiting.place_of_name(root)
+    return {"from": waiting.name(place + waiting.PLACES["major third"]), "to": waiting.name(place + waiting.PLACES["fourth"])}
+
+
 def check_tries(cases, got) -> tuple[list[str], int]:
     """What to try, by intention: the ladder, and every suggestion under the one it belongs to."""
     bad, n = [], 1
@@ -694,15 +703,16 @@ def check_tries(cases, got) -> tuple[list[str], int]:
                   if not k or (c[0], schemas.third_family(c[1])) != (cs[k - 1][0], schemas.third_family(cs[k - 1][1]))]
         for style, made_ in zip(("", *schemas.STYLES), g["styled"], strict=True):
             n += 1
-            want, there = [], None
+            want, there, reason = [], None, None
             for x in schemas.next_chords(chart[:i + 1], case["minor"], style or None):
                 c = in_key(home, x.chord)
                 if follows and follows[0][0] == c[0] and schemas.third_family(follows[0][1]) == schemas.third_family(c[1]):
-                    there = chord_name(cs[i + 1], g["names"])
+                    there, reason = chord_name(cs[i + 1], g["names"]), pull_words(chart[i], x.chord, g["names"][cs[i][0]])
                 elif len(cs) < MAX:
                     want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
-                                 [x.songs, x.among, played[-x.after:] if x.after else []]))
-            if [(x["chords"], x["sel"], x["label"], x["schemas"], x["counted"]) for x in made_["items"]] != want or made_["there"] != there:
+                                 [x.songs, x.among, played[-x.after:] if x.after else []], pull_words(chart[i], x.chord, g["names"][cs[i][0]])))
+            if [(x["chords"], x["sel"], x["label"], x["schemas"], x["counted"], x["pull"]) for x in made_["items"]] != want or \
+                    (made_["there"], made_["pull"]) != (there, reason):
                 bad.append(f"{where}: the songs of style '{style}' go on to {[x['label'] for x in made_['items']]} (already there: {made_['there']}), expected {[w[2] for w in want]} ({there})")
         # a chord in place of the chosen one: under darker, brighter, swap or surprise by how far it is borrowed
         old = shade(case, cs[i]) or 0

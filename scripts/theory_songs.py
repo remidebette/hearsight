@@ -12,6 +12,16 @@ The rules, in four groups, the key first:
            five steps of pop and rock (Open Music Theory, version 2, pp. 605-643)
   shape    how the voices move: notes held, half steps moved (triads.half_steps), the flips P, L and R
 
+Rules tried after these, one at a time, each written down before its first reading (`TRIED`, `--try`):
+
+  borrowed dominant   a major chord with a note from outside the key goes a fifth down to a major or minor chord of the
+                      key: D to G in C, its F♯ a half step under G; E to Am in C and in A minor. The applied dominant of
+                      hearsight/moves.py (`_triad_applies`; Open Music Theory, version 2, "Tonicization", p. 447). "settles" has
+                      these steps too, with every other fifth down: the new part is that the note from outside matters
+A rule is kept when it lowers the bits of songs it was not learned from, added to all the rules on top of how common each chord is,
+in both views, each 95% interval of the songs' own differences leaving out 0. If not, it is dropped and said so. The
+borrowed dominant is kept (PLAN.md has the numbers): the sketchpad says it (schemas.borrowed_pull).
+
 A rule says nothing of how much it matters, so each has a weight, fitted on songs, for major and minor homes apart (a
 log-linear model, the usual one for a choice among several: D. McFadden 1974). Counted models: how common each chord is
 (23 numbers a kind of home), and what follows each chord (552).
@@ -27,12 +37,13 @@ in this song, then with what followed the same two chords; the weight of its gue
 Limits: triads only, no metre, no melody, no form; the weights come from songs, so the rules are not free of them; what
 "explained" means here is the share of the gap between two models, so it says nothing of how a chord sounds.
 
-  uv run scripts/theory_songs.py [--choco DIR] [--misses] [--memory] [--styles] [--check]
+  uv run scripts/theory_songs.py [--choco DIR] [--misses] [--memory] [--styles] [--try] [--check]
 
       (no option)  the rules against the counts, each half of the songs predicted from the other
       --misses     the changes songs play more, or less, than the rules say
       --memory     what the song's own loop explains
       --styles     rock and pop learned apart, each tried on the other
+      --try        the rules tried since: what each adds to all the others, and what it does to the changes missed
       --check      made-up songs that follow a known rule: the weights must come back
 
 Isophonics is set aside: no option reads it, until a final reading (PLAN.md, "Can theory catch up with the songs?").
@@ -52,8 +63,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import keypath_eval  # noqa: E402
 import next_count  # noqa: E402
 
-from hearsight import triads, waiting  # noqa: E402
-from hearsight.pitch import PitchClass, between  # noqa: E402
+from hearsight import moves, schemas, triads, waiting  # noqa: E402
+from hearsight.pitch import PitchClass, between, up  # noqa: E402
 
 CHORDS = triads.TRIADS
 SIZE = len(CHORDS)
@@ -65,6 +76,8 @@ GROUPS = {"key": ("outside", "home", "IV", "V", "♭VII"),
           "root": ("fifth down", "fifth up", "step up", "step down", "third up", "third down"),
           "settles": ("settles", "pop step"),
           "shape": ("holds one", "holds two", "half steps", "P", "L", "R")}
+ALL = ("each chord", "root", "settles", "shape")   # what a rule tried is added to
+TRIED = ("borrowed dominant",)
 RIDGE = 0.5        # pulls the weights towards 0, so a rule never seen stays finite: our choice
 PULL = 6           # how many changes the chords' frequencies count for when what follows a chord is counted: our choice
 KEEP = (0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32)   # how many earlier changes a guess is worth beside the song's own: tried on the songs learned from
@@ -88,20 +101,23 @@ def rules(minor: int) -> dict[str, np.ndarray]:
     key, clock = waiting.Key(0, "minor" if minor else "major"), waiting.CLOCKS[12]
     named = [waiting.Chord(waiting.place_of(between(HOME, c.root)), "maj" if c.major else "min") for c in CHORDS]
     home = next(i for i, c in enumerate(CHORDS) if c.root == HOME and c.major != bool(minor))
-    out = {name: np.zeros((SIZE, SIZE)) for group in GROUPS.values() for name in group}
+    out = {name: np.zeros((SIZE, SIZE)) for group in (*GROUPS.values(), TRIED) for name in group}
+    chart = [moves.Chord(between(HOME, up(moves.MINOR_HOME if minor else HOME, between(HOME, c.root))), "" if c.major else "m") for c in CHORDS]
+    outside = [sum(n not in SCALE[minor] for n in triads.notes(c)) for c in CHORDS]
     for i, a in enumerate(CHORDS):
         for j, b in enumerate(CHORDS):
             if i == j:
                 continue
             step, move = between(a.root, b.root), triads.move_between(a, b)
             jazz = waiting.dep(named[i], named[j], key, clock) is not None
-            values = {"outside": sum(n not in SCALE[minor] for n in triads.notes(b)), "home": j == home,
+            values = {"outside": outside[j], "home": j == home,
                       "IV": b.root == 5, "V": b.root == 7, "♭VII": b.root == 10,
                       "fifth down": step == 5, "fifth up": step == 7, "step up": step in (1, 2), "step down": step in (10, 11),
                       "third up": step in (3, 4), "third down": step in (8, 9),
                       "settles": jazz, "pop step": not jazz and waiting.dep(named[i], named[j], key, clock, True) is not None,
                       "holds one": len(triads.held(a, b)) == 1, "holds two": len(triads.held(a, b)) == 2,
-                      "half steps": triads.steps_apart(triads.notes(a), triads.notes(b)), **{f: move == f for f in "PLR"}}
+                      "half steps": triads.steps_apart(triads.notes(a), triads.notes(b)), **{f: move == f for f in "PLR"},
+                      "borrowed dominant": schemas.borrowed_pull(chart[i], chart[j]) is not None}
             for name, value in values.items():
                 out[name][i, j] = float(value)
     return out
@@ -221,7 +237,8 @@ ON_TOP = {"how common each chord is": ("each chord",), "+ the root's move": ("ea
           "+ what settles": ("each chord", "settles"), "+ the shape": ("each chord", "shape"),
           "+ the flips P, L, R alone": ("each chord", "P", "L", "R"),
           "+ the root's move, what settles": ("each chord", "root", "settles"),
-          "+ all the rules": ("each chord", "root", "settles", "shape")}
+          "+ all the rules": ("each chord", "root", "settles", "shape"),
+          "+ all the rules, the borrowed dominant": ("each chord", "root", "settles", "shape", "borrowed dominant")}
 FOLLOWS = "counted: what follows each chord"
 
 
@@ -298,6 +315,31 @@ def misses(songs: list[Song], view: str, groups: tuple[str, ...], fewest: int = 
         found.sort()
         print(f"  {kind}, songs more than the rules (songs that leave the chord): {'; '.join(t for d, t in found[::-1][:rows] if d > 0)}")
         print(f"  {kind}, songs less than the rules: {'; '.join(t for d, t in found[:rows] if d < 0)}")
+
+
+# ---------- a rule tried ----------
+
+def tried_out(songs: list[Song], rule: str) -> None:
+    """What `rule` adds to all the others: the bits it takes off songs it was not learned from (below 0: it helps), over
+    all songs, by style and by the half learned from; the same without the chords' frequencies; its weight."""
+    print(f"\n{rule}: bits with it less bits without it")
+    for view, words in (("all", "every change"), ("new", "the first time its song plays it")):
+        for base in (ALL, ("key", "root", "settles", "shape")):
+            rows, tried_on, weights = [], [], []
+            for learned, tried in halves(songs):
+                played = table(learned, view)
+                with_it, without = (score(ruled(played, g), tried, view) for g in ((*base, rule), base))
+                rows.append(with_it - without)
+                tried_on += tried
+                x = design((*base, rule))
+                weights.append([fit(played[m], x[m])[-1] for m in (0, 1)])
+            gain = np.concatenate(rows)
+            parts = [("all songs", gain)] + [(s, gain[[t.style == s for t in tried_on]]) for s in ("rock", "pop")] + \
+                    [(f"half {k + 1}", r) for k, r in enumerate(rows)]
+            print(f"  {words}, {'on top of how common each chord is' if base is ALL else 'from nothing'}")
+            print("    " + "; ".join(f"{name} {x[:, 0].mean():+.3f} ± {1.96 * x[:, 0].std(ddof=1) / len(x) ** 0.5:.3f}" for name, x in parts))
+            print(f"    in the first 4 {gain[:, 1].mean():+.1%}; weight, major homes {weights[0][0]:+.2f} and {weights[1][0]:+.2f}, "
+                  f"minor homes {weights[0][1]:+.2f} and {weights[1][1]:+.2f}")
 
 
 # ---------- the song's own loop ----------
@@ -380,7 +422,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--choco", type=Path, default=ROOT / "data" / "choco")
-    for option in ("--misses", "--memory", "--styles", "--check"):
+    for option in ("--misses", "--memory", "--styles", "--try", "--check"):
         ap.add_argument(option, action="store_true")
     args = ap.parse_args()
     if args.check:
@@ -399,7 +441,12 @@ def main() -> None:
             for sets in (FROM_NOTHING, ON_TOP):
                 show(f"Learned from pop, tried on rock, {view}", [(pop, rock)], view, sets)
                 show(f"Learned from rock, tried on pop, {view}", [(rock, pop)], view, sets)
-    if not (args.misses or args.memory or args.styles):
+    if getattr(args, "try"):
+        for rule in TRIED:
+            tried_out(songs, rule)
+            print("\n  What is still missed, a change the first time its song plays it")
+            misses(songs, "new", ("key", "root", "settles", "shape", rule))
+    if not (args.misses or args.memory or args.styles or getattr(args, "try")):
         for view, words in (("all", "Every change"), ("new", "A change the first time its song plays it")):
             show(f"{words}, from nothing", halves(songs), view, FROM_NOTHING)
             show(f"{words}, on top of how common each chord is", halves(songs), view, ON_TOP)

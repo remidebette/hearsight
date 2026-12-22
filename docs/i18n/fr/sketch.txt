@@ -681,6 +681,9 @@ fr: Soul et funk
 js: Neo soul
 fr: Neo soul
 
+js: {from} is outside the key and climbs to {to}
+fr: {from}, hors de la tonalité, monte vers {to}
+
 js: {name} ({note}) on top, an avoid note
 fr: {name} ({note}) au-dessus, une note à éviter
 

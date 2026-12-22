@@ -2875,6 +2875,13 @@ MUTANTS = [
     ("docs/tree.html", "      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
      "      for (const p of joins) out.arcs.push({ p, a: mid(p.lo), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
      "the harmony trees page: an arc drawn from the part's first chord, not the one that waits"),
+    # The borrowed dominant (schemas.borrowed_pull), its port and the sketchpad's words for it
+    ("hearsight/schemas.py", "third in SCALE or b.root != above(a, theory.FOURTH)", "b.root != above(a, theory.FOURTH)",
+     "V to I and I to IV said to borrow a note from outside the key"),
+    ("hearsight/webui/theory_prog.js", "|| inKey(third) || b[0] !== up(a[0], VS.fourth)) return null;", "|| inKey(third)) return null;",
+     "theory.js's borrowed dominant goes to every chord of the key, not only a fifth down"),
+    ("docs/sketch_music.js", 'place + T.TABLES.waiting.places["major third"]), to:', 'place + T.TABLES.waiting.places["minor third"]), to:',
+     "the sketchpad: the third of E said to be G, not G♯"),
     # The stock progressions (schemas.py), their port (theory.js) and the sketchpad's Where songs go next
     ("hearsight/schemas.py", '    return a[0] == b[0] and (a[1] == b[1] or "open" in (a[1], b[1]))', "    return a[0] == b[0] and a[1] == b[1]",
      "a power chord or a sus chord agrees with no stock progression"),
@@ -2901,7 +2908,7 @@ MUTANTS = [
      "theory.js's where songs go next: every chord counted is offered, however few songs go there"),
     ("docs/sketch_music.js", "T.songsNext(chart.slice(0, i + 1), st.minor,", "T.songsNext(chart, st.minor,",
      "the sketchpad's Where songs go next: read from the loop's last chord, not the chosen one"),
-    ("docs/sketch_music.js", "      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = name(beside[1]); continue; }\n", "",
+    ("docs/sketch_music.js", "      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }\n", "",
      "the sketchpad's Where songs go next: the chord the loop already goes to, offered again"),
     # Chords left waiting (waiting.py), its port (theory.js) and the sketchpad's What waits
     ("hearsight/waiting.py", 'FAMILY_PLACES: dict[Family, tuple[int, ...]] = {"maj": (0, 4, 1), "min": (0, -3, 1), "dim": (0, -3, -6)}',

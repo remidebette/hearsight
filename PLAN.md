@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1161 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1164 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1161 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1164 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1551,7 +1551,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1161 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1164 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1676,7 +1676,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1161 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1164 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -2466,7 +2466,7 @@ after a first look at the moves missed there, so the songs set aside have the la
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
 
-**Can theory catch up with the songs?** (an experiment; steps 1 to 3 done, `scripts/theory_songs.py`). The page has two kinds
+**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and the first rule of step 4 done, `scripts/theory_songs.py`). The page has two kinds
 of suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
 rules explain. The aim is reasons, not better guesses, and the reasons come from the key first: home, the key's notes, the
 degrees, how the root moves. The Tonnetz is the picture that anchors a pattern, not the explanation.
@@ -2524,11 +2524,36 @@ fifth down to a chord of the key. The rules have "outside the key" and "a fifth 
 the frequencies beat the counts by 0.08 ± 0.03 bits (0.05 ± 0.02 the first time). Learned from pop and tried on rock, the counts win by
 0.05 ± 0.02. How much the counts lean on the frequencies is our choice (`PULL`), so this is a lead, not a law.
 
+**The borrowed dominant, tried and kept** (step 4's first rule; `theory_songs.py --try`). A major chord with a note from outside
+the key goes a fifth down to a chord of the key, that note, its third, climbing a half step home to the next root (*Open Music
+Theory*, "Tonicization", p. 447). In C: D → G, E → Am, A → Dm, B → Em, and no other. Written down with its test before the
+first run. Added to all the rules, on songs not learned from (bits, below zero is better):
+
+| View | All songs | Rock | Pop | On the chords it speaks of (394 songs) |
+|---|---|---|---|---|
+| Every change | −0.005 ± 0.003 | −0.007 ± 0.005 | −0.004 ± 0.003 | −0.145 ± 0.044 |
+| First time | −0.007 ± 0.003 | −0.008 ± 0.005 | −0.007 ± 0.003 | −0.139 ± 0.044 |
+
+It moves the whole little because such chords are rare: about 7% of a song's changes leave one (8% the first time). Where it
+speaks it closes about two thirds of the gap to the counts, and the rules together now explain 90% / 73% (87% / 68% before).
+One half of the songs, alone, does not settle it for every change (−0.003 ± 0.005). First time, songs, rules before, rules now:
+
+| Change | In C or A minor | Songs | Before | Now |
+|---|---|---|---|---|
+| II → V | D to G | 49% | 24% | 47% |
+| VI → ii | A to Dm | 33% | 15% | 33% |
+| III → vi | E to Am | 56% | 17% | 38% |
+| V → i (minor) | E to Am | 59% | 39% | 43% |
+
+The minor key's V stays short: E to Am comes home there, which is more than a borrowed note. The sketchpad now gives this reason
+beside the count ("G♯ is outside the key and climbs to A": `schemas.borrowed_pull`, What to try). **Not yet heard**: E then Am,
+D then G in C.
+
 The steps left:
 
 4. *One new rule at a time*, from a source with its page, written down before it is tested, kept when it lowers the bits on songs
-   it has not seen with an interval that leaves out zero. First: **the borrowed dominant** (a major chord with a note outside the
-   key goes a fifth down to a chord of the key). Then the minor key's own steps (♭VI → ♭VII, ♭III → IV). Three in a row that
+   it has not seen with an interval that leaves out zero. The borrowed dominant is in (above). Next: the minor key's own steps
+   (♭VI → ♭VII, ♭III → IV) and its V → i. Three in a row that
    bring nothing: stop. Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
 5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
    Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.

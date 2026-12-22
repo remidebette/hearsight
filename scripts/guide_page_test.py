@@ -474,7 +474,7 @@ from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, 
 from hearsight.pitch import note as named_note  # noqa: E402
 import move_count  # noqa: E402
 import search_memo  # noqa: E402
-from hearsight import shapes, theory  # noqa: E402
+from hearsight import shapes, theory, waiting  # noqa: E402
 
 PAGE = ROOT / "docs" / "moves.html"
 BLOCK = re.compile(r'(<script type="application/json" id="moves-table">)(.*?)(</script>)', re.S)
@@ -4348,6 +4348,12 @@ ROOT_WAYS = ("same root", "root up a half step", "root up a whole step", "root u
              "root down a whole step", "root down a half step")
 
 
+def spelled_in(u: triads.Triad, names: list[str]) -> dict[int, str]:
+    """A triad's notes named from its root's name, so that E's third is G♯ in every key."""
+    place = waiting.place_of_name(names[u.root])
+    return {int(x): waiting.name(place + d) for x, d in zip(triads.notes(u), waiting.FAMILY_PLACES["maj" if u.major else "min"], strict=True)}
+
+
 def check_key_view(f: dict, t: triads.Triad, tonic: PitchClass, minor: bool, names: list[str]) -> str:
     """Figure 2i's key view from the triad `t`, against Python: the 23 others grouped by how many of their notes are
     outside the key's seven (modes.steps), each group by the root above home, major before minor; each row's notes from
@@ -4356,7 +4362,7 @@ def check_key_view(f: dict, t: triads.Triad, tonic: PitchClass, minor: bool, nam
     from hearsight import theory  # noqa: PLC0415
     from hearsight.pitch import TRIAD_QUALITY  # noqa: PLC0415
     scale = {up(tonic, d) for d in modes.steps("minor" if minor else "major")}
-    out = {u: [names[x] for x in triads.notes(u) if x not in scale] for u in triads.TRIADS}
+    out = {u: [spelled_in(u, names)[int(x)] for x in triads.notes(u) if x not in scale] for u in triads.TRIADS}
     label = lambda u: names[u.root] + ("" if u.major else "m")  # noqa: E731
     others = sorted((u for u in triads.TRIADS if u != t), key=lambda u: (len(out[u]), between(tonic, u.root), not u.major))
     want = [(len(out[u]), label(u), out[u], ROOT_WAYS[between(t.root, u.root)]) for u in others]
@@ -4436,7 +4442,7 @@ def check_change_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
                 "largest": triads.largest_step(t, u), "flips": triads.flips(t, u), "withFifths": triads.steps_with_fifths(t, u),
                 "path": [f"{n} {label(v)}" for n, (_, v) in zip(triads.fifth_path_names(t, u), triads.fifth_path(t, u), strict=True)],
                 "short": triads.change_label(t, u), "moves": moves,
-                "voices": ", ".join(f"{names[v['from']]}→{names[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)}
+                "voices": ", ".join(f"{spelled_in(t, names)[v['from']]}→{spelled_in(u, names)[v['to']]} {'↑' if v['up'] else '↓'}{STEP_SIZES[v['steps']]}" for v in moves)}
 
     @functools.cache   # the same triangle of the same key's grid is drawn for every chord and measure
     def triangle_bad(tonic: int, corners: tuple[tuple[int, int], ...], u: triads.Triad) -> str:

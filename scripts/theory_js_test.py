@@ -607,6 +607,8 @@ process.stdin.on("end", () => {
     T.schemaNext(chart, minor, styles).map((x) => `${chordText(x.chord)}/${x.run}/${x.schemas.join(",")}`).join(" ")));
   out.follows = varied.charts.map(([chart, minor]) => ["", ...T.STYLES].map((style) => T.songsNext(chart, minor, style, nextCounts)
     .map((x) => `${chordText(x.chord)}/${x.songs}/${x.among}/${x.after}/${x.schemas.join(",")}`).join(" ")));
+  const pullChords = [...Array(12).keys()].flatMap((r) => ["", "m", "7", "maj7", "m7", "dim", "aug", "5", "sus4"].map((q) => [r, q, null]));
+  out.pulls = pullChords.map((a) => pullChords.flatMap((b) => { const p = T.borrowedPull(a, b); return p ? [`${chordText(b)}:${p}`] : []; }).join(" "));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -2199,6 +2201,10 @@ def main():
                      for style in (None, *schemas.STYLES)] for chart, minor, _ in var_cases]
     report(f"where songs go next on the same {len(var_cases)} charts, counted, every style and each alone "
            "(schemas.next_chords)", got["follows"], want_follows, where)
+    pull_chords = [chord_moves.Chord(Interval(r), q) for r in range(12) for q in ("", "m", "7", "maj7", "m7", "dim", "aug", "5", "sus4")]
+    want_pulls = [" ".join(f"{chart_text([b])}:{int(p[0])},{int(p[1])}" for b in pull_chords if (p := schemas.borrowed_pull(a, b))) for a in pull_chords]
+    report("the borrowed dominants among 108 chords, every pair (schemas.borrowed_pull)", got["pulls"], want_pulls,
+           lambda i: chart_text([pull_chords[i]]))
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")
