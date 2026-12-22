@@ -2886,6 +2886,8 @@ MUTANTS = [
      "where songs go next: only the chords few songs go to are added"),
     ("hearsight/schemas.py", "for n in range(len(words), 0, -1) if", "for n in range(1, len(words) + 1) if",
      "where songs go next: counted after the last chord alone, never after two"),
+    ("hearsight/schemas.py", "max(MIN_SONGS, among / ONE_IN)", "MIN_SONGS", "where songs go next: the chords one song in a hundred goes to kept"),
+    ("hearsight/schemas.py", '"soul": "soul", "neo soul": "neo soul"', '"soul": "neo soul", "neo soul": "soul"', "soul counted in the neo soul songs, and the other way round"),
     ("hearsight/schemas.py", '[words[i]].add(song)', '[words[i]].add(f"{song}{i}")', "a song counted each time it goes there"),
     ("hearsight/webui/theory_prog.js", "    if (songs * ST.share < among) return [];\n", "",
      "theory.js's where songs go next: every chord counted is offered, however few songs go there"),

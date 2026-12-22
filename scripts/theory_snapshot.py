@@ -1909,7 +1909,10 @@ def snap_schemas():
         "schemas._target": table([(c,) for c in pool], s._target),
         "schemas.count_next": table([({f"song {k}": [(rng.random() < 0.3, [(pitch.Interval(rng.choice((0, 0, 5, 7, 9, 10))), rng.choice(fams[:2]))
                                                                            for _ in range(rng.randint(0, 9))]) for _ in range(rng.randint(1, 3))]
-                                       for k in range(n)},) for n in (0, 9, 25, 60)], s.count_next),
+                                       for k in range(n)},) for n in (0, 9, 25, 60)]
+                                    # 200 songs from I: 3 to ♭VI (under one in ONE_IN), 4 to ♭III, the rest to IV
+                                    + [({f"song {k}": [(False, [(pitch.Interval(0), "maj"), (pitch.Interval(8 if k < 3 else 3 if k < 7 else 5), "maj")])]
+                                         for k in range(200)},)], s.count_next),
         "schemas.next_chords": table([(c, minor, st) for c in charts for minor in (False, True) for st in (None, *s.STYLES)], s.next_chords),
         "schemas.third_family": table([(q,) for q in qs], s.third_family),
         "schemas._agree": table([((pitch.Interval(a), f), (pitch.Interval(0), h)) for a in (0, 5) for f in fams for h in fams], s._agree),

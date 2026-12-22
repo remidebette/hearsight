@@ -340,8 +340,11 @@ loop, each step settles, holds or moves on.</p>
   Rock: the 200 songs of the Rock Corpus (T. de Clercq and D. Temperley, "A corpus analysis of rock harmony", <em>Popular
   Music</em> 30(1), 2011). Pop: 729 songs of the Billboard Hot 100, 1958-1991 (McGill Billboard: J. A. Burgoyne, J. Wild
   and I. Fujinaga, ISMIR 2011). Both from ChoCo (J. de Berardinis and others, <em>Scientific Data</em> 10, 2023,
-  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Soul, neo soul and blues are not counted: these sets
-  note no genre. A home is read as minor when its minor chord is played longer: our rule.</li>
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Soul and
+  funk (3597 songs), neo soul (1068) and blues (2860): charts written by users, sorted by the artist's genres
+  (Chordonomicon: S. Kantarelis and others, arXiv 2410.22046, 2024, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC
+  BY-NC 4.0</a>). These give no key: a program guesses each song's home note, right for 8 songs in 10 where the answer is
+  known. In the two first sets a home is read as minor when its minor chord is played longer: our rule.</li>
   <li>What to try: the ladder is the <a href="jazz.html#ladder">Jazz tab's</a>; darker and brighter are the places a chord
   is borrowed from along the <a href="keys.html">chain of modes</a>. The headings a change is listed under, and the lengths
   given to added chords, are this page's own choices.</li>
@@ -832,7 +835,7 @@ TheoryPages.run(function (g) {
   const WANTS = {
     richer: [GuideSite.t("Make it richer"), GuideSite.t("The whole loop, a rung richer at a time, each made from the one before."), GuideSite.t("The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.")],
     colour: [GuideSite.t("Colour the chord"), GuideSite.t("The same chord with a note of the key on top, or held on in another colour."), GuideSite.t("The notes the key can add to the chord: the tab Jazz, figure J2.")],
-    songs: [GuideSite.t("Where songs go next"), GuideSite.t("After it, the chords that songs play next: counted for rock and pop, from stock progressions for the other styles."), GuideSite.t("Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. Counted: songs that go there at least once, in 200 rock songs (the Rock Corpus, T. de Clercq and D. Temperley 2011) and 729 of the Billboard Hot 100, 1958-1991 (McGill Billboard, J. A. Burgoyne and others 2011), from ChoCo (CC BY 4.0). Which style a progression is listed under is mostly our choice.")],
+    songs: [GuideSite.t("Where songs go next"), GuideSite.t("After it, the chords that songs play next, the most common first, and what stock progressions play there."), GuideSite.t("Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. Counted: songs that go there at least once, in 200 rock songs (the Rock Corpus, T. de Clercq and D. Temperley 2011) and 729 of the Billboard Hot 100, 1958-1991 (McGill Billboard, J. A. Burgoyne and others 2011), from ChoCo (CC BY 4.0); soul, neo soul and blues in users' charts, their homes guessed (Chordonomicon, S. Kantarelis and others 2024, CC BY-NC 4.0). Which style a progression is listed under is mostly our choice.")],
     home: [GuideSite.t("Go home"), GuideSite.t("After it, what settles the chords that wait."), GuideSite.t("The rules of What waits below: M. Rohrmeier, \"The Syntax of Jazz Harmony\", 2020, pp. 16-19, read.")],
     moving: [GuideSite.t("Keep moving"), GuideSite.t("A chord that leads into it, or after it a new pull and its answer."), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")],
     darker: [GuideSite.t("Darker"), GuideSite.t("Another chord in its place, borrowed further to the dark side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
@@ -853,6 +856,8 @@ TheoryPages.run(function (g) {
     if (it.schemas) {
       const set = Theory.TABLES.schemas.countedIn[wstyle], vars = { n: it.songs, all: it.among, chords: it.played.join(" ") };
       const count = !it.songs ? "" : set === "rock" ? GuideSite.t("{n} of {all} rock songs, after {chords}", vars) : set === "pop" ? GuideSite.t("{n} of {all} chart songs, after {chords}", vars)
+        : set === "soul" ? GuideSite.t("{n} of {all} soul and funk songs, after {chords}", vars) : set === "neo soul" ? GuideSite.t("{n} of {all} neo soul songs, after {chords}", vars)
+        : set === "blues" ? GuideSite.t("{n} of {all} blues songs, after {chords}", vars)
         : GuideSite.t("{n} of {all} rock and chart songs, after {chords}", vars);
       if (!it.schemas.length) return `<b>${esc(it.label)}</b> ${esc(count)}`;
       const [first, ...others] = it.schemas, more = others.length === 1 ? GuideSite.t("and 1 other") : GuideSite.t("and {n} others", { n: others.length });

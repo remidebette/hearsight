@@ -24,7 +24,8 @@ for real songs, how many go from one chord, or from two in a row, to each next o
 goes, however often it plays it. The last two chords are looked up, or the last one alone when under MIN_AMONG songs play
 the two. The chords counted come first, the most songs first; one no schema gives is added when at least a tenth of the
 songs go there; the schemas' chords with no count follow in their own order. Rock reads the Rock Corpus, pop the Billboard
-songs, no style both; soul, neo soul and blues have no count (no genre is noted in either set) and keep the schemas' order.
+songs, no style both. Soul, neo soul and blues read users' charts by the artists' genres (Chordonomicon: S. Kantarelis et
+al., arXiv 2410.22046, 2024, CC BY-NC 4.0: 3597, 1068 and 2860 songs), where each song's home is guessed, not given.
 After a power chord the roots alone are counted, whatever the songs' chords on them; after a sus chord nothing is.
 
 Sources. The pop and rock ones: *Open Music Theory*; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock
@@ -39,7 +40,7 @@ name by us), the ranking, and the dressing.
 
 Limits: the 12-note clock (the numerals name its notes); no rhythm: how long each chord lasts is not read. The counts are
 of triads (a seventh is folded in, a sus or power chord in a song breaks its chain), of songs in English, most from before
-1992; a home is minor when its minor chord is played longer than its major one (ours: neither set says).
+1992 for rock and pop; a home is minor when its minor chord is played longer than its major one (ours: the rock and pop sets do not say; guessed with the home in the third).
 """
 
 import re
@@ -225,10 +226,11 @@ def next_in_schemas(chart: Sequence[Chord], home_minor: bool = False, styles: Co
 # ---------- how often songs go there ----------
 
 MIN_AMONG = 10   # songs that play a chord, or two in a row, for what follows to be counted
-MIN_SONGS = 3    # songs that go to a chord for it to be kept
+MIN_SONGS = 3    # songs that go to a chord for it to be kept,
+ONE_IN = 50      # and at least one in ONE_IN of those that go on
 SHARE = 10       # a chord no schema gives is offered when one song in SHARE goes there
 # The songs each style is counted in (the keys of NEXT_COUNTS); None: every style
-COUNTED_IN: dict[Style | None, str] = {None: "both", "rock": "rock", "pop": "pop"}
+COUNTED_IN: dict[Style | None, str] = {None: "both", "pop": "pop", "rock": "rock", "soul": "soul", "neo soul": "neo soul", "blues": "blues"}
 
 
 class Follow(NamedTuple):
@@ -262,7 +264,7 @@ def count_next(songs: Mapping[str, Sequence[tuple[bool, Sequence[Heard]]]]) -> d
     out: dict[str, dict[str, tuple[int, dict[str, int]]]] = {"major": {}, "minor": {}}
     for (kind, before_words), after in sorted(seen.items()):
         among = len(set[str]().union(*after.values()))
-        kept = {w: len(s) for w, s in sorted(after.items(), key=lambda ws: (-len(ws[1]), ws[0])) if len(s) >= MIN_SONGS}
+        kept = {w: len(s) for w, s in sorted(after.items(), key=lambda ws: (-len(ws[1]), ws[0])) if len(s) >= max(MIN_SONGS, among / ONE_IN)}
         if among >= MIN_AMONG and kept:
             out[kind][before_words] = among, kept
     return out
@@ -285,8 +287,7 @@ def next_chords(chart: Sequence[Chord], home_minor: bool = False, style: Style |
     power = chart[-1].quality == "5"
     said = _once([(x[0], "open") for x in heard]) if power else heard
     words = [word_of((between(up(moves.HOME, home), up(moves.HOME, x[0])), x[1])) for x in said[-2:]]
-    read = style in COUNTED_IN and (power or heard[-1][1] != "open")
-    counts = NEXT_COUNTS[COUNTED_IN[style]]["minor" if home_minor else "major"] if read else {}
+    counts = NEXT_COUNTS[COUNTED_IN[style]]["minor" if home_minor else "major"] if power or heard[-1][1] != "open" else {}
     after = next((n for n in range(len(words), 0, -1) if " ".join(words[-n:]) in counts), 0)
     among, to = counts[" ".join(words[-after:])] if after else (0, dict[str, int]())
     out: list[Follow] = []

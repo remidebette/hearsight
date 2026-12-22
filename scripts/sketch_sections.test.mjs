@@ -147,9 +147,13 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(labels()).toEqual(["F5", "C5", "G5"]);
     expect($("#sk-tries li").textContent).toMatch(/\d+ of \d+ rock songs, after C5 B♭5/);
     expect($("#sk-tries li").textContent).toMatch(/double plagal: I ♭VII IV/);
-    style("neo soul");   // no progression of this style: said, with the styles still there to choose from
-    expect(labels()).toEqual([]);
-    expect($("#sk-tries .none").textContent).toMatch(/B♭5/);
+    type("C Csus4");   // nothing is counted after a sus chord
+    all("#sk-strip .slot")[1].click();
+    style("soul");
+    expect($("#sk-tries").textContent).not.toMatch(/soul and funk songs/);
+    type("Am D");
+    all("#sk-strip .slot")[1].click();
+    expect($("#sk-tries li").textContent).toMatch(/\d+ of \d+ soul and funk songs, after Am D/);
     style("rock");
     open();
     $('#sk-wants [data-want="songs"]').click();
