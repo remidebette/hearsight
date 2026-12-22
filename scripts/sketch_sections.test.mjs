@@ -3,7 +3,9 @@
 // keeps: a loop opened by a link (?loop=...) beside the sections already kept, never in place of them, in memory only
 // until it is edited, and not opened twice by a reload; Undo within a section only; a section removed brought back.
 // What the music logic gives (sketchMusic) is checked against the Python by scripts/sketch_page_test.py.
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
+import * as Theory from "../hearsight/webui/theory.js";
 import { openPage } from "./guide_page.mjs";
 
 const SECTIONS = "transcriptor.sketchSections";
@@ -165,5 +167,26 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(kept().map(roots)).toEqual([[0, 5, 7, 0], [9, 2, 4, 9]]);
     undo();
     expect(line()).toBe("C major: C Am F G");
+  });
+
+  it("keeps a section's letter a letter with Do Ré Mi (A is no La)", () => {
+    const letters = (el) => !!el.closest("[data-letters]");
+    twoSections();
+    expect(all("#sk-secs button").every(letters)).toBe(true);
+    expect([letters($("#sk-sec-note")), letters($("#os-status"))]).toEqual([true, true]);
+    expect(letters($("#sk-undo"))).toBe(false);   // "Undo: Am added" names a chord
+    $("#sk-sec-del").click();
+    expect($("#sk-undo").title).toMatch(/section B/);
+    expect(letters($("#sk-undo"))).toBe(true);
+  });
+
+  it("has a word of the page for each word the theory gives it, so that all of them are translated", () => {
+    const page = readFileSync("docs/sketch.html", "utf-8");
+    const words = /const WORDS = \{([\s\S]*?)\n?\s*\};/.exec(page)[1];
+    const rules = readFileSync("hearsight/waiting.py", "utf-8").matchAll(/return "([^"]*[a-z]{3,}[^"]*)"/g);
+    for (const m of Theory.MODES) expect(words, m.name).toContain(`${m.name}: GuideSite.t("${m.name}")`);
+    const theirs = [...Theory.TABLES.moves, ...[...rules].map((m) => m[1]).filter((w) => !["maj", "min", "dim", "aug", "vii°/X"].includes(w))];
+    expect(theirs.length).toBeGreaterThan(15);
+    for (const w of theirs.filter(Boolean)) expect(words, w).toContain(`"${w}": GuideSite.t(`);
   });
 });

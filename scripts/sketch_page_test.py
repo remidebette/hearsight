@@ -920,7 +920,7 @@ def check_own_theory() -> tuple[list[str], int]:
     bad = []
     for pattern, what in ((r"%\s*12\b", "a bare % 12"), (r"\[\s*0\s*,\s*[34]\s*,\s*7\s*\]", "a triad's notes"),
                           (r"\b(maj|min)\s*:\s*\{", "a table of flips"), (r"requestMIDIAccess|/api/lights", "a keyboard reached"),
-                          (r"\"(Locrian|Dorian|Lydian)\"", "a mode written out"), (r"createOscillator", "an oscillator")):
+                          (r"(?<!\bt\()\"(Locrian|Dorian|Lydian)\"", "a mode written out, but as a word to translate"), (r"createOscillator", "an oscillator")):
         if re.search(pattern, code):
             bad.append(f"sketch.html holds {what} ({pattern})")
     used = ("T.flip(", "T.changeLabel(", "T.voices(", "T.rootPairings(", "T.reorderings(", "T.strong(", "T.shape(", "T.fits(",

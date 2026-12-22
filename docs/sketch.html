@@ -206,8 +206,8 @@ try {
   <p class="sub">Build a <a class="term" href="start.html" data-term="loop">loop</a> on the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">grid</a> or by name, hear it spin, and test variations.</p>
 </header>
 
-<div class="sk-secs" id="sk-secs" role="group" aria-label="Sections of the sketch"></div>
-<p class="howto" id="sk-sec-note" role="status"></p>
+<div class="sk-secs" id="sk-secs" data-letters role="group" aria-label="Sections of the sketch"></div>
+<p class="howto" id="sk-sec-note" data-letters role="status"></p>
 <figure id="sk-fig">
 <div class="sk-bar" role="group" aria-label="Play the loop">
   <button type="button" id="sk-once" data-seq aria-pressed="false">▶ Play once</button>
@@ -267,7 +267,7 @@ good start for a melody or a second part.</p>
 <div class="sk-tries" id="os-list"></div>
 <h3>Or start from a twelve-bar blues</h3>
 <div class="sk-wants" id="os-forms" role="group" aria-label="Twelve-bar forms: each opens as a new section"></div>
-<p class="status" id="os-status" role="status"></p>
+<p class="status" id="os-status" data-letters role="status"></p>
 <figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
@@ -581,7 +581,7 @@ TheoryPages.run(function (g) {
     el.addEventListener("pointercancel", end);
   }
   const strongWord = (j) => (j.strong ? GuideSite.t("strong") : GuideSite.t("weak"));
-  const moveTitle = (j) => `${strongWord(j)}, ${j.move}`;
+  const moveTitle = (j) => `${strongWord(j)}, ${word(j.move)}`;
   function renderStrip() {
     const k = key(), js = S.junctions(st), n = st.chords.length;
     let html = "";
@@ -607,6 +607,7 @@ TheoryPages.run(function (g) {
     $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), GuideSite.t("a copy added")));
     const last = past()[past().length - 1];
     $("sk-undo").disabled = !last;
+    $("sk-undo").toggleAttribute("data-letters", !!(last && last.section));   // its title then names a section, not a chord
     $("sk-undo").title = last ? GuideSite.t("Undo: {edit}", { edit: last.label }) : GuideSite.t("Nothing to undo");
   }
   function renderTools() {
@@ -624,7 +625,7 @@ TheoryPages.run(function (g) {
   function renderJunctions() {
     $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b>`
       + `${j.back ? `<span>${esc(GuideSite.t("(back to the first)"))}</span>` : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${esc(strongWord(j))}</span>`
-      + `<span>${esc(j.move)}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
+      + `<span>${esc(word(j.move))}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
     $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled.")
       + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")
       + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it."));
@@ -759,15 +760,35 @@ TheoryPages.run(function (g) {
   };
   // A key in words: its tonic's name, then major or minor in the page's language (k.label, in English)
   const keyWords = (k) => (k.mode === "minor" ? GuideSite.t("{note} minor", { note: k.names[k.tonic] }) : GuideSite.t("{note} major", { note: k.names[k.tonic] }));
-  const modeWord = (m) => (m === "minor" ? GuideSite.t("minor") : GuideSite.t("major"));
+  // What the theory's own words are in the page's language: the root moves, the loop shapes and their roles, the modes;
+  // then the rules of What waits (V/X and IV → V stay as they are)
+  const WORDS = {
+    "fourth or fifth": GuideSite.t("fourth or fifth"), "step": GuideSite.t("step"), "third": GuideSite.t("third"),
+    "tritone": GuideSite.t("tritone"), "same root": GuideSite.t("same root"),
+    "Cascade loop": GuideSite.t("Cascade loop"), "Disc loop": GuideSite.t("Disc loop"),
+    "extreme loop (all connectors)": GuideSite.t("extreme loop (all connectors)"),
+    "extreme loop (signpost and destination)": GuideSite.t("extreme loop (signpost and destination)"),
+    "subdued loop": GuideSite.t("subdued loop"), "balanced": GuideSite.t("balanced"),
+    "extreme": GuideSite.t("extreme"), "subdued": GuideSite.t("subdued"), "signpost": GuideSite.t("signpost"),
+    "connector": GuideSite.t("connector"), "destination": GuideSite.t("destination"),
+    "island": GuideSite.t("island"),
+    major: GuideSite.t("major"), minor: GuideSite.t("minor"), Dorian: GuideSite.t("Dorian"), Phrygian: GuideSite.t("Phrygian"),
+    Lydian: GuideSite.t("Lydian"), Mixolydian: GuideSite.t("Mixolydian"), Locrian: GuideSite.t("Locrian"),
+    "prolongs": GuideSite.t("holds"), "tritone sub": GuideSite.t("tritone sub"),
+    "half-step V7": GuideSite.t("half-step V7"), "diatonic fifth": GuideSite.t("diatonic fifth"),
+    "ii before V": GuideSite.t("ii before V"), "major-third keys": GuideSite.t("major-third keys"),
+    "passing °7": GuideSite.t("passing °7"), "deceptive": GuideSite.t("deceptive"),
+    "Phrygian half": GuideSite.t("Phrygian half"), "ends on IV": GuideSite.t("ends on IV"),
+    "ends on vi": GuideSite.t("ends on vi") };
+  const word = (w) => WORDS[w] || w;
   function renderReadings() {
     const r = S.readings(st), k = r.key, items = [];
     const loop = st.chords.map((c) => ({ root: c.root, c }));
     const lines = g.loopLines(loop, { root: k.tonic, min: st.minor }, (x) => S.nameOf(k, x.c), (x) => S.numeralOf(k, x.c));
     items.push(`<span class="what">${esc(GuideSite.t("In {key}:", { key: keyWords(k) }))}</span> ${r.numerals.map(esc).join(" ")} ${src(SRC.numerals)}`);
     if (r.shape) {
-      const roles = r.names.map((nm, i) => `${esc(nm)} ${esc(r.shape.roles[i])}`).join(" · ");
-      items.push(`<span class="what">${esc(GuideSite.t("Its shape: {shape}", { shape: r.shape.label }))}</span> (${esc(r.shape.kind)}): ${roles}; ${esc(lines.arrives)}.`
+      const roles = r.names.map((nm, i) => `${esc(nm)} ${esc(word(r.shape.roles[i]))}`).join(" · ");
+      items.push(`<span class="what">${esc(GuideSite.t("Its shape: {shape}", { shape: word(r.shape.label) }))}</span> (${esc(word(r.shape.kind))}): ${roles}; ${esc(lines.arrives)}.`
         + ` ${esc(GuideSite.t("The three ways of pairing its chords (1-2 with 3-4, 1-3 with 2-4, 1-4 with 2-3) hold {counts} strong moves.", { counts: r.pairings.join(", ") }))} ${src(SRC.shape)}`);
     } else {
       const why = { four: GuideSite.t("The shape is read for loops of four chords."), lengths: GuideSite.t("The shape is read here for four chords of the same length (one a slot)."),
@@ -775,17 +796,17 @@ TheoryPages.run(function (g) {
       items.push(`<span class="what">${esc(GuideSite.t("Its shape:"))}</span> ${esc(why)} ${src(SRC.shape)}`);
     }
     items.push(`<span class="what">${esc(GuideSite.t("Home and the positions:"))}</span> ${esc(lines.home || GuideSite.t("{home} is not in the loop: no positions", { home: r.home }))} ${src(SRC.tagg)}`);
-    let modes = `<span class="what">${esc(GuideSite.t("Modes on {home} that hold all its notes:", { home: r.home }))}</span> ${esc(r.fits.length ? r.fits.join(", ") : GuideSite.t("none of the seven"))}.`;
+    let modes = `<span class="what">${esc(GuideSite.t("Modes on {home} that hold all its notes:", { home: r.home }))}</span> ${esc(r.fits.length ? r.fits.map(word).join(", ") : GuideSite.t("none of the seven"))}.`;
     if (r.reading) {
-      const rd = r.reading, mode = r.mode, word = modeWord(mode);
-      const pinned = rd.pinned ? GuideSite.t("pinned to {mode}", { mode: word })
-        : rd.fits.includes(mode) ? GuideSite.t("open (fits {mode} and {others})", { mode: word, others: rd.fits.filter((m) => m !== mode).join(", ") })
-        : GuideSite.t("leaves {mode}", { mode: word });
+      const rd = r.reading, mode = r.mode, own = word(mode);
+      const pinned = rd.pinned ? GuideSite.t("pinned to {mode}", { mode: own })
+        : rd.fits.includes(mode) ? GuideSite.t("open (fits {mode} and {others})", { mode: own, others: rd.fits.filter((m) => m !== mode).map(word).join(", ") })
+        : GuideSite.t("leaves {mode}", { mode: own });
       const rests = rd.rests_in_mode === null ? GuideSite.t("the loop rests nowhere") : rd.rests_in_mode ? GuideSite.t("the loop rests on chords of the mode")
         : GuideSite.t("the loop rests on a chord from outside");
       const outside = rd.outside === 1 ? GuideSite.t("{n} chord from outside", { n: rd.outside }) : GuideSite.t("{n} chords from outside", { n: rd.outside });
       modes += ` ${esc(GuideSite.t("In {key}:", { key: keyWords(k) }))} ${esc(rd.home ? GuideSite.t("the home chord is a {chord}", { chord: rd.home }) : GuideSite.t("the home chord is not in the loop"))}`
-        + `${rd.way_home ? esc(GuideSite.t(", reached by a {move}", { move: rd.way_home })) : ""}; ${esc(rests)};`
+        + `${rd.way_home ? esc(GuideSite.t(", reached by a {move}", { move: word(rd.way_home) })) : ""}; ${esc(rests)};`
         + ` ${esc(outside)}; ${esc(pinned)}.`;
     }
     items.push(modes + ` ${src(SRC.modes)}`);
@@ -793,8 +814,6 @@ TheoryPages.run(function (g) {
   }
 
   // ---- what to try: one intention at a time (S.tries), the first ones shown, the others behind More
-  const WHY = { prolongs: () => GuideSite.t("holds") };
-  const whyWords = (why) => (WHY[why] ? WHY[why]() : why);
   const WANTS = {
     richer: [GuideSite.t("Make it richer"), GuideSite.t("The whole loop, a rung richer at a time, each made from the one before."), GuideSite.t("The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.")],
     colour: [GuideSite.t("Colour the chord"), GuideSite.t("The same chord with a note of the key on top, or held on in another colour."), GuideSite.t("The notes the key can add to the chord: the tab Jazz, figure J2.")],
@@ -813,7 +832,7 @@ TheoryPages.run(function (g) {
   function tryWords(k, it) {
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
-    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(whyWords(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
+    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
     return `<b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}`;
   }
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
@@ -887,8 +906,9 @@ TheoryPages.run(function (g) {
   });
 
   // ---- another section: the loops to set beside this one, the twelve-bar forms; each opens as a new section
-  const PAIRS = { "Mixolydian verse, major chorus": GuideSite.t("Mixolydian verse, major chorus"), "rarer: major verse, flat-side chorus": GuideSite.t("rarer: major verse, flat-side chorus"),
-    "minor verse, major chorus": GuideSite.t("minor verse, major chorus") };
+  // What each chorus is, said without naming the verse: the pair is offered to any verse on a major (or minor) home chord
+  const PAIRS = { "Mixolydian verse, major chorus": GuideSite.t("a major chorus"), "rarer: major verse, flat-side chorus": GuideSite.t("a flat-side chorus, rarer"),
+    "minor verse, major chorus": GuideSite.t("a major chorus") };
   const FORMS = { "Basic blues": GuideSite.t("Basic blues"), "Quick change": GuideSite.t("Quick change"), "Minor blues": GuideSite.t("Minor blues"), "Jazz blues": GuideSite.t("Jazz blues"),
     "Bebop blues": GuideSite.t("Bebop blues"), "Bird blues": GuideSite.t("Bird blues") };
   function openSection(sketch) {
@@ -954,7 +974,7 @@ TheoryPages.run(function (g) {
       const a = [x1 + dx * u, y1 + dy * u], b = [x2 - dx * u, y2 - dy * u];
       const mx = (a[0] + b[0]) / 2 + (cy - (y1 + y2) / 2) * 0.12, my = (a[1] + b[1]) / 2 - (cx - (x1 + x2) / 2) * 0.12;
       svg += `<path class="${x.kind}" d="M${f(a[0])},${f(a[1])}Q${f(mx)},${f(my)} ${f(b[0])},${f(b[1])}" fill="none" marker-end="url(#wt-ah)"/>`;
-      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(whyWords(x.why))}</text>`;
+      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(word(x.why))}</text>`;
     });
     st.chords.forEach((c, i) => {
       const [x, y] = at(i), nm = S.nameOf(k, c), j = w.at.indexOf(i), home = j >= 0 && Theory.isTonic(w.chords[j], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);

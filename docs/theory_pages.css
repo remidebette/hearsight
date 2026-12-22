@@ -464,6 +464,7 @@ svg .wk-shape { fill: var(--shared-soft); fill-opacity: 0.4; stroke: var(--share
 .intro > p { flex: 1 1 20em; margin: 8px 0; }
 .unheard { font-size: 0.7rem; line-height: 1.5; padding: 0 6px; border: 1px dashed var(--muted); border-radius: 999px;
   color: var(--muted); white-space: nowrap; }
+@media (max-width: 480px) { .howto > .unheard { white-space: normal; border-radius: 10px; } }   /* a long one takes two lines on a phone */
 /* A figure the user has listened to: what was heard, in the listener's words (.unheard until then) */
 .heard-mark { display: inline-block; font-size: 0.7rem; line-height: 1.5; padding: 1px 8px; border: 1px solid var(--keys); border-radius: 8px;
   color: var(--ink); }

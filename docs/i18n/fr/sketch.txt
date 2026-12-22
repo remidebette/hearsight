@@ -402,6 +402,105 @@ fr: Philip Tagg, Everyday Tonality II (2014) : les positions p. 414-415 et 424-
 js: The seven modes and a loop read in one: the tab Bright and dark, "Loops in a mode"; the roles are 12tone's (2025).
 fr: Les sept modes et une boucle lue dans l’un d’eux : l’onglet Clair et sombre, « Des boucles dans un mode » ; les rôles sont ceux de 12tone (2025).
 
+js: fourth or fifth
+fr: quarte ou quinte
+
+js: step
+fr: degré
+
+js: third
+fr: tierce
+
+js: tritone
+fr: triton
+
+js: same root
+fr: même fondamentale
+
+js: Cascade loop
+fr: boucle Cascade
+
+js: Disc loop
+fr: boucle Disque
+
+js: extreme loop (all connectors)
+fr: boucle extrême (que des relais)
+
+js: extreme loop (signpost and destination)
+fr: boucle extrême (repère et destination)
+
+js: subdued loop
+fr: boucle effacée
+
+js: balanced
+fr: équilibrée
+
+js: extreme
+fr: extrême
+
+js: subdued
+fr: effacée
+
+js: signpost
+fr: repère
+
+js: connector
+fr: relais
+
+js: destination
+fr: destination
+
+js: island
+fr: île
+
+js: Dorian
+fr: dorien
+
+js: Phrygian
+fr: phrygien
+
+js: Lydian
+fr: lydien
+
+js: Mixolydian
+fr: mixolydien
+
+js: Locrian
+fr: locrien
+
+js: holds
+fr: prolonge
+
+js: tritone sub
+fr: substitution tritonique
+
+js: half-step V7
+fr: V7 à un demi-ton
+
+js: diatonic fifth
+fr: quinte diatonique
+
+js: ii before V
+fr: ii avant V
+
+js: major-third keys
+fr: tonalités à la tierce
+
+js: passing °7
+fr: °7 de passage
+
+js: deceptive
+fr: cadence rompue
+
+js: Phrygian half
+fr: demi-cadence phrygienne
+
+js: ends on IV
+fr: finit sur IV
+
+js: ends on vi
+fr: finit sur vi
+
 js: In {key}:
 fr: En {key} :
 
@@ -467,9 +566,6 @@ fr: l’accord de tonique n’est pas dans la boucle
 
 js: , reached by a {move}
 fr: , atteint par {move}
-
-js: holds
-fr: prolonge
 
 js: Make it richer
 fr: Enrichir
@@ -600,14 +696,11 @@ fr: {chord} est hors de la tonalité : elle n’a pas de note à lui ajouter.
 js: {name}, avoid
 fr: {name}, à éviter
 
-js: Mixolydian verse, major chorus
-fr: couplet mixolydien, refrain majeur
+js: a major chorus
+fr: un refrain majeur
 
-js: rarer: major verse, flat-side chorus
-fr: plus rare : couplet majeur, refrain côté bémols
-
-js: minor verse, major chorus
-fr: couplet mineur, refrain majeur
+js: a flat-side chorus, rarer
+fr: un refrain côté bémols, plus rare
 
 js: Basic blues
 fr: Blues de base
