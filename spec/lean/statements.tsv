@@ -16,10 +16,10 @@ def	shortestDistance		PC → PC → Nat	17655662774998220337
 theorem	shift_beq	propext, Classical.choice, Quot.sound	∀ (n a b : PC), (a + n == b + n) = (a == b)
 type	ChordKind		ChordKind.maj : ChordKind | ChordKind.min : ChordKind | ChordKind.dim : ChordKind
 def	Chord		Type	13880147083031626820
-def	ChordKind.third	propext	ChordKind → PC	13825834722962974156
-def	ChordKind.fifth	propext	ChordKind → PC	6147679401522495525
+def	ChordKind.third	propext, Classical.choice	ChordKind → PC	13825834722962974156
+def	ChordKind.fifth	propext, Classical.choice	ChordKind → PC	6147679401522495525
 def	ChordKind.name		ChordKind → String	15546873436861604420
-def	chordNotes	propext	Chord → List PC	12655425864566775635
+def	chordNotes	propext, Classical.choice	Chord → List PC	12655425864566775635
 type	Kind		Kind.maj : Kind | Kind.min : Kind | Kind.dim : Kind | Kind.aug : Kind
 def	Kind.name		Kind → String	12826062556175175219
 def	ChordKind.toKind		ChordKind → Kind	12171817702309003223
@@ -32,8 +32,8 @@ def	Triad.toChord		Triad → Chord	6136408278558584920
 def	P		Triad → Triad	15693805749361341788
 def	L	propext	Triad → Triad	2516501322856986870
 def	R	propext	Triad → Triad	7466683645157547450
-def	notes	propext	Triad → List PC	7099962782173396865
-theorem	notes_eq	propext	∀ (t : Triad), notes t = [t.fst, t.fst + if t.snd = true then 4 else 3, t.fst + 7]
+def	notes	propext, Classical.choice	Triad → List PC	7099962782173396865
+theorem	notes_eq	propext, Classical.choice	∀ (t : Triad), notes t = [t.fst, t.fst + if t.snd = true then 4 else 3, t.fst + 7]
 def	T		PC → Triad → Triad	18021209222337422594
 def	I	propext	Triad → Triad	8108762025863596442
 def	held	propext, Classical.choice, Quot.sound	Triad → Triad → List PC	14509813445234757865
@@ -44,14 +44,14 @@ def	isFlip	propext, Classical.choice, Quot.sound	Triad → Triad → Bool	102594
 theorem	P_involution		∀ (r : PC) (m : Bool), P (P (r, m)) = (r, m)
 theorem	L_involution	propext	∀ (r : PC) (m : Bool), L (L (r, m)) = (r, m)
 theorem	R_involution	propext	∀ (r : PC) (m : Bool), R (R (r, m)) = (r, m)
-theorem	I_mirrors_notes	propext	∀ (r : PC) (m : Bool), List.map (fun x => 0 - x) (notes (r, m)) = (notes (I (r, m))).reverse
+theorem	I_mirrors_notes	propext, Classical.choice	∀ (r : PC) (m : Bool), List.map (fun x => 0 - x) (notes (r, m)) = (notes (I (r, m))).reverse
 theorem	PLR_keep_two	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), common (r, m) (P (r, m)) = 2 ∧ common (r, m) (L (r, m)) = 2 ∧ common (r, m) (R (r, m)) = 2
 theorem	PLR_move_one_note	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), moves (r, m) (P (r, m)) = [1] ∧ moves (r, m) (L (r, m)) = [1] ∧ moves (r, m) (R (r, m)) = [2]
-theorem	P_is_flip	propext	∀ (r : PC) (m : Bool), List.map (fun x => r + (r + 7) - x) (notes (r, m)) = (notes (P (r, m))).reverse
-theorem	R_is_flip_major	propext	∀ (r : PC), List.map (fun x => r + (r + 4) - x) (notes (r, true)) = (notes (R (r, true))).reverse
-theorem	L_is_flip_major	propext	∀ (r : PC), List.map (fun x => r + 4 + (r + 7) - x) (notes (r, true)) = (notes (L (r, true))).reverse
-theorem	R_is_flip_minor	propext	∀ (r : PC), List.map (fun x => r + 3 + (r + 7) - x) (notes (r, false)) = (notes (R (r, false))).reverse
-theorem	L_is_flip_minor	propext	∀ (r : PC), List.map (fun x => r + (r + 3) - x) (notes (r, false)) = (notes (L (r, false))).reverse
+theorem	P_is_flip	propext, Classical.choice	∀ (r : PC) (m : Bool), List.map (fun x => r + (r + 7) - x) (notes (r, m)) = (notes (P (r, m))).reverse
+theorem	R_is_flip_major	propext, Classical.choice	∀ (r : PC), List.map (fun x => r + (r + 4) - x) (notes (r, true)) = (notes (R (r, true))).reverse
+theorem	L_is_flip_major	propext, Classical.choice	∀ (r : PC), List.map (fun x => r + 4 + (r + 7) - x) (notes (r, true)) = (notes (L (r, true))).reverse
+theorem	R_is_flip_minor	propext, Classical.choice	∀ (r : PC), List.map (fun x => r + 3 + (r + 7) - x) (notes (r, false)) = (notes (R (r, false))).reverse
+theorem	L_is_flip_minor	propext, Classical.choice	∀ (r : PC), List.map (fun x => r + (r + 3) - x) (notes (r, false)) = (notes (L (r, false))).reverse
 theorem	PLR_are_flips	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), isFlip (r, m) (P (r, m)) = true ∧ isFlip (r, m) (L (r, m)) = true ∧ isFlip (r, m) (R (r, m)) = true
 theorem	PLR_commute_T	propext	∀ (n r : PC) (m : Bool), P (T n (r, m)) = T n (P (r, m)) ∧ L (T n (r, m)) = T n (L (r, m)) ∧ R (T n (r, m)) = T n (R (r, m))
 theorem	PLR_commute_I	propext	∀ (r : PC) (m : Bool), P (I (r, m)) = I (P (r, m)) ∧ L (I (r, m)) = I (L (r, m)) ∧ R (I (r, m)) = I (R (r, m))
@@ -120,19 +120,19 @@ def	Role.name		Role → String	4044069804076809997
 def	LoopKind.name		LoopKind → String	15715491261439400525
 def	LoopKind.family		LoopKind → String	2542373420757542559
 def	Chords		Type	5511924176973372630
-def	dedup	propext	List PC → List PC	4276700776430079459
+def	dedup	propext, Classical.choice	List PC → List PC	4276700776430079459
 def	spans		Chords → List (PC × Nat × Nat)	10625252403061744057
-def	slots	propext	Chords → optParam Nat 4 → Option (List (List PC))	7590802858792458031
+def	slots	propext, Classical.choice	Chords → optParam Nat 4 → Option (List (List PC))	7590802858792458031
 def	merge		Chords → Chords	7024868963357922738
 def	periodic	propext, Classical.choice, Quot.sound	Chords → Nat → Bool	5898935749131443958
 def	cycle	propext, Classical.choice, Quot.sound	Chords → Chords	6647507004154493993
 def	rotate		Chords → Nat → Chords	3388737637544147386
 def	doubles		List (List PC) → Nat × Nat	11566187910170061987
-def	better	propext	Chords → Option ((Nat × Nat) × List (List PC)) → Nat → Option ((Nat × Nat) × List (List PC))	7231488373296847040
-def	bestSlots	propext	Chords → Option ((Nat × Nat) × List (List PC))	3903648836655427727
+def	better	propext, Classical.choice	Chords → Option ((Nat × Nat) × List (List PC)) → Nat → Option ((Nat × Nat) × List (List PC))	7231488373296847040
+def	bestSlots	propext, Classical.choice	Chords → Option ((Nat × Nat) × List (List PC))	3903648836655427727
 type	Shape		Shape.mk : LoopKind → List Role → List (List PC) → List Nat → Bool → Shape
-def	leaves	propext	List (List PC) → Nat → Option PC	5160530685488952124
-def	enters	propext	List (List PC) → Nat → Option PC	16993046883271178496
+def	leaves	propext, Classical.choice	List (List PC) → Nat → Option PC	5160530685488952124
+def	enters	propext, Classical.choice	List (List PC) → Nat → Option PC	16993046883271178496
 def	strongMove	propext, Classical.choice, Quot.sound	Option PC → Option PC → Bool	3137805108729873102
 def	oneRoot	propext, Classical.choice, Quot.sound	List PC → Bool	1399760665247236140
 def	shapeFrom	propext, Classical.choice, Quot.sound	Nat × Nat → List (List PC) → Option Shape	10544088627838208371
@@ -142,8 +142,8 @@ def	hear		List Segment × Nat → Option PC → List Segment × Nat	147277226609
 def	segments		List (Option PC) → optParam Nat 0 → List Segment	2818859649547320016
 def	repeats	propext, Classical.choice, Quot.sound	List Segment → Nat → Bool	352143682143719205
 def	repeating	propext, Classical.choice, Quot.sound	List Segment → optParam (List Nat) [2, 3, 4, 5, 6, 7, 8] → Option Nat	9475157981923615935
-theorem	held_chord_fills_two_slots	propext	slots [(0, 4), (7, 2), (5, 2)] = some [[0], [0], [7], [5]]
-theorem	nine_beats_have_no_slots	propext	slots [(0, 4), (7, 2), (5, 3)] = none
+theorem	held_chord_fills_two_slots	propext, Classical.choice	slots [(0, 4), (7, 2), (5, 2)] = some [[0], [0], [7], [5]]
+theorem	nine_beats_have_no_slots	propext, Classical.choice	slots [(0, 4), (7, 2), (5, 3)] = none
 theorem	cycle_of_two_passes	propext, Classical.choice, Quot.sound	cycle [(0, 4), (7, 4), (9, 4), (5, 4), (0, 4), (7, 4), (9, 4), (5, 4)] = [(0, 4), (7, 4), (9, 4), (5, 4)]
 theorem	cycle_from_within_a_chord	propext, Classical.choice, Quot.sound	cycle [(0, 2), (7, 4), (9, 4), (5, 4), (0, 4), (7, 4), (9, 4), (5, 4), (0, 2)] = [(0, 2), (7, 4), (9, 4), (5, 4), (0, 2)]
 theorem	pop_loop_is_a_cascade	propext, Classical.choice, Quot.sound	Option.map (fun s => (s.kind, s.anchors)) (shapeOf [(0, 4), (7, 4), (9, 4), (5, 4)]) = some (LoopKind.cascade, [3])
@@ -171,8 +171,8 @@ theorem	doubles_transposes	propext, Quot.sound	∀ (n : PC) (s : List (List PC))
 theorem	better_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (chords : Chords) (best : Option ((Nat × Nat) × List (List PC))) (k : Nat), better (up n chords) (Option.map (readingUp n) best) k = Option.map (readingUp n) (better chords best k)
 theorem	bestSlots_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (chords : Chords), bestSlots (up n chords) = Option.map (readingUp n) (bestSlots chords)
 theorem	oneRoot_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (l : List PC), oneRoot (List.map (fun x => x + n) l) = oneRoot l
-theorem	leaves_transposes	propext	∀ (n : PC) (s : List (List PC)) (i : Nat), leaves (slotsUp n s) i = Option.map (fun x => x + n) (leaves s i)
-theorem	enters_transposes	propext	∀ (n : PC) (s : List (List PC)) (i : Nat), enters (slotsUp n s) i = Option.map (fun x => x + n) (enters s i)
+theorem	leaves_transposes	propext, Classical.choice	∀ (n : PC) (s : List (List PC)) (i : Nat), leaves (slotsUp n s) i = Option.map (fun x => x + n) (leaves s i)
+theorem	enters_transposes	propext, Classical.choice	∀ (n : PC) (s : List (List PC)) (i : Nat), enters (slotsUp n s) i = Option.map (fun x => x + n) (enters s i)
 theorem	strongMove_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (a b : Option PC), strongMove (Option.map (fun x => x + n) a) (Option.map (fun x => x + n) b) = strongMove a b
 theorem	same_root_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (a b : Option PC), (Option.map (fun x => x + n) a == Option.map (fun x => x + n) b) = (a == b)
 def	Shape.up		PC → Shape → Shape	7151385770084938776
@@ -181,15 +181,15 @@ theorem	shapeOf_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (c
 theorem	kind_in_every_key	propext, Classical.choice, Quot.sound	∀ (n : PC) (chords : Chords), Option.map (fun x => x.kind) (shapeOf (up n chords)) = Option.map (fun x => x.kind) (shapeOf chords)
 def	Stretches		Type	2103253690751527486
 def	lastRoot		Stretches → Option PC	2094024834581235961
-def	holdOn	propext	PC → Chords → Option PC × Nat → Chords	17021536328730013283
-def	heldChords	propext	Stretches → Chords	7176078672219866423
+def	holdOn	propext, Classical.choice	PC → Chords → Option PC × Nat → Chords	17021536328730013283
+def	heldChords	propext, Classical.choice	Stretches → Chords	7176078672219866423
 def	shapeHeld	propext, Classical.choice, Quot.sound	Stretches → Option Shape	7744063821461199311
-theorem	silence_is_held	propext	heldChords [(some 0, 2), (none, 2), (some 7, 4)] = [(0, 4), (7, 4)] ∧ heldChords [(none, 2), (some 0, 2), (some 7, 4)] = [(7, 2), (0, 2), (7, 4)]
+theorem	silence_is_held	propext, Classical.choice	heldChords [(some 0, 2), (none, 2), (some 7, 4)] = [(0, 4), (7, 4)] ∧ heldChords [(none, 2), (some 0, 2), (some 7, 4)] = [(7, 2), (0, 2), (7, 4)]
 def	Stretches.up		PC → Stretches → Stretches	4513851074427749639
-theorem	lastRoot_transposes	propext, Quot.sound	∀ (n : PC) (l : Stretches), lastRoot (Stretches.up n l) = Option.map (fun x => x + n) (lastRoot l)
-theorem	holdOn_transposes	propext	∀ (n last : PC) (acc : Chords) (c : Option PC × Nat), holdOn (last + n) (up n acc) (Option.map (fun x => x + n) c.fst, c.snd) = up n (holdOn last acc c)
-theorem	heldChords_transposes	propext, Quot.sound	∀ (n : PC) (l : Stretches), heldChords (Stretches.up n l) = up n (heldChords l)
-theorem	heldChords_no_silence	propext, Quot.sound	∀ (l : Chords), (List.all l fun x => decide (x.snd > 0)) = true → heldChords (List.map (fun c => (some c.fst, c.snd)) l) = l
+theorem	lastRoot_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (l : Stretches), lastRoot (Stretches.up n l) = Option.map (fun x => x + n) (lastRoot l)
+theorem	holdOn_transposes	propext, Classical.choice	∀ (n last : PC) (acc : Chords) (c : Option PC × Nat), holdOn (last + n) (up n acc) (Option.map (fun x => x + n) c.fst, c.snd) = up n (holdOn last acc c)
+theorem	heldChords_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (l : Stretches), heldChords (Stretches.up n l) = up n (heldChords l)
+theorem	heldChords_no_silence	propext, Classical.choice, Quot.sound	∀ (l : Chords), (List.all l fun x => decide (x.snd > 0)) = true → heldChords (List.map (fun c => (some c.fst, c.snd)) l) = l
 theorem	shapeHeld_transposes	propext, Classical.choice, Quot.sound	∀ (n : PC) (l : Stretches), shapeHeld (Stretches.up n l) = Option.map (Shape.up n) (shapeHeld l)
 def	pairingOf		{α : Type} → (α → α → Bool) → α → α → α → α → Nat	16078441735907574498
 def	kindOfPairings		Nat → Nat → LoopKind	3364473672986787169
@@ -260,7 +260,7 @@ theorem	brighter_raises_the_flat_end	propext	∀ (m : Fin 6) (k : Fin 7), scaleS
 theorem	strong_in_scale_steps	propext, Classical.choice, Quot.sound	∀ (m j k : Fin 7), strong (scaleStep ↑m ↑j) (scaleStep ↑m ↑k) = ([1, 3, 4, 6].contains ((↑k + 7 - ↑j) % 7) && scaleStep ↑m ↑k - scaleStep ↑m ↑j != 6)
 theorem	weak_neighbours	propext, Classical.choice, Quot.sound	∀ (m k : Fin 7), (List.filter (fun x => x != scaleStep ↑m ↑k && !strong (scaleStep ↑m ↑k) x) (modeSteps ↑m)).length = if (tritoneNotes ↑m).contains (scaleStep ↑m ↑k) = true then 3 else 2
 def	fitsModes	propext, Classical.choice, Quot.sound	List PC → PC → List Nat	11807041116167361576
-def	picked	propext	Nat → Nat → List PC	308407057940948239
+def	picked	propext, Classical.choice	Nat → Nat → List PC	308407057940948239
 theorem	pinned_iff_tritone	propext, Classical.choice, Quot.sound	∀ (m : Fin 7) (s : Fin 64), (fitsModes (picked ↑m ↑s) 0 == [↑m]) = ((tritoneNotes ↑m).all (picked ↑m ↑s).contains && (picked ↑m ↑s).any fun x => !(tritoneNotes ↑m).contains x)
 theorem	chord_has_a_note_besides	propext, Classical.choice, Quot.sound	∀ (m k : Fin 7), ((chordNotes (modeChord ↑m ↑k)).any fun x => !(tritoneNotes ↑m).contains x) = true
 type	Move		Move.same : Move | Move.step : Move | Move.third : Move | Move.fourthOrFifth : Move | Move.tritone : Move
@@ -308,7 +308,7 @@ def	degreeIn	propext, Classical.choice, Quot.sound	List PC → PC → Int × Nat
 theorem	degreeIn_nil	propext, Classical.choice, Quot.sound	∀ (d : PC), degreeIn [] d = plainDegree d
 theorem	degreeIn_differs	propext, Classical.choice, Quot.sound	∀ (scale : List PC) (d : PC), degreeIn scale d ≠ plainDegree d → (List.filter scale.contains allPCs).length = 7 ∧ scale.contains d = true ∨ d = 6 ∧ scale.contains 6 = true ∧ scale.contains 5 = true
 theorem	half_octave_name	propext, Classical.choice, Quot.sound	∀ (scale : List PC), (List.filter scale.contains allPCs).length ≠ 7 → scale.contains 6 = true → degreeIn scale 6 = if scale.contains 5 = true then (-1, 5) else (1, 4)
-def	maskNotes	propext	Nat → List PC	1998000053053505149
+def	maskNotes	propext, Classical.choice	Nat → List PC	1998000053053505149
 theorem	seven_note_degrees	propext, Classical.choice, Quot.sound	∀ (hi lo : Fin 64),   (maskNotes (64 * ↑hi + ↑lo)).length = 7 →     (maskNotes (64 * ↑hi + ↑lo)).contains 0 = true →       List.map (degreeIn (maskNotes (64 * ↑hi + ↑lo))) (maskNotes (64 * ↑hi + ↑lo)) =         List.map           (fun x =>             match x with             | (d, k) => (Int.ofNat ↑d - Int.ofNat ↑(natural k), k + 1))           ((maskNotes (64 * ↑hi + ↑lo)).zip (List.range 7))
 theorem	mode_degrees_are_1_to_7	propext, Classical.choice, Quot.sound	∀ (m : Fin 7), List.map (fun d => (degreeIn (modeSteps ↑m) d).snd) (modeSteps ↑m) = [1, 2, 3, 4, 5, 6, 7]
 theorem	tritone_name_in_modes	propext, Classical.choice, Quot.sound	∀ (m : Fin 7), degreeIn (modeSteps ↑m) 6 = if ↑m = 0 then (-1, 5) else (1, 4)
@@ -346,8 +346,8 @@ theorem	half_octave_major_leaves_one_note	propext, Classical.choice, Quot.sound	
 theorem	blues_flat_fifth_on_fifth_letter	propext, Classical.choice, Quot.sound	∀ (t : PC) (way : Bool),   have name := if way = true then flatName t else sharpName t;   Option.all (fun x => decide (x = (name.fst + 4) % 7)) (Option.map (fun x => x.fst) (spellOnDegree [0, 3, 5, 6, 7, 10] t name 6)) = true
 def	tonnetz		Int → Int → Int	14429662543331336202
 def	exquis		Int → Int → Int	5266098704103778355
-theorem	tonnetz_is_exquis	propext, Quot.sound	∀ (a b : Int), tonnetz a b = exquis a (a + b)
-theorem	exquis_is_tonnetz	propext, Quot.sound	∀ (u v : Int), exquis u v = tonnetz u (v - u)
+theorem	tonnetz_is_exquis	propext, Classical.choice, Quot.sound	∀ (a b : Int), tonnetz a b = exquis a (a + b)
+theorem	exquis_is_tonnetz	propext, Classical.choice, Quot.sound	∀ (u v : Int), exquis u v = tonnetz u (v - u)
 def	Pads.padNote		Int → Int → Int → Int → Int	5303229443545182506
 def	Pads.exquisPad		Int → Int → Int	14618889037983898014
 def	Pads.tonnetzPad		Int → Int → Int	14217380754557172933
@@ -355,17 +355,17 @@ theorem	Pads.up_right_major_third	propext, Classical.choice, Quot.sound	∀ (a b
 theorem	Pads.up_left_minor_third	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad a (b + 1) = Pads.exquisPad a b + 3 ∧ Pads.tonnetzPad a (b + 1) = Pads.tonnetzPad a b - 3
 theorem	Pads.right_half_step_or_fifth	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad (a + 1) (b - 1) = Pads.exquisPad a b + 1 ∧ Pads.tonnetzPad (a + 1) (b - 1) = Pads.tonnetzPad a b + 7
 theorem	Pads.two_rows_up_fifth_or_half_step	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad (a + 1) (b + 1) = Pads.exquisPad a b + 7 ∧ Pads.tonnetzPad (a + 1) (b + 1) = Pads.tonnetzPad a b + 1
-theorem	Pads.exquisPad_is_exquis	propext, Quot.sound	∀ (a b : Int), Pads.exquisPad a b = exquis b a
-theorem	Pads.tonnetzPad_is_tonnetz	propext, Quot.sound	∀ (a b : Int), Pads.tonnetzPad a b = tonnetz (-b) (a + b)
-theorem	Pads.slanted_mirror	propext, Quot.sound	∀ (a b : Int), Pads.tonnetzPad a b = Pads.exquisPad a (-b)
-theorem	Pads.slanted_mirror_back	propext, Quot.sound	∀ (a b : Int), Pads.exquisPad a b = Pads.tonnetzPad a (-b)
-theorem	Pads.diagonal_stays	propext, Quot.sound	∀ (a : Int), Pads.tonnetzPad a 0 = Pads.exquisPad a 0
-theorem	Pads.rigid_mirror_layout	propext, Quot.sound	∀ (a b : Int), Pads.exquisPad (a + b) (-b) = Pads.padNote 4 1 a b
-def	Pads.pcOf	propext, Quot.sound	Int → PC	10510407890330296440
-theorem	Pads.pcOf_add	propext, Quot.sound	∀ (x y : Int), Pads.pcOf (x + y) = Pads.pcOf x + Pads.pcOf y
-theorem	Pads.pcOf_seven_times	propext, Quot.sound	∀ (x : Int), Pads.pcOf (7 * x) = 7 * Pads.pcOf x
-theorem	Pads.seven_times_in_semitones	propext, Quot.sound	∀ (a b : Int), 7 * Pads.exquisPad a b = Pads.tonnetzPad a b + 24 * (a + b)
-theorem	Pads.tonnetz_is_seven_times_exquis	propext, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = 7 * Pads.pcOf (Pads.exquisPad a b)
+theorem	Pads.exquisPad_is_exquis	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad a b = exquis b a
+theorem	Pads.tonnetzPad_is_tonnetz	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.tonnetzPad a b = tonnetz (-b) (a + b)
+theorem	Pads.slanted_mirror	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.tonnetzPad a b = Pads.exquisPad a (-b)
+theorem	Pads.slanted_mirror_back	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad a b = Pads.tonnetzPad a (-b)
+theorem	Pads.diagonal_stays	propext, Classical.choice, Quot.sound	∀ (a : Int), Pads.tonnetzPad a 0 = Pads.exquisPad a 0
+theorem	Pads.rigid_mirror_layout	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.exquisPad (a + b) (-b) = Pads.padNote 4 1 a b
+def	Pads.pcOf	propext, Classical.choice, Quot.sound	Int → PC	10510407890330296440
+theorem	Pads.pcOf_add	propext, Classical.choice, Quot.sound	∀ (x y : Int), Pads.pcOf (x + y) = Pads.pcOf x + Pads.pcOf y
+theorem	Pads.pcOf_seven_times	propext, Classical.choice, Quot.sound	∀ (x : Int), Pads.pcOf (7 * x) = 7 * Pads.pcOf x
+theorem	Pads.seven_times_in_semitones	propext, Classical.choice, Quot.sound	∀ (a b : Int), 7 * Pads.exquisPad a b = Pads.tonnetzPad a b + 24 * (a + b)
+theorem	Pads.tonnetz_is_seven_times_exquis	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = 7 * Pads.pcOf (Pads.exquisPad a b)
 theorem	Pads.seven_times_distances	propext	7 * 1 = 7 ∧ 7 * 7 = 1 ∧ 7 * 4 = 4 ∧ 7 * 3 = 9 ∧ 7 * 2 = 2 ∧ 7 * 6 = 6
 theorem	Pads.seven_times_twice	propext	∀ (x : PC), 7 * (7 * x) = x
 theorem	Pads.seven_times_beq	propext, Classical.choice, Quot.sound	∀ (x y : PC), (7 * x == 7 * y) = (x == y)
@@ -378,8 +378,8 @@ def	Pads.neighbours		List Pads.Step	9728490034530939555
 def	Pads.upTriangle		List Pads.Step	17237086125958056602
 def	Pads.downTriangle		List Pads.Step	4284404485076208289
 theorem	Pads.touching_pads_are_triangles	propext, Classical.choice, Quot.sound	(Pads.neighbours.all fun u => Pads.neighbours.all fun v => !Pads.neighbours.contains (v.minus u) || [(0, 0), u, v].any fun q => ([(0, 0), u, v].all fun x => Pads.upTriangle.contains (Pads.Step.minus x q)) || [(0, 0), u, v].all fun x => Pads.downTriangle.contains (Pads.Step.minus x q)) = true
-theorem	Pads.tonnetz_up_triangle_is_major	propext, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.tonnetzPad a b), Pads.pcOf (Pads.tonnetzPad (a + 1) b), Pads.pcOf (Pads.tonnetzPad (a + 1) (b - 1))] = chordNotes (Pads.pcOf (Pads.tonnetzPad a b), ChordKind.maj)
-theorem	Pads.tonnetz_down_triangle_is_minor	propext, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.tonnetzPad a b), Pads.pcOf (Pads.tonnetzPad a (b - 1)), Pads.pcOf (Pads.tonnetzPad (a + 1) (b - 1))] = chordNotes (Pads.pcOf (Pads.tonnetzPad a b), ChordKind.min)
+theorem	Pads.tonnetz_up_triangle_is_major	propext, Classical.choice, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.tonnetzPad a b), Pads.pcOf (Pads.tonnetzPad (a + 1) b), Pads.pcOf (Pads.tonnetzPad (a + 1) (b - 1))] = chordNotes (Pads.pcOf (Pads.tonnetzPad a b), ChordKind.maj)
+theorem	Pads.tonnetz_down_triangle_is_minor	propext, Classical.choice, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.tonnetzPad a b), Pads.pcOf (Pads.tonnetzPad a (b - 1)), Pads.pcOf (Pads.tonnetzPad (a + 1) (b - 1))] = chordNotes (Pads.pcOf (Pads.tonnetzPad a b), ChordKind.min)
 theorem	Pads.chord_has_no_half_step	propext, Classical.choice, Quot.sound	∀ (c : Chord) (x : PC), ¬(x ∈ chordNotes c ∧ x + 1 ∈ chordNotes c)
 theorem	Pads.exquis_triangle_is_no_chord	propext, Classical.choice, Quot.sound	∀ (a b : Int) (c : Chord), ¬(Pads.pcOf (Pads.exquisPad a b) ∈ chordNotes c ∧ Pads.pcOf (Pads.exquisPad (a + 1) (b - 1)) ∈ chordNotes c)
 def	Pads.distance		Pads.Step → Int	10267153866640429136
@@ -406,12 +406,12 @@ def	Pads.tiltedTonnetzPad		Int → Int → Int	10645497324914944162
 def	Pads.counterTonnetzPad		Int → Int → Int	5435384947662750102
 def	Pads.tiltedExquisPad		Int → Int → Int	8101912337955638811
 def	Pads.counterExquisPad		Int → Int → Int	12224635196148814665
-theorem	Pads.tilted_tonnetz_is_tonnetz	propext, Quot.sound	∀ (p : Pads.Step), Pads.tiltedTonnetzPad p.fst p.snd = Pads.tonnetzPad (Pads.turn p).fst (Pads.turn p).snd
-theorem	Pads.counter_tonnetz_is_tonnetz	propext, Quot.sound	∀ (p : Pads.Step), Pads.counterTonnetzPad p.fst p.snd = Pads.tonnetzPad (Pads.unturn p).fst (Pads.unturn p).snd
-theorem	Pads.tilted_exquis_is_exquis	propext, Quot.sound	∀ (p : Pads.Step), Pads.tiltedExquisPad p.fst p.snd = Pads.exquisPad (Pads.turn p).fst (Pads.turn p).snd
-theorem	Pads.counter_exquis_is_exquis	propext, Quot.sound	∀ (p : Pads.Step), Pads.counterExquisPad p.fst p.snd = Pads.exquisPad (Pads.unturn p).fst (Pads.unturn p).snd
+theorem	Pads.tilted_tonnetz_is_tonnetz	propext, Classical.choice, Quot.sound	∀ (p : Pads.Step), Pads.tiltedTonnetzPad p.fst p.snd = Pads.tonnetzPad (Pads.turn p).fst (Pads.turn p).snd
+theorem	Pads.counter_tonnetz_is_tonnetz	propext, Classical.choice, Quot.sound	∀ (p : Pads.Step), Pads.counterTonnetzPad p.fst p.snd = Pads.tonnetzPad (Pads.unturn p).fst (Pads.unturn p).snd
+theorem	Pads.tilted_exquis_is_exquis	propext, Classical.choice, Quot.sound	∀ (p : Pads.Step), Pads.tiltedExquisPad p.fst p.snd = Pads.exquisPad (Pads.turn p).fst (Pads.turn p).snd
+theorem	Pads.counter_exquis_is_exquis	propext, Classical.choice, Quot.sound	∀ (p : Pads.Step), Pads.counterExquisPad p.fst p.snd = Pads.exquisPad (Pads.unturn p).fst (Pads.unturn p).snd
 theorem	Pads.straight_tonnetz_is_tonnetz		∀ (a b : Int), Pads.padNote 4 (-3) a b = Pads.tonnetzPad a b
-theorem	Pads.tilted_tonnetz_right_minor_third	propext, Quot.sound	∀ (a b : Int), Pads.tiltedTonnetzPad (a + 1) (b - 1) = Pads.tiltedTonnetzPad a b + 3
+theorem	Pads.tilted_tonnetz_right_minor_third	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.tiltedTonnetzPad (a + 1) (b - 1) = Pads.tiltedTonnetzPad a b + 3
 def	Pads.windowNotes		Int → Int → List Int	18251967094574078036
 def	Pads.span		Int → Int → Int	17245423833828473119
 def	Pads.distinct	propext, Classical.choice, Quot.sound	Int → Int → Nat	14625979019568715395
@@ -437,29 +437,29 @@ theorem	Pads.settings_strips		Pads.strips 4 3 0 = [(1, 9), (4, 17), (3, 17)] ∧
 def	Pads.triadOf	propext, Classical.choice, Quot.sound	List PC → Option Triad	2724065438422218954
 def	Pads.rowTriad	propext, Classical.choice, Quot.sound	Pads.Step → Pads.Step → Pads.Step → Nat → Option Triad	3182298823499193218
 def	Pads.rowFlips		List (Pads.Step × Pads.Step × Op × Op)	16464416751610983336
-theorem	Pads.tonnetz_moved_pc	propext, Quot.sound	∀ (a b u v : Int), Pads.pcOf (Pads.tonnetzPad (a + u) (b + v)) = Pads.pcOf (Pads.tonnetzPad a b) + Pads.pcOf (Pads.tonnetzPad u v)
+theorem	Pads.tonnetz_moved_pc	propext, Classical.choice, Quot.sound	∀ (a b u v : Int), Pads.pcOf (Pads.tonnetzPad (a + u) (b + v)) = Pads.pcOf (Pads.tonnetzPad a b) + Pads.pcOf (Pads.tonnetzPad u v)
 theorem	Pads.row_step_pc	propext, Classical.choice, Quot.sound	∀ (c : Pads.Step × Pads.Step × Op × Op), c ∈ Pads.rowFlips → ∀ (x : PC), (Pads.triadOf [x, x + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd)]).isSome = true ∧ Pads.triadOf [x + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd) + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd)] = Option.map c.snd.snd.fst.apply (Pads.triadOf [x, x + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd)]) ∧ Pads.triadOf [x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd) + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd) + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd)] = Option.map c.snd.snd.snd.apply (Pads.triadOf [x + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd), x + Pads.pcOf (Pads.tonnetzPad c.fst.fst c.fst.snd) + Pads.pcOf (Pads.tonnetzPad c.snd.fst.fst c.snd.fst.snd)])
-def	Pads.linePC	propext, Quot.sound	Pads.Step → Pads.Step → Nat → PC	15699467432799974184
+def	Pads.linePC	propext, Classical.choice, Quot.sound	Pads.Step → Pads.Step → Nat → PC	15699467432799974184
 theorem	Pads.linePC_succ	propext, Classical.choice, Quot.sound	∀ (s d : Pads.Step) (j : Nat), Pads.linePC s d (j + 1) = Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad d.fst d.snd)
-theorem	Pads.zigzag_pc	propext, Quot.sound	∀ (s d e : Pads.Step) (i : Nat), Pads.pcOf (Pads.tonnetzPad (Pads.zigzag s d e i).fst (Pads.zigzag s d e i).snd) = Pads.linePC s d (i / 2) + if i % 2 = 0 then 0 else Pads.pcOf (Pads.tonnetzPad e.fst e.snd)
+theorem	Pads.zigzag_pc	propext, Classical.choice, Quot.sound	∀ (s d e : Pads.Step) (i : Nat), Pads.pcOf (Pads.tonnetzPad (Pads.zigzag s d e i).fst (Pads.zigzag s d e i).snd) = Pads.linePC s d (i / 2) + if i % 2 = 0 then 0 else Pads.pcOf (Pads.tonnetzPad e.fst e.snd)
 theorem	Pads.rowTriad_even	propext, Classical.choice, Quot.sound	∀ (s d e : Pads.Step) (j : Nat), Pads.rowTriad s d e (2 * j) = Pads.triadOf [Pads.linePC s d j, Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad e.fst e.snd), Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad d.fst d.snd)]
 theorem	Pads.rowTriad_odd	propext, Classical.choice, Quot.sound	∀ (s d e : Pads.Step) (j : Nat), Pads.rowTriad s d e (2 * j + 1) = Pads.triadOf [Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad e.fst e.snd), Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad d.fst d.snd), Pads.linePC s d j + Pads.pcOf (Pads.tonnetzPad d.fst d.snd) + Pads.pcOf (Pads.tonnetzPad e.fst e.snd)]
 theorem	Pads.tonnetz_row_is_cycle	propext, Classical.choice, Quot.sound	∀ (c : Pads.Step × Pads.Step × Op × Op), c ∈ Pads.rowFlips → ∀ (a b : Int) (k : Nat), (Pads.rowTriad (a, b) c.fst c.snd.fst k).isSome = true ∧ Pads.rowTriad (a, b) c.fst c.snd.fst (k + 1) = Option.map (if k % 2 = 0 then c.snd.snd.fst else c.snd.snd.snd).apply (Pads.rowTriad (a, b) c.fst c.snd.fst k)
 theorem	Pads.tonnetz_rows_from_C	propext, Classical.choice, Quot.sound	List.map (Pads.rowTriad (0, 0) (1, 0) (Pads.turn (1, 0))) (List.range 7) = List.map some [(0, true), (4, false), (4, true), (8, false), (8, true), (0, false), (0, true)] ∧ List.map (Pads.rowTriad (0, 0) (1, -1) (Pads.unturn (1, -1))) (List.range 5) = List.map some [(0, true), (4, false), (7, true), (11, false), (2, true)]
 def	BestLayout.ints		Int → Nat → List Int	15160767412312909027
-theorem	BestLayout.mem_ints	propext, Quot.sound	∀ {lo x : Int} {k : Nat}, lo ≤ x → x < lo + ↑k → x ∈ BestLayout.ints lo k
-def	BestLayout.bits	propext	List Int → Int → Nat	3481253525950978024
-def	BestLayout.present	propext	Nat → Int → Int → Bool	5833768937461885615
-def	BestLayout.runFrom	propext	Nat → Int → Int → Nat → Nat	16994679960872830996
+theorem	BestLayout.mem_ints	propext, Classical.choice, Quot.sound	∀ {lo x : Int} {k : Nat}, lo ≤ x → x < lo + ↑k → x ∈ BestLayout.ints lo k
+def	BestLayout.bits	propext, Classical.choice	List Int → Int → Nat	3481253525950978024
+def	BestLayout.present	propext, Classical.choice	Nat → Int → Int → Bool	5833768937461885615
+def	BestLayout.runFrom	propext, Classical.choice	Nat → Int → Int → Nat → Nat	16994679960872830996
 def	BestLayout.lowest		List Int → Int	10497541190574567335
-def	BestLayout.longestRun	propext	List Int → Nat → Nat	5765077529789912853
-def	BestLayout.complete	propext	Int → Int → Nat	7533148949908658147
+def	BestLayout.longestRun	propext, Classical.choice	List Int → Nat → Nat	5765077529789912853
+def	BestLayout.complete	propext, Classical.choice	Int → Int → Nat	7533148949908658147
 def	BestLayout.stepsAway		Pads.Step → Nat	2803548113544938278
 def	BestLayout.withinTwo		List Pads.Step	1653113785845862812
 def	BestLayout.nearby		Pads.Step → List Pads.Step	16414549572925327421
-def	BestLayout.heard	propext	Nat → Int → Int → Pads.Step → Nat	2965771413135829804
-def	BestLayout.underHand	propext	Nat → Int → Int → Pads.Step → Nat	14040864683418376079
-def	BestLayout.hand	propext	Nat → Int → Int → Nat	13916606192400654339
+def	BestLayout.heard	propext, Classical.choice	Nat → Int → Int → Pads.Step → Nat	2965771413135829804
+def	BestLayout.underHand	propext, Classical.choice	Nat → Int → Int → Pads.Step → Nat	14040864683418376079
+def	BestLayout.hand	propext, Classical.choice	Nat → Int → Int → Nat	13916606192400654339
 theorem	BestLayout.padNote_mod	propext, Classical.choice, Quot.sound	∀ (n p q a b : Int), Pads.padNote p q a b % n = Pads.padNote (p % n) (q % n) a b % n
 theorem	BestLayout.hand_mod	propext, Classical.choice, Quot.sound	∀ (n : Nat) (p q : Int), BestLayout.hand n p q = BestLayout.hand n (p % ↑n) (q % ↑n)
 def	BestLayout.mostUnderHand		List (Int × Int)	8943037747334985398
@@ -468,37 +468,37 @@ theorem	BestLayout.iff_of_beq	propext, Classical.choice, Quot.sound	∀ {P : Pro
 theorem	BestLayout.hand_residue	propext, Classical.choice, Quot.sound	∀ (p q : Int), BestLayout.hand 12 p q ≤ 670 ∧ (BestLayout.hand 12 p q = 670 ↔ (p % 12, q % 12) ∈ BestLayout.mostUnderHand)
 theorem	BestLayout.hand_le_670	propext, Classical.choice, Quot.sound	∀ (p q : Int), BestLayout.hand 12 p q ≤ 670
 theorem	BestLayout.hand_eq_670_iff	propext, Classical.choice, Quot.sound	∀ (p q : Int), BestLayout.hand 12 p q = 670 ↔ (p % 12, q % 12) ∈ BestLayout.mostUnderHand
-theorem	BestLayout.testBit_bits	propext, Quot.sound	∀ (ns : List Int) (lo : Int) (t : Nat), (BestLayout.bits ns lo).testBit t = true → ∃ y, y ∈ ns ∧ lo ≤ y ∧ (y - lo).toNat = t
-theorem	BestLayout.mem_of_present	propext, Quot.sound	∀ (ns : List Int) (lo x : Int), BestLayout.present (BestLayout.bits ns lo) lo x = true → x ∈ ns
-theorem	BestLayout.runFrom_present	propext, Quot.sound	∀ (m₀ : Nat) (lo : Int) (k : Nat) (n : Int) (m : Nat), m ≤ BestLayout.runFrom m₀ lo n k → ∀ (i : Nat), i < m → BestLayout.present m₀ lo (n + ↑i) = true
+theorem	BestLayout.testBit_bits	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (lo : Int) (t : Nat), (BestLayout.bits ns lo).testBit t = true → ∃ y, y ∈ ns ∧ lo ≤ y ∧ (y - lo).toNat = t
+theorem	BestLayout.mem_of_present	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (lo x : Int), BestLayout.present (BestLayout.bits ns lo) lo x = true → x ∈ ns
+theorem	BestLayout.runFrom_present	propext, Classical.choice, Quot.sound	∀ (m₀ : Nat) (lo : Int) (k : Nat) (n : Int) (m : Nat), m ≤ BestLayout.runFrom m₀ lo n k → ∀ (i : Nat), i < m → BestLayout.present m₀ lo (n + ↑i) = true
 theorem	BestLayout.run_of_longestRun	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (fuel m : Nat), m ≤ BestLayout.longestRun ns fuel → 0 < m → ∃ n, ∀ (i : Nat), i < m → n + ↑i ∈ ns
 theorem	BestLayout.run_of_complete	propext, Classical.choice, Quot.sound	∀ (p q : Int) (m : Nat), m ≤ BestLayout.complete p q → 0 < m → ∃ n, ∀ (i : Nat), i < m → n + ↑i ∈ Pads.windowNotes p q
 theorem	BestLayout.length_eraseDups_le	propext, Classical.choice, Quot.sound	∀ (l : List Int), l.eraseDups.length ≤ l.length
 theorem	BestLayout.distinct_le_61	propext, Classical.choice, Quot.sound	∀ (p q : Int), Pads.distinct p q ≤ 61
 theorem	BestLayout.complete_le_distinct	propext, Classical.choice, Quot.sound	∀ (p q : Int), BestLayout.complete p q ≤ Pads.distinct p q
-theorem	BestLayout.testBit_foldl	propext, Quot.sound	∀ {α : Type} (g : Nat → α → Nat) (P : α → Nat → Prop), (∀ (m : Nat) (x : α) (t : Nat), (g m x).testBit t = true ↔ m.testBit t = true ∨ P x t) → ∀ (t : Nat) (l : List α) (m₀ : Nat), (List.foldl g m₀ l).testBit t = true ↔ m₀.testBit t = true ∨ ∃ x, x ∈ l ∧ P x t
-theorem	BestLayout.testBit_bits_iff	propext, Quot.sound	∀ (ns : List Int) (lo : Int) (t : Nat), (BestLayout.bits ns lo).testBit t = true ↔ ∃ y, y ∈ ns ∧ lo ≤ y ∧ (y - lo).toNat = t
+theorem	BestLayout.testBit_foldl	propext, Classical.choice, Quot.sound	∀ {α : Type} (g : Nat → α → Nat) (P : α → Nat → Prop), (∀ (m : Nat) (x : α) (t : Nat), (g m x).testBit t = true ↔ m.testBit t = true ∨ P x t) → ∀ (t : Nat) (l : List α) (m₀ : Nat), (List.foldl g m₀ l).testBit t = true ↔ m₀.testBit t = true ∨ ∃ x, x ∈ l ∧ P x t
+theorem	BestLayout.testBit_bits_iff	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (lo : Int) (t : Nat), (BestLayout.bits ns lo).testBit t = true ↔ ∃ y, y ∈ ns ∧ lo ≤ y ∧ (y - lo).toNat = t
 theorem	BestLayout.lowest_le	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (x : Int), x ∈ ns → BestLayout.lowest ns ≤ x
 theorem	BestLayout.present_iff	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (x : Int), BestLayout.present (BestLayout.bits ns (BestLayout.lowest ns)) (BestLayout.lowest ns) x = true ↔ x ∈ ns
-theorem	BestLayout.le_runFrom	propext, Quot.sound	∀ (m₀ : Nat) (lo : Int) (fuel : Nat) (s : Int) (k : Nat), k ≤ fuel → (∀ (i : Nat), i < k → BestLayout.present m₀ lo (s + ↑i) = true) → k ≤ BestLayout.runFrom m₀ lo s fuel
-theorem	BestLayout.runFrom_le_longestRun	propext, Quot.sound	∀ (ns : List Int) (fuel : Nat) (s : Int), s ∈ ns → BestLayout.present (BestLayout.bits ns (BestLayout.lowest ns)) (BestLayout.lowest ns) (s - 1) = false → BestLayout.runFrom (BestLayout.bits ns (BestLayout.lowest ns)) (BestLayout.lowest ns) s fuel ≤ BestLayout.longestRun ns fuel
+theorem	BestLayout.le_runFrom	propext, Classical.choice, Quot.sound	∀ (m₀ : Nat) (lo : Int) (fuel : Nat) (s : Int) (k : Nat), k ≤ fuel → (∀ (i : Nat), i < k → BestLayout.present m₀ lo (s + ↑i) = true) → k ≤ BestLayout.runFrom m₀ lo s fuel
+theorem	BestLayout.runFrom_le_longestRun	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (fuel : Nat) (s : Int), s ∈ ns → BestLayout.present (BestLayout.bits ns (BestLayout.lowest ns)) (BestLayout.lowest ns) (s - 1) = false → BestLayout.runFrom (BestLayout.bits ns (BestLayout.lowest ns)) (BestLayout.lowest ns) s fuel ≤ BestLayout.longestRun ns fuel
 theorem	BestLayout.start_of_run	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (d : Nat) (n : Int), (n - BestLayout.lowest ns).toNat = d → n ∈ ns → ∃ s, s ≤ n ∧ s ∈ ns ∧ ¬s - 1 ∈ ns ∧ ∀ (j : Int), s ≤ j → j ≤ n → j ∈ ns
 theorem	BestLayout.run_le_length	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (s : Int) (k : Nat), (∀ (i : Nat), i < k → s + ↑i ∈ ns) → k ≤ ns.length
 theorem	BestLayout.le_longestRun	propext, Classical.choice, Quot.sound	∀ (ns : List Int) (fuel : Nat), ns.length ≤ fuel → ∀ (n : Int) (m : Nat), (∀ (i : Nat), i < m → n + ↑i ∈ ns) → m ≤ BestLayout.longestRun ns fuel
 theorem	BestLayout.run_le_complete	propext, Classical.choice, Quot.sound	∀ (p q n : Int) (m : Nat), (∀ (i : Nat), i < m → n + ↑i ∈ Pads.windowNotes p q) → m ≤ BestLayout.complete p q
-theorem	BestLayout.underHand_eq	propext, Quot.sound	∀ (n : Nat) (p q : Int) (P : Pads.Step), BestLayout.underHand n p q P = List.countP (fun i => decide (∃ R, R ∈ BestLayout.nearby P ∧ Pads.padNote p q R.fst R.snd % ↑n = ↑i)) (List.range n)
+theorem	BestLayout.underHand_eq	propext, Classical.choice, Quot.sound	∀ (n : Nat) (p q : Int) (P : Pads.Step), BestLayout.underHand n p q P = List.countP (fun i => decide (∃ R, R ∈ BestLayout.nearby P ∧ Pads.padNote p q R.fst R.snd % ↑n = ↑i)) (List.range n)
 theorem	BestLayout.le_of_mul_le	propext, Classical.choice, Quot.sound	∀ (k x : Int), k ≠ 0 → -20 ≤ k * x → k * x ≤ 20 → -20 ≤ x ∧ x ≤ 20
 theorem	BestLayout.same_semitone_step	propext, Classical.choice, Quot.sound	∀ (p q x y u v : Int), 20 < p.natAbs + q.natAbs → p * x + q * y = 1 → p * u + q * v = 1 → -10 ≤ x + y ∧ x + y ≤ 10 ∧ -10 ≤ x - y ∧ x - y ≤ 10 → -10 ≤ u + v ∧ u + v ≤ 10 ∧ -10 ≤ u - v ∧ u - v ≤ 10 → x = u ∧ y = v
 def	BestLayout.OnBoard		Int → Int → Prop	16914606485813609108
 theorem	BestLayout.pad_of_note	propext, Quot.sound	∀ (p q x : Int), x ∈ Pads.windowNotes p q → ∃ a b, p * a + q * b = x ∧ BestLayout.OnBoard a b
-theorem	BestLayout.step_note	propext, Quot.sound	∀ (p q a b c d n : Int), p * a + q * b = n → p * c + q * d = n + 1 → p * (c - a) + q * (d - b) = 1
+theorem	BestLayout.step_note	propext, Classical.choice, Quot.sound	∀ (p q a b c d n : Int), p * a + q * b = n → p * c + q * d = n + 1 → p * (c - a) + q * (d - b) = 1
 theorem	BestLayout.same_step	propext, Classical.choice, Quot.sound	∀ (p q : Int), 20 < p.natAbs + q.natAbs → ∀ (a b c d m a' b' c' d' m' : Int), p * a + q * b = m → p * c + q * d = m + 1 → p * a' + q * b' = m' → p * c' + q * d' = m' + 1 → BestLayout.OnBoard a b → BestLayout.OnBoard c d → BestLayout.OnBoard a' b' → BestLayout.OnBoard c' d' → c - a = c' - a' ∧ d - b = d' - b'
 theorem	BestLayout.pads_along_run	propext, Classical.choice, Quot.sound	∀ (p q : Int), 20 < p.natAbs + q.natAbs → ∀ (n a₀ b₀ x y : Int) (m : Nat), (∀ (i : Nat), i < m → n + ↑i ∈ Pads.windowNotes p q) → p * a₀ + q * b₀ = n → BestLayout.OnBoard a₀ b₀ → p * (a₀ + x) + q * (b₀ + y) = n + 1 → BestLayout.OnBoard (a₀ + x) (b₀ + y) → ∀ (i : Nat), i < m → ∀ (a b : Int), p * a + q * b = n + ↑i → BestLayout.OnBoard a b → a = a₀ + ↑i * x ∧ b = b₀ + ↑i * y
 theorem	BestLayout.complete_le_11_of_far	propext, Classical.choice, Quot.sound	∀ (p q : Int), 20 < p.natAbs + q.natAbs → BestLayout.complete p q ≤ 11
 def	BestLayout.completeLayouts		List (Int × Int)	12355706978923452242
 def	BestLayout.balancedLayouts		List (Int × Int)	14835683611718596301
 def	BestLayout.near		List (Int × Int)	18169995370067144171
-theorem	BestLayout.mem_near	propext, Quot.sound	∀ (p q : Int), p.natAbs + q.natAbs ≤ 20 → (p, q) ∈ BestLayout.near
+theorem	BestLayout.mem_near	propext, Classical.choice, Quot.sound	∀ (p q : Int), p.natAbs + q.natAbs ≤ 20 → (p, q) ∈ BestLayout.near
 def	BestLayout.balanceCheck	propext, Classical.choice, Quot.sound	Int → Int → Bool	7490024579633449781
 theorem	BestLayout.balance_near	propext, Classical.choice, Quot.sound	(BestLayout.near.all fun l => BestLayout.balanceCheck l.fst l.snd) = true
 theorem	BestLayout.balance_at	propext, Classical.choice, Quot.sound	∀ (p q : Int), p.natAbs + q.natAbs ≤ 20 → (BestLayout.complete p q = 61 ↔ (p, q) ∈ BestLayout.completeLayouts) ∧ (53 < BestLayout.complete p q → BestLayout.hand 12 (p % 12) (q % 12) ≤ 522) ∧ ((p % 12, q % 12) ∈ BestLayout.mostUnderHand → BestLayout.complete p q ≤ 53 ∧ (BestLayout.complete p q = 53 ↔ (p, q) ∈ BestLayout.balancedLayouts))
@@ -513,11 +513,11 @@ theorem	BestLayout.no_octave_run_of_far	propext, Classical.choice, Quot.sound	�
 type	BestLayout.Leg		BestLayout.Leg.fifth : BestLayout.Leg | BestLayout.Leg.majorThird : BestLayout.Leg | BestLayout.Leg.minorThird : BestLayout.Leg
 def	BestLayout.leg	propext, Classical.choice, Quot.sound	Int → Option BestLayout.Leg	16750826341719703276
 def	BestLayout.isTonnetz	propext, Classical.choice, Quot.sound	Int → Int → Bool	12899213750504029000
-theorem	BestLayout.tonnetz_layouts	propext, Classical.choice, Quot.sound	List.flatMap (fun p => List.map (fun q => (p, q)) (List.filter (fun q => BestLayout.isTonnetz p q) (BestLayout.ints (-12) 25))) (BestLayout.ints (-12) 25) =   have y :=     have y :=       have y := [(8, 3), (8, 5), (9, -8), (9, -7), (9, 4), (9, 5)];       (7, -9) :: (7, -8) :: (7, 3) :: (7, 4) :: (8, -9) :: (8, -7) :: y;     have y := (4, 7) :: (4, 9) :: (5, -4) :: (5, -3) :: (5, 8) :: (5, 9) :: y;     (3, -5) :: (3, -4) :: (3, 7) :: (3, 8) :: (4, -5) :: (4, -3) :: y;   have y :=     have y := (-4, 3) :: (-4, 5) :: (-3, -8) :: (-3, -7) :: (-3, 4) :: (-3, 5) :: y;     (-5, -9) :: (-5, -8) :: (-5, 3) :: (-5, 4) :: (-4, -9) :: (-4, -7) :: y;   have y := (-8, 7) :: (-8, 9) :: (-7, -4) :: (-7, -3) :: (-7, 8) :: (-7, 9) :: y;   (-9, -5) :: (-9, -4) :: (-9, 7) :: (-9, 8) :: (-8, -5) :: (-8, -3) :: y
+theorem	BestLayout.tonnetz_layouts	propext, Classical.choice, Quot.sound	List.flatMap (fun p => List.map (fun q => (p, q)) (List.filter (fun q => BestLayout.isTonnetz p q) (BestLayout.ints (-12) 25))) (BestLayout.ints (-12) 25) =   have x :=     have x :=       have x := [(8, 3), (8, 5), (9, -8), (9, -7), (9, 4), (9, 5)];       (7, -9) :: (7, -8) :: (7, 3) :: (7, 4) :: (8, -9) :: (8, -7) :: x;     have x := (4, 7) :: (4, 9) :: (5, -4) :: (5, -3) :: (5, 8) :: (5, 9) :: x;     (3, -5) :: (3, -4) :: (3, 7) :: (3, 8) :: (4, -5) :: (4, -3) :: x;   have x :=     have x := (-4, 3) :: (-4, 5) :: (-3, -8) :: (-3, -7) :: (-3, 4) :: (-3, 5) :: x;     (-5, -9) :: (-5, -8) :: (-5, 3) :: (-5, 4) :: (-4, -9) :: (-4, -7) :: x;   have x := (-8, 7) :: (-8, 9) :: (-7, -4) :: (-7, -3) :: (-7, 8) :: (-7, 9) :: x;   (-9, -5) :: (-9, -4) :: (-9, 7) :: (-9, 8) :: (-8, -5) :: (-8, -3) :: x
 theorem	BestLayout.named_tonnetz	propext, Classical.choice, Quot.sound	BestLayout.isTonnetz 7 4 = true ∧ BestLayout.isTonnetz 5 (-4) = true ∧ BestLayout.isTonnetz 4 (-3) = true ∧ BestLayout.isTonnetz (-3) (-7) = true ∧ BestLayout.isTonnetz 7 3 = true ∧ (!BestLayout.isTonnetz 4 3) = true ∧ (!BestLayout.isTonnetz 6 5) = true
-theorem	BestLayout.fourth_across_reversed	propext, Quot.sound	∀ (a b : Int), (Pads.padNote 5 (-4) a b + Pads.padNote 7 4 a b) % 12 = 0
-theorem	BestLayout.fourth_across_up_triangle	propext, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.padNote 5 (-4) (a + 1) b), Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), Pads.pcOf (Pads.padNote 5 (-4) a b)] = chordNotes (Pads.pcOf (Pads.padNote 5 (-4) (a + 1) b), ChordKind.maj)
-theorem	BestLayout.fourth_across_down_triangle	propext, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), Pads.pcOf (Pads.padNote 5 (-4) a b), Pads.pcOf (Pads.padNote 5 (-4) a (b - 1))] = chordNotes (Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), ChordKind.min)
+theorem	BestLayout.fourth_across_reversed	propext, Classical.choice, Quot.sound	∀ (a b : Int), (Pads.padNote 5 (-4) a b + Pads.padNote 7 4 a b) % 12 = 0
+theorem	BestLayout.fourth_across_up_triangle	propext, Classical.choice, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.padNote 5 (-4) (a + 1) b), Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), Pads.pcOf (Pads.padNote 5 (-4) a b)] = chordNotes (Pads.pcOf (Pads.padNote 5 (-4) (a + 1) b), ChordKind.maj)
+theorem	BestLayout.fourth_across_down_triangle	propext, Classical.choice, Quot.sound	∀ (a b : Int), [Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), Pads.pcOf (Pads.padNote 5 (-4) a b), Pads.pcOf (Pads.padNote 5 (-4) a (b - 1))] = chordNotes (Pads.pcOf (Pads.padNote 5 (-4) (a + 1) (b - 1)), ChordKind.min)
 theorem	BestLayout.named_measures	propext, Classical.choice, Quot.sound	(Pads.span 4 3, Pads.distinct 4 3, BestLayout.complete 4 3, BestLayout.hand 12 4 3) = (40, 41, 41, 670) ∧ (Pads.span 7 4, Pads.distinct 7 4, BestLayout.complete 7 4, BestLayout.hand 12 7 4) = (70, 61, 53, 670) ∧ (Pads.span 4 (-3), Pads.distinct 4 (-3), BestLayout.complete 4 (-3), BestLayout.hand 12 4 (-3)) = (40, 41, 41, 670) ∧ (Pads.span (-3) (-7), Pads.distinct (-3) (-7), BestLayout.complete (-3) (-7), BestLayout.hand 12 (-3) (-7)) = (70, 57, 43, 668) ∧ (Pads.span 7 3, Pads.distinct 7 3, BestLayout.complete 7 3, BestLayout.hand 12 7 3) = (70, 57, 43, 668) ∧ (Pads.span 1 4, Pads.distinct 1 4, BestLayout.complete 1 4, BestLayout.hand 12 1 4) = (40, 37, 35, 670) ∧ (Pads.span 5 (-4), Pads.distinct 5 (-4), BestLayout.complete 5 (-4), BestLayout.hand 12 5 (-4)) = (50, 51, 51, 670) ∧ (Pads.span 6 5, Pads.distinct 6 5, BestLayout.complete 6 5, BestLayout.hand 12 6 5) = (60, 61, 61, 522) ∧ (Pads.span 8 3, Pads.distinct 8 3, BestLayout.complete 8 3, BestLayout.hand 12 8 3) = (80, 61, 45, 670)
 theorem	BestLayout.fourth_across_pads	propext, Classical.choice, Quot.sound	have ns := Pads.windowNotes 5 (-4); (List.filter (fun x => List.count x ns == 1) ns.eraseDups).length = 41 ∧ (List.filter (fun x => List.count x ns == 2) ns.eraseDups).length = 10 ∧ (ns.eraseDups.all fun x => decide (List.count x ns ≤ 2)) = true
 def	Clock.mirror		{n : Nat} → [NeZero n] → Fin n → Fin n	2078804115245243372
@@ -540,9 +540,9 @@ theorem	Clock.P_is_flipThrough	propext	∀ (r : PC), Clock.flipThrough r (r + 7)
 theorem	Clock.fifths_reach_all_12	propext, Quot.sound	∀ (x : Fin 12), ∃ m, 7 * m = x
 theorem	Clock.chineseRemainder_12	propext	∀ (x : Fin 12), Fin.ofNat 12 (4 * (↑x % 3) + 9 * (↑x % 4)) = x
 def	Clock.comesBack		Nat → Int → Nat	18441405263678422822
-theorem	Clock.comesBack_returns	propext, Quot.sound	∀ (n : Nat) (k : Int), ↑n ∣ ↑(Clock.comesBack n k) * k
-theorem	Clock.comesBack_least	propext, Quot.sound	∀ (n : Nat) (k : Int) (m : Nat), 0 < n → ↑n ∣ ↑m * k → Clock.comesBack n k ∣ m
-theorem	Clock.comesBack_pos	propext, Quot.sound	∀ (n : Nat) (k : Int), 0 < n → 0 < Clock.comesBack n k
+theorem	Clock.comesBack_returns	propext, Classical.choice, Quot.sound	∀ (n : Nat) (k : Int), ↑n ∣ ↑(Clock.comesBack n k) * k
+theorem	Clock.comesBack_least	propext, Classical.choice, Quot.sound	∀ (n : Nat) (k : Int) (m : Nat), 0 < n → ↑n ∣ ↑m * k → Clock.comesBack n k ∣ m
+theorem	Clock.comesBack_pos	propext, Classical.choice, Quot.sound	∀ (n : Nat) (k : Int), 0 < n → 0 < Clock.comesBack n k
 theorem	Clock.comes_back_12		Clock.comesBack 12 7 = 12 ∧ Clock.comesBack 12 5 = 12 ∧ Clock.comesBack 12 1 = 12 ∧ Clock.comesBack 12 4 = 3 ∧ Clock.comesBack 12 3 = 4 ∧ Clock.comesBack 12 (-3) = 4 ∧ Clock.comesBack 12 6 = 2 ∧ Clock.comesBack 24 14 = 12
 def	Clock.flipPairs		List (Op × Op)	6193990148259699136
 def	Clock.movedBy	propext	Op → Op → Int	14593802503374591448
@@ -574,9 +574,9 @@ def	Symmetric.keptBy	propext, Classical.choice, Quot.sound	List PC → PC → Bo
 theorem	Symmetric.limited_transposition	propext, Classical.choice, Quot.sound	∀ (t : PC), (Symmetric.keptBy Symmetric.augmented.notes t = true ↔ ↑t % 4 = 0) ∧ (Symmetric.keptBy Symmetric.augmentedInverse.notes t = true ↔ ↑t % 4 = 0) ∧ (Symmetric.keptBy Symmetric.diminishedHalfWhole.notes t = true ↔ ↑t % 3 = 0) ∧ (Symmetric.keptBy Symmetric.diminishedWholeHalf.notes t = true ↔ ↑t % 3 = 0) ∧ (Symmetric.keptBy Symmetric.messiaenThree.notes t = true ↔ ↑t % 4 = 0)
 def	Symmetric.sameNotes	propext, Classical.choice, Quot.sound	List PC → List PC → Bool	11070930042548413574
 theorem	Symmetric.inverse_forms	propext, Classical.choice, Quot.sound	Symmetric.sameNotes Symmetric.augmentedInverse.notes (List.map Clock.mirror Symmetric.augmented.notes) = true ∧ Symmetric.sameNotes Symmetric.augmentedInverse.notes (List.map (Clock.shift 1) Symmetric.augmented.notes) = true ∧ Symmetric.sameNotes Symmetric.diminishedWholeHalf.notes (List.map Clock.mirror Symmetric.diminishedHalfWhole.notes) = true ∧ Symmetric.sameNotes Symmetric.diminishedWholeHalf.notes (List.map (Clock.shift 2) Symmetric.diminishedHalfWhole.notes) = true
-theorem	Symmetric.tonnetz_pc_mod	propext, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = Pads.pcOf (Pads.tonnetzPad (a % 3) (b % 4))
-theorem	Symmetric.up_right_lines	propext, Quot.sound	∀ (S : List PC) (lines : List Int), (∀ (i : Fin 3) (j : Fin 4), Pads.pcOf (Pads.tonnetzPad ↑↑i ↑↑j) ∈ S ↔ ↑↑j ∈ lines) → ∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ S ↔ b % 4 ∈ lines
-theorem	Symmetric.down_right_lines	propext, Quot.sound	∀ (S : List PC) (lines : List Int), (∀ (i : Fin 3) (j : Fin 4), Pads.pcOf (Pads.tonnetzPad ↑↑i ↑↑j) ∈ S ↔ ↑↑i ∈ lines) → ∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ S ↔ a % 3 ∈ lines
+theorem	Symmetric.tonnetz_pc_mod	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = Pads.pcOf (Pads.tonnetzPad (a % 3) (b % 4))
+theorem	Symmetric.up_right_lines	propext, Classical.choice, Quot.sound	∀ (S : List PC) (lines : List Int), (∀ (i : Fin 3) (j : Fin 4), Pads.pcOf (Pads.tonnetzPad ↑↑i ↑↑j) ∈ S ↔ ↑↑j ∈ lines) → ∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ S ↔ b % 4 ∈ lines
+theorem	Symmetric.down_right_lines	propext, Classical.choice, Quot.sound	∀ (S : List PC) (lines : List Int), (∀ (i : Fin 3) (j : Fin 4), Pads.pcOf (Pads.tonnetzPad ↑↑i ↑↑j) ∈ S ↔ ↑↑i ∈ lines) → ∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ S ↔ a % 3 ∈ lines
 theorem	Symmetric.augmented_strips	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ Symmetric.augmented.notes ↔ b % 4 ∈ [0, 3]
 theorem	Symmetric.augmented_inverse_strips	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ Symmetric.augmentedInverse.notes ↔ b % 4 ∈ [0, 1]
 theorem	Symmetric.diminished_half_whole_strips	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) ∈ Symmetric.diminishedHalfWhole.notes ↔ a % 3 ∈ [0, 1]
@@ -736,11 +736,11 @@ theorem	Moves.minor_examples	propext, Classical.choice, Quot.sound	Moves.findKey
 def	Moves.stepDown	propext, Classical.choice, Quot.sound	PC → PC → Option Bool	6918592156631016901
 def	Moves.bassWays	propext, Classical.choice, Quot.sound	List Moves.Seen → List (Option Bool)	561693515013492414
 def	Moves.sameWay		Bool → List (Option Bool) → Nat	12433896673344948799
-def	Moves.runsOf	propext	List (Option Bool) → List (Nat × Nat × Bool)	10731245916115438682
+def	Moves.runsOf	propext, Classical.choice	List (Option Bool) → List (Nat × Nat × Bool)	10731245916115438682
 def	Moves.bassRuns	propext, Classical.choice, Quot.sound	List Moves.Seen → List (Nat × Nat × Bool)	7810193284997172632
-theorem	Moves.sameWay_take	propext, Quot.sound	∀ (d : Bool) (l : List (Option Bool)), List.take (Moves.sameWay d l) l = List.replicate (Moves.sameWay d l) (some d)
-theorem	Moves.sameWay_get	propext, Quot.sound	∀ (d : Bool) (l : List (Option Bool)) (j : Nat), j < Moves.sameWay d l → l[j]? = some (some d)
-theorem	Moves.sameWay_stop	propext, Quot.sound	∀ (d : Bool) (l : List (Option Bool)), l[Moves.sameWay d l]? ≠ some (some d)
+theorem	Moves.sameWay_take	propext, Classical.choice, Quot.sound	∀ (d : Bool) (l : List (Option Bool)), List.take (Moves.sameWay d l) l = List.replicate (Moves.sameWay d l) (some d)
+theorem	Moves.sameWay_get	propext, Classical.choice, Quot.sound	∀ (d : Bool) (l : List (Option Bool)) (j : Nat), j < Moves.sameWay d l → l[j]? = some (some d)
+theorem	Moves.sameWay_stop	propext, Classical.choice, Quot.sound	∀ (d : Bool) (l : List (Option Bool)), l[Moves.sameWay d l]? ≠ some (some d)
 theorem	Moves.mem_runsOf	propext, Classical.choice, Quot.sound	∀ {ws : List (Option Bool)} {r : Nat × Nat × Bool}, r ∈ Moves.runsOf ws → ws[r.fst]? = some (some r.snd.snd) ∧ r.snd.fst = Moves.sameWay r.snd.snd (List.drop r.fst ws) + 1 ∧ 2 ≤ Moves.sameWay r.snd.snd (List.drop r.fst ws) ∧ (r.fst = 0 ∨ ws[r.fst - 1]? ≠ some (some r.snd.snd))
 theorem	Moves.bass_run_steps	propext, Classical.choice, Quot.sound	∀ (cs : List Moves.Seen) (r : Nat × Nat × Bool), r ∈ Moves.bassRuns cs → List.take (r.snd.fst - 1) (List.drop r.fst (Moves.bassWays cs)) = List.replicate (r.snd.fst - 1) (some r.snd.snd) ∧ 3 ≤ r.snd.fst
 theorem	Moves.bass_runs_maximal	propext, Classical.choice, Quot.sound	∀ (cs : List Moves.Seen) (r : Nat × Nat × Bool), r ∈ Moves.bassRuns cs → (r.fst = 0 ∨ (Moves.bassWays cs)[r.fst - 1]? ≠ some (some r.snd.snd)) ∧ (Moves.bassWays cs)[r.fst + r.snd.fst - 1]? ≠ some (some r.snd.snd)
@@ -815,12 +815,12 @@ theorem	Moves.applied_in_major	propext, Classical.choice, Quot.sound	∀ (cs : L
 theorem	Moves.home_left_only	propext, Classical.choice, Quot.sound	∀ (s : Moves.Seen) (k : Option Moves.AppliedKind), Moves.homeLeft true s k = k ∨ k = some Moves.AppliedKind.ii ∧ Moves.homeLeft true s k = none
 theorem	Moves.minor_home_examples	propext, Classical.choice, Quot.sound	Moves.appliedIn true [(9, Moves.Quality.m7.tones, 9), (2, Moves.Quality.dom7.tones, 2), (7, Moves.Quality.maj.tones, 7)] = [none, some Moves.AppliedKind.dominant, none] ∧ Moves.appliedIn false [(9, Moves.Quality.m7.tones, 9), (2, Moves.Quality.dom7.tones, 2), (7, Moves.Quality.maj.tones, 7)] = [some Moves.AppliedKind.ii, some Moves.AppliedKind.dominant, none] ∧ Moves.appliedIn true [(9, Moves.Quality.min.tones, 9), (2, Moves.Quality.dom7.tones, 2)] = [none, none] ∧ Moves.appliedIn true [(11, Moves.Quality.m7b5.tones, 11), (4, Moves.Quality.dom7.tones, 4), (9, Moves.Quality.min.tones, 9)] = [some Moves.AppliedKind.ii, some Moves.AppliedKind.dominant, none] ∧ Moves.appliedIn true [(9, Moves.Quality.m7.tones, 9), (9, Moves.Quality.m7.tones, 9), (2, Moves.Quality.dom7.tones, 2)] = [none, none] ∧ Moves.appliedLoopIn true [(2, Moves.Quality.m7.tones, 2), (7, Moves.Quality.dom7.tones, 7), (9, Moves.Quality.m7.tones, 9), (2, Moves.Quality.dom7.tones, 2)] = [some Moves.AppliedKind.ii, none, none, none]
 def	Moves.Target		Type	17075253603425023033
-def	Moves.dominantOf	propext	Moves.Target → Option Moves.AppliedKind	13207381235432337553
+def	Moves.dominantOf	propext, Classical.choice	Moves.Target → Option Moves.AppliedKind	13207381235432337553
 def	Moves.kindOn	propext, Classical.choice, Quot.sound	Moves.Seen → List Moves.Reading → Moves.Seen → List Moves.Reading → List Moves.Reading → Option Moves.AppliedKind → Option Moves.AppliedKind	14456433086936211377
 theorem	Moves.kindBefore_kindOn	propext, Classical.choice, Quot.sound	∀ (a b c : Moves.Seen) (ra rb rc : List Moves.Reading) (more : List (Moves.Seen × List Moves.Reading)), Moves.kindBefore a ra ((b, rb) :: (c, rc) :: more) = Moves.kindOn a ra b rb rc (Moves.firstKind b rb rc)
 def	Moves.within		Option Nat → Nat → Bool	5686734925286142655
-def	Moves.readingsAt	propext	List (Moves.Seen × List Moves.Reading) → Nat → List Moves.Reading	2332513533751364378
-def	Moves.targetReadings	propext	List (Moves.Seen × List Moves.Reading) → Nat → Moves.Target → List Moves.Reading	16839434742063175123
+def	Moves.readingsAt	propext, Classical.choice	List (Moves.Seen × List Moves.Reading) → Nat → List Moves.Reading	2332513533751364378
+def	Moves.targetReadings	propext, Classical.choice	List (Moves.Seen × List Moves.Reading) → Nat → Moves.Target → List Moves.Reading	16839434742063175123
 def	Moves.searchAcross	propext, Classical.choice, Quot.sound	Moves.Seen → List Moves.Reading → List (Moves.Seen × List Moves.Reading) → List Moves.Target → Option Nat → Nat → Nat → Moves.Target	2013061313476993596
 def	Moves.targetOf	propext, Classical.choice, Quot.sound	Moves.Seen → List Moves.Reading → List (Moves.Seen × List Moves.Reading) → List Moves.Target → Option Nat → Moves.Target	18051570593890647153
 def	Moves.kindAcross	propext, Classical.choice, Quot.sound	(Moves.Seen → Option Moves.AppliedKind → Option Moves.AppliedKind) → Option Nat → Moves.Seen → List Moves.Reading → List (Moves.Seen × List Moves.Reading) → List Moves.Target → Moves.Target	4824121403702065117
@@ -843,9 +843,9 @@ theorem	Moves.acrossWith_extends	propext, Classical.choice, Quot.sound	∀ (keep
 theorem	Moves.across_extends	propext, Classical.choice, Quot.sound	∀ (minor : Bool) (cs : List Moves.Seen) (i : Nat) (k : Moves.AppliedKind), (Moves.appliedIn minor cs)[i]? = some (some k) → (Moves.appliedAcrossIn minor cs)[i]? = some (some (k, 1))
 theorem	Moves.across_extends_loop	propext, Classical.choice, Quot.sound	∀ (minor : Bool) (cs : List Moves.Seen) (i : Nat) (k : Moves.AppliedKind), (Moves.appliedLoopIn minor cs)[i]? = some (some k) → (Moves.appliedAcrossLoopIn minor cs)[i]? = some (some (k, 1))
 theorem	Moves.across_in_major	propext, Classical.choice, Quot.sound	∀ (cs : List Moves.Seen), Moves.appliedAcrossIn false cs = Moves.appliedAcross cs ∧ Moves.appliedAcrossLoopIn false cs = Moves.appliedAcrossLoop cs
-type	Moves.AppliedThrough	propext	Moves.AppliedThrough.step : ∀ {ks : List Moves.Target} {i : Nat} {k : Moves.AppliedKind} {d : Nat}, ks[i]? = some (some (k, d)) → Moves.AppliedThrough ks i (i + d) | Moves.AppliedThrough.trans : ∀ {ks : List Moves.Target} {i j t : Nat}, Moves.AppliedThrough ks i j → Moves.AppliedThrough ks j t → Moves.AppliedThrough ks i t
-def	Moves.Nested	propext	List Moves.Target → Prop	3262226329488673521
-theorem	Moves.appliedThrough_cons	propext, Quot.sound	∀ {ks : List Moves.Target} (x : Moves.Target) {m t : Nat}, Moves.AppliedThrough ks m t → Moves.AppliedThrough (x :: ks) (m + 1) (t + 1)
+type	Moves.AppliedThrough	propext, Classical.choice	Moves.AppliedThrough.step : ∀ {ks : List Moves.Target} {i : Nat} {k : Moves.AppliedKind} {d : Nat}, ks[i]? = some (some (k, d)) → Moves.AppliedThrough ks i (i + d) | Moves.AppliedThrough.trans : ∀ {ks : List Moves.Target} {i j t : Nat}, Moves.AppliedThrough ks i j → Moves.AppliedThrough ks j t → Moves.AppliedThrough ks i t
+def	Moves.Nested	propext, Classical.choice	List Moves.Target → Prop	3262226329488673521
+theorem	Moves.appliedThrough_cons	propext, Classical.choice, Quot.sound	∀ {ks : List Moves.Target} (x : Moves.Target) {m t : Nat}, Moves.AppliedThrough ks m t → Moves.AppliedThrough (x :: ks) (m + 1) (t + 1)
 theorem	Moves.searchAcross_nested	propext, Classical.choice, Quot.sound	∀ (a : Moves.Seen) (ra : List Moves.Reading) (rest : List (Moves.Seen × List Moves.Reading)) (ks : List Moves.Target) (w : Option Nat), Moves.Nested ks → ∀ (f c : Nat) (k : Moves.AppliedKind) (x : Nat), Moves.searchAcross a ra rest ks w f c = some (k, x) → ∃ t, x = t + 1 ∧ c ≤ t ∧ t < rest.length ∧ ∀ (m : Nat), c ≤ m → m < t → Moves.AppliedThrough ks m t
 theorem	Moves.acrossFrom_nested	propext, Classical.choice, Quot.sound	∀ (keep : Moves.Seen → Option Moves.AppliedKind → Option Moves.AppliedKind) (w : Option Nat) (l : List (Moves.Seen × List Moves.Reading)), Moves.Nested (Moves.acrossFrom keep w l)
 theorem	Moves.across_between	propext, Classical.choice, Quot.sound	∀ (keep : Moves.Seen → Option Moves.AppliedKind → Option Moves.AppliedKind) (w : Option Nat) (cs : List Moves.Seen), Moves.Nested (Moves.acrossWith keep w cs)
@@ -862,13 +862,13 @@ def	chordIndex		{α : Type} → [DecidableEq α] → List α → List Nat	120431
 def	stretch		{α : Type} → [DecidableEq α] → List α → List (List _root_.Position)	11598860540652735922
 def	walk		{α : Type} → [DecidableEq α] → α → List α → List α → List (List _root_.Position)	5409580600381217398
 def	positions		{α : Type} → [DecidableEq α] → List α → α → List (List _root_.Position)	12753454951465758043
-theorem	length_rotateLeft	propext, Quot.sound	∀ {α : Type} (l : List α) (n : Nat), (l.rotateLeft n).length = l.length
+theorem	length_rotateLeft	propext, Classical.choice, Quot.sound	∀ {α : Type} (l : List α) (n : Nat), (l.rotateLeft n).length = l.length
 theorem	length_rotateRight	propext	∀ {α : Type} (l : List α) (n : Nat), (l.rotateRight n).length = l.length
 theorem	map_rotateLeft	propext	∀ {α β : Type} (f : α → β) (l : List α) (n : Nat), (List.map f l).rotateLeft n = List.map f (l.rotateLeft n)
 theorem	chordIndexFrom_length	propext	∀ {α : Type} [inst : DecidableEq α] (prev : α) (i : Nat) (s : List α), (chordIndexFrom prev i s).length = s.length
 theorem	stretch_length	propext	∀ {α : Type} [inst : DecidableEq α] (s : List α), (stretch s).length = s.length
-theorem	walk_length	propext, Quot.sound	∀ {α : Type} [inst : DecidableEq α] (home : α) (acc xs : List α), (walk home acc xs).length = acc.length + xs.length
-theorem	positions_length	propext, Quot.sound	∀ {α : Type} [inst : DecidableEq α] (cycle : List α) (home : α), (positions cycle home).length = cycle.length
+theorem	walk_length	propext, Classical.choice, Quot.sound	∀ {α : Type} [inst : DecidableEq α] (home : α) (acc xs : List α), (walk home acc xs).length = acc.length + xs.length
+theorem	positions_length	propext, Classical.choice, Quot.sound	∀ {α : Type} [inst : DecidableEq α] (cycle : List α) (home : α), (positions cycle home).length = cycle.length
 theorem	positions_without_home	propext, Classical.choice, Quot.sound	∀ {α : Type} [inst : DecidableEq α] (cycle : List α) (home : α), ¬home ∈ cycle → positions cycle home = List.map (fun x => []) cycle
 theorem	chordIndexFrom_map	propext, Quot.sound	∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] (f : α → β), (∀ (x y : α), f x = f y → x = y) → ∀ (prev : α) (i : Nat) (s : List α), chordIndexFrom (f prev) i (List.map f s) = chordIndexFrom prev i s
 theorem	stretch_map	propext, Quot.sound	∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] (f : α → β), (∀ (x y : α), f x = f y → x = y) → ∀ (s : List α), stretch (List.map f s) = stretch s
@@ -878,13 +878,13 @@ theorem	positions_transpose	propext, Classical.choice, Quot.sound	∀ (cycle : L
 def	listsOf	propext	Nat → List (List (Fin 4))	7683238728742864853
 def	listsOf3	propext	Nat → List (List (Fin 4))	16022456149009473901
 def	smallCycles	propext	List (List (Fin 4))	8740974814788825658
-def	swapEnds	propext	List _root_.Position → List _root_.Position	4303579811522914437
+def	swapEnds	propext, Classical.choice	List _root_.Position → List _root_.Position	4303579811522914437
 def	ends		List _root_.Position → List _root_.Position	13151216028404402151
 theorem	home_exactly	propext	∀ (c : List (Fin 4)),   c ∈ smallCycles →     ∀ (h : Fin 4),       (((positions c h).zip c).all fun x =>           match x with           | (p, x) => if x = h then p == [Position.home] else !p.contains Position.home) =         true
-theorem	out_after_home_in_before	propext	∀ (c : List (Fin 4)),   c ∈ smallCycles →     ∀ (h : Fin 4),       ((List.range c.length).all fun i =>           have n := c.length;           have p := positions c h;           have j := (i + 1) % n;           (!decide (c[i]! = h ∧ c[j]! ≠ h) || p[j]!.contains Position.outgoing) && (!decide (c[j]! = h ∧ c[i]! ≠ h) || p[i]!.contains Position.incoming)) =         true
+theorem	out_after_home_in_before	propext, Classical.choice	∀ (c : List (Fin 4)),   c ∈ smallCycles →     ∀ (h : Fin 4),       ((List.range c.length).all fun i =>           have n := c.length;           have p := positions c h;           have j := (i + 1) % n;           (!decide (c[i]! = h ∧ c[j]! ≠ h) || p[j]!.contains Position.outgoing) && (!decide (c[j]! = h ∧ c[i]! ≠ h) || p[i]!.contains Position.incoming)) =         true
 theorem	every_chord_placed	propext, Classical.choice, Quot.sound	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), (!c.contains h || (positions c h).all fun x => decide (x ≠ [])) = true
 theorem	positions_rotate	propext	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), ((List.range c.length).all fun r => decide (positions (c.rotateLeft r) h = (positions c h).rotateLeft r)) = true
-theorem	positions_reverse	propext	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), List.map ends (positions c.reverse h) = List.map swapEnds (positions c h).reverse
+theorem	positions_reverse	propext, Classical.choice	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), List.map ends (positions c.reverse h) = List.map swapEnds (positions c h).reverse
 theorem	positions_reverse_medial	propext	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), List.map (fun x => x == [Position.medial]) (positions c.reverse h) = List.map (fun x => x == [Position.medial]) (positions c h).reverse
 theorem	held_chord	propext	∀ (c : List (Fin 4)), c ∈ smallCycles → ∀ (h : Fin 4), ((List.range c.length).all fun i => decide (positions (List.take (i + 1) c ++ List.drop i c) h = List.take (i + 1) (positions c h) ++ List.drop i (positions c h))) = true
 theorem	vamps	propext	positions [0, 9, 2, 7] 0 = [[Position.home], [Position.outgoing], [Position.medial], [Position.incoming]] ∧ positions [0, 9, 5, 7] 0 = [[Position.home], [Position.outgoing], [Position.medial], [Position.incoming]]
@@ -913,24 +913,24 @@ def	augs	propext	List Aug	12216575118560008803
 def	augNotes	propext	Aug → List PC	17233283750773533706
 def	augOf	propext, Classical.choice, Quot.sound	PC → Aug	14930000659323716398
 def	Trichord		Type	17333171852842644834
-def	Trichord.notes	propext	Trichord → List PC	11593567841174027360
+def	Trichord.notes	propext, Classical.choice	Trichord → List PC	11593567841174027360
 def	dance	propext	List Trichord	293649708429721774
 theorem	mem_dance	propext, Classical.choice, Quot.sound	∀ (c : Trichord), c ∈ dance
-def	orders3	propext	List PC → List (List PC)	8899417845449278559
+def	orders3	propext, Classical.choice	List PC → List (List PC)	8899417845449278559
 def	movesPaired		List PC → List PC → Nat	5175554697736376508
-def	halfSteps	propext	Trichord → Trichord → Nat	473366707956107302
-theorem	halfSteps_symm	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → halfSteps a b = halfSteps b a
-theorem	halfSteps_eq_zero	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (halfSteps a b = 0 ↔ a = b)
-theorem	halfSteps_triangle	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → ∀ (c : Trichord), c ∈ dance → halfSteps a c ≤ halfSteps a b + halfSteps b c
-theorem	flip_costs	propext	∀ (r : PC) (m : Bool), halfSteps (Sum.inl (r, m)) (Sum.inl (P (r, m))) = 1 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (L (r, m))) = 1 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (R (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (S (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (N (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (H (r, m))) = 3
-theorem	halfSteps_le_six	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → halfSteps a b ≤ 6
-theorem	farthest_from_C	propext	List.filter (fun t => halfSteps (Sum.inl (0, true)) (Sum.inl t) == 6) triads = [(2, true), (6, true), (10, true)] ∧ List.map (fun t => halfSteps (Sum.inl (0, true)) (Sum.inl t)) triads = [0, 1, 3, 2, 6, 5, 3, 4, 2, 1, 3, 2, 6, 5, 3, 4, 2, 3, 3, 2, 6, 5, 3, 4]
-def	region	propext	Aug → List Triad	16279480195815119685
+def	halfSteps	propext, Classical.choice	Trichord → Trichord → Nat	473366707956107302
+theorem	halfSteps_symm	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → halfSteps a b = halfSteps b a
+theorem	halfSteps_eq_zero	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (halfSteps a b = 0 ↔ a = b)
+theorem	halfSteps_triangle	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → ∀ (c : Trichord), c ∈ dance → halfSteps a c ≤ halfSteps a b + halfSteps b c
+theorem	flip_costs	propext, Classical.choice	∀ (r : PC) (m : Bool), halfSteps (Sum.inl (r, m)) (Sum.inl (P (r, m))) = 1 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (L (r, m))) = 1 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (R (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (S (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (N (r, m))) = 2 ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (H (r, m))) = 3
+theorem	halfSteps_le_six	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → halfSteps a b ≤ 6
+theorem	farthest_from_C	propext, Classical.choice	List.filter (fun t => halfSteps (Sum.inl (0, true)) (Sum.inl t) == 6) triads = [(2, true), (6, true), (10, true)] ∧ List.map (fun t => halfSteps (Sum.inl (0, true)) (Sum.inl t)) triads = [0, 1, 3, 2, 6, 5, 3, 4, 2, 1, 3, 2, 6, 5, 3, 4, 2, 3, 3, 2, 6, 5, 3, 4]
+def	region	propext, Classical.choice	Aug → List Triad	16279480195815119685
 def	regionOf	propext, Classical.choice, Quot.sound	Triad → Aug	11095461586813407391
-def	moveOne	propext	Aug → Nat → PC → List PC	14064368849967617688
+def	moveOne	propext, Classical.choice	Aug → Nat → PC → List PC	14064368849967617688
 theorem	region_by_one_note	propext, Classical.choice, Quot.sound	∀ (a : Aug),   have lowered := List.map (fun i => Pads.triadOf (moveOne a i 11)) [0, 1, 2];   have raised := List.map (fun i => Pads.triadOf (moveOne a i 1)) [0, 1, 2];   (lowered.all fun o => Option.any (fun x => x.snd) o) = true ∧ (raised.all fun o => Option.any (fun x => !x.snd) o) = true ∧ (List.filterMap id (lowered ++ raised)).Nodup ∧ (region a).length = 6 ∧ (List.filterMap id (lowered ++ raised)).all (region a).contains = true
-theorem	region_C	propext	region 0 = [(0, true), (1, false), (4, true), (5, false), (8, true), (9, false)]
-theorem	regions_split	propext	List.map (fun a => (region a).length) augs = [6, 6, 6, 6] ∧ (List.flatMap region augs).Nodup ∧ (List.flatMap region augs).length = 24 ∧ (augs.all fun a => (List.filter (fun x => x.snd) (region a)).length == 3) = true
+theorem	region_C	propext, Classical.choice	region 0 = [(0, true), (1, false), (4, true), (5, false), (8, true), (9, false)]
+theorem	regions_split	propext, Classical.choice	List.map (fun a => (region a).length) augs = [6, 6, 6, 6] ∧ (List.flatMap region augs).Nodup ∧ (List.flatMap region augs).length = 24 ∧ (augs.all fun a => (List.filter (fun x => x.snd) (region a)).length == 3) = true
 theorem	regionOf_mem	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), (r, m) ∈ region (regionOf (r, m))
 theorem	RSN_through_the_hub	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), regionOf (R (r, m)) = regionOf (r, m) ∧ regionOf (S (r, m)) = regionOf (r, m) ∧ regionOf (N (r, m)) = regionOf (r, m) ∧ halfSteps (Sum.inl (r, m)) (Sum.inr (regionOf (r, m))) = 1
 theorem	PLH_leave	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), regionOf (P (r, m)) ≠ regionOf (r, m) ∧ regionOf (L (r, m)) ≠ regionOf (r, m) ∧ regionOf (H (r, m)) ≠ regionOf (r, m)
@@ -940,18 +940,18 @@ def	ring	propext, Classical.choice, Quot.sound	List (Aug × List Triad)	26088247
 def	sameTriads	propext, Classical.choice, Quot.sound	List Triad → List Triad → Bool	11070930042548413574
 theorem	ring_order	propext, Classical.choice, Quot.sound	List.map (fun x => x.fst) ring = [0, 3, 2, 1] ∧ Option.map (fun x => x.fst) (ringFrom 0 5).getLast? = some 0
 theorem	ring_joins	propext, Classical.choice, Quot.sound	∀ (k : Fin 4), sameTriads (List.filter (fun x => x.snd) (ring.getD ↑k (0, [])).snd) (List.filter (fun x => x.snd) (region (ring.getD ↑k (0, [])).fst)) = true ∧ sameTriads (List.filter (fun x => !x.snd) (ring.getD ↑k (0, [])).snd) (List.filter (fun x => !x.snd) (region (ring.getD ((↑k + 1) % 4) (0, [])).fst)) = true ∧ (ring.getD ↑k (0, [])).snd.length = 6
-def	adjacent	propext	Trichord → Trichord → Bool	8653710323005736443
-def	neighbours	propext	Trichord → List Trichord	4016997935455622588
+def	adjacent	propext, Classical.choice	Trichord → Trichord → Bool	8653710323005736443
+def	neighbours	propext, Classical.choice	Trichord → List Trichord	4016997935455622588
 theorem	triad_neighbours	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), (neighbours (Sum.inl (r, m))).length = 3 ∧ (neighbours (Sum.inl (r, m))).contains (Sum.inl (P (r, m))) = true ∧ (neighbours (Sum.inl (r, m))).contains (Sum.inl (L (r, m))) = true ∧ (neighbours (Sum.inl (r, m))).contains (Sum.inr (regionOf (r, m))) = true
-theorem	aug_neighbours	propext	∀ (a : Aug), neighbours (Sum.inr a) = List.map Sum.inl (region a)
-theorem	dance_lines	propext	(List.map (fun c => (neighbours c).length) dance).sum = 2 * 48
-def	isWalk	propext	List Trichord → Bool	14128652970411835770
+theorem	aug_neighbours	propext, Classical.choice	∀ (a : Aug), neighbours (Sum.inr a) = List.map Sum.inl (region a)
+theorem	dance_lines	propext, Classical.choice	(List.map (fun c => (neighbours c).length) dance).sum = 2 * 48
+def	isWalk	propext, Classical.choice	List Trichord → Bool	14128652970411835770
 theorem	walk_at_least	propext, Classical.choice, Quot.sound	∀ (a : Trichord) (w : List Trichord), isWalk (a :: w) = true → halfSteps a ((a :: w).getLast ⋯) ≤ w.length
-def	danceStep	propext	Trichord → Trichord → Trichord	9939746460974663073
-def	dancePath	propext	Trichord → Trichord → List Trichord	12474785447957322438
-theorem	dancePath_walks	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (dancePath a b).head? = some a ∧ (dancePath a b).getLast? = some b ∧ isWalk (dancePath a b) = true ∧ (dancePath a b).length = halfSteps a b + 1
-theorem	dancePath_C_D	propext	dancePath (Sum.inl (0, true)) (Sum.inl (2, true)) = [Sum.inl (0, true), Sum.inl (0, false), Sum.inr 3, Sum.inl (3, true), Sum.inl (3, false), Sum.inr 2, Sum.inl (2, true)]
-def	Op.walkWord	propext	List Op → Triad → Nat → Triad	18429936452781993077
+def	danceStep	propext, Classical.choice	Trichord → Trichord → Trichord	9939746460974663073
+def	dancePath	propext, Classical.choice	Trichord → Trichord → List Trichord	12474785447957322438
+theorem	dancePath_walks	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (dancePath a b).head? = some a ∧ (dancePath a b).getLast? = some b ∧ isWalk (dancePath a b) = true ∧ (dancePath a b).length = halfSteps a b + 1
+theorem	dancePath_C_D	propext, Classical.choice	dancePath (Sum.inl (0, true)) (Sum.inl (2, true)) = [Sum.inl (0, true), Sum.inl (0, false), Sum.inr 3, Sum.inl (3, true), Sum.inl (3, false), Sum.inr 2, Sum.inl (2, true)]
+def	Op.walkWord	propext, Classical.choice	List Op → Triad → Nat → Triad	18429936452781993077
 def	wordCycleLength	propext, Classical.choice, Quot.sound	List Op → Triad → Nat	5773586040258426049
 def	Op.wordCycle	propext, Classical.choice, Quot.sound	List Op → Triad → List Triad	17235770878509109933
 def	flipOrders		List (List Op)	17371212985849087755
@@ -967,7 +967,7 @@ theorem	H_grade_3	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool),
 def	Pads.samePCs	propext, Classical.choice, Quot.sound	List PC → List PC → Bool	11070930042548413574
 def	Pads.regionOffsets		List (List Pads.Step)	16939775508140101648
 def	Pads.regionTriangles		Pads.Step → List (List Pads.Step)	3200841042888750885
-theorem	Pads.moved_pcs	propext, Quot.sound	∀ (a b : Int) (ds : List Pads.Step), List.map (fun p => Pads.pcOf (Pads.tonnetzPad p.fst p.snd)) (List.map (fun d => (a + d.fst, b + d.snd)) ds) = List.map (fun d => Pads.pcOf (Pads.tonnetzPad a b) + Pads.pcOf (Pads.tonnetzPad d.fst d.snd)) ds
+theorem	Pads.moved_pcs	propext, Classical.choice, Quot.sound	∀ (a b : Int) (ds : List Pads.Step), List.map (fun p => Pads.pcOf (Pads.tonnetzPad p.fst p.snd)) (List.map (fun d => (a + d.fst, b + d.snd)) ds) = List.map (fun d => Pads.pcOf (Pads.tonnetzPad a b) + Pads.pcOf (Pads.tonnetzPad d.fst d.snd)) ds
 theorem	Pads.tonnetz_line_is_augmented	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.samePCs (List.map (fun p => Pads.pcOf (Pads.tonnetzPad p.fst p.snd)) (List.map (fun d => (a + d.fst, b + d.snd)) [(0, 0), (1, 0), (2, 0)])) (augNotes (augOf (Pads.pcOf (Pads.tonnetzPad a b)))) = true
 def	Pads.tonnetzChord	propext, Classical.choice, Quot.sound	List Pads.Step → Option Triad	6505212992113434775
 theorem	Pads.regionTriangles_pcs	propext, Classical.choice, Quot.sound	∀ (a b : Int), List.map Pads.tonnetzChord (Pads.regionTriangles (a, b)) = List.map (fun ds => Pads.triadOf (List.map (fun d => Pads.pcOf (Pads.tonnetzPad a b) + Pads.pcOf (Pads.tonnetzPad d.fst d.snd)) ds)) Pads.regionOffsets
@@ -984,7 +984,7 @@ type	Variations.VarRule		Variations.VarRule.appliedV7 : Variations.VarRule | Var
 def	Variations.VarRule.all		List Variations.VarRule	17602836024265177223
 def	Variations.VarRule.id		Variations.VarRule → String	8145516608748706404
 type	Variations.VarGroup		Variations.VarGroup.adding : Variations.VarGroup | Variations.VarGroup.replacing : Variations.VarGroup | Variations.VarGroup.rotating : Variations.VarGroup
-def	Variations.VarRule.group	propext	Variations.VarRule → Variations.VarGroup	15484801671103570447
+def	Variations.VarRule.group	propext, Classical.choice	Variations.VarRule → Variations.VarGroup	15484801671103570447
 type	Variations.VarOption		Variations.VarOption.mk : Variations.VarRule → Nat → List Moves.MoveChord → Variations.VarOption
 def	Variations.instDecidableEqVarOption.decEq		(x x_1 : Variations.VarOption) → Decidable (x = x_1)	11022372447842317969
 def	Variations.famOf	propext, Classical.choice, Quot.sound	Moves.MoveChord → Option Moves.Family	4116306572815750563
@@ -994,8 +994,8 @@ def	Variations.seenOf	propext	Moves.MoveChord → Moves.Seen	6837132305526751610
 def	Variations.vOf	propext, Classical.choice, Quot.sound	Moves.MoveChord → Option Moves.MoveChord → Bool	4584814917889955994
 def	Variations.vBefore	propext, Classical.choice, Quot.sound	Option Moves.MoveChord → Moves.MoveChord → Bool	9400134798582830768
 def	Variations.heldBass	propext, Classical.choice, Quot.sound	Moves.MoveChord → Moves.Quality → Option PC	2761347291763096208
-def	Variations.minorOf	propext	Moves.Quality → Option Moves.Quality	4714099439163014789
-def	Variations.majorOf	propext	Moves.Quality → Option Moves.Quality	7944472262413069976
+def	Variations.minorOf	propext, Classical.choice	Moves.Quality → Option Moves.Quality	4714099439163014789
+def	Variations.majorOf	propext, Classical.choice	Moves.Quality → Option Moves.Quality	7944472262413069976
 def	Variations.mixture	propext, Classical.choice, Quot.sound	PC → Moves.Quality → Option Moves.Quality	6192514585060115221
 def	Variations.diatonic	propext	List (PC × Moves.Quality × Moves.Quality)	14576147920896833986
 def	Variations.diatonicFifthOf	propext, Classical.choice, Quot.sound	PC → Option PC	1222156198478245069
@@ -1004,13 +1004,13 @@ def	Variations.seventhOf	propext	Moves.MoveChord → Bool	7671269208653836998
 def	Variations.gives	propext, Classical.choice, Quot.sound	Variations.VarRule → Bool → Moves.MoveChord → Option Moves.MoveChord → Option Moves.MoveChord → Option (List Moves.MoveChord)	10726915799994894879
 def	Variations.other	propext, Classical.choice, Quot.sound	Variations.VarRule → Bool → Moves.MoveChord → Option Moves.MoveChord → Option Moves.MoveChord → Option (List Moves.MoveChord)	18067398750056055741
 def	Variations.forms	propext, Classical.choice, Quot.sound	Variations.VarRule → Bool → Moves.MoveChord → Option Moves.MoveChord → Option Moves.MoveChord → List (List Moves.MoveChord)	13062352790697241655
-def	Variations.around	propext	List Moves.MoveChord → Nat → Bool → Option Moves.MoveChord × Option Moves.MoveChord	8049669189485709658
-def	Variations.playedTwice	propext	Variations.VarRule → List Moves.MoveChord → Option Moves.MoveChord → Option Moves.MoveChord → Bool	16235506879601446919
-def	Variations.sameAdding	propext	Variations.VarOption → Variations.VarOption → Bool	16503508621208443248
-def	Variations.firstOnly	propext	List Variations.VarOption → List Variations.VarOption	1660066178244294637
+def	Variations.around	propext, Classical.choice	List Moves.MoveChord → Nat → Bool → Option Moves.MoveChord × Option Moves.MoveChord	8049669189485709658
+def	Variations.playedTwice	propext, Classical.choice	Variations.VarRule → List Moves.MoveChord → Option Moves.MoveChord → Option Moves.MoveChord → Bool	16235506879601446919
+def	Variations.sameAdding	propext, Classical.choice	Variations.VarOption → Variations.VarOption → Bool	16503508621208443248
+def	Variations.firstOnly	propext, Classical.choice	List Variations.VarOption → List Variations.VarOption	1660066178244294637
 def	Variations.allOptions	propext, Classical.choice, Quot.sound	Bool → Bool → List Moves.MoveChord → List Variations.VarOption	12806844769968134790
 def	Variations.varOptions	propext, Classical.choice, Quot.sound	Bool → Bool → List Moves.MoveChord → List Variations.VarOption	14336549635228267693
-def	Variations.varApply	propext	List Moves.MoveChord → Variations.VarOption → List Moves.MoveChord × List Nat	16848597537217485175
+def	Variations.varApply	propext, Classical.choice	List Moves.MoveChord → Variations.VarOption → List Moves.MoveChord × List Nat	16848597537217485175
 def	Variations.onOne	propext, Classical.choice, Quot.sound	Variations.VarRule → Bool → PC → Moves.Quality → Option (List Moves.MoveChord)	14224605126911119154
 def	Variations.dominantQualities	propext, Classical.choice, Quot.sound	List Moves.Quality	16561420207114977135
 def	Variations.iiVTargets	propext, Classical.choice, Quot.sound	List Moves.Quality	4901313763171726043
@@ -1028,14 +1028,14 @@ theorem	Variations.mixture_moves	propext, Classical.choice, Quot.sound	List.map 
 theorem	Variations.common_tone_steps	propext, Classical.choice, Quot.sound	∀ (x : PC), ((List.filter (fun q => Moves.family q.tones == some Moves.Family.major || Moves.family q.tones == some Moves.Family.dominant) Moves.Quality.every).all fun q => Variations.gives Variations.VarRule.commonToneDim7 false { root := x, quality := q } none none == some [{ root := x, quality := Moves.Quality.dim7 }] && (Variations.notesOf { root := x, quality := Moves.Quality.dim7 }).contains x && (Variations.notesOf { root := x, quality := Moves.Quality.dim7 }).all fun n => n == x || (Variations.notesOf { root := x, quality := q }).any fun t => t - n == 1 || t - n == 2 || n - t == 1 || n - t == 2) = true
 def	Variations.rotateOne		{α : Type} → List α → List α	9188318045097049621
 def	Variations.turns		{α : Type} → Nat → List α → List α	6308935176291092231
-theorem	Variations.turns_eq	propext, Quot.sound	∀ {α : Type} (k : Nat) (l : List α), k ≤ l.length → Variations.turns k l = List.drop k l ++ List.take k l
-theorem	Variations.rotation_turns	propext, Quot.sound	∀ (cs : List Moves.MoveChord) (k : Nat), k ≤ cs.length → (Variations.varApply cs { rule := Variations.VarRule.rotation, place := k, gives := [] }).fst = Variations.turns k cs
-theorem	Variations.turns_length	propext, Quot.sound	∀ {α : Type} (l : List α), Variations.turns l.length l = l
+theorem	Variations.turns_eq	propext, Classical.choice, Quot.sound	∀ {α : Type} (k : Nat) (l : List α), k ≤ l.length → Variations.turns k l = List.drop k l ++ List.take k l
+theorem	Variations.rotation_turns	propext, Classical.choice, Quot.sound	∀ (cs : List Moves.MoveChord) (k : Nat), k ≤ cs.length → (Variations.varApply cs { rule := Variations.VarRule.rotation, place := k, gives := [] }).fst = Variations.turns k cs
+theorem	Variations.turns_length	propext, Classical.choice, Quot.sound	∀ {α : Type} (l : List α), Variations.turns l.length l = l
 def	Variations.turnsWith	propext, Classical.choice, Quot.sound	Nat → List Moves.MoveChord → Bool	16164426520068489020
 theorem	Variations.loop_rotation_examples	propext, Classical.choice, Quot.sound	([[{ root := 0, quality := Moves.Quality.maj }, { root := 9, quality := Moves.Quality.min }, { root := 5, quality := Moves.Quality.maj }, { root := 7, quality := Moves.Quality.maj }], [{ root := 2, quality := Moves.Quality.m7 }, { root := 7, quality := Moves.Quality.dom7 }, { root := 0, quality := Moves.Quality.maj7 }, { root := 9, quality := Moves.Quality.dom7 }], [{ root := 0, quality := Moves.Quality.maj7 }, { root := 8, quality := Moves.Quality.dom7 }, { root := 7, quality := Moves.Quality.m7 }, { root := 6, quality := Moves.Quality.dom7 }, { root := 5, quality := Moves.Quality.maj7 }, { root := 5, quality := Moves.Quality.m7 }, { root := 10, quality := Moves.Quality.dom7 }], [{ root := 0, quality := Moves.Quality.maj }, { root := 2, quality := Moves.Quality.m7 }, { root := 7, quality := Moves.Quality.dom7 }]].all fun cs => (List.range cs.length).all fun k => Variations.turnsWith k cs) = true ∧ Moves.appliedLoop (Moves.chartOf [{ root := 0, quality := Moves.Quality.maj }, { root := 7, quality := Moves.Quality.maj }, { root := 0, quality := Moves.Quality.maj }]) = [none, some Moves.AppliedKind.dominant, none] ∧ Moves.appliedLoop (Moves.chartOf (Variations.turns 1 [{ root := 0, quality := Moves.Quality.maj }, { root := 7, quality := Moves.Quality.maj }, { root := 0, quality := Moves.Quality.maj }])) = [some Moves.AppliedKind.dominant, none]
 theorem	Variations.interrupted_shares_two	propext, Classical.choice, Quot.sound	(([Moves.Quality.maj, Moves.Quality.maj7, Moves.Quality.maj9].all fun q =>       match Variations.gives Variations.VarRule.interrupted false { root := 0, quality := q } (some { root := 7, quality := Moves.Quality.dom7 }) none with       | some [g] => g.root == 9 && decide ((List.filter (Variations.notesOf { root := 0, quality := q }).contains (Variations.notesOf g)).length ≥ 2)       | x => false) &&     decide       (([Moves.Quality.min, Moves.Quality.m7, Moves.Quality.m9].all fun q =>           match Variations.gives Variations.VarRule.interrupted true { root := Moves.minorHome, quality := q } (some { root := 4, quality := Moves.Quality.dom7 }) none with           | some [g] => g.root == 5 && decide ((List.filter (Variations.notesOf { root := Moves.minorHome, quality := q }).contains (Variations.notesOf g)).length ≥ 2)           | x => false) =         true)) =   true
 theorem	Variations.variation_examples	propext, Classical.choice, Quot.sound	List.map (fun x => x.rule.id) (Variations.varOptions false false [{ root := 5, quality := Moves.Quality.maj }]) = ["applied-v7", "ii-v", "ii-v", "diatonic-fifth", "plagal", "leading-tone-before", "common-tone-dim7", "mode-mixture"] ∧ List.filter (fun x => x.place == 0) (Variations.varOptions false false [{ root := 7, quality := Moves.Quality.dom7 }, { root := 0, quality := Moves.Quality.maj }]) = [{ rule := Variations.VarRule.appliedV7, place := 0, gives := [{ root := 2, quality := Moves.Quality.dom7 }] }, { rule := Variations.VarRule.iiV, place := 0, gives := [{ root := 9, quality := Moves.Quality.m7 }, { root := 2, quality := Moves.Quality.dom7 }] }, { rule := Variations.VarRule.iiV, place := 0, gives := [{ root := 9, quality := Moves.Quality.m7b5 }, { root := 2, quality := Moves.Quality.dom7 }] }, { rule := Variations.VarRule.appliedIi, place := 0, gives := [{ root := 2, quality := Moves.Quality.m7 }] }, { rule := Variations.VarRule.appliedIi, place := 0, gives := [{ root := 2, quality := Moves.Quality.m7b5 }] }, { rule := Variations.VarRule.plagal, place := 0, gives := [{ root := 0, quality := Moves.Quality.maj7 }] }, { rule := Variations.VarRule.leadingToneBefore, place := 0, gives := [{ root := 6, quality := Moves.Quality.dim7 }] }, { rule := Variations.VarRule.ivBeforeV, place := 0, gives := [{ root := 5, quality := Moves.Quality.maj7 }] }, { rule := Variations.VarRule.flatViBeforeV, place := 0, gives := [{ root := 8, quality := Moves.Quality.maj7 }] }, { rule := Variations.VarRule.commonToneDim7, place := 0, gives := [{ root := 7, quality := Moves.Quality.dim7 }] }, { rule := Variations.VarRule.tritone, place := 0, gives := [{ root := 1, quality := Moves.Quality.dom7 }] }, { rule := Variations.VarRule.modeMixture, place := 0, gives := [{ root := 7, quality := Moves.Quality.dom7b9 }] }, { rule := Variations.VarRule.leadingTone, place := 0, gives := [{ root := 11, quality := Moves.Quality.dim7 }] }, { rule := Variations.VarRule.flatViiForV, place := 0, gives := [{ root := 10, quality := Moves.Quality.dom7 }] }, { rule := Variations.VarRule.eleven, place := 0, gives := [{ root := 2, quality := Moves.Quality.m7, bass := some 7 }] }] ∧ (Variations.varApply [{ root := 0, quality := Moves.Quality.maj }, { root := 9, quality := Moves.Quality.min }, { root := 5, quality := Moves.Quality.maj }, { root := 7, quality := Moves.Quality.maj }] { rule := Variations.VarRule.iiForIv, place := 2, gives := [{ root := 2, quality := Moves.Quality.min }] }).fst = [{ root := 0, quality := Moves.Quality.maj }, { root := 9, quality := Moves.Quality.min }, { root := 2, quality := Moves.Quality.min }, { root := 7, quality := Moves.Quality.maj }] ∧ ((Variations.varOptions false true [{ root := 0, quality := Moves.Quality.maj }, { root := 9, quality := Moves.Quality.min }, { root := 5, quality := Moves.Quality.maj }, { root := 7, quality := Moves.Quality.maj }]).any fun x => x.rule == Variations.VarRule.interrupted) = false ∧ ((Variations.varOptions false false [{ root := 7, quality := Moves.Quality.maj }, { root := 0, quality := Moves.Quality.maj }]).any fun x => x.rule == Variations.VarRule.interrupted) = true ∧ List.map (fun x => x.gives) (List.filter (fun o => o.place == 0 && (o.rule == Variations.VarRule.appliedV7 || o.rule == Variations.VarRule.iiV)) (Variations.varOptions false false [{ root := 2, quality := Moves.Quality.m7 }, { root := 7, quality := Moves.Quality.dom7 }, { root := 0, quality := Moves.Quality.maj7 }])) = [[{ root := 9, quality := Moves.Quality.dom7 }], [{ root := 4, quality := Moves.Quality.m7b5 }, { root := 9, quality := Moves.Quality.dom7 }], [{ root := 4, quality := Moves.Quality.m7 }, { root := 9, quality := Moves.Quality.dom7 }]] ∧ List.map (fun x => x.gives) (List.filter (fun o => o.place == 0 && o.rule == Variations.VarRule.appliedIi) (Variations.varOptions false false [{ root := 9, quality := Moves.Quality.dom7 }, { root := 2, quality := Moves.Quality.m7 }, { root := 7, quality := Moves.Quality.dom7 }, { root := 0, quality := Moves.Quality.maj7 }])) = [[{ root := 4, quality := Moves.Quality.m7b5 }], [{ root := 4, quality := Moves.Quality.m7 }]] ∧ List.filter (fun x => x.rule == Variations.VarRule.diatonicFifth) (Variations.varOptions false false [{ root := 7, quality := Moves.Quality.dom7 }]) = [] ∧ List.map (fun x => x.gives) (List.filter (fun x => x.rule == Variations.VarRule.diatonicFifth) (Variations.allOptions false false [{ root := 7, quality := Moves.Quality.dom7 }])) = [[{ root := 2, quality := Moves.Quality.m7 }]]
-theorem	Variations.mem_firstOnly	propext	∀ (os : List Variations.VarOption) (o : Variations.VarOption), o ∈ Variations.firstOnly os → o ∈ os
+theorem	Variations.mem_firstOnly	propext, Classical.choice	∀ (os : List Variations.VarOption) (o : Variations.VarOption), o ∈ Variations.firstOnly os → o ∈ os
 theorem	Variations.options_never_twice	propext, Classical.choice, Quot.sound	∀ (minor loop : Bool) (cs : List Moves.MoveChord) (o : Variations.VarOption), o ∈ Variations.varOptions minor loop cs → Variations.playedTwice o.rule o.gives (Variations.around cs o.place loop).fst (Variations.around cs o.place loop).snd = false
 def	Variations.onOneOther	propext, Classical.choice, Quot.sound	Variations.VarRule → Bool → PC → Moves.Quality → Option (List Moves.MoveChord)	9506525502768016717
 theorem	Variations.other_reads_back	propext, Classical.choice, Quot.sound	∀ (x : PC), ((Variations.dominantQualities.all fun q => Option.map (Moves.applied ∘ Moves.chartOf) (Variations.onOneOther Variations.VarRule.appliedIi false x q) == some [some Moves.AppliedKind.ii, none]) && decide ((Variations.iiVTargets.all fun q => Option.map (Moves.applied ∘ Moves.chartOf) (Variations.onOneOther Variations.VarRule.iiV false x q) == some [some Moves.AppliedKind.ii, some Moves.AppliedKind.dominant, none]) = true)) = true
@@ -1051,9 +1051,9 @@ theorem	RPrime_only_chains	propext, Classical.choice, Quot.sound	List.filter (is
 theorem	RPrime_involution	propext	∀ (r : PC) (m : Bool), RPrime (RPrime (r, m)) = (r, m)
 theorem	RPrime_changes_mode	propext	∀ (r : PC) (m : Bool), (RPrime (r, m)).snd = !m
 theorem	RPrime_keeps	propext, Classical.choice, Quot.sound	∀ (r : PC), held (r, true) (RPrime (r, true)) = [r + 7] ∧ held (r, false) (RPrime (r, false)) = [r]
-theorem	RPrime_half_steps	propext	∀ (r : PC) (m : Bool), halfSteps (Sum.inl (r, m)) (Sum.inl (RPrime (r, m))) = 4
+theorem	RPrime_half_steps	propext, Classical.choice	∀ (r : PC) (m : Bool), halfSteps (Sum.inl (r, m)) (Sum.inl (RPrime (r, m))) = 4
 theorem	RPrime_leaves_region	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), regionOf (RPrime (r, m)) ≠ regionOf (r, m)
-def	mirrorAt	propext	PC → Triad → List PC	8166134993405537121
+def	mirrorAt	propext, Classical.choice	PC → Triad → List PC	8166134993405537121
 theorem	corners_are_mirrors	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), Pads.samePCs (mirrorAt ((notes (r, m)).getD 0 0) (r, m)) (notes ((if m = true then N else RPrime) (r, m))) = true ∧ Pads.samePCs (mirrorAt ((notes (r, m)).getD 1 0) (r, m)) (notes (S (r, m))) = true ∧ Pads.samePCs (mirrorAt ((notes (r, m)).getD 2 0) (r, m)) (notes ((if m = true then RPrime else N) (r, m))) = true
 type	ShareName		ShareName.flip : Op → ShareName | ShareName.N : ShareName | ShareName.S : ShareName | ShareName.RPrime : ShareName | ShareName.two : Op → Op → ShareName
 def	instDecidableEqShareName.decEq		(x x_1 : ShareName) → Decidable (x = x_1)	15140764550380176802
@@ -1070,9 +1070,9 @@ theorem	sharing_complete	propext, Classical.choice, Quot.sound	∀ (t : Triad), 
 theorem	sharing_names	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), ((sharing (r, m)).all fun s => s.name.move (r, m) == s.triad) = true ∧ (List.map (fun x => x.name) (sharing (r, m))).Nodup ∧ (shareNames.all fun n => (sharing (r, m)).any fun x => x.name == n) = true
 theorem	sharing_symm	propext, Classical.choice, Quot.sound	∀ (t : Triad), t ∈ triads → ∀ (u : Triad), u ∈ triads → ((sharing t).any fun x => x.triad == u) = (sharing u).any fun x => x.triad == t
 theorem	H_not_sharing	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), ((sharing (r, m)).all fun x => x.triad != H (r, m)) = true
-def	everyNoteHalfStep	propext	Triad → Triad → Bool	8430415444553773802
-def	allHalfSteps	propext	Triad → List Triad	3501183277763495295
-theorem	allHalfSteps_C	propext	allHalfSteps (0, true) = [(1, true), (8, false), (11, true)]
+def	everyNoteHalfStep	propext, Classical.choice	Triad → Triad → Bool	8430415444553773802
+def	allHalfSteps	propext, Classical.choice	Triad → List Triad	3501183277763495295
+theorem	allHalfSteps_C	propext, Classical.choice	allHalfSteps (0, true) = [(1, true), (8, false), (11, true)]
 theorem	all_half_steps_three	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), sameTriads (allHalfSteps (r, m)) [(r + 1, m), (r + 11, m), H (r, m)] = true ∧ (allHalfSteps (r, m)).length = 3 ∧ List.filter (fun x => x.snd != m) (allHalfSteps (r, m)) = [H (r, m)] ∧ allHalfSteps (r, m) = List.filter (fun u => common (r, m) u == 0 && halfSteps (Sum.inl (r, m)) (Sum.inl u) == 3) triads
 def	faces	propext, Classical.choice, Quot.sound	Triad → List Trichord	15677828735432496909
 def	joined	propext, Classical.choice, Quot.sound	PC → PC → Triad → Bool	2979670428112415255
@@ -1082,12 +1082,12 @@ theorem	faces_eight	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool
 theorem	one_opposite	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool) (x : PC), x ∈ Symmetric.cycleNotes Op.P Op.L (r, m) → (List.filter (fun x_1 => joined x x_1 (r, m)) (Symmetric.cycleNotes Op.P Op.L (r, m))).length = 4 ∧ List.filter (fun y => y != x && !joined x y (r, m)) (Symmetric.cycleNotes Op.P Op.L (r, m)) = [opposite x (r, m)] ∧ List.filter (fun y => shortestDistance x y == 1) (Symmetric.cycleNotes Op.P Op.L (r, m)) = [opposite x (r, m)] ∧ opposite (opposite x (r, m)) (r, m) = x
 theorem	faces_pick_one	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool) (f : Trichord), f ∈ faces (r, m) → ∀ (x : PC), x ∈ notes (r, m) → (f.notes.contains x != f.notes.contains (opposite x (r, m))) = true
 theorem	H_through_centre	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), Pads.samePCs (List.map (fun x => opposite x (r, m)) (notes (r, m))) (notes (H (r, m))) = true ∧ List.map (fun x => opposite x (r, m)) (notes (r, m)) = if m = true then [r + 11, r + 3, r + 8] else [r + 11, r + 4, r + 8]
-theorem	H_voices	propext	∀ (r : PC) (m : Bool), everyNoteHalfStep (r, m) (H (r, m)) = true
+theorem	H_voices	propext, Classical.choice	∀ (r : PC) (m : Bool), everyNoteHalfStep (r, m) (H (r, m)) = true
 theorem	H_leftover	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), common (r, m) (H (r, m)) = 0 ∧ Symmetric.sameNotes (notes (r, m) ++ notes (H (r, m))) (Symmetric.cycleNotes Op.P Op.L (r, m)) = true ∧ (Op.P.cycle Op.L (r, m)).contains (H (r, m)) = true
 def	oppositeFace	propext, Classical.choice, Quot.sound	Trichord → Triad → Trichord	3194681885103775139
 theorem	opposite_faces	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool) (f : Trichord), f ∈ faces (r, m) → ((faces (r, m)).any fun g => Pads.samePCs g.notes (List.map (fun x => opposite x (r, m)) f.notes)) = true ∧ (List.filter (oppositeFace f (r, m)).notes.contains f.notes).length = 0 ∧ oppositeFace (Sum.inl (r, m)) (r, m) = Sum.inl (H (r, m)) ∧ Sum.isRight (oppositeFace f (r, m)) = Sum.isRight f
 theorem	faces_distance	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool) (f : Trichord), f ∈ faces (r, m) → ∀ (g : Trichord), g ∈ faces (r, m) → halfSteps f g + (List.filter g.notes.contains f.notes).length = 3
-theorem	H_far_in_cycle	propext	∀ (r : PC) (m : Bool), (Op.P.cycle Op.L (r, m)).getD 3 (r, m) = H (r, m) ∧ (Op.L.cycle Op.P (r, m)).getD 3 (r, m) = H (r, m) ∧ List.map (fun u => halfSteps (Sum.inl (r, m)) (Sum.inl u)) (Op.P.cycle Op.L (r, m)) = [0, 1, 2, 3, 2, 1]
+theorem	H_far_in_cycle	propext, Classical.choice	∀ (r : PC) (m : Bool), (Op.P.cycle Op.L (r, m)).getD 3 (r, m) = H (r, m) ∧ (Op.L.cycle Op.P (r, m)).getD 3 (r, m) = H (r, m) ∧ List.map (fun u => halfSteps (Sum.inl (r, m)) (Sum.inl u)) (Op.P.cycle Op.L (r, m)) = [0, 1, 2, 3, 2, 1]
 def	mirrorSum	propext, Classical.choice, Quot.sound	(Triad → Triad) → Triad → Option PC	11570780300874068865
 theorem	H_mirror	propext, Classical.choice, Quot.sound	∀ (r : PC), Pads.samePCs (List.map (Clock.flipThrough (r + 7) (r + 8)) (notes (r, true))) (notes (H (r, true))) = true ∧ Pads.samePCs (List.map (Clock.flipThrough (r + 11) r) (notes (r, false))) (notes (H (r, false))) = true
 theorem	mirrors_between_notes	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), ([P, L, H].all fun f => Option.any (fun x => ↑x % 2 == 1) (mirrorSum f (r, m))) = true ∧ ([R, S, N, RPrime].all fun f => Option.any (fun x => ↑x % 2 == 0) (mirrorSum f (r, m))) = true
@@ -1101,12 +1101,12 @@ theorem	Torus.pos_noteAt	propext	∀ (a : Fin 3) (b : Fin 4), Torus.pos (Torus.n
 theorem	Torus.noteAt_pos	propext	∀ (x : PC), Torus.noteAt (Torus.pos x) = x
 theorem	Torus.places_twelve	propext, Classical.choice, Quot.sound	Torus.places.length = 12 ∧ Torus.places.Nodup ∧ (List.map Torus.noteAt Torus.places).isPerm allPCs = true
 theorem	Torus.steps	propext	∀ (x : PC), Torus.pos (x + 4) = ((Torus.pos x).fst + 1, (Torus.pos x).snd) ∧ Torus.pos (x + 9) = ((Torus.pos x).fst, (Torus.pos x).snd + 1) ∧ Torus.pos (x + 7) = ((Torus.pos x).fst + 1, (Torus.pos x).snd - 1)
-theorem	Torus.pad_on_torus	propext, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = Torus.noteAt (Fin.ofNat 3 (a % 3).toNat, Fin.ofNat 4 (b % 4).toNat)
+theorem	Torus.pad_on_torus	propext, Classical.choice, Quot.sound	∀ (a b : Int), Pads.pcOf (Pads.tonnetzPad a b) = Torus.noteAt (Fin.ofNat 3 (a % 3).toNat, Fin.ofNat 4 (b % 4).toNat)
 theorem	Torus.augmented_circles	propext, Classical.choice, Quot.sound	∀ (x y : PC), (List.map (Clock.shift x) Symmetric.augmentedTriad).contains y = ((Torus.pos y).snd == (Torus.pos x).snd)
 theorem	Torus.diminished_circles	propext, Classical.choice, Quot.sound	∀ (x y : PC), (List.map (Clock.shift x) Symmetric.diminishedSeventh).contains y = ((Torus.pos y).fst == (Torus.pos x).fst)
 theorem	Torus.ring_round_torus	propext, Classical.choice, Quot.sound	List.map (fun c => (Torus.pos (Fin.ofNat 12 ↑c.fst)).snd) ring = [0, 3, 2, 1]
 def	Torus.cell	propext	Triad → Fin 3 × Fin 4	8908031608364533986
-theorem	Torus.triangles	propext	∀ (r : PC) (m : Bool), List.map Torus.pos (notes (r, m)) = if m = true then [Torus.pos r, ((Torus.pos r).fst + 1, (Torus.pos r).snd), ((Torus.pos r).fst + 1, (Torus.pos r).snd - 1)] else [Torus.pos r, ((Torus.pos r).fst, (Torus.pos r).snd - 1), ((Torus.pos r).fst + 1, (Torus.pos r).snd - 1)]
+theorem	Torus.triangles	propext, Classical.choice	∀ (r : PC) (m : Bool), List.map Torus.pos (notes (r, m)) = if m = true then [Torus.pos r, ((Torus.pos r).fst + 1, (Torus.pos r).snd), ((Torus.pos r).fst + 1, (Torus.pos r).snd - 1)] else [Torus.pos r, ((Torus.pos r).fst, (Torus.pos r).snd - 1), ((Torus.pos r).fst + 1, (Torus.pos r).snd - 1)]
 theorem	Torus.squares_hold_P	propext, Classical.choice, Quot.sound	∀ (a : Fin 3) (b : Fin 4), List.filter (fun x => Torus.cell x == (a, b)) triads = [(Torus.noteAt (a, b), true), (Torus.noteAt (a, b), false)] ∧ P (Torus.noteAt (a, b), true) = (Torus.noteAt (a, b), false)
 def	Torus.sides	propext	List (PC × PC)	845620817057418044
 theorem	Torus.sides_two_triads	propext, Classical.choice, Quot.sound	(Torus.sides ++ List.map (fun s => (s.snd, s.fst)) Torus.sides).Nodup ∧ (∀ (s : PC × PC), s ∈ Torus.sides → (List.filter (fun t => (notes t).contains s.fst && (notes t).contains s.snd) triads).length = 2) ∧ ∀ (x y : PC), [3, 4, 5].contains (shortestDistance x y) = true → (Torus.sides.contains (x, y) || Torus.sides.contains (y, x)) = true
@@ -1116,12 +1116,12 @@ theorem	Torus.PR_bands	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : B
 theorem	Torus.fifths_wind	propext, Classical.choice, Quot.sound	(List.map (fun k => Torus.pos (Fin.ofNat 12 (7 * k))) (List.range 12)).Nodup ∧ List.count 0 (List.map (fun k => (Torus.pos (Fin.ofNat 12 (7 * k))).fst) (List.range 12)) = 4 ∧ List.count 0 (List.map (fun k => (Torus.pos (Fin.ofNat 12 (7 * k))).snd) (List.range 12)) = 3
 theorem	Torus.thirds_in_24	propext, Classical.choice, Quot.sound	(List.flatMap (fun a => List.map (fun b => Fin.ofNat 24 (8 * a + 18 * b)) (List.range 4)) (List.range 3)).isPerm (List.map (fun k => Fin.ofNat 24 (2 * k)) (List.range 12)) = true
 def	largestPaired		List PC → List PC → Nat	18158994390614948268
-def	largestStep	propext	Trichord → Trichord → Nat	4492485439666205828
-theorem	largestStep_symm	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → largestStep a b = largestStep b a
-theorem	largestStep_eq_zero	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (largestStep a b = 0 ↔ a = b)
-theorem	largestStep_triangle	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → ∀ (c : Trichord), c ∈ dance → largestStep a c ≤ largestStep a b + largestStep b c
-theorem	largestStep_halfSteps	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → largestStep a b ≤ halfSteps a b ∧ halfSteps a b ≤ 3 * largestStep a b
-theorem	largestStep_from_C	propext	List.map (fun t => largestStep (Sum.inl (0, true)) (Sum.inl t)) triads = [0, 1, 1, 1, 2, 2, 2, 2, 1, 1, 2, 1, 3, 2, 2, 2, 1, 1, 2, 2, 2, 3, 1, 2]
+def	largestStep	propext, Classical.choice	Trichord → Trichord → Nat	4492485439666205828
+theorem	largestStep_symm	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → largestStep a b = largestStep b a
+theorem	largestStep_eq_zero	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → (largestStep a b = 0 ↔ a = b)
+theorem	largestStep_triangle	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → ∀ (c : Trichord), c ∈ dance → largestStep a c ≤ largestStep a b + largestStep b c
+theorem	largestStep_halfSteps	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → largestStep a b ≤ halfSteps a b ∧ halfSteps a b ≤ 3 * largestStep a b
+theorem	largestStep_from_C	propext, Classical.choice	List.map (fun t => largestStep (Sum.inl (0, true)) (Sum.inl t)) triads = [0, 1, 1, 1, 2, 2, 2, 2, 1, 1, 2, 1, 3, 2, 2, 2, 1, 1, 2, 2, 2, 3, 1, 2]
 type	NearName		NearName.flip : Op → NearName | NearName.S : NearName | NearName.N : NearName | NearName.two : Op → Op → NearName | NearName.H : NearName | NearName.up : NearName | NearName.down : NearName
 def	instDecidableEqNearName.decEq		(x x_1 : NearName) → Decidable (x = x_1)	11410276587170701309
 def	NearName.move	propext	NearName → Triad → Triad	15480350732416007408
@@ -1148,7 +1148,7 @@ def	sharedWith	propext, Classical.choice, Quot.sound	Triad → Dim → Nat	99081
 def	dimRegion	propext, Classical.choice, Quot.sound	Dim → List Triad	4160610007462165339
 def	dimRegionOf	propext, Classical.choice, Quot.sound	Triad → Dim	7783297668481441165
 theorem	dimRegion_C	propext, Classical.choice, Quot.sound	dimRegion 0 = [(0, false), (2, true), (3, false), (5, true), (6, false), (8, true), (9, false), (11, true)]
-theorem	one_minor_third	propext	∀ (r : PC) (m : Bool),   (List.filter         (fun x =>           match x with           | (i, j) => shortestDistance ((notes (r, m)).getD i 0) ((notes (r, m)).getD j 0) == 3)         [(0, 1), (0, 2), (1, 2)]).length =     1
+theorem	one_minor_third	propext, Classical.choice	∀ (r : PC) (m : Bool),   (List.filter         (fun x =>           match x with           | (i, j) => shortestDistance ((notes (r, m)).getD i 0) ((notes (r, m)).getD j 0) == 3)         [(0, 1), (0, 2), (1, 2)]).length =     1
 theorem	dim_regions_split	propext, Classical.choice, Quot.sound	List.map (fun d => (dimRegion d).length) dims = [8, 8, 8] ∧ (List.flatMap dimRegion dims).Nodup ∧ (List.flatMap dimRegion dims).length = 24 ∧ (dims.all fun d => (List.filter (fun x => x.snd) (dimRegion d)).length == 4) = true ∧ (triads.all fun t => dims.all fun d => decide (sharedWith t d ≤ 2)) = true
 theorem	dimRegionOf_mem	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), (r, m) ∈ dimRegion (dimRegionOf (r, m))
 theorem	dim_region_by_one_note	propext, Classical.choice, Quot.sound	∀ (r : PC), Pads.samePCs [r + 1, r + 4, r + 7, r + 10] (dimNotes (dimRegionOf (r, true))) = true ∧ Pads.samePCs [r, r + 3, r + 6, r + 9] (dimNotes (dimRegionOf (r, false))) = true
@@ -1158,7 +1158,7 @@ def	dimRing	propext, Classical.choice, Quot.sound	List (Dim × List Triad)	17570
 theorem	dimRing_order	propext, Classical.choice, Quot.sound	List.map (fun x => x.fst) dimRing = [0, 2, 1] ∧ Option.map (fun x => x.fst) (dimRingFrom 0 4).getLast? = some 0
 theorem	dimRing_joins	propext, Classical.choice, Quot.sound	∀ (k : Fin 3), sameTriads (List.filter (fun x => x.snd) (dimRing.getD ↑k (0, [])).snd) (List.filter (fun x => x.snd) (dimRegion (dimRing.getD ↑k (0, [])).fst)) = true ∧ sameTriads (List.filter (fun x => !x.snd) (dimRing.getD ↑k (0, [])).snd) (List.filter (fun x => !x.snd) (dimRegion (dimRing.getD ((↑k + 1) % 3) (0, [])).fst)) = true ∧ (dimRing.getD ↑k (0, [])).snd.length = 8
 def	OctaChord		Type	6410606126803011573
-def	OctaChord.notes	propext	OctaChord → List PC	5906865649894561108
+def	OctaChord.notes	propext, Classical.choice	OctaChord → List PC	5906865649894561108
 def	octa	propext	List OctaChord	5898347872915218447
 theorem	mem_octa	propext, Classical.choice, Quot.sound	∀ (c : OctaChord), c ∈ octa
 def	octaAdjacent	propext, Classical.choice, Quot.sound	OctaChord → OctaChord → Bool	15749914122962182581
@@ -1184,10 +1184,10 @@ theorem	octaFaces_C	propext, Classical.choice, Quot.sound	octaFaces (0, true) = 
 theorem	octaFaces_ten	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), (octaFaces (r, m)).length = 10 ∧ sameTriads (List.filterMap Sum.getLeft? (octaFaces (r, m))) (Op.P.cycle Op.R (r, m)) = true ∧ (List.filter Sum.isRight (octaFaces (r, m))).length = 2 ∧ (Symmetric.cycleNotes Op.P Op.R (r, m)).length = 8 ∧ Symmetric.sameNotes (List.flatMap OctaChord.notes (List.filter Sum.isRight (octaFaces (r, m)))) (Symmetric.cycleNotes Op.P Op.R (r, m)) = true
 theorem	antiprism_edges	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), ((Symmetric.cycleNotes Op.P Op.R (r, m)).all fun x => (List.filter (fun x_1 => edge x x_1 (r, m)) (Symmetric.cycleNotes Op.P Op.R (r, m))).length == 4 && (List.filter (fun y => edge x y (r, m) && dimOf y == dimOf x) (Symmetric.cycleNotes Op.P Op.R (r, m))).length == 2) = true ∧ (List.map (fun x => (List.filter (fun x_1 => edge x x_1 (r, m)) (Symmetric.cycleNotes Op.P Op.R (r, m))).length) (Symmetric.cycleNotes Op.P Op.R (r, m))).sum = 2 * 16
 theorem	triangles_between_squares	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool),   have c := Op.P.cycle Op.R (r, m);   (c.all fun u => sharedWith u (dimRegionOf u) == 2 && (octaFaces (r, m)).contains (Sum.inr (dimRegionOf u))) = true ∧ ((List.map dimRegionOf (List.filter (fun x => x.snd) c)).all fun x => x == dimRegionOf (r, true)) = true ∧ ((List.map dimRegionOf (List.filter (fun x => !x.snd) c)).all fun x => x == dimRegionOf (r, false)) = true ∧ dimRegionOf (r, true) ≠ dimRegionOf (r, false)
-def	pairDistance	propext	List PC → Nat	10763280842257107319
+def	pairDistance	propext, Classical.choice	List PC → Nat	10763280842257107319
 theorem	band_edges	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), pairDistance (held (r, m) (P (r, m))) = 5 ∧ pairDistance (held (r, m) (R (r, m))) = 4
 def	far	propext	Triad → Triad	8365693573692096203
-theorem	far_in_cycle	propext	∀ (r : PC) (m : Bool), (Op.P.cycle Op.R (r, m)).getD 4 (r, m) = far (r, m) ∧ (Op.R.cycle Op.P (r, m)).getD 4 (r, m) = far (r, m) ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (far (r, m))) = 6 ∧ List.map (fun u => halfSteps (Sum.inl (r, m)) (Sum.inl u)) (Op.P.cycle Op.R (r, m)) = [0, 1, 3, 4, 6, 5, 3, 2]
+theorem	far_in_cycle	propext, Classical.choice	∀ (r : PC) (m : Bool), (Op.P.cycle Op.R (r, m)).getD 4 (r, m) = far (r, m) ∧ (Op.R.cycle Op.P (r, m)).getD 4 (r, m) = far (r, m) ∧ halfSteps (Sum.inl (r, m)) (Sum.inl (far (r, m))) = 6 ∧ List.map (fun u => halfSteps (Sum.inl (r, m)) (Sum.inl u)) (Op.P.cycle Op.R (r, m)) = [0, 1, 3, 4, 6, 5, 3, 2]
 theorem	far_across_squares	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool) (x : PC), x ∈ Symmetric.cycleNotes Op.P Op.R (r, m) → List.filter (fun y => y != x && !edge x y (r, m)) (dimNotes (dimOf x)) = [x + 6] ∧ Pads.samePCs (List.map (fun x => x + 6) (notes (r, m))) (notes (far (r, m))) = true
 theorem	no_pole	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), ((allHalfSteps (r, m)).all fun u => !(Op.P.cycle Op.R (r, m)).contains u) = true
 theorem	quarter_turn	propext, Classical.choice, Quot.sound	∀ (r : PC) (m : Bool), (Op.P.cycle Op.R (r, m)).getD 2 (r, m) = (if m = true then r + 3 else r + 9, m) ∧ ((Op.P.cycle Op.R (r, m)).all fun u => (Op.P.cycle Op.R (r, m)).contains (u.fst + 3, u.snd)) = true ∧ ((Symmetric.cycleNotes Op.P Op.R (r, m)).all fun x => dimOf (x + 3) == dimOf x) = true
@@ -1238,7 +1238,7 @@ def	Mirror.mirrorMode	propext	PC → PC → PC → Nat → PC × Nat	12623094056
 theorem	Mirror.mirror_mode	propext, Classical.choice, Quot.sound	∀ (a b home : PC) (m : Fin 7), Pads.samePCs (List.map (fun d => Clock.reflect a b (home + d)) (modeSteps ↑m)) (List.map (fun d => (Mirror.mirrorMode a b home ↑m).fst + d) (modeSteps (Mirror.mirrorMode a b home ↑m).snd)) = true
 theorem	Mirror.home_mirror_mode	propext, Classical.choice, Quot.sound	∀ (home : PC), (∀ (m : Fin 7), ↑m ≠ 0 → Pads.samePCs (List.map (fun d => Clock.reflect home (home + 7) (home + d)) (modeSteps ↑m)) (List.map (fun d => home + d) (modeSteps (7 - ↑m))) = true) ∧ Pads.samePCs (List.map (fun d => Clock.reflect home (home + 6) (home + d)) (modeSteps 0)) (List.map (fun d => home + d) (modeSteps 0)) = true
 theorem	Mirror.torus_half_turn	propext	∀ (a b x : PC), (Torus.pos (Clock.reflect a b x)).fst = (Torus.pos a).fst + ((Torus.pos b).fst - (Torus.pos x).fst) ∧ (Torus.pos (Clock.reflect a b x)).snd = (Torus.pos a).snd + ((Torus.pos b).snd - (Torus.pos x).snd)
-theorem	Pads.tonnetz_half_turn	propext, Quot.sound	∀ (i j k l p q : Int), Pads.pcOf (Pads.tonnetzPad (i + k - p) (j + l - q)) = Clock.reflect (Pads.pcOf (Pads.tonnetzPad i j)) (Pads.pcOf (Pads.tonnetzPad k l)) (Pads.pcOf (Pads.tonnetzPad p q))
+theorem	Pads.tonnetz_half_turn	propext, Classical.choice, Quot.sound	∀ (i j k l p q : Int), Pads.pcOf (Pads.tonnetzPad (i + k - p) (j + l - q)) = Clock.reflect (Pads.pcOf (Pads.tonnetzPad i j)) (Pads.pcOf (Pads.tonnetzPad k l)) (Pads.pcOf (Pads.tonnetzPad p q))
 theorem	Clock.reflect_of_symmetric	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (S : Fin n → Prop) (c a b : Fin n), (∀ (x : Fin n), S x → S (Clock.reflect c c x)) → ∀ (y : Fin n), (∃ x, S x ∧ Clock.reflect a b x = y) ↔ S (y - (a + b - (c + c)))
 def	MirrorModes.modeNotes	propext	PC → Nat → List PC	3852530026039444186
 def	MirrorModes.modeFrom	propext, Classical.choice, Quot.sound	PC → Nat → PC → Option Nat	7770511863299394081
@@ -1275,7 +1275,7 @@ theorem	MirrorModes.borrowing_example	propext, Classical.choice, Quot.sound	List
 def	MirrorModes.slide	propext, Classical.choice, Quot.sound	PC → Nat → Nat → Chord → Option Chord	18235100563754238785
 theorem	MirrorModes.slide_along	propext, Classical.choice, Quot.sound	∀ (home : PC) (m j k : Fin 7), MirrorModes.slide home (↑m) (↑k) ((chordsOn home ↑m).getD ↑j (0, ChordKind.maj)) = some ((chordsOn home ↑m).getD ((↑j + ↑k) % 7) (0, ChordKind.maj))
 theorem	MirrorModes.slides_reach_every_mode	propext, Quot.sound	∀ (m target : Fin 7), ∃ k, MirrorModes.modeAt ↑m ↑k = ↑target
-theorem	MirrorModes.mirror_degree_C	propext	∀ (m j : Fin 7), List.map (Clock.reflect 0 0) (chordNotes (modeChord ↑m ↑j)) = (chordNotes (modeChord (6 - ↑m) ((10 - ↑j) % 7))).reverse
+theorem	MirrorModes.mirror_degree_C	propext, Classical.choice	∀ (m j : Fin 7), List.map (Clock.reflect 0 0) (chordNotes (modeChord ↑m ↑j)) = (chordNotes (modeChord (6 - ↑m) ((10 - ↑j) % 7))).reverse
 theorem	MirrorModes.mirror_degree	propext, Classical.choice, Quot.sound	∀ (a b home : PC) (m j : Fin 7), List.map (Clock.reflect a b) (chordNotes (Clock.shiftRoot home (modeChord ↑m ↑j))) = (chordNotes (Clock.shiftRoot (Clock.reflect a b home) (modeChord (6 - ↑m) ((10 - ↑j) % 7)))).reverse
 theorem	MirrorModes.mirror_slide		∀ (j k : Fin 7), (10 - (↑j + ↑k) % 7) % 7 = ((10 - ↑j) % 7 + (7 - ↑k)) % 7
 theorem	MirrorModes.slides_and_mirrors	propext, Quot.sound	∀ (target : Fin 7), (∃ k, MirrorModes.modeAt 5 ↑k = ↑target) ∧ ∃ k, MirrorModes.twinHomeMode (MirrorModes.modeAt 5 ↑k) = ↑target
@@ -1358,12 +1358,12 @@ theorem	Shapes.twins	propext, Classical.choice, Quot.sound	List.map Shapes.twin 
 theorem	Shapes.mirror_is_twin	propext, Classical.choice, Quot.sound	∀ (s : String), s ∈ Shapes.names → ∀ (r q : PC) (t : String), Shapes.twin s = some t → Shapes.isShape t (List.map (Clock.reflect q 0) (Shapes.notesOf (r, s))) = true
 def	Shapes.stepsApart		List PC → List PC → Nat	1107875756128047998
 def	Shapes.largestApart		List PC → List PC → Nat	6216206843858186921
-theorem	Shapes.stepsApart_triads	propext	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → Shapes.stepsApart a.notes b.notes = halfSteps a b ∧ Shapes.largestApart a.notes b.notes = largestStep a b
+theorem	Shapes.stepsApart_triads	propext, Classical.choice	∀ (a : Trichord), a ∈ dance → ∀ (b : Trichord), b ∈ dance → Shapes.stepsApart a.notes b.notes = halfSteps a b ∧ Shapes.largestApart a.notes b.notes = largestStep a b
 def	Shapes.sevenths	propext, Classical.choice, Quot.sound	List Shapes.Shaped	15192678538199658478
 theorem	Shapes.sevenths_count	propext, Classical.choice, Quot.sound	Shapes.sevenths.length = 75
 def	Shapes.kept	propext, Classical.choice, Quot.sound	Shapes.Shaped → Shapes.Shaped → Nat	7923522966546400864
 def	Shapes.halfStepsAway	propext, Classical.choice, Quot.sound	Nat → Shapes.Shaped → Shapes.Shaped → Bool	3278209655422450960
-def	Shapes.moveNote	propext	List PC → Nat → PC → List PC	12598741467955832028
+def	Shapes.moveNote	propext, Classical.choice	List PC → Nat → PC → List PC	12598741467955832028
 theorem	Shapes.dim7_lowered	propext, Classical.choice, Quot.sound	∀ (d : Dim), d ∈ dims → ∀ (i : Nat), i ∈ List.range 4 → Shapes.isShape "7" (Shapes.moveNote (dimNotes d) i 11) = true
 theorem	Shapes.dim7_raised	propext, Classical.choice, Quot.sound	∀ (d : Dim), d ∈ dims → ∀ (i : Nat), i ∈ List.range 4 → Shapes.isShape "m7♭5" (Shapes.moveNote (dimNotes d) i 1) = true
 theorem	Shapes.one_dim7	propext, Classical.choice, Quot.sound	∀ (r : PC), (List.filter (fun d => Shapes.stepsApart (Shapes.notesOf (r, "7")) (dimNotes d) == 1) dims).length = 1 ∧ (List.filter (fun d => Shapes.stepsApart (Shapes.notesOf (r, "m7♭5")) (dimNotes d) == 1) dims).length = 1 ∧ (List.filter (fun d => Shapes.stepsApart (Shapes.notesOf (r, "maj7")) (dimNotes d) == 1) dims).length = 0 ∧ (List.filter (fun d => Shapes.stepsApart (Shapes.notesOf (r, "m7")) (dimNotes d) == 1) dims).length = 0 ∧ (List.filter (fun d => Shapes.stepsApart (Shapes.notesOf (r, "m(maj7)")) (dimNotes d) == 1) dims).length = 0
@@ -1432,7 +1432,7 @@ theorem	ModeChain.mixture_shift	propext, Classical.choice, Quot.sound	∀ (loop 
 theorem	ModeChain.mixture_examples	propext, Classical.choice, Quot.sound	((ModeChain.mixture [[0, 4, 7], [10, 2, 5], [5, 9, 0]] 0 5).pure, (ModeChain.mixture [[0, 4, 7], [10, 2, 5], [5, 9, 0]] 0 5).mode) = ([4], 4) ∧ ((ModeChain.mixture [[0, 3, 7], [8, 0, 3], [3, 7, 10], [10, 2, 5]] 0 5).pure, (ModeChain.mixture [[0, 3, 7], [8, 0, 3], [3, 7, 10], [10, 2, 5]] 0 5).mode) = ([2], 2) ∧ (ModeChain.mixture [[0, 4, 7], [5, 8, 0]] 0 5).borrowed = [some 0, some (-3)] ∧ (ModeChain.mixture [[0, 4, 7], [5, 8, 0]] 0 5).mode = 5 ∧ (ModeChain.mixture [[0, 3, 7], [5, 9, 0]] 0 5).pure = [3] ∧ (ModeChain.mixture [[2, 5, 9, 0], [7, 11, 2, 5], [0, 4, 7, 11]] 0 5).pure = [5] ∧ (ModeChain.mixture [[0, 4, 7], [8, 0, 3], [10, 2, 5]] 0 5).borrowed = [some 0, some (-2), some 0] ∧ (ModeChain.mixture [[0, 4, 7], [8, 0, 3], [10, 2, 5]] 0 5).mode = 4 ∧ (ModeChain.mixture [[0, 4, 7], [7, 10, 2], [2, 5, 9], [5, 8, 0]] 0 5).borrowed = [some 0, some 0, some 0, some (-2)] ∧ (ModeChain.mixture [[0, 4, 7], [7, 10, 2], [2, 5, 9], [5, 8, 0]] 0 5).mode = 4 ∧ (ModeChain.mixture [[0, 4, 7], [2, 6, 9], [5, 9, 0]] 0 5).borrowed = [some 0, some 1, some 0] ∧ (ModeChain.mixture [[0, 3, 7], [1, 5, 8]] 0 5).pure = [1] ∧ (ModeChain.mixture [[0, 4, 7], [4, 8, 11], [9, 0, 4], [5, 9, 0]] 0 5).borrowed = [some 0, none, some 0, some 0]
 def	ModeChain.mixtureLoops	propext	List (String × List (PC × String))	14553418641671504783
 def	ModeChain.loopOn	propext, Classical.choice, Quot.sound	PC → List (PC × String) → List (List PC)	3711303738063760093
-def	ModeChain.pickedNotes	propext	Nat → List PC	13140406685421645222
+def	ModeChain.pickedNotes	propext, Classical.choice	Nat → List PC	13140406685421645222
 def	ModeChain.isRun		List Nat → Bool	9628588102890214405
 theorem	ModeChain.fits_run	propext, Classical.choice, Quot.sound	∀ (a b : Fin 64), ModeChain.isRun (fitsModes (ModeChain.pickedNotes (64 * ↑a + ↑b)) 0) = true ∨ fitsModes (ModeChain.pickedNotes (64 * ↑a + ↑b)) 0 = [0, 6] ∧ (ModeChain.pickedNotes (64 * ↑a + ↑b) = [6] ∨ ModeChain.pickedNotes (64 * ↑a + ↑b) = [0, 6])
 def	FifthSteps.moves	propext	List (String × (Triad → Triad))	2637031132076146074
@@ -1460,16 +1460,16 @@ theorem	LineOfFifths.lineNote_period	propext	∀ {n : Nat} [inst : NeZero n] (g 
 def	LineOfFifths.linePos	propext, Classical.choice, Quot.sound	{n : Nat} → [NeZero n] → Fin n → Int → Fin n → Option Int	4738605769655096458
 theorem	LineOfFifths.linePos_spec	propext, Classical.choice, Quot.sound	∀ {n : Nat} [inst : NeZero n] (g : Fin n) (low : Int) (d : Fin n) (k : Int), LineOfFifths.linePos g low d = some k → LineOfFifths.lineNote g k = d ∧ low ≤ k ∧ k < low + ↑n
 def	LineOfFifths.windowSum		Int → Nat → Int	6014398947092042048
-theorem	LineOfFifths.windowSum_succ	propext, Quot.sound	∀ (s : Int) (d : Nat), LineOfFifths.windowSum (s + 1) d = LineOfFifths.windowSum s d + ↑d
-theorem	LineOfFifths.windowSum_lt	propext, Quot.sound	∀ (s : Int) (d : Nat), 0 < d → LineOfFifths.windowSum s d < LineOfFifths.windowSum (s + 1) d
+theorem	LineOfFifths.windowSum_succ	propext, Classical.choice, Quot.sound	∀ (s : Int) (d : Nat), LineOfFifths.windowSum (s + 1) d = LineOfFifths.windowSum s d + ↑d
+theorem	LineOfFifths.windowSum_lt	propext, Classical.choice, Quot.sound	∀ (s : Int) (d : Nat), 0 < d → LineOfFifths.windowSum s d < LineOfFifths.windowSum (s + 1) d
 theorem	LineOfFifths.window_union	propext, Classical.choice, Quot.sound	∀ (s s' k : Int) (d : Nat), s ≤ s' → s' ≤ s + ↑d → (s ≤ k ∧ k < s + ↑d ∨ s' ≤ k ∧ k < s' + ↑d ↔ s ≤ k ∧ k < s' + ↑d)
 def	LineOfFifths.placeIn	propext, Classical.choice, Quot.sound	{n : Nat} → [NeZero n] → Fin n → Int → List (Fin n) → List Int	10794688499058579729
 def	LineOfFifths.spanOf		List Int → Int × Int	2800281143136781820
 def	LineOfFifths.widthOf		List Int → Int	2226283610815125629
 def	LineOfFifths.betterLow	propext, Classical.choice, Quot.sound	{n : Nat} → [NeZero n] → Fin n → Int → List (Fin n) → Int → Int → Bool	17314209638939735926
 def	LineOfFifths.lineLow	propext, Classical.choice, Quot.sound	{n : Nat} → [NeZero n] → Fin n → List Int → Int → List (Fin n) → Int	10813489384162280206
-def	LineOfFifths.lineDegree	propext	Int → String	12040786160509546383
-theorem	LineOfFifths.strip_degrees	propext	List.map (fun j => LineOfFifths.lineDegree (↑j - 6)) (List.range 14) = ["♭V", "♭II", "♭VI", "♭III", "♭VII", "IV", "I", "V", "II", "VI", "III", "VII", "♯IV", "♯I"]
+def	LineOfFifths.lineDegree	propext, Classical.choice	Int → String	12040786160509546383
+theorem	LineOfFifths.strip_degrees	propext, Classical.choice	List.map (fun j => LineOfFifths.lineDegree (↑j - 6)) (List.range 14) = ["♭V", "♭II", "♭VI", "♭III", "♭VII", "IV", "I", "V", "II", "VI", "III", "VII", "♯IV", "♯I"]
 def	LineOfFifths.lows		List Int	11351174209732313908
 def	LineOfFifths.pref		Int	15446638304925735104
 def	LineOfFifths.low12	propext, Classical.choice, Quot.sound	List PC → Int	2457185017618429884
@@ -1612,13 +1612,13 @@ def	Regions.reach	propext, Classical.choice, Quot.sound	Regions.Touching → Lis
 def	Regions.connected	propext, Classical.choice, Quot.sound	Regions.Touching → List Regions.Pad → Bool	8253098455060546330
 def	Regions.isRegion	propext, Classical.choice, Quot.sound	Nat → Int × Int → Regions.Touching → List Regions.Pad → Bool	1232462924856820398
 def	Regions.padCmp		Regions.Pad → Regions.Pad → Ordering	17369274505062868902
-def	Regions.listCmp	propext	List Regions.Pad → List Regions.Pad → Ordering	1027697206163182484
+def	Regions.listCmp	propext, Classical.choice	List Regions.Pad → List Regions.Pad → Ordering	1027697206163182484
 def	Regions.mergeDedup		{α : Type} → (α → α → Ordering) → Nat → List α → List α → List α → List α	17135816080182526987
 def	Regions.mergePairs		{α : Type} → (α → α → Ordering) → List (List α) → List (List α) → List (List α)	16384768344382344781
-def	Regions.mergeAll	propext	{α : Type} → (α → α → Ordering) → Nat → List (List α) → List α	1621836938515259898
-def	Regions.sortDedup	propext	{α : Type} → (α → α → Ordering) → List α → List α	7453561108860680875
+def	Regions.mergeAll	propext, Classical.choice	{α : Type} → (α → α → Ordering) → Nat → List (List α) → List α	1621836938515259898
+def	Regions.sortDedup	propext, Classical.choice	{α : Type} → (α → α → Ordering) → List α → List α	7453561108860680875
 def	Regions.atCorner		List Regions.Pad → List Regions.Pad	3305028275704458108
-def	Regions.name	propext	List Regions.Pad → List Regions.Pad	10632191168483424536
+def	Regions.name	propext, Classical.choice	List Regions.Pad → List Regions.Pad	10632191168483424536
 def	Regions.insertPad		Regions.Pad → List Regions.Pad → List Regions.Pad	1983498377270758588
 def	Regions.addPad		List Regions.Pad → Regions.Pad → List Regions.Pad	554961942076951882
 def	Regions.grow	propext, Classical.choice, Quot.sound	Nat → Int × Int → Regions.Touching → List Regions.Pad → List (List Regions.Pad)	11551344572450227121
@@ -1636,11 +1636,11 @@ def	Regions.triangles	propext, Classical.choice, Quot.sound	List Regions.Pad →
 def	Regions.triadsInside	propext, Classical.choice, Quot.sound	List Regions.Pad → PC → List Triad	16241173713595034261
 def	Regions.periodBasis	propext, Classical.choice, Quot.sound	Nat → Int × Int → Regions.Pad × Regions.Pad	1025806041229401636
 def	Regions.copyOf	propext, Classical.choice, Quot.sound	Nat → Int × Int → List Regions.Pad → Regions.Pad → Option Regions.Pad	17289727960752045514
-theorem	Regions.noteAt_add	propext, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q : Regions.Pad), Regions.noteAt n s (p.add q) = (Regions.noteAt n s p + Regions.noteAt n s q) % ↑n
-theorem	Regions.noteAt_add_of_zero	propext, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q : Regions.Pad), Regions.noteAt n s q = 0 → Regions.noteAt n s (p.add q) = Regions.noteAt n s p
-theorem	Regions.noteAt_moved_eq_iff	propext, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q d : Regions.Pad), Regions.noteAt n s (p.add d) = Regions.noteAt n s (q.add d) ↔ Regions.noteAt n s p = Regions.noteAt n s q
+theorem	Regions.noteAt_add	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q : Regions.Pad), Regions.noteAt n s (p.add q) = (Regions.noteAt n s p + Regions.noteAt n s q) % ↑n
+theorem	Regions.noteAt_add_of_zero	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q : Regions.Pad), Regions.noteAt n s q = 0 → Regions.noteAt n s (p.add q) = Regions.noteAt n s p
+theorem	Regions.noteAt_moved_eq_iff	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (p q d : Regions.Pad), Regions.noteAt n s (p.add d) = Regions.noteAt n s (q.add d) ↔ Regions.noteAt n s p = Regions.noteAt n s q
 theorem	Regions.nodup_map_iff_of_eq_iff	propext, Quot.sound	∀ {f g : Regions.Pad → Int} (l : List Regions.Pad), (∀ (p q : Regions.Pad), f p = f q ↔ g p = g q) → ((List.map f l).Nodup ↔ (List.map g l).Nodup)
-theorem	Regions.notes_nodup_moved	propext, Quot.sound	∀ (n : Nat) (s : Int × Int) (cells : List Regions.Pad) (d : Regions.Pad), (List.map (Regions.noteAt n s) (List.map (fun x => x.add d) cells)).Nodup ↔ (List.map (Regions.noteAt n s) cells).Nodup
+theorem	Regions.notes_nodup_moved	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (cells : List Regions.Pad) (d : Regions.Pad), (List.map (Regions.noteAt n s) (List.map (fun x => x.add d) cells)).Nodup ↔ (List.map (Regions.noteAt n s) cells).Nodup
 theorem	Regions.swap_notes_perm	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (cells : List Regions.Pad) (leaves comes : Regions.Pad), leaves ∈ cells → Regions.noteAt n s comes = Regions.noteAt n s leaves → (List.map (Regions.noteAt n s) (Regions.swap cells leaves comes)).Perm (List.map (Regions.noteAt n s) cells)
 theorem	Regions.swap_notes_nodup	propext, Classical.choice, Quot.sound	∀ (n : Nat) (s : Int × Int) (cells : List Regions.Pad) (leaves comes : Regions.Pad), leaves ∈ cells → Regions.noteAt n s comes = Regions.noteAt n s leaves → ((List.map (Regions.noteAt n s) (Regions.swap cells leaves comes)).Nodup ↔ (List.map (Regions.noteAt n s) cells).Nodup)
 theorem	Regions.swap_length	propext, Classical.choice, Quot.sound	∀ (cells : List Regions.Pad) (leaves comes : Regions.Pad), leaves ∈ cells → (Regions.swap cells leaves comes).length = cells.length
@@ -1690,7 +1690,7 @@ def	Waiting.inMode	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiti
 def	Waiting.isTonic	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Key → Bool	9326928940298862401
 type	Waiting.Rule		Waiting.Rule.prolongs : Waiting.Rule | Waiting.Rule.applied : Waiting.Rule | Waiting.Rule.diatonicFifth : Waiting.Rule | Waiting.Rule.leadingTone : Waiting.Rule | Waiting.Rule.iiV : Waiting.Rule | Waiting.Rule.tritoneSub : Waiting.Rule | Waiting.Rule.ivV : Waiting.Rule | Waiting.Rule.flatSixV : Waiting.Rule | Waiting.Rule.plagal : Waiting.Rule | Waiting.Rule.flatSevenI : Waiting.Rule | Waiting.Rule.flatSixFlatSeven : Waiting.Rule | Waiting.Rule.twoFour : Waiting.Rule | Waiting.Rule.flatSevenFour : Waiting.Rule
 def	Waiting.Rule.name		Waiting.Rule → String	13003897285108121462
-def	Waiting.Rule.cadential	propext	Waiting.Rule → Bool	14530588827963960862
+def	Waiting.Rule.cadential	propext, Classical.choice	Waiting.Rule → Bool	14530588827963960862
 def	Waiting.popSteps		List (Int × Int × Waiting.Rule)	2244473950841093740
 def	Waiting.dep	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Chord → Waiting.Key → Bool → Option Waiting.Rule	7304139736801339185
 def	Waiting.push	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Key → Bool → Waiting.Chord → List Waiting.Chord → List Waiting.Chord	8716892643417417257
