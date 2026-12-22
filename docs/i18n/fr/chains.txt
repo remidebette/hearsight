@@ -4,10 +4,10 @@ en: Chains and cycles · Hearsight guides
 fr: Chaînes et cycles · Guides Hearsight
 
 en: <a href="#chains">Chains of flips</a>
-fr: <a href="#chains">Chaînes de bascules</a>
+fr: <a href="#chains">Chaînes de transformations</a>
 
 en: <a href="#cycles">Cycles of two flips</a>
-fr: <a href="#cycles">Cycles de deux bascules</a>
+fr: <a href="#cycles">Cycles de deux transformations</a>
 
 en: <a href="#hubs">The augmented triads between the cycles</a>
 fr: <a href="#hubs">Les triades augmentées entre les cycles</a>
@@ -34,25 +34,25 @@ en: Chains and cycles
 fr: Chaînes et cycles
 
 en: Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.
-fr: De la géométrie harmonique à manipuler : cycles de bascules, Cube Dance, tore, miroirs et tours des 24 accords.
+fr: De la géométrie harmonique à manipuler : cycles de transformations, Cube Dance, tore, miroirs et tours des 24 accords.
 
 en: Chains of flips
-fr: Chaînes de bascules
+fr: Chaînes de transformations
 
 en: More: any chord from any other, by a chain of flips
-fr: En détail : d’un accord à n’importe quel autre, par une chaîne de bascules
+fr: En détail : d’un accord à n’importe quel autre, par une chaîne de transformations
 
 en: Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C major.
-fr: D’un accord majeur ou mineur, une chaîne de bascules mène à n’importe quel autre. Aucun n’est à plus de cinq bascules de C majeur.
+fr: D’un accord majeur ou mineur, une chaîne de transformations mène à n’importe quel autre. Aucun n’est à plus de cinq transformations de C majeur.
 
 en: Try: in <a href="chords.html#all-24">figure 3</a>, click C, then a green neighbour, then one of its own: each click is one flip.
-fr: Essaie dans la <a href="chords.html#all-24">figure 3</a> : joue C, puis un voisin vert, puis l’un des siens. Chaque pas est une bascule.
+fr: Essaie dans la <a href="chords.html#all-24">figure 3</a> : joue C, puis un voisin vert, puis l’un des siens. Chaque pas est une transformation.
 
 en: More: how many flips from C, and the chromatic mediants
-fr: En détail : combien de bascules depuis C, et les médiantes chromatiques
+fr: En détail : combien de transformations depuis C, et les médiantes chromatiques
 
 en: Along the middle row of figure 2 (from C: F, Am, C, Em, G) each chord is one flip from the next.
-fr: Sur la rangée du milieu de la figure 2 (depuis C : F, Am, C, Em, G), chaque accord n’est qu’à une bascule du suivant.
+fr: Sur la rangée du milieu de la figure 2 (depuis C : F, Am, C, Em, G), chaque accord n’est qu’à une transformation du suivant.
 
 en: From C major to
 fr: De C majeur à
@@ -61,7 +61,7 @@ en: In the key of C
 fr: Dans la tonalité de C
 
 en: Flips
-fr: Bascules
+fr: Transformations
 
 en: Path
 fr: Chemin
@@ -91,22 +91,22 @@ en: D minor (a whole step up)
 fr: D mineur (un ton au-dessus)
 
 en: The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. B♭ minor is the one chord that needs all 5 flips.
-fr: La deuxième colonne donne le degré de l’accord en C, en chiffres romains : le degré où se trouve sa fondamentale, en majuscules pour un accord majeur et en minuscules pour un accord mineur ; un ♭ ou un ♯ signale une fondamentale hors de la gamme de C majeur. B♭ mineur est le seul accord qui demande les 5 bascules.
+fr: La deuxième colonne donne le degré de l’accord en C, en chiffres romains : le degré où se trouve sa fondamentale, en majuscules pour un accord majeur et en minuscules pour un accord mineur ; un ♭ ou un ♯ signale une fondamentale hors de la gamme de C majeur. B♭ mineur est le seul accord qui demande les 5 transformations.
 
 en: The four chords in the fourth row are the <strong>chromatic mediants</strong>: major chords a third away that leave the key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998, Table 3, p. 272); without a key, C to E (or A♭) was rated about as alike as C to G, and C to A (or E♭) farther, about as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16).
-fr: Les quatre accords de la 4e ligne sont les <strong>médiantes chromatiques</strong> (C → E, C → A♭) : deux bascules seulement, comme F et G, alors qu’ils sortent de C majeur. Te semblent-ils aussi proches ? Les bascules ne mesurent pas l’oreille : en tonalité, ajouter la quinte colle mieux aux auditeurs (Krumhansl, 1998) ; hors tonalité, Milne et Holland (2016) trouvent C → E proche de C → G.
+fr: Les quatre accords de la 4e ligne sont les <strong>médiantes chromatiques</strong> (C → E, C → A♭) : deux transformations seulement, comme F et G, alors qu’ils sortent de C majeur. Te semblent-ils aussi proches ? Les transformations ne mesurent pas l’oreille : en tonalité, ajouter la quinte colle mieux aux auditeurs (Krumhansl, 1998) ; hors tonalité, Milne et Holland (2016) trouvent C → E proche de C → G.
 
 en: The flips are defined for major and minor triads only. A seventh chord, a sus chord or a power chord (root and fifth, no third) is not a triangle on this grid.
-fr: Les bascules ne valent que pour les triades majeures et mineures. Un accord de septième, un accord sus ou un power chord (fondamentale et quinte, sans tierce) ne forme pas un triangle sur cette grille.
+fr: Les transformations ne valent que pour les triades majeures et mineures. Un accord de septième, un accord sus ou un power chord (fondamentale et quinte, sans tierce) ne forme pas un triangle sur cette grille.
 
 en: Cycles of two flips
-fr: Cycles de deux bascules
+fr: Cycles de deux transformations
 
 en: Use two flips in turn and the first chord comes back: P and L after 6 chords, P and R after 8, L and R after all 24.
-fr: Alternez deux bascules et le premier accord revient : P et L après 6 accords, P et R après 8, L et R après les 24.
+fr: Alternez deux transformations et le premier accord revient : P et L après 6 accords, P et R après 8, L et R après les 24.
 
 en: Which two flips
-fr: Quelle paire de bascules
+fr: Quelle paire de transformations
 
 en: P and L
 fr: P et L
@@ -117,11 +117,8 @@ fr: P et R
 en: L and R
 fr: L et R
 
-en: Play
-fr: Jouer
-
 en: The cycle of the two flips chosen, from the home chord of the key, as a strip of triangles on the Tonnetz
-fr: Le cycle des deux bascules choisies, depuis l’accord de tonique, en bande de triangles sur le Tonnetz
+fr: Le cycle des deux transformations choisies, depuis l’accord de tonique, en bande de triangles sur le Tonnetz
 
 en: <b class="cap">Try</b> choose a pair and Play; each step says which note moves and how far. Click a triangle to hear it.
 fr: <b class="cap">Essaie</b> choisis une paire et lance l’écoute ; joue un triangle pour l’entendre seul.
@@ -133,10 +130,10 @@ en: More: where each cycle runs, and the scale it stays in
 fr: En détail : où passe chaque cycle, et la gamme dont il ne sort pas
 
 en: The strip starts on the home chord of the key in the bar at the top, drawn where it lies on the Tonnetz of figure 2: each triangle a chord sharing a side with the next, ending on the first chord again. Under each name is the flip to the next chord. P and L run along the major thirds, P and R along the minor thirds, and L and R along the row of fifths.
-fr: La bande part de l’accord de tonique de la tonalité choisie dans la barre du haut, et elle est dessinée à sa place sur le Tonnetz de la figure 2 : chaque triangle est un accord qui partage un côté avec le suivant, et la bande retombe sur le premier accord. Sous chaque nom, la bascule qui mène à l’accord suivant. P et L suivent les tierces majeures, P et R les tierces mineures, et L et R la rangée des quintes.
+fr: La bande part de l’accord de tonique de la tonalité choisie dans la barre du haut, et elle est dessinée à sa place sur le Tonnetz de la figure 2 : chaque triangle est un accord qui partage un côté avec le suivant, et la bande retombe sur le premier accord. Sous chaque nom, la transformation qui mène à l’accord suivant. P et L suivent les tierces majeures, P et R les tierces mineures, et L et R la rangée des quintes.
 
 en: Two flips together always move a major chord's root by the same distance: P then L a major third down, P then R a minor third up, L then R a fifth up. So the walk is home after 3 major thirds, 4 minor thirds or 12 fifths, two chords each time: 6, 8 or 24 chords. From a minor chord the same two flips move the root the same distance the other way (so two flips are not a transposition of every chord: J. Hook calls such a move a <em>schritt</em>, 2002, p. 74), and walk the same cycle the other way round.
-fr: Deux bascules à la suite déplacent toujours la fondamentale d’un accord majeur de la même distance : P puis L d’une tierce majeure vers le bas, P puis R d’une tierce mineure vers le haut, L puis R d’une quinte vers le haut. On revient donc au point de départ après 3 tierces majeures, 4 tierces mineures ou 12 quintes, deux accords à chaque fois : 6, 8 ou 24 accords. Depuis un accord mineur, les deux mêmes bascules déplacent la fondamentale de la même distance dans l’autre sens (deux bascules ne sont donc pas une même transposition pour tous les accords : J. Hook appelle un tel mouvement un <em>schritt</em>, 2002, p. 74), et parcourent le même cycle dans l’autre sens.
+fr: Deux transformations à la suite déplacent toujours la fondamentale d’un accord majeur de la même distance : P puis L d’une tierce majeure vers le bas, P puis R d’une tierce mineure vers le haut, L puis R d’une quinte vers le haut. On revient donc au point de départ après 3 tierces majeures, 4 tierces mineures ou 12 quintes, deux accords à chaque fois : 6, 8 ou 24 accords. Depuis un accord mineur, les deux mêmes transformations déplacent la fondamentale de la même distance dans l’autre sens (deux transformations ne sont donc pas une même transposition pour tous les accords : J. Hook appelle un tel mouvement un <em>schritt</em>, 2002, p. 74), et parcourent le même cycle dans l’autre sens.
 
 en: The P and L cycle stays inside the augmented scale (hexatonic, six notes: three major thirds apart, each with the note a half step below), the P and R cycle inside the half-whole diminished scale (octatonic, the one jazz players call the diminished scale), and each holds exactly the major and minor chords whose notes all lie in its scale. The scale is the same on the root of every chord of the cycle, so the cycle has no home of its own. None fits in one key, which has one chord on each note where the cycle has C and Cm. The L and R cycle holds all 24 chords up the circle of fifths: any six in a row from a minor chord are the six major and minor chords of one major key (Dm, F, Am, C, Em, G for C major), so walking it drifts from key to key, one sharp at a time.
 fr: Le cycle de P et L reste dans la gamme augmentée (hexatonique, six notes : trois notes à une tierce majeure l’une de l’autre, chacune avec la note un demi-ton en dessous), le cycle de P et R dans la gamme diminuée demi-ton/ton (octatonique, celle que les jazzmen appellent la gamme diminuée), et chacun contient exactement les accords majeurs et mineurs dont toutes les notes sont dans sa gamme. La gamme est la même sur la fondamentale de chaque accord du cycle : le cycle n’a donc pas de tonique à lui. Aucun ne tient dans une seule tonalité : une tonalité n’a qu’un accord par note, alors que le cycle a C et Cm. Le cycle de L et R contient les 24 accords en montant le cycle des quintes : six accords de suite à partir d’un accord mineur sont les six accords majeurs et mineurs d’une tonalité majeure (Dm, F, Am, C, Em, G pour C majeur)  ; en le parcourant, on glisse donc de tonalité en tonalité, un dièse à la fois.
@@ -181,10 +178,10 @@ en: Between two neighbouring lines lies a strip of six triangles: a P and L cycl
 fr: Entre deux droites voisines court un cycle P–L de six triangles. Relier les 28 accords séparés d’un seul demi-ton dessine la <strong>Cube Dance</strong> (48 arêtes).
 
 en: The half steps between two chords is exactly the fewest lines walked between them: C to D takes 6. Using all three flips in turn makes one more cycle. P, L, R from C walks C, Cm, A♭, Fm, F, Am and then C again: the six chords that hold the note C, the chapter's PLR cycle. Any order of the three flips walks six chords round one note, the note its first two flips both keep. From C, P L R and R L P go round C, P R L and L R P round G, L P R and R P L round E.
-fr: Le nombre de demi-tons entre deux accords est exactement le plus petit nombre de traits parcourus entre eux : de C à D, il en faut 6. Alterner les trois bascules donne encore un cycle. P, L, R depuis C parcourt C, Cm, A♭, Fm, F, Am puis de nouveau C : les six accords qui contiennent la note C, le cycle PLR du chapitre. Dans n’importe quel ordre, les trois bascules font le tour de six accords autour d’une note : celle que gardent les deux premières bascules. Depuis C, P L R et R L P tournent autour de C, P R L et L R P autour de G, L P R et R P L autour de E.
+fr: Le nombre de demi-tons entre deux accords est exactement le plus petit nombre de traits parcourus entre eux : de C à D, il en faut 6. Alterner les trois transformations donne encore un cycle. P, L, R depuis C parcourt C, Cm, A♭, Fm, F, Am puis de nouveau C : les six accords qui contiennent la note C, le cycle PLR du chapitre. Dans n’importe quel ordre, les trois transformations font le tour de six accords autour d’une note : celle que gardent les deux premières transformations. Depuis C, P L R et R L P tournent autour de C, P R L et L R P autour de G, L P R et R P L autour de E.
 
 en: Chords whose roots are a third apart are called <strong>mediants</strong>, and a chapter of the same textbook sorts them into three grades by the notes they share. Grade 1 shares two notes and changes the mode: C and E minor, C and A minor, an L or an R. Grade 2 shares one note and keeps the mode: C and E, E♭, A or A♭ major, the chromatic mediants of <a href="#chains">Chains of flips</a>. Grade 3 shares none and changes the mode: C and E♭ minor, C and A♭ minor. H always gives a grade 3. Each chord has two mediants of grade 1, four of grade 2 and two of grade 3:
-fr: Les accords dont les fondamentales sont à une tierce l’une de l’autre s’appellent des <strong>médiantes</strong>, et un chapitre du même manuel les range en trois degrés selon les notes qu’ils partagent. Le degré 1 partage deux notes et change de mode : C et E mineur, C et A mineur, un L ou un R. Le degré 2 partage une note et garde le mode : C et E, E♭, A ou A♭ majeur, les médiantes chromatiques des <a href="#chains">Chaînes de bascules</a>. Le degré 3 n’en partage aucune et change de mode : C et E♭ mineur, C et A♭ mineur. H donne toujours un degré 3. Chaque accord a deux médiantes de degré 1, quatre de degré 2 et deux de degré 3 :
+fr: Les accords dont les fondamentales sont à une tierce l’une de l’autre s’appellent des <strong>médiantes</strong>, et un chapitre du même manuel les range en trois degrés selon les notes qu’ils partagent. Le degré 1 partage deux notes et change de mode : C et E mineur, C et A mineur, un L ou un R. Le degré 2 partage une note et garde le mode : C et E, E♭, A ou A♭ majeur, les médiantes chromatiques des <a href="#chains">Chaînes de transformations</a>. Le degré 3 n’en partage aucune et change de mode : C et E♭ mineur, C et A♭ mineur. H donne toujours un degré 3. Chaque accord a deux médiantes de degré 1, quatre de degré 2 et deux de degré 3 :
 
 en: Grade
 fr: Degré
@@ -256,7 +253,7 @@ en: <strong>On the Tonnetz.</strong> The note two rows straight above a note (up
 fr: <strong>Sur le Tonnetz.</strong> La note deux rangées droit au-dessus d’une note (une tierce majeure en haut à droite, puis une tierce mineure vers le bas en haut à gauche) est un demi-ton plus haut. P bouge une note d’un triangle le long de cette verticale, H les trois, deux vers le bas et une vers le haut ; celle qui part seule (vers le haut depuis un accord majeur, vers le bas depuis un mineur) arrive sur une copie pâle de l’accord de H, trois tierces majeures plus loin, là où la grille se referme. Les pads de la disposition Tonnetz sont pareils : deux rangées droit au-dessus, c’est un demi-ton.
 
 en: <strong>What else H is.</strong> It undoes itself and changes the kind; it is P L P and L P L, and the far chord of the six-chord cycle, three flips either way. Its chord is one of the two mediants of grade 3 (<a href="#hubs">figure 2c</a>). And it is a mirror, as P and L are: it turns C, E, G upside down round the middle of G and A♭, a point between two notes, where R, S, N and R′ turn round a note. R′ (<a href="change.html#change">figure 2i</a>) keeps a note and moves 4 half steps; H keeps none and moves 3. All of it is proved for the 24 chords (<a href="proofs.html#proved-pole">proofs</a>).
-fr: <strong>Ce que H est aussi.</strong> Fait deux fois, il ramène à l’accord de départ, et il change la nature de l’accord ; c’est P L P et L P L, et l’accord opposé du cycle de six accords, à trois bascules dans un sens comme dans l’autre. Son accord est l’une des deux médiantes de degré 3 (<a href="#hubs">figure 2c</a>). Et c’est un miroir, comme P et L : il retourne C, E, G autour du milieu de G et A♭, un point entre deux notes, là où R, S, N et R′ tournent autour d’une note. R′ (<a href="change.html#change">figure 2i</a>) garde une note et bouge de 4 demi-tons ; H n’en garde aucune et bouge de 3. Tout cela est démontré pour les 24 accords (<a href="proofs.html#proved-pole">preuves</a>).
+fr: <strong>Ce que H est aussi.</strong> Fait deux fois, il ramène à l’accord de départ, et il change la nature de l’accord ; c’est P L P et L P L, et l’accord opposé du cycle de six accords, à trois transformations dans un sens comme dans l’autre. Son accord est l’une des deux médiantes de degré 3 (<a href="#hubs">figure 2c</a>). Et c’est un miroir, comme P et L : il retourne C, E, G autour du milieu de G et A♭, un point entre deux notes, là où R, S, N et R′ tournent autour d’une note. R′ (<a href="change.html#change">figure 2i</a>) garde une note et bouge de 4 demi-tons ; H n’en garde aucune et bouge de 3. Tout cela est démontré pour les 24 accords (<a href="proofs.html#proved-pole">preuves</a>).
 
 en: <strong>Heard in.</strong> H is the rarest of the seven moves: 13 of the 58,589 changes between two major or minor chords in 739 chart hits (McGill Billboard), 15 songs in all four sets counted. Among them, as the charts write the two chords: <em>Bicycle Race</em>, Queen (B♭m to D); <em>Somebody to Love</em>, Queen (G♭m to B♭7); <em>El Scorcho</em>, Weezer (Bm to E♭); <em>Paranoid Android</em>, Radiohead (E7 to Cm). Not yet checked by ear here.
 fr: <strong>Entendu dans.</strong> H est le plus rare des sept enchaînements : 13 des 58 589 changements entre deux accords majeurs ou mineurs dans 739 tubes classés (McGill Billboard), 15 chansons en tout dans les quatre corpus comptés. Parmi elles, avec les deux accords tels que les grilles les écrivent : <em>Bicycle Race</em>, Queen (de B♭m à D) ; <em>Somebody to Love</em>, Queen (de G♭m à B♭7) ; <em>El Scorcho</em>, Weezer (de Bm à E♭) ; <em>Paranoid Android</em>, Radiohead (de E7 à Cm). Pas encore vérifié à l’oreille ici.
@@ -292,7 +289,7 @@ en: <strong>Regions.</strong> Each triangle of the Tonnetz has three sides: a fi
 fr: <strong>Régions.</strong> Chaque triangle du Tonnetz a trois côtés : une quinte, une tierce majeure, une tierce mineure. La tierce mineure se trouve sur une ligne de tierces mineures ; chaque accord majeur ou mineur partage donc deux notes avec exactement un accord de septième diminuée : sa région, huit accords. La région d’un accord majeur est l’accord de septième diminuée que devient sa septième de dominante quand sa fondamentale monte d’un demi-ton (C7, C E G B♭, vers C♯°7) ; celle d’un accord mineur est celui que devient son accord de sixte mineure quand sa quinte descend d’un demi-ton (Cm6, C E♭ G A, vers C°7). Le trait de C à C♯°7, c’est donc une note d’un demi-ton et une note ajoutée : les mêmes notes que la septième de dominante avec neuvième bémol, C♯°7 étant C7♭9 sans sa fondamentale. Les trois régions contiennent chacun des 24 accords une fois.
 
 en: <strong>Where each flip goes.</strong> P and R keep two notes and stay in their strip: they walk the P and R cycle. L also keeps two notes, but the two it keeps are the minor third on the line, so it crosses into the next strip, through the diminished seventh chord: C and E minor share E and G, both on C♯°7. It is the same picture as the Cube Dance turned round: there P and L walk the cycles and R goes through the augmented triad.
-fr: <strong>Où va chaque bascule.</strong> P et R gardent deux notes et restent dans leur bande : ils parcourent le cycle de P et R. L garde aussi deux notes, mais ces deux notes sont la tierce mineure posée sur la ligne ; il passe donc dans la bande suivante, en traversant l’accord de septième diminuée : C et E mineur partagent E et G, tous deux sur C♯°7. C’est la même image que la Cube Dance retournée : là, P et L parcourent les cycles et R passe par la triade augmentée.
+fr: <strong>Où va chaque transformation.</strong> P et R gardent deux notes et restent dans leur bande : ils parcourent le cycle de P et R. L garde aussi deux notes, mais ces deux notes sont la tierce mineure posée sur la ligne ; il passe donc dans la bande suivante, en traversant l’accord de septième diminuée : C et E mineur partagent E et G, tous deux sur C♯°7. C’est la même image que la Cube Dance retournée : là, P et L parcourent les cycles et R passe par la triade augmentée.
 
 en: Cube Dance (figure 2c)
 fr: Cube Dance (figure 2c)
@@ -331,7 +328,7 @@ en: the half-whole diminished scale, 8
 fr: la gamme diminuée demi-ton/ton, 8
 
 en: The flip that crosses the line
-fr: La bascule qui traverse la ligne
+fr: La transformation qui traverse la ligne
 
 en: Chords in a region
 fr: Accords d’une région
@@ -379,7 +376,7 @@ en: <strong>The squares.</strong> Every chord of the cycle has its minor third o
 fr: <strong>Les carrés.</strong> Chaque accord pose sa tierce mineure sur un carré et sa troisième note sur l’autre (C sur C♯°7, Cm sur C°7). Relier les notes d’un même accord ou d’un même carré donne un polyèdre fermé (8 sommets, 16 arêtes, 10 faces). P traverse une quinte, R une tierce majeure, et une tierce mineure montante fait faire un quart de tour au solide.
 
 en: <strong>The far chord.</strong> Four flips either way round the cycle (P R P R) lead to the same chord: the chord a tritone away, F♯ from C. Each note goes to the one note of its own square it has no edge to, across the square: the solid turned half way round. It is 6 half steps in all, as far as two chords can be, and the way round the cycle moves 0, 1, 3, 4, 6, 5, 3, 2 half steps from C. Their dominant sevenths share two notes (C7 and F♯7 share E and B♭): the tritone substitution of jazz.
-fr: <strong>L’accord opposé.</strong> Quatre bascules dans un sens ou dans l’autre du cycle (P R P R) mènent au même accord : l’accord à un triton, F♯ depuis C. Chaque note va vers la seule note de son propre carré à laquelle elle n’est pas reliée, de l’autre côté du carré : le solide tourné d’un demi-tour. Cela fait 6 demi-tons en tout, aussi loin que deux accords peuvent l’être, et le chemin autour du cycle bouge de 0, 1, 3, 4, 6, 5, 3, 2 demi-tons depuis C. Leurs septièmes de dominante partagent deux notes (C7 et F♯7 partagent E et B♭) : c’est la substitution tritonique du jazz.
+fr: <strong>L’accord opposé.</strong> Quatre transformations dans un sens ou dans l’autre du cycle (P R P R) mènent au même accord : l’accord à un triton, F♯ depuis C. Chaque note va vers la seule note de son propre carré à laquelle elle n’est pas reliée, de l’autre côté du carré : le solide tourné d’un demi-tour. Cela fait 6 demi-tons en tout, aussi loin que deux accords peuvent l’être, et le chemin autour du cycle bouge de 0, 1, 3, 4, 6, 5, 3, 2 demi-tons depuis C. Leurs septièmes de dominante partagent deux notes (C7 et F♯7 partagent E et B♭) : c’est la substitution tritonique du jazz.
 
 en: <strong>The octahedron again.</strong> The octahedron of figure 2e is an antiprism too, of triangles: its two augmented triads are the triangles top and bottom, the six chords of the P and L cycle the triangles round the side. There each note has a corner straight across, a half step away, and H takes every note there. A square antiprism has no corner straight across: no chord of the P and R cycle moves every note by a half step, and the far chord is a half turn, not a crossing of the centre. All of it is proved for the 24 chords (<a href="proofs.html#proved-octatonic">proofs</a>).
 fr: <strong>De nouveau l’octaèdre.</strong> L’octaèdre de la figure 2e est lui aussi un antiprisme, de triangles : ses deux triades augmentées sont les triangles du haut et du bas, les six accords du cycle de P et L les triangles du pourtour. Là, chaque note a un sommet juste en face, à un demi-ton, et H envoie chaque note là-bas. Un antiprisme carré n’a pas de sommet juste en face : aucun accord du cycle de P et R ne bouge chaque note d’un demi-ton, et l’accord opposé est un demi-tour, pas une traversée du centre. Tout cela est démontré pour les 24 accords (<a href="proofs.html#proved-octatonic">preuves</a>).
@@ -421,7 +418,7 @@ en: <strong>The bands.</strong> Between two neighbouring augmented circles lies 
 fr: <strong>Les bandes.</strong> Entre deux cercles augmentés voisins se trouve une bande de six triangles : un cycle de P et L, dans le sens court. Entre deux cercles diminués, une bande de huit : un cycle de P et R, dans le sens long. Le cycle de L et R traverse les bandes, en montant les quintes ; les quintes font quatre fois le tour court et trois fois le tour long avant que C revienne, un nœud dessiné sur l’anneau, et leur cycle contient les 24 accords. Chaque carré de la feuille contient un accord majeur et un accord mineur sur la même fondamentale (C et Cm), P l’un de l’autre, séparés le long de leur quinte commune.
 
 en: <strong>No edge, no hole but its own.</strong> 12 notes, 36 sides, 24 triangles: 12 − 36 + 24 = 0, the count every surface shaped like a ring gives (the Euler characteristic). Each side borders two triangles and each note is the corner of six, the six chords that hold it (the PLR cycle round it), so a walk of flips never meets an edge.
-fr: <strong>Pas de bord, pas d’autre trou que le sien.</strong> 12 notes, 36 côtés, 24 triangles : 12 − 36 + 24 = 0, le compte que donne toute surface en forme d’anneau (la caractéristique d’Euler). Chaque côté borde deux triangles et chaque note est le sommet de six, les six accords qui la contiennent (le cycle PLR autour d’elle) : une marche de bascules ne rencontre donc jamais de bord.
+fr: <strong>Pas de bord, pas d’autre trou que le sien.</strong> 12 notes, 36 côtés, 24 triangles : 12 − 36 + 24 = 0, le compte que donne toute surface en forme d’anneau (la caractéristique d’Euler). Chaque côté borde deux triangles et chaque note est le sommet de six, les six accords qui la contiennent (le cycle PLR autour d’elle) : une marche de transformations ne rencontre donc jamais de bord.
 
 en: <strong>What the torus shows.</strong> The flat Tonnetz and its torus show which notes chords share. They are not a faithful picture of how far the voices move: drawn for voice leading, the Tonnetz of major and minor chords is another space, a ring of octahedra joined at the augmented triads (the shape dual to the Cube Dance of <a href="#hubs">figure 2c</a>), in which R passes through an augmented triad; the torus comes from drawing each augmented triad as a circle (D. Tymoczko, “The Generalized Tonnetz”, 2012, p. 10, pp. 20-21 and 36-39).
 fr: <strong>Ce que montre le tore.</strong> Le Tonnetz à plat et son tore montrent quelles notes les accords ont en commun. Ce n’est pas une image fidèle du chemin des voix : dessiné pour la conduite des voix, le Tonnetz des accords majeurs et mineurs est un autre espace, un anneau d’octaèdres reliés par les triades augmentées (la forme duale de la Cube Dance de la <a href="#hubs">figure 2c</a>), où R passe par une triade augmentée ; le tore vient de ce qu’on dessine chaque triade augmentée comme un cercle (D. Tymoczko, « The Generalized Tonnetz », 2012, p. 10, p. 20-21 et 36-39).
@@ -514,7 +511,7 @@ en: Swap
 fr: Échanger
 
 en: The mirror a flip is at the chord chosen
-fr: Le miroir que fait une bascule sur l’accord choisi
+fr: Le miroir que fait une transformation sur l’accord choisi
 
 en: Slide the loop along the scale
 fr: Faire glisser la boucle le long de la gamme
@@ -541,10 +538,10 @@ en: <strong class="fig-n">Figure 3c</strong> <b class="cap">Try</b> pick a loop,
 fr: <strong class="fig-n">Figure 3c</strong> <b class="cap">Essaie</b> choisis une boucle, clique sur Jouer puis Jouer le miroir, ou change d’axe et glisse le long de la gamme.
 
 en: The mirrors as the inversions I<sub>n</sub>, x to n − x, their axis at n/2: J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, on a clock of any size pp. 213-214; the flips as contextual inversions, pp. 120 and 310; the mirrors and the flips commuting, each group the other's centralizer, pp. 328-329. N as the inversion about the root of a major chord or the fifth of a minor one: R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 (<a href="proofs.html#sources">sources</a>). Which half turn is which mirror: J. Douthett and P. Steinbach, “Parsimonious Graphs”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 252-253 (read), on the Chicken-Wire Torus: the six mirrors that keep two notes (a tritone apart) are half turns about the centre of a hexagon or the middle of an R edge, the six that keep no note half turns about the middle of an L or a P edge. On the Tonnetz, its dual (our translation): about a note or the middle of a major-third side for the first six, about the middle of a fifth side or a minor-third side for the other six. The name “negative harmony” and its axis halfway between the key's root and fifth (in C between E♭ and E): P. Wilkinson's new introduction to E. Levy, <em>A Theory of Harmony</em> (new ed., SUNY, 2023), p. viii and pp. x-xi (read); the name is not Levy's (Wilkinson credits it, as far as he understands, to Steve Coleman, p. viii). Levy's own mirror, his polarity, is about the home note itself: it turns the major scale into the Phrygian scale on the same home note (pp. 16-17), the axis chooser's C ↔ C, marked “Levy's polarity”. His chords round C, G with F minor, F with G minor, D with B♭ minor (pp. 27-28), and G7 with D F A♭ C (p. 45), are pairs of the root-and-fifth mirror, and that mirror is his followed by a move up a fifth: both our computation, proved in the spec. That the mirror commutes with every word of flips, keeps the half steps and turns the modes round is proved in the spec (<a href="proofs.html#proved-mirror">proofs</a>). Which mode the mirror lands on from the home note and from the home chord's twin, the borrowed steps and the slides are our own computation, also proved there (<a href="proofs.html#proved-mirror-modes">proofs</a>).
-fr: Les miroirs comme inversions I<sub>n</sub>, de x à n − x, leur axe en n/2 : J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, sur une horloge de taille quelconque p. 213-214 ; les bascules comme inversions contextuelles, p. 120 et 310 ; les miroirs et les bascules qui commutent, chaque groupe étant le centralisateur de l’autre, p. 328-329. N comme l’inversion autour de la fondamentale d’un accord majeur ou de la quinte d’un accord mineur : R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 (<a href="proofs.html#sources">sources</a>). Quel demi-tour est quel miroir : J. Douthett et P. Steinbach, « Parsimonious Graphs », <em>Journal of Music Theory</em> 42/2 (1998), p. 252-253 (lu), sur le Chicken-Wire Torus : les six miroirs qui gardent deux notes (à un triton l’une de l’autre) sont des demi-tours autour du centre d’un hexagone ou du milieu d’une arête R, les six qui n’en gardent aucune des demi-tours autour du milieu d’une arête L ou P. Sur le Tonnetz, son dual (notre traduction) : autour d’une note ou du milieu d’un côté de tierce majeure pour les six premiers, autour du milieu d’un côté de quinte ou de tierce mineure pour les six autres. Le nom « harmonie négative » et son axe à mi-chemin entre la fondamentale et la quinte de la tonalité (en C, entre E♭ et E) : la nouvelle introduction de P. Wilkinson à E. Levy, <em>A Theory of Harmony</em> (nouvelle éd., SUNY, 2023), p. viii et p. x-xi (lu) ; le nom n’est pas de Levy (Wilkinson l’attribue, pour autant qu’il le sache, à Steve Coleman, p. viii). Le miroir de Levy lui-même, sa polarité, se fait autour de la tonique : il change la gamme majeure en gamme phrygienne sur la même tonique (p. 16-17), le C ↔ C du choix d’axe, marqué « polarité de Levy ». Ses accords autour de C, G avec F mineur, F avec G mineur, D avec B♭ mineur (p. 27-28), et G7 avec D F A♭ C (p. 45), sont des paires du miroir fondamentale-quinte, et ce miroir est le sien suivi d’un mouvement d’une quinte vers le haut : deux calculs à nous, démontrés dans la spécification. Que le miroir commute avec tout mot de bascules, garde les demi-tons et renverse l’ordre des modes est démontré dans la spécification (<a href="proofs.html#proved-mirror">preuves</a>). Le mode sur lequel tombe le miroir depuis la tonique et depuis le jumeau de l’accord de tonique, les pas d’emprunt et les glissements sont nos propres calculs, démontrés là aussi (<a href="proofs.html#proved-mirror-modes">preuves</a>).
+fr: Les miroirs comme inversions I<sub>n</sub>, de x à n − x, leur axe en n/2 : J. Hook, <em>Exploring Musical Spaces</em> (2023), p. 191, sur une horloge de taille quelconque p. 213-214 ; les transformations comme inversions contextuelles, p. 120 et 310 ; les miroirs et les transformations qui commutent, chaque groupe étant le centralisateur de l’autre, p. 328-329. N comme l’inversion autour de la fondamentale d’un accord majeur ou de la quinte d’un accord mineur : R. Cohn, <em>Audacious Euphony</em> (2012), p. 62 (<a href="proofs.html#sources">sources</a>). Quel demi-tour est quel miroir : J. Douthett et P. Steinbach, « Parsimonious Graphs », <em>Journal of Music Theory</em> 42/2 (1998), p. 252-253 (lu), sur le Chicken-Wire Torus : les six miroirs qui gardent deux notes (à un triton l’une de l’autre) sont des demi-tours autour du centre d’un hexagone ou du milieu d’une arête R, les six qui n’en gardent aucune des demi-tours autour du milieu d’une arête L ou P. Sur le Tonnetz, son dual (notre traduction) : autour d’une note ou du milieu d’un côté de tierce majeure pour les six premiers, autour du milieu d’un côté de quinte ou de tierce mineure pour les six autres. Le nom « harmonie négative » et son axe à mi-chemin entre la fondamentale et la quinte de la tonalité (en C, entre E♭ et E) : la nouvelle introduction de P. Wilkinson à E. Levy, <em>A Theory of Harmony</em> (nouvelle éd., SUNY, 2023), p. viii et p. x-xi (lu) ; le nom n’est pas de Levy (Wilkinson l’attribue, pour autant qu’il le sache, à Steve Coleman, p. viii). Le miroir de Levy lui-même, sa polarité, se fait autour de la tonique : il change la gamme majeure en gamme phrygienne sur la même tonique (p. 16-17), le C ↔ C du choix d’axe, marqué « polarité de Levy ». Ses accords autour de C, G avec F mineur, F avec G mineur, D avec B♭ mineur (p. 27-28), et G7 avec D F A♭ C (p. 45), sont des paires du miroir fondamentale-quinte, et ce miroir est le sien suivi d’un mouvement d’une quinte vers le haut : deux calculs à nous, démontrés dans la spécification. Que le miroir commute avec tout mot de transformations, garde les demi-tons et renverse l’ordre des modes est démontré dans la spécification (<a href="proofs.html#proved-mirror">preuves</a>). Le mode sur lequel tombe le miroir depuis la tonique et depuis le jumeau de l’accord de tonique, les pas d’emprunt et les glissements sont nos propres calculs, démontrés là aussi (<a href="proofs.html#proved-mirror-modes">preuves</a>).
 
 en: More: the 12 mirrors, the flips, and the modes
-fr: En détail : les 12 miroirs, les bascules, et les modes
+fr: En détail : les 12 miroirs, les transformations, et les modes
 
 en: The loop is numbered on the grid (amber); Mirror draws its twin (green, dashed), the same path turned half way round the black point. The point is the middle of the two notes swapped: on a side, on a note, or between two notes. Tap a slot, then a triangle, to change that chord; the small clock shows the axis.
 fr: La boucle est numérotée en ambre ; Miroir trace sa jumelle en vert pointillé (demi-tour autour du point noir). Choisis une case puis joue un triangle pour changer un accord ; la petite horloge indique l’axe.
@@ -556,7 +553,7 @@ en: <strong>Twelve mirrors.</strong> Two pairs make the same mirror when they ad
 fr: <strong>Douze miroirs.</strong> Deux paires donnent le même miroir quand leurs sommes sont égales : C et G, D et F, E♭ et E n’en font qu’un. Il y a donc autant de miroirs que de notes : six dont l’axe passe par deux notes (C et F♯), six entre les notes. Deux miroirs l’un après l’autre déplacent chaque note du même pas : une transposition.
 
 en: <strong>The flips are mirrors.</strong> P, L and R each keep two notes and swap them with nothing else: each is the mirror of those two notes, taken at that chord (P at C swaps C and G). A fixed mirror and the flips commute: mirror a loop, then flip, or flip, then mirror, the same chord comes out. So a progression's twin uses the same moves: P stays P, L stays L.
-fr: <strong>Les bascules sont des miroirs.</strong> P, L et R gardent chacun deux notes et les échangent sans rien d’autre : chacun est le miroir de ces deux notes, pris sur cet accord (P sur C échange C et G). Un miroir fixe et les bascules commutent : retournez une boucle puis basculez, ou basculez puis retournez, on obtient le même accord. La jumelle d’une grille utilise donc les mêmes enchaînements : P reste P, L reste L.
+fr: <strong>Les transformations sont des miroirs.</strong> P, L et R gardent chacun deux notes et les échangent sans rien d’autre : chacun est le miroir de ces deux notes, pris sur cet accord (P sur C échange C et G). Un miroir fixe et les transformations commutent : retournez une boucle puis transformationz, ou transformationz puis retournez, on obtient le même accord. La jumelle d’une grille utilise donc les mêmes enchaînements : P reste P, L reste L.
 
 en: <strong>Three readings of the twin's scale.</strong> The major scale is the same upside down about its second note (C major about D), so a mirror sends it to another major scale: the 12 mirrors give the 12 once each. Read from the same home note, 7 mirrors keep it in the scale and give the 7 modes once each (the axis chooser names them), and 5 leave it out. Read from the twin of the home chord, whatever the mirror: major and minor swap, Mixolydian and Dorian, Lydian and Phrygian, and Locrian stays Locrian, so every twin of a major loop is a minor loop. Read from where the home note goes, the order of brightness turns round: Lydian and Locrian swap, major and Phrygian, Mixolydian and minor, Dorian stays.
 fr: <strong>Trois lectures de la gamme de la jumelle.</strong> La gamme majeure est la même à l’envers autour de sa deuxième note (C majeur autour de D) ; un miroir l’envoie donc sur une autre gamme majeure : les 12 miroirs donnent les 12 une fois chacune. Lue depuis la même tonique, 7 miroirs gardent cette tonique dans la gamme et donnent les 7 modes une fois chacun (le choix d’axe les nomme), et 5 la laissent dehors. Lue depuis le jumeau de l’accord de tonique, quel que soit le miroir : majeur et mineur s’échangent, mixolydien et dorien, lydien et phrygien, et locrien reste locrien ; toute jumelle d’une boucle majeure est donc une boucle mineure. Lue depuis la note où arrive la tonique, l’ordre de clarté se renverse : lydien et locrien s’échangent, majeur et phrygien, mixolydien et mineur, dorien reste.
@@ -571,7 +568,7 @@ en: Play all 24 chords once
 fr: Jouer les 24 accords une fois chacun
 
 en: Five repeating flip patterns that visit all 24 triads once and return home.
-fr: Cinq motifs de bascules qui parcourent les 24 triades une seule fois avant de revenir au départ.
+fr: Cinq motifs de transformations qui parcourent les 24 triades une seule fois avant de revenir au départ.
 
 en: Which tour
 fr: Quel tour
@@ -601,7 +598,7 @@ en: The next chord
 fr: L’accord suivant
 
 en: The tour's word, the flip now lit
-fr: Le mot du tour, la bascule en cours allumée
+fr: Le mot du tour, la transformation en cours allumée
 
 en: The 24 major and minor chords on the Tonnetz, the tour's way through them, each triangle a button that plays its chord
 fr: Les 24 accords majeurs et mineurs sur le Tonnetz, le chemin du tour à travers eux, chaque triangle un bouton qui joue son accord
@@ -622,7 +619,7 @@ en: The patch is the torus of <a href="#torus">figure 3b</a> laid flat once: eac
 fr: Le morceau de grille est le tore de la <a href="#torus">figure 3b</a> mis à plat une fois : chaque rangée est quatre quintes du cycle de L et R, la rangée suivante commence une tierce majeure plus haut ; LR lit donc les rangées depuis le bas à gauche, chacune jusqu’au bout. Un pas qui sort du morceau d’un côté revient de l’autre : sa flèche est dessinée en deux moitiés, aux deux côtés qui n’en font qu’un sur le tore.
 
 en: <strong>How many.</strong> Counted here by trying every walk: from any chord 124 words of 24 flips tour the 24 chords, 62 tours each walked both ways round. Up to where they start and which way round they go there are 8 kinds, and only five of them repeat a short word: LR, PRLR, PLPLRL, PRPRPRLR and PRPRLRLR, the five buttons. Because P, L and R move with every transposition and every mirror, a word that tours from one chord tours from all 24 (proved in the spec).
-fr: <strong>Combien.</strong> Comptés ici en essayant toutes les marches : depuis n’importe quel accord, 124 mots de 24 bascules font le tour des 24 accords, soit 62 tours parcourus chacun dans les deux sens. Au point de départ et au sens près, il y en a 8 sortes, et seulement cinq d’entre elles répètent un mot court : LR, PRLR, PLPLRL, PRPRPRLR et PRPRLRLR, les cinq boutons. Comme P, L et R suivent chaque transposition et chaque miroir, un mot qui fait le tour depuis un accord le fait depuis les 24 (démontré dans la spécification).
+fr: <strong>Combien.</strong> Comptés ici en essayant toutes les marches : depuis n’importe quel accord, 124 mots de 24 transformations font le tour des 24 accords, soit 62 tours parcourus chacun dans les deux sens. Au point de départ et au sens près, il y en a 8 sortes, et seulement cinq d’entre elles répètent un mot court : LR, PRLR, PLPLRL, PRPRPRLR et PRPRLRLR, les cinq boutons. Comme P, L et R suivent chaque transposition et chaque miroir, un mot qui fait le tour depuis un accord le fait depuis les 24 (démontré dans la spécification).
 
 en: <strong>Inside one key.</strong> Under the figure, each step names the stretch it ends, when three or more chords in a row lie in one major key, with its numerals. PRLR from C walks Cm E♭ Gm B♭, ii IV vi I in B♭ major, then turns B♭ minor and starts again a whole step lower; it ends on Dm F Am C, ii IV vi I in C. PLPLRL ends on Bm G Em C, iii I vi IV in G. LR holds six chords of one key at a time (Dm F Am C Em G in C) and moves one sharp at each two steps: read backwards, from C, it is C Am F Dm, I vi IV ii. These stretches are the bits a song can take; the whole tour, with its drift through every key, is the exercise.
 fr: <strong>Dans une seule tonalité.</strong> Sous la figure, chaque pas nomme le passage qu’il termine, quand trois accords ou plus de suite sont dans une même tonalité majeure, avec ses degrés. PRLR depuis C parcourt Cm E♭ Gm B♭, ii IV vi I en B♭ majeur, puis passe à B♭ mineur et recommence un ton plus bas ; il finit sur Dm F Am C, ii IV vi I en C. PLPLRL finit sur Bm G Em C, iii I vi IV en G. LR garde six accords d’une même tonalité à la fois (Dm F Am C Em G en C) et prend un dièse tous les deux pas : lu à l’envers, depuis C, c’est C Am F Dm, I vi IV ii. Ces passages, une chanson peut les reprendre ; le tour entier, qui dérive à travers toutes les tonalités, c’est l’exercice.
@@ -631,7 +628,7 @@ en: <strong>Listen for</strong> (not yet heard by anyone): PRLR from C, the firs
 fr: <strong>Écoute</strong> (à écouter) : dans PRLR depuis C, Cm E♭ Gm B♭ sonne-t-il en B♭ majeur après le choc C → Cm ? À la fin de PLPLRL, Bm G Em C sonne-t-il comme une boucle familière en G ? Compare dix pas de LR et de PRLR.
 
 en: The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two flips: <a href="#cycles">above</a>.
-fr: Les mêmes enchaînements, un par un, chacun avec sa sonorité : <a href="change.html">Changer un accord</a> ; les cycles de deux bascules : <a href="#cycles">plus haut</a>.
+fr: Les mêmes enchaînements, un par un, chacun avec sa sonorité : <a href="change.html">Changer un accord</a> ; les cycles de deux transformations : <a href="#cycles">plus haut</a>.
 
 en: <small>Previous</small>Other keys
 fr: <small>Précédent</small>Autres tonalités
@@ -769,7 +766,7 @@ js: The 24 major and minor chords on the Tonnetz and the three diminished sevent
 fr: Les 24 accords majeurs et mineurs sur le Tonnetz et les trois accords de septième diminuée en lignes, chacun un bouton qui le joue
 
 js: {chord} and {far}, the far chord of the cycle, four flips either way: every note a tritone, across its own square ({pairs}). The cycle: {cycle}.
-fr: {chord} et {far}, l’accord opposé du cycle, à quatre bascules dans un sens comme dans l’autre : chaque note à un triton, de l’autre côté de son propre carré ({pairs}). Le cycle : {cycle}.
+fr: {chord} et {far}, l’accord opposé du cycle, à quatre transformations dans un sens comme dans l’autre : chaque note à un triton, de l’autre côté de son propre carré ({pairs}). Le cycle : {cycle}.
 
 js: {from} to {to}
 fr: {from} → {to}

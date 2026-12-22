@@ -4,7 +4,7 @@ import MusicSpec.LineOfFifths
 # How near is another key: three measures side by side
 
 The copy of `hearsight/modes.py` (`key_scale`, `key_parent`, `key_move`, `shared_notes`, `LERDAHL_REGIONS`,
-`lerdahl_distance`, `KK_QUOTED`, `COHN_LERDAHL`, `kk_correlation`) shown by `docs/keys.html`, "How near is another
+`lerdahl_distance`, `KK_QUOTED`, `COHN_LERDAHL`, `kk_correlation`, `shared_chords`) shown by `docs/keys.html`, "How near is another
 key?". Three measures, never merged into one:
 
 * the line of fifths (ours): how many places a key's window of seven notes moves on the line from the home key's
@@ -19,7 +19,7 @@ key?". Three measures, never merged into one:
   (`kkCorrelation`), as a correlation is the same both ways.
 
 Proved: a minor key and its relative major have the same notes; the notes shared are 7 less the places the window
-moves, but never fewer than 2 (`shared_by_move`); Lerdahl's table names each of the 24 keys once
+moves, but never fewer than 2 (`shared_by_move`); they share 7, 4, 2, then no triads (`pivots_by_move`); Lerdahl's table names each of the 24 keys once
 (`lerdahl_every_key`), its nearest keys are the parallel minor, IV, V and vi at 7 (`lerdahl_nearest`; his p. 64
 names the same), and Cohn's Lerdahl column is the same as p. 69 (`cohn_agrees_lerdahl`). What depends on the 12
 notes: everything here (the modes, the window of 12 on the line, Lerdahl's and Cohn's tables).
@@ -52,6 +52,19 @@ def sharedNotes (h : PC) (hm : Bool) (t : PC) (m : Bool) : Nat :=
     windows of seven meet again round the other side of the clock of 12 (C major and F♯ major share B and F). -/
 theorem shared_by_move : ∀ h : PC, ∀ hm : Bool, ∀ t : PC, ∀ m : Bool,
     (sharedNotes h hm t m : Int) = max (7 - (keyMove h hm t m).natAbs) 2 := by decide +kernel
+
+/-- The pivot chords: the triads of the home key that are also triads of the other key, in the home key's order. -/
+def sharedChords (h : PC) (hm : Bool) (t : PC) (m : Bool) : List Chord :=
+  (chordsOn h (if hm then 2 else 5)).filter fun c => (chordsOn t (if m then 2 else 5)).contains c
+
+/-- **Pivot chords.** Two keys share 7 triads when the window does not move (the relative key), 4 when it moves one
+    place, 2 at two places, none further: `2 (3 - k) + (1 - k)` at `k` places (subtraction stopping at 0), two
+    placements of the major and of the minor triad, one of the diminished, fewer by one each place
+    (music-conjectures' `Pivots.card_shared`, on the chain without end; here on the clock of 12, where the windows
+    meeting again round the other side, at five and six places, share notes but no triad). -/
+theorem pivots_by_move : ∀ h : PC, ∀ hm : Bool, ∀ t : PC, ∀ m : Bool,
+    (sharedChords h hm t m).length = 2 * (3 - (keyMove h hm t m).natAbs) + (1 - (keyMove h hm t m).natAbs) := by
+  decide +kernel
 
 /-- Lerdahl's Δ from I to each of the 24 regions, as Fig. 2.27a (p. 69) prints them, in its order: his numeral, the
     tonic's distance above I, minor, Δ. -/

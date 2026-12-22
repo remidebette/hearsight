@@ -945,6 +945,12 @@ fr:
 en: <code>keyParent_same_notes</code>, <code>shared_by_move</code>, <code>lerdahl_every_key</code>, <code>lerdahl_nearest</code>, <code>cohn_agrees_lerdahl</code>, <code>cohn_same_keys</code>, <code>kk_both_ways</code>
 fr: 
 
+en: Pivot chords (<a href="otherkeys.html#pivots">figure 4</a>), on 12 notes: two keys share 7 triads when the window does not slide (the relative key), 4 at one place, 2 at two, none at three or more; in the optional <code>spec/bridge/</code>, with Mathlib, the same as music-conjectures' count of the placements two windows of seven fifths share (<code>Pivots.shared</code>, its general count <code>Pivots.card_shared</code> and the same on 19 and 31 notes there)
+fr: 
+
+en: <code>pivots_by_move</code>; <code>Bridge.pivots_agree</code>
+fr: 
+
 en: Seventh chords and other shapes (<a href="shapes.html">the guide's page of shapes</a>), in <code>Shapes.lean</code>. A chord is a root and a shape, a list of distances above it: six of three notes (major, minor, diminished, augmented, sus2, sus4), nine of four (maj7, 7, m7, m7♭5, dim7, m(maj7), 6, m6, add9) and five extensions (9, maj9, m9, 11, 13). The first rows hold on a clock of any size (namespace <code>Clock</code>, proved by induction on lists); the others are for the twelve notes of the octave, by computing (<code>decide</code>). Where each shape is drawn on the Tonnetz is our rule (the least spread, then furthest right, then highest); R. Cohn, <em>Audacious Euphony</em>, pp. 150-158, draws the seventh chords round the diminished sevenths; the counts are ours.
 fr: 
 
@@ -2175,6 +2181,12 @@ fr:
 en: <span class="tag lean">proved</span>: the same in every key, on every clock and with every fifth (<code>Waiting.dep_shift</code>), the chord just read always on top of the pile (<code>push_top</code>), ii⁷ V⁷ I closing on the three clocks (<code>examples</code>); the Python compared with the spec on 203,596 rows. That the pile closes on a chord exactly when the head-final grammar of these rules derives the progression from it: <span class="tag lean">proved</span> in <code>spec/bridge/</code> with Mathlib, the spec's pile being music-conjectures' general pile for this relation (<code>Bridge.waiting_pile_eq</code>, <code>waiting_greedy_sound</code>, <code>waiting_greedy_complete</code>). music-conjectures states its own, larger set of rules on the chain and proves them the same on 19 and 31 notes (<code>ProgressionClock</code>, <code>HarmonyClock</code>); ours are not that set, so those results are not carried over. The home a loop leans to (<code>home_score</code>), the chords offered next (<code>candidates</code>, <code>next_chords</code>, <code>way_home</code>), a 12-note chord read on the chain (<code>chord_of</code>) and the tuning (<code>semitones</code>): choices of this program, in Python only <span class="tag none">not in the spec</span>, <span class="tag none">pinned</span>, the port compared with them
 fr: 
 
+en: Harmony trees (<a href="tree.html">the harmony trees page</a>; <code>hearsight/harmony_tree.py</code>, <code>theory.js</code>'s port): a chord progression nested as a tree, each part's last chord its head, a cut explained by the rules of chords left waiting (the row above) or paid as a join no rule explains, the strength of each chord from the bars, the rhythm's cost from six rates the Jazz Harmony Treebank gives, the three cheapest trees
+fr: 
+
+en: That a parser of this kind (CKY, keeping the cheapest per part) returns a cheapest tree for any costs paid per rule and per cut: <span class="tag lean">proved</span> in music-conjectures (<code>Grammar/GrammarCut.lean</code>, <code>bestCut_optimal</code>), not for this Python. The Python: a choice of this program <span class="tag none">not in the spec</span>, <span class="tag none">pinned</span> by the snapshot, the port compared with it on 450 drawn sequences on 12, 19 and 31 notes; the page's own script against the Python by <code>scripts/tree_page_test.py</code> <span class="tag all">every case</span> of those drawn. The costs of the rules are hand-set; on the treebank's 146 tunes it finds 66% of the experts' parts (36% without the rhythm): PLAN.md
+fr: 
+
 en: The figures of <a href="keys.html#pin-fig">what pins a mode</a> and of the <a href="loops.html#weak-fig">weak moves from a note</a>, in JavaScript
 fr: 
 
@@ -2284,6 +2296,12 @@ en: <span class="tag lean">proved</span> for the spec; no Python yet
 fr: 
 
 en: Roman numerals and degrees read the same in every key
+fr: 
+
+en: The scale network (<a href="scales.html">the scale network</a>, <code>hearsight/scale_network.py</code>; <code>theory.js</code>'s <code>scaleNetwork</code>): the four families of seven-note scales, their 336 modes, each mode's notes, home, name and the chord on home stacked in thirds, the modes from dark to bright by the sum of their distances above home, and the moves (the same notes with another home, one note a half step to a scale of the four families, the whole scale a fifth or a half step)
+fr: 
+
+en: <span class="tag all">every case</span>: <code>theory.js</code> against the Python on all 336 places (<code>scripts/theory_js_test.py</code>); <span class="tag none">not in the spec</span>. That every set has three to six links and all 48 hang together is computed, not proved
 fr: 
 
 en: The browser's music theory, <code>hearsight/webui/theory.js</code>: the one copy the live page, its on-screen Exquis and the guides run (note names, triads and their names, P, L and R, degrees and numerals with or without a scale, the triads a scale lists, strong moves, the shape of a loop and its three orders, the seven modes, their chords and the modes that fit, a loop's reading from a home chord, the note names of the 84 keys, a scale named from its notes, a pad's note in both layouts, another progression from one: the row on it below). Its tables are written from the Python, and each function is run in Node against the Python and the spec's tables (<code>scripts/theory_js_test.py</code>): all 20,736 four-root loops (their shapes, and the pairings of their roots and their three orders, <code>rootPairings</code> and <code>reorderings</code>, also against the spec's <code>orders.tsv</code>), the 24 flips, the 144 root moves, the seven modes on the 12 home notes, the modes that fit all 4,096 sets of notes, 150,000 readings, degrees and numerals of the four triads and the triads of a scale with all 4,096 sets of notes as the scale on two tonics, the 84 keys, the name of all 4,096 sets of notes as a scale on two tonics (<code>scaleName</code>, <code>scales.named</code>), a patch of 169 pads; <code>up</code> and <code>between</code> on clocks of 12 and 24 notes
@@ -2479,6 +2497,12 @@ en: The Exquis app's files in <code>exquis/</code>: each layout's steps a settin
 fr: 
 
 en: <span class="tag all">every case</span>, in Python only (<code>scripts/exquis_files_test.py</code>) <span class="tag none">not in the spec</span>; pad 0's note is not checked, since the transpose stored does not give it
+fr: 
+
+en: Cadential sets (<code>hearsight/cadential.py</code>, opt-in, used by no page or live tool): a set of a key's seven triads that no other key of the same scale holds, after G. Mazzola, <em>The Topos of Music</em> (2002), and D. Flieder, arXiv:2609.22975, Definition 5.3 (p. 51); the five minimal ones of a major key (B° alone, or one of F, Dm with one of G, Em in C major) and the five of natural minor; the tracker that settles a key from the triads heard, strict or tolerant
+fr: 
+
+en: The five sets of a major key on 12, 19, 24 and 31 notes: <span class="tag lean">proved</span> in music-conjectures (<code>CadentialSets.lean</code>, <code>minimalCadential_tertian_twelve</code>), not in this spec. Here in Python only <span class="tag none">not in the spec</span>: the counts and short progressions in <code>scripts/cadential_test.py</code>, <span class="tag all">every case</span> for the sets of one key; the tracker <span class="tag none">pinned</span>
 fr: 
 
 en: The scale shown with the key (<code>scales.shown</code>): a minor key as natural minor with the notes the chosen scale adds beside it, each labelled by <code>theory.note_role</code>, and the form of minor they lean towards (<code>scales.leans</code>: harmonic or melodic minor); the chords the page lists with it (<code>modes.key_triads</code>, <code>theory.js</code>'s <code>keyChords</code>): the scale's triads, and V and vii° when the leading tone is added; the words of the key line ("A B C D E F G, with G♯ (leading tone, as in harmonic minor)", <code>scales.added_words</code>, <code>theory.js</code>'s <code>addedWords</code>)

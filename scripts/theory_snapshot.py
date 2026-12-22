@@ -158,6 +158,13 @@ says how many cases each function got):
               clocks), line_degree (-15 to 15), line_low, line_place and line_centre (every set of up to three
               notes, the modes), mode_window, line_windows, line_outside, line_reading (the same loops),
               SECTION_PAIRS
+  cadential   key_chords and minimal_sets (every mode, every tonic), holding and is_cadential (every set of C major's
+              seven triads, and those sets with a chord from outside, on C, G and A in major and minor), triad_of (every
+              quality on two roots), and the tracker (follow, major_or_minor) on seeded progressions in a key with chords
+              from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
+  keypath     tag, borrowed_from (every triad in the seven modes on C, G and A), meant, heard and heard_label (chord
+              names and labels), repeated, read (with and without repeats), votes, candidates, and follow (live, two lags,
+              with and without hold, with and without rethink) on seeded progressions in four modes, one with a change of key
   chordname   read with both readings of the quality (the same names as reference.parse_name, more
               spellings from chord sheets, each with and without a bass and a "?"); read_label (the
               chord models' labels: every quality word, with and without a bass degree, odd ones) and
@@ -264,6 +271,7 @@ import math
 import multiprocessing
 import os
 import random
+from fractions import Fraction
 import subprocess
 import sys
 import tempfile
@@ -282,9 +290,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import search_memo  # noqa: E402
 
 search_memo.keep()
-from hearsight import (analysis, best_layout, waiting, chord_prior, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
+from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, harmony_tree, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
-                      offchord, pads, pitch, reference, regions, rhythm, scales, shapes, songs, study, theory, triads, utt,
+                      offchord, pads, pitch, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
                       variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.webui import events  # noqa: E402
@@ -312,6 +320,8 @@ def plain(x):
         return str.__str__(x)  # a str subclass (Enum, Literal alias) stores its value
     if isinstance(x, (int, np.integer)):
         return int(x)
+    if isinstance(x, Fraction):
+        return str(x)
     if isinstance(x, (float, np.floating)):
         return round(float(x), 12) + 0.0  # + 0.0: no -0.0
     if dataclasses.is_dataclass(x) and not isinstance(x, type):
@@ -493,6 +503,23 @@ def shares(n, seed):
         total = sum(w)
         out.append(np.array([v / total for v in w]))
     return out
+
+
+def snap_scale_network():
+    sn = scale_network
+    places = [(p,) for p in sn.PLACES]
+    held = [(sn.notes(p), at) for p in sn.PLACES[::7] for at in range(12)] + [(frozenset({0, 1, 2, 3, 4, 5, 6}), 0)]
+    return {"scale_network.notes": table(places, sn.notes), "scale_network.home": table(places, sn.home),
+            "scale_network.mode_steps": table(itertools.product(sn.FAMILIES, range(7)), sn.mode_steps),
+            "scale_network.mode_name": table(places, sn.mode_name),
+            "scale_network.brightness": table(itertools.product(sn.FAMILIES, range(7)), sn.brightness),
+            "scale_network.brighter": table([(f,) for f in sn.FAMILIES], sn.brighter),
+            "scale_network.place_of": table(held, sn.place_of),
+            "scale_network.degree_move": table(itertools.product(sn.PLACES, (1, -1, 3)), sn.degree_move),
+            "scale_network.transpose": table(itertools.product(sn.PLACES, (7, 5, 1)), sn.transpose),
+            "scale_network.one_note": table(places, sn.one_note),
+            "scale_network.home_chord": table(places, sn.home_chord),
+            "scale_network.notes_changed": table(itertools.product(sn.PLACES[::5], sn.PLACES[::11]), sn.notes_changed)}
 
 
 def snap_scales():
@@ -1821,6 +1848,32 @@ def snap_best():
             "pads.later settings": later_settings()}
 
 
+def snap_harmony_tree():
+    """Harmony trees (harmony_tree.py) on made-up sequences: strengths of made-up lengths, the three cheapest trees (as
+    brackets, cost and rules) in two keys, on 12, 19 and 31 notes, with the default costs, no rhythm and the rhythm
+    alone, some chords unread."""
+    w, ht = waiting, harmony_tree
+    pool = [w.Chord(p, f, v) for p in (-4, -2, -1, 0, 1, 2, 3, 5)
+            for f, v in (("maj", ""), ("maj", "7"), ("min", "m7"), ("dim", "ø7"))] + [None]
+    rng = random.Random(5)
+    seqs = [[rng.choice(pool) for _ in range(rng.randint(1, 9))] for _ in range(24)]
+    lengths = [[Fraction(rng.choice([2, 4, 4, 8, 6])) for _ in s] for s in seqs]
+
+    def read(cs, beats, key, cl, costs):
+        strong = ht.strengths(beats, Fraction(4))
+        names = [f"c{i}" for i in range(len(cs))]
+        return [strong] + [[t.text(names), round(t.cost, 9), [p.why for p in t.parts()]]
+                           for t in ht.trees(cs, strong, key, cl, False, costs)]
+    every = [ht.Costs(), ht.Costs(rhythm=0.0), ht.Costs(unexplained=1.0)]
+    return {
+        "harmony_tree.strength": table([(Fraction(o), Fraction(b)) for o in (0, 2, 3, 4, 8, 12, 16, 32, 64, 128, 6) for b in (3, 4)],
+                                       ht.strength),
+        "harmony_tree.trees": table([(cs, bs, k, cl, co) for cs, bs in zip(seqs, lengths, strict=True)
+                                     for k in (w.Key(0, "major"), w.Key(3, "minor")) for cl in w.CLOCKS.values()
+                                     for co in every[:: 1 if cl.n == 12 else 3]], read),
+    }
+
+
 def snap_waiting():
     """Chords left waiting (waiting.py) on made-up chords: the rules on pairs of a pool of chords in two keys, the piles
     and the next chords after made-up progressions, loops' rings and homes, endings, names and spellings, on 12, 19 and
@@ -1864,6 +1917,102 @@ def later_settings():
                                       best_layout.measures, best_layout.is_tonnetz)] + [
         ("hand_variety", best_layout.hand_variety, (n,)) for n in (12, 24)]
     return [[plain([s, name, *args]), call(f, s, *args)] for s in later for name, f, args in calls]
+
+
+# ---------- cadential sets ----------
+
+def snap_cadential():
+    """The cadential-set reading of the key (cadential.py) on made-up chords: see the docstring's list."""
+    c_major = list(modes.chords_on(0, modes.MAJOR))
+    sets = [list(s) for n in range(len(c_major) + 1) for s in itertools.combinations(c_major, n)]
+    sets += [s + [(1, "maj")] for s in sets[::5]] + [s + [(4, "maj")] for s in sets[::7]]
+    rng = random.Random(0)
+    runs = []
+    for tonic in (0, 7, 9, 3):
+        own = list(modes.chords_on(tonic, modes.MAJOR))
+        for _ in range(4):
+            seq = []
+            for i in range(40):
+                r = rng.random()
+                chord = (rng.choice(own) if r < 0.8 else None if r < 0.88 else (rng.randrange(12), rng.choice(("maj", "min", "dim"))))
+                seq.append((float(i), chord, float(rng.choice((1, 1, 2, 4)))))
+            runs.append(seq)
+
+    def drive(seq, tolerance, min_weight):
+        first_t, first, last, tracker = cadential.follow(seq, tolerance=tolerance, min_weight=min_weight)
+        steps = []
+        t = cadential.CadentialTracker(tolerance=tolerance, min_weight=min_weight)
+        for _, chord, w in seq:
+            r = t.add(chord, w)
+            steps.append([r.candidates, r.settled])
+        return [first_t, first, last, None if last is None else cadential.major_or_minor(tracker, last), steps]
+
+    return {"cadential.key_chords": table(itertools.product(range(12), modes.BRIGHTNESS), lambda t, m: sorted(cadential.key_chords(t, m))),
+            "cadential.minimal_sets": table([(m,) for m in modes.BRIGHTNESS], lambda m: [sorted(s) for s in cadential.minimal_sets(m)]),
+            "cadential.holding": table(itertools.product(sets, (modes.MAJOR, modes.MINOR)), cadential.holding),
+            "cadential.is_cadential": table(itertools.product(sets, (0, 7, 9), (modes.MAJOR, modes.MINOR)), cadential.is_cadential),
+            "cadential.triad_of": table(itertools.product((0, 11), [*harmony.CHORDS, *harmony.EXTENDED, "xyz"]), cadential.triad_of),
+            "cadential.follow": table(itertools.product(runs, (0.0, 0.1, None), (0.0, 2.0)), drive)}
+
+
+# ---------- key path ----------
+
+def snap_keypath():
+    """The key path (keypath.py) on made-up chords: see the docstring's list."""
+    triads = [(r, k) for r in range(12) for k in ("maj", "min", "dim")]
+    places = [keypath.Place(t, m) for t in (0, 7, 9) for m in modes.BRIGHTNESS]
+    rng = random.Random(0)
+    runs = []
+    for tonic, mode in ((0, "major"), (9, "minor"), (2, "Dorian"), (7, "Mixolydian")):
+        own = list(modes.chords_on(tonic, mode))
+        seq = []
+        for i in range(36):
+            if i == 18 and tonic == 0:
+                own = list(modes.chords_on(7, "major"))  # a change of key half way
+            r = rng.random()
+            root, kind = rng.choice(own) if r < 0.8 else (rng.randrange(12), rng.choice(("maj", "min", "dim")))
+            seq.append(keypath.Heard((root, kind), frozenset(modes.notes((root, kind))), float(rng.choice((1, 2, 4)))))
+        runs.append(seq)
+    for text in ("C F G C C F G C C F G C C Em G C D G Em C G Am D G G C D G Em G D G", "C Bb F C C Bb F C",
+                 "Am F C G Am F C E Am", "C F G C Ab Bb Ab Bb C F G C"):  # a change with pivots, a mode, borrowed runs
+        runs.append([keypath.heard(n, 4.0) for n in text.split()])
+
+    def reading(r):
+        return [[k.name() if k else None for k in r.keys], r.tags]
+
+    def heard(h):
+        return None if h is None else [h.triad, sorted(h.notes), h.beats]
+    names = ["C", "Am7", "Bbmaj7/D", "C#m7b5", "Gsus4", "E7#9", "F6", "Ddim7", "Eaug", "N.C.", "xyz"]
+    labels = ["C#:min7", "G:maj/3", "F", "B:hdim7", "D:sus4(b7)", "E:7(#9)", "A:maj6", "N", "Bb:min(9)"]
+    return {"keypath.tag": table(itertools.product(triads, places), lambda c, p: keypath.tag(keypath.Heard(c, frozenset(modes.notes(c))), p)),
+            "keypath.borrowed_from": table(itertools.product(triads, places), keypath.borrowed_from),
+            "keypath.meant": table(itertools.product(triads, places[:7]), keypath.meant),
+            "keypath.heard": table([(n,) for n in names], lambda n: heard(keypath.heard(n))),
+            "keypath.heard_label": table([(n,) for n in labels], lambda n: heard(keypath.heard_label(n))),
+            "keypath.read": table([(r,) for r in runs], lambda r: reading(keypath.read(r))),
+            "keypath.read repeats": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(repeats=1.0)))),
+            "keypath.votes arrival_gate": table(itertools.product([[dataclasses.replace(h, sure=s, strength=2) for h, s in zip(r, itertools.cycle((1.0, 0.3, 0.6)))] for r in runs], places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(arrival=1.0, cycle=1.0, arrival_gate=0.5)).items())),
+            "keypath.read third_unsure": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(third_unsure=0.25)))),
+            "keypath.follow third_unsure": table([(r,) for r in runs], lambda r: reading(keypath.follow(r, 8.0, keypath.Costs(third_unsure=0.25)))),
+            "keypath.read harmonic": table([(r,) for r in runs], lambda r: reading(keypath.read(r, keypath.Costs(harmonic=1.0)))),
+            "keypath.follow harmonic": table([(r,) for r in runs], lambda r: reading(keypath.follow(r, 8.0, keypath.Costs(harmonic=1.0)))),
+            "keypath.harmonic keys": table([(t, m) for t in range(12) for m in keypath.HARMONIC], lambda t, m: [
+                list(keypath.degree_triads(keypath.Place(pitch.PitchClass(t), m))), keypath.parent(keypath.Place(pitch.PitchClass(t), m)),
+                [keypath.tag(keypath.Heard(c, frozenset(modes.notes(c))), keypath.Place(pitch.PitchClass(t), m)) for c in triads]]),
+            "keypath.votes leading": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(leading=1.0)).items())),
+            "keypath.repeated": table([(r, i) for r in runs[-4:] for i in range(len(r))], keypath.repeated),
+            "keypath.follow": table(itertools.product(runs, (8.0, 16.0), (0.0, 8.0)), lambda r, lag, hold: reading(keypath.follow(r, lag, None, hold))),
+            "keypath.follow rethink": table(itertools.product(runs, (2.0, 8.0)), lambda r, m: reading(keypath.follow(r, 8.0, None, 0.0, m))),
+            "keypath.candidates": table([(r,) for r in runs], lambda r: [[st.first, st.last, [[h.name(), round(v, 6), t] for h, v, t in st.homes]]
+                                                                         for st in keypath.candidates(r, [keypath.KEYS.index(k) for k in keypath.read(r).keys if k is not None])]),
+            "keypath.votes": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs()).items())),
+            "keypath.votes resolve": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(resolve=0.2)).items())),
+            "keypath.votes ending": table(itertools.product(runs, places[:7]), lambda r, p: sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(ending=2.0)).items())),
+            "keypath.votes cycle": table(itertools.product(runs, places[:7]), lambda r, p: [sorted((k.name(), round(v, 6)) for k, v in keypath.votes(r, p, keypath.Costs(cycle=1.0, cycle_bar=b, cycle_norm=n, ending=2.0, ending_open=1.0)).items()) for b, n in ((0.0, 0.0), (2.0, 0.0), (0.0, 1.0))]),
+            "keypath.votes melody": table(itertools.product(runs, places[:7]), lambda r, p: sorted(
+                (k.name(), round(v, 6)) for k, v in keypath.votes([dataclasses.replace(h, tune=((h.triad[0] if h.triad else p.tonic, 1.0),)) for h in r],
+                                                                   p, keypath.Costs(melody=0.5)).items())),
+            "keypath.resolve_score": table(itertools.product(runs, places), lambda r, p: keypath.resolve_score(keypath.as_loop(r), p))}
 
 
 # ---------- modes ----------
@@ -1942,7 +2091,7 @@ def snap_modes():
     pairs = [(h, hm, t, m) for h, hm in homes for t in range(12) for m in (False, True)]
     out["modes.key_scale"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_scale)
     out["modes.key_parent"] = table([(t, m) for t in range(12) for m in (False, True)], modes.key_parent)
-    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation):
+    for f in (modes.key_move, modes.shared_notes, modes.lerdahl_distance, modes.kk_correlation, modes.shared_chords):
         out[f"modes.{f.__name__}"] = table(pairs, f)
     # the chords listed with each scale shown (scales.shown) on every tonic, in a minor and a major key, and with an
     # added note that is not the leading tone or with the leading tone in the scale itself
@@ -3230,7 +3379,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_modes", "snap_scales", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

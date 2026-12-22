@@ -137,7 +137,7 @@ runs its `tables` executable, and compares each table with the Python on every r
   linereading  modes.line_reading on the loops of the mixture table (with the roots' run and the degrees in two forms)
   pentatonic  modes.PENTATONIC_TRIADS, the five pentatonic-triad structures of the page's presets
   sectionpairs  modes.SECTION_PAIRS, the page's pairs of loops
-  keynear    modes.key_move, shared_notes, lerdahl_distance, kk_correlation on the 24 x 24 pairs of keys
+  keynear    modes.key_move, shared_notes, lerdahl_distance, kk_correlation, shared_chords on the 24 x 24 pairs of keys
              (spec/lean/MusicSpec/KeyNear.lean: Lerdahl's and Cohn's printed tables)
   bands      pads.bands on the eight settings: the most sides of triangles in a row along each direction
 
@@ -1288,14 +1288,14 @@ def check_pentatonic():
 
 
 def check_keynear():
-    """Lean's `keyMove`, `sharedNotes`, `lerdahlDistance`, `kkCorrelation` against modes.key_move, shared_notes,
-    lerdahl_distance and kk_correlation on every pair of keys."""
+    """Lean's `keyMove`, `sharedNotes`, `lerdahlDistance`, `kkCorrelation`, `sharedChords` against modes.key_move,
+    shared_notes, lerdahl_distance, kk_correlation and shared_chords on every pair of keys."""
     rows, diffs = read("keynear.tsv"), []
     for h, hm, t, m, *lean in rows:
         args = (pc(int(h)), hm == "true", pc(int(t)), m == "true")
         opt = lambda v: "-" if v is None else str(v)
         py = [str(modes.key_move(*args)), str(modes.shared_notes(*args)), opt(modes.lerdahl_distance(*args)),
-              opt(modes.kk_correlation(*args))]
+              opt(modes.kk_correlation(*args)), " ".join(f"{r}:{k}" for r, k in modes.shared_chords(*args))]
         if lean != py:
             diffs.append(f"{h} {hm} to {t} {m}: Lean {lean}, Python {py}")
     return report("keynear", len(rows), diffs, 24 * 24)

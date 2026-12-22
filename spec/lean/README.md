@@ -185,5 +185,10 @@ or, from the repository root, `uv run scripts/spec_test.py`, which does all thre
 This project stays core Lean. `spec/bridge/` is a second, optional one that requires this one, the
 music-conjectures repository and Mathlib (through it): `Bridge.lean` shows that some definitions here are
 special cases of definitions proved on there, so the general theorems apply to them (the scales maximally
-even on every clock, the loop shapes' strong move, the pile of `Waiting.lean` closing exactly on what its
-grammar derives). Build it with `cd spec/bridge; lake build`; the first build downloads Mathlib's cache.
+even, Myhill's and generated on every clock, the loop shapes' strong move and destinations, the pile of
+`Waiting.lean` closing exactly on what its grammar derives, the pivot chords of `KeyNear.lean` counted by
+music-conjectures' `Pivots.card_shared`, the distances of `Pitch.lean`, `Augmented.lean` and `Change.lean`, the UTTs
+on every clock, the mirrors as all that commutes with the flips, the 62 tours; `Bridge.lean` lists each link and what
+is not linked). It is pinned to a commit of music-conjectures (`lakefile.toml`), whose README lists what Hearsight
+uses. Build it with `cd spec/bridge; lake build`; the first build downloads Mathlib's cache. The workflow `Lean
+bridge` (`.github/workflows/lean-bridge.yml`) builds this project and the bridge when a file under `spec/` changes.

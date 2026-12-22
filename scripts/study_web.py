@@ -87,7 +87,7 @@ from study_report import DATA, TRANSCRIBED  # noqa: E402
 
 WEBUI = ROOT / "hearsight" / "webui"
 SHARED = ("instrument_panel.js", "panel_host.js", "exquis_view.js", "exquis_pads.js", "exquis_link.js", "sound.js",
-          "piano_view.js", "piano_keys.js", "theory.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")
+          "piano_view.js", "piano_keys.js", "theory.js", "theory_tables.js", "theory_triads.js", "theory_modes.js", "theory_shapes.js", "theory_prog.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")
 PAGES = {"/": "home.html", "/study": "study.html", "/song": "index.html", "/pages.css": "pages.css",
          **{f"/{name}": name for name in SHARED}}
 # (a script must come as JavaScript: a browser refuses a module of another type, theory.js and util.js are modules)
@@ -99,7 +99,7 @@ KINDS = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 # music theory they read (theory.js, util.js) and the copy of Lit their import map names (vendor/lit-core.min.js,
 # with smplr's, vendor/smplr.min.js, which the player imports for its trial; the design tokens they link, tokens.css;
 # docs/guide_theory.js). A list: nothing else of the repository
-GUIDE = re.compile(r"^/docs/([a-z0-9_]+\.html|guide\.css|guide_site\.js|guide_sound\.js|guide_exquis\.js|guide_theory\.js|theory_pages\.(?:css|js)|move_counts\.js"
+GUIDE = re.compile(r"^/docs/([a-z0-9_]+\.html|guide\.css|guide_site\.js|guide_sound\.js|guide_exquis\.js|guide_theory\.js|sketch_music\.js|theory_pages\.(?:css|js)|move_counts\.js"
                    r"|sounds/[a-z0-9_]+\.js)$")
 GUIDE_EXQUIS = {f"/hearsight/webui/{name}": WEBUI / name for name in SHARED}
 # A guide page served by the app is marked so (docs/guide.css shows the app's menu then): its <html> tag, once

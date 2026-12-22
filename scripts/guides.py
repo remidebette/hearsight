@@ -38,14 +38,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PAGES = {name: f"{name}.html" for name in ("start", "notes", "chords", "loops", "keys", "moves", "change", "shapes", "otherkeys",
-                                          "chains", "proofs", "sketch", "layouts")}
+                                          "chains", "proofs", "sketch", "tree", "layouts")}
 # The instrument panel (its host, the on-screen Exquis and the link to the keyboard), the notes' player, the music
 # theory, the copy of Lit their import map names (and smplr's, which the player's trial imports) and the design
 # tokens they link (tokens.css), which the guides load from ../hearsight/webui/ (docs/guide_exquis.js, docs/guide_sound.js, docs/guide_theory.js)
 EXQUIS_VIEW = {f"/hearsight/webui/{name}": ROOT / "hearsight" / "webui" / name
                for name in ("instrument_panel.js", "panel_host.js", "exquis_view.js", "exquis_pads.js", "exquis_link.js",
                             "piano_view.js", "piano_keys.js",
-                            "sound.js", "theory.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")}
+                            "sound.js", "theory.js", "theory_tables.js", "theory_triads.js", "theory_modes.js", "theory_shapes.js", "theory_prog.js", "util.js", "vendor/lit-core.min.js", "vendor/smplr.min.js", "tokens.css")}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

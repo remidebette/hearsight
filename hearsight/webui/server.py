@@ -39,6 +39,8 @@ PAGE = Path(__file__).with_name("index.html")
 FILES = {"/instrument_panel.js": "text/javascript", "/panel_host.js": "text/javascript", "/exquis_view.js": "text/javascript",
          "/exquis_pads.js": "text/javascript", "/piano_view.js": "text/javascript", "/piano_keys.js": "text/javascript",
          "/exquis_link.js": "text/javascript", "/sound.js": "text/javascript", "/theory.js": "text/javascript",
+         "/theory_tables.js": "text/javascript", "/theory_triads.js": "text/javascript", "/theory_modes.js": "text/javascript",
+         "/theory_shapes.js": "text/javascript", "/theory_prog.js": "text/javascript",
          "/util.js": "text/javascript", "/vendor/lit-core.min.js": "text/javascript",
          "/vendor/smplr.min.js": "text/javascript", "/tokens.css": "text/css"}
 STICKY = ("hello", "chord", "key", "loop", "summary", "tempo")  # replayed on connect

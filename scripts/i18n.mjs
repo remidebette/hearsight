@@ -44,7 +44,7 @@ export const I18N = join(DOCS, "i18n");
 export const LANGS = { fr: "Français" };
 // The pages written in each language: the journey, the Tools menu's pages and the others the site carries
 export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.html", "keys.html", "moves.html", "change.html", "tonnetz.html",
-  "shapes.html", "otherkeys.html", "chains.html", "sketch.html", "layouts.html", "proofs.html", "theory.html",
+  "shapes.html", "otherkeys.html", "chains.html", "sketch.html", "tree.html", "scales.html", "layouts.html", "proofs.html", "theory.html",
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)
 const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "hearsight/webui/util.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
@@ -161,7 +161,9 @@ const inlineScripts = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>(
 // definitions, the pages' descriptions
 export function siteStrings() {
   const SITE = new Function(readFileSync(join(DOCS, "guide_site.js"), "utf-8") + "\nreturn GuideSite;")();
-  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]), ...SITE.TOOLS.map(([, n]) => n),
+  return [...SITE.JOURNEY.flatMap(([, name, term, word]) => [name, term, word]),
+    SITE.SKETCH[1], SITE.SKETCH[2], SITE.SKETCH[3],
+    ...SITE.TOOLS.map(([, n]) => n), ...SITE.INTERNALS.map(([, n]) => n),
     ...SITE.GLOSSARY.map((g) => g.def), ...Object.values(SITE.ABOUT)].filter(Boolean);
 }
 

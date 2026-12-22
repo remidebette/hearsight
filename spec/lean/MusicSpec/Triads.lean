@@ -312,7 +312,8 @@ def words : Nat → List (List Op)
 /-- Every word of at most `n` letters (364 for `n = 5`). -/
 def wordsUpTo (n : Nat) : List (List Op) := (List.range (n + 1)).flatMap words
 
-/-- Every triad is reached from C major by a word of at most 5 letters. -/
+/-- Every triad is reached from C major by a word of at most 5 letters (`spec/bridge/Bridge/Flips.lean` derives it,
+    from every triad, from music-conjectures' `flipDist_le_five`: `every_triad_within_5_of_dist`). -/
 theorem every_triad_within_5 : ∀ r : PC, ∀ m : Bool,
     (wordsUpTo 5).any (fun w => run w (0, true) == (r, m)) := by decide +kernel
 

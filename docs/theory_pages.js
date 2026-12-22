@@ -1,5 +1,5 @@
 /* What the pages of the guides share (docs/start.html, notes.html, chords.html, loops.html, keys.html, change.html,
-   shapes.html, otherkeys.html, chains.html and the sketchpad sketch.html): the light / dark button, the Sound menu, the folds a link opens and
+   shapes.html, otherkeys.html, chains.html, the sketchpad sketch.html and the scale network scales.html): the light / dark button, the Sound menu, the folds a link opens and
    the contents' highlight, then, once the music theory has loaded, the key chosen in the bar at the top and what the
    figures of several pages use. One copy, so that no page keeps its own (each page's own figures are in its own
    script).
@@ -115,8 +115,24 @@ GuideTheory.run(function () {
   // switch is on, in the key `k` of its figure; a figure with no key shows it in the key the pads already
   // show (pads.for), so that its chords do not move the pads: a new tonic places pad 0 again.
   // Struck as a block or an arpeggio as the bar's Chords menu says (GuideSound); the pads fill as its notes start.
+  // Unified Tonnetz sounding (shared by theory_pages.js, tonnetz.html and sketch.html):
+  //   tonnetzNoteMidi(pc)                   single pitch in the home octave (G3..F♯4, MIDI 55..66)
+  //   tonnetzChordMidis(root, pcs)          bass at C2..B2 (36..47) + upper tones in G3..F♯4
+  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right/up climbs octaves)
+  //   tonnetzTriMidis(tonic, offsets, ...)  unwrapped triad shifted by whole octaves (N) only to stay inside [low, high]
+  const TONNETZ_BASS = 36, TONNETZ_UPPER = 55, TONNETZ_FROM = 7;
+  const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);
+  const tonnetzChordMidis = (root, pcs) => [TONNETZ_BASS + root, ...pcs.map(tonnetzNoteMidi)];
+  const tonnetzMidi = (tonic, offset = 0) => tonnetzNoteMidi(tonic) + offset;
+  function tonnetzTriMidis(tonic, offsets, low = 36, high = 72) {
+    const raw = offsets.map((d) => tonnetzMidi(tonic, d));
+    let shift = 0;
+    while (raw[0] + shift < low) shift += N;
+    while (raw[0] + shift > high) shift -= N;
+    return raw.map((m) => m + shift);
+  }
   function sound(c, k, seconds = 1.1) {
-    const notes = [36 + c.root, ...tones(c).map((p) => 55 + between(7, p))], inside = pads.for(c, k);
+    const notes = tonnetzChordMidis(c.root, tones(c)), inside = pads.for(c, k);
     const onsets = GuideSound.strike(notes, seconds);
     GuideExquis.show({ name: nameIn(inside.names, c), root: c.root, pcs: tones(c), notes }, inside, { onsets });
   }
@@ -124,7 +140,7 @@ GuideTheory.run(function () {
   // shown on the on-screen Exquis as a chord of that one note, in the key `k` (none: the key the pads show). Pure with
   // `sound`: scripts/guide_page_test.py runs it in Node.
   function soundNote(pc, k) {
-    const midi = 55 + between(7, pc), inside = pads.for({ root: pc, min: false }, k);
+    const midi = tonnetzNoteMidi(pc), inside = pads.for({ root: pc, min: false }, k);
     const onsets = GuideSound.strike([midi], 1.1);
     GuideExquis.show({ name: inside.names[pc], root: pc, pcs: [pc], notes: [midi] }, inside, { onsets });
   }
@@ -358,7 +374,7 @@ GuideTheory.run(function () {
   function soundBuilt(b, k) {
     if (b.notes.length === 1) { soundNote(b.notes[0], k); return; }
     const root = b.chord && b.chord.bass === null ? b.chord.chord[0] : b.tonic;
-    const notes = [36 + root, ...b.notes.map((p) => 55 + between(7, p))], inside = pads.for({ root, min: false }, k);
+    const notes = tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
     const onsets = GuideSound.strike(notes, 1.1);
     GuideExquis.show({ name: b.name, root, pcs: b.notes, notes }, inside, { onsets });
   }
@@ -745,6 +761,7 @@ GuideTheory.run(function () {
   setKey();
   TheoryPages.start({
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
+    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi, tonnetzTriMidis,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
     isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
     onKey: (f) => { keyed.push(f); }, beforePlay: (f) => { beforePlay.push(f); },

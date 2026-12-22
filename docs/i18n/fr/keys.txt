@@ -36,9 +36,6 @@ fr: ◀ Plus sombre
 en: Brighter ▶
 fr: Plus clair ▶
 
-en: Play the scale
-fr: Jouer la gamme
-
 en: The line of fifths round the home note, the mode's window of seven and its centre of gravity
 fr: La ligne des quintes autour de la tonique, la fenêtre de sept notes du mode et son centre de gravité
 
@@ -83,6 +80,9 @@ fr: <strong>Les modes qu’on rencontre.</strong> Dans le rock, surtout les quat
 
 en: <strong>Listen for</strong> (heard: each step sounded darker, Lydian to Locrian): over a held C, play the major scale, then Mixolydian, then Dorian, then minor: does each step sound a shade darker to you, or are some steps hardly heard? Then Lydian against major: brighter, or only stranger?
 fr: <strong>Écoute</strong> (écouté : chaque pas s’assombrit, du lydien au locrien) : sur un C tenu, joue majeur, mixolydien, dorien, puis mineur. Chaque pas te paraît-il plus sombre ? Puis compare lydien et majeur : plus lumineux, ou juste plus étrange ?
+
+en: Beyond these seven: melodic minor, harmonic minor and harmonic major have seven modes each, their scales reached from the seven above by moving one note a half step. Walk them in <a href="scales.html">the scale network</a>.
+fr: Au-delà de ces sept : le mineur mélodique, le mineur harmonique et le majeur harmonique ont chacun sept modes, et on rejoint leurs gammes depuis les sept d’ici en déplaçant une note d’un demi-ton. Parcours-les dans <a href="scales.html">le réseau des gammes</a>.
 
 en: More: the line of fifths, a mode and its centre of gravity
 fr: Pour aller plus loin : la ligne des quintes, un mode et son centre de gravité
@@ -289,7 +289,7 @@ en: one in Dm B♭ F C
 fr: un dans Dm B♭ F C
 
 en: <strong>How many loops.</strong> The seven chords of a scale make 210 loops of four different chords, a loop read from each of its chords counted once: 80 Cascades, 40 Discs, 44 that swing between signpost and destination, 22 of connectors only and 24 subdued <span class="tag all">every case</span>. The seven modes share these 210 loops: a mode only says which chord is home. Each loop holds four chords, so it starts on the home chord of four modes, and each mode has 120 loops from its home chord. In five modes the loop arrives on the home chord in 32 of them, passed through in 48, a start in 32 and left floating in 8. In Lydian and Locrian the home note is one of the tritone's notes and has a third weak move: 36, 24, 36 and 24. Most songs leave the <a class="term" href="shapes.html#shapes" data-term="diminished">diminished</a> chord out, and the figure does too to begin with (except in Locrian, where it is the home chord), which leaves 60 loops from the home chord.
-fr: <strong>Combien de boucles.</strong> Avec les sept accords d’une gamme, on fait 210 boucles de quatre accords différents (une boucle comptée une seule fois, quel que soit l’accord d’où on la lit) : 80 Cascades, 40 Disques, 44 qui balancent entre panneau et destination, 22 faites seulement de relais et 24 effacées <span class="tag all">tous les cas</span>. Les sept modes se partagent ces 210 boucles : un mode dit seulement quel accord est la tonique. Chaque boucle contient quatre accords : elle part donc de l’accord de tonique de quatre modes, et chaque mode a 120 boucles qui partent de son accord de tonique. Dans cinq modes, la boucle arrive sur l’accord de tonique dans 32 d’entre elles, y passe dans 48, en part dans 32 et le laisse flotter dans 8. En lydien et en locrien, la tonique est l’une des deux notes du triton et a un troisième mouvement faible : 36, 24, 36 et 24. La plupart des chansons laissent de côté l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, et la figure aussi au départ (sauf en locrien, où c’est lui l’accord de tonique), ce qui laisse 60 boucles partant de l’accord de tonique.
+fr: <strong>Combien de boucles.</strong> Avec les sept accords d’une gamme, on fait 210 boucles de quatre accords différents (une boucle comptée une seule fois, quel que soit l’accord d’où on la lit) : 80 Cascades, 40 Disques, 44 qui balancent entre repère et destination, 22 faites seulement de relais et 24 effacées <span class="tag all">tous les cas</span>. Les sept modes se partagent ces 210 boucles : un mode dit seulement quel accord est la tonique. Chaque boucle contient quatre accords : elle part donc de l’accord de tonique de quatre modes, et chaque mode a 120 boucles qui partent de son accord de tonique. Dans cinq modes, la boucle arrive sur l’accord de tonique dans 32 d’entre elles, y passe dans 48, en part dans 32 et le laisse flotter dans 8. En lydien et en locrien, la tonique est l’une des deux notes du triton et a un troisième mouvement faible : 36, 24, 36 et 24. La plupart des chansons laissent de côté l’accord <a class="term" href="shapes.html#shapes" data-term="diminished">diminué</a>, et la figure aussi au départ (sauf en locrien, où c’est lui l’accord de tonique), ce qui laisse 60 boucles partant de l’accord de tonique.
 
 en: The page reads each loop with its own copy of the rule in <code>hearsight/modes.py</code>. When it loads, it reads 42 loops written into it from that code and compares; a difference would show under the figure. The labels themselves are a choice of what to look at, like the shared notes of the list above: they say how a loop sits in a mode, not whether it is good.
 fr: La page lit chaque boucle avec sa propre copie de la règle de <code>hearsight/modes.py</code>. Au chargement, elle relit 42 boucles inscrites dans la page à partir de ce code et compare ; une différence s’afficherait sous la figure. Les étiquettes elles-mêmes sont un choix de ce qu’on regarde, comme les notes communes de la liste ci-dessus : elles disent comment une boucle se place dans un mode, pas si elle est bonne.
@@ -364,7 +364,7 @@ js: extreme loop (all connectors)
 fr: boucle extrême (que des relais)
 
 js: extreme loop (signpost and destination)
-fr: boucle extrême (panneau et destination)
+fr: boucle extrême (repère et destination)
 
 js: subdued loop
 fr: boucle effacée
