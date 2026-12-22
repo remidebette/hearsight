@@ -125,7 +125,22 @@ try {
 .shelf textarea { font: inherit; width: 100%; min-height: 3em; resize: vertical; margin: 4px 0 0; padding: 4px 8px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .ear li { margin: 8px 0; }
-/* What waits: the ring of steps, the piles read once, what could come next */
+/* What to try, one intention at a time; the chords from inside; another section */
+.sk-wants { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.sk-wants button, .sk-notes button { font: inherit; font-size: 0.9rem; min-height: 40px; padding: 4px 12px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.sk-wants button[aria-pressed="true"] { background: var(--shared-soft); border-color: var(--shared); font-weight: 600; }
+.sk-tries .chip.back { opacity: 0.55; }
+.sk-tries .sk-what { margin: 10px 0 8px; }
+.sk-tries .act { white-space: nowrap; margin-left: auto; }
+.sk-line { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
+.sk-line li { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 0.85rem; min-width: 5em; }
+.sk-line li.snd { border-color: var(--band); background: var(--band-soft); }
+.sk-line b { display: block; font-size: 1rem; }
+.sk-line small { display: block; color: var(--muted); }
+.sk-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.sk-notes button.avoid { border-style: dashed; color: var(--muted); }
+/* What waits: the ring of steps, the piles read once */
 .wt-ring { margin: 8px 0 0; }
 .wt-ring svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
 .wt-ring .nd circle { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
@@ -134,6 +149,13 @@ try {
 .wt-ring .nd.snd circle { fill: var(--band-soft); stroke: var(--band); }
 .wt-ring .nd text { font-size: 13px; font-weight: 700; fill: var(--ink); pointer-events: none; }
 .wt-ring .nd { cursor: pointer; }
+.wt-ring .nd.unread circle { stroke: var(--muted); stroke-dasharray: 3 3; }
+.wt-ring .nd.unread text { fill: var(--muted); }
+.wt-ring .many .nd text { font-size: 10px; }
+.wt-ring .many .why { font-size: 9px; }
+.wt-ring svg.many { max-width: 640px; }
+.wt-ring .many .cadence { stroke-width: 3; }
+.wt-ring .many .settles, .wt-ring .many .holds { stroke-width: 1.6; }
 .wt-ring .why { font-size: 11px; fill: var(--muted); }
 .wt-ring .cadence { stroke: var(--keys); stroke-width: 6; }
 .wt-ring .settles { stroke: var(--keys); stroke-width: 2.5; }
@@ -166,10 +188,12 @@ try {
   <ol>
     <li><a href="#sk-fig">Your loop</a></li>
     <li><a href="#type">Type chords</a></li>
+    <li><a href="#try">What to try</a></li>
+    <li><a href="#inside">Inside the chords</a></li>
+    <li><a href="#section">Another section</a></li>
     <li><a href="#moves">Between the chords</a></li>
     <li><a href="#readings">What the loop does</a></li>
     <li><a href="#waits">What waits</a></li>
-    <li><a href="#try">What to try</a></li>
     <li><a href="#ear">By ear</a></li>
     <li><a href="#keep">Keeping sketches</a></li>
     <li><a href="#sources">Where the readings come from</a></li>
@@ -183,6 +207,7 @@ try {
 </header>
 
 <div class="sk-secs" id="sk-secs" role="group" aria-label="Sections of the sketch"></div>
+<p class="howto" id="sk-sec-note" role="status"></p>
 <figure id="sk-fig">
 <div class="sk-bar" role="group" aria-label="Play the loop">
   <button type="button" id="sk-once" data-seq aria-pressed="false">▶ Play once</button>
@@ -216,6 +241,36 @@ try {
 <code>*1/2</code> for duration; prefix a key with a colon.</p>
 <p class="status" id="sk-typed-status" role="status"></p>
 
+<h2 id="try">What to try</h2>
+<figure id="try-fig">
+<p id="sk-try-from"></p>
+<div class="sk-wants" id="sk-wants" role="group" aria-label="What you want from the change"></div>
+<div class="sk-tries" id="sk-tries"></div>
+<figcaption class="try"><span><b class="cap">Try</b> pick what you want, then <strong>Hear</strong> a change and <strong>Keep</strong> it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> whether the change does what its button says: darker, brighter, closer to home?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="inside">Inside the chords</h2>
+<p>The <a class="term" href="jazz.html#guide-tones" data-term="guide tone">guide tones</a> of the loop make a line of their own: a
+good start for a melody or a second part.</p>
+<figure id="in-fig">
+<ol class="sk-line" id="in-line" aria-label="The guide tones of each chord, and how they move to the next"></ol>
+<p><button type="button" class="minibtn" id="in-play" data-seq aria-pressed="false">Play the guide tones</button></p>
+<p id="in-from"></p>
+<div class="sk-notes" id="in-notes" role="group" aria-label="The notes to add on top of the chord chosen: each plays the chord with it"></div>
+<figcaption class="try"><span><b class="cap">Try</b> play the guide tones, then hum them over the loop. Tap a note to put it on top of the chord.<br><b class="cap cap-ear">Listen for</b> how few steps the line takes; and which added notes rub (the dashed ones are the <a class="term" href="jazz.html#tensions" data-term="avoid note">avoid notes</a>).</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="section">Another section</h2>
+<p>A chorus after your verse, or a bridge: a loop to set beside this one, on the same home note or in a near key through a
+<a class="term" href="otherkeys.html#pivots" data-term="pivot chord">pivot chord</a>.</p>
+<figure id="os-fig">
+<div class="sk-tries" id="os-list"></div>
+<h3>Or start from a twelve-bar blues</h3>
+<div class="sk-wants" id="os-forms" role="group" aria-label="Twelve-bar forms: each opens as a new section"></div>
+<p class="status" id="os-status" role="status"></p>
+<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
 <h2 id="moves">Between the chords</h2>
 <p>Each move round the loop: root motion (<a class="term" href="loops.html#strong" data-term="strong and weak moves">strong or weak</a>), move name, and moving voices.</p>
 <ol class="juncs" id="sk-juncs" aria-label="The moves between the chords"></ol>
@@ -236,16 +291,7 @@ loop, each step settles, holds or moves on.</p>
 <p class="legend" aria-label="What the ring shows"><span><i class="sw st-cad"></i>a cadence home</span><span><i class="sw st-set"></i>settles</span><span><i class="sw st-hold"></i>holds</span><span><i class="sw st-on"></i>moves on</span><span><i class="sw home"></i>the key's home chord</span></p>
 <h3>Read once from the first chord</h3>
 <div class="wt-piles" id="wt-piles" role="group" aria-label="The chords waiting after each chord, the last one read on top: tap one to choose its chord"></div>
-<h3 id="wt-next-h">What could come next</h3>
-<div class="sk-tries" id="wt-next"></div>
-<figcaption class="try"><span><b class="cap">Try</b> press Loop, then tap a chord in the piles: <strong>Hear</strong> a way on from it, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether each way on does what its heading says: a resolution lands, a new tension pulls.</span> <span class="unheard">not yet heard</span></figcaption>
-</figure>
-
-<h2 id="try">What to try</h2>
-<figure id="try-fig">
-<p id="sk-try-from"></p>
-<div class="sk-tries" id="sk-tries"></div>
-<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> previews a variation, <strong>Keep</strong> applies it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> stronger pull home, or less?</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> press Loop and follow the piles: they grow, then empty. What could come after a chord is under <a href="#try">What to try</a>.<br><b class="cap cap-ear">Listen for</b> whether the loop lands where the pile empties.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="ear">By ear</h2>
@@ -285,6 +331,11 @@ loop, each step settles, holds or moves on.</p>
   <em>Annual Review of Jazz Studies</em> 5, 1991. The pile read left to right closes
   exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project
   (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.</li>
+  <li>What to try: the ladder is the <a href="jazz.html#ladder">Jazz tab's</a>; darker and brighter are the places a chord
+  is borrowed from along the <a href="keys.html">chain of modes</a>. The headings a change is listed under, and the lengths
+  given to added chords, are this page's own choices.</li>
+  <li>Another section: the pairs of loops are those of <a href="keys.html#mode-loops">Loops in a mode</a>; the chords two keys
+  share are proved in Lean (<a href="otherkeys.html#pivots">Other keys</a>). Which pivot is offered is this page's own choice.</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
   <li>The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest
@@ -315,8 +366,9 @@ TheoryPages.run(function (g) {
   const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const kept = S.shelf(storage), DRAFT = "transcriptor.sketchDraft";
   const SECS_KEY = "transcriptor.sketchSections", SEC_IDX_KEY = "transcriptor.sketchSecIdx";
-  const SEC_NAMES = ["A", "B", "C", "D"];
-  // Deep-link from guides (?loop=C%20Am%20F%20G&tempo=96): kept in memory only until the user edits, so it never wipes saved sections
+  const SEC_NAMES = ["A", "B", "C", "D", "E", "F", "G", "H"];   // at most these; a linked loop past them opens as S9
+  const secName = (secs) => SEC_NAMES.find((n) => !secs.some((s) => s.name === n)) || `S${secs.length + 1}`;
+  // A loop linked from a guide (?loop=C%20Am%20F%20G&tempo=96)
   const urlSketch = (() => {
     try {
       const q = new URLSearchParams(location.search);
@@ -330,7 +382,6 @@ TheoryPages.run(function (g) {
       return { ...base, tempo, chords: got.chords, sel: 0 };
     } catch (e) { return null; }
   })();
-  let persist = !urlSketch;
   const savedSections = (() => {
     try {
       const raw = JSON.parse(storage.getItem(SECS_KEY));
@@ -341,22 +392,40 @@ TheoryPages.run(function (g) {
     } catch (e) { /* no storage */ }
     return null;
   })();
-  const fallbackDraft = (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })() || S.start(g.tonic, g.minor);
-  let sections = urlSketch
-    ? [{ name: "A", sketch: S.serial(urlSketch) }]
-    : (savedSections || [{ name: "A", sketch: S.serial(fallbackDraft) }]);
+  const draft = (() => { try { return S.unserial(JSON.parse(storage.getItem(DRAFT))); } catch (e) { return null; } })();
+  const keptSections = savedSections || (draft ? [{ name: "A", sketch: S.serial(draft) }] : []);
+  let sections = keptSections.length || urlSketch ? [...keptSections] : [{ name: "A", sketch: S.serial(S.start(g.tonic, g.minor)) }];
   let secIdx = (() => {
-    if (urlSketch) return 0;
     try {
       const idx = Number(storage.getItem(SEC_IDX_KEY));
       if (Number.isInteger(idx) && idx >= 0 && idx < sections.length) return idx;
     } catch (e) { /* no storage */ }
     return 0;
   })();
-  let st = urlSketch || S.unserial(sections[secIdx].sketch) || fallbackDraft;
-  // past: [{st, label}] for Undo; picked: a triangle tapped once (its number), or a chord built by hand on the map
+  // The linked loop opens as a section of its own, after the ones kept: it takes the place of none. `unkept`: that
+  // section, in memory only until it is edited (saveSections leaves it out); null when there is none. A loop a kept
+  // section already holds opens that section
+  let unkept = null;
+  if (urlSketch) {
+    const same = sections.findIndex((x) => S.line(S.unserial(x.sketch)) === S.line(urlSketch));
+    if (same < 0) sections.push(unkept = { name: secName(sections), sketch: S.serial(urlSketch) });
+    secIdx = same < 0 ? sections.length - 1 : same;
+  }
+  // The section shown was edited: a linked one is kept from now on, and the address no longer opens its loop again
+  function edited() {
+    if (unkept !== sections[secIdx]) return;
+    unkept = null;
+    const q = new URLSearchParams(location.search);
+    q.delete("loop"); q.delete("tempo");
+    try { history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash); } catch (e) { /* a page with no address of its own */ }
+  }
+  let st = S.unserial(sections[secIdx].sketch);
+  // Each section's own Undo: [{st, label}] of its edits, and {section, at, label} for a section removed while it was
+  // the one shown after. picked: a triangle tapped once (its number), or a chord built by hand on the map
   // ({built: chord}: a press swept over notes, sides and triangles, theory_pages.js's touch)
-  let past = [], picked = null, placed = null;
+  const pasts = new WeakMap();
+  const past = () => { const sec = sections[secIdx]; if (!pasts.has(sec)) pasts.set(sec, []); return pasts.get(sec); };
+  let picked = null, placed = null;
   const key = () => S.keyOf(st);
 
   // ---- the key: the bar's. A sketch in another key (loaded, read, undone) puts its key in the bar's menus
@@ -367,14 +436,14 @@ TheoryPages.run(function (g) {
     $("pl-tonic").dispatchEvent(new Event("change"));
     return true;
   }
-  g.onKey(() => { st = { ...st, tonic: g.tonic, minor: g.minor }; picked = null; render(); });
+  g.onKey(() => { if (g.tonic !== st.tonic || g.minor !== st.minor) edited(); st = { ...st, tonic: g.tonic, minor: g.minor }; picked = null; render(); });
 
   // ---- edits: each kept for Undo (the choice of a chord alone is not)
   function apply(next, label) {
     if (!next) return false;
-    persist = true;
-    past.push({ st, label });
-    if (past.length > 50) past.shift();
+    edited();
+    past().push({ st, label });
+    if (past().length > 50) past().shift();
     st = next;
     picked = null;
     if (!barKey(st.tonic, st.minor)) render();
@@ -405,7 +474,9 @@ TheoryPages.run(function (g) {
   function strike(c, len, midis = null) {
     const notes = midis || S.midisOf(c);
     const onsets = GuideSound.strike(notes, len);
-    GuideExquis.show({ ...S.panelChord(key(), c), notes }, g.playKey(), { onsets });
+    // a chord of another section is named and shown in that section's key
+    const own = c._key || key();
+    GuideExquis.show({ ...S.panelChord(own, c), notes }, c._key ? g.modeKey(own.tonic, own.mode) : g.playKey(), { onsets });
   }
   function stop() {
     if (!playing) return;
@@ -417,12 +488,13 @@ TheoryPages.run(function (g) {
   }
   // Plays chords (a list, or a function giving the list at each round of a loop), each for its length at the tempo;
   // light(i) lights the one sounding (lit first, so that what is lit is what sounds), light(-1) at the end
-  function play(chords, { loop = false, owner, light = () => {}, midis = null }) {
+  // `midis`: the notes of a chord alone, `voicings`: those of each chord of the list, else the page's own
+  function play(chords, { loop = false, owner, light = () => {}, midis = null, voicings: given = null }) {
     stop();
     const me = playing = { owner, timers: [], light };
     const round = () => {
       const cs = typeof chords === "function" ? chords() : chords;
-      const voicings = midis ? [midis] : (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf));
+      const voicings = midis ? [midis] : given || (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf));
       const useFeel = cs.length > 1 ? feel : "block";
       let t = 0;
       cs.forEach((c, i) => {
@@ -468,14 +540,16 @@ TheoryPages.run(function (g) {
   $("sk-loop").addEventListener("click", () => playLoop(true));
   $("sk-stop").addEventListener("click", stop);
   $("sk-undo").addEventListener("click", () => {
-    const last = past.pop();
+    const last = past().pop();
     if (!last) return;
-    st = last.st;
+    if (last.section) bringBack(last);
+    else st = last.st;
     picked = null;
     if (!barKey(st.tonic, st.minor)) render();
   });
   $("sk-tempo").addEventListener("change", () => {
     const v = Math.round(+$("sk-tempo").value);
+    edited();
     st = { ...st, tempo: Number.isFinite(v) && v > 0 ? Math.min(S.TEMPO.high, Math.max(S.TEMPO.low, v)) : S.TEMPO.start };
     render();
   });
@@ -531,8 +605,9 @@ TheoryPages.run(function (g) {
       dragTile(el);
     }
     $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), GuideSite.t("a copy added")));
-    $("sk-undo").disabled = !past.length;
-    $("sk-undo").title = past.length ? GuideSite.t("Undo: {edit}", { edit: past[past.length - 1].label }) : GuideSite.t("Nothing to undo");
+    const last = past()[past().length - 1];
+    $("sk-undo").disabled = !last;
+    $("sk-undo").title = last ? GuideSite.t("Undo: {edit}", { edit: last.label }) : GuideSite.t("Nothing to undo");
   }
   function renderTools() {
     const k = key(), i = st.sel, c = st.chords[i], n = st.chords.length;
@@ -607,7 +682,7 @@ TheoryPages.run(function (g) {
     const badge = (mid, text, cls) => {
       const k2 = mid.map((v) => v.toFixed(0)).join(), n = used.get(k2) || 0;
       used.set(k2, n + 1);
-      const x = mid[0] + n * 15 - 7, y = mid[1] - 18;
+      const x = mid[0] + (n % 4) * 15 - 7, y = mid[1] - 18 - Math.floor(n / 4) * 15;   // rows of four, upwards
       return `<g class="bd${cls}"><circle cx="${f(x)}" cy="${f(y)}" r="8"/><text x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${text}</text></g>`;
     };
     path.forEach((p, i) => { badges += badge(p.mid, i + 1, ""); });
@@ -717,52 +792,135 @@ TheoryPages.run(function (g) {
     $("sk-reads").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
   }
 
-  // ---- what to try
-  const HEADS = { flips: [GuideSite.t("Its flips"), GuideSite.t("One note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")],
-    key: [GuideSite.t("The key's other chords"), GuideSite.t("The chords of the key in the bar (a minor key's nine, with the leading note), as the instrument panel lists them.")],
-    orders: [GuideSite.t("The two other orders"), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
-    steps: [GuideSite.t("Steps from Moves that work"), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")] };
-  let shown = [];
-  function renderTry() {
-    const k = key(), c = st.chords[st.sel];
-    $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.nameOf(k, c), n: st.sel + 1 });
-    const groups = S.suggestions(st);
-    shown = groups.flatMap((gr) => gr.items);
-    let n = 0;
-    $("sk-tries").innerHTML = groups.map((gr) => `<h3>${esc(HEADS[gr.id][0])} ${src(HEADS[gr.id][1])}</h3>`
-      + (gr.items.length ? `<ul>${gr.items.map((it) => {
-        const i = n++;
-        return `<li data-item="${i}"><span class="txt"><b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}</span>`
-          + `<span class="chips" aria-hidden="true">${it.chords.map((x, j) => `<span class="chip" data-chord="${esc(S.chordId(x))}" data-j="${j}">${esc(S.nameOf(k, x))}</span>`).join("")}</span>`
-          + `<button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button><button type="button" data-keep="${i}">${esc(GuideSite.t("Keep"))}</button></li>`;
-      }).join("")}</ul>` : `<p class="none">${esc(GuideSite.t("Nothing here for {chord}.", { chord: S.nameOf(k, c) }))}</p>`)).join("");
-    for (const b of $("sk-tries").querySelectorAll("[data-hear]")) {
+  // ---- what to try: one intention at a time (S.tries), the first ones shown, the others behind More
+  const WHY = { prolongs: () => GuideSite.t("holds") };
+  const whyWords = (why) => (WHY[why] ? WHY[why]() : why);
+  const WANTS = {
+    richer: [GuideSite.t("Make it richer"), GuideSite.t("The whole loop, a rung richer at a time, each made from the one before."), GuideSite.t("The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.")],
+    colour: [GuideSite.t("Colour the chord"), GuideSite.t("The same chord with a note of the key on top, or held on in another colour."), GuideSite.t("The notes the key can add to the chord: the tab Jazz, figure J2.")],
+    home: [GuideSite.t("Go home"), GuideSite.t("After it, what settles the chords that wait."), GuideSite.t("The rules of What waits below: M. Rohrmeier, \"The Syntax of Jazz Harmony\", 2020, pp. 16-19, read.")],
+    moving: [GuideSite.t("Keep moving"), GuideSite.t("A chord that leads into it, or after it a new pull and its answer."), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")],
+    darker: [GuideSite.t("Darker"), GuideSite.t("Another chord in its place, borrowed further to the dark side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
+    brighter: [GuideSite.t("Brighter"), GuideSite.t("Another chord in its place, borrowed further to the bright side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
+    swap: [GuideSite.t("Swap the chord"), GuideSite.t("Another chord in its place, just as close to the key."), GuideSite.t("Its flips P, L and R (one note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read), the key's other chords, and the replacements of the tab Moves that work.")],
+    surprise: [GuideSite.t("Surprise"), GuideSite.t("A chord that no mode on the home note holds."), GuideSite.t("The replacements of the tab Moves that work, each with its source.")],
+    order: [GuideSite.t("Reorder it"), GuideSite.t("The same chords in another order, or begun on another."), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
+  };
+  const RUNGS = { sevenths: GuideSite.t("Sevenths"), "ii-v": GuideSite.t("Two-fives"), tritone: GuideSite.t("Tritone subs"), ninths: GuideSite.t("Ninths") };
+  const FEW = 4;   // how many changes are shown before More
+  let want = "richer", more = false;
+  // A change as a row: its words, the chords to hear as chips (the ones already there dimmed), Hear and Keep
+  function tryWords(k, it) {
+    if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
+    if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
+    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(whyWords(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
+    return `<b>${esc(it.label)}</b> ${esc(it.rule ? it.rule + ": " : "")}${esc(it.words)}${it.source ? " " + src(it.source) : ""}`;
+  }
+  // Hear for the rows of `box`: the row's chords, its chips lit as they sound
+  function hearRows(box, owner, chordsOf) {
+    for (const b of box.querySelectorAll("[data-hear]")) {
       b.addEventListener("click", () => {
-        const i = +b.dataset.hear, it = shown[i], owner = "hear" + i, row = b.closest("li");
-        if (playing && playing.owner === owner) { stop(); return; }
-        play(it.chords, { owner, light: (j) => {
+        const me = owner + b.dataset.hear, row = b.closest("li");
+        if (playing && playing.owner === me) { stop(); return; }
+        play(chordsOf(+b.dataset.hear), { owner: me, light: (j) => {
           b.setAttribute("aria-pressed", String(j >= 0));
           row.classList.toggle("now", j >= 0);
           for (const ch of row.querySelectorAll(".chip")) ch.classList.toggle("now", +ch.dataset.j === j);
         } });
       });
     }
+  }
+  const chip = (k, c, j, back) => `<span class="chip${back ? " back" : ""}" data-chord="${esc(S.chordId(c))}" data-j="${j}">${esc(S.nameOf(k, c))}</span>`;
+  function renderTry() {
+    const k = key(), c = st.chords[st.sel], groups = S.tries(st, wpop), group = groups.find((x) => x.id === want) || groups[0];
+    $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.nameOf(k, c), n: st.sel + 1 });
+    $("sk-wants").innerHTML = groups.map((x) => `<button type="button" data-want="${x.id}" aria-pressed="${x === group}">${esc(WANTS[x.id][0])}</button>`).join("");
+    for (const b of $("sk-wants").querySelectorAll("[data-want]")) b.addEventListener("click", () => {
+      stopIfChanged(); want = b.dataset.want; more = false; renderTry();
+      $("sk-wants").querySelector(`[data-want="${want}"]`)?.focus();
+    });
+    if (!group) { $("sk-tries").innerHTML = `<p class="none">${esc(GuideSite.t("Nothing here for {chord}.", { chord: S.nameOf(k, c) }))}</p>`; return; }
+    const fold = group.items.length > FEW + 1, items = fold && !more ? group.items.slice(0, FEW) : group.items;
+    // the chords of a change that were already there, dimmed: each in its place, or, once some are added, those before
+    // and after the ones added
+    const own = st.chords.map(S.chordId);
+    const old = (it) => {
+      const ids = it.chords.map(S.chordId), d = ids.length - own.length;
+      if (!d) return ids.map((x, i) => x === own[i]);
+      let a = 0, z = 0;
+      while (a < own.length && ids[a] === own[a]) a++;
+      while (z < own.length - a && ids[ids.length - 1 - z] === own[own.length - 1 - z]) z++;
+      return ids.map((x, i) => i < a || i >= ids.length - z);
+    };
+    $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div><ul>` + items.map((it, i) =>
+      `<li data-item="${i}"><span class="txt">${tryWords(k, it)}</span>`
+        + `<span class="chips" aria-hidden="true">${it.chords.slice(it.from, it.to).map((x, j) => chip(k, x, j, old(it)[it.from + j])).join("")}</span>`
+        + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button> <button type="button" data-keep="${i}">${esc(GuideSite.t("Keep"))}</button></span></li>`).join("") + "</ul>"
+      + (fold ? `<p><button type="button" class="minibtn" id="sk-tries-more" aria-expanded="${more}">${esc(more ? GuideSite.t("Fewer") : GuideSite.t("More: the {n} others", { n: group.items.length - FEW }))}</button></p>` : "");
+    hearRows($("sk-tries"), "hear", (i) => items[i].chords.slice(items[i].from, items[i].to));
     for (const b of $("sk-tries").querySelectorAll("[data-keep]")) {
-      b.addEventListener("click", () => { const it = shown[+b.dataset.keep]; apply(S.edits.chords(st, it.chords, it.sel), GuideSite.t("kept {change}", { change: it.label })); });
+      b.addEventListener("click", () => {
+        const it = items[+b.dataset.keep], name = it.rung ? RUNGS[it.rung] : it.label;
+        apply(S.edits.chords(st, it.chords, it.sel), GuideSite.t("kept {change}", { change: name }));
+      });
     }
+    $("sk-tries-more")?.addEventListener("click", () => { stopIfChanged(); more = !more; renderTry(); $("sk-tries-more")?.focus(); });
   }
 
-  // ---- what waits: the ring of steps in the bar's key, the piles read once, what could come after the chosen chord
-  const WHY = { prolongs: () => GuideSite.t("holds") };
-  const whyWords = (why) => (WHY[why] ? WHY[why]() : why);
-  const WAIT_HEADS = { resolve: [GuideSite.t("Resolve"), GuideSite.t("takes the top of the pile off, and maybe more")],
-    prolong: [GuideSite.t("Prolong"), GuideSite.t("the same chord in another colour: the pile stays")],
-    tension: [GuideSite.t("Open a new tension"), GuideSite.t("a chord that will wait, then the chord that settles it")],
-    home: [GuideSite.t("Shortest way home"), GuideSite.t("the fewest chords until nothing waits")] };
+  // ---- inside the chords: the guide tones as a line, and the notes the key can add to the chosen chord
+  function renderInside() {
+    const k = key(), c = st.chords[st.sel], notes = S.colours(st);
+    $("in-line").innerHTML = S.guideLine(st).map((x, i) => `<li data-gi="${i}"><b>${esc(x.guides.join(" "))}</b>${esc(x.name)}<small>${esc(x.voices.map((v) => `${v.from}→${v.to}`).join(", ") || GuideSite.t("stays"))}</small></li>`).join("");
+    $("in-from").textContent = notes.length ? GuideSite.t("On top of {chord}, chord {n} of your loop:", { chord: S.nameOf(k, c), n: st.sel + 1 })
+      : GuideSite.t("{chord} is outside the key: the key has no notes to add to it.", { chord: S.nameOf(k, c) });
+    $("in-notes").innerHTML = notes.map((x, i) => `<button type="button" data-note="${i}"${x.avoid ? ' class="avoid"' : ""}>${esc(k.names[x.note])} <small>${esc(x.avoid ? GuideSite.t("{name}, avoid", { name: x.name }) : x.name)}</small></button>`).join("");
+    for (const b of $("in-notes").querySelectorAll("[data-note]")) b.addEventListener("click", () => {
+      playOne(c, (on) => b.classList.toggle("snd", on >= 0), S.withNote(c, notes[+b.dataset.note].note));
+    });
+  }
+  $("in-play").addEventListener("click", () => {
+    if (playing && playing.owner === "hearline") { stop(); return; }
+    play(st.chords, { owner: "hearline", voicings: S.guideMidis(st.chords), light: (i) => {
+      $("in-play").setAttribute("aria-pressed", String(i >= 0));
+      for (const el of $("in-line").children) el.classList.toggle("snd", +el.dataset.gi === i);
+    } });
+  });
+
+  // ---- another section: the loops to set beside this one, the twelve-bar forms; each opens as a new section
+  const PAIRS = { "Mixolydian verse, major chorus": GuideSite.t("Mixolydian verse, major chorus"), "rarer: major verse, flat-side chorus": GuideSite.t("rarer: major verse, flat-side chorus"),
+    "minor verse, major chorus": GuideSite.t("minor verse, major chorus") };
+  const FORMS = { "Basic blues": GuideSite.t("Basic blues"), "Quick change": GuideSite.t("Quick change"), "Minor blues": GuideSite.t("Minor blues"), "Jazz blues": GuideSite.t("Jazz blues"),
+    "Bebop blues": GuideSite.t("Bebop blues"), "Bird blues": GuideSite.t("Bird blues") };
+  function openSection(sketch) {
+    stop();
+    edited();
+    addSection(sketch);
+    picked = null;
+    if (!barKey(st.tonic, st.minor)) render();
+    $("os-status").textContent = GuideSite.t("Opened as section {name}. Play all plays the sections in turn.", { name: sections[secIdx].name });
+  }
+  function renderOther() {
+    const full = sections.length >= SEC_NAMES.length ? " disabled" : "";
+    const others = S.otherSections(st).map((x) => ({ ...x, sketch: { tonic: x.tonic, minor: x.minor, tempo: st.tempo, chords: x.chords, sel: 0 } }));
+    $("os-status").textContent = "";
+    $("os-list").innerHTML = "<ul>" + others.map((x, i) => {
+      const k = S.keyOf(x.sketch), said = { key: keyWords(k), pivot: S.nameOf(k, x.chords[0]), here: x.here, there: x.there };
+      return `<li><span class="txt"><b>${esc(x.id === "pair" ? x.numerals : keyWords(k))}</b> ${esc(x.id === "pair" ? PAIRS[x.pair] || x.pair : GuideSite.t("through {pivot}: {here} here, {there} there", said))}</span>`
+        + `<span class="chips" aria-hidden="true">${x.chords.map((c, j) => chip(k, c, st.chords.length + j, false)).join("")}</span>`
+        + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button> <button type="button" data-open="${i}"${full}>${esc(GuideSite.t("Open"))}</button></span></li>`;
+    }).join("") + "</ul>";
+    hearRows($("os-list"), "hearother", (i) => [...inSection(st), ...inSection(others[i].sketch)]);
+    for (const b of $("os-list").querySelectorAll("[data-open]")) b.addEventListener("click", () => openSection(others[+b.dataset.open].sketch));
+    const forms = S.forms(st);
+    $("os-forms").innerHTML = forms.map((x, i) => `<button type="button" data-form="${i}"${full}>${esc(FORMS[x.name] || x.name)}</button>`).join("");
+    for (const b of $("os-forms").querySelectorAll("[data-form]")) b.addEventListener("click", () =>
+      openSection({ tonic: st.tonic, minor: st.minor, tempo: st.tempo, chords: forms[+b.dataset.form].chords, sel: 0 }));
+  }
+
+  // ---- what waits: the ring of steps in the bar's key, the piles read once
   const MODE_WORDS = { lydian: () => GuideSite.t("lydian"), major: () => GuideSite.t("major"), mixolydian: () => GuideSite.t("mixolydian"),
     dorian: () => GuideSite.t("dorian"), minor: () => GuideSite.t("minor"), phrygian: () => GuideSite.t("phrygian") };
   const waitKeyWords = (k) => GuideSite.t("{note} {mode}", { note: Theory.placeName(k.tonic), mode: MODE_WORDS[k.mode]() });
-  let waitShown = [];
   function selectWait(i) {
     const next = S.edits.select(st, i);
     if (next) { st = next; picked = null; render(); }
@@ -770,75 +928,53 @@ TheoryPages.run(function (g) {
   }
   function renderWaits() {
     $("wt-pop").checked = wpop;
-    const w = S.waits(st, 12, wpop), k = key();
-    if (w.unread.length) {
-      $("wt-verdict").textContent = GuideSite.t("Not read here: {chords} (no major, minor or diminished triad).", { chords: w.unread.join(", ") });
-      $("wt-ring").innerHTML = $("wt-piles").innerHTML = $("wt-next").innerHTML = "";
-      waitShown = [];
+    const w = S.waits(st, 12, wpop), k = key(), n = st.chords.length;
+    const skipped = w.unread.length ? GuideSite.t("Not read here: {chords} (no major, minor or diminished triad).", { chords: w.unread.join(", ") }) : "";
+    if (!w.chords) {
+      $("wt-verdict").textContent = skipped;
+      $("wt-ring").innerHTML = $("wt-piles").innerHTML = "";
       return;
     }
-    const n = st.chords.length, settle = w.steps.filter((x) => x.kind === "settles" || x.kind === "cadence").length;
+    // the rest is read without the chords not read: step j goes from chord w.at[j] to the next one read
+    const m = w.at.length, settle = w.steps.filter((x) => x.kind === "settles" || x.kind === "cadence").length;
     const cad = w.steps.filter((x) => x.kind === "cadence").length;
-    $("wt-verdict").innerHTML = esc(GuideSite.t("In {key}, {k} of {n} steps settle", { key: waitKeyWords(w.key), k: settle, n }))
+    $("wt-verdict").innerHTML = esc(GuideSite.t("In {key}, {k} of {n} steps settle", { key: waitKeyWords(w.key), k: settle, n: m }))
       + (cad ? esc(GuideSite.t(", {c} as a cadence home", { c: cad })) : "") + ". "
       + esc(GuideSite.t("With no key given, the loop leans to {home}.", { home: waitKeyWords(w.home) }))
+      + (skipped ? " " + esc(skipped) : "")
       + " " + src(GuideSite.t("The rules: M. Rohrmeier, \"The Syntax of Jazz Harmony\", Music Theory and Analysis 7(1), 2020, pp. 16-19, read. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less)."));
     // the ring: the chords on a circle, each step an arc to the next
-    const W = 440, H = 300, cx = W / 2, cy = H / 2, R = 108, at = (i) => [cx + R * Math.sin((2 * Math.PI * i) / n), cy - R * Math.cos((2 * Math.PI * i) / n)];
+    // (past eight chords the ring grows, the chords drawn smaller, to keep them apart)
+    const many = n > 8, r = many ? 18 : 26, R = many ? Math.max(108, (n * 62) / (2 * Math.PI)) : 108;
+    const W = 440 + 2 * (R - 108), H = 300 + 2 * (R - 108), cx = W / 2, cy = H / 2, at = (i) => [cx + R * Math.sin((2 * Math.PI * i) / n), cy - R * Math.cos((2 * Math.PI * i) / n)];
     const f = (x) => x.toFixed(1);
     let svg = `<defs><marker id="wt-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>`;
     w.steps.forEach((x, i) => {
-      const [x1, y1] = at(i), [x2, y2] = at((i + 1) % n), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, u = 30 / L;
+      const [x1, y1] = at(w.at[i]), [x2, y2] = at(w.at[(i + 1) % m]), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, u = (r + 4) / L;
       const a = [x1 + dx * u, y1 + dy * u], b = [x2 - dx * u, y2 - dy * u];
       const mx = (a[0] + b[0]) / 2 + (cy - (y1 + y2) / 2) * 0.12, my = (a[1] + b[1]) / 2 - (cx - (x1 + x2) / 2) * 0.12;
       svg += `<path class="${x.kind}" d="M${f(a[0])},${f(a[1])}Q${f(mx)},${f(my)} ${f(b[0])},${f(b[1])}" fill="none" marker-end="url(#wt-ah)"/>`;
       if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(whyWords(x.why))}</text>`;
     });
     st.chords.forEach((c, i) => {
-      const [x, y] = at(i), nm = S.nameOf(k, c), home = Theory.isTonic(w.chords[i], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);
-      svg += `<g class="nd${home ? " home" : ""}${i === st.sel ? " sel" : ""}" data-wi="${i}" role="button" tabindex="0" aria-label="${esc(GuideSite.t("Chord {n}: {name}", { n: i + 1, name: nm }))}">`
-        + `<circle cx="${f(x)}" cy="${f(y)}" r="26"/><text x="${f(x)}" y="${f(y + 5)}" text-anchor="middle">${esc(nm)}</text></g>`;
+      const [x, y] = at(i), nm = S.nameOf(k, c), j = w.at.indexOf(i), home = j >= 0 && Theory.isTonic(w.chords[j], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);
+      svg += `<g class="nd${home ? " home" : ""}${j < 0 ? " unread" : ""}${i === st.sel ? " sel" : ""}" data-wi="${i}" role="button" tabindex="0" aria-label="${esc(GuideSite.t("Chord {n}: {name}", { n: i + 1, name: nm }))}">`
+        + `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"/><text x="${f(x)}" y="${f(y + (many ? 3.5 : 5))}" text-anchor="middle">${esc(nm)}</text></g>`;
     });
-    $("wt-ring").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(GuideSite.t("The loop as a ring of steps"))}">${svg}</svg>`;
+    $("wt-ring").innerHTML = `<svg${many ? ' class="many"' : ""} viewBox="0 0 ${f(W)} ${f(H)}" role="group" aria-label="${esc(GuideSite.t("The loop as a ring of steps"))}">${svg}</svg>`;
     // the piles: after each chord, the chords waiting, the last read on top
-    $("wt-piles").innerHTML = w.piles.map((p, i) => `<button type="button" data-wi="${i}" aria-pressed="${i === st.sel}" aria-label="${esc(GuideSite.t("After chord {n}: {chords}; {w} waiting", { n: i + 1, chords: p.chords.join(" "), w: p.waits }))}">`
+    $("wt-piles").innerHTML = w.piles.map((p, j) => [p, w.at[j]]).map(([p, i]) => `<button type="button" data-wi="${i}" aria-pressed="${i === st.sel}" aria-label="${esc(GuideSite.t("After chord {n}: {chords}; {w} waiting", { n: i + 1, chords: p.chords.join(" "), w: p.waits }))}">`
       + p.chords.map((nm, j) => `<span class="pc${j === p.chords.length - 1 ? " top" : ""}">${esc(nm)}</span>`).join("")
       + `<small>${esc(GuideSite.t("{w} waiting", { w: p.waits }))}</small></button>`).join("");
     for (const el of $("wt-fig").querySelectorAll("[data-wi]")) {
       el.addEventListener("click", () => selectWait(+el.dataset.wi));
       if (el.tagName.toLowerCase() === "g") el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectWait(+el.dataset.wi); } });
     }
-    // what could come next
-    const c = st.chords[st.sel];
-    $("wt-next-h").textContent = GuideSite.t("What could come after {chord} (chord {n})", { chord: S.nameOf(k, c), n: st.sel + 1 });
-    waitShown = [];
-    $("wt-next").innerHTML = Object.keys(WAIT_HEADS).map((gid) => {
-      const items = w.next[gid];
-      return `<h3>${esc(WAIT_HEADS[gid][0])}: <small>${esc(WAIT_HEADS[gid][1])}</small></h3>` + (items.length ? `<ul>${items.map((it) => {
-        const i = waitShown.push(it) - 1;
-        return `<li><span class="txt"><b>${esc(it.chords.map((x) => S.nameOf(k, x)).join(" → "))}</b> ${esc(whyWords(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}</span>`
-          + `<button type="button" data-whear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button><button type="button" data-wkeep="${i}"${st.chords.length + it.chords.length > S.MAX ? " disabled" : ""}>${esc(GuideSite.t("Keep"))}</button></li>`;
-      }).join("")}</ul>` : `<p class="none">${esc((gid === "resolve" || gid === "home") && !w.piles[st.sel].waits ? GuideSite.t("Nothing waits: the pile holds only home.") : GuideSite.t("None among the key's chords and their dominants."))}</p>`);
-    }).join("");
-    for (const b of $("wt-next").querySelectorAll("[data-whear]")) {
-      b.addEventListener("click", () => {
-        const it = waitShown[+b.dataset.whear], owner = "hearw" + b.dataset.whear, row = b.closest("li");
-        if (playing && playing.owner === owner) { stop(); return; }
-        play([st.chords[st.sel], ...it.chords], { owner, light: (j) => { b.setAttribute("aria-pressed", String(j >= 0)); row.classList.toggle("now", j >= 0); } });
-      });
-    }
-    for (const b of $("wt-next").querySelectorAll("[data-wkeep]")) {
-      b.addEventListener("click", () => {
-        const it = waitShown[+b.dataset.wkeep], at = st.sel + 1;
-        const next = it.chords.reduce((s2, x, j) => s2 && S.edits.insert(s2, at + j, x), st);
-        apply(next && { ...next, sel: at + it.chords.length - 1 }, GuideSite.t("kept {change}", { change: it.chords.map((x) => S.nameOf(k, x)).join(" ") }));
-      });
-    }
   }
   $("wt-pop").addEventListener("change", () => {
     wpop = $("wt-pop").checked;
     try { storage.setItem("transcriptor.sketchPop", wpop ? "1" : "0"); } catch (e) { /* no storage */ }
-    renderWaits();
+    renderWaits(); renderTry();
   });
 
   // ---- by ear, keeping
@@ -898,17 +1034,47 @@ TheoryPages.run(function (g) {
   // ---- multi-section sketches (A, B, ...), MIDI input capture, and .mid export
   function saveSections() {
     sections[secIdx].sketch = S.serial(st);
-    if (!persist) return;
+    const list = sections.filter((x) => x !== unkept), at = list.indexOf(sections[secIdx]);
+    if (!list.length) return;
     try {
-      storage.setItem(SECS_KEY, JSON.stringify(sections));
-      storage.setItem(SEC_IDX_KEY, String(secIdx));
-    } catch (e) { /* no storage */ }
+      storage.setItem(SECS_KEY, JSON.stringify(list));
+      if (at < 0) return;   // a linked loop not edited yet
+      storage.setItem(SEC_IDX_KEY, String(at));
+      storage.setItem(DRAFT, JSON.stringify(S.serial(st)));
+    } catch (e) { /* no storage: nothing is kept */ }
   }
+  // A new section holding `sketch`, shown
+  function addSection(sketch) {
+    sections[secIdx].sketch = S.serial(st);
+    sections.push({ name: secName(sections), sketch: S.serial(sketch) });
+    secIdx = sections.length - 1;
+    st = S.unserial(sections[secIdx].sketch);
+  }
+  // Section `at` removed; the section shown after it can Undo it
+  function removeSection(at) {
+    if (sections.length <= 1) return;
+    sections[secIdx].sketch = S.serial(st);
+    const [section] = sections.splice(at, 1);
+    if (section === unkept) unkept = null;
+    secIdx = Math.max(0, at - 1);
+    past().push({ section, at, label: GuideSite.t("section {name} removed", { name: section.name }) });
+    st = S.unserial(sections[secIdx].sketch);
+  }
+  // A section removed put back in its place and shown (a new name when another section took its own)
+  function bringBack({ section, at }) {
+    sections[secIdx].sketch = S.serial(st);
+    if (sections.some((x) => x.name === section.name)) section.name = secName(sections);
+    sections.splice(at, 0, section);
+    secIdx = at;
+    st = S.unserial(section.sketch);
+  }
+  // A section's chords to play among others: each with its section's tempo and key
+  const inSection = (s) => s.chords.map((c) => ({ ...c, _tempo: s.tempo, _key: S.keyOf(s) }));
   function allSectionChords() {
     sections[secIdx].sketch = S.serial(st);
     return sections.flatMap((sec) => {
       const s = S.unserial(sec.sketch);
-      return s ? s.chords.map((c) => ({ ...c, _tempo: s.tempo })) : [];
+      return s ? inSection(s) : [];
     });
   }
   function renderSections() {
@@ -923,6 +1089,8 @@ TheoryPages.run(function (g) {
     const playAll = sections.length > 1
       ? `<button type="button" id="sk-sec-play" data-seq aria-pressed="${!!playing && playing.owner === "all"}">▶ ${esc(GuideSite.t("Play all"))}</button>` : "";
     box.innerHTML = tabs + add + del + playAll;
+    $("sk-sec-note").textContent = unkept && sections.length > 1
+      ? GuideSite.t("The linked loop is section {name}. It is kept once you change it; your other sections stay as they were.", { name: unkept.name }) : "";
     for (const b of box.querySelectorAll("[data-sec]")) {
       b.addEventListener("click", () => {
         const next = +b.dataset.sec;
@@ -930,32 +1098,22 @@ TheoryPages.run(function (g) {
         stop();
         sections[secIdx].sketch = S.serial(st);
         secIdx = next;
-        const loaded = S.unserial(sections[secIdx].sketch) || st;
-        st = { ...loaded, sel: 0 };
+        st = S.unserial(sections[secIdx].sketch);
         picked = null;
         if (!barKey(st.tonic, st.minor)) render();
       });
     }
     const addBtn = $("sk-sec-add");
     if (addBtn) addBtn.addEventListener("click", () => {
-      persist = true;
-      sections[secIdx].sketch = S.serial(st);
-      const name = SEC_NAMES.find((n) => !sections.some((s) => s.name === n)) || `S${sections.length + 1}`;
-      sections.push({ name, sketch: S.serial(st) });
-      secIdx = sections.length - 1;
-      saveSections();
-      renderSections();
+      edited();
+      addSection(st);
+      render();
     });
     const delBtn = $("sk-sec-del");
     if (delBtn) delBtn.addEventListener("click", () => {
-      if (sections.length <= 1) return;
-      persist = true;
       stop();
-      sections.splice(secIdx, 1);
-      secIdx = Math.max(0, secIdx - 1);
-      st = { ...(S.unserial(sections[secIdx].sketch) || st), sel: 0 };
+      removeSection(secIdx);
       picked = null;
-      saveSections();
       if (!barKey(st.tonic, st.minor)) render();
     });
     const playAllBtn = $("sk-sec-play");
@@ -1022,15 +1180,12 @@ TheoryPages.run(function (g) {
     stopIfChanged();
     $("sk-tempo").value = String(st.tempo);
     renderSections();
-    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderReadings(); renderWaits(); renderTry(); renderEar();
+    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderInside(); renderOther(); renderReadings(); renderWaits(); renderEar();
     $("sk-export").value = S.line(st);
     saveSections();
-    if (persist) {
-      try { storage.setItem(DRAFT, JSON.stringify(S.serial(st))); } catch (e) { /* no storage: the draft is not kept */ }
-    }
   }
   // A Hear playing stops when what to try is drawn again (its rows are gone); the loop goes on
-  function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }   // the Hear of What waits too
+  function stopIfChanged() { if (playing && playing.owner.startsWith("hear")) stop(); }
   if (!barKey(st.tonic, st.minor)) render();
   renderShelf();
   scrollMap();

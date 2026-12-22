@@ -104,6 +104,7 @@ old key, it turns out to belong to the new one, whose V and I then settle it.</p
 <p class="kn-legend" aria-hidden="true"><span class="kn-sw pv-sw-a"></span>home key <span class="kn-sw pv-sw-b"></span>other key <span class="kn-sw pv-sw-ab"></span>pivot chords, in both</p>
 <p class="say" id="pv-say" aria-live="polite"></p>
 <div class="pv-list" id="pv-list" role="group" aria-label="The pivot chords: each plays a way into the other key through it"></div>
+<p class="keybar"><a class="minibtn" id="pv-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></p>
 <figcaption class="try"><span><strong class="fig-n">Figure 4</strong> <b class="cap">Try</b> pick G, then tap Am: C, Am, D, G.<br><b class="cap cap-ear">Listen for</b> when does G start to feel like home: on Am, on D, or only on G?</span>
 <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Two keys share 7 triads when their
@@ -350,6 +351,12 @@ TheoryPages.run(function (g) {
     pvSvg.querySelectorAll(".pv-tri").forEach((el) => el.classList.toggle("snd", el.dataset.chord === id));
     pvList.querySelectorAll("[data-pv]").forEach((b) => { const on = +b.dataset.pv === i; b.classList.toggle("now", on); b.setAttribute("aria-pressed", String(on)); });
   }
+  // The way in the sketchpad would open: through the pivot played last; until then the first that is neither home chord
+  // (C to G: C Em D G, not C C D G)
+  const openWay = (i) => {
+    const ways = pv.fig.pivots.map((p) => p.seq), same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    g.sketchLink("pv-sketch", ways[i] || ways.find((w) => !same(w[1], w[0]) && !same(w[1], w[3])) || ways[0] || []);
+  };
   function renderPivots() {
     pv.fig = pivotFigure(g.tonic, g.minor, pv.pick);
     drawPivots(pvSvg, pv.fig);
@@ -357,6 +364,7 @@ TheoryPages.run(function (g) {
     const cell = (c) => `<button type="button" class="kn-cell${c.picked ? " now" : ""}${c.home ? " home" : ""}" data-key="${c.tonic}${c.minor ? "m" : "M"}" aria-pressed="${c.picked}" ` +
       `aria-label="${Util.esc(GuideSite.t("{key}: pick it", { key: keyWords(c.tonic, c.minor) }))}">${Util.esc(c.name)}<small>${signed(c.k, 0)}</small></button>`;
     pvKeys.innerHTML = [false, true].map((m) => `<div class="pv-row">${pv.fig.keys.filter((c) => c.minor === m).map(cell).join("")}</div>`).join("");
+    openWay(-1);
     pvList.innerHTML = pv.fig.pivots.map((p, i) => `<button type="button" class="kn-cell pv-pivot" data-pv="${i}" data-seq aria-pressed="false" ` +
       `aria-label="${Util.esc(GuideSite.t("{chord}, {here} in the home key and {there} in the other: play the way in through it", { chord: p.name, here: p.here, there: p.there }))}">${Util.esc(p.name)}<small>${Util.esc(p.here)} → ${Util.esc(p.there)}</small></button>`).join("");
   }
@@ -383,6 +391,7 @@ TheoryPages.run(function (g) {
       const i = +b.dataset.pv;
       if (g.extra && g.extra.pivot === i + 1) { stopExtra(); return; }
       const p = pv.fig.pivots[i], [t, m] = pv.pick;
+      openWay(i);
       const keyOf = (s) => (s < 2 ? modeKey(g.tonic, g.minor ? "minor" : "major") : modeKey(t, m ? "minor" : "major"));
       const steps = p.seq.map((c, s) => ({ s, chord: chordObj(c), key: keyOf(s), id: c[1] === "m" ? `${c[0]}m` : c[1] === "" ? `${c[0]}M` : null }));
       playSeq(steps, false, (st) => pvLight(st.id, i), () => pvLight(null, -1));

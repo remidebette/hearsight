@@ -819,15 +819,7 @@ TheoryPages.run(function (g) {
         : GuideSite.t("Play {n} more chords to see the loop's shape.", { n: 4 - last.length });
     }
     loopEl.innerHTML = html + "</p>";
-    const sk = document.getElementById("pl-sketch");
-    if (sk) {
-      if (last.length >= 2) {
-        const en = Theory.key(tonic, minor ? "minor" : "major").names;
-        const kLabel = en[tonic] + (minor ? " minor" : " major");
-        sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + last.map((c) => en[c.root] + (c.min ? "m" : "")).join(" "));
-        sk.hidden = false;
-      } else sk.hidden = true;
-    }
+    g.sketchLink("pl-sketch", last.map((c) => [c.root, c.min ? "m" : ""]));
   }
 
   // Back to the chord of a slot: the table is drawn from it again, and the next chord played takes the slot after it,

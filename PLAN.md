@@ -17,7 +17,7 @@ what comes next.
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
 | Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
-| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): sections A–D, deep-links from `loops`/`moves`/`keys`/`change`, MIDI in/out (`.mid`), voice-leading and Held/Pulse/Comp playback; not yet heard | 1. By-ear pass (Voice-led, Held/Pulse/Comp, MIDI in/out); 2. Rich progression feedback & intention-based next-chord suggestions (`keypath`, `waiting`, `harmony_tree`, `modes`, `moves`, `triads`: resolve, keep moving, darken/borrow, brighten, modulate/pivot, surprise) with 1-click Hear/Keep; 3. Unified Tonnetz **sounding** (pitch mapping/voicing, leaving UI/UX free per page) across `tonnetz.html`, `sketch.html`, and `theory_pages.js`; each playable Tonnetz UI should show at least a compact region around the root (one octave below via minor thirds, one octave above via major thirds) instead of plunging 2 octaves down to the left (to check against the Exquis's 61-pad layout) |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of 2 to 24 chords in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led and Held/Pulse/Comp playback; not yet heard | The by-ear pass, then a melody over the loop ("Composing: from a loop to a song") |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1120 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1143 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -34,6 +34,7 @@ Read the status above, then only the sections of your tool (find them by their h
 | Tool | Sections |
 |---|---|
 | Guides, theory code, spec | "Post-transcription logic on perfect notes" (from "Four chords in another order"; "Still open on the theory code, the spec and the guides" with the theory entries; the catalogue of chord moves; "Pad layouts"); `spec/lean/README.md`; `docs/proofs.html` ("Proved, tested, or neither") |
+| Composing, the sketchpad | "Composing: from a loop to a song"; theory entry 35; `docs/proofs.html` (the sketchpad's rows) |
 | Tonnetz game | "The Tonnetz game"; `docs/i18n/fr/README.md` for its French |
 | Pad layouts, Exquis link | D. Display and instrument ("Still open on the keyboard's key"); "Pad layouts"; `exquis/README.md` |
 | Keys mode | A. Keys mode; "Live capture + live piano notes"; "Live chords, beats, loop and key" |
@@ -179,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1120 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1143 mistakes
   takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1550,7 +1551,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1120 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1143 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1675,7 +1676,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1120 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1143 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1683,9 +1684,22 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
 1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
    then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
-1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
-   new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
-   stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
+1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then Held, Pulse and Comp, with one chord two bars long. Do the voices of Voice-led stay close, without a
+   jump at the return to C? Does Comp keep its rhythm through the long chord?
+1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
+   Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
+   two-fives come too fast in half a chord's time? Then the same from Dm7 G7 Cmaj7, the G7 chosen.
+1. **Sketchpad, Inside the chords**: Dm7 G7 Cmaj7, Play the guide tones: is it a line to sing? Then tap each note to
+   add: do the dashed ones (the avoid notes) rub, and the others not?
+1. **Sketchpad, Another section**: C Am F G, Hear each: does the second loop sound like another part of the same song,
+   and where does the new home take over (on the pivot, its V or its I)? Then open the Bird blues and loop it.
+1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G: does the loop land where the pile
+   empties? (Other note clocks stay off the page for now: the rules are ready for them, the microtonal work decides how
+   they are shown.)
+1. **Blues**: B1, the basic form then the quick change; B2, the blues scale over I7, IV7 and V7: do the marked notes
+   rub, and is the ♭3 over I7 the sound of the blues or a wrong note? B3: each preset.
+1. **Jazz**: J1, the guide tones alone then with the roots; J2, each tension against its avoid note; J3, the ladder a rung
+   at a time; J4, the Coltrane changes (three homes heard, or one?); J5, each upper structure over the V7.
 1. **Chord moves, "Making another progression from one"**: from each start of the menu, pick a chord, take a
    step of each heading (add in front of it, put in its place, start the loop on it), Play after each; then
    chords typed by name ("Cmaj7 Fmaj7", "D7 Dm7 G7 Cmaj7", a loop, a minor key). Does each result sound like
@@ -2007,10 +2021,10 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     of the maths should not be frightened; notions grow from tab to tab and none is taken for granted; something
     to play as early as possible; the maths last; the live listener a tool, not the main page.
     - *The journey* (`docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`): tabs Start, Notes, Chords,
-      Loops, Modes, Moves, Grid, Sevenths, Keys, Jazz, Math, Proofs (one word each in the row, the plain name as title:
+      Loops, Modes, Moves, Grid, Sevenths, Keys, Blues, Jazz, Math, Proofs (one word each in the row, the plain name as title:
       Start, Notes, Chords, Loops, Bright and dark, Moves that work, The grid of chords, Richer chords, Other keys,
-      Jazz, Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `jazz.html`, `chains.html`, `proofs.html`; a Tools menu (the
+      Blues, Jazz, Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
+      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `blues.html`, `jazz.html`, `chains.html`, `proofs.html`; a Tools menu (the
       live listener, the sketchpad, the layouts; inside the app its live and study mode); Previous / Next at each
       page's foot; `theory.html` forwards every old address.
     - *Rules of a page*: the first screen is one figure to play, two sentences and one "Try", no formula,
@@ -2032,12 +2046,12 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       (`GuideSite.ABOUT`), an icon and a footer (the samples' licence: Fluid R3 GM, CC BY 3.0); the technical pages
       (`architecture.html`, `scoring.html`) are built with them. `site_check.py`: every local link and anchor
       resolves (old addresses through `MOVED`); nothing loaded from another host; no absolute local path, private
-      address, e-mail, root path of a server (but `/api/lights`); the private terms and song names as
-      `commit_guard.py` reads them; no file over 2 MB but the samples. First run: 17 pages, 0 findings.
+      address, e-mail, root path of a server (but `/api/lights`); the private terms as
+      `commit_guard.py` reads them (a song may be named); no file over 2 MB but the samples. First run: 17 pages, 0 findings.
     - *Done:* the public site is at https://hearsight.app. Vercel builds it from the
       public repository (`vercel.json`, `scripts/vercel_build.sh`: the samples, the build, `site_check`; a
       finding fails the build): production from main, a preview for every other branch and pull request. Start
-      is the site's address (`index.html` is a copy of `start.html`). The private terms and song names are looked
+      is the site's address (`index.html` is a copy of `start.html`). The private terms are looked
       for on the maintainer's computer only (the git hooks), never on GitHub. Licence: Apache-2.0.
       `GuideSite.SITE_REPO` is the public repository.
     - *A limit*: the live listener needs the program and its models on a computer; the static site shows what it
@@ -2059,13 +2073,14 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
        progression, Ionian, diatonic, chromatic, relative and parallel keys, subdominant, slash chord, inversion,
        voicing, modulation, transposition, pentatonic: the list at the time of the glossary; some homes since
        written).
-    5. *Small things seen*: Other keys' "Play home" button unstyled; the guides' bar (Key, Chords, Sound) takes
+    5. *Small things seen*: ~~Other keys' "Play home" button unstyled~~ (done, with the Jazz tab's); the guides' bar (Key, Chords, Sound) takes
        two lines on a phone and pushes the first figure down; ~~Tools lists a sketchpad "to come"~~ (built, entry
        35); the technical pages still say Transcriptor for the app. *The sketchpad's "What to try"* (the user, on
        the phone preview: "a lot of What to try are a bit useless and with verbose text"): fewer suggestions, the
-       ones that change what is heard first, each a chord name and a few words, the rest folded or dropped.
-    6. *Before publishing*: `uv run scripts/quick_check.py` and `npm run site` on the PC (the private terms and
-       song names can only be read there); `scripts/move_count.py --write` on the PC; the fresh public repository
+       ones that change what is heard first, each a chord name and a few words, the rest folded or dropped. Done
+       ("Composing: from a loop to a song"): one intention at a time, four changes, the rest folded.
+    6. *Before publishing*: `uv run scripts/quick_check.py` and `npm run site` on the PC (the private terms
+       can only be read there); `scripts/move_count.py --write` on the PC; the fresh public repository
        (one commit, created by the user). Done (above): the LICENCE (Apache-2.0; the
        samples are Fluid R3 GM, CC BY 3.0, credited in the footer), `GuideSite.SITE_REPO`, the host (Vercel,
        https://hearsight.app).
@@ -2108,11 +2123,11 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     region's copies moved by all periods (basis (3, 0) and (0, 4) with the pads' steps) cover the grid with no gap
     and no overlap (`copyOf_period`, `block_pavement`). **Not yet heard.**
 35. **The sketchpad** (`docs/sketch.html`, in every page's Tools menu, Start's Tools list and under Loops' "Make
-    a loop"): a loop of 2 to 8 chords of ½, 1 or 2 bars, its tempo, Play once, Loop, Undo; chords by a tap on the
+    a loop"): a loop of 2 to 24 chords of ½, 1 or 2 bars (8 at first), its tempo, Play once, Loop, Undo; chords by a tap on the
     map or typed by name (`Theory.typedChart`); the loop on the map as a numbered path (each chord on the copy
     nearest the one before); each move between two chords (strong or weak root move, notes held and moving); the
-    readings with their sources; what to try with Hear and Keep (its three flips, the key's other chords, the two
-    other orders, the steps of "another progression from one"); sketches kept in this browser with a heard box
+    readings with their sources; what to try with Hear and Keep, by intention, the chords from inside, another section
+    ("Composing: from a loop to a song"); sketches kept in this browser with a heard box
     and a note, exported as a line of text. Its music logic is one function, `sketchMusic(Theory)`, checked against
     the Python by `scripts/sketch_page_test.py`; sound only through `GuideSound.strike`, the instrument panel
     through `GuideExquis.show`; no sound, MIDI or theme code of its own; a tap on the map always plays its chord,
@@ -2386,6 +2401,46 @@ a major third, up-left a minor third) and the Tonnetz one (right a fifth), both 
   in a row" for the bands.
 - [ ] To discuss: whether the live page shows the shape of the chord heard on the pads; the rigid mirror gives a
   third layout (up-right +4, up-left +1), not the Tonnetz one.
+
+### Composing: from a loop to a song
+
+The sketchpad is where the guides end: a figure explains a move, **Open in Sketchpad** carries its chords there, and
+the page helps to turn them into a song. Entry 35 has the page itself; this section has what it offers a composer, what
+is missing, and in which order to build it.
+
+**What is there.** The page composes the rules of `theory.js`; the choices that are its own are said on the page and in
+`docs/proofs.html`.
+
+| A composer asks | The page answers | Theory read |
+|---|---|---|
+| Where do I start? | A loop from Loops, Modes, Moves, Grid, Sevenths, Keys, Blues or Jazz; a twelve-bar form; chords tapped, typed or played | `shapes.BLUES_FORMS`, the guides' figures |
+| What do I change? | What to try, by intention: richer, colour, home, keep moving, darker, brighter, swap, surprise, reorder; each with Hear and Keep | `variations.ladder`, `options`; `shapes.key_tensions`; `waiting.next_chords`; `modes.borrowing_notes`; `triads.P`, `L`, `R`; `loop_shape.reorderings` |
+| What can I sing or play over it? | Inside the chords: the guide-tone line, the notes to add, the avoid notes | `shapes.guide_tones`, `key_tensions`; `triads.voices` |
+| What comes after this loop? | Another section: a chorus for the verse, a near key through a pivot | `modes.SECTION_PAIRS`, `shared_chords` |
+| Does it hold together? | What the loop does, What waits | `loop_shape`, `modes.fits`, `waiting` |
+
+Fixed on the way (each with a test in `scripts/sketch_sections.test.mjs` that failed before): a link from a guide took
+the place of the kept sections; Undo filled one section with another's chords, and a section removed was gone for good; one
+chord that the waiting rules do not read (a sus chord) emptied What waits.
+
+**Next, in order.** Each step is heard before the next one starts.
+
+1. *The by-ear pass* ("Tests the user still has to do by ear"). The lengths of the added chords, the pivot chosen and the
+   headings are our choices: the ear may change them.
+2. *A melody over the loop.* The guide-tone line as the skeleton: a note for each chord on its strong beat, then steps
+   between them from the key's scale, the avoid notes passed through and not held. To hear, edit on the pads and export
+   as a second MIDI track. The page's `guideLine` and `hearsight/scales.py` have the notes; the rhythm of the line has no rule yet.
+3. *A bass line.* The root on the first beat, then the fifth, a slash chord's bass, or a step into the next root. The
+   waltz and the walking bass wait for a rhythm that is not straight.
+4. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
+   fifths (`modes.key_move`), which is darker, and whether the last chord of one leads to the first of the next
+   (`waiting`). Today the page compares nothing across sections, and its Key menu holds one key for the section shown.
+5. *The harmony tree of a section* (`harmony_tree.py`, `docs/tree.html`): a link both ways first.
+6. *Rhythm.* More feels and a shuffle for the blues; chord lengths other than ½, 1 and 2 bars.
+
+**Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
+one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are
+named and left out.
 
 ### The Tonnetz game (`docs/tonnetz.html`)
 

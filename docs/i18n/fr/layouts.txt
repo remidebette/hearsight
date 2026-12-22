@@ -756,9 +756,6 @@ fr: mouvement faible
 js: {label}, arrives on {chords}.
 fr: {label}, arrive sur {chords}.
 
-js: and
-fr: et
-
 js: {label}, keeps moving.
 fr: {label}, continue d’avancer sans se poser.
 

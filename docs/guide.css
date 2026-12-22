@@ -245,8 +245,13 @@ main h3 { font-size: 1.3rem; }
 }
 @media (max-width: 700px) {
   :is(.guide-top, .gt-peek) .guide-row { flex-wrap: nowrap; }
-  /* two entries, the Tonnetz and the Docs menu: no sideways scroll (it would also cut the menu off) */
+  /* three entries, the sketchpad, the Tonnetz and the Docs menu: no sideways scroll (it would also cut the menu off) */
   :is(.guide-top, .gt-peek) .guide-row nav.guides { display: flex; flex-wrap: nowrap; gap: 0 18px; }
+}
+@media (max-width: 480px) {
+  /* a phone: no room for the "beta" marks beside the page's name, and the menu opens from the right edge */
+  :is(.guide-top, .gt-peek) .guide-row nav.guides > a::after { content: none; }
+  :is(.guide-top, .gt-peek) .guide-docs .gt-menu { left: auto; right: 0; }
 }
 
 /* A figure's caption: its number quiet, then what to try and what to listen for, each led by a small label (Try in the

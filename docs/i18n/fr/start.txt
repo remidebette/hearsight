@@ -141,17 +141,20 @@ fr: La grille orientée ainsi (les quintes vers la droite, les tierces majeures 
 en: <a href="#st-story">From the piano to the grid</a>
 fr: <a href="#st-story">Du piano à la grille</a>
 
-en: <a href="#guide-pages">The Tonnetz game and the docs</a>
-fr: <a href="#guide-pages">Le jeu du Tonnetz et les docs</a>
+en: <a href="#guide-pages">The Tonnetz game, the sketchpad and the docs</a>
+fr: <a href="#guide-pages">Le jeu du Tonnetz, le studio et les docs</a>
 
 en: <a href="#tools">Tools</a>
 fr: <a href="#tools">Outils</a>
 
-en: The <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> game and the docs
-fr: Le jeu du <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> et les docs
+en: The <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> game, the sketchpad and the docs
+fr: Le jeu du <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a>, le studio et les docs
 
 en: Short levels to learn the grid step by step, by ear and by eye.
 fr: Des niveaux courts pour apprendre la grille pas à pas, à l’oreille et à l’œil.
+
+en: Write your own loop: hear it, ask for a change, keep the one you like.
+fr: Écris ta boucle : écoute-la, demande un changement, garde celui qui te plaît.
 
 en: The twelve notes and the distances between them.
 fr: Les douze notes et les écarts qui les séparent.
@@ -177,6 +180,12 @@ fr: Ajoute une quatrième note, une couleur ou une nouvelle basse.
 en: Move a loop to a new home and see which homes are near.
 fr: Change de tonalité et repère les tonalités voisines.
 
+en: The twelve-bar loop, and the notes that rub against it.
+fr: La boucle de douze mesures, et les notes qui frottent contre elle.
+
+en: Make a plain loop richer, step by step.
+fr: Enrichis une boucle simple, pas à pas.
+
 en: Loops that wrap round the grid, and music turned upside down.
 fr: Des boucles qui font le tour de la grille, et la musique en miroir.
 
@@ -188,9 +197,6 @@ fr: <a href="../README.md#setup">Écoute en direct</a> : nomme en direct ce que
 
 en: <a href="layouts.html">Exquis layouts</a>: compare pad layouts and hand shapes.
 fr: <a href="layouts.html">Grilles Exquis</a> : compare les grilles et les positions de main.
-
-en: <a href="sketch.html">Sketchpad</a>: write a loop, hear it, and test variations.
-fr: <a href="sketch.html">Studio</a> : écris ta boucle, écoute-la et teste des variations.
 
 en: <a rel="next" href="notes.html"><small>Next</small>Notes</a>
 fr: <a rel="next" href="notes.html"><small>Suivant</small>Notes</a>

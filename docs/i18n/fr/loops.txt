@@ -1278,9 +1278,6 @@ fr: médian
 js: incoming
 fr: entrant
 
-js: and
-fr: et
-
 js: phrygian
 fr: phrygienne
 

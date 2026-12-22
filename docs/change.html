@@ -815,15 +815,7 @@ TheoryPages.run(function (g) {
     moreEl.setAttribute("aria-expanded", String(cc.more));
     document.getElementById("cc-trail").innerHTML = cc.trail.map((c, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
       `<span class="cc-step">${Util.esc(names[c.root] + (c.min ? "m" : ""))}</span>`).join("");
-    const ccSk = document.getElementById("cc-sketch");
-    if (ccSk) {
-      if (cc.trail.length >= 2 && cc.trail.length <= 8) {
-        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
-        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
-        ccSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + cc.trail.map((c) => en[c.root] + (c.min ? "m" : "")).join(" "));
-        ccSk.hidden = false;
-      } else ccSk.hidden = true;
-    }
+    g.sketchLink("cc-sketch", cc.trail.map((c) => [c.root, c.min ? "m" : ""]));
   }
   // Light the triangles of a chord ({root, min}; null: none): the chord sounding, filled and drawn over its neighbours
   // (last in its group: the grid's shapes and places do not change); `step`, the trail's chord playing (its index)

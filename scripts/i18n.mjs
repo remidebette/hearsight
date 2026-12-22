@@ -48,7 +48,7 @@ export const SITE_PAGES = ["start.html", "notes.html", "chords.html", "loops.htm
   "architecture.html", "scoring.html", "live.html"];
 // The scripts whose t("...") calls are the shared entries' (each page's own inline scripts go to its own catalogue)
 const SHARED_SCRIPTS = ["scripts/build_guides.mjs", "docs/guide_site.js", "hearsight/webui/util.js", "docs/guide_theory.js", "docs/guide_sound.js", "docs/guide_exquis.js",
-  "docs/theory_pages.js", "hearsight/webui/instrument_panel.js", "hearsight/webui/panel_host.js",
+  "docs/theory_pages.js", "docs/sketch_music.js", "hearsight/webui/instrument_panel.js", "hearsight/webui/panel_host.js",
   "hearsight/webui/piano_view.js", "hearsight/webui/exquis_view.js"];
 const SHARED = "_shared.txt";
 // A piece found on this many pages or more goes to the shared catalogue

@@ -605,14 +605,15 @@ details.more[open] > summary { margin-bottom: 6px; }
   .cc-row > .cc-song { grid-column: 1; grid-row: 2; }
   .cc-row > .cc-act { grid-column: 3; grid-row: 1 / span 3; }
 }
-/* Seventh chords and other shapes (docs/shapes.html: #sa-fig, #sb-fig, #sc-fig): the shape buttons in their groups;
+/* Seventh chords and other shapes (docs/shapes.html: #sa-fig, #sb-fig; the Jazz tab's #sc-fig, #tn-fig, #ld-fig,
+   #fm-fig, #us-fig): the shape buttons in their groups;
    a chord's drawing over the key's grid, its triangles .fp filled, its other sides .sh-line, its notes .nd.in (the
    root bolder, a note on no triangle ringed); "on" the chord, "to" the one a row's ▶ plays, "past" the other chords
    of a progression; the numbers of a progression's chords; the moves and the key's sevenths under figure C */
-#sa-fig button, #sb-fig button, #sc-fig button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
+:is(#sa-fig, #sb-fig, #sc-fig, #tn-fig, #ld-fig, #fm-fig, #us-fig) button, #kn-play { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--panel);
   color: var(--ink); border-radius: 6px; padding: 4px 9px; margin: 3px 1px 0; cursor: pointer; min-height: 32px; }
-#sa-fig button:hover, #sb-fig button:hover, #sc-fig button:hover { border-color: var(--ink); }
-#sv-fig .loopbar button[aria-pressed="true"], #sa-fig button[aria-pressed="true"], #sb-fig button[aria-pressed="true"], #sc-fig button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
+:is(#sa-fig, #sb-fig, #sc-fig, #tn-fig, #ld-fig, #fm-fig, #us-fig) button:hover, #kn-play:hover { border-color: var(--ink); }
+#sv-fig .loopbar button[aria-pressed="true"], :is(#sa-fig, #sb-fig, #sc-fig, #tn-fig, #ld-fig, #fm-fig, #us-fig) button[aria-pressed="true"] { background: var(--band-soft); border-color: var(--band); font-weight: 600; }
 #sb-fig .keybar > span { margin-right: 10px; display: inline-block; }
 .sh-shapes { display: flex; flex-direction: column; gap: 2px; }
 .sh-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; }

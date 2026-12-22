@@ -9,6 +9,15 @@ fr: <a href="#sk-fig">Ta boucle</a>
 en: <a href="#type">Type chords</a>
 fr: <a href="#type">Taper des accords</a>
 
+en: <a href="#try">What to try</a>
+fr: <a href="#try">À essayer</a>
+
+en: <a href="#inside">Inside the chords</a>
+fr: <a href="#inside">Dans les accords</a>
+
+en: <a href="#section">Another section</a>
+fr: <a href="#section">Une autre section</a>
+
 en: <a href="#moves">Between the chords</a>
 fr: <a href="#moves">Entre les accords</a>
 
@@ -17,9 +26,6 @@ fr: <a href="#readings">Ce que fait la boucle</a>
 
 en: <a href="#waits">What waits</a>
 fr: <a href="#waits">Ce qui attend</a>
-
-en: <a href="#try">What to try</a>
-fr: <a href="#try">À essayer</a>
 
 en: <a href="#ear">By ear</a>
 fr: <a href="#ear">À l’oreille</a>
@@ -132,6 +138,48 @@ fr: Ajouter après l’accord choisi
 en: Use chart names (Cmaj7, G7/B, F♯m7♭5, B♭sus4). Add <code>*2</code> or <code>*1/2</code> for duration; prefix a key with a colon.
 fr: Écris les accords comme sur une grille (Cmaj7, G7/B, F♯m7♭5, B♭sus4). Ajoute <code>*2</code> ou <code>*1/2</code> pour la durée ; préfixe une tonalité avec deux-points.
 
+en: What to try
+fr: À essayer
+
+en: What you want from the change
+fr: Ce que tu veux changer
+
+en: <b class="cap">Try</b> pick what you want, then <strong>Hear</strong> a change and <strong>Keep</strong> it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> whether the change does what its button says: darker, brighter, closer to home?
+fr: <b class="cap">Essaie</b> choisis ce que tu veux, puis <strong>Écouter</strong> un changement et <strong>Garder</strong> celui qui te plaît (Annuler revient en arrière).<br><b class="cap cap-ear">Écoute</b> si le changement tient la promesse de son bouton : plus sombre, plus clair, plus près de chez toi ?
+
+en: Inside the chords
+fr: Dans les accords
+
+en: The <a class="term" href="jazz.html#guide-tones" data-term="guide tone">guide tones</a> of the loop make a line of their own: a good start for a melody or a second part.
+fr: Les <a class="term" href="jazz.html#guide-tones" data-term="guide tone">notes guides</a> de la boucle dessinent leur propre ligne : un bon départ pour une mélodie ou une seconde voix.
+
+en: The guide tones of each chord, and how they move to the next
+fr: Les notes guides de chaque accord, et leur chemin vers le suivant
+
+en: Play the guide tones
+fr: Jouer les notes guides
+
+en: The notes to add on top of the chord chosen: each plays the chord with it
+fr: Les notes à ajouter au-dessus de l’accord choisi : chacune joue l’accord avec elle
+
+en: <b class="cap">Try</b> play the guide tones, then hum them over the loop. Tap a note to put it on top of the chord.<br><b class="cap cap-ear">Listen for</b> how few steps the line takes; and which added notes rub (the dashed ones are the <a class="term" href="jazz.html#tensions" data-term="avoid note">avoid notes</a>).
+fr: <b class="cap">Essaie</b> joue les notes guides, puis fredonne-les sur la boucle. Choisis une note pour la poser au-dessus de l’accord.<br><b class="cap cap-ear">Écoute</b> comme la ligne avance à petits pas ; et quelles notes ajoutées frottent (celles en pointillés sont les <a class="term" href="jazz.html#tensions" data-term="avoid note">notes à éviter</a>).
+
+en: Another section
+fr: Une autre section
+
+en: A chorus after your verse, or a bridge: a loop to set beside this one, on the same home note or in a near key through a <a class="term" href="otherkeys.html#pivots" data-term="pivot chord">pivot chord</a>.
+fr: Un refrain après ton couplet, ou un pont : une boucle à poser à côté de celle-ci, sur la même tonique ou dans une tonalité voisine, en passant par un <a class="term" href="otherkeys.html#pivots" data-term="pivot chord">accord pivot</a>.
+
+en: Or start from a twelve-bar blues
+fr: Ou pars d’un blues de douze mesures
+
+en: Twelve-bar forms: each opens as a new section
+fr: Formes de douze mesures : chacune s’ouvre dans une nouvelle section
+
+en: <b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.
+fr: <b class="cap">Essaie</b> <strong>Écouter</strong> joue ta boucle, puis l’autre. <strong>Ouvrir</strong> en fait une nouvelle section ; ta boucle reste intacte.<br><b class="cap cap-ear">Écoute</b> l’élan, ou la chute, là où la seconde boucle commence.
+
 en: Between the chords
 fr: Entre les accords
 
@@ -177,17 +225,8 @@ fr: Lu une fois depuis le premier accord
 en: The chords waiting after each chord, the last one read on top: tap one to choose its chord
 fr: Les accords en attente après chaque accord, le dernier lu en haut : choisis-en un pour choisir son accord
 
-en: What could come next
-fr: Ce qui pourrait suivre
-
-en: <b class="cap">Try</b> press Loop, then tap a chord in the piles: <strong>Hear</strong> a way on from it, <strong>Keep</strong> puts it after it.<br><b class="cap cap-ear">Listen for</b> whether each way on does what its heading says: a resolution lands, a new tension pulls.
-fr: <b class="cap">Essaie</b> clique sur En boucle, puis choisis un accord dans les piles : <strong>Écouter</strong> fait entendre une suite depuis lui, <strong>Garder</strong> la place après lui.<br><b class="cap cap-ear">Écoute</b> si chaque suite fait ce que dit son titre : une résolution se pose, une nouvelle tension tire.
-
-en: What to try
-fr: À essayer
-
-en: <b class="cap">Try</b> <strong>Hear</strong> previews a variation, <strong>Keep</strong> applies it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> stronger pull home, or less?
-fr: <b class="cap">Essaie</b> <strong>Écouter</strong> teste une variation, <strong>Garder</strong> l’adopte (Annuler revient en arrière).<br><b class="cap cap-ear">Écoute</b> le retour à la tonique est-il plus fort ou plus doux ?
+en: <b class="cap">Try</b> press Loop and follow the piles: they grow, then empty. What could come after a chord is under <a href="#try">What to try</a>.<br><b class="cap cap-ear">Listen for</b> whether the loop lands where the pile empties.
+fr: <b class="cap">Essaie</b> appuie sur Boucle et suis les piles : elles montent, puis se vident. Ce qui peut suivre un accord est dans <a href="#try">À essayer</a>.<br><b class="cap cap-ear">Écoute</b> si la boucle se pose là où la pile se vide.
 
 en: By ear
 fr: À l’oreille
@@ -245,6 +284,12 @@ fr: Les sept modes et une boucle lue dans l’un d’eux : <a href="keys.html#m
 
 en: What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444; three jazz moves, a passing diminished seventh, a dominant to the one a half step down and a major seventh to the one a major third down: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-9, p. 228; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, §10.6, pp. 374-377; D. Demsey, "Chromatic third relations in the music of John Coltrane", <em>Annual Review of Jazz Studies</em> 5, 1991. The pile read left to right closes exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.
 fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (lu : fondamentales et familles seulement) ; les pas de la pop et du rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643 ; les fins de phrase : p. 386-387, 440-444 ; trois mouvements du jazz, une septième diminuée de passage, une dominante vers celle un demi-ton plus bas et une septième majeure vers celle une tierce majeure plus bas : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, fig. 10-9, p. 228 ; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, § 10.6, p. 374-377 ; D. Demsey, « Chromatic third relations in the music of John Coltrane », <em>Annual Review of Jazz Studies</em> 5, 1991. La pile lue de gauche à droite se ferme exactement sur ce que la grammaire de ces règles dérive : prouvé en Lean avec le projet music-conjectures (<a href="proofs.html#tested">Ce qui est prouvé</a>). Le score de tonique de l’anneau et les accords proposés ensuite sont des choix de ce programme.
+
+en: What to try: the ladder is the <a href="jazz.html#ladder">Jazz tab's</a>; darker and brighter are the places a chord is borrowed from along the <a href="keys.html">chain of modes</a>. The headings a change is listed under, and the lengths given to added chords, are this page's own choices.
+fr: À essayer : l’échelle est celle de l’<a href="jazz.html#ladder">onglet Jazz</a> ; plus sombre et plus clair disent d’où un accord est emprunté le long de la <a href="keys.html">chaîne des modes</a>. Le titre sous lequel un changement est rangé et la durée des accords ajoutés sont des choix de cette page.
+
+en: Another section: the pairs of loops are those of <a href="keys.html#mode-loops">Loops in a mode</a>; the chords two keys share are proved in Lean (<a href="otherkeys.html#pivots">Other keys</a>). Which pivot is offered is this page's own choice.
+fr: Une autre section : les paires de boucles sont celles de <a href="keys.html#mode-loops">Boucles dans un mode</a> ; les accords communs à deux tonalités sont prouvés en Lean (<a href="otherkeys.html#pivots">Autres tonalités</a>). Le pivot proposé est un choix de cette page.
 
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
@@ -423,32 +468,110 @@ fr: l’accord de tonique n’est pas dans la boucle
 js: , reached by a {move}
 fr: , atteint par {move}
 
-js: Its flips
-fr: Ses transformations
+js: holds
+fr: prolonge
 
-js: One note moves, two stay: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read.
-fr: Une note bouge, deux restent : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu.
+js: Make it richer
+fr: Enrichir
 
-js: The key's other chords
-fr: Les autres accords de la tonalité
+js: The whole loop, a rung richer at a time, each made from the one before.
+fr: Toute la boucle, un échelon plus riche à chaque fois, chacun fait à partir du précédent.
 
-js: The chords of the key in the bar (a minor key's nine, with the leading note), as the instrument panel lists them.
-fr: Les accords de la tonalité choisie dans la barre (les neuf d’une tonalité mineure, avec la sensible), comme les liste le panneau de l’instrument.
+js: The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.
+fr: L’échelle de l’onglet Jazz, figure J3, avec ses sources. Les deux-cinq prennent la seconde moitié de l’accord qui les précède : notre choix.
 
-js: The two other orders
-fr: Les deux autres ordres
+js: Colour the chord
+fr: Colorer l’accord
 
-js: Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, "Four chords, three loops" (proved in Lean).
-fr: Quatre accords font trois boucles ; la forme change avec l’ordre : 12tone (2025), de mémoire ; l’onglet Boucles, « Quatre accords, trois boucles » (démontré en Lean).
+js: The same chord with a note of the key on top, or held on in another colour.
+fr: Le même accord avec une note de la tonalité au-dessus, ou prolongé dans une autre couleur.
 
-js: Steps from Moves that work
-fr: Des étapes tirées des Enchaînements
+js: The notes the key can add to the chord: the tab Jazz, figure J2.
+fr: Les notes que la tonalité peut ajouter à l’accord : l’onglet Jazz, figure J2.
+
+js: Go home
+fr: Rentrer chez soi
+
+js: After it, what settles the chords that wait.
+fr: Après lui, ce qui résout les accords en attente.
+
+js: The rules of What waits below: M. Rohrmeier, "The Syntax of Jazz Harmony", 2020, pp. 16-19, read.
+fr: Les règles de Ce qui attend, plus bas : M. Rohrmeier, « The Syntax of Jazz Harmony », 2020, p. 16-19, lu.
+
+js: Keep moving
+fr: Relancer
+
+js: A chord that leads into it, or after it a new pull and its answer.
+fr: Un accord qui mène à lui, ou, après lui, une nouvelle attente et sa réponse.
 
 js: As in "Another progression from one" on the tab Moves that work: each step with its source.
 fr: Comme dans « Crée ta propre variation » (onglet Enchaînements clés) : chaque étape avec sa source.
 
+js: Darker
+fr: Assombrir
+
+js: Another chord in its place, borrowed further to the dark side.
+fr: Un autre accord à sa place, emprunté plus loin du côté sombre.
+
+js: Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.
+fr: Plus sombre, plus clair : d’où l’accord est emprunté le long de la chaîne des modes, l’onglet Clair et sombre.
+
+js: Brighter
+fr: Éclaircir
+
+js: Another chord in its place, borrowed further to the bright side.
+fr: Un autre accord à sa place, emprunté plus loin du côté clair.
+
+js: Swap the chord
+fr: Changer l’accord
+
+js: Another chord in its place, just as close to the key.
+fr: Un autre accord à sa place, tout aussi proche de la tonalité.
+
+js: Its flips P, L and R (one note moves, two stay: B. Hughes, "Neo-Riemannian Triadic Progressions", Open Music Theory, version 2, pp. 512-522, read), the key's other chords, and the replacements of the tab Moves that work.
+fr: Ses bascules P, L et R (une note bouge, deux restent : B. Hughes, « Neo-Riemannian Triadic Progressions », Open Music Theory, version 2, p. 512-522, lu), les autres accords de la tonalité et les remplacements de l’onglet Enchaînements clés.
+
+js: Surprise
+fr: Surprendre
+
+js: A chord that no mode on the home note holds.
+fr: Un accord qu’aucun mode sur la tonique ne contient.
+
+js: The replacements of the tab Moves that work, each with its source.
+fr: Les remplacements de l’onglet Enchaînements clés, chacun avec sa source.
+
+js: Reorder it
+fr: Changer l’ordre
+
+js: The same chords in another order, or begun on another.
+fr: Les mêmes accords dans un autre ordre, ou en partant d’un autre.
+
+js: Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, "Four chords, three loops" (proved in Lean).
+fr: Quatre accords font trois boucles ; la forme change avec l’ordre : 12tone (2025), de mémoire ; l’onglet Boucles, « Quatre accords, trois boucles » (démontré en Lean).
+
+js: Two-fives
+fr: Deux-cinq
+
+js: Tritone subs
+fr: Substitutions tritoniques
+
+js: Ninths
+fr: Neuvièmes
+
+js: {name} ({note}) on top, an avoid note
+fr: {name} ({note}) au-dessus, une note à éviter
+
+js: {name} ({note}) on top
+fr: {name} ({note}) au-dessus
+
+js: then {w} waiting
+fr: puis {w} en attente
+
 js: From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).
 fr: Depuis {chord}, accord {n} de ta boucle (choisis un autre accord pour partir de celui-là).
+
+js: Nothing here for {chord}.
+fr: Rien ici pour {chord}.
 
 js: Hear
 fr: Écouter
@@ -456,38 +579,62 @@ fr: Écouter
 js: Keep
 fr: Garder
 
-js: Nothing here for {chord}.
-fr: Rien ici pour {chord}.
+js: Fewer
+fr: Moins
+
+js: More: the {n} others
+fr: En détail : les {n} autres
 
 js: kept {change}
 fr: gardé : {change}
 
-js: holds
-fr: prolonge
+js: stays
+fr: reste
 
-js: Resolve
-fr: Résoudre
+js: On top of {chord}, chord {n} of your loop:
+fr: Au-dessus de {chord}, accord {n} de ta boucle :
 
-js: takes the top of the pile off, and maybe more
-fr: retire le haut de la pile, et peut-être plus
+js: {chord} is outside the key: the key has no notes to add to it.
+fr: {chord} est hors de la tonalité : elle n’a pas de note à lui ajouter.
 
-js: Prolong
-fr: Prolonger
+js: {name}, avoid
+fr: {name}, à éviter
 
-js: the same chord in another colour: the pile stays
-fr: le même accord dans une autre couleur : la pile reste
+js: Mixolydian verse, major chorus
+fr: couplet mixolydien, refrain majeur
 
-js: Open a new tension
-fr: Ouvrir une nouvelle tension
+js: rarer: major verse, flat-side chorus
+fr: plus rare : couplet majeur, refrain côté bémols
 
-js: a chord that will wait, then the chord that settles it
-fr: un accord qui attendra, puis l’accord qui le résout
+js: minor verse, major chorus
+fr: couplet mineur, refrain majeur
 
-js: Shortest way home
-fr: Le plus court retour à la tonique
+js: Basic blues
+fr: Blues de base
 
-js: the fewest chords until nothing waits
-fr: le moins d’accords jusqu’à ce que rien n’attende
+js: Quick change
+fr: Quick change
+
+js: Minor blues
+fr: Blues mineur
+
+js: Jazz blues
+fr: Blues jazz
+
+js: Bebop blues
+fr: Blues bebop
+
+js: Bird blues
+fr: Bird blues
+
+js: Opened as section {name}. Play all plays the sections in turn.
+fr: Ouvert dans la section {name}. Tout jouer enchaîne les sections.
+
+js: through {pivot}: {here} here, {there} there
+fr: par {pivot} : {here} ici, {there} là-bas
+
+js: Open
+fr: Ouvrir
 
 js: lydian
 fr: lydien
@@ -530,18 +677,6 @@ fr: Après l’accord {n} : {chords} ; {w} en attente
 
 js: {w} waiting
 fr: {w} en attente
-
-js: What could come after {chord} (chord {n})
-fr: Ce qui pourrait suivre {chord} (accord {n})
-
-js: then {w} waiting
-fr: puis {w} en attente
-
-js: Nothing waits: the pile holds only home.
-fr: Rien n’attend : la pile ne tient que la tonique.
-
-js: None among the key's chords and their dominants.
-fr: Aucun parmi les accords de la tonalité et leurs dominantes.
 
 js: Try: {play} Listen for: {listen}
 fr: Essaie : {play} Écoute : {listen}
@@ -606,6 +741,9 @@ fr: accords ajoutés
 js: chords typed
 fr: accords tapés
 
+js: section {name} removed
+fr: section {name} supprimée
+
 js: Section
 fr: Section
 
@@ -614,6 +752,9 @@ fr: Retirer cette section
 
 js: Play all
 fr: Tout jouer
+
+js: The linked loop is section {name}. It is kept once you change it; your other sections stay as they were.
+fr: La boucle du lien est la section {name}. Elle est gardée dès que tu la modifies ; tes autres sections restent intactes.
 
 js: MIDI capture on: enable 'play from my keyboard' in Instrument, then play chords.
 fr: Capture MIDI activée : active « jouer depuis mon clavier » dans Instrument, puis joue des accords.

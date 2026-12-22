@@ -175,7 +175,7 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
                 page_to, _, id_to = (on or "").partition("#")
                 if not (on and page_to in parsed and (not id_to or id_to in parsed[page_to].ids)):
                     bad.append(f"{where}: no #{anchor} on {rel} ({v})")
-    terms = [(w, pat) for w, pat in commit_guard.private_terms() if not w.startswith("song ")]   # names allowed: docstring
+    terms = commit_guard.private_terms()
     for p in files:
         name = p.relative_to(folder).as_posix()
         size = p.stat().st_size
@@ -207,7 +207,6 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
     unknown = sorted(h for h in named_hosts if h not in KNOWN_HOSTS and h != repo_host)
     for h in unknown:
         bad.append(f"{h} named in {', '.join(sorted(named_hosts[h])[:4])}: a host not known to this check (KNOWN_HOSTS)")
-    songs = commit_guard.SONGS.is_dir()
     listed = commit_guard.PRIVATE_TERMS.exists()
     biggest = sorted(((p.stat().st_size, p.relative_to(folder).as_posix()) for p in files), reverse=True)[:4]
     summary = [
@@ -222,8 +221,7 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
         f"the repository's address: {repo or 'none yet (GuideSite.SITE_REPO): its files are named, not linked'}",
         "private terms: " + (f"{commit_guard.PRIVATE_TERMS} read" if listed else
                              f"no {commit_guard.PRIVATE_TERMS} here, so the private terms (the score and tab sites) were NOT checked")
-        + "; song names allowed (" + (f"{len(commit_guard.song_patterns())} in the private songs folder, not refused"
-                                       if songs else f"no {commit_guard.SONGS} here") + ")"
+        + "; song names allowed"
         + f"; {len(terms)} patterns in all (the committer's e-mail, local paths with the user name, and those)",
     ]
     return bad, summary

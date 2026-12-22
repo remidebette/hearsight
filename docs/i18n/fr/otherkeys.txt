@@ -78,6 +78,9 @@ fr: <span class="kn-sw pv-sw-a"></span>tonalité de départ <span class="kn-sw p
 en: The pivot chords: each plays a way into the other key through it
 fr: Les accords pivots : chacun joue un chemin vers l’autre tonalité qui passe par lui
 
+en: <a class="minibtn" id="pv-sketch" href="sketch.html" hidden>Open in Sketchpad →</a>
+fr: <a class="minibtn" id="pv-sketch" href="sketch.html" hidden>Ouvrir dans le studio →</a>
+
 en: <strong class="fig-n">Figure 4</strong> <b class="cap">Try</b> pick G, then tap Am: C, Am, D, G.<br><b class="cap cap-ear">Listen for</b> when does G start to feel like home: on Am, on D, or only on G?
 fr: <strong class="fig-n">Figure 4</strong> <b class="cap">Essaie</b> choisis G, puis touche Am : C, Am, D, G.<br><b class="cap cap-ear">Écoute</b> à quel moment G commence-t-il à sonner comme chez toi : sur Am, sur D, ou seulement sur G ?
 

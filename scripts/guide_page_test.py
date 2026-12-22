@@ -4811,15 +4811,18 @@ process.stdin.on("end", () => {
     blues: blues.map(([c, tonic, scale]) => intern(f.blueFigure(c, tonic, scale, names))) }));
 });
 """
-# The page's own pieces its pure figures need: the patch and the helpers (one line each), then its functions
-SHAPES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "triadName", "size", "CENTRE", "voicesText")
-SHAPES_FUNCTIONS = ("gridPatch", "place", "shapeFigure", "seventhFigure")
-# The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): the same drawing helpers, its own figure
-JAZZ_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "size", "CENTRE", "voicesText", "VT", "RUNG_LABELS")
-JAZZ_FUNCTIONS = ("gridPatch", "place", "progressionFigure", "tensionFigure", "ladderFigure", "upperFigure")
-# The Blues tab's (docs/blues.html, figures B1 to B3): the same drawing helpers, its two pure figures
-BLUES_CONSTS = ("SH", "SH_BOX", "asGrid", "keyOf", "inBox", "list", "CENTRE")
-BLUES_FUNCTIONS = ("gridPatch", "place", "barsFigure", "blueFigure")
+# The shared pieces the pure figures of the three pages need, docs/theory_pages.js's gridNote and shapeGrid (the patch,
+# where a chord is drawn on it, the voices in words), then each page's own
+SHAPE_GRID = r"^  const shapeGrid = .*?^  }\)\(\);$"
+GRID_NAMES = "\n  const { SH, gridPatch, place, nearNote, CENTRE, voicesText, size } = shapeGrid;"
+SHAPES_CONSTS = ("triadName",)
+SHAPES_FUNCTIONS = ("shapeFigure", "seventhFigure")
+# The Jazz tab's (docs/jazz.html, figure J1, moved there from the page of shapes): its own figures
+JAZZ_CONSTS = ("list", "VT", "RUNG_LABELS")
+JAZZ_FUNCTIONS = ("progressionFigure", "tensionFigure", "ladderFigure", "upperFigure")
+# The Blues tab's (docs/blues.html, figures B1 to B3): its two pure figures
+BLUES_CONSTS = ("list",)
+BLUES_FUNCTIONS = ("barsFigure", "blueFigure")
 SHAPE_MEASURES = {"halfSteps": "half_steps", "kept": "kept"}
 
 
@@ -4845,17 +4848,18 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
     jazz = guide_page(docs, "jazz.html")
     blues = guide_page(docs, "blues.html")
     kinds = ("shapes", "sevenths", "shape paths", "blues")
+    grid_parts = [re.search(FUNCTION.format("gridNote"), text, re.M | re.S), re.search(SHAPE_GRID, text, re.M | re.S)]
     cut = {}
     for name, whole, consts, functions in (("shapes.html", page, SHAPES_CONSTS, SHAPES_FUNCTIONS),
                                            ("jazz.html", jazz, JAZZ_CONSTS, JAZZ_FUNCTIONS),
                                            ("blues.html", blues, BLUES_CONSTS, BLUES_FUNCTIONS)):
-        parts = [re.search(FUNCTION.format("gridNote"), text, re.M | re.S)]
-        parts += [re.search(rf"^  const {c} = .*$", whole, re.M) for c in consts]
+        parts = grid_parts + [re.search(rf"^  const {c} = .*$", whole, re.M) for c in consts]
         parts += [re.search(FUNCTION.format(f), whole, re.M | re.S) for f in functions]
         if not all(parts):
-            missing = [n for n, m in zip(("gridNote", *consts, *functions), parts, strict=True) if not m]
-            return {k: ([f"docs/{name}: no {', '.join(missing)} in its main script"], 1, "") for k in kinds}
-        cut[name] = "\n".join(m.group(0) for m in parts)
+            wanted = ("gridNote", "shapeGrid", *consts, *functions)
+            missing = [n for n, m in zip(wanted, parts, strict=True) if not m]
+            return {k: ([f"docs/{name}: no {', '.join(missing)} in its main script or docs/theory_pages.js"], 1, "") for k in kinds}
+        cut[name] = "\n".join(m.group(0) for m in parts[:2]) + GRID_NAMES + "\n" + "\n".join(m.group(0) for m in parts[2:])
     names = list(SHARP_NAMES)
     keys = [(t, minor) for t in range(12) for minor in (False, True)]
     corner = [5, 3]

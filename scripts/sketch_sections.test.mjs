@@ -1,0 +1,169 @@
+// @vitest-environment happy-dom
+// The sketchpad page (docs/sketch.html) in happy-dom: opened by scripts/guide_page.mjs, driven by its controls. What it
+// keeps: a loop opened by a link (?loop=...) beside the sections already kept, never in place of them, in memory only
+// until it is edited, and not opened twice by a reload; Undo within a section only; a section removed brought back.
+// What the music logic gives (sketchMusic) is checked against the Python by scripts/sketch_page_test.py.
+import { beforeEach, describe, expect, it } from "vitest";
+import { openPage } from "./guide_page.mjs";
+
+const SECTIONS = "transcriptor.sketchSections";
+// The page opened at `search` ("?loop=..."), on what the storage holds
+const open = (search = "") => openPage("sketch.html", { search, scripts: ["sketch_music.js"] });
+const link = (line) => "?loop=" + encodeURIComponent(line);
+const $ = (sel) => document.querySelector(sel);
+const all = (sel) => [...document.querySelectorAll(sel)];
+const line = () => $("#sk-export").value;
+const names = () => all("#sk-secs [data-sec]").map((b) => b.textContent);
+const chosen = () => all("#sk-secs [data-sec]").findIndex((b) => b.getAttribute("aria-pressed") === "true");
+const section = (i) => $(`#sk-secs [data-sec="${i}"]`).click();
+const type = (text) => { $("#sk-typed").value = text; $("#sk-typed-use").click(); };
+const undo = () => $("#sk-undo").click();
+const kept = () => JSON.parse(localStorage.getItem(SECTIONS));
+const roots = (sec) => sec.sketch.chords.map((c) => c[0]);
+// Two sections of the user's own: A, C F G C; B, Am Dm Em Am
+function twoSections() {
+  open();
+  type("C F G C");
+  $("#sk-sec-add").click();
+  type("Am Dm Em Am");
+}
+
+describe("the sketchpad keeps what was written (sketch.html)", () => {
+  beforeEach(() => { localStorage.clear(); });
+
+  it("opens a linked loop beside the kept sections, and writes nothing until it is edited", () => {
+    twoSections();
+    const before = kept();
+    open(link("G major: G D Em C"));
+    expect(names()).toEqual(["A", "B", "C"]);
+    expect(chosen()).toBe(2);
+    expect(line()).toBe("G major: G D Em C");
+    expect($("#sk-sec-note").textContent).toMatch(/C/);
+    expect(kept()).toEqual(before);
+    type("G D C D");
+    expect(kept().map((s) => s.name)).toEqual(["A", "B", "C"]);
+    expect(kept().map(roots)).toEqual([[0, 5, 7, 0], [9, 2, 4, 9], [7, 2, 0, 2]]);
+    section(0);
+    expect(line()).toBe("C major: C F G C");
+  });
+
+  it("keeps no linked loop that was not edited, whatever else is", () => {
+    twoSections();
+    open(link("G major: G D Em C"));
+    section(0);
+    type("C Dm G C");
+    expect(kept().map(roots)).toEqual([[0, 2, 7, 0], [9, 2, 4, 9]]);
+    open();
+    expect(names()).toEqual(["A", "B"]);
+    expect(chosen()).toBe(0);
+  });
+
+  it("does not open an edited link again on a reload", () => {
+    twoSections();
+    open(link("G major: G D Em C"));
+    type("G D C D");
+    expect(window.location.search).toBe("");
+    open(window.location.search);
+    expect(names()).toEqual(["A", "B", "C"]);
+    expect(chosen()).toBe(2);
+    expect(line()).toBe("G major: G D C D");
+  });
+
+  it("goes to the kept section that already holds the linked loop", () => {
+    twoSections();
+    open(link("C major: C F G C"));
+    expect(names()).toEqual(["A", "B"]);
+    expect(chosen()).toBe(0);
+  });
+
+  it("opens a linked loop after four kept sections without touching any", () => {
+    twoSections();
+    $("#sk-sec-add").click();
+    type("C Dm");
+    $("#sk-sec-add").click();
+    type("C Em");
+    const before = kept();
+    expect(before.length).toBe(4);
+    open(link("G major: G D Em C"));
+    type("G D C D");
+    expect(kept().slice(0, 4)).toEqual(before);
+    expect(roots(kept()[4])).toEqual([7, 2, 0, 2]);
+  });
+
+  it("opens a linked loop alone where nothing is kept, and beside a draft kept before the sections", () => {
+    open(link("G major: G D Em C"));
+    expect(names()).toEqual(["A"]);
+    expect(kept()).toBeNull();
+    localStorage.setItem("transcriptor.sketchDraft", JSON.stringify({ tonic: 0, minor: false, tempo: 90, chords: [[0, "", null, 1], [5, "", null, 1]] }));
+    open(link("G major: G D Em C"));
+    expect(names()).toEqual(["A", "B"]);
+    section(0);
+    expect(line()).toBe("C major: C F");
+  });
+
+  it("opens a blues form or another loop as a new section, the one it came from kept", () => {
+    open(link("G major: G D Em C"));
+    $('#os-forms [data-form="0"]').click();
+    expect(names()).toEqual(["A", "B"]);
+    expect(kept().map((s) => s.sketch.chords.length)).toEqual([4, 12]);
+    expect(kept()[0].sketch.tonic).toBe(7);
+    section(0);
+    $("#os-list [data-open]:last-of-type").click();
+    expect(names()).toEqual(["A", "B", "C"]);
+    section(0);
+    expect(line()).toBe("G major: G D Em C");
+  });
+
+  it("keeps a change picked under an intention, and Undo takes it back", () => {
+    open();
+    const before = line();
+    for (const id of all("#sk-wants [data-want]").map((b) => b.dataset.want)) {
+      $(`#sk-wants [data-want="${id}"]`).click();
+      $("#sk-tries [data-keep]").click();
+      expect(line(), id).not.toBe(before);
+      undo();
+      expect(line(), id).toBe(before);
+    }
+  });
+
+  it("reads What waits round a chord it cannot read", () => {
+    open(link("C major: C F Gsus4 G"));
+    expect($("#wt-verdict").textContent).toMatch(/Gsus4/);
+    expect(all("#wt-ring .nd").length).toBe(4);
+    expect(all("#wt-ring .nd.unread").length).toBe(1);
+    expect(all("#wt-piles button").length).toBe(3);
+  });
+
+  it("undoes the edits of the section shown, never another's", () => {
+    twoSections();
+    undo();
+    expect(line()).toBe("C major: C F G C");   // B as it was copied from A
+    expect($("#sk-undo").disabled).toBe(true);
+    undo();
+    expect(line()).toBe("C major: C F G C");
+    type("Am Dm Em Am");
+    section(0);
+    undo();
+    expect(line()).toBe("C major: C Am F G");  // A's own edit undone
+    section(1);
+    expect(line()).toBe("C major: Am Dm Em Am");
+    undo();
+    expect(line()).toBe("C major: C F G C");
+  });
+
+  it("brings back a section removed, with its own Undo", () => {
+    twoSections();
+    section(0);
+    $("#sk-sec-del").click();
+    expect(names()).toEqual(["B"]);
+    expect(kept().length).toBe(1);
+    expect(line()).toBe("C major: Am Dm Em Am");
+    undo();
+    expect(names()).toEqual(["A", "B"]);
+    expect(chosen()).toBe(0);
+    expect(line()).toBe("C major: C F G C");
+    expect(kept().map(roots)).toEqual([[0, 5, 7, 0], [9, 2, 4, 9]]);
+    undo();
+    expect(line()).toBe("C major: C Am F G");
+  });
+});

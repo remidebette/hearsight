@@ -1117,7 +1117,7 @@ function init() {
     now.querySelector(".left-line").textContent = applied.left || "";
     now.querySelector(".left-line").hidden = !applied.left;
     const sk = $("var-sketch");
-    if (sk && chords.length >= 2 && chords.length <= 8) {
+    if (sk && chords.length >= 2 && chords.length <= 24) {
       const k = pk();
       const kLabel = k.names[k.tonic] + (minor ? " minor" : " major");
       sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + chords.map((c) => c.name).join(" "));

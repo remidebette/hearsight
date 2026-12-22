@@ -441,6 +441,102 @@ fr: arrive sur {chords}
 js: keeps moving
 fr: reste en mouvement
 
+js: 1 bar
+fr: 1 mesure
+
+js: ½ bar
+fr: ½ mesure
+
+js: {n} bars
+fr: {n} mesures
+
+js: parallel
+fr: homonyme
+
+js: leading tone
+fr: sensible
+
+js: relative
+fr: relatif
+
+js: slide
+fr: glissement
+
+js: Nebenverwandt
+fr: Nebenverwandt
+
+js: hexpole
+fr: hexapôle
+
+js: one note kept
+fr: une note gardée
+
+js: a half step up
+fr: un demi-ton plus haut
+
+js: a half step down
+fr: un demi-ton plus bas
+
+js: {label} of {note} (a mediant)
+fr: {label} de {note} (une médiante)
+
+js: {from} up to {to}
+fr: {from} monte à {to}
+
+js: {from} down to {to}
+fr: {from} descend à {to}
+
+js: {notes} held
+fr: tenues : {notes}
+
+js: no note held
+fr: aucune note tenue
+
+js: {from} becomes {to}, {numeral}
+fr: {from} devient {to}, {numeral}
+
+js: no shape read
+fr: aucune forme reconnue
+
+js: Loop {chords} four times round.
+fr: Joue {chords} en boucle, quatre fois de suite.
+
+js: Whether it comes to rest on {chords}, as its shape says.
+fr: Est-ce qu’elle se pose sur {chords}, comme sa forme l’annonce ?
+
+js: and
+fr: et
+
+js: Whether it keeps moving without a place to rest, as its shape says.
+fr: Est-ce qu’elle avance sans jamais se poser, comme sa forme l’annonce ?
+
+js: Where it seems to rest, and whether {home} feels like home.
+fr: Où semble-t-elle se poser, et {home} sonne-t-il comme chez toi ?
+
+js: Play {chord}, then {other} (its P), then {chord} again.
+fr: Joue {chord}, puis {other} (son P), puis {chord} à nouveau.
+
+js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
+fr: Seul {from} bouge, un demi-ton plus haut, vers {to} : la couleur change, la fondamentale reste.
+
+js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
+fr: Seul {from} bouge, un demi-ton plus bas, vers {to} : la couleur change, la fondamentale reste.
+
+js: Play {from} → {to} slowly and sing {notes} through the change.
+fr: Joue {from} → {to} lentement et chante {notes} pendant le changement.
+
+js: or
+fr: ou
+
+js: The held notes glue the two chords: the sung note never has to move.
+fr: Les notes tenues soudent les deux accords : la note chantée n’a jamais à bouger.
+
+js: Hear the two other orders under What to try, Reorder it, each played as long as yours.
+fr: Écoute les deux autres ordres dans À essayer, Changer l’ordre, chacun aussi long que le tien.
+
+js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
+fr: Est-ce que la boucle se pose toujours au même endroit ? La forme change avec l’ordre, pas les accords.
+
 js: The notes on the Exquis's hexagonal pads
 fr: Les notes sur les pads hexagonaux de l’Exquis
 

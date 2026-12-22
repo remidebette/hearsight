@@ -176,14 +176,15 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1121 mistakes, about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1143 mistakes, about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules
 
-- The repository may become public: committed code, docs and commit messages never name the real
-  songs or artists used for testing, give results on them, or name the sites their scores and
-  tabs come from. Examples use `my_song`. Public datasets (MAESTRO, SMD, BabySlakh) and our own
+- The repository may become public. A song or an artist may be named (a guide's example, a reference), as long as no
+  full proprietary material goes with it: no recording, sheet, chart or lyrics (the owner's rule, December 2026).
+  Results on the private test songs, and the sites their scores and tabs come from, still stay out of committed code,
+  docs and commit messages. Public datasets (MAESTRO, SMD, BabySlakh) and our own
   rendered songs are fine.
 - The git hooks check this on every commit and push (`.githooks/`, `git config core.hooksPath
   .githooks` once per clone): `scripts/commit_guard.py` on the staged changes and the message, the
@@ -191,7 +192,7 @@ the octave, quarter tones).
   `HEARSIGHT_ALL_CHECKS=1` for all on a branch; a check whose files are as when it last passed is not run again,
   `--fresh` runs it). Run all of them before a milestone or a merge. Run `commit_guard.py --range main..BRANCH` before merging a branch.
   Never skip them with `--no-verify` without the user's go-ahead. The terms it looks for live in
-  the private folder (the song folders, `<private>/private_terms.txt`), never in the repository.
+  the private folder (`<private>/private_terms.txt`), never in the repository.
 
 - **Other languages.** Every page and script string shown on the site is translated in `docs/i18n/<lang>/` (method in
   `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow

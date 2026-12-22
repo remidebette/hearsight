@@ -968,16 +968,7 @@ TheoryPages.run(function (g) {
     }
     document.getElementById("kb-say").textContent = say;
     document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
-    const kbSk = document.getElementById("kb-sketch");
-    if (kbSk) {
-      if (f.chords.length >= 2 && f.chords.length <= 8) {
-        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
-        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
-        const raw = f.chords.map((c) => Theory.shapeName(c.chord, en));
-        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + raw.join(" "));
-        kbSk.hidden = false;
-      } else kbSk.hidden = true;
-    }
+    g.sketchLink("kb-sketch", f.chords.map((c) => c.chord));
   }
   function fillAdd() {
     const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];

@@ -1,12 +1,16 @@
 // ---------------------------------------------------------------- the sketch (pure functions, run in Node by
 // scripts/sketch_page_test.py)
-// A sketch is a key (tonic, minor), a tempo and 2 to 8 chords, each {root, q, bass, bars}: its root and bass as pitch
+// A sketch is a key (tonic, minor), a tempo and 2 to 24 chords (a twelve-bar form with its two-fives has 20), each {root, q, bass, bars}: its root and bass as pitch
 // classes (bass null: the root), its quality as hearsight/webui/theory.js's tables write it ("", "m", "7", "maj7"...)
 // and its length in bars. Every rule of music is Theory's (T): the qualities' notes, the chords' names (shapeName) and
 // numerals (keyChord, numeral), the flips (flip), the short name of a move (changeLabel), the voices that move
 // (voices), strong and weak moves, the shape, the modes that fit and a loop read in a mode, the key's chords, the three
 // orders and the pairings (reorderings, rootPairings), the steps of another progression (variationOptions, Apply,
-// Words), the reading of typed names (typedChart, readChordName). What is the page's own: the voicing (the bass low,
+// Words), the ladder of a loop jazzed up (jazzLadder), a chord's guide tones and tensions (guideTones, keyTensions),
+// how far a chord is borrowed (borrowingNotes), the chords two keys share (sharedChords), the pairs of sections and the
+// blues forms (SECTION_PAIRS, BLUES_FORMS), the reading of typed names (typedChart, readChordName). What is the page's
+// own: which intention a suggestion is listed under (tries), the lengths of the chords a two-five adds (ladder), which
+// keys a second section is offered in and through which pivot (otherSections), the voicing (the bass low,
 // the other notes each at one pitch, as the guides' figures play them), the drawing of the map (from Theory's Tonnetz
 // pad layout, padNote), which copy of a chord the path takes, the line of text a sketch is written as, the edits and
 // the kept list. Limits: the shape is read for four chords of the same length (theory.js's shape takes one root a
@@ -15,7 +19,7 @@
 function sketchMusic(T) {
   "use strict";
   const Q = T.TABLES.qualities, VT = T.TABLES.variations;
-  const LENGTHS = [0.5, 1, 2], MIN = 2, MAX = 8, BEATS = 4;      // bars a chord may last; chords in a loop; beats a bar
+  const LENGTHS = [0.5, 1, 2], MIN = 2, MAX = 24, BEATS = 4;     // bars a chord may last; chords in a loop; beats a bar
   const TEMPO = { low: 40, high: 200, start: 90 };
   const START = "C Am F G";                                       // the made-up loop a first visit starts with
   const MODES = ["major", "minor"];
@@ -52,19 +56,20 @@ function sketchMusic(T) {
     }
     return best === null ? VOICE.upper + T.between(VOICE.from, pc) : best;
   }
-  function voiceLedMidis(chords) {
+  // `tones(c)`: the notes above the bass (all the chord's; its guide tones only, guideMidis)
+  function voiceLedMidis(chords, tones = tonesOf) {
     const out = [];
     let prevUpper = null;
     for (const c of chords) {
       const bass = VOICE.bass + (c.bass === null ? c.root : c.bass);
       if (!prevUpper) {
-        const m = midisOf(c);
+        const m = [bass, ...tones(c).map((p) => VOICE.upper + T.between(VOICE.from, p))];
         prevUpper = m.slice(1);
         out.push(m);
         continue;
       }
       const center = prevUpper.reduce((a, b) => a + b, 0) / prevUpper.length;
-      const upper = tonesOf(c).map((p) => nearestPitch(p, center)).sort((a, b) => a - b);
+      const upper = tones(c).map((p) => nearestPitch(p, center)).sort((a, b) => a - b);
       prevUpper = upper;
       out.push([bass, ...upper]);
     }
@@ -101,7 +106,7 @@ function sketchMusic(T) {
   // Playback / export feel patterns (fractions of a chord's length):
   //   block  single sustained chord (default)
   //   pulse  steady quarter-chord hits per bar with anchored bass on beat 1
-  //   comp   light syncopated groove (beat 1 full + bass, beat 2.5 push, beat 4 pickup)
+  //   comp   light syncopated groove, each bar (beat 1 full + bass, beat 2.5 push, beat 4 pickup)
   const FEELS = ["block", "pulse", "comp"];
   function feelEvents(c, len, notes, feel = "block") {
     const bass = notes.slice(0, 1), upper = notes.slice(1);
@@ -121,12 +126,13 @@ function sketchMusic(T) {
         { f: 0.375, d: 0.34, full: false },
         { f: 0.75, d: 0.22, full: false },
       ];
-      return hits.map((h) => ({
-        at: h.f * len,
-        dur: h.d * len,
+      const bars = Math.max(1, Math.round(c.bars)), bar = len / bars;
+      return Array.from({ length: bars }, (_, b) => hits.map((h) => ({
+        at: (b + h.f) * bar,
+        dur: h.d * bar,
         midis: h.full || !upper.length ? notes : upper,
         bassHit: h.full,
-      }));
+      }))).flat();
     }
     return [{ at: 0, dur: len, midis: notes, bassHit: true }];
   }
@@ -442,6 +448,13 @@ function sketchMusic(T) {
       pairings: cs.length === 4 ? T.rootPairings(roots) : null };
   }
 
+  // The loop as the variations write it, up from the major home, and a chord of it back in the sketch's key
+  function chartOf(st) {
+    const home = majorHome(st);
+    return { chart: st.chords.map((x) => [T.between(home, x.root), x.q, x.bass === null ? null : T.between(home, x.bass)]),
+      back: ([r, q, b], bars = 1) => chord(T.up(home, r), q, b === null || b === undefined ? null : T.up(home, b), bars) };
+  }
+
   // ---- what to try from the chosen chord: each item the loop it gives ({chords, sel}) and its words
   const familyOf = (id) => T.VARIATION_RULES.find((r) => r.id === id).family;
   function suggestions(st) {
@@ -465,9 +478,7 @@ function sketchMusic(T) {
           chords: o.map((j) => ({ ...st.chords[j] })), sel: o.indexOf(i) };
       }) });
     }
-    const home = majorHome(st);
-    const chart = st.chords.map((x) => [T.between(home, x.root), x.q, x.bass === null ? null : T.between(home, x.bass)]);
-    const back = ([r, q, b]) => chord(T.up(home, r), q, b === null ? null : T.up(home, b));
+    const { chart, back } = chartOf(st);
     const chartName = (m) => name(back(m));
     const steps = [];
     for (const o of T.variationOptions(chart, st.minor, true).filter((x) => x.at === i)) {
@@ -478,7 +489,7 @@ function sketchMusic(T) {
         : fam === "replacing" ? [...st.chords.slice(0, o.at).map((x) => x.bars), ...o.gives.map(() => c.bars), ...st.chords.slice(o.at + 1).map((x) => x.bars)]
         : [...st.chords.slice(o.at), ...st.chords.slice(0, o.at)].map((x) => x.bars);
       const rule = T.VARIATION_RULES.find((r) => r.id === o.rule);
-      steps.push({ label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
+      steps.push({ family: fam, label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
         words: T.variationWords(chartName, chart, o, st.minor, true),
         chords: v.chart.map((m, k) => ({ ...back(m), bars: bars[k] })),
         sel: { adding: o.at + g, replacing: o.at, rotating: 0 }[fam] });
@@ -500,14 +511,19 @@ function sketchMusic(T) {
   // A step of the ring: "cadence" (into the tonic by V/X, vii°/X or a tritone substitute), "settles", "holds", "on"
   const stepKind = (why, next, key, cl) => (!why ? "on" : why === "prolongs" ? "holds"
     : T.TABLES.waiting.cadential.includes(why) && T.isTonic(next, key, cl) ? "cadence" : "settles");
+  // A chord not read is left out and the rest read without it: `at`, the places of the chords read, each list following
+  // them (a step goes to the next chord read); fewer than two read, only `unread` and `at`
   function waits(st, n = 12, pop = false) {
-    const key = keyOf(st), wk = waitKey(st), cl = clockOf(n), ws = st.chords.map((c) => waitChord(key, c));
-    const unread = st.chords.filter((c, i) => !ws[i]).map((c) => nameOf(key, c));
-    if (unread.length) return { key: wk, clock: n, unread };
+    const key = keyOf(st), wk = waitKey(st), cl = clockOf(n), all = st.chords.map((c) => waitChord(key, c));
+    const at = all.flatMap((w, i) => (w ? [i] : [])), ws = at.map((i) => all[i]);
+    const unread = st.chords.filter((c, i) => !all[i]).map((c) => nameOf(key, c));
+    if (ws.length < 2) return { key: wk, clock: n, unread, at };
     const ring = T.waitRing(ws, wk, cl, pop), [home, score] = T.waitHome(ws, cl, pop, wk.tonic);
-    const piles = T.waitPile(ws, wk, cl, pop), nx = T.nextChords(piles[st.sel], wk, cl, pop);
+    // what comes after the chosen chord: from its pile, or from the last chord read before it
+    const from = at.filter((i) => i <= st.sel).length - 1;
+    const piles = T.waitPile(ws, wk, cl, pop), nx = from < 0 ? { resolve: [], prolong: [], tension: [], home: [] } : T.nextChords(piles[from], wk, cl, pop);
     const item = (it) => ({ chords: it.chords.map(fromWait), why: it.why, waits: it.waits });
-    return { key: wk, clock: n, unread, chords: ws, home, score,
+    return { key: wk, clock: n, unread, at, chords: ws, home, score,
       steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl) })),
       homeSteps: T.waitRing(ws, home, cl, pop).map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], home, cl) })),
       piles: piles.map((p) => ({ chords: p.map((w) => T.placeName(w.place) + T.waitQuality(w)), waits: T.waitCount(p, wk, cl) })),
@@ -516,6 +532,141 @@ function sketchMusic(T) {
   }
   // A key of the rules in words: "D major", "B♭ dorian" (Theory.placeName)
   const waitKeyName = (k) => T.placeName(k.tonic) + " " + k.mode;
+
+  // ---- a chord from inside: its guide tones, and the notes the key can add to it
+  // A chord as Theory's shapes name it, [root, shape], or null for a quality they do not list (6/9, 7♭9...)
+  const shapedOf = (c) => (T.SHAPES.includes(c.q) ? [c.root, c.q] : null);
+  const guidesOf = (c) => { const s = shapedOf(c); return s ? T.guideTones(s) : tonesOf(c); };
+  // The line the guide tones draw under the loop: each chord's (Theory.guideTones; every note of a chord the shapes do
+  // not list), and how they move to the next chord's, the last to the first's (Theory.voices)
+  function guideLine(st) {
+    const key = keyOf(st), g = st.chords.map(guidesOf), n = g.length;
+    return st.chords.map((c, i) => ({ name: nameOf(key, c), guides: g[i].map((p) => key.names[p]),
+      voices: T.voices(g[i], g[(i + 1) % n]).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) }));
+  }
+  // The guide tones to play, each chord's root low under them, every tone near the ones before
+  const guideMidis = (chords) => voiceLedMidis(chords.map((c) => ({ ...c, bass: null })), guidesOf);
+  // A chord's notes to play with one more on top, the first above its highest
+  function withNote(c, note) {
+    const m = midisOf(c), top = Math.max(...m);
+    return [...m, top + T.between(T.pc(top), note)];
+  }
+  // The chosen chord with one note of the key on top (Theory.keyTensions), the avoid notes last: the note, its name,
+  // and the chord it makes when the tables have a name for it on the same root (Cmaj7 and 9: Cmaj9), else null. []
+  // for a chord with a note outside the key
+  function colours(st) {
+    const key = keyOf(st), c = st.chords[st.sel], s = shapedOf(c), ts = s && T.keyTensions(s, key.tonic, key.mode);
+    return (ts || []).map((x) => {
+      const made = T.builtChord(c.root, [...tonesOf(c), x.note]);
+      return { name: x.name, note: x.note, avoid: x.avoid,
+        chord: made && made.bass === null && made.chord[0] === c.root && made.chord[1] in Q ? chord(c.root, made.chord[1], c.bass, c.bars) : null };
+    }).sort((a, b) => a.avoid - b.avoid);
+  }
+
+  // ---- the loop jazzed up a rung at a time (Theory.jazzLadder), without the rungs that change nothing: [{id, chords,
+  // changed}]. The two-fives go in the time of the chord before them: every chord's time is doubled, and one followed
+  // by a two-five gives it the second half (C, then Bm7♭5 E7 before Am: C a bar, the two others half a bar each); where
+  // that needs a length a chord cannot have, the chords keep theirs and each one added lasts half a bar. Our rule
+  function ladder(st) {
+    const { chart, back } = chartOf(st), rungs = T.jazzLadder(chart, st.minor, true);
+    const added = new Set(rungs.find((r) => r.id === "ii-v").changed), slots = [];
+    rungs.find((r) => r.id === "ii-v").chart.forEach((_, k) => { if (added.has(k)) slots[slots.length - 1].push(k); else slots.push([k]); });
+    const shared = slots.flatMap((ks, i) => { const b = st.chords[i].bars; return ks.length === 1 ? [2 * b] : [b, ...ks.slice(1).map(() => b / (ks.length - 1))]; });
+    const plain = slots.flatMap((ks, i) => [st.chords[i].bars, ...ks.slice(1).map(() => LENGTHS[0])]);
+    const long = !added.size ? st.chords.map((c) => c.bars) : shared.every((b) => LENGTHS.includes(b)) ? shared : plain;
+    return rungs.slice(1).filter((r) => r.changed.length && r.chart.length <= MAX).map((r) => ({ id: r.id, changed: r.changed,
+      chords: r.chart.map((m, k) => back(m, r.chart.length === st.chords.length ? st.chords[k].bars : long[k])) }));
+  }
+
+  // ---- what to try, by what it does to the loop: [{id, items}], the ones with nothing left out. Each item gives the
+  // whole loop it makes ({chords, sel}) and the part of it to hear (`from`, `to`: all of a loop of up to HEAR chords,
+  // else two chords round what changed). The rules that make the items are Theory's; which intention one is listed
+  // under is this page's:
+  //   richer    the whole loop with sevenths, two-fives, their tritone substitutes, ninths (ladder)
+  //   colour    the chosen chord with a note of the key on top (colours), or held on in another colour
+  //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
+  //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
+  //   darker, brighter, swap    another chord in its place, by how far it is borrowed (shade) against the chord there
+  //   surprise  another chord in its place, or the same with a note, that no mode on the home note holds
+  //   order     the same chords in another order, or begun on another
+  const HEAR = 8;
+  // How far a chord leans from the key: 0 inside it (a minor key's raised seventh too), below 0 darker, above 0
+  // brighter (Theory.borrowingNotes: the places along the chain of modes), null when no mode on the home note holds it
+  function shade(st, c) {
+    const key = keyOf(st), raised = T.TABLES.raisedSeventh, notes = notesOf(c);
+    const own = st.minor ? [...key.scale, T.up(key.tonic, raised[raised.length - 1][0])] : key.scale;
+    return notes.every((p) => own.includes(p)) ? 0 : T.borrowingNotes(notes, key.tonic, key.mode);
+  }
+  function tries(st, pop = false) {
+    const key = keyOf(st), i = st.sel, name = (x) => nameOf(key, x), out = {}, seen = new Set([JSON.stringify(serial(st).chords)]);
+    const put = (id, item) => {
+      if (!item.chords || item.chords.length > MAX) return;
+      const k = JSON.stringify(item.chords.map((c) => [c.root, c.q, c.bass, c.bars]));
+      if (seen.has(k)) return;
+      seen.add(k);
+      const whole = item.chords.length <= HEAR || id === "richer" || id === "order", grown = Math.max(0, item.chords.length - st.chords.length);
+      (out[id] = out[id] || []).push({ ...item, from: whole ? 0 : Math.max(0, i - 2), to: whole ? item.chords.length : Math.min(item.chords.length, i + grown + 3) });
+    };
+    const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, 12, pop);
+    const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
+      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
+    const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
+    const inPlace = (it) => {
+      const x = it.chords[i];
+      if (beside.some((c) => c.root === x.root && c.q === x.q && c.bass === x.bass)) return;   // it would only play its neighbour twice
+      const a = shade(st, st.chords[i]), b = shade(st, it.chords[i]);
+      put(b === null ? "surprise" : b < (a || 0) ? "darker" : b > (a || 0) ? "brighter" : "swap", it);
+    };
+    for (const r of ladder(st)) put("richer", { label: r.id, rung: r.id, changed: r.changed, chords: r.chords, sel: 0 });
+    for (const x of colours(st)) {
+      if (x.chord) put("colour", { label: name(x.chord), tension: x.name, note: key.names[x.note], avoid: x.avoid, ...edits.replace(st, i, x.chord) });
+    }
+    for (const it of groups.flips || []) inPlace(it);
+    for (const it of groups.steps) if (it.family === "replacing") inPlace(it);
+    for (const it of groups.key) inPlace(it);
+    for (const it of groups.steps) if (it.family === "adding") put("moving", it);
+    if (w.next) {
+      for (const it of [...w.next.resolve, ...w.next.home]) put("home", after(it));
+      for (const it of w.next.tension) put("moving", after(it));
+      for (const it of w.next.prolong) put("colour", after(it));
+    }
+    for (const it of groups.orders || []) put("order", it);
+    for (const it of groups.steps) if (it.family === "rotating") put("order", it);
+    return ["richer", "colour", "home", "moving", "darker", "brighter", "swap", "surprise", "order"].filter((id) => out[id]).map((id) => ({ id, items: out[id] }));
+  }
+
+  // ---- another section: loops to set beside this one, each {id, tonic, minor, chords}, and why
+  // "pair": the chorus of each of Theory.SECTION_PAIRS whose verse begins like this key (major or minor), on the same
+  // home note. "key": a near key through a chord both keys own (Theory.sharedChords), as figure 4 of Other keys plays
+  // it: the pivot, the new key's V, its home chord held; the keys: the relative, then one place to the sharp and to
+  // the flat side of the line of fifths. The pivot taken is the one that is the new key's ii (iv in a minor key),
+  // else its IV, else its vi, else the first, never its home chord nor on its V's root (our choice: chords that lead to a V)
+  const LEAD = { ii: 0, iv: 0, IV: 1, vi: 2 };
+  function otherSections(st) {
+    const out = [], own = JSON.stringify(serial(st).chords.map((c) => c.slice(0, 2)));
+    const loopOf = (numerals) => T.MIXTURE_LOOPS.find((l) => l.name === numerals).chords;
+    for (const [pair, verse, chorus] of T.SECTION_PAIRS) {
+      if ((loopOf(verse)[0][1] === "m") !== st.minor) continue;
+      const cs = loopOf(chorus).map(([d, q]) => chord(T.up(st.tonic, d), q));
+      if (JSON.stringify(cs.map((c) => [c.root, c.q])) === own) continue;
+      out.push({ id: "pair", pair, numerals: chorus, tonic: st.tonic, minor: loopOf(chorus)[0][1] === "m", chords: cs });
+    }
+    const parent = T.keyParent(st.tonic, st.minor), fifth = T.TABLES.fifth;
+    const near = [[parent, !st.minor], [T.up(parent, fifth), st.minor], [T.up(parent, -fifth), st.minor]]
+      .map(([major, minor]) => [minor ? T.up(major, T.between(T.keyParent(0, true), 0)) : major, minor]);
+    for (const [tonic, minor] of near) {
+      const shared = T.sharedChords(st.tonic, st.minor, tonic, minor).filter(([r]) => r !== tonic && r !== T.up(tonic, fifth))
+        .map(([r, k]) => ({ r, k, here: T.numeral(r, k, st.tonic), there: T.numeral(r, k, tonic) }));
+      const best = shared.reduce((a, b) => ((LEAD[b.there] ?? 3) < (LEAD[a.there] ?? 3) ? b : a));
+      out.push({ id: "key", tonic, minor, here: best.here, there: best.there,
+        chords: [chord(best.r, T.TABLES.quality[best.k]), chord(T.up(tonic, fifth), ""), chord(tonic, minor ? "m" : "", null, 2)] });
+    }
+    return out;
+  }
+  // The twelve-bar forms on the key's home note (Theory.BLUES_FORMS), a chord for each bar, or two of half a bar:
+  // [{name, chords}]
+  const forms = (st) => T.BLUES_FORMS.map((f) => ({ name: f.name,
+    chords: T.bluesBars(f, st.tonic).flatMap((bar) => bar.map(([root, q]) => chord(root, q, null, 1 / bar.length))) }));
 
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
@@ -538,7 +689,7 @@ function sketchMusic(T) {
         listen: t("The held notes glue the two chords: the sung note never has to move.") });
     }
     if (st.chords.length === 4) {
-      tips.push({ play: t("Hear the two other orders under What to try, each played as long as yours."),
+      tips.push({ play: t("Hear the two other orders under What to try, Reorder it, each played as long as yours."),
         listen: t("Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.") });
     }
     return tips;
@@ -586,6 +737,6 @@ function sketchMusic(T) {
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
-    neighbours, readings, suggestions, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
+    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

@@ -3,7 +3,7 @@
 The page keeps no music theory of its own: its script `sketchMusic` (the `sketch-music` block, which needs no
 document) reads every rule from hearsight/webui/theory.js. This script runs that function in Node on made-up loops
 (seeded: every quality of the tables, slash chords, lengths of half a bar to two bars, the 12 tonics major and minor,
-2 to 8 chords, each chord selected in turn on some) and checks what comes back against hearsight/, one line per kind:
+2 to 14 chords, each chord selected in turn on some) and checks what comes back against hearsight/, one line per kind:
 
   lattice      the drawing's lattice for the 12 tonics: each point's note is pads.pitch on the Tonnetz layout up
                from the tonic (a = (c + r) / 2 steps up-right, b = (r - c) / 2 up-left), each triangle a major
@@ -28,9 +28,21 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                each with loop_shape's label) and the steps of another progression (variations.options at the chord,
                on the loop up from the major home, the minor key told so), each giving variations.apply's chart and
                the right chord selected after it; lengths kept, an added chord one bar
+  inside       the guide tones of each chord (shapes.guide_tones; every note of a chord shapes.SHAPES does not list) and
+               the voices to the next (triads.voices), played with the root low under them; the notes the key adds to
+               the chosen chord (shapes.key_tensions, the avoid notes last), the chord each makes on the same root,
+               and the chord played with it on top
+  tries        what to try by intention: the ladder's rungs (variations.ladder on the loop up from the major home,
+               those that change nothing left out), the lengths of the chords two-fives add; every suggestion above
+               under one intention, but a repeat and one that equals the chord beside it; darker, brighter, swap and
+               surprise by how far modes.borrowing_notes finds the new chord borrowed against the old; what settles
+               or opens a tension after the chord, as waiting.next_chords gives it; no change twice, none the loop
+               itself, the part to hear inside it
+  sections     the loops offered for another section: the choruses of modes.SECTION_PAIRS, the way into the relative
+               key and the two keys a fifth away through one of modes.shared_chords; the forms of shapes.BLUES_FORMS
   text         the line of a sketch read back gives the same key and chords (every loop above); typed lines with
                names not read, a key, lengths, separators
-  edits        selecting, lengths, moving, removing (never under 2 chords), adding (never over 8), replacing (its
+  edits        selecting, lengths, moving, removing (never under 2 chords), adding (never over 24), replacing (its
                length kept), a whole loop
   keeping      the kept list on a stand-in storage: kept, listed by name, marked heard and noted, kept again
                (heard taken back), deleted; a storage that throws, none, and one holding something else give an
@@ -38,7 +50,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
   waits        what waits (waiting.py, through theory.js): each chord read on the chain from its name in the key
                (waiting.chord_of), the ring in the key of the bar, the home and its ring (waiting.home, ring), the
                piles read once (pile, waiting), the ending, what could come after the chosen chord (next_chords), on
-               12, 19 and 31 notes (the page shows 12), without and with the pop steps
+               12, 19 and 31 notes (the page shows 12), without and with the pop steps; a chord not read is named and
+               the others read without it
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -92,6 +105,7 @@ process.stdin.on("end", async () => {
     const L = S.lattice(t);
     return { points: L.points.map((p) => [p.c, p.r, p.pc, p.at]), tris: L.tris.map((x) => [x.kind, x.root, x.notes, x.mid, x.pts, x.inner]) };
   });
+  const row = (x) => [x.root, x.q, x.bass, x.bars];
   const run = (S, c) => {
     const st = { ...S.unserial(c), sel: c.sel };
     const placed = S.place(st);
@@ -104,6 +118,11 @@ process.stdin.on("end", async () => {
       suggestions: S.suggestions(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ label: i.label, words: i.words,
         chords: i.chords.map((x) => [x.root, x.q, x.bass, x.bars]), sel: i.sel })) })),
       ear: S.earTips(st),
+      line2: S.guideLine(st), guideMidis: S.guideMidis(st.chords), colours: S.colours(st).map((x) => ({ ...x, chord: x.chord && row(x.chord),
+        played: S.withNote(st.chords[st.sel], x.note) })), plain: S.midisOf(st.chords[st.sel]),
+      ladder: S.ladder(st).map((r) => ({ ...r, chords: r.chords.map(row) })),
+      tries: S.tries(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ ...i, chords: i.chords.map(row) })) })),
+      sections: S.otherSections(st).map((x) => ({ ...x, chords: x.chords.map(row) })), forms: S.forms(st).map((f) => ({ ...f, chords: f.chords.map(row) })),
       names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
       waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
         const w = S.waits(st, n, pop);
@@ -115,15 +134,15 @@ process.stdin.on("end", async () => {
     start: S.serial(S.start()), MIN: S.MIN, MAX: S.MAX, LENGTHS: S.LENGTHS };
   // edits, on the start
   const st = S.start(), E = S.edits, ser = (s) => (s ? [S.serial(s).chords, s.sel] : null);
-  const two = E.chords(st, st.chords.slice(0, 2)), eight = E.chords(st, [...st.chords, ...st.chords]);
+  const two = E.chords(st, st.chords.slice(0, 2)), full = E.chords(st, Array(S.MAX / 4).fill(st.chords).flat());
   out.edits = {
     select: ser(E.select(st, 2)), selectOut: ser(E.select(st, 4)),
     bars: ser(E.bars(st, 1, 2)), barsSame: ser(E.bars(st, 1, 1)), barsBad: ser(E.bars(st, 1, 3)),
     left: ser(E.move(st, 2, -1)), right: ser(E.move(st, 3, 1)), firstLeft: ser(E.move(st, 0, -1)),
     remove: ser(E.remove(st, 3)), removeTwo: ser(E.remove(two, 0)),
-    insert: ser(E.insert(st, 1, S.chord(2, "m7"))), insertEight: ser(E.insert(eight, 8, S.chord(2, "m7"))),
+    insert: ser(E.insert(st, 1, S.chord(2, "m7"))), insertFull: ser(E.insert(full, S.MAX, S.chord(2, "m7"))), full: full.chords.length,
     replace: ser(E.replace(E.bars(st, 1, 2), 1, S.chord(4, "m"))), replaceSame: ser(E.replace(st, 1, S.chord(9, "m"))),
-    one: ser(E.chords(st, st.chords.slice(0, 1))), nine: ser(E.chords(st, [...eight.chords, st.chords[0]])),
+    one: ser(E.chords(st, st.chords.slice(0, 1))), over: ser(E.chords(st, [...full.chords, st.chords[0]])),
     untouched: S.serial(st).chords,
   };
   // keeping, on stand-in storages
@@ -157,6 +176,8 @@ process.stdin.on("end", async () => {
   ];
   const recognized = midiSamples.map(([m, d]) => [S.midisToChord(m), S.midisToChord(m, d)]);
   const feels = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(st.chords[0], 4, S.midisOf(st.chords[0]), f)]));
+  const long = { ...st.chords[0], bars: 2 };
+  const feelsLong = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(long, 8, S.midisOf(long), f)]));
   const multiTempoSeq = [
     { ...st.chords[0], _tempo: 80 }, { ...st.chords[1], _tempo: 80 },
     { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
@@ -170,7 +191,7 @@ process.stdin.on("end", async () => {
     const offsets = S.triOffsets(x.corners);
     return [t, x.notes, offsets, G.tonnetzTriMidis(t, offsets)];
   }));
-  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, midBytes, triCenter, triRight, triUp, triSound };
+  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, feelsLong, midBytes, triCenter, triRight, triUp, triSound };
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
 });
@@ -178,7 +199,7 @@ process.stdin.on("end", async () => {
 
 QUALITIES = list(moves.QUALITY_TONES)  # the tables' qualities (theory.js's TABLES.qualities is written from them)
 LENGTHS = [0.5, 1, 2]
-
+MAX = 24   # chords in a loop, as docs/sketch_music.js has it
 
 # The page's words for each short name of a move (triads.change_label); a mediant's numeral is said with its chord
 MOVE_WORDS = {"P": "parallel", "L": "leading tone", "R": "relative", "S": "slide", "N": "Nebenverwandt", "H": "hexpole",
@@ -208,7 +229,7 @@ def make_cases(seed: int = 7, count: int = 300) -> list[dict]:
             cases.append({"tonic": tonic, "minor": minor, "tempo": 90, "sel": sel,
                           "chords": [[r, q, None, 1] for r, q in chords]})
     while len(cases) < count:
-        n = rng.randint(2, 8)
+        n = rng.randint(2, 8) if len(cases) % 10 else rng.randint(9, 14)
         chords = []
         for _ in range(n):
             q = rng.choice(["", "m"]) if rng.random() < 0.5 else rng.choice(QUALITIES)
@@ -486,7 +507,7 @@ def check_suggestions(cases, got) -> tuple[list[str], int]:
             if o.at != i:
                 continue
             v = variations.apply(chart, o)
-            if len(v.chart) > 8:
+            if len(v.chart) > MAX:
                 continue
             fam = variations.BY_ID[o.rule].family
             g_n = len(o.gives)
@@ -518,21 +539,28 @@ def check_waits(cases, got) -> tuple[list[str], int]:
             bad.append(f"{where}: the key {g['waitKey']}, expected {key}")
         if g["waitChords"] != [as_list(c) for c in wcs]:
             bad.append(f"{where}: the chords read {g['waitChords']}, expected {[as_list(c) for c in wcs]}")
+        # the chords not read are left out, the rest read as a loop of their own
+        at = [i for i, c in enumerate(wcs) if c is not None]
+        wcs = [wcs[i] for i in at]
+        before = sum(i <= case["sel"] for i in at) - 1   # the chord read last, up to the one chosen
         for ci, size in enumerate(w.CLOCKS):
             cl = w.CLOCKS[size]
             for pi, pop in enumerate((False, True)):
                 got_w, n = g["waits"][ci][pi], n + 1
                 here = f"{where} on {size} notes{' with pop' if pop else ''}"
-                if None in wcs:
-                    if not got_w["unread"]:
-                        bad.append(f"{here}: a chord not read, and no word of it")
+                if got_w["at"] != at or len(got_w["unread"]) != len(cs) - len(at):
+                    bad.append(f"{here}: chords {got_w['at']} read and {got_w['unread']} not, expected {at}")
+                    continue
+                if len(wcs) < 2:
+                    if "steps" in got_w:
+                        bad.append(f"{here}: a ring of fewer than two chords read")
                     continue
                 home, score = w.home(wcs, cl, pop, key.tonic)
                 piles = w.pile(wcs, key, cl, pop)
                 ring = w.ring(wcs, key, cl, pop)
                 kind = lambda why, nxt, k: ("on" if not why else "holds" if why == "prolongs"  # noqa: E731
                                             else "cadence" if why in w.CADENTIAL and w.is_tonic(nxt, k, cl) else "settles")
-                nx = w.next_chords(piles[case["sel"]], key, cl, pop)
+                nx = w.next_chords(piles[before], key, cl, pop) if before >= 0 else {k: [] for k in ("resolve", "prolong", "tension", "home")}
                 back = lambda c: [cl_note12(c.place), w.QUALITY[(c.family, c.seventh)]]  # noqa: E731
                 want = {
                     "home": {"tonic": home.tonic, "mode": home.mode}, "score": score,
@@ -548,6 +576,158 @@ def check_waits(cases, got) -> tuple[list[str], int]:
                     if got_w.get(field) != value:
                         bad.append(f"{here}: {field} {got_w.get(field)}, expected {value}")
                         break
+    return bad, n
+
+
+def chart_of(case) -> tuple[PitchClass, list[moves.Chord]]:
+    """The loop as the variations write it: the major home, and the chords up from it."""
+    home = up(PitchClass(case["tonic"]), -moves.MINOR_HOME) if case["minor"] else PitchClass(case["tonic"])
+    return home, [moves.Chord(between(home, pc(x[0])), x[1], None if x[2] is None else between(home, pc(x[2]))) for x in case["chords"]]
+
+
+def in_key(home: PitchClass, c: moves.Chord) -> list:
+    return [int(up(home, c.root)), c.quality, None if c.bass is None else int(up(home, c.bass))]
+
+
+def shaped(c) -> shapes.Chord | None:
+    return shapes.Chord(pc(c[0]), c[1]) if c[1] in shapes.SHAPES else None
+
+
+def tones_of(c) -> list[PitchClass]:
+    return [up(pc(c[0]), i) for i in moves.tones(c[1])]
+
+
+def guides_of(c) -> list[PitchClass]:
+    s = shaped(c)
+    return shapes.guide_tones(s) if s else tones_of(c)
+
+
+def check_inside(cases, got) -> tuple[list[str], int]:
+    """The guide-tone line, what it plays, and the notes the key adds to the chosen chord."""
+    bad, n = [], 0
+    for case, g in zip(cases, got["cases"], strict=True):
+        cs, names, where = case["chords"], g["names"], f"{g['line']} (chord {case['sel'] + 1})"
+        guides = [guides_of(c) for c in cs]
+        n += 3
+        for i, x in enumerate(g["line2"]):
+            after = guides[(i + 1) % len(cs)]
+            want = [(names[a], names[b]) for a, b, *_ in triads.voices(guides[i], after)]
+            if x["guides"] != [names[p] for p in guides[i]] or [(v["from"], v["to"]) for v in x["voices"]] != want:
+                bad.append(f"{where}: guide tones {x}, expected {guides[i]} and {want}")
+                break
+        for c, gs, midis in zip(cs, guides, g["guideMidis"], strict=True):
+            if (midis[0] % 12 != c[0] or {m % 12 for m in midis[1:]} != {int(p) for p in gs} or midis[0] >= min(midis[1:])):
+                bad.append(f"{where}: {c[:2]} plays {midis} for its root under {gs}")
+                break
+        c = cs[case["sel"]]
+        s = shaped(c)
+        ts = (shapes.key_tensions(s, pc(case["tonic"]), modes.MINOR if case["minor"] else modes.MAJOR) if s else None) or []
+        want = [(t.name, int(t.note), t.avoid) for t in sorted(ts, key=lambda t: t.avoid)]
+        if [(x["name"], x["note"], x["avoid"]) for x in g["colours"]] != want:
+            bad.append(f"{where}: notes to add {g['colours']}, expected {want}")
+        for x in g["colours"]:
+            whole = {*tones_of(c), pc(x["note"])}
+            if x["chord"] and (x["chord"][0] != c[0] or set(tones_of(x["chord"])) != whole or x["chord"][2:] != c[2:]):
+                bad.append(f"{where}: with {x['name']} it is said to be {x['chord']}")
+            if x["played"][:-1] != g["plain"] or x["played"][-1] % 12 != x["note"] or x["played"][-1] <= max(g["plain"]):
+                bad.append(f"{where}: with {x['name']} on top it plays {x['played']} over {g['plain']}")
+    return bad, n
+
+
+def shade(case, c) -> int | None:
+    """How far a chord is borrowed: 0 for one in the key (a minor key's raised seventh too)."""
+    tonic, notes = pc(case["tonic"]), notes_of(c)
+    own = {*scale_of(case), *([up(tonic, modes.LEADING_TONE)] if case["minor"] else [])}
+    return 0 if notes <= own else modes.borrowing_notes(notes, tonic, modes.MINOR if case["minor"] else modes.MAJOR)
+
+
+def check_tries(cases, got) -> tuple[list[str], int]:
+    """What to try, by intention: the ladder, and every suggestion under the one it belongs to."""
+    bad, n = [], 0
+    for case, g in zip(cases, got["cases"], strict=True):
+        cs, i, where = case["chords"], case["sel"], f"{g['line']} (chord {case['sel'] + 1})"
+        home, chart = chart_of(case)
+        n += 4
+        # the ladder: variations.ladder's rungs, and the time each chord gets
+        rungs = variations.ladder(chart, case["minor"], True)
+        want = [(r.id, [in_key(home, c) for c in r.chart]) for r in rungs[1:] if r.changed and len(r.chart) <= MAX]
+        if [(r["id"], [c[:3] for c in r["chords"]]) for r in g["ladder"]] != want:
+            bad.append(f"{where}: the ladder {[r['id'] for r in g['ladder']]}, expected {want}")
+        added = set(next(r for r in rungs if r.id == "ii-v").changed)
+        for r in g["ladder"]:
+            bars = [c[3] for c in r["chords"]]
+            if len(bars) == len(cs) and (not added or r["id"] == "sevenths"):
+                ok = bars == [c[3] for c in cs]
+            else:   # each chord of the loop with the two-five after it: twice its time, or its own and half a bar each
+                slots, at = [], -1
+                for k, b in enumerate(bars):
+                    if k in added:
+                        slots[at].append(b)
+                    else:
+                        slots.append([b])
+                        at += 1
+                twice = all(sum(x) == 2 * c[3] for x, c in zip(slots, cs, strict=True))
+                kept = all(x[0] == c[3] and set(x[1:]) <= {0.5} for x, c in zip(slots, cs, strict=True))
+                ok = set(bars) <= set(LENGTHS) and (twice or kept)
+            if not ok:
+                bad.append(f"{where}: the rung {r['id']} has the lengths {bars}")
+        # every change once, none the loop itself, the part heard inside it
+        items = [(t["id"], x) for t in g["tries"] for x in t["items"]]
+        made = [json.dumps(x["chords"]) for _, x in items]
+        if len(set(made)) != len(made) or json.dumps(cs) in made or any(
+                len(x["chords"]) > MAX or not 0 <= x["from"] < x["to"] <= len(x["chords"]) or not 0 <= x["sel"] < len(x["chords"]) for _, x in items):
+            bad.append(f"{where}: a change given twice, equal to the loop, or heard past its end")
+        # a chord in place of the chosen one: under darker, brighter, swap or surprise by how far it is borrowed
+        old = shade(case, cs[i]) or 0
+        beside = [cs[i - 1][:3], cs[(i + 1) % len(cs)][:3]]
+        for tid, x in items:
+            if tid not in ("darker", "brighter", "swap", "surprise"):
+                continue
+            new = shade(case, x["chords"][i])
+            group = "surprise" if new is None else "darker" if new < old else "brighter" if new > old else "swap"
+            if tid != group or x["chords"][i][:3] in beside:
+                bad.append(f"{where}: {x['label']} ({new} against {old}) under {tid}, expected {group}")
+        # none of the suggestions is lost
+        lost = [x["label"] for sg in g["suggestions"] for x in sg["items"]
+                if json.dumps(x["chords"]) not in made and x["chords"] != cs and not (len(x["chords"]) == len(cs) and x["chords"][i][:3] in beside)]
+        if lost:
+            bad.append(f"{where}: {lost} suggested and under no intention")
+        w = g["waits"][0][0].get("next")
+        for kind, tid in (("resolve", "home"), ("tension", "moving")) if w else ():
+            for it in w[kind]:
+                after = [c[:2] for c in cs[:i + 1]] + it["chords"] + [c[:2] for c in cs[i + 1:]]
+                if len(after) <= MAX and not any([c[:2] for c in x["chords"]] == after for _, x in items):
+                    bad.append(f"{where}: {it['chords']} after it ({kind}) is under no intention, {tid} expected")
+    return bad, n
+
+
+def check_sections(cases, got) -> tuple[list[str], int]:
+    """The loops offered for another section, and the twelve-bar forms."""
+    bad, n = [], 0
+    loops = {name: [(d, q) for d, q in chords] for name, chords in modes.MIXTURE_LOOPS}
+    for case, g in zip(cases, got["cases"], strict=True):
+        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 2
+        own = [c[:2] for c in case["chords"]]
+        want = []
+        for name, verse, chorus in modes.SECTION_PAIRS:
+            made = [[int(up(tonic, d)), q] for d, q in loops[chorus]]
+            if (loops[verse][0][1] == "m") == minor and made != own:
+                want.append((name, int(tonic), loops[chorus][0][1] == "m", made))
+        pairs = [(x["pair"], x["tonic"], x["minor"], [c[:2] for c in x["chords"]]) for x in g["sections"] if x["id"] == "pair"]
+        if pairs != want:
+            bad.append(f"{where}: pairs {pairs}, expected {want}")
+        keys = [x for x in g["sections"] if x["id"] == "key"]
+        for x, (move, mode) in zip(keys, ((0, not minor), (1, minor), (-1, minor)), strict=True):
+            t, kind = pc(x["tonic"]), {"": "maj", "m": "min", "dim": "dim"}
+            pivot, dominant, last = x["chords"]
+            if (x["minor"] != mode or modes.key_move(tonic, minor, t, mode) != move
+                    or (pivot[0], kind[pivot[1]]) not in [(int(r), k) for r, k in modes.shared_chords(tonic, minor, t, mode)]
+                    or pivot[0] in (int(t), dominant[0]) or dominant[:2] != [int(up(t, 7)), ""] or last != [int(t), "m" if mode else "", None, 2]):
+                bad.append(f"{where}: the way into another key {x}")
+        for f, x in zip(shapes.BLUES_FORMS, g["forms"], strict=True):
+            bars = shapes.blues_bars(f, tonic)
+            if x["name"] != f.name or x["chords"] != [[int(c.root), c.shape, None, 1 / len(bar)] for bar in bars for c in bar]:
+                bad.append(f"{where}: the form {x}")
     return bad, n
 
 
@@ -601,9 +781,9 @@ def check_edits(got) -> tuple[list[str], int]:
         "bars": [[C, c(9, "m", None, 2), F, G], 0], "barsSame": None, "barsBad": None,
         "left": [[C, F, Am, G], 1], "right": None, "firstLeft": None,
         "remove": [[C, Am, F], 2], "removeTwo": None,
-        "insert": [[C, Dm7, Am, F, G], 1], "insertEight": None,
+        "insert": [[C, Dm7, Am, F, G], 1], "insertFull": None, "full": MAX,
         "replace": [[C, c(4, "m", None, 2), F, G], 1], "replaceSame": None,
-        "one": None, "nine": None, "untouched": [C, Am, F, G],
+        "one": None, "over": None, "untouched": [C, Am, F, G],
     }
     del Em
     bad = [f"edit {k}: {e[k]} where {w} is expected" for k, w in want.items() if e[k] != w]
@@ -688,6 +868,11 @@ def check_playback(got: dict) -> tuple[list[str], int]:
             bad.append(f"feelEvents({feel}): bassHit {[e['bassHit'] for e in evs]}, want {want_bass}")
         elif any(e["at"] < 0 or e["at"] + e["dur"] > 4 + 1e-6 for e in evs):
             bad.append(f"feelEvents({feel}): event outside [0, 4]: {evs}")
+    # a chord of two bars: comp plays its bar twice, the bass on each bar's first beat
+    n += 1
+    longer = p["feelsLong"]["comp"]
+    if [(e["at"], e["bassHit"]) for e in longer] != [(b * 4 + e["at"], e["bassHit"]) for b in (0, 1) for e in p["feels"]["comp"]]:
+        bad.append(f"feelEvents(comp) on two bars: {longer}, not its bar twice")
     # 4. midiFile: valid SMF header (MThd, format 0, 1 track, 480 PPQ), MTrk, end-of-track, and both tempo meta events
     b = bytes(p["midBytes"])
     n += 1
@@ -740,7 +925,8 @@ def check_own_theory() -> tuple[list[str], int]:
             bad.append(f"sketch.html holds {what} ({pattern})")
     used = ("T.flip(", "T.changeLabel(", "T.voices(", "T.rootPairings(", "T.reorderings(", "T.strong(", "T.shape(", "T.fits(",
             "T.reading(", "T.keyChords(", "T.keyChord(", "T.shapeName(", "T.variationOptions(", "T.variationApply(",
-            "T.variationWords(", "T.typedChart(", "T.padNote(", "T.numeral(", "T.key(")
+            "T.variationWords(", "T.typedChart(", "T.jazzLadder(", "T.guideTones(", "T.keyTensions(", "T.builtChord(", "T.borrowingNotes(",
+            "T.sharedChords(", "T.SECTION_PAIRS", "T.bluesBars(", "T.padNote(", "T.numeral(", "T.key(")
     for name in used:
         if name not in code:
             bad.append(f"sketch.html does not read {name}")
@@ -796,6 +982,9 @@ def main():
             ("readings", check_readings(cases, got), " (names, numerals, shape, modes, reading, pairings)"),
             ("suggestions", check_suggestions(cases, got), " (flips, the key's chords, other orders, the variations' steps)"),
             ("waits", check_waits(cases, got), " (what waits on 12, 19 and 31 notes: ring, home, piles, next chords, tuning)"),
+            ("inside", check_inside(cases, got), " (guide tones, their moves, the notes the key adds)"),
+            ("tries", check_tries(cases, got), " (the ladder, every suggestion under its intention)"),
+            ("sections", check_sections(cases, got), " (section pairs, near keys through a pivot, the blues forms)"),
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
