@@ -2466,7 +2466,7 @@ after a first look at the moves missed there, so the songs set aside have the la
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
 
-**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and the first rule of step 4 done, `scripts/theory_songs.py`). The page has two kinds
+**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and two rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
 of suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
 rules explain. The aim is reasons, not better guesses, and the reasons come from the key first: home, the key's notes, the
 degrees, how the root moves. The Tonnetz is the picture that anchors a pattern, not the explanation.
@@ -2549,12 +2549,39 @@ The minor key's V stays short: E to Am comes home there, which is more than a bo
 beside the count ("G♯ is outside the key and climbs to A": `schemas.borrowed_pull`, What to try). **Not yet heard**: E then Am,
 D then G in C.
 
+**The minor key's climb, tried and dropped** (the second rule). Above a minor home, a major chord on a note of the key climbs a
+whole step to the major chord on the next one: ♭VI → ♭VII (F to G in A minor), ♭III → IV (C to D), and with them IV → V,
+♭VII → I and I → II. The parts have sources (the aeolian cadence: *Open Music Theory*, "Modal Schemas", p. 631; the loop on
+I ♭III IV: Tagg, pp. 442-444, Biamonte 2010, p. 106); that they are one habit was our reading. Added to all the rules and the
+borrowed dominant:
+
+| View | All songs | On the chords it speaks of (151 songs) |
+|---|---|---|
+| Every change | −0.000 ± 0.000 | +0.002 ± 0.002 |
+| First time | −0.000 ± 0.000 | +0.003 ± 0.005 |
+
+Three reasons, found after. *The rule is too wide*: songs go ♭VII → I and I → II less than the rules say, not more. *The narrow
+one does not pass either*: F → G and C → D alone give −0.006 ± 0.008 on the songs with a minor home every change, −0.008 ± 0.007
+the first time; F → G alone −0.001 ± 0.006 and −0.004 ± 0.005. *And there is no room*: only 163 of the 887 songs have a minor
+home (42 of them rock), and there the rules already do as well as the counts, or better:
+
+| The rules' gap to the counts, in bits | Every change | First time |
+|---|---|---|
+| Major homes (737 songs) | +0.04 ± 0.02 | +0.06 ± 0.01 |
+| Minor homes (163 songs) | −0.10 ± 0.06 | −0.04 ± 0.05 |
+
+So these songs cannot tell a good rule of the minor key from a useless one. It does not say that F → G is rare: 35% of the songs that
+leave ♭VI go there, and the page gives that count and the name of the aeolian cadence. What is not shown is a rule behind it.
+
+**A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
+learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
+
 The steps left:
 
 4. *One new rule at a time*, from a source with its page, written down before it is tested, kept when it lowers the bits on songs
-   it has not seen with an interval that leaves out zero. The borrowed dominant is in (above). Next: the minor key's own steps
-   (♭VI → ♭VII, ♭III → IV) and its V → i. Three in a row that
-   bring nothing: stop. Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
+   it has not seen with an interval that leaves out zero. The borrowed dominant is in, the minor climb is out (above). Next, in the major key, where there is room: V → I
+   comes home (G to C: 52% of the songs, 40% by the rules), then iii → IV (Em to F: 30%, 13%). The minor key waits for more songs
+   whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
 5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
    Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
 6. *On the page*: a counted chord says its reason in the words of the key ("a fifth down, home", "D has an F♯ that pulls to G"),
