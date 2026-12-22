@@ -331,6 +331,12 @@ loop, each step settles, holds or moves on.</p>
   <em>Annual Review of Jazz Studies</em> 5, 1991. The pile read left to right closes
   exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project
   (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.</li>
+  <li>Where songs go next: the pop schemas of <em>Open Music Theory</em>, version 2, pp. 605-643; P. Tagg,
+  <em>Everyday Tonality II</em> (2014), shuttles pp. 371-400, loops pp. 426-450; N. Biamonte, "Triadic Modal and Pentatonic
+  Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2), 2010, pp. 98-108; D. Temperley, <em>The Musical Language
+  of Rock</em>, 2018, pp. 53-54; M. Levine, <em>The Jazz Theory Book</em>, 1995, pp. 221-224. The styles, and
+  the neo soul progressions built from <em>Open Music Theory</em>'s two-fives (pp. 546-552), are this program's own
+  choices. How often songs go there is not counted.</li>
   <li>What to try: the ladder is the <a href="jazz.html#ladder">Jazz tab's</a>; darker and brighter are the places a chord
   is borrowed from along the <a href="keys.html">chain of modes</a>. The headings a change is listed under, and the lengths
   given to added chords, are this page's own choices.</li>
@@ -455,6 +461,9 @@ TheoryPages.run(function (g) {
   // What waits' switch of the pop and rock steps, kept for the next visit
   let wpop = false;
   try { wpop = storage.getItem("transcriptor.sketchPop") === "1"; } catch (e) { /* no storage */ }
+  // The style of What to try's Where songs go next ("": all), kept for the next visit
+  let wstyle = "";
+  try { const s = storage.getItem("transcriptor.sketchStyle"); if (Theory.STYLES.includes(s)) wstyle = s; } catch (e) { /* no storage */ }
   // Voice-leading toggle (default on), kept for the next visit
   let voiceLead = true;
   try { const vl = storage.getItem("transcriptor.sketchVoiceLead"); if (vl === "0") voiceLead = false; } catch (e) { /* no storage */ }
@@ -817,6 +826,7 @@ TheoryPages.run(function (g) {
   const WANTS = {
     richer: [GuideSite.t("Make it richer"), GuideSite.t("The whole loop, a rung richer at a time, each made from the one before."), GuideSite.t("The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.")],
     colour: [GuideSite.t("Colour the chord"), GuideSite.t("The same chord with a note of the key on top, or held on in another colour."), GuideSite.t("The notes the key can add to the chord: the tab Jazz, figure J2.")],
+    songs: [GuideSite.t("Where songs go next"), GuideSite.t("After it, the chord that stock progressions of pop, rock, soul and blues play next."), GuideSite.t("Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. Which style a progression is listed under is mostly our choice.")],
     home: [GuideSite.t("Go home"), GuideSite.t("After it, what settles the chords that wait."), GuideSite.t("The rules of What waits below: M. Rohrmeier, \"The Syntax of Jazz Harmony\", 2020, pp. 16-19, read.")],
     moving: [GuideSite.t("Keep moving"), GuideSite.t("A chord that leads into it, or after it a new pull and its answer."), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")],
     darker: [GuideSite.t("Darker"), GuideSite.t("Another chord in its place, borrowed further to the dark side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
@@ -826,12 +836,18 @@ TheoryPages.run(function (g) {
     order: [GuideSite.t("Reorder it"), GuideSite.t("The same chords in another order, or begun on another."), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
   };
   const RUNGS = { sevenths: GuideSite.t("Sevenths"), "ii-v": GuideSite.t("Two-fives"), tritone: GuideSite.t("Tritone subs"), ninths: GuideSite.t("Ninths") };
+  // The styles of Where songs go next (Theory.STYLES), and the stock progressions' names (Theory.SCHEMAS)
+  const STYLE_WORDS = { pop: GuideSite.t("Pop"), rock: GuideSite.t("Rock"), soul: GuideSite.t("Soul and funk"), "neo soul": GuideSite.t("Neo soul"), blues: GuideSite.t("Blues") };
   const FEW = 4;   // how many changes are shown before More
   let want = "richer", more = false;
   // A change as a row: its words, the chords to hear as chips (the ones already there dimmed), Hear and Keep
   function tryWords(k, it) {
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
+    if (it.schemas) {
+      const [first, ...others] = it.schemas, more = others.length === 1 ? GuideSite.t("and 1 other") : GuideSite.t("and {n} others", { n: others.length });
+      return `<b>${esc(it.label)}</b> ${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
+    }
     if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
     return `<b>${esc(it.label)}</b> ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
@@ -851,7 +867,7 @@ TheoryPages.run(function (g) {
   }
   const chip = (k, c, j, back) => `<span class="chip${back ? " back" : ""}" data-chord="${esc(S.chordId(c))}" data-j="${j}">${esc(S.nameOf(k, c))}</span>`;
   function renderTry() {
-    const k = key(), c = st.chords[st.sel], groups = S.tries(st, wpop), group = groups.find((x) => x.id === want) || groups[0];
+    const k = key(), c = st.chords[st.sel], groups = S.tries(st, wpop, wstyle), group = groups.find((x) => x.id === want) || groups[0];
     $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.nameOf(k, c), n: st.sel + 1 });
     $("sk-wants").innerHTML = groups.map((x) => `<button type="button" data-want="${x.id}" aria-pressed="${x === group}">${esc(WANTS[x.id][0])}</button>`).join("");
     for (const b of $("sk-wants").querySelectorAll("[data-want]")) b.addEventListener("click", () => {
@@ -871,11 +887,20 @@ TheoryPages.run(function (g) {
       while (z < own.length - a && ids[ids.length - 1 - z] === own[own.length - 1 - z]) z++;
       return ids.map((x, i) => i < a || i >= ids.length - z);
     };
-    $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div><ul>` + items.map((it, i) =>
+    const styles = group.id !== "songs" ? "" : `<div class="sk-wants" role="group" aria-label="${esc(GuideSite.t("Style"))}">` + ["", ...Theory.STYLES].map((s) =>
+      `<button type="button" data-style="${esc(s)}" aria-pressed="${s === wstyle}">${esc(s ? STYLE_WORDS[s] : GuideSite.t("All styles"))}</button>`).join("") + "</div>";
+    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
+    $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div>${styles}${none}<ul>` + items.map((it, i) =>
       `<li data-item="${i}"><span class="txt">${tryWords(k, it)}</span>`
         + `<span class="chips" aria-hidden="true">${it.chords.slice(it.from, it.to).map((x, j) => chip(k, x, j, old(it)[it.from + j])).join("")}</span>`
         + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button> <button type="button" data-keep="${i}">${esc(GuideSite.t("Keep"))}</button></span></li>`).join("") + "</ul>"
       + (fold ? `<p><button type="button" class="minibtn" id="sk-tries-more" aria-expanded="${more}">${esc(more ? GuideSite.t("Fewer") : GuideSite.t("More: the {n} others", { n: group.items.length - FEW }))}</button></p>` : "");
+    for (const b of $("sk-tries").querySelectorAll("[data-style]")) b.addEventListener("click", () => {
+      stopIfChanged(); wstyle = b.dataset.style; more = false;
+      try { storage.setItem("transcriptor.sketchStyle", wstyle); } catch (e) { /* no storage */ }
+      renderTry();
+      $("sk-tries").querySelector(`[data-style="${wstyle}"]`)?.focus();
+    });
     hearRows($("sk-tries"), "hear", (i) => items[i].chords.slice(items[i].from, items[i].to));
     for (const b of $("sk-tries").querySelectorAll("[data-keep]")) {
       b.addEventListener("click", () => {

@@ -37,7 +37,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                under one intention, but a repeat and one that equals the chord beside it; darker, brighter, swap and
                surprise by how far modes.borrowing_notes finds the new chord borrowed against the old; what settles
                or opens a tension after the chord, as waiting.next_chords gives it; no change twice, none the loop
-               itself, the part to hear inside it
+               itself, the part to hear inside it; Where songs go next, with every style and each alone, against
+               schemas.next_in_schemas on the chords up to the chosen one (the chord the loop goes to left out)
   sections     the loops offered for another section: the choruses of modes.SECTION_PAIRS, the way into the relative
                key and the two keys a fifth away through one of modes.shared_chords; the forms of shapes.BLUES_FORMS
   text         the line of a sketch read back gives the same key and chords (every loop above); typed lines with
@@ -81,7 +82,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import loop_shape, modes, moves, pads, shapes, theory, triads, variations, waiting  # noqa: E402
+from hearsight import loop_shape, modes, moves, pads, schemas, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
@@ -122,6 +123,8 @@ process.stdin.on("end", async () => {
         played: S.withNote(st.chords[st.sel], x.note) })), plain: S.midisOf(st.chords[st.sel]),
       ladder: S.ladder(st).map((r) => ({ ...r, chords: r.chords.map(row) })),
       tries: S.tries(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ ...i, chords: i.chords.map(row) })) })),
+      styled: ["", ...T.STYLES].map((s) => S.tries(st, false, s).find((g) => g.id === "songs")).map((g) => ({ there: g.there,
+        items: g.items.map((i) => ({ label: i.label, sel: i.sel, chords: i.chords.map(row), schemas: i.schemas.map((x) => x.name) })) })),
       sections: S.otherSections(st).map((x) => ({ ...x, chords: x.chords.map(row) })), forms: S.forms(st).map((f) => ({ ...f, chords: f.chords.map(row) })),
       names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
       waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
@@ -643,7 +646,14 @@ def shade(case, c) -> int | None:
 
 def check_tries(cases, got) -> tuple[list[str], int]:
     """What to try, by intention: the ladder, and every suggestion under the one it belongs to."""
-    bad, n = [], 0
+    bad, n = [], 1
+    # no stock progression listed twice, a loop begun on another of its chords being the same one (it would count double)
+    turned = []
+    for x in schemas.SCHEMAS:
+        cs = [(int(r), schemas.third_family(q)) for r, q in x.chords]
+        turned.append((x.minor, x.loop, min(cs[k:] + cs[:k] for k in range(len(cs))) if x.loop else cs))
+    if any(x in turned[:k] for k, x in enumerate(turned)):
+        bad.append(f"a stock progression twice: {[schemas.SCHEMAS[k].name for k, x in enumerate(turned) if x in turned[:k]]}")
     for case, g in zip(cases, got["cases"], strict=True):
         cs, i, where = case["chords"], case["sel"], f"{g['line']} (chord {case['sel'] + 1})"
         home, chart = chart_of(case)
@@ -672,11 +682,24 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             if not ok:
                 bad.append(f"{where}: the rung {r['id']} has the lengths {bars}")
         # every change once, none the loop itself, the part heard inside it
-        items = [(t["id"], x) for t in g["tries"] for x in t["items"]]
+        items = [(t["id"], x) for t in g["tries"] if t["id"] != "songs" for x in t["items"]]
         made = [json.dumps(x["chords"]) for _, x in items]
         if len(set(made)) != len(made) or json.dumps(cs) in made or any(
                 len(x["chords"]) > MAX or not 0 <= x["from"] < x["to"] <= len(x["chords"]) or not 0 <= x["sel"] < len(x["chords"]) for _, x in items):
             bad.append(f"{where}: a change given twice, equal to the loop, or heard past its end")
+        # where songs go next: the stock progressions' chords after the ones up to it, less the one the loop goes to
+        follows = [c[:2] for c in cs[i + 1:i + 2]]
+        for style, made_ in zip(("", *schemas.STYLES), g["styled"], strict=True):
+            n += 1
+            want, there = [], None
+            for x in schemas.next_in_schemas(chart[:i + 1], case["minor"], (style,) if style else ()):
+                c = in_key(home, x.chord)
+                if follows and follows[0][0] == c[0] and schemas.third_family(follows[0][1]) == schemas.third_family(c[1]):
+                    there = chord_name(cs[i + 1], g["names"])
+                elif len(cs) < MAX:
+                    want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas]))
+            if [(x["chords"], x["sel"], x["label"], x["schemas"]) for x in made_["items"]] != want or made_["there"] != there:
+                bad.append(f"{where}: the songs of style '{style}' go on to {[x['label'] for x in made_['items']]} (already there: {made_['there']}), expected {[w[2] for w in want]} ({there})")
         # a chord in place of the chosen one: under darker, brighter, swap or surprise by how far it is borrowed
         old = shade(case, cs[i]) or 0
         beside = [cs[i - 1][:3], cs[(i + 1) % len(cs)][:3]]

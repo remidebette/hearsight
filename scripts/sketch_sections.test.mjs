@@ -128,6 +128,33 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     }
   });
 
+  it("says where songs go next in the style chosen, and keeps the style for the next visit", () => {
+    const labels = () => all("#sk-tries li .txt b").map((b) => b.textContent);
+    const style = (s) => $(`#sk-tries [data-style="${s}"]`).click();
+    open();
+    type("C Am");
+    all("#sk-strip .slot")[1].click();
+    $('#sk-wants [data-want="songs"]').click();
+    expect(labels()[0]).toBe("F");
+    type("C Am F G");   // the loop goes to F already: said, not offered again
+    all("#sk-strip .slot")[1].click();
+    style("rock");
+    expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: F\./);
+    expect(labels()).toEqual([]);
+    type("C5 Bb5");
+    all("#sk-strip .slot")[1].click();
+    style("rock");
+    expect(labels()).toEqual(["F5", "C5"]);
+    expect($("#sk-tries li").textContent).toMatch(/double plagal: I ♭VII IV/);
+    style("neo soul");   // no progression of this style: said, with the styles still there to choose from
+    expect(labels()).toEqual([]);
+    expect($("#sk-tries .none").textContent).toMatch(/B♭5/);
+    style("rock");
+    open();
+    $('#sk-wants [data-want="songs"]').click();
+    expect($('#sk-tries [data-style="rock"]').getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("reads What waits round a chord it cannot read", () => {
     open(link("C major: C F Gsus4 G"));
     expect($("#wt-verdict").textContent).toMatch(/Gsus4/);

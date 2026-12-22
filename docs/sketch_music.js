@@ -584,6 +584,10 @@ function sketchMusic(T) {
   // under is this page's:
   //   richer    the whole loop with sevenths, two-fives, their tritone substitutes, ninths (ladder)
   //   colour    the chosen chord with a note of the key on top (colours), or held on in another colour
+  //   songs     after it: what the stock progressions of pop, rock, soul and blues play next (Theory.schemaNext, on the
+  //             chords up to it), of one style when one is given; always there, empty when none goes on from it. The
+  //             chord the loop goes to already is not offered but named (`there`). A chord here can be under another
+  //             heading too: it is another reason to play it
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
   //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
   //   darker, brighter, swap    another chord in its place, by how far it is borrowed (shade) against the chord there
@@ -597,8 +601,8 @@ function sketchMusic(T) {
     const own = st.minor ? [...key.scale, T.up(key.tonic, raised[raised.length - 1][0])] : key.scale;
     return notes.every((p) => own.includes(p)) ? 0 : T.borrowingNotes(notes, key.tonic, key.mode);
   }
-  function tries(st, pop = false) {
-    const key = keyOf(st), i = st.sel, name = (x) => nameOf(key, x), out = {}, seen = new Set([JSON.stringify(serial(st).chords)]);
+  function tries(st, pop = false, style = "") {
+    const key = keyOf(st), i = st.sel, name = (x) => nameOf(key, x), out = { songs: [] }, seen = new Set([JSON.stringify(serial(st).chords)]);
     const put = (id, item) => {
       if (!item.chords || item.chords.length > MAX) return;
       const k = JSON.stringify(item.chords.map((c) => [c.root, c.q, c.bass, c.bars]));
@@ -630,9 +634,18 @@ function sketchMusic(T) {
       for (const it of w.next.tension) put("moving", after(it));
       for (const it of w.next.prolong) put("colour", after(it));
     }
+    const { chart, back } = chartOf(st), before = new Set(seen);
+    let there = null;
+    seen.clear();
+    for (const x of T.schemaNext(chart.slice(0, i + 1), st.minor, style ? [style] : [])) {
+      const c = back(x.chord);
+      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = name(beside[1]); continue; }
+      put("songs", { ...after({ chords: [c] }), schemas: x.schemas.map((at) => T.SCHEMAS[at]) });
+    }
+    for (const k of before) seen.add(k);
     for (const it of groups.orders || []) put("order", it);
     for (const it of groups.steps) if (it.family === "rotating") put("order", it);
-    return ["richer", "colour", "home", "moving", "darker", "brighter", "swap", "surprise", "order"].filter((id) => out[id]).map((id) => ({ id, items: out[id] }));
+    return ["richer", "colour", "songs", "home", "moving", "darker", "brighter", "swap", "surprise", "order"].filter((id) => out[id]).map((id) => ({ id, items: out[id], ...(id === "songs" ? { there } : {}) }));
   }
 
   // ---- another section: loops to set beside this one, each {id, tonic, minor, chords}, and why

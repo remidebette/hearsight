@@ -1505,3 +1505,114 @@ fr: son ii comme en majeur
 
 js: its ii as in a minor key
 fr: son ii comme en mineur
+
+js: doo-wop
+fr: doo-wop
+
+js: singer/songwriter
+fr: auteur-compositeur
+
+js: hopscotch
+fr: marelle
+
+js: circle of fifths
+fr: cycle des quintes
+
+js: three-chord loop
+fr: boucle de trois accords
+
+js: three-chord loop, backwards
+fr: boucle de trois accords à l’envers
+
+js: plagal shuttle
+fr: navette plagale
+
+js: quintal shuttle
+fr: navette quintale
+
+js: submediantal shuttle
+fr: navette sous-médiantale
+
+js: puff
+fr: puff
+
+js: puff with a major III
+fr: puff avec un III majeur
+
+js: plagal sigh
+fr: soupir plagal
+
+js: double plagal
+fr: double plagale
+
+js: extended plagal
+fr: plagale étendue
+
+js: subtonic shuttle
+fr: navette de sous-tonique
+
+js: rock Dorian
+fr: dorien rock
+
+js: Aeolian cadence to a major home
+fr: cadence éolienne vers une tonique majeure
+
+js: chorus with a ♭VII
+fr: refrain avec un ♭VII
+
+js: Lydian shuttle
+fr: navette lydienne
+
+js: Lydian cadence
+fr: cadence lydienne
+
+js: basic blues
+fr: blues de base
+
+js: singer/songwriter in minor
+fr: auteur-compositeur en mineur
+
+js: hopscotch in minor
+fr: marelle en mineur
+
+js: circle of fifths in minor
+fr: cycle des quintes en mineur
+
+js: lament
+fr: lamento
+
+js: Aeolian shuttle
+fr: navette éolienne
+
+js: Aeolian cadence
+fr: cadence éolienne
+
+js: submediantal shuttle in minor
+fr: navette sous-médiantale en mineur
+
+js: Dorian shuttle
+fr: navette dorienne
+
+js: folk Dorian
+fr: dorien folk
+
+js: Phrygian ♭II
+fr: ♭II phrygien
+
+js: minor blues
+fr: blues mineur
+
+js: ii-V-I
+fr: ii-V-I
+
+js: two two-fives
+fr: deux deux-cinq
+
+js: dominants into vi and IV
+fr: dominantes vers vi et IV
+
+js: ii-V-i in minor
+fr: ii-V-i en mineur
+
+js: dominants into i and ♭VI
+fr: dominantes vers i et ♭VI

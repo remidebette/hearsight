@@ -95,6 +95,8 @@ its functions are ports of the Python's. This runs the file in Node, without a b
               starts and 2,000 drawn charts (seed 61), each as the Python reads it; chains of four steps from the
               guide's starts at three levels in the 12 keys, with the words; the spec's variations.tsv and
               variationcharts.tsv
+  schemas     the stock progressions' next chord (schemas.next_in_schemas) on the same charts, with every style and
+              with each alone
   applied     the applied chords (moves.py): held chords merged, the one pass (applied_by_chord) and the reading
               across (applied_across), as a line and a loop, the key major and minor, and the chords left, on
               the variations' charts, the charts the chains reach, 34 typed charts and drawn ones with applied
@@ -135,7 +137,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, shapes, theory, triads, variations, waiting  # noqa: E402
+from hearsight import harmony_tree, loop_shape as ls, modes, pads, pitch, regions, scale_network, scales, schemas, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight import moves as chord_moves  # noqa: E402  (tables() has a local `moves`)
 from hearsight.harmony import FLAT_MAJOR  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
@@ -218,6 +220,7 @@ def tables():
         "variations": variation_tables(),
         "applied": applied_tables(),
         "waiting": waiting_tables(),
+        "schemas": schema_tables(),
         "harmonyTree": {"rhythm": list(harmony_tree.RHYTHM), "strongest": harmony_tree.STRONGEST,
                         "costs": {"rule": harmony_tree.Costs.rule, "unexplained": harmony_tree.Costs.unexplained,
                                   "rhythm": harmony_tree.Costs.rhythm}},
@@ -242,6 +245,13 @@ def waiting_tables():
             "familySevenths": {k: list(v) for k, v in w.FAMILY_SEVENTHS.items()},
             "quality": {f"{f}:{v}": q for (f, v), q in w.QUALITY.items()},
             "twelveTriads": {k: list(v) for k, v in w.TWELVE_TRIADS.items()}}
+
+
+def schema_tables():
+    """What the port of schemas.py needs: the stock progressions with their chords, the styles, and the degrees a
+    chord's family is read by (minor and major third, flat and perfect fifth)."""
+    return {"styles": list(schemas.STYLES), "degrees": [int(pitch.MINOR_THIRD), int(pitch.MAJOR_THIRD), int(FLAT_FIFTH), int(FIFTH)],
+            "list": [{**s._asdict(), "styles": list(s.styles), "chords": [[int(d), q] for d, q in s.chords]} for s in schemas.SCHEMAS]}
 
 
 def shape_tables():
@@ -591,6 +601,8 @@ process.stdin.on("end", () => {
   });
   out.ladder = varied.charts.map(([chart, minor, loop]) => T.jazzLadder(chart, minor, loop)
     .map((r) => r.id + ":" + r.chart.map(chordText).join(" ") + "/" + r.changed.join(",")).join(" | "));
+  out.schemas = varied.charts.map(([chart, minor]) => [[], ...T.STYLES.map((s) => [s])].map((styles) =>
+    T.schemaNext(chart, minor, styles).map((x) => `${chordText(x.chord)}/${x.run}/${x.schemas.join(",")}`).join(" ")));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -2170,6 +2182,10 @@ def main():
                               for r in variations.ladder(chart, minor, loop)) for chart, minor, loop in var_cases]
     report(f"the ladder (sevenths, ii-Vs, tritone substitutes, ninths) on the same {len(var_cases)} charts "
            "(variations.ladder)", got["ladder"], want_ladder, where)
+    want_next = [[" ".join(f"{chart_text([x.chord])}/{x.run}/{','.join(map(str, x.schemas))}" for x in schemas.next_in_schemas(chart, minor, styles))
+                  for styles in [(), *((s,) for s in schemas.STYLES)]] for chart, minor, _ in var_cases]
+    report(f"what the stock progressions play next on the same {len(var_cases)} charts, every style and each alone "
+           "(schemas.next_in_schemas)", got["schemas"], want_next, where)
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,
            lambda i: f"{chord_moves.KEYS[chains[i][0]]}, {chart_text(chains[i][1])}")

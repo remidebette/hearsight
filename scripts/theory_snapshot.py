@@ -162,6 +162,9 @@ says how many cases each function got):
               seven triads, and those sets with a chord from outside, on C, G and A in major and minor), triad_of (every
               quality on two roots), and the tracker (follow, major_or_minor) on seeded progressions in a key with chords
               from outside and chords with no triad, strict, tolerant and majority, with and without min_weight
+  schemas     SCHEMAS with their chords, _read (each numeral of theirs), third_family (every quality), _agree (two families
+              on two roots), _from_major_home, dressed (every quality after eight), next_in_schemas on made-up charts in
+              both kinds of key, with every style, each alone and two
   keypath     tag, borrowed_from (every triad in the seven modes on C, G and A), meant, heard and heard_label (chord
               names and labels), repeated, read (with and without repeats), votes, candidates, and follow (live, two lags,
               with and without hold, with and without rethink) on seeded progressions in four modes, one with a change of key
@@ -291,7 +294,7 @@ import search_memo  # noqa: E402
 
 search_memo.keep()
 from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, harmony_tree, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
-                      modes, moves, placement,
+                      modes, moves, placement, schemas,
                       offchord, pads, pitch, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
                       variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
@@ -1885,6 +1888,29 @@ def snap_harmony_tree():
     }
 
 
+def snap_schemas():
+    """The stock progressions (schemas.py) and the chord they play next, on made-up charts."""
+    s, qs = schemas, list(moves.NAMED_QUALITIES)
+    chord = lambda r, q: moves.Chord(pitch.Interval(r), q)  # noqa: E731
+    rng = random.Random(71)
+    pool = [chord(r, q) for r, q in ((0, ""), (0, "maj7"), (0, "5"), (0, "7"), (9, "m"), (9, "m7"), (5, ""), (5, "maj7"), (5, "7"), (5, "m"),
+                                     (7, ""), (7, "7"), (7, "sus4"), (2, "m"), (2, "m7"), (2, ""), (4, "m"), (4, "7"), (10, ""), (3, ""),
+                                     (8, ""), (11, "m7♭5"), (6, "dim"), (9, "7"), (10, "5"))]
+    charts = [[]] + [[c] for c in pool] + [[rng.choice(pool) for _ in range(rng.randint(2, 6))] for _ in range(150)]
+    fams = ("maj", "min", "dim", "open")
+    return {
+        "schemas.SCHEMAS": [[[], plain([(tuple(x), x.chords) for x in s.SCHEMAS])]],
+        "schemas._read": table([(w,) for w in dict.fromkeys(w for x in s.SCHEMAS for w in x.numerals.split())], s._read),
+        "schemas.third_family": table([(q,) for q in qs], s.third_family),
+        "schemas._agree": table([((pitch.Interval(a), f), (pitch.Interval(0), h)) for a in (0, 5) for f in fams for h in fams], s._agree),
+        "schemas._from_major_home": table([(x, i) for x in s.SCHEMAS for i in range(6)], s._from_major_home),
+        "schemas.dressed": table([(c, a, q) for c in pool for a in (None, chord(9, "m"), chord(5, "")) for q in
+                                  ("", "m", "5", "7", "maj7", "m7", "sus4", "6")], s.dressed),
+        "schemas.next_in_schemas": table([(c, minor, st) for c in charts for minor in (False, True)
+                                          for st in ((), *((x,) for x in s.STYLES), ("rock", "soul"))], s.next_in_schemas),
+    }
+
+
 def snap_waiting():
     """Chords left waiting (waiting.py) on made-up chords: the rules on pairs of a pool of chords in two keys, the piles
     and the next chords after made-up progressions, loops' rings and homes, endings, names and spellings, on 12, 19 and
@@ -3409,7 +3435,7 @@ def snap_placement(scratch):
 # ---------- write and check ----------
 
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
-PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
+PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_schemas", "snap_harmony_tree", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
          "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))

@@ -27,7 +27,10 @@ Limits: the charts are a community's, mostly not checked by ear; what is offered
 with the songs' names goes to the private folder's out/ (hearsight/paths.py), what is printed names none.
 
 Usage:
-  uv run scripts/sketch_songs.py [--pop] [--song NAME] [--base URL]
+  uv run scripts/sketch_songs.py [--pop] [--style STYLE] [--heard] [--song NAME] [--base URL]
+      --style  Where songs go next with this style only (hearsight/schemas.py STYLES; default: all)
+      --heard  only the spots of the songs listened to (one with a listening verdict from the user); the other songs
+               are still what "played" compares with
       --pop    with What waits' "pop and rock steps" on
       --song   one song only, its spots printed (its name and chords: keep that output private)
       --base   the site the report's links open (default https://hearsight.app/)
@@ -47,7 +50,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, paths, results, songs  # noqa: E402
+from hearsight import chordfile, paths, results, schemas, songs  # noqa: E402
 
 MAX, LENGTHS = 24, (0.5, 1, 2)   # as docs/sketch_music.js has them
 MINOR_THIRD = {"minor", "dorian", "phrygian", "harmonicminor", "melodicminor", "locrian", "aeolian"}
@@ -59,7 +62,7 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", async () => {
-  const { code, theory, lines, pop } = JSON.parse(input);
+  const { code, theory, lines, pop, style } = JSON.parse(input);
   const T = await import(require("node:url").pathToFileURL(theory).href);
   const S = new Function(code + "\nreturn sketchMusic;")()(T);
   // by the third, then the fifth of a minor one: Cmaj7 and C7 are C, Bm7b5 is Bdim, Csus4 and C5 have none
@@ -71,7 +74,7 @@ process.stdin.on("end", async () => {
     if (!got.key || got.chords.length < S.MIN) return { unread: got.unread, chords: [], line: "" };
     const st = { ...S.start(got.key.tonic, got.key.minor), chords: got.chords.slice(0, S.MAX), sel: 0 };
     names = S.keyOf(st);
-    const offers = (s) => S.tries(s, pop).map((g) => ({ id: g.id, items: g.items.map((x) => ({ label: x.label, chords: x.chords.map(row), sel: x.sel })) }));
+    const offers = (s) => S.tries(s, pop, style).map((g) => ({ id: g.id, items: g.items.map((x) => ({ label: x.label, chords: x.chords.map(row), sel: x.sel })) }));
     return { unread: got.unread, line: S.line(st), chords: st.chords.map(row), tonic: st.tonic, minor: st.minor,
       own: T.keyChords(st.tonic, names.scale).map(([r, k]) => [r, k]),
       whole: st.chords.map((_, i) => offers({ ...st, sel: i })),
@@ -182,14 +185,17 @@ def rate(hit, of):
     return f"{100 * hit / of:5.1f} %  ({hit}/{of})" if of else "    -"
 
 
-def measured(read, situation):
-    """The counts of one situation over every spot, and the spots themselves for the report."""
+def measured(read, situation, only=None):
+    """The counts of one situation over every spot (`only`: those of these songs), and the spots themselves for the
+    report."""
     between, after = table(read)
     n = defaultdict(int)
     by_id = defaultdict(lambda: [0, 0, 0])   # intention: spots with one, items, items played elsewhere
     missed, by_song = defaultdict(set), defaultdict(lambda: [0, 0, 0, 0])
     spots = []
     for song, got in read:
+        if only is not None and song not in only:
+            continue
         chords = got["chords"]
         own = {(r, k) for r, k in got["own"]}
         for i, a, x, b in spots_of(chords):
@@ -241,6 +247,12 @@ def measured(read, situation):
     n["songs"] = sum(1 for t in by_song.values() if t[1] and t[3])
     n["songs better"] = sum(1 for t in by_song.values() if t[1] and t[3] and t[0] / t[1] > t[2] / t[3])
     return n, by_id, sorted(((len(by), way) for way, by in missed.items()), reverse=True), spots
+
+
+def heard_songs():
+    """The songs the user gave a listening verdict on (<private>/results/verdicts.jsonl)."""
+    rows = [json.loads(x) for x in (paths.RESULTS / "verdicts.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    return {r["song"] for r in rows if r.get("source") == "user"}
 
 
 def degree(c, got):
@@ -301,6 +313,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--pop", action="store_true")
+    p.add_argument("--style", default="", choices=("", *schemas.STYLES))
+    p.add_argument("--heard", action="store_true")
     p.add_argument("--song")
     p.add_argument("--base", default="https://hearsight.app/")
     args = p.parse_args()
@@ -314,7 +328,7 @@ def main():
         lines = dict.fromkeys(filter(None, (section_line(s) for s in chordfile.sections(folder))))
         asked += [(folder.name, line) for line in lines]
     request = {"code": (ROOT / "docs" / "sketch_music.js").read_text(encoding="utf-8"), "theory": str(ROOT / "hearsight" / "webui" / "theory.js"),
-               "lines": [line for _, line in asked], "pop": args.pop}
+               "lines": [line for _, line in asked], "pop": args.pop, "style": args.style}
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8")
     if done.returncode:
         sys.exit(done.stderr[-2000:])
@@ -327,14 +341,14 @@ def main():
         print("  " + " ".join(sorted({re.sub(r"^[A-G][#b♯♭]?", "", w.split('*')[0]) or w for w in unread})))
     found = {}
     for situation in ("in place", "next"):
-        n, by_id, missed, found[situation] = measured(read, situation)
+        n, by_id, missed, found[situation] = measured(read, situation, heard_songs() if args.heard else None)
         report(n, by_id, missed, situation)
     if args.song:
         for situation, spots in found.items():
             for s in (s for s in spots if s["song"] == args.song):
                 print(situation, s["line"], "| chord", s["i"] + 1, "|", " ".join(dict.fromkeys(("*" if p else "") + c for _, c, p in s["every"])))
     paths.OUT.mkdir(parents=True, exist_ok=True)
-    f = paths.OUT / f"sketch_songs{'_pop' if args.pop else ''}.html"
+    f = paths.OUT / f"sketch_songs{'_pop' if args.pop else ''}{'_' + args.style.replace(' ', '_') if args.style else ''}{'_heard' if args.heard else ''}.html"
     f.write_text(page(found, args.base), encoding="utf-8")
     print(f"\nthe report, with the songs' names: {f}")
 

@@ -496,6 +496,67 @@ export function variationWords(name, chart, option, homeMinor = false, loop = fa
   return ruleFamily(option.rule) === "adding" ? t("{given} added before {chord}: {what}", said) : t("{chord} replaced by {given}: {what}", said);
 }
 
+// ---------------------------------------------------------------- the stock progressions (schemas.py)
+// SCHEMAS: each {name, numerals, minor, loop, styles, source, chords: [distance above the home note, quality][]}, and
+// STYLES, the styles they are listed under; what comes next in them after a chart (schemas.next_in_schemas).
+const ST = TABLES.schemas;
+export const SCHEMAS = ST.list, STYLES = ST.styles;
+// A quality's family by its third, a minor one's diminished by its fifth, "open" with no third (schemas.third_family)
+/** @param {string} quality  @returns {"maj" | "min" | "dim" | "open"} */
+export function thirdFamily(quality) {
+  const d = TABLES.qualities[quality].tones, [minor, major, flatFifth, fifth] = ST.degrees;
+  return d.includes(major) ? "maj" : !d.includes(minor) ? "open" : d.includes(flatFifth) && !d.includes(fifth) ? "dim" : "min";
+}
+/** @type {Record<string, string>} */
+const FAMILY_TRIAD = { maj: "", min: "m", dim: "dim" };
+// A schema's chord as rich as the quality it follows (schemas.dressed)
+/** @param {MoveChord} c  @param {MoveChord | null} after  @param {string} like  @returns {MoveChord} */
+function dressed(c, after, like) {
+  const triad = FAMILY_TRIAD[thirdFamily(c[1])];
+  if (like === "5") return [c[0], "5", null];
+  if (TABLES.qualities[like].tones.length <= 3) return [c[0], triad, null];
+  return c[1] !== triad ? c : keySeventh(c, after);
+}
+// What the schemas play after the chart's last chord: [{chord, run, schemas}]: the more of the last chords agree with a
+// schema the earlier, then the more schemas agree with that many, then their order (each chord's schemas too); styles:
+// only the schemas listed under one of them (none given: all)
+/** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {string[]} [styles]
+    @returns {{chord: MoveChord, run: number, schemas: number[]}[]} */
+export function schemaNext(chart, homeMinor = false, styles = []) {
+  /** @type {[number, string][]} */
+  const heard = [];
+  for (const c of chart) {
+    const f = thirdFamily(c[1]), last = heard[heard.length - 1];
+    if (!last || last[0] !== c[0] || last[1] !== f) heard.push([c[0], f]);
+  }
+  if (!heard.length) return [];
+  /** @type {Map<string, {chord: MoveChord, runs: Map<number, number>}>} */
+  const found = new Map();
+  SCHEMAS.forEach((/** @type {any} */ schema, /** @type {number} */ at) => {
+    if (schema.minor !== homeMinor || (styles.length && !schema.styles.some((/** @type {string} */ s) => styles.includes(s)))) return;
+    const n = schema.chords.length;
+    /** @type {MoveChord[]} */
+    const cs = schema.chords.map((/** @type {[number, string]} */ [d, q]) => [schema.minor ? up(VT.degrees.minorHome, d) : d, q, null]);
+    const own = cs.map((c) => thirdFamily(c[1]));
+    const agree = (/** @type {[number, string]} */ h, /** @type {number} */ i) => h[0] === cs[i][0] && (h[1] === own[i] || h[1] === "open");
+    for (let p = 0; p < (schema.loop ? n : n - 1); p++) {
+      let run = 0;
+      while (run < Math.min(heard.length, n) && (schema.loop || run <= p) && agree(heard[heard.length - 1 - run], (p - run + n) % n)) run++;
+      if (!run) continue;
+      const q = (p + 1) % n, follows = schema.loop || q + 1 < n ? cs[(q + 1) % n] : null;
+      const back = chart.findLast((x) => x[0] === cs[q][0] && thirdFamily(x[1]) === own[q]);
+      const c = back ? /** @type {MoveChord} */ ([back[0], back[1], null]) : dressed(cs[q], follows, chart[chart.length - 1][1]);
+      const key = c[0] + ":" + c[1], had = found.get(key) || { chord: c, runs: new Map() };
+      had.runs.set(at, Math.max(had.runs.get(at) || 0, run));
+      found.set(key, had);
+    }
+  });
+  return [...found.values()].map(({ chord, runs }) => {
+    const by = [...runs].sort((a, b) => b[1] - a[1] || a[0] - b[0]), run = by[0][1];
+    return { chord, run, schemas: by.map((x) => x[0]), agree: by.filter((x) => x[1] === run).length };
+  }).sort((a, b) => b.run - a.run || b.agree - a.agree || a.schemas[0] - b.schemas[0]).map(({ chord, run, schemas }) => ({ chord, run, schemas }));
+}
+
 // ---------------------------------------------------------------- the applied chords (moves.py)
 // For every chord of a chart, whether it is a chord added in front of another, of which kind and in front of which
 // chord: the applied dominant, the tritone substitute of that dominant, the backdoor dominant, the applied ii

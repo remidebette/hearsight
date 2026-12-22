@@ -161,7 +161,8 @@ const inlineScripts = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>(
 // The sentences of the theory's tables the pages say through t (theory.js, written from hearsight/variations.py): the ways
 // to make another progression, by name and in a sentence, what each gives, and which form of the ii it is
 export const theoryStrings = () => [...TABLES.variations.rules.flatMap((r) => [r.name, r.says]),
-  ...Object.values(TABLES.variations.what), ...Object.values(TABLES.variations.otherForm)];
+  ...Object.values(TABLES.variations.what), ...Object.values(TABLES.variations.otherForm),
+  ...TABLES.schemas.list.map((x) => x.name)];
 // What docs/guide_site.js holds for people to read: the tabs' names and terms, the Tools' names, the glossary's
 // definitions, the pages' descriptions
 export function siteStrings() {

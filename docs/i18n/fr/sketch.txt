@@ -285,6 +285,9 @@ fr: Les sept modes et une boucle lue dans l’un d’eux : <a href="keys.html#m
 en: What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444; three jazz moves, a passing diminished seventh, a dominant to the one a half step down and a major seventh to the one a major third down: M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-9, p. 228; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, §10.6, pp. 374-377; D. Demsey, "Chromatic third relations in the music of John Coltrane", <em>Annual Review of Jazz Studies</em> 5, 1991. The pile read left to right closes exactly on what the grammar of these rules derives: proved in Lean with the music-conjectures project (<a href="proofs.html#tested">What is proved</a>). The ring's home score and the chords offered next are this program's own choices.
 fr: Ce qui attend : M. Rohrmeier, « The Syntax of Jazz Harmony », <em>Music Theory and Analysis</em> 7(1), 2020, règles (1)-(13), p. 16-19 (lu : fondamentales et familles seulement) ; les pas de la pop et du rock : <em>Open Music Theory</em>, version 2, « Modal Schemas » d’après Spicer 2017, p. 605-643 ; les fins de phrase : p. 386-387, 440-444 ; trois mouvements du jazz, une septième diminuée de passage, une dominante vers celle un demi-ton plus bas et une septième majeure vers celle une tierce majeure plus bas : M. Levine, <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, fig. 10-9, p. 228 ; D. Tymoczko, <em>A Geometry of Music</em>, Oxford UP, 2011, § 10.6, p. 374-377 ; D. Demsey, « Chromatic third relations in the music of John Coltrane », <em>Annual Review of Jazz Studies</em> 5, 1991. La pile lue de gauche à droite se ferme exactement sur ce que la grammaire de ces règles dérive : prouvé en Lean avec le projet music-conjectures (<a href="proofs.html#tested">Ce qui est prouvé</a>). Le score de tonique de l’anneau et les accords proposés ensuite sont des choix de ce programme.
 
+en: Where songs go next: the pop schemas of <em>Open Music Theory</em>, version 2, pp. 605-643; P. Tagg, <em>Everyday Tonality II</em> (2014), shuttles pp. 371-400, loops pp. 426-450; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock Music", <em>Music Theory Spectrum</em> 32(2), 2010, pp. 98-108; D. Temperley, <em>The Musical Language of Rock</em>, 2018, pp. 53-54; M. Levine, <em>The Jazz Theory Book</em>, 1995, pp. 221-224. The styles, and the neo soul progressions built from <em>Open Music Theory</em>'s two-fives (pp. 546-552), are this program's own choices. How often songs go there is not counted.
+fr: Où vont les morceaux ensuite : les schémas de la pop de <em>Open Music Theory</em>, version 2, p. 605-643 ; P. Tagg, <em>Everyday Tonality II</em> (2014), les navettes p. 371-400, les boucles p. 426-450 ; N. Biamonte, « Triadic Modal and Pentatonic Patterns in Rock Music », <em>Music Theory Spectrum</em> 32(2), 2010, p. 98-108 ; D. Temperley, <em>The Musical Language of Rock</em>, 2018, p. 53-54 ; M. Levine, <em>The Jazz Theory Book</em>, 1995, p. 221-224. Les styles, et les progressions neo soul bâties sur les deux-cinq de <em>Open Music Theory</em> (p. 546-552), sont des choix de ce programme. Il ne compte pas combien de morceaux vont là.
+
 en: What to try: the ladder is the <a href="jazz.html#ladder">Jazz tab's</a>; darker and brighter are the places a chord is borrowed from along the <a href="keys.html">chain of modes</a>. The headings a change is listed under, and the lengths given to added chords, are this page's own choices.
 fr: À essayer : l’échelle est celle de l’<a href="jazz.html#ladder">onglet Jazz</a> ; plus sombre et plus clair disent d’où un accord est emprunté le long de la <a href="keys.html">chaîne des modes</a>. Le titre sous lequel un changement est rangé et la durée des accords ajoutés sont des choix de cette page.
 
@@ -588,6 +591,15 @@ fr: Le même accord avec une note de la tonalité au-dessus, ou prolongé dans u
 js: The notes the key can add to the chord: the tab Jazz, figure J2.
 fr: Les notes que la tonalité peut ajouter à l’accord : l’onglet Jazz, figure J2.
 
+js: Where songs go next
+fr: Où vont les morceaux ensuite
+
+js: After it, the chord that stock progressions of pop, rock, soul and blues play next.
+fr: Après lui, l’accord que jouent ensuite les progressions courantes de la pop, du rock, de la soul et du blues.
+
+js: Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. Which style a progression is listed under is mostly our choice.
+fr: Open Music Theory, version 2, les schémas de la pop, p. 605-643 ; P. Tagg, Everyday Tonality II ; N. Biamonte 2010 et D. Temperley 2018 sur le rock ; M. Levine sur le blues : chaque ligne donne la sienne. Le style où une progression est rangée est surtout notre choix.
+
 js: Go home
 fr: Rentrer chez soi
 
@@ -657,11 +669,29 @@ fr: Substitutions tritoniques
 js: Ninths
 fr: Neuvièmes
 
+js: Pop
+fr: Pop
+
+js: Rock
+fr: Rock
+
+js: Soul and funk
+fr: Soul et funk
+
+js: Neo soul
+fr: Neo soul
+
 js: {name} ({note}) on top, an avoid note
 fr: {name} ({note}) au-dessus, une note à éviter
 
 js: {name} ({note}) on top
 fr: {name} ({note}) au-dessus
+
+js: and 1 other
+fr: et 1 autre
+
+js: and {n} others
+fr: et {n} autres
 
 js: then {w} waiting
 fr: puis {w} en attente
@@ -674,6 +704,18 @@ fr: Depuis {chord}, accord {n} de ta boucle (choisis un autre accord pour partir
 
 js: Nothing here for {chord}.
 fr: Rien ici pour {chord}.
+
+js: Style
+fr: Style
+
+js: All styles
+fr: Tous les styles
+
+js: Your loop already goes where one of them goes: {chord}.
+fr: Ta boucle va déjà où va l’une d’elles : {chord}.
+
+js: No stock progression here goes on from {chord}.
+fr: Aucune progression courante d’ici ne continue après {chord}.
 
 js: Hear
 fr: Écouter
