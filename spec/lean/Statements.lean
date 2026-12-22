@@ -41,21 +41,23 @@ def generated (env : Environment) (name : Name) : Bool :=
 #eval show MetaM Unit from do
   let env ← getEnv
   let mut rows : Array (Nat × Nat × String) := #[]
-  for (name, info) in env.constants.map₁.toList do
-    let some idx := env.getModuleIdxFor? name | continue
-    unless (env.header.moduleNames[idx.toNat]!).getRoot == `MusicSpec do continue
-    -- written in a file (not generated for a structure, a match or an instance)
-    let some ranges ← findDeclarationRanges? name | continue
-    if name.isInternal || generated env name then continue
-    let axioms := ", ".intercalate ((← collectAxioms name).qsort Name.lt |>.toList.map toString)
-    let line := ranges.range.pos.line
-    match info with
-    | .thmInfo t => rows := rows.push (idx.toNat, line, s!"theorem\t{name}\t{axioms}\t{← oneLine t.type}")
-    | .defnInfo d =>
-      rows := rows.push (idx.toNat, line, s!"def\t{name}\t{axioms}\t{← oneLine d.type}\t{hash (← oneLine d.value)}")
-    | .inductInfo i =>
-      let ctors ← i.ctors.mapM fun c => do return s!"{c} : {← oneLine (← getConstInfo c).type}"
-      rows := rows.push (idx.toNat, line, s!"type\t{name}\t{axioms}\t{" | ".intercalate ctors}")
-    | _ => pure ()
+  -- module by module (Lean 4.37's table of imported constants has no list)
+  for idx in [0:env.header.moduleNames.size] do
+    unless env.header.moduleNames[idx]!.getRoot == `MusicSpec do continue
+    let data := env.header.moduleData[idx]!
+    for name in data.constNames, info in data.constants do
+      -- written in a file (not generated for a structure, a match or an instance)
+      let some ranges ← findDeclarationRanges? name | continue
+      if name.isInternal || generated env name then continue
+      let axioms := ", ".intercalate ((← collectAxioms name).qsort Name.lt |>.toList.map toString)
+      let line := ranges.range.pos.line
+      match info with
+      | .thmInfo t => rows := rows.push (idx, line, s!"theorem\t{name}\t{axioms}\t{← oneLine t.type}")
+      | .defnInfo d =>
+        rows := rows.push (idx, line, s!"def\t{name}\t{axioms}\t{← oneLine d.type}\t{hash (← oneLine d.value)}")
+      | .inductInfo i =>
+        let ctors ← i.ctors.mapM fun c => do return s!"{c} : {← oneLine (← getConstInfo c).type}"
+        rows := rows.push (idx, line, s!"type\t{name}\t{axioms}\t{" | ".intercalate ctors}")
+      | _ => pure ()
   for (_, _, row) in rows.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)) do
     IO.println row
