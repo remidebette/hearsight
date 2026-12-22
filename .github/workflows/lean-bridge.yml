@@ -59,6 +59,24 @@ jobs:
         if: steps.lake-cache.outputs.cache-matched-key == ''
         timeout-minutes: 20
         run: lake exe cache get
+      # These kernel checks each take several GB. Built side by side they outgrew the memory and the swap,
+      # slowed each other down (over an hour for one that takes minutes alone), and the runner was shut down
+      # (exit 143): each is built alone, after what it imports, under `time` for its memory and duration.
+      # A module goes before those that import it. One that music-conjectures renames is renamed here too.
+      - name: Build the heaviest checks one at a time
+        run: |
+          for m in \
+            MusicSpec.Augmented \
+            MusicSpec.BestLayout \
+            MusicSpec.Change \
+            MusicSpec.LineOfFifths \
+            MusicSpec.FifthSteps \
+            MusicConjectures.Regions.HexOneTwo \
+            KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
+          do
+            echo "== $m"
+            /usr/bin/time -f "$m: %e s, %M kB at most" lake build "$m"
+          done
       - name: Build the spec and the bridge
         run: |
           /usr/bin/time -f "bridge: %e s, %M kB at most" lake build
