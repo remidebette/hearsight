@@ -59,6 +59,33 @@
    - GuideExquis.padLayout(): the pad layout the on-screen Exquis shows, as the reader chose it in the panel
      ("exquis" or "tonnetz", stored under padLayout as on the live page), read when asked, so that a guide plays a
      chord on the pads it lights.
+   - For a page built round the reader's own Exquis (the Tonnetz game, docs/tonnetz.html):
+     GuideExquis.connect(on): the notes played from the keyboard on or off, and when on its layout read once
+     (readLayout); no lights, so nothing goes to the keyboard as notes are played (a promise; the browser may ask).
+     readLayout(): the key read from the keyboard for a moment (Developer Mode on its other buttons), until its
+     Snapshot gives the pads' notes, then left. keyOn(on): the page's key on the keyboard's scale display, held
+     while on. transpose(n): the keyboard heard n half steps higher than it plays (the panel's, panel_host.js
+     setTranspose). attach(el, slot): an element of the page's in the panel (slot below-bar by default). onKeyboard(listener):
+     listener(state) with the link's state (exquis_link.js state()) now and after each change.
+     onDeviceLayout(listener): listener(found, notes) with the keyboard's note on each pad while the key is on, and
+     found = deviceLayout(notes), or null when they stop. onPlayed(listener): the notes played on a keyboard go to
+     the listener, listener(notes, struck), and are neither sounded nor shown here: the page sounds and lights them.
+     mark(midis): notes kept lit on the keyboard beside the notes sounding (the note a question asks from), [] for
+     none. place(set): the on-screen pads laid out as the reader's keyboard ({pads: "tonnetz" or "exquis", base: pad
+     0's MIDI note}), not stored, the guide no longer placing pad 0 by the key; null: the stored settings back.
+     open(on): the panel opened or closed (kept, as its own buttons keep it).
+     deviceLayout(notes): {pads, low} for the device's notes on its 61 pads (pad 0 first) when one of the two note
+     layouts gives them all, the tilted Tonnetz (Theory.PAD_LAYOUTS.tonnetz, the pads as the player sees them,
+     Theory.SEEN_PADS) or the Exquis's own (the same pads turned back, pads.unturn); else null.
+     onGrid({pads, low, seen, steps, note, drawn}): where the keyboard's pads lie on a Tonnetz drawn as the guides
+     draw it (a place [i, j]: i fifths right, j major thirds up-right; note(i, j) its MIDI note; drawn: the places
+     shown). With the tilted Tonnetz the pads are places of the grid, seen pad [a, b] (a steps up-right, b up-left)
+     at [-b, a + b] from pad 0's, which goes where the most pads land on places drawn holding their notes; with the
+     Exquis's own layout, whose shapes are not the grid's, a place is on the keyboard when its note is on a pad.
+     {on(i, j), count, places}: whether a place is on the keyboard, how many of the places drawn are, and the
+     places of its 61 pads (the tilted Tonnetz; none with the Exquis's own layout, or no pad on a place drawn), so
+     that the page can draw enough of the grid to hold them all. steps(layout, a, b):
+     a pad's note above pad 0's (Theory.padNote); seen: Theory.SEEN_PADS. Pure, for the tests.
    The pad settings are the live page's, under the same keys and read and written the same way (`store`, as in
    hearsight/webui/index.html): pad layout, rotation, bottom row, labels, chord triangles, repeated notes. Pad 0:
    the stored one while the live page's "follow the song" is off (a move here is kept for the live page too);
@@ -156,7 +183,7 @@ var GuideExquis = (function () {
 
   // What is shown, kept while the component loads: the key, the chord struck with its notes, the chord pointed at
   // (lit: the notes of it filled now, all of them when null)
-  const shown = { key: null, chord: null, pointed: null, lit: null };
+  const shown = { key: null, chord: null, pointed: null, lit: null, marked: [] };
   let pads = null, layout = null, panel = null, button = null, what = null, placedFor = null, grip = null;
 
   // The notes on the pads as they sound, from the onsets the sound plays them at (GuideSound.onsets: {midi, at,
@@ -252,10 +279,14 @@ var GuideExquis = (function () {
   // keyboard may make none of its own: an Exquis doesn't), the notes held are shown as one chord, named, until the
   // next; and the page hears them (the event "guide-keyboard" on the document, detail {notes, struck, name, root,
   // shape, pcs}: the Start page lights them on its drawing)
+  const takers = [];
   function played(notes, struck) {
-    if (struck !== null && typeof GuideSound !== "undefined") GuideSound.strike([struck], 1.6);
     const said = nameNotes(notes);
-    if (notes.length) show({ name: said.name, root: said.root, pcs: said.pcs, notes }, null, {});
+    if (takers.length) for (const f of takers) f(notes, struck);   // the page sounds and shows them
+    else {
+      if (struck !== null && typeof GuideSound !== "undefined") GuideSound.strike([struck], 1.6);
+      if (notes.length) show({ name: said.name, root: said.root, pcs: said.pcs, notes }, null, {});
+    }
     if (typeof CustomEvent === "function")
       document.dispatchEvent(new CustomEvent("guide-keyboard", { detail: { notes, struck, ...said } }));
   }
@@ -273,28 +304,131 @@ var GuideExquis = (function () {
   const deviceListeners = [];
   function onDeviceKey(listener) { deviceListeners.push(listener); }
 
-  function hand(to, key, chord, pointed, on, levels) {
+  function hand(to, key, chord, pointed, on, levels, marked) {
     if (key) to.key = { tonic: key.tonic, scale: key.scale, altered: [], names: key.names, label: key.label };
     const plain = (c) => (c ? { name: c.name, root: c.root, pcs: c.pcs } : null), notes = chord ? on || chord.notes : [];
     to.chord = plain(chord);
     to.pointed = plain(pointed);
     to.held = { levels: levels || new Map(notes.map((n) => [n, 1])), hands: new Map(), byHand: false };
-    to.sounding = notes;
+    to.sounding = marked && marked.length ? [...new Set([...notes, ...marked])] : notes;
     to.draw();
   }
   function render() {
     if (!pads) return;
     const { key, chord, pointed } = shown;
     // Following the song on the live page: here pad 0 goes on this key's tonic under the page's notes, once per key
-    if (key && layout.auto && placedFor !== key.tonic) {
+    if (key && layout.auto && !placed && placedFor !== key.tonic) {
       placedFor = key.tonic;
       pads.view.setBase(baseFor(key.tonic, +document.body.dataset.gxLow || LOW));
     }
-    hand(pads, key, chord, pointed, shown.lit, chord ? fillLevels() : null);
+    hand(pads, key, chord, pointed, shown.lit, chord ? fillLevels() : null, shown.marked);
     if (fading && chord) frame();
     what.textContent = what.title = [key && key.label, chord && chord.name, pointed && t("pointing at {name}", { name: pointed.name })].filter(Boolean).join(" · ");
     clearBar();
   }
+
+  // ---------------------------------------------------------------- the reader's own Exquis (the Tonnetz game)
+  // The device's pads as the player sees them in each note layout: the tilted Tonnetz held turned (Theory.SEEN_PADS),
+  // the Exquis's own held straight (the same pads turned back: pads.unturn, (a, b) to (-b, a + b))
+  const unturn = ([a, b]) => [-b, a + b];
+  function deviceLayout(notes, seen, steps) {
+    if (!notes || !seen || notes.length !== seen.length) return null;
+    for (const pads of ["tonnetz", "exquis"]) {
+      const at = pads === "tonnetz" ? seen : seen.map(unturn);
+      if (at.every(([a, b], k) => notes[k] === notes[0] + steps(pads, a, b))) return { pads, low: notes[0] };
+    }
+    return null;
+  }
+  function onGrid({ pads, low, seen, steps, note, drawn }) {
+    if (pads === "exquis") {
+      const held = new Set(seen.map(unturn).map(([a, b]) => low + steps("exquis", a, b)));
+      const on = (i, j) => held.has(note(i, j));
+      return { on, count: drawn.filter(([i, j]) => on(i, j)).length, places: [] };
+    }
+    // each pad's place from pad 0's, and its note; pad 0 where the most pads fall on places drawn holding their notes
+    const from = seen.map(([a, b]) => [-b, a + b, low + steps("tonnetz", a, b)]);
+    const votes = new Map();
+    for (const [i, j] of drawn) for (const [di, dj, m] of from) {
+      if (note(i, j) !== m) continue;
+      const k = (i - di) + "," + (j - dj);
+      votes.set(k, (votes.get(k) || 0) + 1);
+    }
+    let best = null, most = 0;
+    for (const [k, n] of votes) if (n > most) { most = n; best = k; }
+    const [i0, j0] = best ? best.split(",").map(Number) : [0, 0];
+    const list = best ? from.map(([di, dj]) => [i0 + di, j0 + dj]) : [], places = new Set(list.map((p) => p.join()));
+    return { on: (i, j) => places.has(i + "," + j), count: most, places: list };
+  }
+  const kbListeners = [], layoutListeners = [];
+  let kbState = null;
+  function onKeyboard(listener) { kbListeners.push(listener); if (kbState) listener(kbState); }
+  function onDeviceLayout(listener) { layoutListeners.push(listener); }
+  function onPlayed(listener) { takers.push(listener); }
+  function mark(midis) {
+    const next = [...(midis || [])];
+    if (next.join() === shown.marked.join()) return;
+    shown.marked = next;
+    render();
+  }
+  // The on-screen pads as the reader's keyboard: its layout and pad 0, kept apart from the stored settings
+  let placed = null;
+  function place(set) {
+    placed = set && set.pads ? { pads: set.pads, base: set.base } : null;
+    if (pads) placeNow();
+  }
+  function placeNow() {
+    if (!pads.view || !pads.view.setBase) return;   // the piano: nothing to place
+    if (placed) {
+      Object.assign(layout, { pads: placed.pads, bottom: 6, auto: false });   // the device's 61 pads: a bottom row of 6
+      pads.view.setBase(placed.base);
+    } else {
+      Object.assign(layout, { pads: store.get("padLayout", "exquis"), bottom: store.get("bottom", 6), auto: store.get("baseAuto", true) });
+      if (!layout.auto) pads.view.setBase(store.get("base", 48));
+      placedFor = null;
+    }
+    render();
+  }
+  // The notes played from the keyboard, and its layout read once: nothing is sent to it for each note (no lights),
+  // and its Developer Mode is entered only for the read, then left (keyOn holds it for the key display)
+  async function connect(on) {
+    const link = pads && pads.keyboard;
+    if (!link) return false;
+    await link.hear(on);
+    if (on) await readLayout();
+    return true;
+  }
+  // The keyboard's note on each pad, read once: its key read for a moment ("key from my Exquis", which sends nothing
+  // of the page's), until its Snapshot comes or READ_MS pass, then switched off again; nothing when a key switch is
+  // already on (the layout comes with it)
+  const READ_MS = 4000;
+  let reading = false;   // the keyboard's key read only for its layout: not handed to the page as its key
+  async function readLayout() {
+    const link = pads && pads.keyboard;
+    if (!link || link.state().key.on) return false;
+    let got = null;
+    const came = new Promise((done) => { got = (found, notes) => { if (notes) done(); }; layoutListeners.push(got); setTimeout(done, READ_MS); });
+    reading = true;
+    await link.key("exquis");
+    await came;
+    layoutListeners.splice(layoutListeners.indexOf(got), 1);
+    if (link.state().key.dir === "exquis") await link.key(false);
+    reading = false;
+    return true;
+  }
+  // The page's key on the keyboard's own scale display, held while on (Developer Mode on its other buttons only)
+  async function keyOn(on) {
+    const link = pads && pads.keyboard;
+    if (!link) return false;
+    await link.key(on ? "page" : false);
+    return true;
+  }
+  // The keyboard heard n half steps higher than it plays (the panel's transpose)
+  let moved = 0;
+  function transpose(n) { moved = n; if (pads && pads.transpose) pads.transpose(n); }
+  // An element of the page's in the panel, under its buttons (slot below-bar) or another slot
+  const extras = [];
+  function attach(el, slot = "below-bar") { el.slot = slot; extras.push(el); if (pads) pads.append(el); }
+  function open(on) { if (panel) setOpen(!!on, true); }
 
   // ---------------------------------------------------------------- loading the component
   async function component() {
@@ -517,20 +651,28 @@ var GuideExquis = (function () {
     // The piano starts, unless the reader chose, on the C under the lowest note the page plays (its bass in view)
     const low = +document.body.dataset.gxLow || LOW, pianoFrom = low - (((low % OCTAVE) + OCTAVE) % OCTAVE);
     const own = { get: (k, d) => store.get(k, k === "pianoFrom" ? pianoFrom : d),
-                  set: (k, v) => { if (k !== "base" || !layout.auto) store.set(k, v); } };
+                  set: (k, v) => { if (k !== "base" || !layout.auto && !placed) store.set(k, v); } };
     pads = document.createElement("instrument-panel");
     Object.assign(pads, { store: own, settings: layout, follow: false, link: LINK });
     panel.querySelector(".gx-view").append(pads);
     nameIt();
     // Another instrument chosen in the panel: its name on the button, and on the Exquis pad 0 placed again by the key
-    pads.addEventListener("instrument-change", () => { nameIt(); placedFor = null; render(); applySize(); });
+    pads.addEventListener("instrument-change", () => { nameIt(); placedFor = null; if (placed) placeNow(); render(); applySize(); });
     what = document.createElement("p");
     what.className = "gx-what";
     what.slot = "caption";   // under the view's heading
     pads.append(what);
     sayKeyboard();
     pads.onNotes(played);
-    pads.onDeviceKey((k) => { if (k) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
+    for (const el of extras) pads.append(el);
+    if (moved && pads.transpose) pads.transpose(moved);
+    pads.onKeyboard((st) => { kbState = st; for (const f of kbListeners) f(st); });
+    pads.onLayout((notes) => {
+      const found = typeof Theory !== "undefined" ? deviceLayout(notes, Theory.SEEN_PADS, Theory.padNote) : null;
+      for (const f of layoutListeners) f(found, notes);
+    });
+    if (placed) placeNow();
+    pads.onDeviceKey((k) => { if (k && !reading) for (const f of deviceListeners) f(chooserKey(k), k); });   // none: the last stays
     panel.querySelector(".gx-close").onclick = () => { setOpen(false, true); button.focus(); };
     button.onclick = () => { setOpen(true, true); panel.querySelector(".gx-close").focus(); };
     // open at first from a card's width, unless the page asks for it closed (<body data-gx-closed>: Start, whose stage
@@ -582,6 +724,7 @@ var GuideExquis = (function () {
     else start();
   }
 
-  return { show, hand, lightSteps, lit, nameNotes, onDeviceKey, chooserKey, LINK, COMPONENT, baseFor, padLayout, placeOf, limits, fitSize, keptSizes };
+  return { show, hand, lightSteps, lit, nameNotes, onDeviceKey, chooserKey, LINK, COMPONENT, baseFor, padLayout, placeOf, limits, fitSize, keptSizes,
+    connect, keyOn, readLayout, transpose, attach, onKeyboard, onDeviceLayout, onPlayed, mark, place, open, deviceLayout, onGrid };
 })();
 if (typeof module !== "undefined") module.exports = GuideExquis;
