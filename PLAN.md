@@ -2423,6 +2423,12 @@ Fixed on the way (each with a test in `scripts/sketch_sections.test.mjs` that fa
 the place of the kept sections; Undo filled one section with another's chords, and a section removed was gone for good; one
 chord that the waiting rules do not read (a sus chord) emptied What waits.
 
+**Tried on real progressions.** `scripts/sketch_songs.py` types the private songs' sections into the page's logic and reads
+What to try at every chord inside them: does another song go where the page points, and more often than to any chord of the
+key? The songs set aside are not read, and the results stay in the private notes. A floor, not a verdict on the
+sound: the charts are few, and nobody has listened. C Am shows what to look at first: What to try has no F after it, as the
+steps that follow a chord come from the waiting rules (what settles, prolongs or waits) and vi to IV is none of these.
+
 **Next, in order.** Each step is heard before the next one starts.
 
 1. *The by-ear pass* ("Tests the user still has to do by ear"). The lengths of the added chords, the pivot chosen and the
