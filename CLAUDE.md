@@ -20,6 +20,12 @@ Tools to learn music composition. Every change should serve one of these:
   (P, L, R) builds the grid and stays in the theory pages: do not lead an explanation or a suggestion with it.
 - **The degree beside the name.** A chord or a note shown as part of a pattern or a reason carries its degree: G (V) to C (I),
   B (7) to C (1). The patterns that repeat are in degrees, whatever the key; a name alone, or a numeral alone, is half of it.
+- **One rule for names.** A note or a chord is written by its degree in the key, never by hand and never by where it goes: a
+  note of the scale on the letter of its degree, a note outside it on its degree above the tonic, ♭ but for ♯4; a chord's root
+  on the letter of its numeral (D♭7, ♭II7; F♯7, ♯IV7, in C), a diminished chord outside the scale being the degree below raised
+  (C♯°, ♯i°, not D♭°), its other notes on the letters up from its root (E G♯ B D for E7). In the code: `scales.spell`,
+  `theory.chord_degree`, `shapes.names_in` or `moves.spelled`; on a page `Theory.nameIn` and `Theory.namesIn`, or
+  `Theory.chordNames`, not `names[root]` with a quality after it. What of it is proved: `docs/proofs.html`.
 - **Cite the work built on** (books, papers, with pages), in the code where the rule lives and in the
   guide that shows it.
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.
@@ -181,7 +187,7 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1206 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1214 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules

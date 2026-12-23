@@ -1,7 +1,7 @@
 /* Chords of any shape, footprints, mirrors, torus, and octatonics (shapes.py, triads.py).
    Re-exported by theory.js. */
 
-import { KINDS, N, SHARPS, TABLES, between, degreeIn, padNote, reflect, signs, up } from "./theory_tables.js";
+import { KINDS, N, SHARPS, TABLES, between, chordDegree, padNote, reflect, signs, up } from "./theory_tables.js";
 import { AUGMENTED, TRIAD_CHORDS, chordNotes, cycle, flip, held, largestApart, sameChord, stepsApart, voices } from "./theory_triads.js";
 import { borrowingNotes, mode } from "./theory_modes.js";
 
@@ -222,11 +222,36 @@ export function sevenths(name) {
 // A chord read in the mode on `tonic`: its numeral and how far it is borrowed (shapes.key_chord)
 /** @param {Shaped} c  @param {number} tonic  @param {string} name  @returns {KeyChord} */
 export function keyChord(c, tonic, name) {
-  const scale = mode(name).steps.map((d) => up(tonic, d)), [s, number] = degreeIn(c[0], tonic, scale);
+  const scale = mode(name).steps.map((d) => up(tonic, d)), [s, number] = chordDegree(c[0], c[1], tonic, scale);
   const n = signs(s) + TABLES.roman[number - 1], kind = TABLES.shapeTables.kind[c[1]];
   return { chord: c, numeral: (kind === "min" || kind === "dim" ? n.toLowerCase() : n) + TABLES.shapeTables.suffix[c[1]],
     borrowed: borrowingNotes(shapeNotes(c), tonic, name) };
 }
+// A note on the letter `degree` (1 to 7) steps up from the letter of the note named `base`, with ♭ or ♯; null where that
+// needs C♭, F♭, E♯, B♯ or a double sign (scales.degree_name; the letters are those of 12 notes to the octave)
+const NATURAL = TABLES.variations.letters, LETTERS = "CDEFGAB", RARE = ["C♭", "F♭", "E♯", "B♯"];
+/** @param {number} pc  @param {string} base  @param {number} degree  @returns {string | null} */
+export function degreeName(pc, base, degree) {
+  const letter = LETTERS[(LETTERS.indexOf(base[0]) + degree - 1) % LETTERS.length], natural = NATURAL[letter];
+  const name = pc === natural ? letter : pc === up(natural, 1) ? letter + "♯" : pc === up(natural, -1) ? letter + "♭" : null;
+  return name && RARE.includes(name) ? null : name;
+}
+// The key's `names` of the 12 notes as a chord of the key writes them: its root on the letter of its degree (chordDegree:
+// C♯°, not D♭°, in C), its other notes on their letters up from the root's (E G♯ B D for E7 in C), the key's name where
+// the letter has none (moves.chord_names, scales.root_names)
+/** @param {Shaped} c  @param {number} tonic  @param {number[]} scale  @param {string[]} names  @returns {string[]} */
+export function chordNames([root, quality], tonic, scale, names) {
+  const out = [...names], q = TABLES.qualities[quality];
+  out[root] = degreeName(root, names[tonic], chordDegree(root, quality, tonic, scale)[1]) || names[root];
+  q.tones.forEach((d, i) => { const note = up(root, d);
+    if (note !== root) out[note] = degreeName(note, out[root], q.letters[i] + 1) || names[note]; });
+  return out;
+}
+// `chordNames` in the mode on `tonic` (shapes.names_in), and the chord's own name with them: C♯°7
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @param {string[]} names */
+export const namesIn = (c, tonic, name, names) => chordNames(c, tonic, mode(name).steps.map((d) => up(tonic, d)), names);
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @param {string[]} names */
+export const nameIn = (c, tonic, name, names) => shapeName(c, namesIn(c, tonic, name, names));
 // The mode's seven sevenths on `tonic` with their numerals: in C major Cmaj7 Imaj7 ... Bø7 viiø7 (shapes.key_sevenths)
 /** @param {number} tonic  @param {string} name  @returns {KeyChord[]} */
 export const keySevenths = (tonic, name) => sevenths(name).map(([d, s]) => keyChord([up(tonic, d), s], tonic, name));

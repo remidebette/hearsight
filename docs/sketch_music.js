@@ -227,7 +227,9 @@ function sketchMusic(T) {
   const keyOf = (st) => ({ ...T.key(st.tonic, modeOf(st)), mode: modeOf(st) });
   // The major home the steps of another progression count from: the key's tonic, or the relative major of a minor key
   const majorHome = (st) => (st.minor ? T.up(st.tonic, -VT.degrees.minorHome) : st.tonic);
-  const nameOf = (key, c) => T.shapeName([c.root, c.q], key.names) + (c.bass === null ? "" : "/" + key.names[c.bass]);
+  // The key's names as the chord writes its notes (Theory.chordNames): C♯°7, not D♭°7, in C; E G♯ B D for E7
+  const namesOf = (key, c) => T.chordNames([c.root, c.q], key.tonic, key.scale, key.names);
+  const nameOf = (key, c) => { const ns = namesOf(key, c); return T.shapeName([c.root, c.q], ns) + (c.bass === null ? "" : "/" + ns[c.bass]); };
   function numeralOf(key, c) {
     let base;
     if (T.SHAPES.includes(c.q)) base = T.keyChord([c.root, c.q], key.tonic, key.mode).numeral;
@@ -236,7 +238,10 @@ function sketchMusic(T) {
       const k = triadIn(c.q);
       base = (k ? T.numeral(c.root, k, key.tonic, key.scale) : T.degree(c.root, key.tonic, key.scale)) + ` (${c.q})`;
     }
-    return base + (c.bass === null ? "" : "/" + T.degree(c.bass, key.tonic, key.scale));
+    if (c.bass === null) return base;
+    // the bass on the letter the chord writes it on, III7/♯5: read on C, so that the key's own spelling changes nothing
+    const onC = { ...T.key(0, key.mode), mode: key.mode }, from = (p) => T.between(key.tonic, p);
+    return base + "/" + degreeOf(onC, namesOf(onC, { ...c, root: from(c.root) })[from(c.bass)]);
   }
   // The degree beside each name: the pattern is in the degrees, whatever the key. A chord with its numeral, "G (V)"; chords
   // with theirs, "F G (IV V)"; a note, from its name in the key, with its number above the home note, "B (7)", spelled as
@@ -362,10 +367,10 @@ function sketchMusic(T) {
   }
   function junction(key, a, b) {
     const d = T.between(a.root, b.root), xs = notesOf(a), ys = notesOf(b);
-    const names = (ps) => ps.map((p) => key.names[p]);
+    const na = namesOf(key, a), nb = namesOf(key, b);   // each note as its own chord writes it, a held one as the first
     return { from: nameOf(key, a), to: nameOf(key, b), distance: d, move: T.TABLES.moves[d], strong: T.strong(a.root, b.root),
-      name: moveName(key, a, b), held: names(xs.filter((p) => ys.includes(p))),
-      voices: T.voices(xs, ys).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) };
+      name: moveName(key, a, b), held: xs.filter((p) => ys.includes(p)).map((p) => na[p]),
+      voices: T.voices(xs, ys).map((v) => ({ from: na[v.from], to: nb[v.to], steps: v.steps, up: v.up })) };
   }
   // A junction's notes in words, each with its degree: "C (1) E (3) held; G (5) up to A (6)"
   function noteWords(key, j) {
@@ -546,7 +551,7 @@ function sketchMusic(T) {
   const CLOCKS = Object.keys(T.TABLES.waiting.clocks).map(Number);   // 12, 19, 31
   const clockOf = (n) => T.TABLES.waiting.clocks[String(n)];
   const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
-  const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
+  const waitChord = (key, c) => T.waitChordOf(namesOf(key, c)[c.root], Q[c.q].tones);
   const CLOCK = T.TABLES.clock;   // the note clock the sketch's chords are written on
   const fromWait = (w) => chord(T.clockNote(w.place, clockOf(CLOCK)), T.waitQuality(w));   // a sketch's chord, one bar
   // A step of the ring: "cadence" (into the tonic by V/X, vii°/X or a tritone substitute), "settles", "holds", "on"
@@ -601,9 +606,9 @@ function sketchMusic(T) {
   // The line the guide tones draw under the loop: each chord's (Theory.guideTones; every note of a chord the shapes do
   // not list), and how they move to the next chord's, the last to the first's (Theory.voices)
   function guideLine(st) {
-    const key = keyOf(st), g = st.chords.map(guidesOf), n = g.length;
-    return st.chords.map((c, i) => ({ name: nameOf(key, c), numeral: numeralOf(key, c), guides: g[i].map((p) => key.names[p]), degrees: g[i].map((p) => degreeOf(key, key.names[p])),
-      voices: T.voices(g[i], g[(i + 1) % n]).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) }));
+    const key = keyOf(st), g = st.chords.map(guidesOf), ns = st.chords.map((c) => namesOf(key, c)), n = g.length;
+    return st.chords.map((c, i) => ({ name: nameOf(key, c), numeral: numeralOf(key, c), guides: g[i].map((p) => ns[i][p]), degrees: g[i].map((p) => degreeOf(key, ns[i][p])),
+      voices: T.voices(g[i], g[(i + 1) % n]).map((v) => ({ from: ns[i][v.from], to: ns[(i + 1) % n][v.to], steps: v.steps, up: v.up })) }));
   }
   // The guide tones to play, each chord's root low under them, every tone near the ones before
   const guideMidis = (chords) => voiceLedMidis(chords.map((c) => ({ ...c, bass: null })), guidesOf);

@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1200 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1214 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -675,7 +675,8 @@ parts), `guide_page_test.py`, the Vitest tests under `npm_test.py`.
 - **Spelling**: flats or sharps from the nearest key signature; every note outside it as its degree above
   the tonic (`scales.spell`): the raised 7th of a minor key is a 7th (F♯ in G minor), raised 3rd and 6th are
   naturals, borrowed notes flat degrees, the raised 4th ♯4, the blues scale's ♭5, a half step above the tonic
-  ♯1 in major and ♭2 in minor; a slash chord's bass as the chord tone it is (Emaj7/D♯).
+  ♯1 in major and ♭2 in minor; a slash chord's bass as the chord tone it is (Emaj7/D♯). A chord's root is on the letter
+  of its numeral's degree (`KeyTracker.names_for`): D♭7 (♭II7) but C♯dim (♯i°) in C.
 - **The chord in the key**: each pad shows its degree (*Labels*: names and degrees by default), the chord its
   Roman numeral (`hearsight/theory.py`); a chord leaving the scale gets its reason (the minor key's dominant,
   borrowed, Neapolitan, diminished passing, "probably V of x" since the next chord is unknown live).
@@ -2732,15 +2733,17 @@ bass, or a step into the next root.
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are
 named and left out.
 
-**Open: how a chord outside the key is written.** The site's rule is by degree, whatever the chord goes to: a note of the scale on the letter of
-its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its degree above the tonic, ♭ but for ♯4 (Python
-only; `docs/proofs.html`, "Proved, tested, or neither"). On Moves a chord's root follows its numeral's degree, and a diminished chord a flat degree up is
-the degree below raised: C♯° (♯i°), not D♭° (♭ii°) (`moves.spelled`). Two things are left.
-- The tabs disagree on those diminished chords: the sketchpad and Jazz (`shapes.key_chord`, `nameOf`) say D♭° (♭ii°), E♭° (♭iii°), A♭° (♭vi°) and
-  B♭° (♭vii°) in C where Moves says C♯°, D♯°, G♯° and A♯°. To do: the Moves rule in all three.
-- The tritone substitute before F in C is F♯7 (♯IV7) by the rule, on every tab. By what it does, a half step above F, it would be G♭7 (♭V7).
-  Naming by what a chord does would be a new rule for the whole site, not for the sketchpad alone: to be decided. What waits already tells the
-  two apart, on the line of fifths (`waiting.name`), and loses it when the chord becomes one of the sketch (`fromWait`).
+**How a chord outside the key is written.** One rule on every tab, by degree, whatever the chord goes to; it is in CLAUDE.md, "One rule for names".
+A note of the scale is on the letter of its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its
+degree above the tonic, ♭ but for ♯4. A chord's root is on the letter of its numeral's degree (`theory.chord_degree`, `scales.root_names`), a
+diminished chord a flat degree up being the degree below raised: C♯° (♯i°), not D♭° (♭ii°), but E♭° (♭iii°) in C minor, whose scale holds E♭. Its other
+notes go up by letters from the root's: E G♯ B D for E7 in C, though G♯ alone is A♭ there (`moves.chord_names`, `shapes.names_in`; in the browser
+`chordNames`, `namesIn`, `nameIn`). Moves, Jazz, Blues, Sevenths, Keys, Math fun, the sketchpad, the trees and the live tools all follow it; what
+waits reads the root by that name. `scripts/theory_props_test.py` compares Moves' names and numerals with the others' for every shape on every
+degree of the 12 major keys. The rule for the roots and the notes outside the scale is in Python only (`docs/proofs.html`, "Proved, tested, or neither").
+
+Left as a possible choice for the whole site: naming by what a chord does. The tritone substitute before F in C is F♯7 (♯IV7) by the rule; by its half
+step down to F it would be G♭7 (♭V7).
 
 ### The Tonnetz game (`docs/tonnetz.html`)
 

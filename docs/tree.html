@@ -228,7 +228,9 @@ function treeMusic(T) {
   const midisOf = (c) => [VOICE.bass + (c.bass === null ? c.root : c.bass), ...tonesOf(c).map((p) => VOICE.upper + T.between(VOICE.from, p))];
   const modeOf = (st) => (st.minor ? "minor" : "major");
   const keyOf = (st) => ({ ...T.key(st.tonic, modeOf(st)), mode: modeOf(st) });
-  const nameOf = (key, c) => T.shapeName([c.root, c.q], key.names) + (c.bass === null ? "" : "/" + key.names[c.bass]);
+  // The key's names as the chord writes its notes (Theory.chordNames): C♯°7, not D♭°7, in C
+  const namesOf = (key, c) => T.chordNames([c.root, c.q], key.tonic, key.scale, key.names);
+  const nameOf = (key, c) => { const ns = namesOf(key, c); return T.shapeName([c.root, c.q], ns) + (c.bass === null ? "" : "/" + ns[c.bass]); };
   // A chord's numeral in the key: theory.js's for the shapes it lists, else its root's degree and its quality
   const numeralOf = (key, c) => (T.SHAPES.includes(c.q) ? T.keyChord([c.root, c.q], key.tonic, key.mode).numeral
     : T.degree(c.root, key.tonic, key.scale) + ` (${c.q})`);
@@ -292,7 +294,7 @@ function treeMusic(T) {
   // ---- the trees: each chord read on the chain of fifths from its name in the key (C♯ and D♭ two places), on 12 notes
   const CLOCK = T.TABLES.waiting.clocks["12"];
   const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
-  const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
+  const waitChord = (key, c) => T.waitChordOf(namesOf(key, c)[c.root], Q[c.q].tones);
   const COSTS = T.TABLES.harmonyTree.costs;
   // The readings (the 3 cheapest trees), the strengths, the cheapest tree with the rhythm switched the other way
   // (other: to say when the rhythm changed it), and the chords not read

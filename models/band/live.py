@@ -944,17 +944,19 @@ class Display:
         parsed = parse(label)
         if parsed is None or not self.key.key:
             return ""
-        # ours, or as shown for a quality we have no name for (m(maj7): a minor chord to the numeral, i(maj7))
-        quality = self.ext_name if label == self.shown and self.ext_name else \
-            LABEL_QUALITY.get(parsed[1], LABEL_SHOWN.get(parsed[1], parsed[1]))
         assert self.key.choice is not None  # set with the key (KeyTracker._commit)
-        return theory.numeral(parsed[0], quality, PitchClass(int(self.key.choice[0])), self.key.scale)
+        return theory.numeral(parsed[0], self.quality_read(label, parsed[1]), PitchClass(int(self.key.choice[0])), self.key.scale)
+
+    def quality_read(self, label: str, quality: str) -> str:
+        """The quality ours, or as shown for one we have no name for (m(maj7): a minor chord to the numeral, i(maj7))."""
+        return self.ext_name if label == self.shown and self.ext_name else LABEL_QUALITY.get(quality, LABEL_SHOWN.get(quality, quality))
 
     def pretty(self, label: str) -> str:
         parsed = parse(label)
         if parsed is None:
             return "N.C."
-        return self.names()[parsed[0]] + cast(str, self.quality_shown(label))  # a str: the label parses
+        names = self.key.names_for(parsed[0], self.quality_read(label, parsed[1]))   # as its degree says: C♯dim (♯i°) in C
+        return names[parsed[0]] + cast(str, self.quality_shown(label))  # a str: the label parses
 
     def on_beat(self, t: float, downbeat: bool, prev_t: float | None, now: float | None = None) -> None:
         # The chord decided now is the one of the beat that just ended ([prev_t, t)), so it is

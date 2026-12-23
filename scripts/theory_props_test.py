@@ -558,6 +558,8 @@ def theory_props():
     for q in QUALITIES:
         minor_third = 3 in TONES[q] and 4 not in TONES[q]
         for off, base in enumerate(theory.NUMERALS):
+            if q in theory.DIMINISHED and base.startswith("♭"):   # named by the degree below, raised: ♯i°, not ♭ii°
+                base = "♯" + theory.NUMERALS[off - 1]
             head = theory.numeral(off, q, 0)[:len(base)]
             if head != (base.lower() if minor_third else base):
                 bad[(q, off)] = theory.numeral(off, q, 0)
@@ -2424,6 +2426,26 @@ def moves_props():
             bad[text] = "notes given for a quality no table holds"
     report("a chord name's notes under the spellings charts use (M7, M9, 7(#9)), none where no table holds them", bad,
            len(spelt) * 12 + 3)
+    # The one rule of writing a chord: what Moves writes in a major key is what every other tab writes (names_in, from
+    # the key's names as the pages hold them), for every shape on every degree
+    bad, n = {}, 0
+    for t, home in enumerate(moves.KEYS):
+        tonic = PitchClass(t)
+        key = scales.spell((), tonic in FLAT_MAJOR and home != "F♯", SHARP_NAMES, FLAT_NAMES, tonic, tonic)  # F♯: G♭ elsewhere
+        for d, q in itertools.product(range(12), shapes.SHAPES):
+            n += 1
+            c, m = shapes.Chord(up(tonic, Interval(d)), q), moves.Chord(Interval(d), q)
+            own = shapes.names_in(c, tonic, "major", key)
+            if {p: own[p] for p in shapes.notes(c)} != moves.note_names(home, m) or shapes.key_chord(c, tonic, "major").numeral != moves.numeral(m):
+                bad[(home, d, q)] = (own, moves.note_names(home, m), shapes.key_chord(c, tonic, "major").numeral, moves.numeral(m))
+    report("a chord's notes and numeral are written the same on every tab: Moves' (moves.note_names, numeral) and the "
+           "others' (shapes.names_in, key_chord)", bad, n)
+    wrong = {(q, d): got for q, d, want in (("dim7", 1, "C♯"), ("dim", 3, "D♯"), ("m7♭5", 3, "E♭"), ("7", 1, "D♭"), ("7", 6, "F♯"))
+             if (got := shapes.names_in(shapes.Chord(PitchClass(d), q), PitchClass(0), "major",
+                                        scales.spell((), False, SHARP_NAMES, FLAT_NAMES, PitchClass(0), PitchClass(0)))[d]) != want}
+    in_scale = shapes.names_in(shapes.Chord(PitchClass(3), "dim7"), PitchClass(0), "minor", list(FLAT_NAMES))[3]
+    report("a diminished chord outside the scale is the degree below raised (C♯°7, D♯° in C), one on the scale keeps its "
+           "degree (E♭°7 in C minor), as does a half-diminished one", wrong if in_scale == "E♭" else {**wrong, "E♭°7": in_scale}, 6)
     sharp_nine = moves.note_names("C", moves.Chord(Interval(0), "7♯9"))
     report("the raised ninth is written on the ninth's letter (C7♯9: D♯ beside E, five letters for five notes)",
            {} if sharp_nine.get(PitchClass(3)) == "D♯" and len(set(moves.letter_steps("7♯9"))) == 5 else {"C7♯9": sharp_nine}, 1)

@@ -166,7 +166,7 @@ TheoryPages.run(function (g) {
     const bars = Theory.bluesBars(f, tonic).map((bar) => bar.map((c) => {
       const foot = place(c, tonic, prefer);
       prefer = foot.at;
-      return { chord: c, name: Theory.shapeName(c, names), numeral: Theory.keyChord(c, tonic, "major").numeral, foot };
+      return { chord: c, name: Theory.nameIn(c, tonic, "major", names), numeral: Theory.keyChord(c, tonic, "major").numeral, foot };
     }));
     const all = bars.flat(), used = [...new Set(all.map((c) => c.name))];
     const say = all.every((c) => c.chord[1] === "7") ? t("Every chord is a dominant seventh: {chords}.", { chords: list(used, and) })
@@ -268,7 +268,8 @@ TheoryPages.run(function (g) {
     const foot = place(c, tonic, CENTRE);
     const notes = Theory.blueNotes(c, tonic, scale).map((b) => { const own = foot.notes.find((n) => n.pc === b.note);
       return { note: b.note, name: b.name, role: b.role, at: own ? own.at : nearNote(b.note, tonic, foot.at) }; });
-    const name = Theory.shapeName(c, names), said = (b) => `${names[b.note]} (${b.name})`;
+    const own = Theory.namesIn(c, tonic, "major", names);   // the chord's own spelling of its notes
+    const name = Theory.shapeName(c, own), said = (b) => `${own[b.note]} (${b.name})`;
     const of = (role) => list(notes.filter((b) => b.role === role).map(said), and);
     const has = (role) => notes.some((b) => b.role === role);
     const parts = [has("chord") ? t("the chord's {notes}", { notes: of("chord") }) : "", has("tension") ? t("colour {notes}", { notes: of("tension") }) : "",
@@ -276,7 +277,7 @@ TheoryPages.run(function (g) {
     const third = Theory.up(c[0], 4), blue = notes.find((b) => b.role === "rub" && b.name === "♯9" && Theory.shapeNotes(c).includes(third));
     return { chord: c, name, scale, notes, foot, patch: gridPatch(tonic),
       say: (scale === "blues" ? t("{chord} under the blues scale: {parts}.", { chord: name, parts }) : t("{chord} under the major blues scale: {parts}.", { chord: name, parts })) +
-        (blue ? " " + t("{blue} against {third}: the blue third.", { blue: names[blue.note], third: names[third] }) : "") };
+        (blue ? " " + t("{blue} against {third}: the blue third.", { blue: own[blue.note], third: own[third] }) : "") };
   }
   const bs = { chord: null, scale: "blues", fig: null, playing: -1, over: false };
   // The key the pads show for this figure: the scale on the home note (Theory.keyOfScale)
@@ -297,13 +298,13 @@ TheoryPages.run(function (g) {
     }
     const role = { chord: GuideSite.t("in the chord"), tension: GuideSite.t("colour"), rub: GuideSite.t("rubs") };
     document.getElementById("bs-notes").innerHTML = f.notes.map((b, i) => `<button type="button" data-bs-note="${i}" class="${b.role}${bs.playing === i ? " snd" : ""}">` +
-      `${Util.esc(names[b.note])} <small>${Util.esc(b.name)} · ${role[b.role]}</small></button>`).join("");
+      `${Util.esc(Theory.namesIn(f.chord, g.tonic, "major", names)[b.note])} <small>${Util.esc(b.name)} · ${role[b.role]}</small></button>`).join("");
     document.getElementById("bs-say").textContent = f.say;
   }
   // The chord with one note of the scale on top, its root low, on the pads in the scale's key
   function hearNote(c, note) {
     g.soundBuilt({ notes: [...new Set([...Theory.shapeNotes(c), note])], chord: { chord: c, bass: null }, tonic: c[0],
-      name: `${Theory.shapeName(c, names)} + ${names[note]}` }, bluesKey());
+      name: `${Theory.nameIn(c, g.tonic, "major", names)} + ${names[note]}` }, bluesKey());
   }
   const bsRun = document.getElementById("bs-run"), bsBars = document.getElementById("bs-bars");
   const bsDone = (btn) => () => { bs.playing = -1; bs.over = false; renderBlue(); btn.textContent = btn.dataset.label; };

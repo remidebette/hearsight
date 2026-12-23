@@ -234,21 +234,22 @@ TheoryPages.run(function (g) {
     const and = (a, b) => t("{a} and {b}", { a, b });
     const cs = Theory.progression(p, tonic), feet = [];
     cs.forEach((c, i) => feet.push(place(c, tonic, i ? feet[i - 1].at : CENTRE)));
+    const spelled = cs.map((c) => Theory.namesIn(c, tonic, "major", names));   // each chord's own spelling: C♯°7 (♯i°7)
     const chords = cs.map((c, i) => { const k = Theory.keyChord(c, tonic, "major");
-      return { chord: c, name: Theory.shapeName(c, names), numeral: k.numeral, borrowed: k.borrowed, foot: feet[i], guides: Theory.guideTones(c) }; });
+      return { chord: c, name: Theory.shapeName(c, spelled[i]), numeral: k.numeral, borrowed: k.borrowed, foot: feet[i], guides: Theory.guideTones(c) }; });
     const moves = Theory.progressionSteps(p, tonic).map((x, i) => {
       const down = x.moves.filter((m) => !m.up).length, up = x.moves.length - down;
       const said = { from: chords[i].name, to: chords[i + 1].name,
-        kept: x.kept.length ? t("keeps {notes}", { notes: list(x.kept.map((n) => names[n]), and) }) : t("keeps no note"),
-        voices: voicesText(x.moves, names), steps: x.halfSteps === 1 ? t("1 half step") : t("{count} half steps", { count: x.halfSteps }),
+        kept: x.kept.length ? t("keeps {notes}", { notes: list(x.kept.map((n) => spelled[i][n]), and) }) : t("keeps no note"),
+        voices: voicesText(x.moves, spelled[i], spelled[i + 1]), steps: x.halfSteps === 1 ? t("1 half step") : t("{count} half steps", { count: x.halfSteps }),
         ways: [down ? t("{n} down", { n: down }) : "", up ? t("{n} up", { n: up }) : ""].filter(Boolean).join(", ") };
       return { from: chords[i].name, to: chords[i + 1].name, kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves,
         words: x.moves.length ? t("{from} → {to}: {kept}; {voices}: {steps}, {ways}", said) : t("{from} → {to}: {kept}: {steps}", said) };
     });
     const guideMoves = Theory.guideSteps(p, tonic).map((ms, i) => {
       const a = chords[i], b = chords[i + 1], kept = a.guides.filter((x) => b.guides.includes(x));
-      const said = { from: a.name, to: b.name, a: a.guides.map((x) => names[x]).join(" "), b: b.guides.map((x) => names[x]).join(" "),
-        kept: kept.length ? t("keeps {notes}", { notes: list(kept.map((x) => names[x]), and) }) : t("keeps no note"), voices: voicesText(ms, names) };
+      const said = { from: a.name, to: b.name, a: a.guides.map((x) => spelled[i][x]).join(" "), b: b.guides.map((x) => spelled[i + 1][x]).join(" "),
+        kept: kept.length ? t("keeps {notes}", { notes: list(kept.map((x) => spelled[i][x]), and) }) : t("keeps no note"), voices: voicesText(ms, spelled[i], spelled[i + 1]) };
       return { moves: ms, kept,
         words: ms.length ? t("{from} → {to}, {a} to {b}: {kept}; {voices}", said) : t("{from} → {to}, {a} to {b}: {kept}", said) };
     });
@@ -278,7 +279,7 @@ TheoryPages.run(function (g) {
     drawGrid(document.getElementById("sc-svg"), f.patch, lit, arrows, marks, `${f.name}: ${f.chords.map((c) => c.name).join(" ")}`);
     g.sketchLink("sc-sketch", f.chords.map((c) => c.chord));
     const now = f.chords[sc.step], words = sc.guides ? f.guideMoves : f.moves;
-    const tones = (c) => (sc.guides ? GuideSite.t(", guide tones {notes}", { notes: c.guides.map((x) => names[x]).join(" ") }) : "");
+    const tones = (c) => (sc.guides ? GuideSite.t(", guide tones {notes}", { notes: c.guides.map((x) => Theory.namesIn(c.chord, g.tonic, "major", names)[x]).join(" ") }) : "");
     document.getElementById("sc-say").textContent = sc.own ? GuideSite.t("{chord}: one of the key's seven.", { chord: Theory.shapeName(sc.own, names) })
       : GuideSite.t("{n} of {total}: {chord} ({numeral}).", { n: sc.step + 1, total: f.chords.length, chord: now.name,
         numeral: now.numeral + (now.borrowed ? ", " + borrowWord(now.borrowed) : "") + tones(now) }) + (sc.step ? ` ${words[sc.step - 1].words}.` : "");
@@ -291,8 +292,8 @@ TheoryPages.run(function (g) {
   // A chord as heard: whole, or its root low with its guide tones above (the pianist's left hand), as the switch says
   function hear(c) {
     if (!sc.guides) { sound(chordObj(c), playKey()); return; }
-    const tones = Theory.guideTones(c);
-    g.soundBuilt({ notes: tones, chord: { chord: c, bass: null }, tonic: c[0], name: `${Theory.shapeName(c, names)} (${tones.map((x) => names[x]).join(" ")})` }, playKey());
+    const tones = Theory.guideTones(c), own = Theory.namesIn(c, g.tonic, "major", names);
+    g.soundBuilt({ notes: tones, chord: { chord: c, bass: null }, tonic: c[0], name: `${Theory.shapeName(c, own)} (${tones.map((x) => own[x]).join(" ")})` }, playKey());
   }
   const scFig = document.getElementById("sc-fig"), scPlay = document.getElementById("sc-play");
   const scStep = (i) => { sc.own = null; sc.step = i; renderProgression(); };
@@ -385,10 +386,10 @@ TheoryPages.run(function (g) {
       const chords = r.chart.map((c, i) => {
         const chord = [Theory.up(home, c[0]), c[1]];
         feet.push(place(chord, tonic, i ? feet[i - 1].at : CENTRE));
-        return { chord, name: Theory.shapeName(chord, names), added: r.changed.includes(i), foot: feet[i] };
+        return { chord, name: Theory.nameIn(chord, home, "major", names), added: r.changed.includes(i), foot: feet[i] };
       });
       const nm = (i) => chords[i].name, was = k ? all[k - 1].chart : [];
-      const before = (i) => Theory.shapeName([Theory.up(home, was[i][0]), was[i][1]], names);
+      const before = (i) => Theory.nameIn([Theory.up(home, was[i][0]), was[i][1]], home, "major", names);
       const pairs = () => r.changed.map((i) => `${before(i)} → ${nm(i)}`).join(", ");
       const say = r.id === "triads" ? t("The loop as written: {chords}.", { chords: chords.map((c) => c.name).join(" ") })
         : r.id === "ii-v" ? (r.changed.length ? t("Two-fives put in front: {chords}.", { chords: r.changed.map(nm).join(" ") }) : t("No chord takes a two-five here."))

@@ -635,7 +635,7 @@ from C up to D. E G B♭ D is C9 without its root.</p>
 TheoryPages.run(function (g) {
   const { N, up, between, chord, name, key, sound, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves,
     moveStart, homeMarks } = g;
-  let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
+  let { names, dimNames, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
   // A chord as a screen reader names it, in the page's language: the note `note` and the kind (maj, min, aug or dim7);
   // `again`: a pale repeat of a chord already drawn
   const chordWords = (note, kind, again) => {
@@ -1055,7 +1055,7 @@ TheoryPages.run(function (g) {
   // their middles. Everything in one list back to front (`items`), to be painted in that order. Pure:
   // scripts/guide_page_test.py runs it in Node against triads.torus_note, torus_cell and cycle.
   const TORUS_EYE = 6, TORUS_W = 1.6, TORUS_CUT = 4;
-  function torusFigure(home, chosen, pair, names, turn, tilt, glue) {
+  function torusFigure(home, chosen, pair, names, turn, tilt, glue, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const [A, B] = [Theory.ROUND_MAJOR_THIRDS, Theory.ROUND_MINOR_THIRDS], [a0, b0] = Theory.torusPosition(home.root);
     const noteAt = (a, b) => Theory.torusNote(a0 + a, b0 + b), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -1138,7 +1138,7 @@ TheoryPages.run(function (g) {
     items.sort((x, y) => x.z - y.z);
     // What the cycle is on the ring
     const augName = (b) => names[Theory.AUGMENTED.find(([low]) => Theory.chordNotes(low, "aug").includes(noteAt(0, b)))[0]] + "+";
-    const dimName = (a) => { const xs = [0, 1, 2, 3].map((b) => noteAt(a, b)); return names[Math.min(...xs)] + "°7"; };
+    const dimName = (a) => { const xs = [0, 1, 2, 3].map((b) => noteAt(a, b)); return dims[Math.min(...xs)] + "°7"; };
     const [ca, cb] = Theory.torusCell(chosen.root), rel = (v, base, n) => ((v - base) % n + n) % n;
     const ra = rel(ca, a0, A), rb = rel(cb, b0, B);
     const list = loop.map(label).join(", ");
@@ -1160,7 +1160,7 @@ TheoryPages.run(function (g) {
   function renderTorus() {
     const el = document.getElementById("to-svg");
     if (!el) return;
-    const home = { root: tonic, min: minor }, f = torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue);
+    const home = { root: tonic, min: minor }, f = torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue, dimNames);
     to.now = f;
     const S = 150, C0 = [170, 150], xy = (p) => [Math.round(C0[0] + S * p[0]), Math.round(C0[1] - S * p[1])];
     const cid = (c) => c.root + (c.min ? "min" : "maj"), focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
@@ -1553,12 +1553,12 @@ TheoryPages.run(function (g) {
   // (Theory.OCTA, octaNeighbours: P, R, and from a triad to the diminished seventh chord it shares two notes with), the
   // chords joined to `cur` and, when `prev` is another chord, a shortest way from `prev` to `cur` (Theory.octaPath) and
   // its lines (Theory.octaSteps); chords as [root, kind] (a diminished seventh chord [low, "dim7"]), named with the
-  // key's note names `names`, and what the figure says. Ours, proved in the spec (Octatonic.lean). Pure:
-  // scripts/guide_page_test.py runs it in Node against triads.dim_ring, octa_neighbours, octa_path and octa_steps.
-  function towerFigure(prev, cur, names) {
+  // key's note names `names`, the diminished ones with `dims` (dimNames: C♯°7, not D♭°7, in C), and what the figure says. Ours,
+  // proved in the spec (Octatonic.lean). Pure: scripts/guide_page_test.py runs it in Node against triads.dim_ring, octa_neighbours, octa_path and octa_steps.
+  function towerFigure(prev, cur, names, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const id = (c) => c[0] + c[1], same = (a, b) => a && b && id(a) === id(b);
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const ring = Theory.dimRing().map(([hub, cycle]) => ({ hub: { chord: hub, name: label(hub) },
       cycle: cycle.map((c) => ({ chord: c, name: label(c) })) }));
     const lines = [];
@@ -1588,9 +1588,9 @@ TheoryPages.run(function (g) {
   // the next chord (proved, tonnetz_next_dim_line). The line at the top right is the first one again, and the notes at
   // the right end of each line the left ones again (`again`: drawn pale). Each chord: a triangle's corners or a line's
   // ends. Pure: scripts/guide_page_test.py checks it against triads.TRIADS, dim_region_of and the grid's steps.
-  function towerGrid(names) {
+  function towerGrid(names, dims = names) {
     const across = Theory.DIMINISHED.length, along = Theory.octaNotes(Theory.DIMINISHED[0]).length;
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const notes = [], lines = [], tris = [];
     for (let j = 0; j <= across; j++) {
       for (let i = 0; i <= along; i++) notes.push({ pc: gridNote(0, [j + i, j - i]), at: [j + i, j - i], again: j === across || i === along });
@@ -1615,7 +1615,7 @@ TheoryPages.run(function (g) {
   const octaChord = (c) => (c[1] === "dim7" ? { root: c[0], dim7: true } : chord(c[0], c[1]));
   function renderTower() {
     if (!twFig) return;
-    const svgEl = document.getElementById("tw-svg"), f = towerFigure(twPrev, twCur, names);
+    const svgEl = document.getElementById("tw-svg"), f = towerFigure(twPrev, twCur, names, dimNames);
     twNow = f;
     const C0 = 280, RH = 175, D = 42, at = {};
     const place = (deg, r) => [Math.round(C0 + r * Math.sin(deg * Math.PI / 180)), Math.round(C0 - r * Math.cos(deg * Math.PI / 180))];
@@ -1644,7 +1644,7 @@ TheoryPages.run(function (g) {
     }
     svgEl.innerHTML = out;
     // The Tonnetz: triangles, then the lines of the diminished seventh chords over their sides, then names and notes
-    const g = towerGrid(names), gridEl = document.getElementById("tw-grid"), W = 88, H = 76, M = 30;
+    const g = towerGrid(names, dimNames), gridEl = document.getElementById("tw-grid"), W = 88, H = 76, M = 30;
     const right = Math.max(...g.notes.map((n) => n.at[0])), top = Math.max(...g.notes.map((n) => n.at[1]));
     const bottom = Math.min(...g.notes.map((n) => n.at[1]));
     const ML = M + 34;   // room on the left for the lines' names
@@ -1717,10 +1717,10 @@ TheoryPages.run(function (g) {
   // chord's lit triangle to the far chord's notes. Ours, proved in the spec (Octatonic.lean). Pure:
   // scripts/guide_page_test.py runs it in Node against triads.octatonic, square_faces, edge, far and the grid's steps.
   const PRISM_HUB = 0.46;
-  function prismFigure(chosen, top, names) {
+  function prismFigure(chosen, top, names, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const kind = (c) => (c.min ? "min" : "maj"), start = [chosen.root, kind(chosen)], far = Theory.far(...start);
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const chordOf = (c) => ({ root: c[0], min: c[1] === "min", dim7: c[1] === "dim7", name: label(c) });
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
     const across = (x) => Theory.up(x, Theory.N / 2), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -1777,8 +1777,8 @@ TheoryPages.run(function (g) {
   // outer side faces the eye; the faces back to front. The arrows: each note of the chord to the note across its square.
   // Pure: scripts/guide_page_test.py runs it in Node against triads.square_faces, edge and far.
   const PRISM_Y = 0.5946;
-  function prismSolid(chosen, top, names, turn, tilt) {
-    const f = prismFigure(chosen, top, names), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
+  function prismSolid(chosen, top, names, turn, tilt, dims = names) {
+    const f = prismFigure(chosen, top, names, dims), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
     const [ct, st, cl, sl] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
     const turned = ([x, y, z]) => {
       const x1 = x * ct + z * st, z1 = z * ct - x * st;
@@ -1815,12 +1815,12 @@ TheoryPages.run(function (g) {
   const apFig = document.getElementById("ap-fig");
   const ap = { from: null, chosen: null, now: null, view: "solid", turn: -0.45, tilt: 0.4, lit: null };
   const apId = (c) => c.root + (c.dim7 ? "dim7" : c.min ? "min" : "maj");
-  const apAria = (c, again) => chordWords(names[c.root], c.dim7 ? "dim7" : c.min ? "min" : "maj", again);
+  const apAria = (c, again) => chordWords((c.dim7 ? dimNames : names)[c.root], c.dim7 ? "dim7" : c.min ? "min" : "maj", again);
   const apHead = (sid) => `<defs><marker id="${sid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" ` +
     `orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>`;
   function renderPrism() {
     if (!apFig) return;
-    const top = moveStart(ap), f = prismFigure(ap.chosen || top, top, names);
+    const top = moveStart(ap), f = prismFigure(ap.chosen || top, top, names, dimNames);
     ap.now = f;
     const state = (c) => (apId(c) === apId(f.chord) ? " on" : apId(c) === apId(f.far) ? " nb" : "");
     // Flat: radius R, the ring RIM wide outside it
@@ -1931,7 +1931,7 @@ TheoryPages.run(function (g) {
   function renderPrismSolid() {
     const el = document.getElementById("ap-solid");
     if (!el || el.hasAttribute("hidden")) return;
-    const top = moveStart(ap), f = prismSolid(ap.chosen || top, top, names, ap.turn, ap.tilt);
+    const top = moveStart(ap), f = prismSolid(ap.chosen || top, top, names, ap.turn, ap.tilt, dimNames);
     const R = 92, C0 = 142, S = 2 * C0, NR = 15, xy = (a) => [Math.round(C0 + R * a[0]), Math.round(C0 - R * a[1])];
     const focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
     let back = "", front = "", words = "", axes = "", near = "", far = "";
@@ -3089,7 +3089,7 @@ TheoryPages.run(function (g) {
   }
   // A new key: each figure starts again from the key's home chord
   g.onKey(function keyChanged() {
-    ({ names, tonic, minor } = g);
+    ({ names, dimNames, tonic, minor } = g);
     hp.from = null;
     hp.chosen = null;
     renderPole();

@@ -180,7 +180,7 @@ class Analyzer:
         return None
 
     def chord_name(self, chord: Chord | None) -> str:
-        return chord.name(names=self.key.names) if chord else "N.C."
+        return chord.name(names=self.key.names_for(chord.root, chord.quality)) if chord else "N.C."
 
     def tempo(self) -> float | None:
         """Median tempo over the beats where the beat was steady (not the last estimate, which

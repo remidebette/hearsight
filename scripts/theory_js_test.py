@@ -216,7 +216,8 @@ def tables():
                          "sevenths": {",".join(map(str, t)): q for t, q in scale_network.SEVENTHS.items()}},
         "pads": {layout: {"ur": pads.STEPS[layout][0], "ul": pads.STEPS[layout][1], "turns": pads.SETTINGS[layout].turns}
                  for layout in pads.LAYOUTS},
-        "qualities": {q: {"tones": [int(i) for i in chord_moves.tones(q)], "family": chord_moves.family(chord_moves.tones(q))}
+        "diminished": list(theory.DIMINISHED),
+        "qualities": {q: {"tones": [int(i) for i in chord_moves.tones(q)], "letters": list(chord_moves.letter_steps(q)), "family": chord_moves.family(chord_moves.tones(q))}
                       for q in every_quality()},
         "variations": variation_tables(),
         "applied": applied_tables(),
@@ -480,6 +481,7 @@ process.stdin.on("end", () => {
   out.modeSevenths = T.MODES.map((m) => T.sevenths(m.name).map(([d, s]) => d + ":" + s).join(","));
   out.keySevenths = R.flatMap((h) => T.MODES.map((m) => T.keySevenths(h, m.name).map((k) => sh(k.chord) + "/" + k.numeral + "/" + k.borrowed).join(",")));
   out.keyChord = T.SEVENTHS.flatMap((c) => [0, 2, 6].flatMap((h) => T.MODES.map((m) => { const k = T.keyChord(c, h, m.name); return k.numeral + "/" + k.borrowed; })));
+  out.namesIn = Object.keys(T.TABLES.qualities).sort().flatMap((q) => [0, 1, 4, 6, 9].flatMap((h) => T.MODES.map((m) => R.map((r) => T.namesIn([r, q], h, m.name, T.NAMES[m.name][h]).join(" ")).join("|"))));
   out.progressions = [...T.PROGRESSIONS, ...T.FORMS].flatMap((p) => R.map((h) => T.progression(p, h).map(sh).join(",") + "\t" +
     T.progressionSteps(p, h).map((x) => [sh(x.chord), x.kept.join("."), x.halfSteps, x.largest, vs(x.moves)].join("/")).join(" ")));
   out.guideTones = T.ALL_SHAPED.map((c) => T.guideTones(c).join(","));
@@ -684,6 +686,9 @@ def _want_shapes():
     key_sevenths = [",".join(map(kc, shapes.key_sevenths(h, n))) for h in NOTES for n in modes.BRIGHTNESS]
     key_chord = [kc(shapes.key_chord(c, pitch.PitchClass(h), n)).split("/", 1)[1] for c in shapes.SEVENTHS for h in (0, 2, 6)
                  for n in modes.BRIGHTNESS]
+    spelled_as = guide_names()
+    names_in = ["|".join(" ".join(shapes.names_in(shapes.Chord(r, q), pitch.PitchClass(h), n, spelled_as[n][h])) for r in NOTES)
+                for q in sorted(every_quality()) for h in (0, 1, 4, 6, 9) for n in modes.BRIGHTNESS]
     progressions = [",".join(map(sh, shapes.progression(p, h))) + "\t" + " ".join(
         "/".join([sh(x.chord), ".".join(map(str, x.kept)), str(x.half_steps), str(x.largest), vl(x.moves)])
         for x in shapes.steps(p, h)) for p in shapes.PROGRESSIONS + shapes.FORMS for h in NOTES]
@@ -716,7 +721,7 @@ def _want_shapes():
         "shapeRows": shape_rows, "shapeAll": shape_all, "shapeMirror": shape_mirror, "built": py_built,
         "sevenths": sevenths, "shapeChange": py_change, "shapeChanges": shape_changes, "shapeRanked": shape_ranked,
         "neighbours": neighbours, "canonical": canonical, "shapeTriads": py_triads, "modeSevenths": mode_sevenths,
-        "keySevenths": key_sevenths, "keyChord": key_chord, "progressions": progressions, "voices": py_voices,
+        "keySevenths": key_sevenths, "keyChord": key_chord, "namesIn": names_in, "progressions": progressions, "voices": py_voices,
         "guideTones": guide_tones, "guideSteps": guide_steps, "tensionNames": tension_names, "tensions": tensions,
         "upper": upper, "bluesBars": blues_bars, "blueNotes": blue_notes, "gollin": gollin, "seventhFlips": seventh_flips,
     }
@@ -762,6 +767,8 @@ def shape_checks(report, got, want):
            got["keySevenths"], want["keySevenths"])
     report("the 75 chords of four notes read in the 7 modes on C, D and F♯: numeral and borrowing (shapes.key_chord, "
            "modes.borrowing_notes)", got["keyChord"], want["keyChord"])
+    report("each quality on the 12 roots in the 7 modes on C, D♭, E, F♯ and A: the 12 notes as the chord writes them "
+           "(shapes.names_in, moves.chord_names)", got["namesIn"], want["namesIn"])
     report("the progressions and forms of the Jazz tab on the 12 home notes, each move's notes kept, half steps and voices "
            "(shapes.progression, steps)", got["progressions"], want["progressions"])
     report("every chord's guide tones, its third and seventh (shapes.guide_tones)", got["guideTones"], want["guideTones"])

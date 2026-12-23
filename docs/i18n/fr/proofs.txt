@@ -1911,7 +1911,7 @@ fr:
 en: A set like the notes, on which a group acts so that any two points are exactly one group element apart, is called a <strong>torsor</strong>. It is the group with its zero forgotten. Dates and durations are the everyday example: a date plus a number of days is a date, the gap between two dates is a number of days, and a date plus a date means nothing.
 fr: 
 
-en: In the code the two kinds are <code>PitchClass</code> and <code>Interval</code>, with <code>up(note, distance)</code> and <code>between(low, high)</code>, and the type checker refuses a note where a distance is expected. Mathlib writes the same two operations <code>d +ᵥ note</code> and <code>a -ᵥ b</code>. The torsor matters more once notes have letters: with spelled notes, C♯ and D♭ are two notes, and an augmented unison and a minor second two distances. That is where the spelling defect listed in <a href="#tested">section 3</a> would be fixed.
+en: In the code the two kinds are <code>PitchClass</code> and <code>Interval</code>, with <code>up(note, distance)</code> and <code>between(low, high)</code>, and the type checker refuses a note where a distance is expected. Mathlib writes the same two operations <code>d +ᵥ note</code> and <code>a -ᵥ b</code>. The torsor matters more once notes have letters: with spelled notes, C♯ and D♭ are two notes, and an augmented unison and a minor second two distances. That is where the rule of names that <a href="#tested">section 3</a> lists as tested only could be stated and proved.
 fr: 
 
 en: Transposing and mirroring: the dihedral group
@@ -2656,6 +2656,12 @@ en: A chart in a minor key (<code>moves.find</code> and the others with <code>mi
 fr: 
 
 en: <span class="tag lean">proved</span> that reading in a major key is the finder as before, and the forms' names, chords, points and examples; the Python compared with the spec on the three forms and on 2,000 drawn lists holding their chords, each read in another key; the major reading unchanged on seeded lists, the forms found in their own chords in the 12 keys, made-up charts in minor keys and the same chords read as major <span class="tag sampled">sampled</span> (<code>theory_props_test.py</code>); the label of a junction (the minor home's first) in Python only. <span class="tag none">chosen</span>: which moves have a minor form (three, each from a textbook page)
+fr: 
+
+en: How a chord is written in a key, the same on every tab: its root on the letter of its numeral's degree, a diminished chord on a note outside the scale a flat degree up being the degree below raised (C♯°, ♯i°, not D♭°, ♭ii°, in C), its other notes on their letters up from the root's (E G♯ B D for E7), the key's usual name where a letter would need C♭, F♭, E♯, B♯ or a double sign (<code>theory.chord_degree</code>, <code>scales.root_names</code>, <code>moves.chord_names</code>)
+fr: Comment un accord s’écrit dans une tonalité, de la même façon dans chaque onglet : sa fondamentale sur la lettre du degré de son chiffrage, un accord diminué sur une note hors de la gamme, un degré bémol plus haut, étant le degré du dessous diésé (C♯°, ♯i°, et non D♭°, ♭ii°, en C), ses autres notes sur leurs lettres en montant depuis la fondamentale (E G♯ B D pour E7), le nom habituel de la tonalité quand une lettre demanderait C♭, F♭, E♯, B♯ ou une double altération (<code>theory.chord_degree</code>, <code>scales.root_names</code>, <code>moves.chord_names</code>)
+
+en: in Python only <span class="tag none">not in the spec</span>: the names and numerals of <a href="moves.html">Moves</a> and of the other tabs agree for every shape on every degree of the 12 major keys <span class="tag all">every case</span>; <code>theory.js</code>'s <code>chordNames</code> compared with the Python on every quality and root, in the seven modes on five home notes
 fr: 
 
 en: Chord moves read from chord names as charts write them (<code>moves.find_names</code>: C7(b9), Ebm7/Ab, Db(9)), the family from chordname's reading of the name; the names and numerals of a move's chords in the 12 major keys (♯i° for the passing diminished chord)

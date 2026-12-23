@@ -164,10 +164,24 @@ def kind(quality: str) -> Kind:
     return (triad(tones) if tones else None) or "maj"
 
 
+DIMINISHED: tuple[str, ...] = ("dim", "dim7")   # the qualities that lead up a half step: `chord_degree`
+
+
+def chord_degree(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass] = ()) -> tuple[int, int]:
+    """The degree a chord is named by, (signs, number): its root's `degree_in`, but a diminished chord on a note outside
+    the scale a flat degree up is the degree below raised: C♯° in C is ♯i°, not ♭ii° (it leads up, a half step under the
+    next chord). A half-diminished chord, which goes down a fifth, keeps the flat: ♭iiiø7. One of the scale's own notes keeps
+    its degree: ♭iii° in C minor. The chord's name follows (`scales.root_names`)."""
+    signs, number = degree_in(root, tonic, scale)
+    if signs < 0 and quality in DIMINISHED and root not in scale:
+        return 1, number - 1
+    return signs, number
+
+
 def numeral(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass] = ()) -> str:
     """'ii7' for Dm7 in C, 'V7' for E7 with tonic A, '♭VII' for B♭ in C. The root's number and signs
-    are its `degree_in` the scale shown: '♭V' for G♭ in C Locrian, '♯IV' with no scale."""
-    signs, number = degree_in(root, tonic, scale)
+    are its `chord_degree` in the scale shown: '♭V' for G♭ in C Locrian, '♯IV' with no scale, '♯i°' for C♯° in C."""
+    signs, number = chord_degree(root, quality, tonic, scale)
     n = _signs(signs) + ROMAN[number - 1]
     if kind(quality) in ("min", "dim"):
         n = n.lower()

@@ -379,6 +379,8 @@ def snap_theory():
                                        theory.degree)
     out["theory.numeral scale"] = table([(r, q, t, scales.pcs(t, name)) for r in range(12) for q in ALL_QUALITIES
                                          for t, name in shown], theory.numeral)
+    out["theory.chord_degree"] = table([(r, q, t, scales.pcs(t, name)) for r in range(12) for q in ("", "dim", "dim7", "m7♭5")
+                                        for t, name in shown], theory.chord_degree)
     # degree_in, and degree written out, on every scale shown and on made-up sets: seven notes crowded low
     # (a 7th step 9 up, ♭♭7) or high (a 2nd step 6 up, ♯♯♯♯2), seven without the tonic, six, eight
     made_up = [[0, 1, 2, 3, 4, 5, 9], [0, 6, 7, 8, 9, 10, 11], [1, 2, 4, 6, 7, 9, 11], [0, 1, 2, 3, 4, 5],
@@ -556,6 +558,9 @@ def snap_scales():
 
     out["scales.spell"] = table(itertools.product(range(12), names, range(12), (False, True)), spell)
     bases = [letter + acc for letter in scales.LETTERS for acc in ("", "♭", "♯")]
+    out["scales.root_names"] = table([(r, q, t, scales.pcs(t, m), FLAT_NAMES if t in (1, 3, 5, 8, 10) else SHARP_NAMES)
+                                      for r in range(12) for q in ("", "dim7", "m7♭5") for t in range(12) for m in ("major", "minor")],
+                                     scales.root_names)
     out["scales.degree_name"] = table(itertools.product(range(12), bases, range(1, 8)), scales.degree_name)
 
     rng = random.Random(0)
@@ -1376,6 +1381,8 @@ def snap_shapes():
     out["shapes.sevenths"] = table([(m,) for m in modes.BRIGHTNESS], shapes.sevenths)
     out["shapes.key_sevenths"] = table([(h, m) for h in homes for m in modes.BRIGHTNESS], shapes.key_sevenths)
     out["shapes.key_chord"] = table([(c, h, m) for c, in four[::4] for h in homes for m in ("major", "minor")], shapes.key_chord)
+    out["shapes.names_in"] = table([(shapes.Chord(r, q), h, m, FLAT_NAMES) for r in notes12 for q in shapes.SHAPES for h in homes[:2]
+                                    for m in ("major", "minor")], shapes.names_in)   # moves.chord_names with the mode's scale
     out |= {f"shapes.{f.__name__}": table([(p, h) for p in shapes.PROGRESSIONS + shapes.FORMS for h in homes], f)
             for f in (shapes.progression, shapes.steps, shapes.guide_steps)}
     out["shapes.guide_tones"] = table([(c,) for c, in four], shapes.guide_tones)

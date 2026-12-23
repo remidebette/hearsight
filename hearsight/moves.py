@@ -158,7 +158,7 @@ from hearsight import loop_shape, theory
 from hearsight.chordname import ChordName, read
 from hearsight.pitch import (CHORDS, EXTENDED, FLAT_NAMES, LETTERS, MAJOR_THIRD, MINOR_THIRD, NATURAL, SHARP_NAMES,
                             Interval, PitchClass, between, semitones, tones_of, up)
-from hearsight.scales import MAJOR_SCALE, degree_name
+from hearsight.scales import MAJOR_SCALE, degree_name, root_names
 
 from hearsight.moves_data import (  # noqa: F401
     ACROSS_WORD,
@@ -1219,22 +1219,14 @@ def chord_left_words(home_name: str, chords: Sequence[Chord], loop: bool = False
 # ---------- names ----------
 
 def _degree(chord: Chord) -> tuple[int, int]:
-    """The root's degree (signs, number) above home: the plain one, but a diminished chord a flat degree up is
-    written as the degree below raised (♯i°, not ♭ii°: it leads up, a half step under the next chord)."""
-    signs, number = theory.degree_in(up(HOME, chord.root), HOME)
-    if signs < 0 and family(tones(chord.quality)) == "diminished":
-        return 1, number - 1
-    return signs, number
+    """The root's degree (signs, number) above home (theory.chord_degree): ♯i°, not ♭ii°."""
+    return theory.chord_degree(up(HOME, chord.root), chord.quality, HOME)
 
 
 def numeral(chord: Chord) -> str:
     """The chord's Roman numeral above the major home, its bass as a degree: 'III7', 'V/7', '♯i°7', 'vi7'. The
     bass's degree is on the letter `spelled` writes it on: 'III7/♯5' (the chord's third, G♯ under E7 in C)."""
-    root = up(HOME, chord.root)
-    signs, number = _degree(chord)
-    head = theory.numeral(root, chord.quality, HOME)
-    if (signs, number) != theory.degree_in(root, HOME):  # a raised diminished chord: its numeral is written here
-        head = "♯" + theory.ROMAN[number - 1].lower() + theory.SUFFIX.get(chord.quality, chord.quality)
+    head = theory.numeral(up(HOME, chord.root), chord.quality, HOME)
     if chord.bass is None:
         return head
     bass = _bass_name(KEYS[HOME], chord)  # in C a note's sign is its degree's sign, its letter the degree's number
@@ -1295,6 +1287,18 @@ def letter_steps(quality: str) -> tuple[int, ...]:
     raised_ninth = MAJOR_THIRD in t
     return tuple(LETTER_STEPS[MINOR_SEVENTH if i == SIXTH and diminished_seventh
                               else WHOLE_STEP if i == MINOR_THIRD and raised_ninth else i] for i in t)
+
+
+def chord_names(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass], names: list[str]) -> list[str]:
+    """The key's `names` of the 12 notes as a chord of the key writes them: its root by its degree (scales.root_names), its
+    other notes on the letters `letter_steps` puts them on, up from the root's: E G♯ B D for E7 in C, though G♯ alone is A♭
+    there, C♯ E G B♭ for C♯°7. Where a letter needs C♭, F♭, E♯, B♯ or a double sign, the key's name stays."""
+    out = list(root_names(root, quality, tonic, scale, names))
+    for i, steps in zip(tones(quality), letter_steps(quality), strict=True):
+        note = up(root, i)
+        if note != root:
+            out[note] = degree_name(note, out[root], steps + 1) or out[note]
+    return out
 
 
 def note_names(home_name: str, chord: Chord) -> dict[PitchClass, str]:

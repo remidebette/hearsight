@@ -49,7 +49,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import harmony_tree, shapes, waiting  # noqa: E402
+from hearsight import harmony_tree, modes, moves, shapes, waiting  # noqa: E402
+from hearsight.pitch import PitchClass, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "tree.html"
 MUSIC = re.compile(r'<script id="tree-music">(.*?)</script>', re.S)
@@ -77,8 +78,7 @@ process.stdin.on("end", async () => {
         arcs: at.arcs.map((d) => ({ cut: d.p.cut, hi: d.p.hi, a: d.a, b: d.b, h: d.h })),
         bands: at.bands.map((d) => ({ lo: d.p.lo, hi: d.p.hi, r: d.r, x: d.x, w: d.w })) };
     }
-    return { names: key.names, tones: st.chords.map(M.tonesOf).map((ts, i) => [key.names[st.chords[i].root],
-      T.TABLES.qualities[st.chords[i].q].tones]),
+    return { names: key.names, tones: st.chords.map((c) => T.TABLES.qualities[c.q].tones),
       trees: r.trees.map((x) => tree(x, n)), other: tree(r.other, n), strong: r.strong, unread: r.unread,
       line: M.line(st), back: M.parse(M.line(st)), views };
   };
@@ -123,11 +123,19 @@ def make_cases(seed: int = 11, count: int = 240) -> list[dict]:
     return cases
 
 
+def read_chords(st: dict, names: list[str], tones: list) -> list:
+    """The chords on the chain of fifths, each root named as the key writes the chord (moves.chord_names)."""
+    tonic = PitchClass(st["tonic"])
+    scale = [up(tonic, d) for d in modes.steps("minor" if st["minor"] else "major")]
+    return [waiting.chord_of(moves.chord_names(PitchClass(c["root"]), c["q"], tonic, scale, names)[c["root"]], ts)
+            for c, ts in zip(st["chords"], tones, strict=True)]
+
+
 def python_reading(st: dict, names: list[str], tones: list) -> dict:
     """The readings the Python gives for a progression, in the page's shape."""
     mode = "minor" if st["minor"] else "major"
     key = waiting.Key(waiting.place_of_name(names[st["tonic"]]), mode)
-    chords = [waiting.chord_of(name, ts) for name, ts in tones]
+    chords = read_chords(st, names, tones)
     beats = [Fraction(c["bars"]).limit_denominator(8) * st["meter"] for c in st["chords"]]
     strong = harmony_tree.strengths(beats, Fraction(st["meter"]))
     clock = waiting.CLOCKS[12]
@@ -178,7 +186,7 @@ def check_forms(got) -> tuple[list[str], int]:
             continue
         g = e["got"]
         bars = next(f for f in shapes.BLUES_FORMS if f.name == form).bars
-        chords = [waiting.chord_of(name, ts) for name, ts in g["tones"]]
+        chords = read_chords(e["st"], g["names"], g["tones"])
         named = [waiting.name(c.place) + waiting.QUALITY[(c.family, c.seventh)] if c else "?" for c in chords]
         on_c = [waiting.name(waiting.place_of(int(d))) + s for b in bars for d, s in b]
         lengths = [Fraction(1, len(b)) for b in bars for _ in b]

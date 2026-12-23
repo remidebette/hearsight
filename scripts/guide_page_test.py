@@ -1750,13 +1750,13 @@ process.stdin.on("end", () => {
     names: Array.from({ length: 12 }, (_, i) => mode + tonic + "/" + i) });
   const out = runs.map((steps) => {
     const shown = [];
-    const make = new Function("GuideSound", "GuideExquis", "between", "tones", "nameIn", "ownKey",
+    const make = new Function("GuideSound", "GuideExquis", "between", "tones", "nameInKey", "ownKey",
       padKeys + "\n" + helpers + "\n" + sound + "\n" + soundNote + "\nconst pads = padKeys(ownKey);\nreturn { sound, soundNote, pads };");
     const page = make({ strike: (midis) => midis.map((midi) => ({ midi, at: 0.02 })) }, { show: (c, k, o) => shown.push({ name: c && c.name,
       key: k && [k.tonic, k.mode], notes: c && c.notes, pcs: c && c.pcs, onsets: o && o.onsets }) },
       (a, b) => (((b - a) % 12) + 12) % 12,
       (c) => [c.root, (c.root + (c.min ? 3 : 4)) % 12, (c.root + 7) % 12],
-      (names, c) => names[c.root] + (c.min ? "m" : ""),
+      ({ names }, c) => names[c.root] + (c.min ? "m" : ""),
       (c) => keyOf([c.root, c.min ? "minor" : "major"]));
     for (const s of steps) {
       if (s[0] === "menu") page.pads.set(keyOf(s[1]));
@@ -1855,22 +1855,22 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
-  const { code, theory, names, angles } = JSON.parse(input);
+  const { code, theory, names, dims, angles } = JSON.parse(input);
   const Theory = require(theory);
   const [towerFigure, towerGrid, prismFigure, prismSolid] = new Function("Theory", code +
     "\nreturn [towerFigure, towerGrid, prismFigure, prismSolid];")(Theory);
-  const ring = [towerFigure(null, null, names)];
-  for (const c of Theory.OCTA) ring.push(towerFigure(null, c, names));
-  for (const a of Theory.OCTA) for (const b of Theory.OCTA) ring.push(towerFigure(a, b, names));
+  const ring = [towerFigure(null, null, names, dims)];
+  for (const c of Theory.OCTA) ring.push(towerFigure(null, c, names, dims));
+  for (const a of Theory.OCTA) for (const b of Theory.OCTA) ring.push(towerFigure(a, b, names, dims));
   const prism = [], solid = [];
   for (let r = 0; r < Theory.N; r++) for (const min of [false, true]) {
     const chosen = { root: r, min };
     for (const [root, kind] of Theory.cycle("P", "R", r, min ? "min" : "maj")) {
-      prism.push(prismFigure(chosen, { root, min: kind === "min" }, names));
-      for (const [turn, tilt] of angles) solid.push(prismSolid(chosen, { root, min: kind === "min" }, names, turn, tilt));
+      prism.push(prismFigure(chosen, { root, min: kind === "min" }, names, dims));
+      for (const [turn, tilt] of angles) solid.push(prismSolid(chosen, { root, min: kind === "min" }, names, turn, tilt, dims));
     }
   }
-  process.stdout.write(JSON.stringify({ ring, grid: towerGrid(names), prism, solid }));
+  process.stdout.write(JSON.stringify({ ring, grid: towerGrid(names, dims), prism, solid }));
 });
 """
 # The first tabs' own figures (docs/notes.html, chords.html, loops.html: their functions sent as text) with theory.js,
@@ -3135,9 +3135,9 @@ def check_towers(node: str, docs: Path) -> tuple[list[str], int, str]:
     found += [re.search(rf"^  const {c} = [\d.]+;$", text, re.M) for c in ("PRISM_HUB", "PRISM_Y", "POLE_EYE")]
     if not all(found):
         return [f"the theory guide: no function {', '.join(parts)} or no PRISM_HUB, PRISM_Y or POLE_EYE in its main script"], 1, ""
-    names = list(SHARP_NAMES)
+    names, dims = list(SHARP_NAMES), list(FLAT_NAMES)   # the diminished chords' own names (dimNames), told apart
     done = subprocess.run([node, "-e", TOWER_RUNNER], input=json.dumps({"code": "\n".join(m.group(0) for m in found if m),
-                          "theory": shared_files(docs)["theory"], "names": names, "angles": SOLID_ANGLES}),
+                          "theory": shared_files(docs)["theory"], "names": names, "dims": dims, "angles": SOLID_ANGLES}),
                           capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if done.returncode:
         return [f"the theory guide's towerFigure, towerGrid, prismFigure or prismSolid failed in Node (code {done.returncode}): "
@@ -3149,7 +3149,7 @@ def check_towers(node: str, docs: Path) -> tuple[list[str], int, str]:
     kind = lambda c: "dim7" if dim(c) else "maj" if c.major else "min"  # noqa: E731
     root = lambda c: int(c.low) if dim(c) else int(c.root)  # noqa: E731
     as_js = lambda c: [root(c), kind(c)]  # noqa: E731
-    label = lambda c: names[root(c)] + {"dim7": "°7", "min": "m", "maj": ""}[kind(c)]  # noqa: E731
+    label = lambda c: (dims if dim(c) else names)[root(c)] + {"dim7": "°7", "min": "m", "maj": ""}[kind(c)]  # noqa: E731
     key = lambda c: f"{root(c)}{kind(c)}"  # noqa: E731
     # The ring
     ring = [{"hub": {"chord": as_js(d), "name": label(d)}, "cycle": [{"chord": as_js(t), "name": label(t)} for t in c]}
@@ -3199,7 +3199,7 @@ def check_towers(node: str, docs: Path) -> tuple[list[str], int, str]:
         steps = range(abs(x1 - x0) + 1)
         pcs = [grid_note(0, (x0 + k, y0 - k)) for k in steps]
         d = triads.diminished(pcs[0])
-        if any(p not in triads.octa_notes(d) for p in pcs) or ln["chord"] != as_js(d) or ln["again"] != (i == len(g["lines"]) - 1) \
+        if any(p not in triads.octa_notes(d) for p in pcs) or ln["chord"] != as_js(d) or ln["name"] != label(d) or ln["again"] != (i == len(g["lines"]) - 1) \
                 or (ln["again"] and ln["chord"] != first):
             bad.append(f"the theory guide, towerGrid: the line {ln['name']} from {ln['ends'][0]} holds {[names[p] for p in pcs]}")
     # The antiprism, flat and on the Tonnetz
@@ -3770,7 +3770,7 @@ def check_torus_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         if [c["name"] for c in f["cycle"]] != [names[x.root] + ("" if x.major else "m") for x in triads.cycle(pair[0], pair[1], t)] \
                 or f["cycle"][0]["name"] not in f["say"]:
             bad.append(f"{where}: the cycle {[c['name'] for c in f['cycle']]} and the words {f['say']!r}")
-    for line in ('<svg id="to-svg"', 'id="to-glue"', 'data-pair="PR"', "torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue)"):
+    for line in ('<svg id="to-svg"', 'id="to-glue"', 'data-pair="PR"', "torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue, dimNames)"):
         n += 1
         if line not in text:
             bad.append(f"the theory guide: no `{line}`")
@@ -5027,10 +5027,12 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
         where = f"docs/shapes.html, shapeFigure {shapes.name(c)} near {at} in {names[t]} {'minor' if minor else 'major'}"
         n += 1
         image = memo["mirror_chord"](c, tonic, up(tonic, 7))
-        want = {"name": shapes.name(c, names), "notes": [int(x) for x in shapes.notes(c)],
-                "same": [shapes.name(d, names) for d in memo["same_notes"](c)[1:]],
-                "inside": [names[x] + {"maj": "", "min": "m", "dim": "°", "aug": "+"}[k] for x, k in memo["triads_in"](c)],
-                "twin": memo["twin"](s), "image": image and shapes.name(image, names),
+        own = shapes.names_in(c, tonic, "minor" if minor else "major", names)
+        named = lambda d: shapes.name(d, shapes.names_in(d, tonic, "minor" if minor else "major", names))  # noqa: B023, E731
+        want = {"name": named(c), "notes": [int(x) for x in shapes.notes(c)], "noteNames": [own[x] for x in shapes.notes(c)],
+                "same": [named(d) for d in memo["same_notes"](c)[1:]],
+                "inside": [own[x] + {"maj": "", "min": "m", "dim": "°", "aug": "+"}[k] for x, k in memo["triads_in"](c)],
+                "twin": memo["twin"](s), "image": image and named(image),
                 "turned": [names[x] for x in shapes.mirror(c, tonic, up(tonic, 7))]}
         for k, v in want.items():
             if fig[k] != v:
@@ -5049,6 +5051,8 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
         n += 1
         bad += foot_bad(where, fig["foot"], c, t, at)
         groups = memo["ranked"](c, SHAPE_MEASURES[measure])
+        spelled = lambda d: shapes.names_in(d, PitchClass(t), mode, names)  # noqa: B023, E731
+        named, own = lambda d: shapes.name(d, spelled(d)), spelled(c)  # noqa: B023
         if [len(gr["rows"]) for gr in fig["groups"]] != [len(gr) for gr in groups]:
             bad.append(f"{where}: groups of {[len(gr['rows']) for gr in fig['groups']]}, not shapes.ranked's {[len(gr) for gr in groups]}")
             continue
@@ -5059,7 +5063,8 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                 k = memo["key_chord"](x.chord, PitchClass(t), mode)
                 exp = {"chord": [int(x.chord.root), x.chord.shape], "kept": [int(y) for y in x.kept], "halfSteps": x.half_steps,
                        "largest": x.largest, "moves": moves_of(x.moves), "numeral": k.numeral, "borrowed": k.borrowed,
-                       "also": [shapes.name(d, names) for d in memo["same_notes"](x.chord)[1:] if d.shape in four]}
+                       "name": named(x.chord), "also": [named(d) for d in memo["same_notes"](x.chord)[1:] if d.shape in four],
+                       "voices": ", ".join(f"{own[m.start]}→{spelled(x.chord)[m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in x.moves)}
                 for key, v in exp.items():
                     if row[key] != v:
                         bad.append(f"{where}, row {row['name']}: {key} {row[key]!r}, not {v!r}")
@@ -5079,22 +5084,23 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
         if fig["name"] != pr.name or [c["chord"] for c in fig["chords"]] != [[int(c.root), c.shape] for c in cs]:
             bad.append(f"{where}: the chords {[c['chord'] for c in fig['chords']]}")
             continue
+        spelled = [shapes.names_in(c, tonic, "major", names) for c in cs]
         for i, (row, c) in enumerate(zip(fig["chords"], cs, strict=True)):
             k = memo["key_chord"](c, tonic, "major")
-            if (row["name"], row["numeral"], row["borrowed"]) != (shapes.name(c, names), k.numeral, k.borrowed):
+            if (row["name"], row["numeral"], row["borrowed"]) != (shapes.name(c, spelled[i]), k.numeral, k.borrowed):
                 bad.append(f"{where}: chord {i + 1} {row['name']} {row['numeral']} {row['borrowed']}")
             if row["guides"] != [int(x) for x in shapes.guide_tones(c)]:
                 bad.append(f"{where}: chord {i + 1}'s guide tones {row['guides']}, not shapes.guide_tones'")
             bad += foot_bad(f"{where}, chord {i + 1}", row["foot"], c, t, fig["chords"][i - 1]["foot"]["at"] if i else [0, 0])
-        for mv, x in zip(fig["moves"], shapes.steps(pr, tonic), strict=True):
+        for i, (mv, x) in enumerate(zip(fig["moves"], shapes.steps(pr, tonic), strict=True)):
             exp = {"kept": [int(y) for y in x.kept], "halfSteps": x.half_steps, "largest": x.largest, "moves": moves_of(x.moves)}
-            said = [f"{names[m.start]}→{names[m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in x.moves]
+            said = [f"{spelled[i][m.start]}→{spelled[i + 1][m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in x.moves]
             if any(mv[k] != v for k, v in exp.items()) or f"{x.half_steps} half step" not in mv["words"] or \
                     not all(v in mv["words"] for v in said):
                 bad.append(f"{where}: the move {mv['words']!r}, not shapes.steps' {exp}")
         for i, (mv, ms) in enumerate(zip(fig["guideMoves"], shapes.guide_steps(pr, tonic), strict=True)):
             a, b = shapes.guide_tones(cs[i]), shapes.guide_tones(cs[i + 1])
-            said = [f"{names[m.start]}→{names[m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in ms]
+            said = [f"{spelled[i][m.start]}→{spelled[i + 1][m.to]} {'↑' if m.up else '↓'}{STEP_SIZES[m.steps]}" for m in ms]
             if mv["moves"] != moves_of(ms) or mv["kept"] != [int(x) for x in a if x in b] or not all(v in mv["words"] for v in said):
                 bad.append(f"{where}: the guide tones' move {mv['words']!r}, not shapes.guide_steps' {moves_of(ms)}")
         own = [([int(k.chord.root), k.chord.shape], k.numeral) for k in shapes.key_sevenths(tonic, "minor" if minor else "major")]
@@ -5138,6 +5144,9 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             if [c["chord"] for c in r["chords"]] != chords or [k for k, c in enumerate(r["chords"]) if c["added"]] != list(w.changed):
                 bad.append(f"{where}, {r['id']}: {[c['chord'] for c in r['chords']]}, not variations.ladder's {chords} {w.changed}")
                 continue
+            own_names = [shapes.name(x, shapes.names_in(x, home, "major", names)) for x in (shapes.Chord(PitchClass(a), q) for a, q in chords)]
+            if [c["name"] for c in r["chords"]] != own_names:
+                bad.append(f"{where}, {r['id']}: the names {[c['name'] for c in r['chords']]}, not {own_names}")
             for k, c in enumerate(r["chords"]):
                 bad += foot_bad(f"{where}, {r['id']} chord {k + 1}", c["foot"], shapes.Chord(PitchClass(c["chord"][0]), c["chord"][1]), t,
                                 r["chords"][k - 1]["foot"]["at"] if k else [0, 0])
@@ -5174,7 +5183,7 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             continue
         flat = [c for bar in fig["bars"] for c in bar]
         for k, (row, c) in enumerate(zip(flat, [c for bar in want for c in bar], strict=True)):
-            if (row["name"], row["numeral"]) != (shapes.name(c, names), memo["key_chord"](c, tonic, "major").numeral):
+            if (row["name"], row["numeral"]) != (shapes.name(c, shapes.names_in(c, tonic, "major", names)), memo["key_chord"](c, tonic, "major").numeral):
                 bad.append(f"{where}: chord {k + 1} {row['name']} {row['numeral']}")
             bad += foot_bad(f"{where}, chord {k + 1}", row["foot"], c, t, flat[k - 1]["foot"]["at"] if k else [0, 0])
         if all(c.shape == "7" for bar in want for c in bar) != fig["say"].startswith("Every chord is a dominant seventh"):
@@ -5204,6 +5213,9 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
                 bad.append(f"{where}: the chord's note {x['name']} drawn at {x['at']}, not where the chord has it")
             elif x["note"] not in own and (x["at"] not in fits or d(x["at"]) != min(map(d, fits))):
                 bad.append(f"{where}: the note {x['name']} drawn at {x['at']}, not the nearest copy of its note")
+        own_names = shapes.names_in(chord, PitchClass(t), "major", names)
+        if not all(f"{own_names[w.note]} ({w.name})" in fig["say"] for w in want):
+            bad.append(f"{where}: the words {fig['say']!r} do not name its notes as the chord writes them")
         blue = up(chord.root, Interval(4)) in shapes.notes(chord) and any(w.role == "rub" and w.name == "♯9" for w in want)
         if blue != ("the blue third" in fig["say"]):
             bad.append(f"{where}: the words {fig['say']!r} do not name the blue third")

@@ -38,7 +38,7 @@ from typing import NotRequired, Protocol, TypedDict, cast
 import numpy as np
 import numpy.typing as npt
 
-from hearsight import harmony
+from hearsight import harmony, scales
 from hearsight.harmony import CHORDS, MATCHED, Chord, Key, KeyTracker, extend
 from hearsight.pitch import Interval, Pitch, PitchClass, Quality, between, pc, up
 from hearsight.theory import NoteRole
@@ -92,7 +92,8 @@ class Study:
         return Counter(found).most_common(1)[0][0] if found else None
 
     def chord_name(self, chord: Chord | None) -> str:
-        return chord.name(names=self.names) if chord else "N.C."
+        """The chord's name in the key, its root on the letter of its degree (scales.root_names): C♯dim in C."""
+        return chord.name(names=scales.root_names(chord.root, chord.quality, self.tonic, self.scale, self.names)) if chord else "N.C."
 
 
 # ---------- beats ----------

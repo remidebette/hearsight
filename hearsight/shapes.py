@@ -421,6 +421,11 @@ def key_chord(c: Chord, tonic: PitchClass, mode: ScaleName) -> KeyChord:
     return KeyChord(c, theory.numeral(c.root, c.shape, tonic, scale), modes.borrowing_notes(notes(c), tonic, mode))
 
 
+def names_in(c: Chord, tonic: PitchClass, mode: ScaleName, names: list[str]) -> list[str]:
+    """The key's `names` as the chord writes its notes in the mode on `tonic` (moves.chord_names): C♯°7, E G♯ B D for E7 in C."""
+    return moves.chord_names(c.root, c.shape, tonic, [up(tonic, d) for d in scales.steps(mode)], names)
+
+
 def key_sevenths(tonic: PitchClass, mode: ScaleName) -> list[KeyChord]:
     """The mode's seven sevenths on `tonic` with their numerals: in C major Cmaj7 Imaj7, Dm7 ii7 ... Bø7 viiø7."""
     return [key_chord(Chord(up(tonic, d), s), tonic, mode) for d, s in sevenths(mode)]

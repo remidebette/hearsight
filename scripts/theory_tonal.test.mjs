@@ -120,7 +120,7 @@ describe("theory.js next to tonal, 12 notes to the octave", () => {
   test("numerals: the 48 triads in C major, outside the scale too", () => {
     const names = Theory.NAMES.major[0];
     for (const r of ROOTS) for (const k of Theory.KINDS) {
-      const chord = plain(names[r]) + { maj: "", min: "m", dim: "dim", aug: "aug" }[k];
+      const chord = plain(Theory.chordNames([r, Theory.TABLES.quality[k]], 0, Theory.MAJOR, names)[r]) + { maj: "", min: "m", dim: "dim", aug: "aug" }[k];
       expect(ourNumeral(Theory.numeral(r, k, 0, Theory.MAJOR)), chord)
         .toEqual(tonalNumeral(Progression.toRomanNumerals("C", [chord])[0]));
     }

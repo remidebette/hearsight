@@ -76,6 +76,7 @@ Usage:
 """
 
 import argparse
+import functools
 import json
 import math
 import random
@@ -87,9 +88,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from hearsight import loop_shape, modes, moves, pads, schemas, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
+from theory_js_test import guide_names  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
 MUSIC_FILE = ROOT / "docs" / "sketch_music.js"
@@ -405,10 +407,11 @@ def check_junctions(cases, got) -> tuple[list[str], int]:
             label = triads.change_label(ta, tb) if ta and tb else ""
             name = None if not label else f"{label} ({MOVE_WORDS[label]})" if label in MOVE_WORDS else f"{label} of {names[a[0]]} (a mediant)"
             xs, ys = chord_notes(a), chord_notes(b)
-            voices = [[names[v.start], names[v.to], v.steps, v.up] for v in triads.voices(xs, ys)]
+            na, nb = (chord_names(c, case, names) for c in (a, b))
+            voices = [[na[v.start], nb[v.to], v.steps, v.up] for v in triads.voices(xs, ys)]
             got_j = (j["distance"], j["move"], j["strong"], j["name"], j["held"],
                      [[v["from"], v["to"], v["steps"], v["up"]] for v in j["voices"]], j["back"])
-            want = (int(d), loop_shape.MOVES[d], loop_shape.strong(pc(a[0]), pc(b[0])), name, [names[x] for x in xs if x in ys],
+            want = (int(d), loop_shape.MOVES[d], loop_shape.strong(pc(a[0]), pc(b[0])), name, [na[x] for x in xs if x in ys],
                     voices, i == len(cs) - 1)
             if got_j != want:
                 bad.append(f"{g['line']}: junction {i + 1} {got_j} where the code gives {want}")
@@ -431,8 +434,24 @@ def chord_notes(c) -> list[PitchClass]:
     return out
 
 
-def chord_name(c, names) -> str:
-    """The page's name of a chord: shapes.name of its root and quality, its bass after a slash."""
+@functools.cache
+def spellings() -> dict:
+    """The 12 names in each mode and key, as theory.js holds them (theory_js_test.guide_names, compared there)."""
+    return guide_names()
+
+
+def key_names(case) -> list[str]:
+    return spellings()["minor" if case["minor"] else "major"][case["tonic"]]
+
+
+def chord_names(c, case, names) -> list[str]:
+    """The key's `names` as the chord writes its notes (moves.chord_names)."""
+    return moves.chord_names(pc(c[0]), c[1], pc(case["tonic"]), scale_of(case), names)
+
+
+def chord_name(c, case, names) -> str:
+    """The page's name of a chord: shapes.name of its root and quality, its bass after a slash, as the chord writes them."""
+    names = chord_names(c, case, names)
     return shapes.name(shapes.Chord(pc(c[0]), c[1]), names) + ("" if c[2] is None else "/" + names[c[2]])
 
 
@@ -446,7 +465,12 @@ def numeral_of(c, case) -> str:
     else:
         inside = next((k for k in ("maj", "min", "dim", "aug") if set(moves.tones(TRIAD_Q[k])) <= set(moves.tones(c[1]))), None)
         want = (theory.numeral(pc(c[0]), TRIAD_Q[inside], tonic, scale) if inside else theory.degree(pc(c[0]), tonic, scale)) + f" ({c[1]})"
-    return want + ("" if c[2] is None else "/" + theory.degree(pc(c[2]), tonic, scale))
+    if c[2] is None:
+        return want
+    # the bass on the letter the chord writes it on, III7/♯5, read on C
+    on_c, root = {**case, "tonic": 0}, int(between(tonic, pc(c[0])))
+    bass = chord_names([root, c[1]], on_c, key_names(on_c))[between(tonic, pc(c[2]))]
+    return want + "/" + waiting.degree(waiting.place_of_name(bass) - waiting.place_of_name("C"))
 
 
 def scale_of(case) -> list[PitchClass]:
@@ -494,7 +518,7 @@ def check_readings(cases, got) -> tuple[list[str], int]:
         if r["pairings"] != want_pairs:
             bad.append(f"{where}: pairings {r['pairings']} where loop_shape gives {want_pairs}")
         n += 1
-        if r["names"] != [chord_name(c, names) for c in cs]:
+        if r["names"] != [chord_name(c, case, names) for c in cs]:
             bad.append(f"{where}: names {r['names']}")
     return bad, n
 
@@ -574,7 +598,7 @@ def check_waits(cases, got) -> tuple[list[str], int]:
         where = f"{g['line']} (chord {case['sel'] + 1})"
         names, cs = g["names"], case["chords"]
         key = w.Key(w.place_of_name(names[case["tonic"]]), "minor" if case["minor"] else "major")
-        wcs = [w.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])]) for c in cs]
+        wcs = [w.chord_of(chord_names(c, case, names)[c[0]], [int(t) for t in moves.tones(c[1])]) for c in cs]
         as_list = lambda c: None if c is None else {"place": c.place, "family": c.family, "seventh": c.seventh}  # noqa: E731
         n += 2
         if g["waitKey"] != {"tonic": key.tonic, "mode": key.mode}:
@@ -658,9 +682,10 @@ def check_inside(cases, got) -> tuple[list[str], int]:
         n += 3
         for i, x in enumerate(g["line2"]):
             after = guides[(i + 1) % len(cs)]
-            want = [(names[a], names[b]) for a, b, *_ in triads.voices(guides[i], after)]
+            own, then = (chord_names(x_, case, names) for x_ in (cs[i], cs[(i + 1) % len(cs)]))
+            want = [(own[a], then[b]) for a, b, *_ in triads.voices(guides[i], after)]
             if x["numeral"] != numeral_of(cs[i], case) or [f"{a} ({b})" for a, b in zip(x["guides"], x["degrees"], strict=True)] != \
-                    [with_degree(names[p], names[case["tonic"]]) for p in guides[i]] or [(v["from"], v["to"]) for v in x["voices"]] != want:
+                    [with_degree(own[p], names[case["tonic"]]) for p in guides[i]] or [(v["from"], v["to"]) for v in x["voices"]] != want:
                 bad.append(f"{where}: guide tones {x}, expected {guides[i]} and {want}")
                 break
         for c, gs, midis in zip(cs, guides, g["guideMidis"], strict=True):
@@ -703,7 +728,7 @@ def phrase_words(case, names, a, b) -> dict | None:
     """What a row says of a step of a phrase in a major key (schemas.phrase_step), each chord with its numeral."""
     up_from = lambda c: moves.Chord(between(pc(case["tonic"]), pc(c[0])), c[1])  # noqa: E731
     step = None if case["minor"] else schemas.phrase_step(up_from(a), up_from(b))
-    said = [f"{chord_name(c, names)} ({numeral_of(c, case)})" for c in (a, b)]
+    said = [f"{chord_name(c, case, names)} ({numeral_of(c, case)})" for c in (a, b)]
     return step and {"phrase": step, "words": "{} leaves home behind, {} prepares the way back".format(*said) if step == "away"
                      else "{} prepares the way back, {} pulls home".format(*said)}
 
@@ -712,7 +737,7 @@ def pull_words(case, names, a, b, x: moves.Chord) -> dict | None:
     """What a row of Where songs go next says from the chosen chord `a` to `b` (`x`, up from the major home): the
     dominant that comes home, a borrowed one (schemas.borrowed_pull), or a step of a phrase; a sus or augmented chord nothing."""
     key = waiting.Key(waiting.place_of_name(names[case["tonic"]]), "minor" if case["minor"] else "major")
-    y, z = (waiting.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (a, b))
+    y, z = (waiting.chord_of(chord_names(c, case, names)[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (a, b))
     climb = y and z and waiting.climb(y, z, key, waiting.CLOCKS[12])
     own = chart_of(case)[1][case["sel"]]
     if climb and (climb.home or schemas.borrowed_pull(own, x)):
@@ -773,10 +798,10 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             for x in schemas.next_chords(chart[:i + 1], case["minor"], style or None):
                 c = in_key(home, x.chord)
                 if goes[0] == c[0] and schemas.third_family(goes[1]) == schemas.third_family(c[1]):
-                    there, reason = chord_name(goes, g["names"]), pull_words(case, g["names"], cs[i], c, x.chord)
+                    there, reason = chord_name(goes, case, g["names"]), pull_words(case, g["names"], cs[i], c, x.chord)
                 elif len(cs) < MAX:
-                    want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
-                                 [x.songs, x.among, [chord_name(p, g["names"]) for p in played[-x.after:]] if x.after else [],
+                    want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, case, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
+                                 [x.songs, x.among, [chord_name(p, case, g["names"]) for p in played[-x.after:]] if x.after else [],
                                   " ".join(numeral_of(p, case) for p in played[-x.after:]) if x.after else ""], numeral_of(c, case), pull_words(case, g["names"], cs[i], c, x.chord)))
             if [(x["chords"], x["sel"], x["label"], x["schemas"], x["counted"], x["numerals"], x["pull"]) for x in made_["items"]] != want or \
                     (made_["there"], made_["pull"]) != (there, reason):
@@ -798,7 +823,7 @@ def check_tries(cases, got) -> tuple[list[str], int]:
         for x in rows:
             if x.get("waits") is not None:
                 new, allowed = x["chords"][i + 1], {*scale_of(case), *notes_of(cs[i]), *([up(pc(case["tonic"]), 11)] if case["minor"] else [])}
-                if x["label"] != f"{chord_name(cs[i], g['names'])} {chord_name(new, g['names'])}" or not set(notes_of(new)) <= allowed or new[:3] == goes[:3]:
+                if x["label"] != f"{chord_name(cs[i], case, g['names'])} {chord_name(new, case, g['names'])}" or not set(notes_of(new)) <= allowed or new[:3] == goes[:3]:
                     bad.append(f"{where}: {x['label']} held on, {new} after it")
         # none of the suggestions is lost
         lost = [x["label"] for sg in g["suggestions"] for x in sg["items"]
@@ -827,17 +852,17 @@ def check_colours(cases, got) -> tuple[list[str], int]:
     for case, g in zip(cases, got["cases"], strict=True):
         cs, tonic, minor, names = case["chords"], pc(case["tonic"]), case["minor"], g["names"]
         key, clock = waiting.Key(waiting.place_of_name(names[case["tonic"]]), "minor" if minor else "major"), waiting.CLOCKS[12]
-        read = lambda c: waiting.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])])  # noqa: B023, E731
+        read = lambda c: waiting.chord_of(chord_names(c, case, names)[c[0]], [int(t) for t in moves.tones(c[1])])  # noqa: B023, E731
         climbs = lambda y, x: read(y) and read(x) and waiting.climb(read(y), read(x), key, clock)  # noqa: B023, E731
         said = lambda place: f"{waiting.name(key.tonic + place)} ({waiting.degree(place)})"  # noqa: B023, E731
         family = lambda c: schemas.third_family(c[1])  # noqa: E731
         want: list = []
 
         def put(kind, at, added, near, home, words):
-            label = " ".join(chord_name(c, names) for c in added)  # noqa: B023
+            label = " ".join(chord_name(c, case, names) for c in added)  # noqa: B023
             if len(cs) + len(added) <= MAX and label not in [w["label"] for w in want]:  # noqa: B023
                 want.append({"id": kind, "label": label, "numerals": " ".join(numeral_of(c, case) for c in added),  # noqa: B023
-                             "near": f"{chord_name(near, names)} ({numeral_of(near, case)})", "home": home, "words": words,  # noqa: B023
+                             "near": f"{chord_name(near, case, names)} ({numeral_of(near, case)})", "home": home, "words": words,  # noqa: B023
                              "chords": [*cs[:at], *added, *cs[at:]], "sel": at + len(added) - 1})  # noqa: B023
         four = int(up(tonic, 5))
         if not minor:
@@ -881,12 +906,12 @@ def check_joins(cases, got) -> tuple[list[str], int]:
         nxt = cases[(i + 1) % len(cases)]
         for b, g in zip((nxt, {**nxt, "tonic": a["tonic"]}), pair, strict=True):
             key = g["names"]
-            both = lambda c: {"name": chord_name(c, key), "here": numeral_of(c, a), "there": numeral_of(c, b)}  # noqa: B023, E731
+            both = lambda c: {"name": chord_name(c, b, key), "here": numeral_of(c, a), "there": numeral_of(c, b)}  # noqa: B023, E731
             home, far = a["tonic"] == b["tonic"], centre(b) - centre(a)
             na, nb = ([numeral_of(c, x) for c in x["chords"]] for x in (a, b))
             last, first = a["chords"][-1], b["chords"][0]
             wk = waiting.Key(waiting.place_of_name(key[b["tonic"]]), "minor" if b["minor"] else "major")
-            y, x = (waiting.chord_of(key[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (last, first))
+            y, x = (waiting.chord_of(chord_names(c, b, key)[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (last, first))
             want = {"steps": int(between(pc(a["tonic"]), pc(b["tonic"]))),
                     "notes": modes.shared_notes(pc(a["tonic"]), a["minor"], pc(b["tonic"]), b["minor"]),
                     "lean": None if not home else "brighter" if far >= 1 else "darker" if far <= -1 else "level",

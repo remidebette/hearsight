@@ -230,7 +230,7 @@ TheoryPages.run(function (g) {
   function shapeButtons(el, root, chosen, only) {
     el.innerHTML = Object.entries(SH.groups).filter(([gname]) => !only || gname === only).map(([gname, ss]) =>
       `<span class="sh-group" role="group" aria-label="${GROUP_WORDS[gname][0]}"><small>${GROUP_WORDS[gname][1]}</small>` +
-      ss.map((s) => `<button type="button" data-shape="${Util.esc(s)}" aria-pressed="${s === chosen}" title="${Util.esc(SHAPE_WORDS[s])}">${Util.esc(Theory.shapeName([root, s], names))}</button>`).join("") +
+      ss.map((s) => `<button type="button" data-shape="${Util.esc(s)}" aria-pressed="${s === chosen}" title="${Util.esc(SHAPE_WORDS[s])}">${Util.esc(Theory.nameIn([root, s], g.tonic, g.minor ? "minor" : "major", names))}</button>`).join("") +
       `</span>`).join("");
   }
 
@@ -323,18 +323,20 @@ TheoryPages.run(function (g) {
     // the words in the page's language (Util.t); none where Node runs this function alone: the English
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.shapeNotes(c), foot = place(c, tonic, at);
-    const same = Theory.sameNotes(c).slice(1).map((d) => Theory.shapeName(d, names));
-    const inside = Theory.triadsIn(c).map((t) => triadName(t, names));
+    const own = Theory.namesIn(c, tonic, minor ? "minor" : "major", names);   // the chord's own spelling: C♯°7, not D♭°7, in C
+    const named = (d) => Theory.nameIn(d, tonic, minor ? "minor" : "major", names);
+    const same = Theory.sameNotes(c).slice(1).map(named);
+    const inside = Theory.triadsIn(c).map((t) => triadName(t, own));
     const twin = Theory.twin(c[1]), fifth = Theory.up(tonic, 7), image = Theory.mirrorChord(c, tonic, fifth);
     const turned = Theory.shapeMirror(c, tonic, fifth).map((x) => names[x]);
-    return { chord: c, name: Theory.shapeName(c, names), words: SH.words[c[1]], notes, noteNames: notes.map((x) => names[x]),
-      same, inside, twin, image: image && Theory.shapeName(image, names), turned, foot, patch: gridPatch(tonic),
-      facts: [[t("Notes"), notes.map((x) => names[x]).join(" ")], [t("Same notes as"), same.length ? same.join(", ") : t("no other shape here")],
+    return { chord: c, name: named(c), words: SH.words[c[1]], notes, noteNames: notes.map((x) => own[x]),
+      same, inside, twin, image: image && named(image), turned, foot, patch: gridPatch(tonic),
+      facts: [[t("Notes"), notes.map((x) => own[x]).join(" ")], [t("Same notes as"), same.length ? same.join(", ") : t("no other shape here")],
         [t("Triads inside"), inside.length ? inside.join(", ") : t("none")],
         [t("Mirror"), twin === null ? t("none of these shapes ({notes})", { notes: turned.join(" ") })
           : t("{shape}: in the key's mirror ({home} ↔ {fifth}) {image}", { shape: twin === c[1] ? t("its own shape") : t(SH.words[twin]),
-            home: names[tonic], fifth: names[fifth], image: image ? Theory.shapeName(image, names) : "" })]],
-      say: t("{chord}, {words}: {notes}.", { chord: Theory.shapeName(c, names), words: t(SH.words[c[1]]), notes: notes.map((x) => names[x]).join(" ") }) };
+            home: names[tonic], fifth: names[fifth], image: image ? named(image) : "" })]],
+      say: t("{chord}, {words}: {notes}.", { chord: named(c), words: t(SH.words[c[1]]), notes: notes.map((x) => own[x]).join(" ") }) };
   }
   const sa = { shape: "maj7", root: 0, at: CENTRE, fig: null };
   function renderShapes() {
@@ -371,17 +373,18 @@ TheoryPages.run(function (g) {
     // the words in the page's language (Util.t); none where Node runs this function alone: the English
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const mode = minor ? "minor" : "major", foot = place(c, tonic, at);
-    const others = (d) => Theory.sameNotes(d).slice(1).filter((e) => Theory.FOUR.includes(e[1])).map((e) => Theory.shapeName(e, names));
+    const spelled = (d) => Theory.namesIn(d, tonic, mode, names), named = (d) => Theory.shapeName(d, spelled(d)), own = spelled(c);
+    const others = (d) => Theory.sameNotes(d).slice(1).filter((e) => Theory.FOUR.includes(e[1])).map(named);
     const groups = Theory.shapeRanked(c, measure);
     const unit = measure === "kept" ? (d) => (4 - d === 1 ? t("1 note kept") : t("{n} notes kept", { n: 4 - d }))
       : (d) => (d === 1 ? t("no voice moves more than ½ step") : d === 2 ? t("no voice moves more than a whole step") : t("a voice moves {size} steps", { size: size(d) }));
     const row = (x) => { const k = Theory.keyChord(x.chord, tonic, mode);
-      return { chord: x.chord, name: Theory.shapeName(x.chord, names), also: others(x.chord), numeral: k.numeral, borrowed: k.borrowed,
-        kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves, voices: voicesText(x.moves, names), foot: place(x.chord, tonic, foot.at) }; };
+      return { chord: x.chord, name: named(x.chord), also: others(x.chord), numeral: k.numeral, borrowed: k.borrowed,
+        kept: x.kept, halfSteps: x.halfSteps, largest: x.largest, moves: x.moves, voices: voicesText(x.moves, own, spelled(x.chord)), foot: place(x.chord, tonic, foot.at) }; };
     const out = groups.map((gr) => ({ distance: Theory.shapeDistance(gr[0], measure), label: unit(Theory.shapeDistance(gr[0], measure)), rows: gr.map(row) }));
     const home = Theory.keyChord(c, tonic, mode), first = out[0].rows.filter((r) => r.halfSteps === out[0].rows[0].halfSteps);
-    return { chord: c, name: Theory.shapeName(c, names), also: others(c), numeral: home.numeral, measure, groups: out, foot, patch: gridPatch(tonic),
-      say: t("From {chord} ({numeral}), nearest by {measure}: {chords} ({label}, {steps} in all){more}.", { chord: Theory.shapeName(c, names), numeral: home.numeral,
+    return { chord: c, name: named(c), also: others(c), numeral: home.numeral, measure, groups: out, foot, patch: gridPatch(tonic),
+      say: t("From {chord} ({numeral}), nearest by {measure}: {chords} ({label}, {steps} in all){more}.", { chord: named(c), numeral: home.numeral,
         measure: measure === "kept" ? t("notes kept") : t("half steps"), chords: first.map((r) => r.name).join(", "), label: out[0].label,
         steps: first[0].halfSteps === 1 ? t("1 half step") : t("{count} half steps", { count: first[0].halfSteps }),
         more: out[0].rows.length > first.length ? t(", then {n} more in that group", { n: out[0].rows.length - first.length }) : "" }) };
@@ -423,7 +426,7 @@ TheoryPages.run(function (g) {
     moreEl.setAttribute("aria-expanded", String(sb.more));
     g.sketchLink("sb-sketch", sb.trail.map((t) => t.c));
     document.getElementById("sb-trail").innerHTML = sb.trail.map((t, i) => `${i ? '<span class="cc-arrow" aria-hidden="true">→</span>' : ""}` +
-      `<span class="cc-step${i === sb.sounding ? " now" : ""}">${Util.esc(Theory.shapeName(t.c, names))}</span>`).join("");
+      `<span class="cc-step${i === sb.sounding ? " now" : ""}">${Util.esc(Theory.nameIn(t.c, g.tonic, g.minor ? "minor" : "major", names))}</span>`).join("");
   }
   function sbGo(c, at) {
     stopExtra();

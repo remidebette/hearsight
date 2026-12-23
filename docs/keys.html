@@ -859,7 +859,7 @@ TheoryPages.run(function (g) {
     const nm = Theory.NAMES[r.mode][home], win = Theory.modeWindow(r.mode), feet = [];
     const nameAt = (k) => stripName(home, k);   // spelled by its place: G♯ at ♯V, A♭ at ♭VI
     cs.forEach((c, i) => feet.push(place(c, home, i ? feet[i - 1].at : CENTRE)));
-    const chords = cs.map((c, i) => ({ chord: c, name: Theory.shapeName(c, nm), numeral: Theory.keyChord(c, home, "major").numeral,
+    const chords = cs.map((c, i) => ({ chord: c, name: Theory.nameIn(c, home, "major", nm), numeral: Theory.keyChord(c, home, "major").numeral,
       places: r.chords[i], past: [...new Set(r.chords[i].filter((k) => k < win[0] || k > win[1]))].sort((a, b) => a - b), foot: feet[i] }));
     const [lo, hi] = r.span, width = hi - lo + 1, centre = r.centre[0] / r.centre[1];
     const outside = r.outside.map(([k, by]) => ({ k, by, name: nameAt(k), degree: Theory.lineDegree(k) }));

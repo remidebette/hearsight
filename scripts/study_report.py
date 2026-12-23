@@ -56,7 +56,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, loop_shape, paths, reference, results as store, songs, study, theory  # noqa: E402
+from hearsight import chordfile, loop_shape, paths, reference, results as store, scales, songs, study, theory  # noqa: E402
 from hearsight.harmony import Chord, Key, chord_kind, chord_tones  # noqa: E402
 
 DATA_VERSION = 6  # 2: the loop's shape; 3: read in bars, from the chorus when the main block has none; 4: test songs; 5: each block's loop;
@@ -77,7 +77,9 @@ LIVE_FAMILY = {"piano": "keys", "organ": "keys", "mallets": "keys", "guitar": "g
                "brass": "winds", "reed": "winds", "pipe": "winds", "synth lead": "synth", "synth pad": "synth", "voice": "voice"}
 
 
-def chord_text(names, root, quality, bass=None):
+def chord_text(res, root, quality, bass=None):
+    """The chord's name in the study's key, its root on the letter of its degree (scales.root_names)."""
+    names = scales.root_names(root, quality, res.tonic, res.scale, res.names)
     tones = {(root + i) % 12 for i in chord_tones(quality)} if quality else {root}
     slash = f"/{names[bass]}" if bass is not None and bass != root and bass in tones else ""
     return names[root] + quality + slash
@@ -265,8 +267,8 @@ def song_data(song, kind="sheet"):
         tones = {(root + i) % 12 for i in chord_tones(q)}
         if next_root is None and (nxt := following.get((root, q))):
             next_root = nxt.most_common(1)[0][0]
-        return {"name": chord_text(names, root, q, bass), "root": root, "pcs": sorted(tones),
-                "numeral": theory.numeral(root, q, tonic),
+        return {"name": chord_text(res, root, q, bass), "root": root, "pcs": sorted(tones),
+                "numeral": theory.numeral(root, q, tonic, res.scale),
                 "why": theory.outside(root, q, tones, tonic, minor, res.scale, names, next_root)}
 
     # Chord changes, beat by beat (the main line: the chord instruments' or, from a recording, SheetSage2's)
@@ -280,8 +282,8 @@ def song_data(song, kind="sheet"):
             continue
         following_root = next((d.root for d in res.chords[k + 1:] if d is not None and d.root != c.root), None)
         tones = set(c.pitch_classes)
-        changes.append({"time": at(res.beats[k]), "name": chord_text(names, c.root, c.quality, c.bass), "root": c.root,
-                        "pcs": sorted(tones), "numeral": theory.numeral(c.root, c.quality, tonic),
+        changes.append({"time": at(res.beats[k]), "name": chord_text(res, c.root, c.quality, c.bass), "root": c.root,
+                        "pcs": sorted(tones), "numeral": theory.numeral(c.root, c.quality, tonic, res.scale),
                         "why": theory.outside(c.root, c.quality, tones, tonic, minor, res.scale, names, following_root)})
 
     # Bars: their section, the sheet's (or the notes') chords under them and whether the roots agree
@@ -320,7 +322,7 @@ def song_data(song, kind="sheet"):
         bass = study.bass_role(notes, res, bars, first, s["bars"])
         sections.append({"letter": s["letter"], "role": s["role"], "bar": first, "bars": s["bars"], "unit": unit, "times": s["times"],
                          "start": at(t0), "end": at(t1),
-                         "passes": [" ".join(chord_text(names, c.root, q, c.bass) if c else "–" for _, c, q in b["chords"])
+                         "passes": [" ".join(chord_text(res, c.root, q, c.bass) if c else "–" for _, c, q in b["chords"])
                                     for b in bars[first:first + unit]],
                          "marks": [name for t, name in ref.markers if t0 - 0.05 <= t < t1 - 0.05],
                          "bass": {"role": bass["role"], "line": bass["line"]} if bass else None})
@@ -376,7 +378,7 @@ def song_data(song, kind="sheet"):
                 break
         loop = {"section": k, "bars": size[main["letter"]],
                 "chords": [chord_facts(root, q) | {"beats": length} for root, q, length, _ in seq[:8]],
-                "shape": loop_shape.describe(shape, {root: chord_text(names, root, q) for root, q, _, _ in cyc}),
+                "shape": loop_shape.describe(shape, {root: chord_text(res, root, q) for root, q, _, _ in cyc}),
                 "kind": loop_shape.label(shape), "shape_section": j if shape else None}
 
     # Each block's own loop, for the page to show the one playing: when one pass of it (or its first 4 bars) turns
@@ -423,7 +425,7 @@ def song_data(song, kind="sheet"):
         o["time"] += n.offset - n.onset
         o["roles"][role] += 1
         o["texts"][role] = text
-        o["over"][theory.numeral(c.root, c.quality, tonic)] += 1
+        o["over"][theory.numeral(c.root, c.quality, tonic, res.scale)] += 1
         o["tracks"][n.family] += 1
     outside = []
     for pc, o in sorted(found.items(), key=lambda x: -x[1]["time"]):
