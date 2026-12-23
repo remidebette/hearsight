@@ -2889,10 +2889,16 @@ MUTANTS = [
      "a dominant's reason: home said of the chord left, not the one reached"),
     ("hearsight/webui/theory_prog.js", "outside: !modeNotes(key, clock).has(clockNote(note, clock))", "outside: !modeNotes(key, clock).has(clockNote(x.place, clock))",
      "theory.js's reason of a dominant: outside the key read from the root reached, not the note that climbs"),
-    ("docs/sketch_music.js", "climbOf(...[ws[from], ...it.chords].slice(-2), wk, cl)", "climbOf(...[ws[from], ...it.chords].slice(0, 2), wk, cl)",
+    ("docs/sketch_music.js", "const [y, x] = [ws[from], ...it.chords].slice(-2);", "const [y, x] = [ws[from], ...it.chords].slice(0, 2);",
      "the sketchpad's Keep moving: the reason read from the chosen chord, not from the pull it adds"),
     ("docs/sketch_music.js", ': c.home ? t("{from} climbs a half step to {to}, home", v)', ': !c.home ? t("{from} climbs a half step to {to}, home", v)',
      "the sketchpad says home of every chord but home"),
+    # The steps of a phrase (schemas.phrase_step), its port and the sketchpad's words for them
+    ("hearsight/schemas.py", "((3, 6), (2, 4), (5,))", "((1, 3, 6), (2, 4), (5,))", "I to IV said to leave home behind"),
+    ("hearsight/schemas.py", "if third in SCALE and degree in degrees)", "if degree in degrees)", "D major in C read as the key's ii: D to G prepares the way back"),
+    ("hearsight/webui/theory_prog.js", 'to === 2 ? "ready"', 'to >= 1 ? "ready"', "theory.js's steps of a phrase: ii to IV and IV to ii taken for a step"),
+    ("docs/sketch_music.js", "step = st.minor ? null : T.phraseStep(up(a), up(b))", "step = T.phraseStep(up(a), up(b))",
+     "the sketchpad says the major key's phrase in a minor one"),
     # The degree beside each name (waiting.degree), its port and the sketchpad's use of it
     ("hearsight/waiting.py", 'return note[1:] + str("CDEFGAB".index(note[0]) + 1)', 'return note[1:] + str("CDEFGAB".index(note[0]))',
      "a note's degree counted from 0: the home note is 0"),

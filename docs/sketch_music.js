@@ -528,6 +528,14 @@ function sketchMusic(T) {
       ? (c.home ? t("{from}, outside the key, climbs a half step to {to}, home", v) : t("{from}, outside the key, climbs a half step to {to}", v))
       : c.home ? t("{from} climbs a half step to {to}, home", v) : t("{from} climbs a half step to {to}", v) };
   };
+  // Why a chord of a major key goes on to another, by the order of a phrase (Theory.phraseStep): iii or vi leaves home, ii or
+  // IV prepares V, V comes home (climbOf); {phrase, words}, else null
+  function phraseOf(st, a, b) {
+    const key = keyOf(st), up = (c) => [T.between(st.tonic, c.root), c.q, null], step = st.minor ? null : T.phraseStep(up(a), up(b));
+    const v = { from: withNumeral(key, a), to: withNumeral(key, b) };
+    return step && { phrase: step, words: step === "away" ? t("{from} leaves home behind, {to} prepares the way back", v)
+      : t("{from} prepares the way back, {to} pulls home", v) };
+  }
   // A chord not read is left out and the rest read without it: `at`, the places of the chords read, each list following
   // them (a step goes to the next chord read); fewer than two read, only `unread` and `at`
   function waits(st, n = 12, pop = false) {
@@ -541,7 +549,8 @@ function sketchMusic(T) {
     const piles = T.waitPile(ws, wk, cl, pop), nx = from < 0 ? { resolve: [], prolong: [], tension: [], home: [] } : T.nextChords(piles[from], wk, cl, pop);
     const item = (it) => ({ chords: it.chords.map(fromWait), why: it.why, waits: it.waits });
     // the first of two steps is the one an item's `why` names: from the last chord read, or between the two it adds
-    const because = (it) => ({ ...item(it), climb: climbOf(...[ws[from], ...it.chords].slice(-2), wk, cl) });
+    const because = (it) => { const [y, x] = [ws[from], ...it.chords].slice(-2);
+      return { ...item(it), pull: climbOf(y, x, wk, cl) || phraseOf(st, it.chords.length === 1 ? st.chords[at[from]] : fromWait(y), fromWait(x)) }; };
     return { key: wk, clock: n, unread, at, chords: ws, home, score,
       steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl), climb: climbOf(ws[i], ws[(i + 1) % ws.length], wk, cl) })),
       homeSteps: T.waitRing(ws, home, cl, pop).map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], home, cl) })),
@@ -606,7 +615,7 @@ function sketchMusic(T) {
   //   songs     after it: where songs go next (Theory.songsNext, on the chords up to it): what they play most, counted,
   //             and what the stock progressions of pop, rock, soul and blues play, of one style when one is given; always there, empty when none goes on from it. The
   //             chord the loop goes to already is not offered but named (`there`, with its `pull`). A chord here can be under another
-  //             heading too: it is another reason to play it. What a dominant pulls to says so (`pull`: climbOf)
+  //             heading too: it is another reason to play it. What a dominant pulls to says so, and what comes next in a phrase (`pull`: climbOf, phraseOf)
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
   //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
   //   darker, brighter, swap    another chord in its place, by how far it is borrowed (shade) against the chord there
@@ -633,15 +642,16 @@ function sketchMusic(T) {
       (out[id] = out[id] || []).push({ ...item, from: whole ? 0 : Math.max(0, i - 2), to: whole ? item.chords.length : Math.min(item.chords.length, i + grown + 3) });
     };
     const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, 12, pop);
-    // why songs go from the chosen chord to `c`: the dominant that comes home, or a borrowed one (Theory.borrowedPull),
-    // the two that songs play more than the other rules say (scripts/theory_songs.py); C to F, whose E climbs too, is neither
+    // why songs go from the chosen chord to `c`: the dominant that comes home, a borrowed one (Theory.borrowedPull), or the
+    // order of a phrase (phraseOf), the three that songs play more than the other rules say (scripts/theory_songs.py); C to F, whose E climbs too, is neither
     const pullTo = (c) => {
       const home = majorHome(st), own = st.chords[i], y = waitChord(key, own), x = waitChord(key, c);
       const climb = y && x && climbOf(y, x, waitKey(st), clockOf(12));
-      return climb && (climb.home || T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null])) ? { pull: climb } : {};
+      return climb && (climb.home || T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null])) ? { pull: climb }
+        : phraseOf(st, own, c) ? { pull: phraseOf(st, own, c) } : {};
     };
     const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
-      return { label: it.chords.map(name).join(" "), numerals: numeralsOf(key, it.chords), why: it.why, waits: it.waits, ...(it.climb ? { pull: it.climb } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
+      return { label: it.chords.map(name).join(" "), numerals: numeralsOf(key, it.chords), why: it.why, waits: it.waits, ...(it.pull ? { pull: it.pull } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
     const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
     const inPlace = (it) => {
       const x = it.chords[i];

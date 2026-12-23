@@ -2628,7 +2628,8 @@ before), and go 79% of the way the first time (75% before). Above a major home a
 
 *Limits*: these steps were seen among the misses of the same songs before the rule was written. Above a minor home the rule shows
 nothing (its weight is near 0 or below), so it is a rule of the major key here. The next chord is not among the first four more often.
-Not on the page yet, not heard: in C, Am F G C, then Em F G C, for a line that goes away, pulls and comes home.
+On the page, in a major key: "Am (vi) leaves home behind, F (IV) prepares the way back", "F (IV) prepares the way back, G (V) pulls home"
+(`schemas.phrase_step`), under Where songs go next, Go home and Keep moving. **Not yet heard**: in C, Am F G C, then Em F G C, for a line that goes away, pulls and comes home.
 
 **A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
 learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
@@ -2656,11 +2657,23 @@ The steps left:
    as a second MIDI track. The page's `guideLine` and `hearsight/scales.py` have the notes; the rhythm of the line has no rule yet.
 3. *A bass line.* The root on the first beat, then the fifth, a slash chord's bass, or a step into the next root. The
    waltz and the walking bass wait for a rhythm that is not straight.
-4. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
+4. *Key changes: what is there and what is missing.* Another section offers three near keys (the relative, one place to the sharp and
+   to the flat side), each through a shared chord and the new key's V, and a section keeps its own key. Counted in public charts
+   (`scripts/key_change_count.py`; a home held for at least 4 chords, a song counted once for each distance):
+
+   | Set | Songs that change key | The home goes up | The chord before it |
+   |---|---|---|---|
+   | Rock Corpus (199) | 28 (14%); 18 come back | a whole step 12, a fourth 9, a fifth 8, a minor seventh 8 | to the fourth: the old I, the new V (6 of 9); a whole step: the old I, the new ♭VII (5 of 12) |
+   | Billboard (706) | 61 (9%); 48 move once and stay | a half step 32, a whole step 22 | a half step: the new V (20 of 32); a whole step: the new V (7 of 22), the old I (6 of 22) |
+
+   So the lift, the same music a half or a whole step higher, is the commonest change in the charts, and the sketchpad does not offer it. First: "Lift it", the
+   section again a half or a whole step up, with the new key's V before it (in C: A♭ then D♭, A then D), the degrees unchanged. Then the fourth and the
+   fifth, which rock uses to leave and come back. Then how one section leads to the next (5).
+5. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
    fifths (`modes.key_move`), which is darker, and whether the last chord of one leads to the first of the next
    (`waiting`). Today the page compares nothing across sections, and its Key menu holds one key for the section shown.
-5. *The harmony tree of a section* (`harmony_tree.py`, `docs/tree.html`): a link both ways first.
-6. *Rhythm.* More feels and a shuffle for the blues; chord lengths other than ½, 1 and 2 bars.
+6. *The harmony tree of a section* (`harmony_tree.py`, `docs/tree.html`): a link both ways first.
+7. *Rhythm.* More feels and a shuffle for the blues; chord lengths other than ½, 1 and 2 bars.
 
 **Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are

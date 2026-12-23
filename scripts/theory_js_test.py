@@ -251,7 +251,7 @@ def waiting_tables():
 def schema_tables():
     """What the port of schemas.py needs: the stock progressions with their chords, the styles, and the degrees a
     chord's family is read by (minor and major third, flat and perfect fifth)."""
-    return {"styles": list(schemas.STYLES), "countedIn": {s or "": name for s, name in schemas.COUNTED_IN.items()}, "share": schemas.SHARE,
+    return {"styles": list(schemas.STYLES), "countedIn": {s or "": name for s, name in schemas.COUNTED_IN.items()}, "share": schemas.SHARE, "phrase": [list(k) for k in schemas.PHRASE],
             "degrees": [int(pitch.MINOR_THIRD), int(pitch.MAJOR_THIRD), int(FLAT_FIFTH), int(FIFTH)],
             "list": [{**s._asdict(), "styles": list(s.styles), "chords": [[int(d), q] for d, q in s.chords]} for s in schemas.SCHEMAS]}
 
@@ -609,6 +609,7 @@ process.stdin.on("end", () => {
     .map((x) => `${chordText(x.chord)}/${x.songs}/${x.among}/${x.after}/${x.schemas.join(",")}`).join(" ")));
   const pullChords = [...Array(12).keys()].flatMap((r) => ["", "m", "7", "maj7", "m7", "dim", "aug", "5", "sus4"].map((q) => [r, q, null]));
   out.pulls = pullChords.map((a) => pullChords.flatMap((b) => { const p = T.borrowedPull(a, b); return p ? [`${chordText(b)}:${p}`] : []; }).join(" "));
+  out.phrase = pullChords.map((a) => pullChords.flatMap((b) => { const s = T.phraseStep(a, b); return s ? [`${chordText(b)}:${s}`] : []; }).join(" "));
   out.chains = varied.chains.map(({ key, chart, minor, loop, picks }) => {
     const name = (c) => varied.names[key][chordText(c)];
     let now = chart;
@@ -2211,6 +2212,9 @@ def main():
     pull_chords = [chord_moves.Chord(Interval(r), q) for r in range(12) for q in ("", "m", "7", "maj7", "m7", "dim", "aug", "5", "sus4")]
     want_pulls = [" ".join(f"{chart_text([b])}:{int(p[0])},{int(p[1])}" for b in pull_chords if (p := schemas.borrowed_pull(a, b))) for a in pull_chords]
     report("the borrowed dominants among 108 chords, every pair (schemas.borrowed_pull)", got["pulls"], want_pulls,
+           lambda i: chart_text([pull_chords[i]]))
+    want_phrase = [" ".join(f"{chart_text([b])}:{s}" for b in pull_chords if (s := schemas.phrase_step(a, b))) for a in pull_chords]
+    report("the steps of a phrase among 108 chords, every pair (schemas.phrase_step)", got["phrase"], want_phrase,
            lambda i: chart_text([pull_chords[i]]))
     report(f"chains of four steps from the guide's starts at three levels in the 12 keys ({len(chains)}): the options "
            "and their words at each step (variations.options, words)", got["chains"], chain_want,

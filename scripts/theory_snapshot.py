@@ -1916,6 +1916,7 @@ def snap_schemas():
                                          for k in range(200)},)], s.count_next),
         "schemas.next_chords": table([(c, minor, st) for c in charts for minor in (False, True) for st in (None, *s.STYLES)], s.next_chords),
         "schemas.borrowed_pull": table([(a, b) for a in pool for b in pool], s.borrowed_pull),
+        "schemas.phrase_step": table([(a, b) for a in pool for b in pool], s.phrase_step),
         "schemas.third_family": table([(q,) for q in qs], s.third_family),
         "schemas._agree": table([((pitch.Interval(a), f), (pitch.Interval(0), h)) for a in (0, 5) for f in fams for h in fams], s._agree),
         "schemas._from_major_home": table([(x, i) for x in s.SCHEMAS for i in range(6)], s._from_major_home),

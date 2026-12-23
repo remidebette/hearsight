@@ -34,6 +34,12 @@ minor D to G (F♯ to G), E to Am, A to Dm, B to Em, and no other. It is the app
 key": Open Music Theory, "Tonicization", p. 447; moves.py reads it in a chart); that songs go there more than other rules
 say is measured in scripts/theory_songs.py.
 
+The other reason (`phrase_step`), in a major key: its chords go in the order of a phrase, away from home and back to it. iii and vi (the
+weak predominants) lead away and go to ii or IV (the strong ones), which prepare the dominant, V: in C, Em or Am to Dm or F, Dm or F to G.
+*Open Music Theory*, "Introduction to Harmony, Cadences, and Phrase Endings", "The Mediant Harmonizing Mi in the Bass" and "La in the Bass
+at Beginnings, Middles, and Endings" (read in the LibreTexts edition, without page numbers). Songs above a minor home do not show it
+(scripts/theory_songs.py), so it is not said there.
+
 Sources. The pop and rock ones: *Open Music Theory*; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock
 Music", Music Theory Spectrum 32(2) 2010; D. Temperley, *The Musical Language of Rock*, Oxford UP 2018; P. Tagg,
 *Everyday Tonality II*, 2014 (his two-chord shuttles pp. 371-400, his loops pp. 401-450). The blues: M. Levine, *The
@@ -287,6 +293,24 @@ def borrowed_pull(a: Chord, b: Chord) -> tuple[Interval, Interval] | None:
         return None
     own = family in ("maj", "min") and all(d in SCALE for d in (b.root, above(b, MAJOR_THIRD if family == "maj" else MINOR_THIRD), above(b, FIFTH)))
     return (third, b.root) if own else None
+
+
+PHRASE: tuple[tuple[int, ...], ...] = ((3, 6), (2, 4), (5,))   # degrees of a major key: away, preparing the dominant, the dominant
+PhraseStep = Literal["away", "ready"]
+
+
+def phrase_step(a: Chord, b: Chord) -> PhraseStep | None:
+    """The step of a phrase from `a` to `b`, chords of a major key up from its home (the module docstring): "away", iii or vi to ii
+    or IV; "ready", ii or IV to V; None for the others. A chord is the key's when its root and its third are."""
+    def stage(c: Chord) -> int | None:
+        family = third_family(c.quality)
+        if family not in ("maj", "min") or c.root not in SCALE:
+            return None
+        third = between(moves.HOME, up(up(moves.HOME, c.root), MAJOR_THIRD if family == "maj" else MINOR_THIRD))
+        degree = SCALE.index(c.root) + 1
+        return next((k for k, degrees in enumerate(PHRASE) if third in SCALE and degree in degrees), None)
+    steps: dict[tuple[int | None, int | None], PhraseStep] = {(0, 1): "away", (1, 2): "ready"}
+    return steps.get((stage(a), stage(b)))
 
 
 def _target(c: Chord) -> Chord | None:

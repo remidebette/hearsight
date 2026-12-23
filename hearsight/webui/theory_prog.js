@@ -571,6 +571,20 @@ export function borrowedPull(a, b) {
   return notes && notes.every((d) => inKey(up(b[0], d))) ? [third, b[0]] : null;
 }
 
+// The step of a phrase from one chord of a major key to the next, up from its home (schemas.phrase_step): "away", iii or vi to
+// ii or IV; "ready", ii or IV to V; else null
+/** @param {MoveChord} a  @param {MoveChord} b  @returns {"away" | "ready" | null} */
+export function phraseStep(a, b) {
+  const scale = VT.diatonic.map((/** @type {[number, string, string]} */ k) => k[0]), [minorThird, majorThird] = ST.degrees;
+  const stage = (/** @type {MoveChord} */ c) => {
+    const family = thirdFamily(c[1]), own = scale.includes(c[0]) && (family === "maj" || family === "min")
+      && scale.includes(up(c[0], family === "maj" ? majorThird : minorThird));
+    return own ? ST.phrase.findIndex((/** @type {number[]} */ degrees) => degrees.includes(scale.indexOf(c[0]) + 1)) : -1;
+  };
+  const from = stage(a), to = stage(b);
+  return from === 0 && to === 1 ? "away" : from === 1 && to === 2 ? "ready" : null;
+}
+
 // A chord as docs/next_counts.js writes it above its home note (schemas.word_of), and read back as [distance, quality]
 /** @param {number} d  @param {string} family */
 const countWord = (d, family) => (family === "min" || family === "dim" ? TABLES.numerals[d].toLowerCase() : TABLES.numerals[d])

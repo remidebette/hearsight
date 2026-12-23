@@ -3990,6 +3990,22 @@ def borrowed_dominant_props():
            "third is outside, a half step under the next root: in C, D to G, E to Am, A to Dm, B to Em", bad, 12 * 2 * 12 * 2)
 
 
+def phrase_props():
+    """schemas.phrase_step against the triads of C written out: E A to D F, D F to G, minor or major as the key has them, and
+    no other pair of the 24 triads; a seventh changes nothing, a chord with no third is no step."""
+    named = {(4, "m"): 0, (9, "m"): 0, (2, "m"): 1, (5, ""): 1, (7, ""): 2}
+    chord, bad = (lambda r, q: moves.Chord(Interval(r), q)), {}
+    for a, b in itertools.product(itertools.product(range(12), ("", "m")), repeat=2):
+        want = {(0, 1): "away", (1, 2): "ready"}.get((named.get(a), named.get(b)))
+        for more in ("", "7"):
+            if (got := schemas.phrase_step(chord(a[0], a[1] + more), chord(b[0], b[1] + more))) != want:
+                bad[a, b, more] = f"{got}, expected {want}"
+    for q in ("5", "sus4", "dim", "aug"):
+        if schemas.phrase_step(chord(5, q), chord(7, "")) and q != "aug":
+            bad[q] = "a step"
+    report("a phrase's steps in C are Em or Am to Dm or F, and Dm or F to G, of all pairs of triads (schemas.phrase_step)", bad, 2 * 24 * 24 + 4)
+
+
 def climb_props():
     """waiting.climb, which reads two chords on the chain of fifths, against the notes of the piano: the chord before holds
     the note a half step under the next root, as the third of a major chord with no major seventh or the root of a
@@ -4116,6 +4132,7 @@ SECTIONS = (
     "Chord moves (hearsight/moves.py)",
     moves_props,
     borrowed_dominant_props,
+    phrase_props,
     climb_props,
     "The guides (docs/start.html and the other tabs)",
     guide_tables,

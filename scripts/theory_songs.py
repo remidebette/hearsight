@@ -46,7 +46,7 @@ dominant home is kept, with a caution found after: a rule of one step passes too
 144 pass the same mark (`--steps`), 134 of them because songs play the step less than the rules say. So its pass says that songs play V to I more than the other
 rules say, not that a reason is found; a next rule must speak of several steps, and one alone is no longer tried. The
 phrase order is kept, above a major home: it lowers the bits in both views, and of the 180 ways to share out the six chords the book's is the
-best on every change and the seventh the first time (the mark was nine). Above a minor home it shows nothing: its weight there is near 0 or below. The
+best on every change and the seventh the first time (the mark was nine): the sketchpad says it (schemas.phrase_step). Above a minor home it shows nothing: its weight there is near 0 or below. The
 minor climb is dropped: it brings nothing in either view. Few songs have a minor home, and there the rules already do as well as
 the counts (the last lines of the run with no option), so no rule of the minor key can show itself on these songs.
 These rules were looked for where the first ones miss on these same songs: their weights are learned on other songs, the idea is not.
@@ -112,7 +112,7 @@ GROUPS = {"key": ("outside", "home", "IV", "V", "♭VII"),
           "shape": ("holds one", "holds two", "half steps", "P", "L", "R")}
 ALL = ("each chord", "root", "settles", "shape")   # what a rule tried is added to, with the KEPT tried before it
 TRIED = ("borrowed dominant", "minor climb", "dominant home", "phrase order")
-WEAK, STRONG = ({"iii", "vi"}, {"♭III", "♭VI", "♭VII"}), ({"ii", "IV"}, {"iv"})   # a phrase's predominants, above a major and a minor home
+WEAK, STRONG = {"♭III", "♭VI", "♭VII"}, {"iv"}   # a phrase's predominants above a minor home (a major one: schemas.phrase_step)
 KEPT = ("borrowed dominant", "dominant home", "phrase order")
 RIDGE = 0.5        # pulls the weights towards 0, so a rule never seen stays finite: our choice
 PULL = 6           # how many changes the chords' frequencies count for when what follows a chord is counted: our choice
@@ -155,7 +155,8 @@ def rules(minor: int) -> dict[str, np.ndarray]:
                       "half steps": triads.steps_apart(triads.notes(a), triads.notes(b)), **{f: move == f for f in "PLR"},
                       "minor climb": minor and a.major and b.major and step == 2 and {int(between(HOME, c.root)) for c in (a, b)} <= SCALE[1],
                       "dominant home": a.major and between(HOME, a.root) == 7 and j == home,
-                      "phrase order": numeral(i) in WEAK[minor] and numeral(j) in STRONG[minor] or numeral(i) in STRONG[minor] and numeral(j) == "V",
+                      "phrase order": numeral(i) in WEAK and numeral(j) in STRONG or numeral(i) in STRONG and numeral(j) == "V"
+                                      if minor else schemas.phrase_step(chart[i], chart[j]) is not None,
                       "borrowed dominant": schemas.borrowed_pull(chart[i], chart[j]) is not None}
             for name, value in values.items():
                 out[name][i, j] = float(value)

@@ -581,7 +581,8 @@ def check_waits(cases, got) -> tuple[list[str], int]:
                 nx = w.next_chords(piles[before], key, cl, pop) if before >= 0 else {k: [] for k in ("resolve", "prolong", "tension", "home")}
                 back = lambda c: [cl_note12(c.place), w.QUALITY[(c.family, c.seventh)]]  # noqa: E731
                 climbs = lambda y, x: climb_words(w.climb(y, x, key, cl), key)  # noqa: E731
-                because = lambda k, chs: {"climb": climbs(*[wcs[before], *chs][-2:])} if k in ("resolve", "tension") else {}  # noqa: E731
+                because = lambda k, chs: {"pull": climbs(*[wcs[before], *chs][-2:])  # noqa: E731
+                                          or phrase_words(case, names, *[cs[at[before]], *([*back(c), None] for c in chs)][-2:])} if k in ("resolve", "tension") else {}  # noqa: E731
                 want = {
                     "home": {"tonic": home.tonic, "mode": home.mode}, "score": score,
                     "steps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], key),
@@ -674,16 +675,25 @@ def climb_words(c: waiting.Climb | None, key: waiting.Key) -> dict | None:
             "words": f"{note} ({below}){', outside the key,' if c.outside else ''} climbs a half step to {root} ({on}){', home' if c.home else ''}"}
 
 
+def phrase_words(case, names, a, b) -> dict | None:
+    """What a row says of a step of a phrase in a major key (schemas.phrase_step), each chord with its numeral."""
+    up_from = lambda c: moves.Chord(between(pc(case["tonic"]), pc(c[0])), c[1])  # noqa: E731
+    step = None if case["minor"] else schemas.phrase_step(up_from(a), up_from(b))
+    said = [f"{chord_name(c, names)} ({numeral_of(c, case)})" for c in (a, b)]
+    return step and {"phrase": step, "words": "{} leaves home behind, {} prepares the way back".format(*said) if step == "away"
+                     else "{} prepares the way back, {} pulls home".format(*said)}
+
+
 def pull_words(case, names, a, b, x: moves.Chord) -> dict | None:
     """What a row of Where songs go next says from the chosen chord `a` to `b` (`x`, up from the major home): the
-    dominant that comes home, or a borrowed one (schemas.borrowed_pull); a sus or augmented chord says nothing."""
+    dominant that comes home, a borrowed one (schemas.borrowed_pull), or a step of a phrase; a sus or augmented chord nothing."""
     key = waiting.Key(waiting.place_of_name(names[case["tonic"]]), "minor" if case["minor"] else "major")
     y, z = (waiting.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (a, b))
     climb = y and z and waiting.climb(y, z, key, waiting.CLOCKS[12])
-    if not climb:
-        return None
     own = chart_of(case)[1][case["sel"]]
-    return climb_words(climb, key) if climb.home or schemas.borrowed_pull(own, x) else None
+    if climb and (climb.home or schemas.borrowed_pull(own, x)):
+        return climb_words(climb, key)
+    return phrase_words(case, names, a, b)
 
 
 def check_tries(cases, got) -> tuple[list[str], int]:
@@ -767,8 +777,8 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             for it in w[kind]:
                 after = [c[:2] for c in cs[:i + 1]] + it["chords"] + [c[:2] for c in cs[i + 1:]]
                 rows = [x for _, x in items if [c[:2] for c in x["chords"]] == after]
-                if any(x.get("waits") is not None and x.get("pull") != it["climb"] for x in rows):
-                    bad.append(f"{where}: {it['chords']} after it ({kind}) says {[x.get('pull') for x in rows]}, expected {it['climb']}")
+                if any(x.get("waits") is not None and x.get("pull") != it["pull"] for x in rows):
+                    bad.append(f"{where}: {it['chords']} after it ({kind}) says {[x.get('pull') for x in rows]}, expected {it['pull']}")
                 if len(after) <= MAX and not rows:
                     bad.append(f"{where}: {it['chords']} after it ({kind}) is under no intention, {tid} expected")
     return bad, n
