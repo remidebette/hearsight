@@ -2466,7 +2466,7 @@ after a first look at the moves missed there, so the songs set aside have the la
 By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
 shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
 
-**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and three rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
+**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and four rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
 of suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
 rules explain. The aim is reasons, not better guesses, and the reasons come from the key first: home, the key's notes, the
 degrees, how the root moves. The Tonnetz is the picture that anchors a pattern, not the explanation.
@@ -2598,17 +2598,49 @@ too. Every chord and note the sketchpad names carries its degree (the user's rul
 the grid, the suggestions, the ring and the piles, "B (7) climbs a half step to C (1), home". The other pages are still to be read
 through for names that stand alone. **Not yet heard**: G then C in C, for the B that goes up to C; then D then G, for the F♯ that goes up to G.
 
+**The phrase order, tried and kept** (the fourth rule, the first to speak of several steps). The chords of a key go in the order of a
+phrase: iii and vi (the weak predominants) to ii and IV (the strong ones), and those to V. In C: Em or Am to Dm or F, Dm or F to G.
+The source is *Open Music Theory*, version 2, "Introduction to Harmony, Cadences, and Phrase Endings", "The Mediant Harmonizing Mi in
+the Bass" and "La in the Bass at Beginnings, Middles, and Endings", read in the LibreTexts edition, which has no page numbers. It put right what
+this plan had: iii and vi are not a home group beside I, they lead away from it. V to I is the rule above.
+
+Written down before the first run, with a second mark because one step alone passes too easily: among the 180 ways to share the six
+chords I, ii, iii, IV, V, vi out as home, dominant and two pairs, the book's must be one of the best nine (5%) in both views (`--orders`).
+
+| View | All songs | Rock | Pop | The book's order among 180 |
+|---|---|---|---|---|
+| Every change | −0.011 ± 0.004 | −0.010 ± 0.007 | −0.011 ± 0.004 | 1st |
+| First time | −0.007 ± 0.003 | −0.006 ± 0.005 | −0.007 ± 0.003 | 7th |
+
+Each half of the songs passes alone. 48 of the 180 pass the first mark, so the second one is the one that says something. Each step
+left out costs bits, though next to none for vi → ii and, the first time, for ii → V.
+
+| Step (first time its song plays it) | In C | Songs | Rules before | Rules now |
+|---|---|---|---|---|
+| vi → IV | Am to F | 26% | 20% | 25% |
+| iii → IV | Em to F | 30% | 16% | 25% |
+| ii → V | Dm to G | 39% | 29% | 38% |
+| iii → ii | Em to Dm | 20% | 10% | 15% |
+| IV → V | F to G | 26% | 25% | 26% |
+
+The rules now do as well as the counts on every change, on songs neither has seen (−0.00 ± 0.02 bits apart, 102% of the way; 95%
+before), and go 79% of the way the first time (75% before). Above a major home alone a small gap is left (0.02 ± 0.02 and 0.05 ± 0.01).
+
+*Limits*: these steps were seen among the misses of the same songs before the rule was written. Above a minor home the rule shows
+nothing (its weight is near 0 or below), so it is a rule of the major key here. The next chord is not among the first four more often.
+Not on the page yet, not heard: in C, Am F G C, then Em F G C, for a line that goes away, pulls and comes home.
+
 **A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
 learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
 
 The steps left:
 
 4. *One new rule at a time*, from a source with its page, written down before it is tested, kept when it lowers the bits on songs
-   it has not seen with an interval that leaves out zero. The borrowed dominant and the dominant home are in, the minor climb is out (above). From now on a rule must speak of several
-   steps, since one alone passes too easily: iii → IV (Em to F) is no longer tried by itself, `--steps` has it already. Next, one idea
-   for several of the misses that are left: the chords of a major key in three groups, home (I, vi, iii), away (IV, ii), and the pull back (V), each
-   leading to the next. It speaks of vi → IV, iii → IV and ii → V, all played more than the rules say. Its page in a book is
-   to be read first. The minor key waits for more songs whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
+   it has not seen with an interval that leaves out zero. The borrowed dominant, the dominant home and the phrase order are in, the minor climb is out (above). From now on a rule must speak of several
+   steps, since one alone passes too easily: iii → IV (Em to F) is no longer tried by itself, `--steps` has it already. A rule of several steps is also set against
+   the other ways to draw it (`--orders`). What is left above a major home: IV → I (45% against 37%), I → V (23% against 16%), V → IV (23% against
+   17%), ♭VII → IV (35% against 25%), VI → II (27% against 3%), iii → vi (22% against 11%). The first and the fourth are the plagal
+   motion, in the pop steps already. The minor key waits for more songs whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
 5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
    Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
 6. *On the page*: a counted chord says its reason in the words of the key (done for the two dominants: "B climbs a half step to C, home"),

@@ -29,12 +29,24 @@ Rules tried after these, one at a time, each written down before its first readi
                       Endings", p. 378). "key" has the home chord, "root" and "settles" every fifth down: the new part is that this
                       one, into home, draws more than those say together. It is one step in each kind of home, so its weight
                       is close to a count of that step: it says that V comes home more than other fifths, not why
+  phrase order        the chords of a key in the order of a phrase: the weak predominants (iii and vi; in minor ♭III, ♭VI and ♭VII) go to
+                      the strong ones (ii and IV; in minor iv), and the strong ones to V. In C: Em or Am to Dm or F, Dm or F to G.
+                      Open Music Theory, version 2, "Introduction to Harmony, Cadences, and Phrase Endings" (the groups and
+                      their order), "The Mediant Harmonizing Mi in the Bass" (iii goes on by a strong predominant) and "La in the
+                      Bass at Beginnings, Middles, and Endings" (vi joins the tonic to them), read in the LibreTexts edition, which
+                      has no page numbers. V to I, the last step, is the dominant home above; ii° and vii° are not in the table (triads,
+                      major and minor). "settles" has vi to ii, ii to V and IV to V: the new part is that the groups go in order.
+                      It speaks of several steps, so it has a second mark, set before its first reading (`--orders`): among the 180 ways
+                      to share the key's six major and minor chords out as home, dominant and two pairs, the book's must be
+                      one of the best nine (5%) in both views
 A rule is kept when it lowers the bits of songs it was not learned from, added to all the rules (and those kept before it) on top of how
 common each chord is, in both views, each 95% interval of the songs' own differences leaving out 0. If not, it is dropped and said so. The
 borrowed dominant is kept (PLAN.md has the numbers): the sketchpad says it (schemas.borrowed_pull). The
 dominant home is kept, with a caution found after: a rule of one step passes too easily. Of the 552 single steps above a major home,
 144 pass the same mark (`--steps`), 134 of them because songs play the step less than the rules say. So its pass says that songs play V to I more than the other
 rules say, not that a reason is found; a next rule must speak of several steps, and one alone is no longer tried. The
+phrase order is kept, above a major home: it lowers the bits in both views, and of the 180 ways to share out the six chords the book's is the
+best on every change and the seventh the first time (the mark was nine). Above a minor home it shows nothing: its weight there is near 0 or below. The
 minor climb is dropped: it brings nothing in either view. Few songs have a minor home, and there the rules already do as well as
 the counts (the last lines of the run with no option), so no rule of the minor key can show itself on these songs.
 These rules were looked for where the first ones miss on these same songs: their weights are learned on other songs, the idea is not.
@@ -55,7 +67,7 @@ in this song, then with what followed the same two chords; the weight of its gue
 Limits: triads only, no metre, no melody, no form; the weights come from songs, so the rules are not free of them; what
 "explained" means here is the share of the gap between two models, so it says nothing of how a chord sounds.
 
-  uv run scripts/theory_songs.py [--choco DIR] [--misses] [--memory] [--styles] [--try] [--steps] [--check]
+  uv run scripts/theory_songs.py [--choco DIR] [--misses] [--memory] [--styles] [--try] [--steps] [--orders] [--check]
 
       (no option)  the rules against the counts, each half of the songs predicted from the other
       --misses     the changes songs play more, or less, than the rules say
@@ -63,6 +75,7 @@ Limits: triads only, no metre, no melody, no form; the weights come from songs, 
       --styles     rock and pop learned apart, each tried on the other
       --try        the rules tried since: what each adds to all the others, and what it does to the changes missed
       --steps      each single step above a major home as a rule of its own: how many pass the mark (15 s)
+      --orders     the phrase order against the 179 other ways to share out the key's six chords (10 s)
       --check      made-up songs that follow a known rule: the weights must come back
 
 Isophonics is set aside: no option reads it, until a final reading (PLAN.md, "Can theory catch up with the songs?").
@@ -71,7 +84,9 @@ Isophonics is set aside: no option reads it, until a final reading (PLAN.md, "Ca
 import argparse
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from itertools import combinations, permutations, product
 from pathlib import Path
 
 import numpy as np
@@ -96,8 +111,9 @@ GROUPS = {"key": ("outside", "home", "IV", "V", "♭VII"),
           "settles": ("settles", "pop step"),
           "shape": ("holds one", "holds two", "half steps", "P", "L", "R")}
 ALL = ("each chord", "root", "settles", "shape")   # what a rule tried is added to, with the KEPT tried before it
-TRIED = ("borrowed dominant", "minor climb", "dominant home")
-KEPT = ("borrowed dominant", "dominant home")
+TRIED = ("borrowed dominant", "minor climb", "dominant home", "phrase order")
+WEAK, STRONG = ({"iii", "vi"}, {"♭III", "♭VI", "♭VII"}), ({"ii", "IV"}, {"iv"})   # a phrase's predominants, above a major and a minor home
+KEPT = ("borrowed dominant", "dominant home", "phrase order")
 RIDGE = 0.5        # pulls the weights towards 0, so a rule never seen stays finite: our choice
 PULL = 6           # how many changes the chords' frequencies count for when what follows a chord is counted: our choice
 KEEP = (0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32)   # how many earlier changes a guess is worth beside the song's own: tried on the songs learned from
@@ -139,6 +155,7 @@ def rules(minor: int) -> dict[str, np.ndarray]:
                       "half steps": triads.steps_apart(triads.notes(a), triads.notes(b)), **{f: move == f for f in "PLR"},
                       "minor climb": minor and a.major and b.major and step == 2 and {int(between(HOME, c.root)) for c in (a, b)} <= SCALE[1],
                       "dominant home": a.major and between(HOME, a.root) == 7 and j == home,
+                      "phrase order": numeral(i) in WEAK[minor] and numeral(j) in STRONG[minor] or numeral(i) in STRONG[minor] and numeral(j) == "V",
                       "borrowed dominant": schemas.borrowed_pull(chart[i], chart[j]) is not None}
             for name, value in values.items():
                 out[name][i, j] = float(value)
@@ -261,7 +278,8 @@ ON_TOP = {"how common each chord is": ("each chord",), "+ the root's move": ("ea
           "+ the root's move, what settles": ("each chord", "root", "settles"),
           "+ all the rules": ("each chord", "root", "settles", "shape"),
           "+ all the rules, the borrowed dominant": ("each chord", "root", "settles", "shape", "borrowed dominant"),
-          "+ all these, the dominant home": ("each chord", "root", "settles", "shape", "borrowed dominant", "dominant home")}
+          "+ all these, the dominant home": ("each chord", "root", "settles", "shape", "borrowed dominant", "dominant home"),
+          "+ all these, the phrase order": ("each chord", "root", "settles", "shape", "borrowed dominant", "dominant home", "phrase order")}
 FOLLOWS = "counted: what follows each chord"
 
 
@@ -393,28 +411,74 @@ def tried_out(songs: list[Song], rule: str) -> None:
                   f"minor homes {weights[0][1]:+.2f} and {weights[1][1]:+.2f}")
 
 
+def beside(songs: list[Song], groups: tuple[str, ...]) -> Callable[[np.ndarray], tuple[list[tuple[float, float]], float]]:
+    """What a rule above a major home adds to `groups`: a function from the rule (chord by next chord) to its bits in each view
+    (mean and the interval's half width; every change, then the first time) and the lowest of its four weights."""
+    x, off = design(groups)[0], ~np.eye(SIZE, dtype=bool)
+    folds = [(view, tried, table(learned, view)[0]) for view in ("all", "new") for learned, tried in halves(songs)]
+    old = [chances(x @ fit(played, x)) for _, _, played in folds]
+    left = [[[(i, j) for m, i, j in changes(song, view) if not m] for song in tried] for view, tried, _ in folds]
+    of = [[len(changes(song, view)) for song in tried] for view, tried, _ in folds]
+
+    def adds(rule: np.ndarray) -> tuple[list[tuple[float, float]], float]:
+        with_it = np.concatenate([x, rule[..., None]], -1)
+        gains: dict[str, list[float]] = defaultdict(list)
+        weights = []
+        for (view, _, played), before, songs_left, sizes in zip(folds, old, left, of, strict=True):
+            w = fit(played, with_it)
+            weights.append(w[-1])
+            more = np.zeros((SIZE, SIZE))
+            more[off] = np.log2(before[off] / chances(with_it @ w)[off])
+            gains[view] += [sum(more[c] for c in found) / size for found, size in zip(songs_left, sizes, strict=True)]
+        return [(float(np.mean(g)), float(1.96 * np.std(g, ddof=1) / len(g) ** 0.5)) for g in gains.values()], min(weights)
+    return adds
+
+
+def orders(songs: list[Song]) -> None:
+    """The phrase order above a major home, beside the other rules kept, against the 179 other ways to share the key's six chords out
+    as home, dominant, and a first and a second pair; then the book's order with each of its steps left out."""
+    adds, at = beside(songs, (*ALL, *(r for r in KEPT if r != "phrase order"))), {numeral(i): i for i in range(SIZE)}
+    six = ("I", "ii", "iii", "IV", "V", "vi")
+
+    def steps(pairs: Iterable[tuple[str, str]]) -> np.ndarray:
+        rule = np.zeros((SIZE, SIZE))
+        for a, b in pairs:
+            rule[at[a], at[b]] = 1
+        return rule
+    found = []
+    for home, dominant in permutations(six, 2):
+        rest = [c for c in six if c not in (home, dominant)]
+        for first in combinations(rest, 2):
+            second = tuple(c for c in rest if c not in first)
+            means, low = adds(steps([*product(first, second), *product(second, (dominant,))]))
+            found.append((means, low, f"{'/'.join(first)} → {'/'.join(second)} → {dominant}, home {home}"))
+    book = "iii/vi → ii/IV → V, home I"
+    print(f"\nThe phrase order among the {len(found)} ways to share out {', '.join(six)} (bits; below 0 it helps)")
+    for k, words in enumerate(("every change", "the first time")):
+        ranked = sorted(found, key=lambda f: f[0][k][0])
+        place = next(i for i, f in enumerate(ranked, 1) if f[2] == book)
+        passing = sum(all(mean + wide < 0 for mean, wide in f[0]) for f in found)
+        print(f"  {words}: the book's is number {place}; {passing} pass the first mark in both views, {sum(f[1] > 0 and all(m + w < 0 for m, w in f[0]) for f in found)} of them played more")
+        for means, low, name in ranked[:9]:
+            print(f"    {means[k][0]:+.4f} ± {means[k][1]:.4f}  lowest weight {low:+.2f}  {name}")
+    print("  the book's steps, the bits lost when each is left out (every change, first time):")
+    whole = [*product(("iii", "vi"), ("ii", "IV")), *product(("ii", "IV"), ("V",))]
+    full = adds(steps(whole))[0]
+    for step in whole:
+        less = adds(steps(s for s in whole if s != step))[0]
+        print(f"    {step[0]} → {step[1]}: {less[0][0] - full[0][0]:+.4f}, {less[1][0] - full[1][0]:+.4f}")
+
+
 def single_steps(songs: list[Song]) -> None:
     """Each step above a major home (V to I, iii to IV...) as a rule of its own, beside all the rules and the borrowed dominant: how
     many pass the mark a rule must pass, and those that songs play more than the rules say. What a pass is worth for one step."""
-    x = design((*ALL, "borrowed dominant"))[0]
-    folds = [(view, tried, table(learned, view)[0]) for view in ("all", "new") for learned, tried in halves(songs)]
-    old = [chances(x @ fit(played, x)) for _, _, played in folds]
-    found = []
+    adds, found = beside(songs, (*ALL, "borrowed dominant")), []
     for a, b in np.argwhere(~np.eye(SIZE, dtype=bool)):
-        one = np.zeros((SIZE, SIZE, 1))
+        one = np.zeros((SIZE, SIZE))
         one[a, b] = 1
-        with_it = np.concatenate([x, one], -1)
-        gains, weights = defaultdict(list), []
-        for (view, tried, played), before in zip(folds, old, strict=True):
-            w = fit(played, with_it)
-            weights.append(w[-1])
-            off = ~np.eye(SIZE, dtype=bool)
-            more = np.zeros((SIZE, SIZE))
-            more[off] = np.log2(before[off] / chances(with_it @ w)[off])
-            gains[view] += [np.mean([0 if m else more[i, j] for m, i, j in changes(song, view)]) for song in tried]
-        means = [(np.mean(g), 1.96 * np.std(g, ddof=1) / len(g) ** 0.5) for g in gains.values()]
+        means, low = adds(one)
         if all(mean + wide < 0 for mean, wide in means):
-            found.append((means[1][0], min(weights) > 0, f"{numeral(a)} → {numeral(b)} " + ", ".join(f"{mean:+.4f} ± {wide:.4f}" for mean, wide in means)))
+            found.append((means[1][0], low > 0, f"{numeral(a)} → {numeral(b)} " + ", ".join(f"{mean:+.4f} ± {wide:.4f}" for mean, wide in means)))
     print(f"\nSingle steps above a major home that pass the mark, each a rule of its own: {len(found)} of {SIZE * (SIZE - 1)}")
     print("  those songs play more than the rules say (bits every change, first time):")
     for _, _, words in sorted(f for f in found if f[1]):
@@ -501,7 +565,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--choco", type=Path, default=ROOT / "data" / "choco")
-    for option in ("--misses", "--memory", "--styles", "--try", "--steps", "--check"):
+    for option in ("--misses", "--memory", "--styles", "--try", "--steps", "--orders", "--check"):
         ap.add_argument(option, action="store_true")
     args = ap.parse_args()
     if args.check:
@@ -527,7 +591,9 @@ def main() -> None:
             misses(songs, "new", ("key", "root", "settles", "shape", *(r for r in TRIED[:TRIED.index(rule)] if r in KEPT), rule))
     if args.steps:
         single_steps(songs)
-    if not (args.misses or args.memory or args.styles or args.steps or getattr(args, "try")):
+    if args.orders:
+        orders(songs)
+    if not (args.misses or args.memory or args.styles or args.steps or args.orders or getattr(args, "try")):
         for view, words in (("all", "Every change"), ("new", "A change the first time its song plays it")):
             show(f"{words}, from nothing", halves(songs), view, FROM_NOTHING)
             show(f"{words}, on top of how common each chord is", halves(songs), view, ON_TOP)
