@@ -4,7 +4,7 @@
    (GuideSound, GuideExquis: each chord struck recorded as GuideExquis.show receives it) and for the clock (the
    timers run by hand, so that a sequence plays out at once). Each run: a page in a key, the controls `setup` pressed
    first (a measure chosen), then every triangle and other tappable shape of its figures' drawings ([role=button] in
-   an <svg>) and then every button of its figures pressed in turn, the clock run on 30 s after each, and written out
+   an <svg>) and then every button of its figures pressed in turn, the clock run on 60 s after each, and written out
    for each press (a run with `chords` set, "block" or "arpeggio", loads the guides' own docs/guide_sound.js instead of
    its stand-in, with that choice and the simple synth stored and a stand-in player that records each note it is
    asked for: its strikes (GuideSound.strike or step, `how`), each the notes given, its length (a step: its shape)
@@ -286,6 +286,8 @@ function controls(doc, figs = null) {
   return out;
 }
 
+// How long the clock runs after a press, ms: longer than the longest sequence one can start (the sketchpad's loops, a chord lasting four bars)
+const PRESS = 60000;
 const results = [];
 for (const [i, { page, key, setup = [], chords = null, figs = null, index = i }] of input.runs.entries()) {
   const { w, doc, run, struck, strikes, marked, setActiveFig, clock } = await load(page, key, chords);
@@ -310,12 +312,12 @@ for (const [i, { page, key, setup = [], chords = null, figs = null, index = i }]
     setActiveFig(fig, c.fig);
     try {
       el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
-      run(30000);
+      run(PRESS);
     } catch (e) { res.error = String(e && e.stack || e).slice(0, 300); }
     await settle();
     res.played = struck.map((s) => s.name);
     res.lit = struck.map((s) => ({ now: s.now, sounding: s.sounding }));
-    // the figure's elements marked sounding as each chord struck, and after the press (the clock 30 s on): how long
+    // the figure's elements marked sounding as each chord struck, and after the press (the clock 60 s on): how long
     // after the last chord struck
     res.marks = struck.map((s) => s.marked.filter((m) => m.fig === c.fig).map((m) => m.chord));
     res.after = marked().filter((m) => m.fig === c.fig).map((m) => m.chord);

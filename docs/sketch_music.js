@@ -19,7 +19,9 @@
 function sketchMusic(T) {
   "use strict";
   const Q = T.TABLES.qualities, VT = T.TABLES.variations;
-  const LENGTHS = [0.5, 1, 2], MIN = 2, MAX = 24, BEATS = 4;     // bars a chord may last; chords in a loop; beats a bar
+  // Bars a chord may last: beside a song's usual length, those that at least a fifth of the Billboard songs play (scripts/chord_length_count.py)
+  const LENGTHS = [0.25, 0.5, 1, 2, 3, 4], HALF = 0.5;
+  const MIN = 2, MAX = 24, BEATS = 4;     // chords in a loop; beats a bar
   const TEMPO = { low: 40, high: 200, start: 90 };
   const START = "C Am F G";                                       // the made-up loop a first visit starts with
   const MODES = ["major", "minor"];
@@ -107,9 +109,31 @@ function sketchMusic(T) {
   //   block  single sustained chord (default)
   //   pulse  steady quarter-chord hits per bar with anchored bass on beat 1
   //   comp   light syncopated groove, each bar (beat 1 full + bass, beat 2.5 push, beat 4 pickup)
-  const FEELS = ["block", "pulse", "comp"];
-  function feelEvents(c, len, notes, feel = "block") {
+  // and three counted in the beats of the bar, `from` the beat the chord starts on (0 to 3), the bass where the chord starts
+  // and on each beat 1 (Open Music Theory, version 2, "Swing Rhythms", the first eighth about twice the second, more or less with the
+  // player and the tempo, and "Drumbeats", the kick on 1 and 3, the backbeat on 2 and 4: both read in the LibreTexts copy). The name
+  // shuffle, the chords put on those beats and how long each strike lasts are our choice:
+  //   eighths   the chord on every eighth, all the same length
+  //   shuffle   the same two strikes a beat, the first twice as long as the second (SWING)
+  //   backbeat  the bass on beats 1 and 3, the chord on 2 and 4; a chord starting on 2 or 4, or lasting one beat, is struck whole
+  const FEELS = ["block", "pulse", "comp", "eighths", "shuffle", "backbeat"], SWING = 2 / 3;
+  function feelEvents(c, len, notes, feel = "block", from = 0) {
     const bass = notes.slice(0, 1), upper = notes.slice(1);
+    const beats = Math.round(c.bars * BEATS), beat = len / beats, some = upper.length ? upper : notes;
+    const first = (i) => i === 0 || (from + i) % BEATS === 0;
+    if (feel === "eighths" || feel === "shuffle") {
+      const second = feel === "shuffle" ? SWING : 1 / 2;
+      return Array.from({ length: beats }, (_, i) => [
+        { at: i * beat, dur: second * beat * 0.88, midis: first(i) ? notes : some, bassHit: first(i) },
+        { at: (i + second) * beat, dur: (1 - second) * beat * 0.88, midis: some, bassHit: false },
+      ]).flat();
+    }
+    if (feel === "backbeat") {
+      return Array.from({ length: beats }, (_, i) => {
+        const back = (from + i) % 2 === 1, whole = beats === 1 || (i === 0 && back);
+        return { at: i * beat, dur: beat * (back ? 0.5 : 0.88), midis: whole ? notes : back ? some : bass, bassHit: whole || !back };
+      });
+    }
     if (feel === "pulse" && c.bars >= 0.5) {
       const steps = Math.max(2, Math.round(c.bars * BEATS));
       const step = len / steps;
@@ -143,7 +167,7 @@ function sketchMusic(T) {
     const voicings = opts.voiceLead !== false ? voiceLedMidis(seq) : seq.map(midisOf);
     const events = [];
     const tempoChanges = [];
-    let cursor = 0;
+    let cursor = 0, from = 0;
     let curTempo = null;
     for (let i = 0; i < seq.length; i++) {
       const t = Math.max(40, Math.min(200, seq[i]._tempo || st.tempo || 90));
@@ -152,7 +176,7 @@ function sketchMusic(T) {
         curTempo = t;
       }
       const lenTicks = Math.max(1, Math.round(seq[i].bars * BEATS * ppq));
-      const hits = feelEvents(seq[i], lenTicks, voicings[i], feel);
+      const hits = feelEvents(seq[i], lenTicks, voicings[i], feel, from);
       for (const h of hits) {
         const start = Math.round(cursor + h.at);
         const end = Math.max(start + 1, Math.round(cursor + h.at + h.dur));
@@ -164,6 +188,7 @@ function sketchMusic(T) {
         });
       }
       cursor += lenTicks;
+      from = (from + seq[i].bars * BEATS) % BEATS;
     }
     for (const tc of tempoChanges) {
       events.push({ tick: tc.tick, kind: 0, tempo: tc.tempo });
@@ -186,6 +211,12 @@ function sketchMusic(T) {
     const header = [0x4d, 0x54, 0x68, 0x64, ...u32(6), ...u16(0), ...u16(1), ...u16(ppq)];
     const mtrk = [0x4d, 0x54, 0x72, 0x6b, ...u32(track.length), ...track];
     return new Uint8Array([...header, ...mtrk]);
+  }
+  // The loop's page of its tree (docs/tree.html): its line with its first chord again at the end, the home it comes back to, where
+  // a tree still has room for it, and the pop and rock steps on: IV or iv to I is one of them, and loops come home by it
+  function treeLink(st) {
+    const back = st.chords.length < MAX ? [{ ...st.chords[0], bars: 1 }] : [];
+    return "tree.html?" + new URLSearchParams({ loop: line({ ...st, chords: [...st.chords, ...back] }), tempo: st.tempo, pop: 1 });
   }
   // How a figure's element says its chord (as the guides' triangles do): "0M", "9m" for a major or minor triad, else
   // its root and notes
@@ -218,7 +249,7 @@ function sketchMusic(T) {
 
   // ---- lengths, the line of text
   const barsText = (b) => (b < 1 ? "1/" + Math.round(1 / b) : String(b));
-  const barsWords = (b) => (b === 1 ? t("1 bar") : b < 1 ? t("½ bar") : t("{n} bars", { n: b }));
+  const barsWords = (b) => (b === 1 ? t("1 bar") : b === HALF ? t("½ bar") : b < 1 ? t("¼ bar") : t("{n} bars", { n: b }));
   function readBars(s) {
     const m = /^(\d+)(?:\/(\d+))?$/.exec(s.replace("½", "1/2"));
     if (!m) return null;
@@ -594,14 +625,14 @@ function sketchMusic(T) {
   // ---- the loop jazzed up a rung at a time (Theory.jazzLadder), without the rungs that change nothing: [{id, chords,
   // changed}]. The two-fives go in the time of the chord before them: every chord's time is doubled, and one followed
   // by a two-five gives it the second half (C, then Bm7♭5 E7 before Am: C a bar, the two others half a bar each); where
-  // that needs a length a chord cannot have, the chords keep theirs and each one added lasts half a bar. Our rule
+  // that needs a length a chord cannot have, or less than half a bar, the chords keep theirs and each one added lasts half a bar. Our rule
   function ladder(st) {
     const { chart, back } = chartOf(st), rungs = T.jazzLadder(chart, st.minor, true);
     const added = new Set(rungs.find((r) => r.id === "ii-v").changed), slots = [];
     rungs.find((r) => r.id === "ii-v").chart.forEach((_, k) => { if (added.has(k)) slots[slots.length - 1].push(k); else slots.push([k]); });
     const shared = slots.flatMap((ks, i) => { const b = st.chords[i].bars; return ks.length === 1 ? [2 * b] : [b, ...ks.slice(1).map(() => b / (ks.length - 1))]; });
-    const plain = slots.flatMap((ks, i) => [st.chords[i].bars, ...ks.slice(1).map(() => LENGTHS[0])]);
-    const long = !added.size ? st.chords.map((c) => c.bars) : shared.every((b) => LENGTHS.includes(b)) ? shared : plain;
+    const plain = slots.flatMap((ks, i) => [st.chords[i].bars, ...ks.slice(1).map(() => HALF)]);
+    const long = !added.size ? st.chords.map((c) => c.bars) : shared.every((b) => b >= HALF && LENGTHS.includes(b)) ? shared : plain;
     return rungs.slice(1).filter((r) => r.changed.length && r.chart.length <= MAX).map((r) => ({ id: r.id, changed: r.changed,
       chords: r.chart.map((m, k) => back(m, r.chart.length === st.chords.length ? st.chords[k].bars : long[k])) }));
   }
@@ -876,7 +907,7 @@ function sketchMusic(T) {
     };
   }
 
-  return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
+  return { treeLink, LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
     neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, START_LOOP, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };

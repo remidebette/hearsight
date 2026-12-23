@@ -17,7 +17,7 @@ what comes next.
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
 | Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
-| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of 2 to 24 chords in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led and Held/Pulse/Comp playback; not yet heard | The by-ear pass, then a melody over the loop ("Composing: from a loop to a song") |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of 2 to 24 chords in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led playback in six feels, a link both ways with the harmony trees; not yet heard | The by-ear pass ("Composing: from a loop to a song") |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -1684,8 +1684,9 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
 1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
    then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
-1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then Held, Pulse and Comp, with one chord two bars long. Do the voices of Voice-led stay close, without a
-   jump at the return to C? Does Comp keep its rhythm through the long chord?
+1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then each Feel, with one chord two bars long. Do the voices of Voice-led stay close, without a
+   jump at the return to C? Does Comp keep its rhythm through the long chord? Then Eighths (does it drive?), Backbeat (does the chord answer the bass?), and
+   Shuffle on the basic twelve-bar form at 60, 90 and 140: does it swing, or limp when it is fast?
 1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
    Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
    two-fives come too fast in half a chord's time? Then the same from Dm7 G7 Cmaj7, the G7 chosen.
@@ -2652,12 +2653,7 @@ The steps left:
 
 1. *The by-ear pass* ("Tests the user still has to do by ear"). The lengths of the added chords, the pivot chosen and the
    headings are our choices: the ear may change them.
-2. *A melody over the loop.* The guide-tone line as the skeleton: a note for each chord on its strong beat, then steps
-   between them from the key's scale, the avoid notes passed through and not held. To hear, edit on the pads and export
-   as a second MIDI track. The page's `guideLine` and `hearsight/scales.py` have the notes; the rhythm of the line has no rule yet.
-3. *A bass line.* The root on the first beat, then the fifth, a slash chord's bass, or a step into the next root. The
-   waltz and the walking bass wait for a rhythm that is not straight.
-4. *Key changes: what is there and what is missing.* Another section offers three near keys (the relative, one place to the sharp and
+2. *Key changes: what is there and what is missing.* Another section offers three near keys (the relative, one place to the sharp and
    to the flat side), each through a shared chord and the new key's V, and a section keeps its own key. Counted in public charts
    (`scripts/key_change_count.py`; a home held for at least 4 chords, a song counted once for each distance):
 
@@ -2689,15 +2685,29 @@ The steps left:
    new IV (3 of 7), and back by the new I, the old V (6 of 7). In C: C F Dm B♭ C F, then home; C G Em C D G, then home. Open adds two sections, the one away and
    the loop again, so Play all comes home. Few songs, and no book read for it; that the section away plays the same loop is our choice (those songs share about half
    their degrees with the section they left). In minor the songs say nothing: the same is offered, the way back from the fifth being a minor v.
-   **Not yet heard**: whether G sounds as the way home (V) or as a home of its own. Next, how one section leads to the next (5).
-5. *How sections relate.* **Done**: under Another section, "How your sections follow one another" has a row for each two in a row (`joins` in
+   **Not yet heard**: whether G sounds as the way home (V) or as a home of its own. Next, how one section leads to the next (3).
+3. *How sections relate.* **Done**: under Another section, "How your sections follow one another" has a row for each two in a row (`joins` in
    `docs/sketch_music.js`): how many of the seven notes stay (`modes.shared_notes`), the same degrees when the second is the first on
    another home, the triads both play with their degrees in the two keys, and the join: the last chord, the first one, and why the one goes to
    the other (a dominant's climb, or the order of a phrase). Hear the join plays two chords on each side. Darker and brighter are said on the same home note
    only, from the centre of gravity on the line of fifths (Temperley 2011, [3.5]), when it moves a place or more (our choice): by the
    line alone a lift of a half step lies five places to the flat side, and it is no darker. **Not yet heard**: whether that one place is the right mark.
-6. *The harmony tree of a section* (`harmony_tree.py`, `docs/tree.html`): a link both ways first.
-7. *Rhythm.* More feels and a shuffle for the blues; chord lengths other than ½, 1 and 2 bars.
+4. *The harmony tree of a loop.* **Done**, a link both ways: under What waits, "See your loop as a tree" opens `tree.html?loop=...` with the first
+   chord again at the end (the home a loop comes back to), the tempo, and the pop steps on; "Open it in the sketchpad" comes back without that chord. A linked
+   progression is written nowhere until its chords or its key change (`scripts/tree_links.test.mjs`). No tree drawn in the sketchpad itself: with the
+   pop steps on and home at the end, Am Dm F E, C B♭ F C and the coloured G B7 Em E7 Am A7 D C Cm join without a gap, but C Am F G (I vi IV V)
+   and C G Am F (I V vi IV) keep one join no rule explains, Am F C G two.
+5. *Rhythm.* **Done**: three more feels, counted in the beats of the bar: Eighths; Shuffle, the first eighth twice the second (*Open Music
+   Theory*, version 2, "Swing Rhythms", read in the LibreTexts copy: a mean, which players and tempos move; the word shuffle is not there); Backbeat, the bass
+   on 1 and 3, the chord on 2 and 4 (the same, "Drumbeats"). And chords of ¼, 3 and 4 bars, chosen on a count (`scripts/chord_length_count.py`, 723
+   Billboard songs, a chord's length beside its song's usual one; the lengths that a fifth of the songs play at least twice are in):
+
+   | Beside the usual length | 1 | 2 | ½ | 4 | 3 | ¼ | 1½ | ¾ | 8 |
+   |---|---|---|---|---|---|---|---|---|---|
+   | Songs | 100% | 79% | 57% | 36% | 24% | 21% | 16% | 13% | 9% |
+
+   The Rock Corpus could not say it: ChoCo's copy drops the bars a chord is held for. Left: bars of three beats, a chord that comes in an eighth
+   early (the push of rock and soul), sixteenths for funk; each needs an ear on these first. **Not yet heard**: the three feels.
 
 **A loop coloured one chord at a time, done** ("Colour your loop", `colourLoop` in `docs/sketch_music.js`). From the user, December 2026: use the chord
 progressions of "All I Want for Christmas Is You" (not in the project's songs). The page starts from the loop of the bar: the loop plain, then with
@@ -2707,6 +2717,13 @@ chord. In G, G Em Am D (I vi ii V) gets C Cm (IV iv, E (6) to E♭ (♭6) to D (
 D (II7, C♯ (♯4) to D (5)). **Not yet heard.** The song is not named on the page: that it plays these chords comes from memory, **to be checked against a
 source the user owns or at the piano**. Once it is, it can be named there as an example to listen to, with no chart of it. Not there: the sevenths
 (Make it richer has them), and the colours a minor key borrows from the major one (IV, the major I at the end).
+
+**Parked on purpose: the melody and the bass line** (the user, December 2026: they are for the person at the keyboard to explore, not for the page to
+write). So no generated line. What the page gives to explore with: the loop played round in a feel, the key's notes on the piano and the pads, the
+guide tones and the notes to add under Inside the chords. If it is taken up again, first an aid and not a line: the loop without its bass, so that a
+bass line can be tried under it. The notes kept from the plan: a melody starts from the guide-tone line (`guideLine`, `hearsight/scales.py`), a note a chord on its
+strong beat, steps between them, the avoid notes passed through; a bass from the root on the first beat, then the fifth, a slash chord's
+bass, or a step into the next root.
 
 **Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are

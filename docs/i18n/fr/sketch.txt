@@ -84,6 +84,15 @@ fr: Pulsé
 en: Comp
 fr: Syncopé
 
+en: Eighths
+fr: Croches
+
+en: Shuffle
+fr: Shuffle
+
+en: Backbeat
+fr: Contretemps
+
 en: Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)
 fr: Capturer des accords depuis un clavier MIDI (activer « jouer depuis mon clavier » dans Instrument)
 
@@ -96,8 +105,8 @@ fr: Télécharger cette grille en fichier MIDI (.mid)
 en: ↓ MIDI
 fr: ↓ MIDI
 
-en: <span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span>
-fr: <span class="unheard">Voix liées et rythme (Tenu / Pulsé / Syncopé) : pas encore écouté</span>
+en: Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span>
+fr: Croches avance comme le rock, Shuffle fait swinguer les mêmes frappes pour un blues, Contretemps met la basse sur 1 et 3 et l’accord sur 2 et 4. <span class="unheard">Voix liées et rythme : pas encore écouté</span>
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
@@ -186,6 +195,9 @@ fr: Un refrain après ton couplet, ou un pont : une boucle à poser à côté de
 en: Or start from a twelve-bar blues
 fr: Ou pars d’un blues de douze mesures
 
+en: Set <a href="#sk-fig">Feel</a> to Shuffle to hear it swing.
+fr: Mets le <a href="#sk-fig">Rythme</a> sur Shuffle pour l’entendre swinguer.
+
 en: Twelve-bar forms: each opens as a new section
 fr: Formes de douze mesures : chacune s’ouvre dans une nouvelle section
 
@@ -239,6 +251,9 @@ fr: Lu une fois depuis le premier accord
 
 en: The chords waiting after each chord, the last one read on top: tap one to choose its chord
 fr: Les accords en attente après chaque accord, le dernier lu en haut : choisis-en un pour choisir son accord
+
+en: <a id="wt-tree" href="tree.html">See your loop as a tree</a>: each chord under the one it waits for, your first chord added at the end, the pop and rock steps on. It says most about two-fives, blues forms and coloured loops. In a loop of four chords, some joins often have no rule.
+fr: <a id="wt-tree" href="tree.html">Voir ta boucle en arbre</a> : chaque accord sous celui qu’il attend, ton premier accord ajouté à la fin, les pas de la pop et du rock compris. L’arbre parle surtout pour les ii V, les formes de blues et les boucles colorées. Dans une boucle de quatre accords, il reste souvent une jonction sans règle.
 
 en: <b class="cap">Try</b> press Loop and follow the piles: they grow, then empty. What could come after a chord is under <a href="#try">What to try</a>.<br><b class="cap cap-ear">Listen for</b> whether the loop lands where the pile empties.
 fr: <b class="cap">Essaie</b> appuie sur Boucle et suis les piles : elles montent, puis se vident. Ce qui peut suivre un accord est dans <a href="#try">À essayer</a>.<br><b class="cap cap-ear">Écoute</b> si la boucle se pose là où la pile se vide.
@@ -312,8 +327,11 @@ fr: Une autre section : les paires de boucles sont celles de <a href="keys.html#
 en: The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier, "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.
 fr: Les transformations pour créer une variante, chacune avec sa source (Open Music Theory ; Rohrmeier, « The Syntax of Jazz Harmony », 2020 ; Tagg) : <a href="moves.html#variations">Enchaînements clés</a>.
 
-en: The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko, "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback patterns of this page, not yet heard.
-fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Tenu / Pulsé / Syncopé sont des motifs de lecture simples propres à cette page, pas encore écoutés.
+en: The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko, "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). The feels are simple playback patterns of this page, not yet heard: Shuffle makes the first eighth twice as long as the second, a mean that players and tempos move (<em>Open Music Theory</em>, version 2, "Swing Rhythms"); Backbeat gives the chord the drums' beats 2 and 4, the bass 1 and 3 (the same, "Drumbeats").
+fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place les notes aiguës dans l’octave la plus proche de l’accord précédent (conduite des voix économe : R. Cohn, <em>Audacious Euphony</em>, 2012 ; D. Tymoczko, « Geometrical Methods in Recent Music Theory », <em>MTO</em> 16/1, 2010). Les rythmes sont des motifs de lecture simples propres à cette page, pas encore écoutés : Shuffle fait durer la première croche deux fois plus que la seconde, une moyenne que les musiciens et les tempos font bouger (<em>Open Music Theory</em>, version 2, « Swing Rhythms ») ; Contretemps donne à l’accord les temps 2 et 4 de la batterie, à la basse 1 et 3 (même livre, « Drumbeats »).
+
+en: The lengths of a chord: beside a song's usual one, the lengths that at least one song in five plays, counted on the 723 charts of McGill Billboard (J. A. Burgoyne, J. Wild and I. Fujinaga, 2011; <code>scripts/chord_length_count.py</code>).
+fr: Les durées d’un accord : à côté de la durée habituelle d’une chanson, celles qu’au moins une chanson sur cinq joue, comptées sur les 723 grilles de McGill Billboard (J. A. Burgoyne, J. Wild et I. Fujinaga, 2011 ; <code>scripts/chord_length_count.py</code>).
 
 js: a chord moved
 fr: un accord déplacé

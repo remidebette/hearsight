@@ -498,6 +498,9 @@ fr: 1 mesure
 js: ½ bar
 fr: ½ mesure
 
+js: ¼ bar
+fr: ¼ de mesure
+
 js: {n} bars
 fr: {n} mesures
 

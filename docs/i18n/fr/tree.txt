@@ -96,6 +96,9 @@ fr: <i class="sw none"></i>un lien qu’aucune règle n’explique
 en: The chord chosen: its length
 fr: L’accord choisi : sa durée
 
+en: <a id="tr-sketch" href="sketch.html">Open it in the sketchpad</a>, to change its chords and loop it.
+fr: <a id="tr-sketch" href="sketch.html">Ouvrir dans le studio</a>, pour changer ses accords et la jouer en boucle.
+
 en: <b class="cap">Try</b> tap a branch to hear its part, then <strong>Without its preparation</strong>. Make a chord two bars long, or switch <strong>Rhythm helps</strong> off, and watch the tree regroup.<br><b class="cap cap-ear">Listen for</b> each branch landing on the chord it waits for, and the big joins falling on the strong bars.
 fr: <b class="cap">Essaie</b> joue une branche pour entendre ses accords, puis <strong>Sans sa préparation</strong>. Allonge un accord à deux mesures, ou coupe <strong>Rythme en aide</strong>, et regarde l’arbre se regrouper.<br><b class="cap cap-ear">Écoute</b> chaque branche se poser sur l’accord qu’elle attend, et les grands liens tomber sur les mesures fortes.
 

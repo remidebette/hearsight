@@ -2875,6 +2875,14 @@ MUTANTS = [
     ("docs/tree.html", "      for (const p of joins) out.arcs.push({ p, a: mid(p.cut - 1), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
      "      for (const p of joins) out.arcs.push({ p, a: mid(p.lo), b: mid(p.hi - 1), h: h(p), y: out.cellY - 4 });",
      "the harmony trees page: an arc drawn from the part's first chord, not the one that waits"),
+    # The sketchpad's feels, chord lengths and links to the harmony trees page
+    ("docs/sketch_music.js", "SWING = 2 / 3;", "SWING = 3 / 4;", "the sketchpad's shuffle swings three to one"),
+    ("docs/sketch_music.js", "const back = (from + i) % 2 === 1, whole", "const back = i % 2 === 1, whole", "the sketchpad's backbeat counted from the chord, not the bar"),
+    ("docs/sketch_music.js", "      from = (from + seq[i].bars * BEATS) % BEATS;\n", "", "the MIDI file's backbeat counted from the chord, not the bar"),
+    ("docs/sketch_music.js", "shared.every((b) => b >= HALF && LENGTHS", "shared.every((b) => LENGTHS", "the sketchpad's two-fives squeezed into a quarter of a bar"),
+    ("docs/sketch_music.js", "const back = st.chords.length < MAX ? [{ ...st.chords[0], bars: 1 }] : [];", "const back = [];", "the loop's tree without the home it comes back to"),
+    ("docs/tree.html", ", back = st.chords.length > MIN && a.root", ", back = false && a.root", "the tree's loop opened in the sketchpad with its home twice"),
+    ("docs/tree.html", "    if (!linked) try { storage.setItem(DRAFT,", "    try { storage.setItem(DRAFT,", "a linked progression written over the one the trees page keeps"),
     # The borrowed dominant (schemas.borrowed_pull), its port and the sketchpad's words for it
     ("hearsight/schemas.py", "third in SCALE or b.root != above(a, theory.FOURTH)", "b.root != above(a, theory.FOURTH)",
      "V to I and I to IV said to borrow a note from outside the key"),

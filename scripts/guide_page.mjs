@@ -16,7 +16,7 @@ const pages = new Map();
 function prepared(file, scripts) {
   if (!pages.has(file)) {
     const text = read(file), body = text.slice(text.indexOf("<body"), text.indexOf("</body>"));
-    const own = [...body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const own = [...body.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     // one function for all of them, as a page's classic scripts share their names
     pages.set(file, { markup: body.slice(body.indexOf(">") + 1).replace(/<script(?![^>]*json)[\s\S]*?<\/script>/g, ""),
       run: new Function([read("theory_pages.js"), ...scripts.map(read), ...own].join("\n")) });

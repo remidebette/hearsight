@@ -223,12 +223,12 @@ try {
   <button type="button" id="sk-undo">↶ Undo</button>
   <label>Tempo <input type="number" id="sk-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
   <label class="vl" title="Smooth upper-voice transitions between chords"><input type="checkbox" id="sk-vl"> Voice-led</label>
-  <label>Feel <select id="sk-feel" aria-label="Playback rhythm feel"><option value="block">Held</option><option value="pulse">Pulse</option><option value="comp">Comp</option></select></label>
+  <label>Feel <select id="sk-feel" aria-label="Playback rhythm feel"><option value="block">Held</option><option value="pulse">Pulse</option><option value="comp">Comp</option><option value="eighths">Eighths</option><option value="shuffle">Shuffle</option><option value="backbeat">Backbeat</option></select></label>
   <button type="button" id="sk-rec" aria-pressed="false" title="Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)">● MIDI in</button>
   <button type="button" id="sk-midi" title="Download this sketch as a Standard MIDI file (.mid)">↓ MIDI</button>
 </div>
 <p class="status" id="sk-rec-status" role="status"></p>
-<p class="howto" style="margin:2px 0 6px"><span class="unheard">Voice-led and Feel (Held / Pulse / Comp): not yet heard</span></p>
+<p class="howto" style="margin:2px 0 6px">Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span></p>
 <div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
 <div class="sk-tools" id="sk-tools"></div>
 <div class="sk-wrap" id="sk-wrap"></div>
@@ -280,6 +280,7 @@ back, or in a near key through a <a class="term" href="otherkeys.html#pivots" da
 <figure id="os-fig">
 <div class="sk-tries" id="os-list"></div>
 <h3>Or start from a twelve-bar blues</h3>
+<p class="howto">Set <a href="#sk-fig">Feel</a> to Shuffle to hear it swing.</p>
 <div class="sk-wants" id="os-forms" role="group" aria-label="Twelve-bar forms: each opens as a new section"></div>
 <p class="status" id="os-status" data-letters role="status"></p>
 <div class="sk-tries" id="os-joins"></div>
@@ -306,6 +307,7 @@ loop, each step settles, holds or moves on.</p>
 <p class="legend" aria-label="What the ring shows"><span><i class="sw st-cad"></i>a cadence home</span><span><i class="sw st-set"></i>settles</span><span><i class="sw st-hold"></i>holds</span><span><i class="sw st-on"></i>moves on</span><span><i class="sw home"></i>the key's home chord</span><span>B → C: the note that climbs a half step into the next chord</span></p>
 <h3>Read once from the first chord</h3>
 <div class="wt-piles" id="wt-piles" role="group" aria-label="The chords waiting after each chord, the last one read on top: tap one to choose its chord"></div>
+<p><a id="wt-tree" href="tree.html">See your loop as a tree</a>: each chord under the one it waits for, your first chord added at the end, the pop and rock steps on. It says most about two-fives, blues forms and coloured loops. In a loop of four chords, some joins often have no rule.</p>
 <figcaption class="try"><span><b class="cap">Try</b> press Loop and follow the piles: they grow, then empty. What could come after a chord is under <a href="#try">What to try</a>.<br><b class="cap cap-ear">Listen for</b> whether the loop lands where the pile empties.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
@@ -373,8 +375,11 @@ loop, each step settles, holds or moves on.</p>
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
   <li>The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest
   the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko,
-  "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). Held / Pulse / Comp are simple playback
-  patterns of this page, not yet heard.</li>
+  "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). The feels are simple playback patterns of this page, not yet heard:
+  Shuffle makes the first eighth twice as long as the second, a mean that players and tempos move (<em>Open Music Theory</em>, version 2,
+  "Swing Rhythms"); Backbeat gives the chord the drums' beats 2 and 4, the bass 1 and 3 (the same, "Drumbeats").</li>
+  <li>The lengths of a chord: beside a song's usual one, the lengths that at least one song in five plays, counted on the 723 charts of McGill
+  Billboard (J. A. Burgoyne, J. Wild and I. Fujinaga, 2011; <code>scripts/chord_length_count.py</code>).</li>
 </ul>
 </details>
 </main>
@@ -533,11 +538,11 @@ TheoryPages.run(function (g) {
       const cs = typeof chords === "function" ? chords() : chords;
       const voicings = midis ? [midis] : given || (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf));
       const useFeel = cs.length > 1 ? feel : "block";
-      let t = 0;
+      let t = 0, from = 0;
       cs.forEach((c, i) => {
         const len = c._tempo ? (c.bars * S.BEATS * 60) / c._tempo : S.seconds(st, c);
         const notes = voicings[i];
-        const hits = S.feelEvents(c, len, notes, useFeel);
+        const hits = S.feelEvents(c, len, notes, useFeel, from);
         hits.forEach((h, hi) => {
           me.timers.push(setTimeout(() => {
             if (playing !== me) return;
@@ -546,6 +551,7 @@ TheoryPages.run(function (g) {
           }, (t + h.at) * 1000));
         });
         t += len;
+        from = (from + c.bars * S.BEATS) % S.BEATS;
       });
       me.timers.push(setTimeout(() => {
         if (playing !== me) return;
@@ -1063,6 +1069,7 @@ TheoryPages.run(function (g) {
     if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
   }
   function renderWaits() {
+    $("wt-tree").setAttribute("href", S.treeLink(st));
     $("wt-pop").checked = wpop;
     const w = S.waits(st, 12, wpop), k = key(), n = st.chords.length;
     const skipped = w.unread.length ? GuideSite.t("Not read here: {chords} (no major, minor or diminished triad).", { chords: w.unread.join(", ") }) : "";

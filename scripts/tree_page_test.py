@@ -2,8 +2,8 @@
 
 The page keeps no music theory of its own: its script `treeMusic` (the `tree-music` block, which needs no document)
 reads every rule from hearsight/webui/theory.js. This script runs that function in Node on its examples and on
-made-up progressions (seeded: 2 to 12 chords of every quality of the tables, slash chords now and then, lengths of half
-a bar to four bars, 3 or 4 beats a bar, the 12 tonics major and minor, the rhythm and the pop steps on and off) and
+made-up progressions (seeded: 2 to 12 chords of every quality of the tables, slash chords now and then, lengths of a
+quarter of a bar to four bars, 3 or 4 beats a bar, the 12 tonics major and minor, the rhythm and the pop steps on and off) and
 checks what comes back against hearsight/, one line per kind:
 
   trees        the three readings: each chord read on the chain of fifths from its name in the key
@@ -100,7 +100,7 @@ process.stdin.on("end", async () => {
 """
 
 QUALITIES = ["", "m", "7", "maj7", "m7", "m7♭5", "dim", "dim7", "sus4", "aug", "6", "m6", "9", "7♭9", "add9"]
-LENGTHS = [Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
+LENGTHS = [Fraction(1, 4), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
 
 TEXTS = ["C major: C Am F G", "A minor: Am*2 Dm E7 Am", "Dm7, G7 | Cmaj7*1/2 -> Am", "C Xyz G", "Q major: C G",
          "C*5 G*1/2*2", "E♭ minor: E♭m B♭7", ""]

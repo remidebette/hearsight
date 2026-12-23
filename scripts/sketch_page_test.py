@@ -2,7 +2,7 @@
 
 The page keeps no music theory of its own: its script `sketchMusic` (the `sketch-music` block, which needs no
 document) reads every rule from hearsight/webui/theory.js. This script runs that function in Node on made-up loops
-(seeded: every quality of the tables, slash chords, lengths of half a bar to two bars, the 12 tonics major and minor,
+(seeded: every quality of the tables, slash chords, lengths of a quarter of a bar to four bars, the 12 tonics major and minor,
 2 to 14 chords, each chord selected in turn on some) and checks what comes back against hearsight/, one line per kind:
 
   lattice      the drawing's lattice for the 12 tonics: each point's note is pads.pitch on the Tonnetz layout up
@@ -151,7 +151,7 @@ process.stdin.on("end", async () => {
   const two = E.chords(st, st.chords.slice(0, 2)), full = E.chords(st, Array(S.MAX / 4).fill(st.chords).flat());
   out.edits = {
     select: ser(E.select(st, 2)), selectOut: ser(E.select(st, 4)),
-    bars: ser(E.bars(st, 1, 2)), barsSame: ser(E.bars(st, 1, 1)), barsBad: ser(E.bars(st, 1, 3)),
+    bars: ser(E.bars(st, 1, 2)), barsSame: ser(E.bars(st, 1, 1)), barsBad: ser(E.bars(st, 1, 5)),
     left: ser(E.move(st, 2, -1)), right: ser(E.move(st, 3, 1)), firstLeft: ser(E.move(st, 0, -1)),
     remove: ser(E.remove(st, 3)), removeTwo: ser(E.remove(two, 0)),
     insert: ser(E.insert(st, 1, S.chord(2, "m7"))), insertFull: ser(E.insert(full, S.MAX, S.chord(2, "m7"))), full: full.chords.length,
@@ -192,6 +192,17 @@ process.stdin.on("end", async () => {
   const feels = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(st.chords[0], 4, S.midisOf(st.chords[0]), f)]));
   const long = { ...st.chords[0], bars: 2 };
   const feelsLong = Object.fromEntries(S.FEELS.map((f) => [f, S.feelEvents(long, 8, S.midisOf(long), f)]));
+  // the feels counted in the bar's beats, on chords that start on each of them: each strike's beat from the start, its length and what it plays
+  const uneven = [1, 0.25, 0.5, 0.25, 3, 0.25, 0.25].map((bars, i) => ({ ...st.chords[i % 4], bars }));
+  const inBar = Object.fromEntries(["eighths", "shuffle", "backbeat"].map((f) => {
+    let at = 0;
+    return [f, uneven.flatMap((c) => {
+      const notes = S.midisOf(c), beats = c.bars * S.BEATS, hits = S.feelEvents(c, beats, notes, f, at % S.BEATS);
+      at += beats;
+      return hits.map((h) => [at - beats + h.at, h.dur, h.midis.length === notes.length ? "all" : h.midis[0] === notes[0] ? "bass" : "chord", h.bassHit]);
+    })];
+  }));
+  const inBarMidi = [...S.midiFile(st, { chords: uneven, voiceLead: false, feel: "backbeat" })];
   const multiTempoSeq = [
     { ...st.chords[0], _tempo: 80 }, { ...st.chords[1], _tempo: 80 },
     { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
@@ -205,14 +216,14 @@ process.stdin.on("end", async () => {
     const offsets = S.triOffsets(x.corners);
     return [t, x.notes, offsets, G.tonnetzTriMidis(t, offsets)];
   }));
-  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, feelsLong, midBytes, triCenter, triRight, triUp, triSound };
+  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, feelsLong, inBar, inBarMidi, midBytes, triCenter, triRight, triUp, triSound };
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
 });
 """
 
 QUALITIES = list(moves.QUALITY_TONES)  # the tables' qualities (theory.js's TABLES.qualities is written from them)
-LENGTHS = [0.5, 1, 2]
+LENGTHS = [0.25, 0.5, 1, 2, 3, 4]
 MAX = 24   # chords in a loop, as docs/sketch_music.js has it
 
 # The page's words for each short name of a move (triads.change_label); a mediant's numeral is said with its chord
@@ -265,7 +276,7 @@ def make_cases(seed: int = 7, count: int = 300) -> list[dict]:
 TRIAD_Q = {"maj": "", "min": "m", "dim": "dim", "aug": "aug"}
 
 TEXTS = ["C Am F G", "Cmaj7, G7/B | Fsus4 -> Am", "A minor: Am*2 F G*1/2", "a minor: Am F", "C Xyz H7 G",
-         "C*3 G*1/2*2", "Q major: C G", "F♯m7♭5 B♭sus4 Bbm7b5 C6/9", "D♭ major: D♭ B♭m", ""]
+         "C*5 G*1/2*2", "Q major: C G", "F♯m7♭5 B♭sus4 Bbm7b5 C6/9", "D♭ major: D♭ B♭m", ""]
 
 
 def triad(c) -> triads.Triad | None:
@@ -737,7 +748,7 @@ def check_tries(cases, got) -> tuple[list[str], int]:
                     else:
                         slots.append([b])
                         at += 1
-                twice = all(sum(x) == 2 * c[3] for x, c in zip(slots, cs, strict=True))
+                twice = min(bars) >= 0.5 and all(sum(x) == 2 * c[3] for x, c in zip(slots, cs, strict=True))
                 kept = all(x[0] == c[3] and set(x[1:]) <= {0.5} for x, c in zip(slots, cs, strict=True))
                 ok = set(bars) <= set(LENGTHS) and (twice or kept)
             if not ok:
@@ -958,7 +969,7 @@ def check_text(cases, got) -> tuple[list[str], int]:
         "A minor: Am*2 F G*1/2": ({"tonic": 9, "minor": True}, [[9, "m", None, 2], [5, "", None, 1], [7, "", None, 0.5]], []),
         "a minor: Am F": ({"tonic": 9, "minor": True}, [[9, "m", None, 1], [5, "", None, 1]], []),
         "C Xyz H7 G": (None, [[0, "", None, 1], [7, "", None, 1]], ["Xyz", "H7"]),
-        "C*3 G*1/2*2": (None, [], ["C*3", "G*1/2*2"]),
+        "C*5 G*1/2*2": (None, [], ["C*5", "G*1/2*2"]),
         "Q major: C G": (None, [[0, "", None, 1], [7, "", None, 1]], ["Q major:"]),
         "F♯m7♭5 B♭sus4 Bbm7b5 C6/9": (None, [[6, "m7♭5", None, 1], [10, "sus4", None, 1], [10, "m7♭5", None, 1],
                                             [0, "6/9", None, 1]], []),
@@ -1034,6 +1045,26 @@ def sounding() -> str:
     return found.group(0)
 
 
+def note_starts(b: bytes) -> dict[int, int]:
+    """How many notes start at each tick of a one-track MIDI file."""
+    at, tick, out = 22, 0, {}
+    while at < len(b):
+        delta = 0
+        while True:
+            delta = delta << 7 | b[at] & 0x7F
+            at += 1
+            if b[at - 1] < 0x80:
+                break
+        tick += delta
+        if b[at] == 0xFF:
+            at += 3 + b[at + 2]
+            continue
+        if b[at] & 0xF0 == 0x90:
+            out[tick] = out.get(tick, 0) + 1
+        at += 3
+    return out
+
+
 def check_playback(got: dict) -> tuple[list[str], int]:
     """The sketchpad's playback helpers: voiceLedMidis, midisToChord, feelEvents, midiFile, and the sound of a tapped
     triangle (triOffsets, theory_pages.js's tonnetzTriMidis)."""
@@ -1080,6 +1111,29 @@ def check_playback(got: dict) -> tuple[list[str], int]:
     longer = p["feelsLong"]["comp"]
     if [(e["at"], e["bassHit"]) for e in longer] != [(b * 4 + e["at"], e["bassHit"]) for b in (0, 1) for e in p["feels"]["comp"]]:
         bad.append(f"feelEvents(comp) on two bars: {longer}, not its bar twice")
+    # the feels counted in the beats of the bar, on chords of 4, 1, 2, 1, 12, 1 and 1 beats
+    starts, spans = [], (4, 1, 2, 1, 12, 1, 1)
+    for i in range(len(spans)):
+        starts.append(sum(spans[:i]))
+    beats = range(sum(spans))
+    want: dict[str, list] = {}
+    for feel, second in (("eighths", 1 / 2), ("shuffle", 2 / 3)):
+        want[feel] = [x for b in beats for x in (
+            [b, second * 0.88, "all" if b in starts or b % 4 == 0 else "chord", b in starts or b % 4 == 0],
+            [b + second, (1 - second) * 0.88, "chord", False])]
+    want["backbeat"] = [[b, 0.5 if b % 2 else 0.88,
+                         "all" if b in starts and (b % 2 or spans[starts.index(b)] == 1) else "chord" if b % 2 else "bass",
+                         b % 2 == 0 or b in starts] for b in beats]
+    for feel, hits in want.items():
+        n += 1
+        mine = p["inBar"][feel]
+        if len(mine) != len(hits) or any(abs(a[0] - b[0]) > 1e-6 or abs(a[1] - b[1]) > 1e-6 or a[2:] != b[2:] for a, b in zip(mine, hits, strict=True)):
+            bad.append(f"feelEvents({feel}) in the bar: {mine}, want {hits}")
+    # the same in the MIDI file: how many notes start on each beat
+    n += 1
+    sizes = {"all": 4, "bass": 1, "chord": 3}
+    if (on := note_starts(bytes(p["inBarMidi"]))) != {round(b * 480): sizes[what] for b, _, what, _ in want["backbeat"]}:
+        bad.append(f"midiFile(backbeat): notes start at {on}")
     # 4. midiFile: valid SMF header (MThd, format 0, 1 track, 480 PPQ), MTrk, end-of-track, and both tempo meta events
     b = bytes(p["midBytes"])
     n += 1
