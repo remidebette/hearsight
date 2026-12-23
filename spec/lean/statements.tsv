@@ -1046,7 +1046,7 @@ theorem	Variations.leading_tone_before_reads_back	propext, Classical.choice, Quo
 theorem	Variations.plagal_holds_root	propext, Classical.choice, Quot.sound	∀ (x : PC),   (Variations.iiVTargets.all fun q =>       match Variations.gives Variations.VarRule.plagal false { root := x, quality := q } none none with       | some [g] => (Variations.notesOf g).contains x && g.root == x + 5       | x => false) =     true
 def	Variations.keySeventh	propext, Classical.choice, Quot.sound	Moves.MoveChord → Option Moves.MoveChord → Moves.MoveChord	1768357952179192259
 def	Variations.ninthOf	propext, Classical.choice, Quot.sound	Moves.MoveChord → Moves.MoveChord	10305448252479004657
-def	Variations.changedPlaces	propext	List Moves.MoveChord → List Moves.MoveChord → List Nat	16356694144941028534
+def	Variations.changedPlaces	propext, Classical.choice	List Moves.MoveChord → List Moves.MoveChord → List Nat	16356694144941028534
 def	Variations.rungSevenths	propext, Classical.choice, Quot.sound	Bool → List Moves.MoveChord → List Moves.MoveChord	8897966676786294681
 def	Variations.iiVAdds	propext, Classical.choice, Quot.sound	Bool → Bool → List Moves.MoveChord → Nat → List Moves.MoveChord	5781184075704734661
 def	Variations.rungIiVs	propext, Classical.choice, Quot.sound	Bool → Bool → List Moves.MoveChord → List (Moves.MoveChord × Bool)	17003831504596688034
@@ -1754,7 +1754,7 @@ def	Waiting.popSteps		List (Int × Int × Waiting.Rule)	2244473950841093740
 type	Waiting.Move		Waiting.Move.base : Waiting.Rule → Waiting.Move | Waiting.Move.passingDim : Waiting.Move | Waiting.Move.halfStepDom : Waiting.Move | Waiting.Move.majorThirdKeys : Waiting.Move
 def	Waiting.instDecidableEqMove.decEq		(x x_1 : Waiting.Move) → Decidable (x = x_1)	15759474114285796343
 def	Waiting.Move.name		Waiting.Move → String	11813195336830537709
-def	Waiting.Move.cadential	propext	Waiting.Move → Bool	1271870226356455975
+def	Waiting.Move.cadential	propext, Classical.choice	Waiting.Move → Bool	1271870226356455975
 def	Waiting.jazz	propext, Classical.choice, Quot.sound	Waiting.Clock → Int → Waiting.Chord → Waiting.Chord → Option Waiting.Move	335048221839572047
 def	Waiting.baseDep	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Chord → Waiting.Key → Bool → Option Waiting.Rule	7304139736801339185
 def	Waiting.dep	propext, Classical.choice, Quot.sound	Waiting.Clock → Waiting.Chord → Waiting.Chord → Waiting.Key → Bool → Option Waiting.Move	12116160513562955911
