@@ -2732,15 +2732,15 @@ bass, or a step into the next root.
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are
 named and left out.
 
-**To do: how a chord outside the key is written.** The sketchpad names a chord from its root alone, one name for each of the 12 notes in a key
-(`nameOf` in `docs/sketch_music.js`, on the key's `names`), whatever the chord does. So in C the tritone substitute before F is F♯7 (♯IV7), beside
-B♭7, A♭7 and D♭7. It falls a half step into F, so it should be G♭7 (♭V7), ♭II7 of F. What waits already keeps the two apart: it places a chord on
-the line of fifths (`waiting.name`, `waiting.degree`), then loses the place when the chord becomes one of the sketch (`fromWait`).
-- The rule to write: a substitute takes the letter above the chord it falls to, a leading or applied chord the letter below (F♯° or D7's F♯ before G).
-- Where: the suggestions, the richer versions (Tritone subs), the chips, the numerals, the typed line, the link and the kept sketches. A chord
-  typed as G♭7 should come back as G♭7. The sound and the pads do not change.
-- With it: the rule in `hearsight/` and `theory.js`, their cases in the snapshot, and a check in every key, major and minor, that no chord
-  gets a double flat where the key's own name is simpler (which of the two wins there is to be decided).
+**Open: how a chord outside the key is written.** The site's rule is by degree, whatever the chord goes to: a note of the scale on the letter of
+its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its degree above the tonic, ♭ but for ♯4 (Python
+only; `docs/proofs.html`, "Proved, tested, or neither"). On Moves a chord's root follows its numeral's degree, and a diminished chord a flat degree up is
+the degree below raised: C♯° (♯i°), not D♭° (♭ii°) (`moves.spelled`). Two things are left.
+- The tabs disagree on those diminished chords: the sketchpad and Jazz (`shapes.key_chord`, `nameOf`) say D♭° (♭ii°), E♭° (♭iii°), A♭° (♭vi°) and
+  B♭° (♭vii°) in C where Moves says C♯°, D♯°, G♯° and A♯°. To do: the Moves rule in all three.
+- The tritone substitute before F in C is F♯7 (♯IV7) by the rule, on every tab. By what it does, a half step above F, it would be G♭7 (♭V7).
+  Naming by what a chord does would be a new rule for the whole site, not for the sketchpad alone: to be decided. What waits already tells the
+  two apart, on the line of fifths (`waiting.name`), and loses it when the chord becomes one of the sketch (`fromWait`).
 
 ### The Tonnetz game (`docs/tonnetz.html`)
 
