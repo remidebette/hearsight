@@ -31,6 +31,13 @@ describe("the sketchpad and the harmony trees page linked", () => {
     expect($("#sk-tempo").value).toBe("72");
   });
 
+  it("starts both pages at 120 beats a minute", () => {
+    sketch();
+    expect($("#sk-tempo").value).toBe("120");
+    tree();
+    expect($("#tr-tempo").value).toBe("120");
+  });
+
   it("goes there with the pop and rock steps on: a coloured loop comes home with every join explained", () => {
     sketch("?loop=" + encodeURIComponent("G major: G B7 Em E7 Am A7 D C Cm"));
     tree(search($("#wt-tree")));

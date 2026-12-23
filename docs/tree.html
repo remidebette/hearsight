@@ -201,7 +201,7 @@ function treeMusic(T) {
   "use strict";
   const Q = T.TABLES.qualities;
   const LENGTHS = [0.25, 0.5, 1, 2, 3, 4], MIN = 2, MAX = 24, METERS = [4, 3];
-  const TEMPO = { low: 40, high: 200, start: 100 };
+  const TEMPO = { low: 40, high: 200, start: 120 };
   const VOICE = { bass: 36, upper: 55, from: 7 };   // MIDI: the bass from C2, the other notes from G3 to F♯4
   const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
   // Progressions to start from: three of Rohrmeier's examples (2020: Fig. 4, p. 21; Fig. 6, p. 26; Fig. 8, p. 29) as

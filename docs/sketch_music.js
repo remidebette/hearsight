@@ -22,7 +22,7 @@ function sketchMusic(T) {
   // Bars a chord may last: beside a song's usual length, those that at least a fifth of the Billboard songs play (scripts/chord_length_count.py)
   const LENGTHS = [0.25, 0.5, 1, 2, 3, 4], HALF = 0.5;
   const MIN = 2, MAX = 24, BEATS = 4;     // chords in a loop; beats a bar
-  const TEMPO = { low: 40, high: 200, start: 90 };
+  const TEMPO = { low: 40, high: 200, start: 120 };
   const START = "C Am F G";                                       // the made-up loop a first visit starts with
   const MODES = ["major", "minor"];
   const VOICE = { bass: 36, upper: 55, from: 7 };   // MIDI: the bass from C2; the other notes from G3 (pitch class 7) to F♯4
@@ -170,7 +170,7 @@ function sketchMusic(T) {
     let cursor = 0, from = 0;
     let curTempo = null;
     for (let i = 0; i < seq.length; i++) {
-      const t = Math.max(40, Math.min(200, seq[i]._tempo || st.tempo || 90));
+      const t = Math.max(TEMPO.low, Math.min(TEMPO.high, seq[i]._tempo || st.tempo || TEMPO.start));
       if (t !== curTempo) {
         tempoChanges.push({ tick: cursor, tempo: t });
         curTempo = t;
