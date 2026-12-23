@@ -122,19 +122,11 @@ GuideTheory.run(function () {
   // Unified Tonnetz sounding (shared by theory_pages.js, tonnetz.html and sketch.html):
   //   tonnetzNoteMidi(pc)                   single pitch in the home octave (G3..F♯4, MIDI 55..66)
   //   tonnetzChordMidis(root, pcs)          bass at C2..B2 (36..47) + upper tones in G3..F♯4
-  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right/up climbs octaves)
-  //   tonnetzTriMidis(tonic, offsets, ...)  unwrapped triad shifted by whole octaves (N) only to stay inside [low, high]
+  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right or up is higher, no octave fold)
   const TONNETZ_BASS = 36, TONNETZ_UPPER = 55, TONNETZ_FROM = 7;
   const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);
   const tonnetzChordMidis = (root, pcs) => [TONNETZ_BASS + root, ...pcs.map(tonnetzNoteMidi)];
   const tonnetzMidi = (tonic, offset = 0) => tonnetzNoteMidi(tonic) + offset;
-  function tonnetzTriMidis(tonic, offsets, low = 36, high = 72) {
-    const raw = offsets.map((d) => tonnetzMidi(tonic, d));
-    let shift = 0;
-    while (raw[0] + shift < low) shift += N;
-    while (raw[0] + shift > high) shift -= N;
-    return raw.map((m) => m + shift);
-  }
   function sound(c, k, seconds = 1.1) {
     const notes = tonnetzChordMidis(c.root, tones(c)), inside = pads.for(c, k);
     const onsets = GuideSound.strike(notes, seconds);
@@ -378,17 +370,20 @@ GuideTheory.run(function () {
   }
   // Sound: a built chord, its root low (the tonic's when its name is on another root) and every note at its one pitch
   // between G3 and F♯4, as `sound` plays a triad; shown on the on-screen Exquis with its name. A lone note is played
-  // alone, unless a chord names it: a chord's one guide tone (Jazz, G of C) keeps its root under it
+  // alone, unless a chord names it: a chord's one guide tone (Jazz, G of C) keeps its root under it. On a drawing that
+  // sounds what it shows, the notes are its own (b.midis, set by the `voice` given to onBuilt)
   function soundBuilt(b, k) {
-    if (b.notes.length === 1 && !b.chord) { soundNote(b.notes[0], k); return; }
+    if (b.notes.length === 1 && !b.chord && !b.midis) { soundNote(b.notes[0], k); return; }
     const root = b.chord && b.chord.bass === null ? b.chord.chord[0] : b.tonic;
-    const notes = tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
+    const notes = b.midis || tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
     const onsets = GuideSound.strike(notes, 1.1);
     GuideExquis.show({ name: b.name, root, pcs: b.notes, notes }, inside, { onsets });
   }
-  // The drawings' own use of a chord built on them (onBuilt(svg, f)): f(b) in place of playing it
-  const builtBy = new WeakMap(), touched = new WeakSet();
-  const onBuilt = (svg, f) => { builtBy.set(svg, f); };
+  // The drawings' own use of a chord built on them (onBuilt(svg, f, voice)): f(b) in place of playing it; `voice(b, at)`,
+  // where a drawing's places are pitches: the MIDI notes of what is built, from the points touched (the drawing's units),
+  // each note's first. A triangle's own tap is given to it too, for the button that plays it again
+  const builtBy = new WeakMap(), voiced = new WeakMap(), touched = new WeakSet();
+  const onBuilt = (svg, f, voice) => { builtBy.set(svg, f); if (voice) voiced.set(svg, voice); };
   // Every flat Tonnetz of the page takes the touch, from its first press (the drawings are made by the pages' own
   // scripts, some after a key or a choice)
   // scripts, some after a key or a choice), and each is marked as soon as it is drawn, so that a finger's first press
@@ -521,7 +516,12 @@ GuideTheory.run(function () {
       const kept = got.length > 1 ? tzNamed(got, mode) : got;
       if (!kept.length) { clear(); return; }
       items = kept;
-      const b = tzBuilt(kept, playKey());
+      const b = tzBuilt(kept, playKey()), voice = voiced.get(svg);
+      if (voice) {
+        const first = new Map();
+        for (const h of kept) h.notes.forEach((pc, i) => { if (!first.has(pc)) first.set(pc, toSvg(h.at[i])); });
+        b.midis = voice(b, [...first.values()]);
+      }
       draw(b.name);
       say(b.name, () => soundBuilt(b));
       const own = builtBy.get(svg);
@@ -534,8 +534,11 @@ GuideTheory.run(function () {
       if (e.isTrusted && performance.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; }
       else if (e.target.closest && e.target.closest(".tr")) {
         layer.replaceChildren();
-        const c = tzChord(e.target.closest(".tr"));
-        if (c) say(name(c), () => sound(c));
+        const tr = e.target.closest(".tr"), c = tzChord(tr), voice = voiced.get(svg);
+        // its corners as drawn, read now: the page may draw it again on this tap
+        const at = voice && (tr.getAttribute("points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+        const midis = voice && voice({ notes: tones(c), chord: null }, at);
+        if (c) say(name(c), midis ? () => soundBuilt({ notes: tones(c), chord: null, tonic: c.root, name: name(c), midis }) : () => sound(c));
       }
     }, true);
     // mouse and pen: the sweep starts at once
@@ -892,7 +895,7 @@ GuideTheory.run(function () {
   setKey();
   TheoryPages.start({
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
-    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi, tonnetzTriMidis,
+    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
     isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, positionsWord, shapeGrid, sketchLink, get names() { return names; },
     get dimNames() { const k = playKey(); return k.names.map((_, r) => Theory.chordNames([r, "dim7"], k.tonic, k.scale, k.names)[r]); }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },

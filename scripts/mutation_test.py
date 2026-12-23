@@ -3118,6 +3118,10 @@ MUTANTS = [
      "theory.js: a chord's root on a letter of its half steps, not of its degree"),
     ("docs/sketch_music.js", "T.waitChordOf(namesOf(key, c)[c.root],", "T.waitChordOf(key.names[c.root],",
      "the sketchpad: what waits reads C♯°7 as D♭°7"),
+    # the sketchpad's map sounds what it shows
+    ("docs/sketch.html", ": S.drawnMidis(st, cs));", ": cs.map(S.midisOf));", "the sketchpad's loop played in one octave, not where the map draws it"),
+    ("docs/sketch_music.js", "|| T.N), ...notes]", "), ...notes]", "the sketchpad's bass on the lowest note drawn, not an octave under it"),
+    ("docs/sketch.html", "S.triMidis(st.tonic, t));", "S.midisOf(c));", "the sketchpad: every copy of a chord on the map at the same pitch"),
     ("docs/jazz.html", "voicesText(ms, spelled[i], spelled[i + 1])", "voicesText(ms, names)",
      "the Jazz tab: the guide tones' voices named by the key, not by their chords"),
     # the notes named in a sentence about a chord

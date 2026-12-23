@@ -4,7 +4,7 @@
 // until it is edited, and not opened twice by a reload; Undo within a section only; a section removed brought back.
 // What the music logic gives (sketchMusic) is checked against the Python by scripts/sketch_page_test.py.
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Theory from "../hearsight/webui/theory.js";
 import { openPage } from "./guide_page.mjs";
 
@@ -327,5 +327,45 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
       expect(rows).toBeGreaterThan(8);
       expect($("#sk-reads").textContent).toMatch(/«home»/);
     } finally { site.t = plain; }
+  });
+});
+
+describe("the sketchpad's map sounds what it shows (sketch.html)", () => {
+  beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  // The pitches of a triangle's corners, read from its drawing: a side right is a fifth (7), a row up half a side right a
+  // major third (4), from the home note at (0, 0)
+  const drawnAt = (el, home) => el.getAttribute("points").split(" ").map((p) => p.split(",").map(Number))
+    .map(([x, y]) => { const row = Math.round(-y / (26 * Math.sqrt(3))); return home + 7 * Math.round(x / 52 - row / 2) + 4 * row; }).sort((a, b) => a - b);
+  const loop = (heard) => { heard.struck.length = 0; $("#sk-once").click(); vi.runAllTimers(); return heard.struck.map((m) => [...m]); };
+
+  it("plays the loop, a tile and the MIDI's notes at the pitches of the triangles lit", () => {
+    const heard = open(link("C major: C Am F G"));
+    const at = [0, 1, 2, 3].map((i) => drawnAt($(`#sk-svg .tr[data-step="${i}"]`), 60)), want = at.map((n) => [n[0] - 12, ...n]);
+    expect(want[3]).toEqual([43, 55, 59, 62]);   // G under C
+    expect(loop(heard)).toEqual(want);
+    heard.struck.length = 0;
+    $('#sk-strip .slot[data-i="3"]').click();
+    vi.runAllTimers();
+    expect(heard.struck).toEqual([want[3]]);
+  });
+
+  it("plays every copy of a chord at its own pitch, right or up always higher", () => {
+    const heard = open(link("C major: C Am F G"));
+    for (const i of all("#sk-svg .tr").map((el) => el.dataset.t)) {
+      const el = $(`#sk-svg .tr[data-t="${i}"]`), want = drawnAt(el, 60);
+      heard.struck.length = 0;
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      vi.runAllTimers();
+      expect([...heard.struck[0]].sort((a, b) => a - b), i).toEqual(want);
+    }
+  });
+
+  it("leaves the map for the closest voices only when Voice-led is asked for", () => {
+    const heard = open(link("C major: C F C F")), drawn = loop(heard);
+    expect($("#sk-vl").checked).toBe(false);
+    $("#sk-vl").checked = true;
+    $("#sk-vl").dispatchEvent(new Event("change"));
+    expect(loop(heard)).not.toEqual(drawn);
   });
 });

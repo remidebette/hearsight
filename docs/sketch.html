@@ -222,13 +222,13 @@ try {
   <button type="button" id="sk-stop">■ Stop</button>
   <button type="button" id="sk-undo">↶ Undo</button>
   <label>Tempo <input type="number" id="sk-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
-  <label class="vl" title="Smooth upper-voice transitions between chords"><input type="checkbox" id="sk-vl"> Voice-led</label>
+  <label class="vl" title="Off: each chord sounds where the map draws it. On: the upper notes stay close to the chord before"><input type="checkbox" id="sk-vl"> Voice-led</label>
   <label>Feel <select id="sk-feel" aria-label="Playback rhythm feel"><option value="block">Held</option><option value="pulse">Pulse</option><option value="comp">Comp</option><option value="eighths">Eighths</option><option value="shuffle">Shuffle</option><option value="backbeat">Backbeat</option></select></label>
   <button type="button" id="sk-rec" aria-pressed="false" title="Capture chords from a MIDI keyboard (enable 'play from my keyboard' in Instrument)">● MIDI in</button>
   <button type="button" id="sk-midi" title="Download this sketch as a Standard MIDI file (.mid)">↓ MIDI</button>
 </div>
 <p class="status" id="sk-rec-status" role="status"></p>
-<p class="howto" style="margin:2px 0 6px">Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span></p>
+<p class="howto" style="margin:2px 0 6px">On the map, right or up is always higher, and the loop plays each chord where it is drawn, with its bass under it. Voice-led leaves the map to keep the upper notes close. Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span></p>
 <div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
 <div class="sk-tools" id="sk-tools"></div>
 <div class="sk-wrap" id="sk-wrap"></div>
@@ -497,13 +497,14 @@ TheoryPages.run(function (g) {
   // The style of What to try's Where songs go next ("": all), kept for the next visit
   let wstyle = "";
   try { const s = storage.getItem("transcriptor.sketchStyle"); if (Theory.STYLES.includes(s)) wstyle = s; } catch (e) { /* no storage */ }
-  // Voice-leading toggle (default on), kept for the next visit
-  let voiceLead = true;
-  try { const vl = storage.getItem("transcriptor.sketchVoiceLead"); if (vl === "0") voiceLead = false; } catch (e) { /* no storage */ }
+  // A loop sounds where the map draws it; Voice-led, off until asked for, leaves the map for the closest voices. Kept for
+  // the next visit under a name of its own: the name before was written when Voice-led was on by itself
+  let voiceLead = false;
+  try { voiceLead = storage.getItem("hearsight.sketchVoiceLed") === "1"; } catch (e) { /* no storage */ }
   $("sk-vl").checked = voiceLead;
   $("sk-vl").addEventListener("change", () => {
     voiceLead = $("sk-vl").checked;
-    try { storage.setItem("transcriptor.sketchVoiceLead", voiceLead ? "1" : "0"); } catch (e) { /* no storage */ }
+    try { storage.setItem("hearsight.sketchVoiceLed", voiceLead ? "1" : "0"); } catch (e) { /* no storage */ }
   });
   // Rhythm feel (block default, pulse, comp), kept for the next visit
   let feel = "block";
@@ -530,13 +531,14 @@ TheoryPages.run(function (g) {
   }
   // Plays chords (a list, or a function giving the list at each round of a loop), each for its length at the tempo;
   // light(i) lights the one sounding (lit first, so that what is lit is what sounds), light(-1) at the end
-  // `midis`: the notes of a chord alone, `voicings`: those of each chord of the list, else the page's own
+  // `midis`: the notes of a chord alone, `voicings`: those of each chord of the list, else where the map draws them
+  // (a chord's own `_midis`, when the list is a part of a loop or crosses sections)
   function play(chords, { loop = false, owner, light = () => {}, midis = null, voicings: given = null }) {
     stop();
     const me = playing = { owner, timers: [], light };
     const round = () => {
       const cs = typeof chords === "function" ? chords() : chords;
-      const voicings = midis ? [midis] : given || (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs.map(S.midisOf));
+      const voicings = midis ? [midis] : given || (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs[0]._midis ? cs.map((c) => c._midis) : S.drawnMidis(st, cs));
       const useFeel = cs.length > 1 ? feel : "block";
       let t = 0, from = 0;
       cs.forEach((c, i) => {
@@ -561,7 +563,9 @@ TheoryPages.run(function (g) {
     round();
   }
   // One chord alone (a tile or a triangle tapped): whatever plays stops, this chord sounds, lit while it does
-  const playOne = (c, light, midis = null) => play([c], { owner: "one", light, midis });
+  const playOne = (c, light, midis) => play([c], { owner: "one", light, midis });
+  // A chord of the loop alone, at its place on the map
+  const playTile = (i) => playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); }, S.drawnMidis(st)[i]);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   const looping = () => !!playing && (playing.owner === "loop" || playing.owner === "once");
   // The loop's own playing: its tiles and its chords on the map lit
@@ -642,7 +646,7 @@ TheoryPages.run(function (g) {
         const i = +el.dataset.i, next = S.edits.select(st, i);
         if (next) { st = next; picked = null; render(); }
         // a loop playing goes on (the tile is chosen only); else the chord is heard alone, its tile lit
-        if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
+        if (!looping()) playTile(i);
         $("sk-strip").querySelector(`.slot[data-i="${i}"]`)?.focus();
       });
       dragTile(el);
@@ -743,7 +747,11 @@ TheoryPages.run(function (g) {
     // the lit triangles drawn last, so that their outlines are not covered
     for (const el of svg.querySelectorAll(".tr.in, .tr.nb, .tr.on")) el.parentNode.appendChild(el);
     g.homeMarks(svg);
-    g.onBuilt(svg, builtOnMap);
+    // what is touched sounds where it is drawn; a chord built has its bass under it, as in the loop
+    g.onBuilt(svg, builtOnMap, (b, at) => {
+      const midis = at.map((p) => S.pitchAt(st.tonic, ...S.cellAt(p)));
+      return b.chord && midis.length > 2 ? S.withBass(midis, b.chord.bass === null ? b.chord.chord[0] : b.chord.bass) : midis;
+    });
     for (const el of svg.querySelectorAll(".tr")) {
       const pick = () => tapTriangle(+el.dataset.t);
       el.addEventListener("click", pick);
@@ -764,7 +772,7 @@ TheoryPages.run(function (g) {
     // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
     if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
     else { picked = i; renderMap(); }
-    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, g.tonnetzTriMidis(st.tonic, S.triOffsets(t.corners)));
+    if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, S.triMidis(st.tonic, t));
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
   }
   // A chord built on the map (b: Theory.builtChord's answer for the notes touched, named from the first one's left
@@ -776,7 +784,7 @@ TheoryPages.run(function (g) {
     picked = { built: c };
     for (const el of $("sk-svg").querySelectorAll(".tr.on")) el.classList.remove("on");
     renderPicked();
-    if (!looping()) playOne(c, () => {});
+    if (!looping()) playOne(c, () => {}, b.midis);
   }
   function renderPicked() {
     const box = $("sk-picked");
@@ -897,6 +905,8 @@ TheoryPages.run(function (g) {
     if (it.waits !== undefined) return `${label} ${pull || esc(word(it.why)) + " · "}${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
     return `${label} ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
+  // The chords of a loop, each with its notes as the map would draw the whole loop
+  const voiced = (s) => { const midis = S.drawnMidis(s); return s.chords.map((c, i) => ({ ...c, _midis: midis[i] })); };
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
   function hearRows(box, owner, chordsOf) {
     for (const b of box.querySelectorAll("[data-hear]")) {
@@ -966,7 +976,7 @@ TheoryPages.run(function (g) {
       renderTry();
       $("sk-tries").querySelector(`[data-style="${wstyle}"]`)?.focus();
     });
-    hearRows($("sk-tries"), "hear", (i) => items[i].chords.slice(items[i].from, items[i].to));
+    hearRows($("sk-tries"), "hear", (i) => voiced({ ...st, chords: items[i].chords }).slice(items[i].from, items[i].to));
     for (const b of $("sk-tries").querySelectorAll("[data-keep]")) {
       b.addEventListener("click", () => {
         const it = items[+b.dataset.keep], name = it.rung ? RUNGS[it.rung] : it.label;
@@ -984,7 +994,7 @@ TheoryPages.run(function (g) {
       : GuideSite.t("{chord} is outside the key: the key has no notes to add to it.", { chord: S.withNumeral(k, c) });
     $("in-notes").innerHTML = notes.map((x, i) => `<button type="button" data-note="${i}"${x.avoid ? ' class="avoid"' : ""}>${esc(k.names[x.note])} <small>${esc(x.avoid ? GuideSite.t("{name}, avoid", { name: x.name }) : x.name)}</small></button>`).join("");
     for (const b of $("in-notes").querySelectorAll("[data-note]")) b.addEventListener("click", () => {
-      playOne(c, (on) => b.classList.toggle("snd", on >= 0), S.withNote(c, notes[+b.dataset.note].note));
+      playOne(c, (on) => b.classList.toggle("snd", on >= 0), S.withNote(c, notes[+b.dataset.note].note, S.drawnMidis(st)[st.sel]));
     });
   }
   $("in-play").addEventListener("click", () => {
@@ -1066,7 +1076,7 @@ TheoryPages.run(function (g) {
   function selectWait(i) {
     const next = S.edits.select(st, i);
     if (next) { st = next; picked = null; render(); }
-    if (!looping()) playOne(st.chords[i], (on) => { lightLoop(on < 0 ? -1 : i); });
+    if (!looping()) playTile(i);
   }
   function renderWaits() {
     $("wt-tree").setAttribute("href", S.treeLink(st));
@@ -1214,7 +1224,7 @@ TheoryPages.run(function (g) {
     st = S.unserial(section.sketch);
   }
   // A section's chords to play among others: each with its section's tempo and key
-  const inSection = (s) => s.chords.map((c) => ({ ...c, _tempo: s.tempo, _key: S.keyOf(s) }));
+  const inSection = (s) => voiced(s).map((c) => ({ ...c, _tempo: s.tempo, _key: S.keyOf(s) }));
   function allSectionChords() {
     sections[secIdx].sketch = S.serial(st);
     return sections.flatMap((sec) => {
@@ -1308,7 +1318,7 @@ TheoryPages.run(function (g) {
   // ---- Standard MIDI File export (.mid)
   $("sk-midi").addEventListener("click", () => {
     const seq = allSectionChords();
-    const bytes = S.midiFile(st, { chords: seq, voiceLead, feel });
+    const bytes = S.midiFile(st, { chords: seq, voicings: seq.map((c) => c._midis), voiceLead, feel });
     const blob = new Blob([bytes], { type: "audio/midi" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

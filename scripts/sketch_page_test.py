@@ -106,10 +106,8 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", async () => {
-  const { code, theory, sounding, cases, texts } = JSON.parse(input);
+  const { code, theory, cases, texts } = JSON.parse(input);
   const T = await import(require("node:url").pathToFileURL(theory).href);
-  // theory_pages.js's Tonnetz sounding (tonnetzTriMidis and what it uses), cut from the guides' shared script
-  const G = new Function("N", "between", sounding + "\nreturn { tonnetzTriMidis };")(T.N, T.between);
   const make = (t) => new Function(code + "\nreturn sketchMusic;")()(t);
   const S = make(T);
   const t0 = Date.now();
@@ -124,7 +122,7 @@ process.stdin.on("end", async () => {
     const r = S.readings(st);
     return {
       key: r.key, line: S.line(st), back: S.parse(S.line(st)),
-      path: placed.path, anchor: placed.anchor, closing: placed.back, neighbours: S.neighbours(st, placed, st.sel),
+      path: placed.path, drawn: S.drawnMidis(st), anchor: placed.anchor, closing: placed.back, neighbours: S.neighbours(st, placed, st.sel),
       junctions: S.junctions(st).map((j) => ({ ...j, words: S.noteWords(r.key, j) })),
       readings: { ...r, key: undefined },
       suggestions: S.suggestions(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ label: i.label, words: i.words,
@@ -213,15 +211,11 @@ process.stdin.on("end", async () => {
     { ...st.chords[2], _tempo: 120 }, { ...st.chords[3], _tempo: 120 },
   ];
   const midBytes = [...S.midiFile(st, { chords: multiTempoSeq, voiceLead: true, feel: "comp" })];
-  const triCenter = S.triOffsets(["0,0", "1,1", "2,0"]);
-  const triRight = S.triOffsets(["2,0", "3,1", "4,0"]);
-  const triUp = S.triOffsets(["1,1", "2,2", "3,1"]);
   // what a tapped triangle sounds: every triangle of the drawing on the 12 tonics
-  const triSound = [...Array(T.N).keys()].flatMap((t) => S.lattice(t).tris.map((x) => {
-    const offsets = S.triOffsets(x.corners);
-    return [t, x.notes, offsets, G.tonnetzTriMidis(t, offsets)];
-  }));
-  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, feelsLong, inBar, inBarMidi, midBytes, triCenter, triRight, triUp, triSound };
+  const triSound = [...Array(T.N).keys()].flatMap((t) => S.lattice(t).tris.map((x) => [t, x.corners, S.triMidis(t, x)]));
+  const fileNotes = [...S.midiFile(st, {})], drawnBytes = [...S.midiFile(st, { voicings: S.drawnMidis(st) })];
+  out.playback = { vlFirst: S.midisOf(st.chords[0]), vlOne, vlRepeat, recognized, feels, feelsLong, inBar, inBarMidi, midBytes, triSound, fileNotes, drawnBytes };
+  out.side = S.SIDE;
   out.ms = Date.now() - t0;
   process.stdout.write(JSON.stringify(out));
 });
@@ -1075,18 +1069,7 @@ def check_keeping(got) -> tuple[list[str], int]:
     return bad, len(want_steps) + 5
 
 
-# The guides' Tonnetz sounding, docs/theory_pages.js: the home octave's constants and the block that holds them
-PAGES_SCRIPT = ROOT / "docs" / "theory_pages.js"
 TONNETZ_UPPER, TONNETZ_FROM = 55, 7   # the rule: the home note between G3 (MIDI 55) and F♯4
-
-
-def sounding() -> str:
-    """theory_pages.js's lines from its Tonnetz constants to tonnetzTriMidis's end (run in Node by RUNNER)."""
-    text = PAGES_SCRIPT.read_text(encoding="utf-8")
-    found = re.search(r"^  const TONNETZ_BASS = .*?^  }\n", text, re.S | re.M)
-    if not found:
-        sys.exit(f"{PAGES_SCRIPT}: no block from `const TONNETZ_BASS` to tonnetzTriMidis's end")
-    return found.group(0)
 
 
 def note_starts(b: bytes) -> dict[int, int]:
@@ -1111,7 +1094,7 @@ def note_starts(b: bytes) -> dict[int, int]:
 
 def check_playback(got: dict) -> tuple[list[str], int]:
     """The sketchpad's playback helpers: voiceLedMidis, midisToChord, feelEvents, midiFile, and the sound of a tapped
-    triangle (triOffsets, theory_pages.js's tonnetzTriMidis)."""
+    triangle (triMidis)."""
     p = got["playback"]
     bad: list[str] = []
     n = 0
@@ -1193,28 +1176,46 @@ def check_playback(got: dict) -> tuple[list[str], int]:
     n += 1
     if tempos != [750000, 500000]:
         bad.append(f"midiFile: tempo events {tempos}, want [750000, 500000]")
-    # 5. triOffsets: moving right (+7) or up-right (+4) gives unwrapped semitone offsets for tonnetzTriMidis
+    # 5. a tapped triangle: each corner at the pitch of its place (drawn_pitch), on every triangle the sketch draws, on
+    #    the 12 tonics; so a copy of a chord further right or up is higher, and all of it on a piano's keys
     n += 1
-    if p["triCenter"] != [0, 4, 7] or p["triRight"][0] - p["triCenter"][0] != 7 or p["triUp"][0] - p["triCenter"][0] != 4:
-        bad.append(f"triOffsets intervals wrong: center={p['triCenter']} right={p['triRight']} up={p['triUp']}")
-    # 6. tonnetzTriMidis (theory_pages.js) on every triangle the sketch draws, on the 12 tonics: the triangle's notes,
-    #    the grid's intervals kept, the home note between G3 and F#4, the whole triad moved by octaves only when its
-    #    first corner leaves [36, 72], and every note inside the samples' range (MIDI 36 to 79)
-    n += 1
-    wrong = []
-    for tonic, notes, offsets, midis in p["triSound"]:
-        raw = [TONNETZ_UPPER + int(between(PitchClass(TONNETZ_FROM), PitchClass(tonic))) + d for d in offsets]
-        shift = midis[0] - raw[0]
-        if ([m % 12 for m in midis] != [x % 12 for x in notes]
-                or [m - r for m, r in zip(midis, raw, strict=True)] != [shift] * 3 or shift % 12
-                or (36 <= raw[0] <= 72) != (shift == 0) or not all(36 <= m <= 79 for m in midis)):
-            wrong.append((tonic, offsets, midis))
+    wrong = [(t, corners, midis) for t, corners, midis in p["triSound"]
+             if midis != [drawn_pitch(t, *map(int, c.split(","))) for c in corners] or not all(21 <= m <= 108 for m in midis)]
     if wrong or not p["triSound"]:
-        bad.append(f"tonnetzTriMidis: {len(wrong)} of {len(p['triSound'])} triangles wrong, e.g. {wrong[:3]}")
-    centre = next((m for t, _, o, m in p["triSound"] if t == 0 and o == [0, 4, 7]), None)
+        bad.append(f"triMidis: {len(wrong)} of {len(p['triSound'])} triangles wrong, e.g. {wrong[:3]}")
+    centre = next((m for t, c, m in p["triSound"] if t == 0 and c == ["0,0", "1,1", "2,0"]), None)
     n += 1
     if centre != [60, 64, 67]:
-        bad.append(f"tonnetzTriMidis: C major at the centre in C sounds {centre}, not C4 E4 G4 [60, 64, 67]")
+        bad.append(f"triMidis: C major at the centre in C sounds {centre}, not C4 E4 G4 [60, 64, 67]")
+    return bad, n
+
+
+def drawn_pitch(tonic: int, c: int, r: int) -> int:
+    """The pitch of the map's place at column c, row r: the home note in the middle, then the Tonnetz pads' steps
+    (pads.STEPS), never folded back by an octave."""
+    right, left = pads.STEPS["tonnetz"]
+    return TONNETZ_UPPER + int(between(PitchClass(TONNETZ_FROM), PitchClass(tonic))) + (c + r) // 2 * right + (r - c) // 2 * left
+
+
+def check_drawn(cases: list[dict], got: dict) -> tuple[list[str], int]:
+    """What the loop plays (drawnMidis): each chord's notes at the pitches of the places it is drawn on, low to high, over
+    its bass, the nearest one below them; and the MIDI file's notes, the same."""
+    bad: list[str] = []
+    n = 0
+    for case, g in zip(cases, got["cases"], strict=True):
+        tris = got["lattices"][case["tonic"]]["tris"]
+        for c, p, midis in zip(case["chords"], g["path"], g["drawn"], strict=True):
+            n += 1
+            # a triangle's corners from its first (tris: kind, root, notes, mid, pts, inner): the drawing's units back to cells
+            cells = p["dots"] or [(round(2 * x / got["side"]), round(-y / (got["side"] * 3 ** 0.5 / 2))) for x, y in tris[p["tri"]][4]]
+            want = sorted(drawn_pitch(case["tonic"], *cell) for cell in cells)
+            bass = c[0] if c[2] is None else c[2]
+            under = max(m for m in range(want[0]) if m % 12 == bass)
+            if midis != [under, *want]:
+                bad.append(f"{case['tonic']}: {c} drawn at {cells} plays {midis}, not {[under, *want]}")
+    n += 1
+    if got["playback"]["fileNotes"] != got["playback"]["drawnBytes"]:
+        bad.append("midiFile without Voice-led does not hold the notes drawn")
     return bad, n
 
 
@@ -1304,7 +1305,7 @@ def main():
         sys.exit("docs/sketch_music.js: missing")
     code = (ROOT / "docs" / "next_counts.js").read_text(encoding="utf-8") + MUSIC_FILE.read_text(encoding="utf-8")
     cases = make_cases()
-    request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "sounding": sounding(),
+    request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"),
                "cases": cases, "texts": TEXTS}
     done = subprocess.run([node, "-e", RUNNER], input=json.dumps(request, ensure_ascii=False), capture_output=True,
                           text=True, encoding="utf-8", cwd=ROOT)
@@ -1328,7 +1329,8 @@ def main():
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
-            ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile, tonnetzTriMidis)"),
+            ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile, triMidis)"),
+            ("drawn", check_drawn(cases, got), " (each chord of the loop played at the pitches of the places it is drawn on, over its bass)"),
             ("song counts", check_song_counts(node, code), " (scripts/sketch_songs.py: the chord the page names counts as offered)"),
             ("own theory", check_own_theory(), " (no rule of the page's own)")):
         passed.append(report(name, bad, n, extra, args.verbose))

@@ -164,7 +164,7 @@ function sketchMusic(T) {
     const ppq = 480;
     const seq = opts.chords || st.chords || [];
     const feel = FEELS.includes(opts.feel) ? opts.feel : "block";
-    const voicings = opts.voiceLead !== false ? voiceLedMidis(seq) : seq.map(midisOf);
+    const voicings = opts.voiceLead ? voiceLedMidis(seq) : opts.voicings || drawnMidis(st, seq);
     const events = [];
     const tempoChanges = [];
     let cursor = 0, from = 0;
@@ -392,11 +392,15 @@ function sketchMusic(T) {
   const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
   const even = (x) => Math.abs(x % 2) === 0;
   const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
-  // Unwrapped semitone offsets of a triangle's corners on the Tonnetz (handed to theory_pages.js's tonnetzTriMidis)
-  const triOffsets = (corners) => corners.map((k) => {
-    const [c, r] = typeof k === "string" ? k.split(",").map(Number) : k;
-    return T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);
-  });
+  // Where a note is drawn is its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, never folded
+  // back by an octave (theory_pages.js's tonnetzMidi, the game's grid too). The whole drawing stays on a piano's keys
+  const pitchAt = (tonic, c, r) => VOICE.upper + T.between(VOICE.from, tonic) + T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);
+  const cornersOf = (tri) => tri.corners.map((k) => k.split(",").map(Number));
+  const triMidis = (tonic, tri) => cornersOf(tri).map(([c, r]) => pitchAt(tonic, c, r));
+  // The drawing's [column, row] at a point of it (a corner of a sweep, in the drawing's own units)
+  const cellAt = ([x, y]) => [Math.round((2 * x) / SIDE), Math.round(-y / HIGH)];
+  // A left hand under notes drawn: the bass note's nearest pitch below the lowest (a triad's root, an octave down)
+  const withBass = (notes, bass) => { const low = Math.min(...notes); return [low - (T.between(bass, T.pc(low)) || T.N), ...notes]; };
   const VIEW = { x: (COLS[0] - 1.2) * SIDE / 2, y: -(ROWS[1] + 0.7) * HIGH, w: (COLS[1] - COLS[0] + 2.4) * SIDE / 2,
                  h: (ROWS[1] - ROWS[0] + 1.4) * HIGH };
   function lattice(tonic) {
@@ -466,6 +470,15 @@ function sketchMusic(T) {
     }
     const path = best.path;
     return { lattice: lat, path, anchor: best.anchor, back: placeAt(lat, first, path[0].mid) };
+  }
+  // The notes of the loop `chords` (the sketch's, a variation of it) as the map draws it: each chord's at its place on the
+  // path, low to high, with its bass under them
+  function drawnMidis(st, chords = st.chords, placed = place({ ...st, chords })) {
+    return placed.path.map((p, i) => {
+      const cells = p.tri === null ? p.dots : cornersOf(placed.lattice.tris[p.tri]);
+      const notes = cells.map(([c, r]) => pitchAt(st.tonic, c, r)).sort((a, b) => a - b);
+      return withBass(notes, chords[i].bass === null ? chords[i].root : chords[i].bass);
+    });
   }
   // The three chords one flip from chord i, each at its copy beside the chord's (they share an edge with it)
   function neighbours(st, placed, i) {
@@ -613,8 +626,8 @@ function sketchMusic(T) {
   // The guide tones to play, each chord's root low under them, every tone near the ones before
   const guideMidis = (chords) => voiceLedMidis(chords.map((c) => ({ ...c, bass: null })), guidesOf);
   // A chord's notes to play with one more on top, the first above its highest
-  function withNote(c, note) {
-    const m = midisOf(c), top = Math.max(...m);
+  function withNote(c, note, m = midisOf(c)) {
+    const top = Math.max(...m);
     return [...m, top + T.between(T.pc(top), note)];
   }
   // The chosen chord with one note of the key on top (Theory.keyTensions), the avoid notes last: the note, its name,
@@ -928,7 +941,7 @@ function sketchMusic(T) {
 
   return { treeLink, LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
-    seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
+    seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, pitchAt, triMidis, cellAt, withBass, placeAt, place, drawnMidis,
     neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, startWords, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

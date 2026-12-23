@@ -63,8 +63,8 @@ fr: Tempo
 en: Tempo, beats a minute
 fr: Tempo, en battements par minute
 
-en: Smooth upper-voice transitions between chords
-fr: Enchaîner les voix aiguës au plus près entre les accords
+en: Off: each chord sounds where the map draws it. On: the upper notes stay close to the chord before
+fr: Désactivé : chaque accord sonne là où la carte le dessine. Activé : les notes aiguës restent près de l’accord précédent
 
 en: Voice-led
 fr: Voix liées
@@ -105,8 +105,8 @@ fr: Télécharger cette grille en fichier MIDI (.mid)
 en: ↓ MIDI
 fr: ↓ MIDI
 
-en: Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span>
-fr: Croches avance comme le rock, Shuffle fait swinguer les mêmes frappes pour un blues, Contretemps met la basse sur 1 et 3 et l’accord sur 2 et 4. <span class="unheard">Voix liées et rythme : pas encore écouté</span>
+en: On the map, right or up is always higher, and the loop plays each chord where it is drawn, with its bass under it. Voice-led leaves the map to keep the upper notes close. Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span>
+fr: Sur la carte, à droite ou en haut, c’est toujours plus aigu, et la boucle joue chaque accord là où il est dessiné, avec sa basse en dessous. Voix liées quitte la carte pour garder les notes aiguës proches. Croches avance comme le rock, Shuffle fait swinguer les mêmes frappes pour un blues, Contretemps met la basse sur 1 et 3 et l’accord sur 2 et 4. <span class="unheard">Voix liées et rythme : pas encore écouté</span>
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
