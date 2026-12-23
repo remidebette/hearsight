@@ -1953,6 +1953,7 @@ def snap_waiting():
                                       for pop in (False, True)], w.next_chords),
         "waiting.way_home": table([(w.pile(p, keys[1], cl)[-1], keys[1], cl) for p in progs[15:30] for cl in clocks], w.way_home),
         "waiting.name": table([(p,) for p in range(-22, 23)], w.name),
+        "waiting.degree": table([(p,) for p in range(-22, 23)], w.degree),
         "waiting.place_of_name": table([(w.name(p),) for p in range(-22, 23)], w.place_of_name),
         "waiting.chord_of": table([(r, list(ts)) for r in ("C", "F♯", "B♭") for ts in ((0, 4, 7), (0, 4, 7, 10), (0, 4, 7, 11),
                                    (0, 3, 7, 10), (0, 3, 6), (0, 3, 6, 10), (0, 3, 6, 9), (0, 5, 7), (0, 4, 8), (0, 3, 7, 11))], w.chord_of),

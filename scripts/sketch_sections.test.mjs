@@ -139,7 +139,7 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     type("C Am F G");   // the loop goes to F already: said, not offered again
     all("#sk-strip .slot")[1].click();
     style("rock");
-    expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: F\./);
+    expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: F \(IV\)\./);
     expect(labels()).not.toContain("F");
     type("C5 Bb5");
     all("#sk-strip .slot")[1].click();

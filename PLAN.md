@@ -2594,7 +2594,9 @@ it does not show why. The reason is the book's, not the songs'. The borrowed dom
 **Said on the page**: the sketchpad no longer shows the codes "V/X" and "vii°/X". It says the note that climbs (`waiting.climb`): "B climbs
 a half step to C, home" after G, "F♯, outside the key, climbs a half step to G" after D, under Go home, Keep moving and Where songs go
 next, and "B → C" on the ring of What waits. Where songs go next says it for the two rules kept only, not for C to F, whose E climbs
-too. **Not yet heard**: G then C in C, for the B that goes up to C; then D then G, for the F♯ that goes up to G.
+too. Every chord and note the sketchpad names carries its degree (the user's rule: what repeats from key to key is the degree): the numerals on
+the grid, the suggestions, the ring and the piles, "B (7) climbs a half step to C (1), home". The other pages are still to be read
+through for names that stand alone. **Not yet heard**: G then C in C, for the B that goes up to C; then D then G, for the F♯ that goes up to G.
 
 **A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
 learned on the other half; the idea is not. Isophonics, not read, is the only clean test.

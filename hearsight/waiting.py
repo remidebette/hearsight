@@ -326,6 +326,13 @@ def place_of_name(note: str) -> int:
     return LETTERS.index(note[0]) - 1 + 7 * (note.count("♯") - note.count("♭"))
 
 
+def degree(above: int) -> str:
+    """A note's degree in a major scale's numbers, from its places above the tonic: its letter's number, then as in `name`
+    ("7", "♭3", "♯4"), so that it agrees with the note's spelling (C♯ in C is ♯1, D♭ is ♭2)."""
+    note = name(above)
+    return note[1:] + str("CDEFGAB".index(note[0]) + 1)
+
+
 # A family and seventh as the chart names their quality (the qualities of hearsight/shapes.py)
 QUALITY: dict[tuple[Family, Seventh], str] = {("maj", ""): "", ("maj", "7"): "7", ("maj", "maj7"): "maj7", ("min", ""): "m",
                                                ("min", "m7"): "m7", ("dim", ""): "dim", ("dim", "ø7"): "m7♭5", ("dim", "°7"): "dim7"}

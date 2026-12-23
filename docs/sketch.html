@@ -63,6 +63,7 @@ try {
 .sk-wrap { overflow-x: auto; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .sk-wrap svg { display: block; width: 100%; height: auto; }
 #sk-svg .tl { font-size: 12px; }
+#sk-svg .td { font-size: 9px; fill: var(--muted); pointer-events: none; }
 #sk-svg .tr.in { fill: var(--shared-soft); }
 #sk-svg .tr.snd { fill: var(--band-soft); }
 #sk-svg .sk-n circle { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
@@ -131,6 +132,9 @@ try {
   border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .sk-wants button[aria-pressed="true"] { background: var(--shared-soft); border-color: var(--shared); font-weight: 600; }
 .sk-tries .chip.back { opacity: 0.55; }
+.sk-tries .chip { text-align: center; }
+.sk-tries .chip small { display: block; font-size: 0.75em; font-weight: 400; }
+.deg { color: var(--muted); font-size: 0.9em; }
 .sk-tries .sk-what { margin: 10px 0 8px; }
 .sk-tries .act { white-space: nowrap; margin-left: auto; }
 .sk-line { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
@@ -152,6 +156,8 @@ try {
 .wt-ring .nd.unread circle { stroke: var(--muted); stroke-dasharray: 3 3; }
 .wt-ring .nd.unread text { fill: var(--muted); }
 .wt-ring .many .nd text { font-size: 10px; }
+.wt-ring .nd text.num { font-size: 10px; font-weight: 400; }
+.wt-ring .many .nd text.num { font-size: 8px; }
 .wt-ring .many .why { font-size: 9px; }
 .wt-ring svg.many { max-width: 640px; }
 .wt-ring .many .cadence { stroke-width: 3; }
@@ -630,7 +636,7 @@ TheoryPages.run(function (g) {
   }
   function renderTools() {
     const k = key(), i = st.sel, c = st.chords[i], n = st.chords.length;
-    $("sk-tools").innerHTML = `<b>${i + 1}: ${esc(S.nameOf(k, c))}</b>
+    $("sk-tools").innerHTML = `<b>${i + 1}: ${esc(S.nameOf(k, c))}</b> <span class="deg">${esc(S.numeralOf(k, c))}</span>
       <span class="seg" role="group" aria-label="${esc(GuideSite.t("Length"))}">${S.LENGTHS.map((b) => `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(S.barsWords(b))}</button>`).join("")}</span>
       <button type="button" data-do="left" aria-label="${esc(GuideSite.t("Move left"))}"${i ? "" : " disabled"}>◀</button>
       <button type="button" data-do="right" aria-label="${esc(GuideSite.t("Move right"))}"${i < n - 1 ? "" : " disabled"}>▶</button>
@@ -641,9 +647,10 @@ TheoryPages.run(function (g) {
     for (const b of $("sk-tools").querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
   }
   function renderJunctions() {
-    $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b>`
+    const k = key(), num = (i) => esc(S.numeralOf(k, st.chords[i % st.chords.length]));
+    $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b><span class="deg">${num(j.at)} → ${num(j.at + 1)}</span>`
       + `${j.back ? `<span>${esc(GuideSite.t("(back to the first)"))}</span>` : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${esc(strongWord(j))}</span>`
-      + `<span>${esc(word(j.move))}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(j))}</span></li>`).join("");
+      + `<span>${esc(word(j.move))}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(k, j))}</span></li>`).join("");
     $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled.")
       + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")
       + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it."));
@@ -666,8 +673,10 @@ TheoryPages.run(function (g) {
       const cls = `tr ${t.kind}${step !== undefined ? " in" : ""}${near.has(t.i) ? " nb" : ""}${picked === t.i ? " on" : ""}`;
       tris += `<polygon points="${pts(t)}" class="${cls}" data-t="${t.i}" data-root="${t.root}" data-min="${t.kind === "min" ? 1 : 0}"`
         + `${step !== undefined ? ` data-step="${step}"` : ""} role="button" tabindex="0" aria-label="${esc(t.kind === "maj" ? GuideSite.t("{note} major", { note: k.names[t.root] }) : GuideSite.t("{note} minor", { note: k.names[t.root] }))}"/>`;
-      labels += `<text class="tl${S.inKey(k, c) ? "" : " out"}" x="${f(t.mid[0])}" y="${f(t.mid[1] + 4)}" text-anchor="middle">${esc(S.nameOf(k, c))}</text>`;
-      if (near.has(t.i)) labels += `<text class="tf" x="${f(t.mid[0])}" y="${f(t.mid[1] + 17)}" text-anchor="middle">${near.get(t.i)}</text>`;
+      labels += `<text class="tl${S.inKey(k, c) ? "" : " out"}" x="${f(t.mid[0])}" y="${f(t.mid[1] + 1)}" text-anchor="middle">${esc(S.nameOf(k, c))}</text>`;
+      // under the name its numeral, with the letter of the flip that leads there
+      const flip = near.has(t.i) ? `<tspan class="tf"> ${near.get(t.i)}</tspan>` : "";
+      if (S.inKey(k, c) || step !== undefined || flip || picked === t.i) labels += `<text class="td" x="${f(t.mid[0])}" y="${f(t.mid[1] + 11)}" text-anchor="middle">${esc(S.numeralOf(k, c))}${flip}</text>`;
     }
     for (const p of lattice.points) {
       nodes += `<g class="sk-n"><circle cx="${f(p.at[0])}" cy="${f(p.at[1])}" r="8"/><text x="${f(p.at[0])}" y="${f(p.at[1] + 3)}" text-anchor="middle">${esc(k.names[p.pc])}</text></g>`;
@@ -806,7 +815,7 @@ TheoryPages.run(function (g) {
     const lines = g.loopLines(loop, { root: k.tonic, min: st.minor }, (x) => S.nameOf(k, x.c), (x) => S.numeralOf(k, x.c));
     items.push(`<span class="what">${esc(GuideSite.t("In {key}:", { key: keyWords(k) }))}</span> ${r.numerals.map(esc).join(" ")} ${src(SRC.numerals)}`);
     if (r.shape) {
-      const roles = r.names.map((nm, i) => `${esc(nm)} ${esc(word(r.shape.roles[i]))}`).join(" · ");
+      const roles = r.names.map((nm, i) => `${esc(nm)} (${esc(r.numerals[i])}) ${esc(word(r.shape.roles[i]))}`).join(" · ");
       items.push(`<span class="what">${esc(GuideSite.t("Its shape: {shape}", { shape: word(r.shape.label) }))}</span> (${esc(word(r.shape.kind))}): ${roles}; ${esc(lines.arrives)}.`
         + ` ${esc(GuideSite.t("The three ways of pairing its chords (1-2 with 3-4, 1-3 with 2-4, 1-4 with 2-3) hold {counts} strong moves.", { counts: r.pairings.join(", ") }))} ${src(SRC.shape)}`);
     } else {
@@ -854,19 +863,20 @@ TheoryPages.run(function (g) {
   function tryWords(k, it) {
     const pull = it.pull ? esc(it.pull.words) + " · " : "";   // the key's own reason first, when there is one
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
+    const label = `<b>${esc(it.label)}</b>${it.numerals ? ` <span class="deg">${esc(it.numerals)}</span> ·` : ""}`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
     if (it.schemas) {
-      const set = Theory.TABLES.schemas.countedIn[wstyle], vars = { n: it.songs, all: it.among, chords: it.played.join(" ") };
+      const set = Theory.TABLES.schemas.countedIn[wstyle], vars = { n: it.songs, all: it.among, chords: `${it.played.join(" ")} (${it.degrees})` };
       const count = !it.songs ? "" : set === "rock" ? GuideSite.t("{n} of {all} rock songs, after {chords}", vars) : set === "pop" ? GuideSite.t("{n} of {all} chart songs, after {chords}", vars)
         : set === "soul" ? GuideSite.t("{n} of {all} soul and funk songs, after {chords}", vars) : set === "neo soul" ? GuideSite.t("{n} of {all} neo soul songs, after {chords}", vars)
         : set === "blues" ? GuideSite.t("{n} of {all} blues songs, after {chords}", vars)
         : GuideSite.t("{n} of {all} rock and chart songs, after {chords}", vars);
-      if (!it.schemas.length) return `<b>${esc(it.label)}</b> ${pull}${esc(count)}`;
+      if (!it.schemas.length) return `${label} ${pull}${esc(count)}`;
       const [first, ...others] = it.schemas, more = others.length === 1 ? GuideSite.t("and 1 other") : GuideSite.t("and {n} others", { n: others.length });
-      return `<b>${esc(it.label)}</b> ${pull}${count ? esc(count) + " · " : ""}${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
+      return `${label} ${pull}${count ? esc(count) + " · " : ""}${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
     }
-    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${pull || esc(word(it.why)) + " · "}${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
-    return `<b>${esc(it.label)}</b> ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
+    if (it.waits !== undefined) return `${label} ${pull || esc(word(it.why)) + " · "}${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
+    return `${label} ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
   function hearRows(box, owner, chordsOf) {
@@ -882,16 +892,16 @@ TheoryPages.run(function (g) {
       });
     }
   }
-  const chip = (k, c, j, back) => `<span class="chip${back ? " back" : ""}" data-chord="${esc(S.chordId(c))}" data-j="${j}">${esc(S.nameOf(k, c))}</span>`;
+  const chip = (k, c, j, back) => `<span class="chip${back ? " back" : ""}" data-chord="${esc(S.chordId(c))}" data-j="${j}">${esc(S.nameOf(k, c))}<small>${esc(S.numeralOf(k, c))}</small></span>`;
   function renderTry() {
     const k = key(), c = st.chords[st.sel], groups = S.tries(st, wpop, wstyle), group = groups.find((x) => x.id === want) || groups[0];
-    $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.nameOf(k, c), n: st.sel + 1 });
+    $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.withNumeral(k, c), n: st.sel + 1 });
     $("sk-wants").innerHTML = groups.map((x) => `<button type="button" data-want="${x.id}" aria-pressed="${x === group}">${esc(WANTS[x.id][0])}</button>`).join("");
     for (const b of $("sk-wants").querySelectorAll("[data-want]")) b.addEventListener("click", () => {
       stopIfChanged(); want = b.dataset.want; more = false; renderTry();
       $("sk-wants").querySelector(`[data-want="${want}"]`)?.focus();
     });
-    if (!group) { $("sk-tries").innerHTML = `<p class="none">${esc(GuideSite.t("Nothing here for {chord}.", { chord: S.nameOf(k, c) }))}</p>`; return; }
+    if (!group) { $("sk-tries").innerHTML = `<p class="none">${esc(GuideSite.t("Nothing here for {chord}.", { chord: S.withNumeral(k, c) }))}</p>`; return; }
     const fold = group.items.length > FEW + 1, items = fold && !more ? group.items.slice(0, FEW) : group.items;
     // the chords of a change that were already there, dimmed: each in its place, or, once some are added, those before
     // and after the ones added
@@ -906,7 +916,7 @@ TheoryPages.run(function (g) {
     };
     const styles = group.id !== "songs" ? "" : `<div class="sk-wants" role="group" aria-label="${esc(GuideSite.t("Style"))}">` + ["", ...Theory.STYLES].map((s) =>
       `<button type="button" data-style="${esc(s)}" aria-pressed="${s === wstyle}">${esc(s ? STYLE_WORDS[s] : GuideSite.t("All styles"))}</button>`).join("") + "</div>";
-    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}${group.pull ? ` ${esc(group.pull.words)}.` : ""}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
+    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: S.withNumeral(k, st.chords[(st.sel + 1) % st.chords.length]) }))}${group.pull ? ` ${esc(group.pull.words)}.` : ""}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.withNumeral(k, c) }))}</p>`;
     $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div>${styles}${none}<ul>` + items.map((it, i) =>
       `<li data-item="${i}"><span class="txt">${tryWords(k, it)}</span>`
         + `<span class="chips" aria-hidden="true">${it.chords.slice(it.from, it.to).map((x, j) => chip(k, x, j, old(it)[it.from + j])).join("")}</span>`
@@ -931,9 +941,9 @@ TheoryPages.run(function (g) {
   // ---- inside the chords: the guide tones as a line, and the notes the key can add to the chosen chord
   function renderInside() {
     const k = key(), c = st.chords[st.sel], notes = S.colours(st);
-    $("in-line").innerHTML = S.guideLine(st).map((x, i) => `<li data-gi="${i}"><b>${esc(x.guides.join(" "))}</b>${esc(x.name)}<small>${esc(x.voices.map((v) => `${v.from}→${v.to}`).join(", ") || GuideSite.t("stays"))}</small></li>`).join("");
-    $("in-from").textContent = notes.length ? GuideSite.t("On top of {chord}, chord {n} of your loop:", { chord: S.nameOf(k, c), n: st.sel + 1 })
-      : GuideSite.t("{chord} is outside the key: the key has no notes to add to it.", { chord: S.nameOf(k, c) });
+    $("in-line").innerHTML = S.guideLine(st).map((x, i) => `<li data-gi="${i}"><b>${esc(x.guides.join(" "))}</b><small>${esc(x.degrees.join(" "))}</small>${esc(x.name)} <span class="deg">${esc(x.numeral)}</span><small>${esc(x.voices.map((v) => `${v.from}→${v.to}`).join(", ") || GuideSite.t("stays"))}</small></li>`).join("");
+    $("in-from").textContent = notes.length ? GuideSite.t("On top of {chord}, chord {n} of your loop:", { chord: S.withNumeral(k, c), n: st.sel + 1 })
+      : GuideSite.t("{chord} is outside the key: the key has no notes to add to it.", { chord: S.withNumeral(k, c) });
     $("in-notes").innerHTML = notes.map((x, i) => `<button type="button" data-note="${i}"${x.avoid ? ' class="avoid"' : ""}>${esc(k.names[x.note])} <small>${esc(x.avoid ? GuideSite.t("{name}, avoid", { name: x.name }) : x.name)}</small></button>`).join("");
     for (const b of $("in-notes").querySelectorAll("[data-note]")) b.addEventListener("click", () => {
       playOne(c, (on) => b.classList.toggle("snd", on >= 0), S.withNote(c, notes[+b.dataset.note].note));
@@ -1016,17 +1026,19 @@ TheoryPages.run(function (g) {
       const a = [x1 + dx * u, y1 + dy * u], b = [x2 - dx * u, y2 - dy * u];
       const mx = (a[0] + b[0]) / 2 + (cy - (y1 + y2) / 2) * 0.12, my = (a[1] + b[1]) / 2 - (cx - (x1 + x2) / 2) * 0.12;
       svg += `<path class="${x.kind}" d="M${f(a[0])},${f(a[1])}Q${f(mx)},${f(my)} ${f(b[0])},${f(b[1])}" fill="none" marker-end="url(#wt-ah)"/>`;
-      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(x.climb ? `${x.climb.from} → ${x.climb.to}` : word(x.why))}</text>`;
+      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(x.climb ? `${x.climb.from} → ${x.climb.to}` : word(x.why))}</text>`
+        + (x.climb ? `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3 + (many ? 10 : 13))}" text-anchor="middle">${esc(x.climb.degrees.join(" → "))}</text>` : "");
     });
     st.chords.forEach((c, i) => {
       const [x, y] = at(i), nm = S.nameOf(k, c), j = w.at.indexOf(i), home = j >= 0 && Theory.isTonic(w.chords[j], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);
-      svg += `<g class="nd${home ? " home" : ""}${j < 0 ? " unread" : ""}${i === st.sel ? " sel" : ""}" data-wi="${i}" role="button" tabindex="0" aria-label="${esc(GuideSite.t("Chord {n}: {name}", { n: i + 1, name: nm }))}">`
-        + `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"/><text x="${f(x)}" y="${f(y + (many ? 3.5 : 5))}" text-anchor="middle">${esc(nm)}</text></g>`;
+      svg += `<g class="nd${home ? " home" : ""}${j < 0 ? " unread" : ""}${i === st.sel ? " sel" : ""}" data-wi="${i}" role="button" tabindex="0" aria-label="${esc(GuideSite.t("Chord {n}: {name}", { n: i + 1, name: S.withNumeral(k, c) }))}">`
+        + `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"/><text x="${f(x)}" y="${f(y + (many ? 0 : 1))}" text-anchor="middle">${esc(nm)}</text>`
+        + `<text class="num" x="${f(x)}" y="${f(y + (many ? 9 : 14))}" text-anchor="middle">${esc(S.numeralOf(k, c))}</text></g>`;
     });
     $("wt-ring").innerHTML = `<svg${many ? ' class="many"' : ""} viewBox="0 0 ${f(W)} ${f(H)}" role="group" aria-label="${esc(GuideSite.t("The loop as a ring of steps"))}">${svg}</svg>`;
     // the piles: after each chord, the chords waiting, the last read on top
-    $("wt-piles").innerHTML = w.piles.map((p, j) => [p, w.at[j]]).map(([p, i]) => `<button type="button" data-wi="${i}" aria-pressed="${i === st.sel}" aria-label="${esc(GuideSite.t("After chord {n}: {chords}; {w} waiting", { n: i + 1, chords: p.chords.join(" "), w: p.waits }))}">`
-      + p.chords.map((nm, j) => `<span class="pc${j === p.chords.length - 1 ? " top" : ""}">${esc(nm)}</span>`).join("")
+    $("wt-piles").innerHTML = w.piles.map((p, j) => [p, w.at[j]]).map(([p, i]) => `<button type="button" data-wi="${i}" aria-pressed="${i === st.sel}" aria-label="${esc(GuideSite.t("After chord {n}: {chords}; {w} waiting", { n: i + 1, chords: `${p.chords.join(" ")} (${p.numerals.join(" ")})`, w: p.waits }))}">`
+      + p.chords.map((nm, j) => `<span class="pc${j === p.chords.length - 1 ? " top" : ""}">${esc(nm)} <span class="deg">${esc(p.numerals[j])}</span></span>`).join("")
       + `<small>${esc(GuideSite.t("{w} waiting", { w: p.waits }))}</small></button>`).join("");
     for (const el of $("wt-fig").querySelectorAll("[data-wi]")) {
       el.addEventListener("click", () => selectWait(+el.dataset.wi));

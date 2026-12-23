@@ -1215,7 +1215,7 @@ process.stdin.on("end", () => {
     piles: piles.map(([cs, k, cl, pop]) => T.waitPile(cs.map(ch), ky(k), cl, pop).map((p) => txt(p) + "/" + T.waitCount(p, ky(k), cl)).join(" | ")),
     loops: loops.map(([lp, cl, pop]) => { const [k, sc] = T.waitHome(lp.map(ch), cl, pop, 0);
       return [k.tonic + " " + k.mode + " " + sc, T.waitRing(lp.map(ch), k, cl, pop).map((w) => w ?? "-").join(",")]; }),
-    names: names.map(T.placeName), twelve: twelve.map(T.placeOf), spelled: spelled.map(T.placeOfName),
+    names: names.map(T.placeName), twelve: twelve.map(T.placeOf), spelled: spelled.map(T.placeOfName), degrees: names.map(T.placeDegree),
     qualities: qualities.map(([r, ts]) => { const c = T.waitChordOf(r, ts); return c ? txt([c]) + ">" + T.waitQuality(c) : "-"; }),
     pitches: pitches.map(([p, cl]) => T.clockSemitones(p, cl).toFixed(9)),
     nexts: nexts.map(([cs, k, cl, pop]) => { const p = T.waitPile(cs.map(ch), ky(k), cl, pop).at(-1), got = T.nextChords(p, ky(k), cl, pop);
@@ -1271,8 +1271,8 @@ def check_waiting(node, report):
         want_loops.append([f"{k.tonic} {k.mode} {sc:g}", ",".join(r or "-" for r in w.ring([C(c) for c in lp], k, Cl(cl), pop))])
     report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)",
            got["loops"], want_loops)
-    report("placeName, placeOf and placeOfName (waiting.name, place_of, place_of_name)", [got["names"], got["twelve"], got["spelled"]],
-           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names])
+    report("placeName, placeOf, placeOfName and placeDegree (waiting.name, place_of, place_of_name, degree)", [got["names"], got["twelve"], got["spelled"], got["degrees"]],
+           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names, [w.degree(p) for p in names]])
     report("waitChordOf and waitQuality on every quality of the tables on 9 roots (waiting.chord_of, QUALITY)", got["qualities"],
            [(lambda c: f"{txt([c])}>{w.QUALITY[(c.family, c.seventh)]}" if c else "-")(w.chord_of(r, ts)) for r, ts in qualities])
     report("clockSemitones (waiting.semitones)", got["pitches"], [f"{w.semitones(p, Cl(cl)):.9f}" for p, cl in pitches])
@@ -1571,8 +1571,8 @@ def _report_waiting(report, got, inp, want):
            got["pairs"], want_pairs)
     report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"], want_piles)
     report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)", got["loops"], want_loops)
-    report("placeName, placeOf and placeOfName (waiting.name, place_of, place_of_name)", [got["names"], got["twelve"], got["spelled"]],
-           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names])
+    report("placeName, placeOf, placeOfName and placeDegree (waiting.name, place_of, place_of_name, degree)", [got["names"], got["twelve"], got["spelled"], got["degrees"]],
+           [[w.name(p) for p in names], [w.place_of(s) for s in twelve], names, [w.degree(p) for p in names]])
     report("waitChordOf and waitQuality on every quality of the tables on 9 roots (waiting.chord_of, QUALITY)", got["qualities"], want_qualities)
     report("clockSemitones (waiting.semitones)", got["pitches"], want_pitches)
     report("waitCandidates and nextChords (resolve, prolong, tension, wayHome) after 120 drawn progressions (waiting.candidates, next_chords)",

@@ -931,6 +931,9 @@ export function placeName(place) {
   const k = place + 1, sharps = Math.floor(k / 7), L = WT.letters;
   return L[((k % 7) + 7) % 7] + (sharps > 0 ? "♯".repeat(sharps) : "♭".repeat(-sharps));
 }
+// A note's degree from its places above the tonic, spelled as the note is: "7", "♭3", "♯4" (waiting.degree)
+/** @type {(above: number) => string} */
+export const placeDegree = (above) => { const note = placeName(above); return note.slice(1) + ("CDEFGAB".indexOf(note[0]) + 1); };
 // A note of 12 as a place on the chain of fifths from C, ♭II (-5) to ♯IV (6) (waiting.place_of; 12 notes)
 /** @type {(semitones: number) => number} */
 export function placeOf(semitones) {

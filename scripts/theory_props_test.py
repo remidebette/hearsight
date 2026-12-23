@@ -4011,6 +4011,14 @@ def climb_props():
                 bad[tonic, mode, y, x] = f"{got}, expected {want}"
             elif got and "CDEFGAB".index(w.name(got.root)[0]) != ("CDEFGAB".index(w.name(got.note)[0]) + 1) % 7:
                 bad[tonic, mode, y, x] = f"{w.name(got.note)} to {w.name(got.root)}: not two letters in a row"
+    # a degree is its note's spelling read in a major scale's numbers: on the piano, that number's note and the signs
+    major, wrong = (0, 2, 4, 5, 7, 9, 11), {}
+    for tonic, above in itertools.product(range(-6, 7), range(-10, 13)):
+        d, note, home = w.degree(above), w.name(tonic + above), w.name(tonic)
+        number, signs = int(d[-1]), d.count("♯") - d.count("♭")
+        if (major[number - 1] + signs - above * 7) % 12 or ("CDEFGAB".index(note[0]) - "CDEFGAB".index(home[0])) % 7 != number - 1:
+            wrong[home, note] = d
+    report("a note's degree (waiting.degree) counts the letters up from the home note's and is that note on the piano, in 13 keys", wrong, 13 * 23)
     report("a dominant's reason (waiting.climb) is the note a half step under the next root, the third of a major chord or the "
            "root of a diminished one, on the letter before, outside the key or not, home or not, on the piano's notes", bad, n)
 

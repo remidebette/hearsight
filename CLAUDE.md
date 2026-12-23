@@ -18,6 +18,8 @@ Tools to learn music composition. Every change should serve one of these:
 - **The key explains, the Tonnetz anchors.** A page gives its reasons with the key first: home, the key's notes, the
   degrees, how the root moves. The Tonnetz is the picture that makes a pattern easy to remember. Neo-Riemannian theory
   (P, L, R) builds the grid and stays in the theory pages: do not lead an explanation or a suggestion with it.
+- **The degree beside the name.** A chord or a note shown as part of a pattern or a reason carries its degree: G (V) to C (I),
+  B (7) to C (1). The patterns that repeat are in degrees, whatever the key; a name alone, or a numeral alone, is half of it.
 - **Cite the work built on** (books, papers, with pages), in the code where the rule lives and in the
   guide that shows it.
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.

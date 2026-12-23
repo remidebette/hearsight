@@ -2893,6 +2893,14 @@ MUTANTS = [
      "the sketchpad's Keep moving: the reason read from the chosen chord, not from the pull it adds"),
     ("docs/sketch_music.js", ': c.home ? t("{from} climbs a half step to {to}, home", v)', ': !c.home ? t("{from} climbs a half step to {to}, home", v)',
      "the sketchpad says home of every chord but home"),
+    # The degree beside each name (waiting.degree), its port and the sketchpad's use of it
+    ("hearsight/waiting.py", 'return note[1:] + str("CDEFGAB".index(note[0]) + 1)', 'return note[1:] + str("CDEFGAB".index(note[0]))',
+     "a note's degree counted from 0: the home note is 0"),
+    ("hearsight/webui/theory_prog.js", 'return note.slice(1) + ("CDEFGAB"', 'return ("CDEFGAB"', "theory.js's degrees lose their ♭ and ♯"),
+    ("docs/sketch_music.js", "T.placeDegree(T.placeOfName(note) - T.placeOfName(key.names[key.tonic]))", "T.placeDegree(T.placeOfName(note))",
+     "the sketchpad's degrees counted from C in every key"),
+    ("docs/sketch_music.js", "numeralsOf(key, played.slice(-x.after))", "numeralsOf(key, played.slice(0, x.after))",
+     "the sketchpad's Where songs go next: the degrees of the loop's first chords beside the names of its last"),
     # The stock progressions (schemas.py), their port (theory.js) and the sketchpad's Where songs go next
     ("hearsight/schemas.py", '    return a[0] == b[0] and (a[1] == b[1] or "open" in (a[1], b[1]))', "    return a[0] == b[0] and a[1] == b[1]",
      "a power chord or a sus chord agrees with no stock progression"),

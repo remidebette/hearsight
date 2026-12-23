@@ -206,6 +206,13 @@ function sketchMusic(T) {
     }
     return base + (c.bass === null ? "" : "/" + T.degree(c.bass, key.tonic, key.scale));
   }
+  // The degree beside each name: the pattern is in the degrees, whatever the key. A chord with its numeral, "G (V)"; chords
+  // with theirs, "F G (IV V)"; a note, from its name in the key, with its number above the home note, "B (7)", spelled as
+  // the name is (Theory.placeDegree)
+  const withNumeral = (key, c) => `${nameOf(key, c)} (${numeralOf(key, c)})`;
+  const numeralsOf = (key, cs) => cs.map((c) => numeralOf(key, c)).join(" ");
+  const degreeOf = (key, note) => T.placeDegree(T.placeOfName(note) - T.placeOfName(key.names[key.tonic]));
+  const withDegree = (key, note) => `${note} (${degreeOf(key, note)})`;
   const inKey = (key, c) => notesOf(c).every((p) => key.scale.includes(p));
   const panelChord = (key, c) => ({ name: nameOf(key, c), root: c.root, pcs: notesOf(c), notes: midisOf(c) });
 
@@ -328,10 +335,11 @@ function sketchMusic(T) {
       name: moveName(key, a, b), held: names(xs.filter((p) => ys.includes(p))),
       voices: T.voices(xs, ys).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) };
   }
-  // A junction's notes in words: "C E held; G up to A"
-  function noteWords(j) {
-    const moved = j.voices.map((v) => (v.up ? t("{from} up to {to}", v) : t("{from} down to {to}", v))).join(", ");
-    return [j.held.length ? t("{notes} held", { notes: j.held.join(" ") }) : t("no note held"), moved].filter(Boolean).join("; ");
+  // A junction's notes in words, each with its degree: "C (1) E (3) held; G (5) up to A (6)"
+  function noteWords(key, j) {
+    const moved = j.voices.map((x) => { const v = { from: withDegree(key, x.from), to: withDegree(key, x.to) };
+      return x.up ? t("{from} up to {to}", v) : t("{from} down to {to}", v); }).join(", ");
+    return [j.held.length ? t("{notes} held", { notes: j.held.map((x) => withDegree(key, x)).join(" ") }) : t("no note held"), moved].filter(Boolean).join("; ");
   }
   function junctions(st) {
     const key = keyOf(st), n = st.chords.length;
@@ -489,7 +497,7 @@ function sketchMusic(T) {
         : fam === "replacing" ? [...st.chords.slice(0, o.at).map((x) => x.bars), ...o.gives.map(() => c.bars), ...st.chords.slice(o.at + 1).map((x) => x.bars)]
         : [...st.chords.slice(o.at), ...st.chords.slice(0, o.at)].map((x) => x.bars);
       const rule = T.VARIATION_RULES.find((r) => r.id === o.rule);
-      steps.push({ family: fam, label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
+      steps.push({ family: fam, ...(fam === "rotating" ? {} : { numerals: numeralsOf(key, o.gives.map((m) => back(m))) }), label: (fam === "rotating" ? v.chart : o.gives).map(chartName).join(" "), rule: rule.name, source: rule.source,
         words: T.variationWords(chartName, chart, o, st.minor, true, t),
         chords: v.chart.map((m, k) => ({ ...back(m), bars: bars[k] })),
         sel: { adding: o.at + g, replacing: o.at, rotating: 0 }[fam] });
@@ -512,10 +520,11 @@ function sketchMusic(T) {
   const stepKind = (why, next, key, cl) => (!why ? "on" : why === "prolongs" ? "holds"
     : T.TABLES.waiting.cadential.includes(why) && T.isTonic(next, key, cl) ? "cadence" : "settles");
   // Why a dominant goes there, in the words of the key (Theory.waitClimb): the note that climbs a half step and the root it
-  // climbs to, named, `home` when the root is the tonic, and the words that say it; null for the other steps
+  // climbs to, named, their `degrees` (7 and 1 when it comes home), `home` when it does, and the words that say it; null for the other steps
   const climbOf = (y, x, key, cl) => {
-    const c = T.waitClimb(y, x, key, cl), v = c && { from: T.placeName(c.note), to: T.placeName(c.root) };
-    return v && { ...v, home: c.home, words: c.outside
+    const c = T.waitClimb(y, x, key, cl), said = (p) => T.placeName(p), num = (p) => T.placeDegree(p - key.tonic);
+    const v = c && { from: `${said(c.note)} (${num(c.note)})`, to: `${said(c.root)} (${num(c.root)})` };
+    return v && { from: said(c.note), to: said(c.root), degrees: [num(c.note), num(c.root)], home: c.home, words: c.outside
       ? (c.home ? t("{from}, outside the key, climbs a half step to {to}, home", v) : t("{from}, outside the key, climbs a half step to {to}", v))
       : c.home ? t("{from} climbs a half step to {to}, home", v) : t("{from} climbs a half step to {to}", v) };
   };
@@ -536,7 +545,7 @@ function sketchMusic(T) {
     return { key: wk, clock: n, unread, at, chords: ws, home, score,
       steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl), climb: climbOf(ws[i], ws[(i + 1) % ws.length], wk, cl) })),
       homeSteps: T.waitRing(ws, home, cl, pop).map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], home, cl) })),
-      piles: piles.map((p) => ({ chords: p.map((w) => T.placeName(w.place) + T.waitQuality(w)), waits: T.waitCount(p, wk, cl) })),
+      piles: piles.map((p) => ({ chords: p.map((w) => T.placeName(w.place) + T.waitQuality(w)), numerals: p.map((w) => numeralOf(key, fromWait(w))), waits: T.waitCount(p, wk, cl) })),
       ending: T.waitEnding(ws[ws.length - 2] || ws[0], ws[ws.length - 1], wk, cl),
       next: { resolve: nx.resolve.map(because), prolong: nx.prolong.map(item), tension: nx.tension.map(because), home: nx.home.map(item) } };
   }
@@ -551,7 +560,7 @@ function sketchMusic(T) {
   // not list), and how they move to the next chord's, the last to the first's (Theory.voices)
   function guideLine(st) {
     const key = keyOf(st), g = st.chords.map(guidesOf), n = g.length;
-    return st.chords.map((c, i) => ({ name: nameOf(key, c), guides: g[i].map((p) => key.names[p]),
+    return st.chords.map((c, i) => ({ name: nameOf(key, c), numeral: numeralOf(key, c), guides: g[i].map((p) => key.names[p]), degrees: g[i].map((p) => degreeOf(key, key.names[p])),
       voices: T.voices(g[i], g[(i + 1) % n]).map((v) => ({ from: key.names[v.from], to: key.names[v.to], steps: v.steps, up: v.up })) }));
   }
   // The guide tones to play, each chord's root low under them, every tone near the ones before
@@ -632,7 +641,7 @@ function sketchMusic(T) {
       return climb && (climb.home || T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null])) ? { pull: climb } : {};
     };
     const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
-      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(it.climb ? { pull: it.climb } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
+      return { label: it.chords.map(name).join(" "), numerals: numeralsOf(key, it.chords), why: it.why, waits: it.waits, ...(it.climb ? { pull: it.climb } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
     const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
     const inPlace = (it) => {
       const x = it.chords[i];
@@ -655,14 +664,14 @@ function sketchMusic(T) {
     }
     const { chart, back } = chartOf(st), before = new Set(seen);
     const heard = st.chords.slice(0, i + 1), family = (c) => T.thirdFamily(c.q);
-    const played = heard.filter((c, k) => !k || c.root !== heard[k - 1].root || family(c) !== family(heard[k - 1])).map(name);
+    const played = heard.filter((c, k) => !k || c.root !== heard[k - 1].root || family(c) !== family(heard[k - 1]));
     let there = { there: null };
     seen.clear();
     for (const x of T.songsNext(chart.slice(0, i + 1), st.minor, style, COUNTS)) {
       const c = back(x.chord);
       if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }
       put("songs", { ...after({ chords: [c] }), ...pullTo(c), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
-        songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after) : [] });
+        songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after).map(name) : [], degrees: x.after ? numeralsOf(key, played.slice(-x.after)) : "" });
     }
     for (const k of before) seen.add(k);
     for (const it of groups.orders || []) put("order", it);
@@ -706,21 +715,22 @@ function sketchMusic(T) {
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
     const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], tri = flipOf(c);
-    tips.push({ play: t("Loop {chords} four times round.", { chords: st.chords.map((x) => nameOf(key, x)).join(" ") }),
+    tips.push({ play: t("Loop {chords} four times round.", { chords: `${st.chords.map((x) => nameOf(key, x)).join(" ")} (${numeralsOf(key, st.chords)})` }),
       listen: r.shape ? (r.arrives.length ? t("Whether it comes to rest on {chords}, as its shape says.", { chords: [...new Set(r.arrives.map((i) => r.names[i]))].join(" " + t("and") + " ") })
         : t("Whether it keeps moving without a place to rest, as its shape says."))
         : t("Where it seems to rest, and whether {home} feels like home.", { home: r.home }) });
     if (tri) {
       const [root, kind] = T.flip(tri[0], tri[1], "P"), p = chord(root, T.TABLES.quality[kind]);
-      const j = junction(key, c, p), v = j.voices[0];
-      tips.push({ play: t("Play {chord}, then {other} (its P), then {chord} again.", { chord: nameOf(key, c), other: nameOf(key, p) }),
-        listen: v.up ? t("Only {from} moves, a half step up to {to}: the colour turns while the root stays.", v)
+      const j = junction(key, c, p), x = j.voices[0], v = { from: withDegree(key, x.from), to: withDegree(key, x.to) };
+      tips.push({ play: t("Play {chord}, then {other} (its P), then {chord} again.", { chord: withNumeral(key, c), other: withNumeral(key, p) }),
+        listen: x.up ? t("Only {from} moves, a half step up to {to}: the colour turns while the root stays.", v)
           : t("Only {from} moves, a half step down to {to}: the colour turns while the root stays.", v) });
     }
     const js = junctions(st).filter((j) => j.held.length === 2 && !j.back);
     if (js.length) {
       const j = js[0];
-      tips.push({ play: t("Play {from} → {to} slowly and sing {notes} through the change.", { from: j.from, to: j.to, notes: j.held.join(" " + t("or") + " ") }),
+      tips.push({ play: t("Play {from} → {to} slowly and sing {notes} through the change.", { from: withNumeral(key, st.chords[j.at]), to: withNumeral(key, st.chords[j.at + 1]),
+        notes: j.held.map((x) => withDegree(key, x)).join(" " + t("or") + " ") }),
         listen: t("The held notes glue the two chords: the sung note never has to move.") });
     }
     if (st.chords.length === 4) {
@@ -770,7 +780,7 @@ function sketchMusic(T) {
   }
 
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
-    tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, inKey, panelChord, barsText, barsWords, readBars,
+    tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
     neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
