@@ -2637,8 +2637,8 @@ MUTANTS = [
     # The first tabs made for a beginner: Notes' clocks (958 on, before renumbering)
     ("docs/theory_pages.js", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + pc;",
      "a note alone struck at the wrong pitch: C as G3, every note seven half steps off"),
-    ("docs/theory_pages.js", "while (raw[0] + shift > high) shift -= N;", "while (raw[0] + shift > high) shift -= 1;",
-     "a triangle tapped high on the sketch's Tonnetz brought down by half steps: another chord sounds"),
+    ("docs/sketch_music.js", 'T.between(VOICE.from, tonic) + T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);', 'T.between(VOICE.from, pcAt(tonic, c, r));',
+     "the notes of the sketch's Tonnetz folded into one octave: up or right not always higher"),
     ("docs/notes.html", "    const scale = Theory.keyScale(tonic, minor), say", "    const scale = Theory.keyScale(tonic, false), say",
      "Notes' key figure lights the major scale's notes in a minor key"),
     ("docs/notes.html", "      lit = [fig, pc];\n      paint();\n      const onsets", "      const onsets",
@@ -2839,8 +2839,7 @@ MUTANTS = [
      "the sketchpad: a blues with two chords in a bar longer than twelve bars"),
     ("docs/sketch_music.js", "        at: (b + h.f) * bar,", "        at: h.f * bar,",
      "the sketchpad: Comp plays both bars of a long chord at once"),
-    ("docs/theory_pages.js", "if (b.notes.length === 1 && !b.chord) {", "if (b.notes.length === 1) {",
-     "the Jazz tab: a chord with one guide tone played without its root"),
+    ("docs/theory_pages.js", "b.notes.length === 1 && !b.chord && !b.midis", "b.notes.length === 1 && !b.midis", "the Jazz tab: a chord with one guide tone played without its root"),
     ("docs/theory_pages.js", 'bars === 0.5 ? "*1/2" :', 'bars === 0.5 ? "" :', "Open in Sketchpad: a chord of half a bar opened as one of a bar"),
     ("docs/moves.html", "return [Theory.gridSteps([0, 0], p), Math.abs(y)]; });", "return [Math.abs(y)]; });",
      "the moves guide on the Tonnetz: a chord's root put on the tonic's row however far, not on the nearest pad"),
@@ -3135,6 +3134,16 @@ MUTANTS = [
      "a power chord 4 (5) in the trees, IV5 on the sketchpad"),
     ("scripts/sketch_songs.py", "                first, every = first + named, every + named", "                first, every = first, every + named[:0]",
      "the sketchpad's next chord on songs: the loop's own next chord, named by the page, counted as a miss"),
+    # an empty sketch
+    ("docs/sketch_music.js", ".filter((x) => shade(st, x.c) !== 0).sort(", ".sort(", "the empty sketch: the key's own chords among those from outside it"),
+    ("docs/sketch_music.js", "b.n - a.n).map((x) => x.c)", "a.n - b.n).map((x) => x.c)", "the empty sketch: the rarest chords from outside the key first"),
+    ("docs/sketch_music.js", "home: chords.findIndex(([d]) => d === 0)", "home: chords.findIndex(([, q]) => q === chords[0][1])", "the empty sketch: an example loop said to begin at home"),
+    ("docs/sketch_music.js", "out.sel = Math.max(0, Math.min(i, out.chords.length - 1));", "out.sel = Math.min(i, out.chords.length - 1);", "the sketchpad: no place chosen once the last chord is removed"),
+    ("docs/sketch.html", '    want = "songs"; more = false;\n    if (apply(', "    if (apply(", "the sketchpad's first chord in, What to try not on where songs go next"),
+    ("docs/sketch.html", "const off = st.chords.length < least;", "const off = false;", "the empty sketch: the parts that read a loop left on the page"),
+    ("docs/sketch.html", "(x) => x.st && x.st.chords.length)", "(x) => x.st)", "the sketchpad's joins read an empty section"),
+    ("docs/sketch.html", "(st.chords.length ? st.sel + 1 : 0)", "st.sel + 1", "the empty sketch: a first chord put at a second place, so not at all"),
+    ("docs/sketch.html", "      if (!cs.length) { stop(); return; }", "      if (!cs.length) return;", "the sketchpad's loop still said to play once its last chord is out"),
 ]
 
 

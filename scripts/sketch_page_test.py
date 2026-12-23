@@ -43,8 +43,11 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                key and the two keys a fifth away through one of modes.shared_chords; the forms of shapes.BLUES_FORMS
   text         the line of a sketch read back gives the same key and chords (every loop above); typed lines with
                names not read, a key, lengths, separators
-  edits        selecting, lengths, moving, removing (never under 2 chords), adding (never over 24), replacing (its
-               length kept), a whole loop
+  edits        selecting, lengths, moving, removing (down to none), adding (never over 24), replacing (its
+               length kept), a whole loop, every chord taken out
+  empty        an empty sketch in each key: the key's triads to begin with (modes.key_triads, a minor key's with its raised
+               seventh), those outside it that the stock progressions on such a home play (schemas.SCHEMAS), in the most
+               of them first, the example loops, and after each first chord alone what schemas.next_chords gives
   keeping      the kept list on a stand-in storage: kept, listed by name, marked heard and noted, kept again
                (heard taken back), deleted; a storage that throws, none, and one holding something else give an
                empty list and refuse to keep, never an error
@@ -87,6 +90,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,19 +151,28 @@ process.stdin.on("end", async () => {
   // each loop then the next one, and then the next one's chords on its own home note
   const joined = cases.map((c, i) => { const next = cases[(i + 1) % cases.length], a = S.unserial(c);
     return [next, { ...next, tonic: c.tonic }].map((x) => { const b = S.unserial(x); return { ...S.joins(a, b), names: S.keyOf(b).names }; }); });
-  const out = { lattices, joined, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
-    start: S.serial(S.start()), MIN: S.MIN, MAX: S.MAX, LENGTHS: S.LENGTHS };
+  // an empty sketch on each key: what to begin with, and what the rest of the logic makes of no chord and of one
+  const none = [false, true].flatMap((minor) => [...Array(T.N).keys()].map((tonic) => {
+    const e = S.edits.clear(S.start(tonic, minor)), first = S.firstChords(e);
+    return { tonic, minor, chords: e.chords, sel: e.sel, own: first.own.map(row), others: first.others.map(row),
+      examples: S.examples(e).map((x) => ({ ...x, chords: x.chords.map(row) })), kept: S.serial(S.unserial(S.serial(e))), again: S.edits.clear(e),
+      path: S.place(e).path, drawn: S.drawnMidis(e), near: S.neighbours(e, S.place(e), 0),
+      next: first.own.map((c) => { const one = S.edits.insert(e, 0, c), songs = S.tries(one).find((g) => g.id === "songs");
+        return [songs.items.map((i) => i.chords.map(row)), songs.there]; }) };
+  }));
+  const out = { none, lattices, joined, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
+    start: S.serial(S.start()), LOOP: S.LOOP, MAX: S.MAX, LENGTHS: S.LENGTHS };
   // edits, on the start
   const st = S.start(), E = S.edits, ser = (s) => (s ? [S.serial(s).chords, s.sel] : null);
-  const two = E.chords(st, st.chords.slice(0, 2)), full = E.chords(st, Array(S.MAX / 4).fill(st.chords).flat());
+  const two = E.chords(st, st.chords.slice(0, 2)), one = E.remove(two, 0), full = E.chords(st, Array(S.MAX / 4).fill(st.chords).flat());
   out.edits = {
     select: ser(E.select(st, 2)), selectOut: ser(E.select(st, 4)),
     bars: ser(E.bars(st, 1, 2)), barsSame: ser(E.bars(st, 1, 1)), barsBad: ser(E.bars(st, 1, 5)),
     left: ser(E.move(st, 2, -1)), right: ser(E.move(st, 3, 1)), firstLeft: ser(E.move(st, 0, -1)),
-    remove: ser(E.remove(st, 3)), removeTwo: ser(E.remove(two, 0)),
+    remove: ser(E.remove(st, 3)), removeTwo: ser(one), removeLast: ser(E.remove(one, 0)), removeNone: ser(E.remove(E.clear(st), 0)), clear: ser(E.clear(st)),
     insert: ser(E.insert(st, 1, S.chord(2, "m7"))), insertFull: ser(E.insert(full, S.MAX, S.chord(2, "m7"))), full: full.chords.length,
     replace: ser(E.replace(E.bars(st, 1, 2), 1, S.chord(4, "m"))), replaceSame: ser(E.replace(st, 1, S.chord(9, "m"))),
-    one: ser(E.chords(st, st.chords.slice(0, 1))), over: ser(E.chords(st, [...full.chords, st.chords[0]])),
+    one: ser(E.chords(st, st.chords.slice(0, 1))), noChord: ser(E.chords(st, [])), over: ser(E.chords(st, [...full.chords, st.chords[0]])),
     untouched: S.serial(st).chords,
   };
   // keeping, on stand-in storages
@@ -1036,16 +1049,54 @@ def check_edits(got) -> tuple[list[str], int]:
         "select": [[C, Am, F, G], 2], "selectOut": None,
         "bars": [[C, c(9, "m", None, 2), F, G], 0], "barsSame": None, "barsBad": None,
         "left": [[C, F, Am, G], 1], "right": None, "firstLeft": None,
-        "remove": [[C, Am, F], 2], "removeTwo": None,
+        "remove": [[C, Am, F], 2], "removeTwo": [[Am], 0], "removeLast": [[], 0], "removeNone": None, "clear": [[], 0],
         "insert": [[C, Dm7, Am, F, G], 1], "insertFull": None, "full": MAX,
         "replace": [[C, c(4, "m", None, 2), F, G], 1], "replaceSame": None,
-        "one": None, "over": None, "untouched": [C, Am, F, G],
+        "one": [[C], 0], "noChord": None, "over": None, "untouched": [C, Am, F, G],
     }
     del Em
     bad = [f"edit {k}: {e[k]} where {w} is expected" for k, w in want.items() if e[k] != w]
     if start != [C, Am, F, G]:
         bad.append("an edit changed the state it was given")
     return bad, len(want)
+
+
+def check_none(got: dict) -> tuple[list[str], int]:
+    bad, n, named = [], 0, {x.name: x for x in schemas.SCHEMAS}
+    triads_of = {"maj": "", "min": "m", "dim": "dim"}
+    for e in got["none"]:
+        tonic, minor = pc(e["tonic"]), e["minor"]
+        added = [up(tonic, modes.LEADING_TONE)] if minor else []
+        scale = scale_of(e)
+        own = [[int(r), triads_of[k], None, 1] for r, k in modes.key_triads(tonic, scale, added)]
+        # each triad outside the key, and how many stock progressions on such a home play it
+        outside: Counter[tuple[int, str]] = Counter()
+        for x in (x for x in schemas.SCHEMAS if x.minor == minor):
+            for d, q in {(d, triads_of[schemas.third_family(q)]) for d, q in x.chords}:
+                if not {up(up(tonic, d), t) for t in moves.tones(q)} <= {*scale, *added}:
+                    outside[int(up(tonic, d)), q] += 1
+        counts = [outside[c[0], c[1]] for c in e["others"]]
+        examples = [(named[x["name"]], x["chords"], x["home"]) for x in e["examples"]]
+        checks = {
+            "no chord left, drawn or heard": [e[k] for k in ("chords", "sel", "again", "path", "drawn", "near")] == [[], 0, None, [], [], []],
+            "kept and read back": e["kept"] == {"tonic": e["tonic"], "minor": minor, "tempo": got["start"]["tempo"], "chords": []},
+            "the key's chords": e["own"] == own,
+            "the chords outside": sorted((c[0], c[1]) for c in e["others"]) == sorted(outside),
+            "the most played first": counts == sorted(counts, reverse=True),
+            "five loops of this home": len({x.name for x, _, _ in examples}) == 5 and all(x.loop and x.minor == minor for x, _, _ in examples),
+            "their chords": all(cs == [[int(up(tonic, d)), q, None, 1] for d, q in x.chords] for x, cs, _ in examples),
+            "where home comes": [h for _, _, h in examples] == [next((i for i, (d, _) in enumerate(x.chords) if not d), -1) for x, _, _ in examples],
+            "a loop that begins away from home": any(h for _, _, h in examples),
+        }
+        for c, (offers, there) in zip(own, e["next"], strict=True):
+            home, chart = chart_of({"tonic": tonic, "minor": minor, "chords": [c]})
+            want = [[c, [*in_key(home, x.chord), 1]] for x in schemas.next_chords(chart, minor, None)]
+            checks[f"after {c[:2]} alone"] = offers == want and there is None
+        n += len(checks)
+        bad += [f"empty, tonic {e['tonic']}, {'minor' if minor else 'major'}: {name}" for name, ok in checks.items() if not ok]
+    if not any(x["home"] < 0 for e in got["none"] for x in e["examples"]):
+        bad.append("no example loop that never plays the home chord")
+    return bad, n + 1
 
 
 def check_keeping(got) -> tuple[list[str], int]:
@@ -1328,6 +1379,7 @@ def main():
             ("sections", check_sections(cases, got), " (section pairs, near keys through a pivot, the blues forms)"),
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),
+            ("empty", check_none(got), " (Start empty: the first chords, the example loops, what follows one chord alone)"),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
             ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile, triMidis)"),
             ("drawn", check_drawn(cases, got), " (each chord of the loop played at the pitches of the places it is drawn on, over its bass)"),

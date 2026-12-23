@@ -57,6 +57,12 @@ fr: ■ Arrêter
 en: ↶ Undo
 fr: ↶ Annuler
 
+en: Take every chord out and keep the key: Undo brings them back
+fr: Retirer tous les accords et garder la tonalité : Annuler les ramène
+
+en: Start empty
+fr: Partir de rien
+
 en: Tempo
 fr: Tempo
 
@@ -110,6 +116,24 @@ fr: Sur la carte, à droite ou en haut, c’est toujours plus aigu, et la boucle
 
 en: The chords of the loop: tap one to choose it and hear it, drag it to move it
 fr: Les accords de la boucle : joue-en un pour le choisir et l’entendre, glisse-le pour le déplacer
+
+en: A first chord
+fr: Un premier accord
+
+en: The key's chords: tap one to hear it
+fr: Les accords de la tonalité : joue-en un pour l’entendre
+
+en: From outside the key, the ones that stock progressions play most come first:
+fr: Hors de la tonalité, d’abord ceux que les progressions courantes jouent le plus :
+
+en: Chords from outside the key: tap one to hear it
+fr: Des accords hors de la tonalité : joue-en un pour l’entendre
+
+en: No idea yet? Begin from a loop
+fr: Pas encore d’idée ? Pars d’une boucle
+
+en: The rest of the page opens as your loop grows. <span class="unheard">not yet heard</span>
+fr: Le reste de la page s’ouvre à mesure que ta boucle grandit. <span class="unheard">à écouter</span>
 
 en: What the grid shows
 fr: Ce que montre la grille
@@ -333,6 +357,9 @@ fr: L’option de lecture <em>Voix liées</em> garde la basse en place et place 
 en: The lengths of a chord: beside a song's usual one, the lengths that at least one song in five plays, counted on the 723 charts of McGill Billboard (J. A. Burgoyne, J. Wild and I. Fujinaga, 2011; <code>scripts/chord_length_count.py</code>).
 fr: Les durées d’un accord : à côté de la durée habituelle d’une chanson, celles qu’au moins une chanson sur cinq joue, comptées sur les 723 grilles de McGill Billboard (J. A. Burgoyne, J. Wild et I. Fujinaga, 2011 ; <code>scripts/chord_length_count.py</code>).
 
+js: every chord taken out
+fr: tous les accords retirés
+
 js: a chord moved
 fr: un accord déplacé
 
@@ -378,6 +405,33 @@ fr: une durée changée
 js: {chord} removed
 fr: {chord} retiré
 
+js: {chord} added
+fr: {chord} ajouté
+
+js: Your loop is empty. The key is {key}: home is {chord}, and your loop does not have to play it.
+fr: Ta boucle est vide. La tonalité est {key} : l’accord de repos est {chord}, et ta boucle n’a pas à le jouer.
+
+js: Tap a chord to hear it, on the lists or on the map.
+fr: Joue un accord pour l’entendre, dans les listes ou sur la carte.
+
+js: Begin with {chord}
+fr: Commencer par {chord}
+
+js: never plays {chord}
+fr: ne joue jamais {chord}
+
+js: begins away from {chord}
+fr: commence loin de {chord}
+
+js: Hear
+fr: Écouter
+
+js: Keep
+fr: Garder
+
+js: kept {change}
+fr: gardé : {change}
+
 js: (back to the first)
 fr: (retour au premier)
 
@@ -402,8 +456,14 @@ fr: {note} mineur
 js: The loop on the grid of chords: {chords}; each triangle a chord to hear
 fr: La boucle sur le réseau des accords : {chords} ; chaque triangle, un accord à écouter
 
+js: The grid of chords, no loop on it yet; each triangle a chord to hear
+fr: Le réseau des accords, encore sans boucle ; chaque triangle, un accord à écouter
+
 js: {chord} put in
 fr: {chord} mis à la place
+
+js: Unpick
+fr: Lâcher
 
 js: {name} ({numeral}): tap it again to put it in place of chord {n}.
 fr: {name} ({numeral}) : rejoue-le pour remplacer l’accord {n}.
@@ -419,12 +479,6 @@ fr: Ajouter après lui
 
 js: Add at the end
 fr: Ajouter à la fin
-
-js: Unpick
-fr: Lâcher
-
-js: {chord} added
-fr: {chord} ajouté
 
 js: Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality.
 fr: Les degrés se comptent depuis la tonique, comme dans l’onglet Boucles ; un accord de plus de trois notes affiche le sien (V7, ii7), et un accord que les formes ne listent pas, celui de sa triade, puis sa qualité.
@@ -750,12 +804,6 @@ fr: puis {w} en attente
 js: {rule}: {words}
 fr: {rule} : {words}
 
-js: Hear
-fr: Écouter
-
-js: Keep
-fr: Garder
-
 js: Your loop as it is
 fr: Ta boucle telle quelle
 
@@ -776,9 +824,6 @@ fr: Ou partir de {loop}, dans une nouvelle section
 
 js: The dominant before a chord: Open Music Theory, version 2, "Embellishing Chords", p. 552. The minor iv after IV: the same book, "Substitutions", pp. 557-558, and p. 609. Which colours are listed, and the order, are our choice.
 fr: La dominante avant un accord : Open Music Theory, version 2, « Embellishing Chords », p. 552. Le iv mineur après IV : le même livre, « Substitutions », p. 557-558, et p. 609. Les couleurs données, et leur ordre, sont notre choix.
-
-js: kept {change}
-fr: gardé : {change}
 
 js: From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).
 fr: Depuis {chord}, accord {n} de ta boucle (choisis un autre accord pour partir de celui-là).
@@ -1008,8 +1053,8 @@ fr: Non lu : {names}
 js: No chord to read.
 fr: Aucun accord à lire.
 
-js: A loop holds {min} to {max} chords.
-fr: Une boucle contient de {min} à {max} accords.
+js: A loop holds up to {max} chords.
+fr: Une boucle contient jusqu’à {max} accords.
 
 js: chords added
 fr: accords ajoutés

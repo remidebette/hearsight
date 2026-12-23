@@ -17,7 +17,7 @@ what comes next.
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
 | Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
-| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of 2 to 24 chords in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led playback in six feels, a link both ways with the harmony trees; not yet heard | The by-ear pass ("Composing: from a loop to a song") |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of up to 24 chords, from an empty start too, in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led playback in six feels, a link both ways with the harmony trees; not yet heard | The by-ear pass ("Composing: from a loop to a song") |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1222 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1231 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1222 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1231 mistakes
   takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1552,7 +1552,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1222 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1231 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1677,7 +1677,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1222 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1231 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1688,6 +1688,8 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then each Feel, with one chord two bars long. Do the voices of Voice-led stay close, without a
    jump at the return to C? Does Comp keep its rhythm through the long chord? Then Eighths (does it drive?), Backbeat (does the chord answer the bass?), and
    Shuffle on the basic twelve-bar form at 60, 90 and 140: does it swing, or limp when it is fast?
+1. **Sketchpad, Start empty** (key of C): Hear the five loops. In Em7 A7 Dm7 G7 (iii7 VI7 ii7 V7), is C still felt as home though it is never
+   played? Then begin with F (IV), and Keep what songs play next until you want to stop: which chord feels like home?
 1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
    Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
    two-fives come too fast in half a chord's time? Then the same from Dm7 G7 Cmaj7, the G7 chosen.
@@ -2434,7 +2436,7 @@ is missing, and in which order to build it.
 
 | A composer asks | The page answers | Theory read |
 |---|---|---|
-| Where do I start? | A loop from Loops, Modes, Moves, Grid, Sevenths, Keys, Blues or Jazz; a twelve-bar form; chords tapped, typed or played | `shapes.BLUES_FORMS`, the guides' figures |
+| Where do I start? | Start empty: the key alone, a first chord or an example loop; a loop from Loops, Modes, Moves, Grid, Sevenths, Keys, Blues or Jazz; a twelve-bar form; chords tapped, typed or played | `shapes.BLUES_FORMS`, the guides' figures |
 | What do I change? | What to try, by intention: richer, colour, where songs go next (by style), home, keep moving, darker, brighter, swap, surprise, reorder; each with Hear and Keep | `variations.ladder`, `options`; `shapes.key_tensions`; `schemas.next_in_schemas`; `waiting.next_chords`; `modes.borrowing_notes`; `triads.P`, `L`, `R`; `loop_shape.reorderings` |
 | What can I sing or play over it? | Inside the chords: the guide-tone line, the notes to add, the avoid notes | `shapes.guide_tones`, `key_tensions`; `triads.voices` |
 | What comes after this loop? | Another section: a chorus for the verse, a near key through a pivot | `modes.SECTION_PAIRS`, `shared_chords` |
@@ -2443,6 +2445,14 @@ is missing, and in which order to build it.
 Fixed on the way (each with a test in `scripts/sketch_sections.test.mjs` that failed before): a link from a guide took
 the place of the kept sections; Undo filled one section with another's chords, and a section removed was gone for good; one
 chord that the waiting rules do not read (a sus chord) emptied What waits.
+
+**Start empty** (from the user: nothing at all to begin with, since a loop in C need not play C; and a few examples for whoever has no
+idea). The button takes every chord out and keeps the key; Undo brings them back. The page then offers a first chord, heard before
+it is put in: the key's triads (`modes.key_triads`), then those from outside it that the stock progressions on such a home play
+(`schemas.SCHEMAS`), in the most of them first: B♭ (♭VII) in C, D (IV) in A minor. Or a loop: five stock progressions, a style
+each, some that begin away from home, and in major one that never goes there (Em7 A7 Dm7 G7, iii7 VI7 ii7 V7). Which five, and their order,
+are our choice. The first chord in, What to try opens on where songs go next. The parts that read a loop are hidden until there are
+two chords. Not yet there: the songs' own first chords, not counted. **Not yet heard**: the first chords and the five loops.
 
 **Tried on real progressions.** `scripts/sketch_songs.py` types the private songs' sections into the page's logic and reads
 What to try at every chord inside them: does another song go where the page points, and more often than to any chord of the

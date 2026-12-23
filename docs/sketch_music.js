@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------- the sketch (pure functions, run in Node by
 // scripts/sketch_page_test.py)
-// A sketch is a key (tonic, minor), a tempo and 2 to 24 chords (a twelve-bar form with its two-fives has 20), each {root, q, bass, bars}: its root and bass as pitch
+// A sketch is a key (tonic, minor), a tempo and up to 24 chords (a twelve-bar form with its two-fives has 20), none when it is started
+// from nothing, two at least to make a loop, each {root, q, bass, bars}: its root and bass as pitch
 // classes (bass null: the root), its quality as hearsight/webui/theory.js's tables write it ("", "m", "7", "maj7"...)
 // and its length in bars. Every rule of music is Theory's (T): the qualities' notes, the chords' names (shapeName) and
 // numerals (keyChord, numeral), the flips (flip), the short name of a move (changeLabel), the voices that move
@@ -21,7 +22,7 @@ function sketchMusic(T) {
   const Q = T.TABLES.qualities, VT = T.TABLES.variations;
   // Bars a chord may last: beside a song's usual length, those that at least a fifth of the Billboard songs play (scripts/chord_length_count.py)
   const LENGTHS = [0.25, 0.5, 1, 2, 3, 4], HALF = 0.5;
-  const MIN = 2, MAX = 24, BEATS = 4;     // chords in a loop; beats a bar
+  const LOOP = 2, MAX = 24, BEATS = 4;    // chords in a loop, at least (fewer: one being started) and at most; beats a bar
   const TEMPO = { low: 40, high: 200, start: 120 };
   const START = "C Am F G";                                       // the made-up loop a first visit starts with
   const MODES = ["major", "minor"];
@@ -327,12 +328,14 @@ function sketchMusic(T) {
       return out;
     },
     remove(st, i) {
-      if (st.chords.length <= MIN) return null;
+      if (!st.chords[i]) return null;
       const out = copy(st);
       out.chords.splice(i, 1);
-      out.sel = Math.min(i, out.chords.length - 1);
+      out.sel = Math.max(0, Math.min(i, out.chords.length - 1));
       return out;
     },
+    // Every chord taken out, the key and the tempo kept: a sketch to start from nothing
+    clear(st) { return st.chords.length ? { ...st, chords: [], sel: 0 } : null; },
     insert(st, at, c) {
       if (st.chords.length >= MAX || at < 0 || at > st.chords.length) return null;
       const out = copy(st);
@@ -349,7 +352,7 @@ function sketchMusic(T) {
       return out;
     },
     chords(st, chords, sel = 0) {
-      if (chords.length < MIN || chords.length > MAX) return null;
+      if (!chords.length || chords.length > MAX) return null;
       return { ...copy(st), chords: chords.map((c) => ({ ...c })), sel: Math.max(0, Math.min(sel, chords.length - 1)) };
     },
   };
@@ -455,7 +458,9 @@ function sketchMusic(T) {
   // on the triangle next to the chord before (C to Em). The first chord's copy is the one whose path stays nearest
   // the middle of the drawing (then the shortest); `anchor`, the point used; `back`, the first chord again.
   function place(st) {
-    const lat = lattice(st.tonic), cs = st.chords, first = cs[0], t = flipOf(first);
+    const lat = lattice(st.tonic), cs = st.chords;
+    if (!cs.length) return { lattice: lat, path: [], anchor: null, back: null };
+    const first = cs[0], t = flipOf(first);
     const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
       : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
     const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] + HIGH * 1.5];
@@ -482,6 +487,7 @@ function sketchMusic(T) {
   }
   // The three chords one flip from chord i, each at its copy beside the chord's (they share an edge with it)
   function neighbours(st, placed, i) {
+    if (!st.chords[i]) return [];
     const t = flipOf(st.chords[i]), at = placed.path[i];
     if (!t || at.tri === null) return [];
     return ["P", "L", "R"].map((letter) => {
@@ -872,6 +878,30 @@ function sketchMusic(T) {
   const forms = (st) => T.BLUES_FORMS.map((f) => ({ name: f.name,
     chords: T.bluesBars(f, st.tonic).flatMap((bar) => bar.map(([root, q]) => chord(root, q, null, 1 / bar.length))) }));
 
+  // ---- an empty sketch: what to begin with, on its key alone. The home chord need not be there: a loop can stay away from it
+  // firstChords: {own, others}, the key's triads in the order of the scale (a minor key's V and vii° too), and the triads from
+  // outside it that the stock progressions on such a home play (Theory.SCHEMAS), those in the most of them first
+  function firstChords(st) {
+    const key = keyOf(st), triad = (root, family) => chord(root, T.TABLES.quality[family]), found = new Map();
+    for (const s of T.SCHEMAS.filter((x) => x.minor === st.minor)) {
+      for (const id of new Set(s.chords.map(([d, q]) => `${d} ${T.thirdFamily(q)}`))) found.set(id, (found.get(id) || 0) + 1);
+    }
+    return { own: T.keyChords(key.tonic, key.scale, ownNotes(st).slice(key.scale.length)).map(([root, kind]) => triad(root, kind)),
+      others: [...found].map(([id, n]) => { const [d, family] = id.split(" "); return { n, c: triad(T.up(st.tonic, +d), family) }; })
+        .filter((x) => shade(st, x.c) !== 0).sort((a, b) => b.n - a.n).map((x) => x.c) };
+  }
+  // A few loops for whoever has no idea yet, by their names in Theory.SCHEMAS (which ones, and their order, are our choice: a
+  // style each, some that begin away from home, one that never goes there): {name, styles, source, numerals, chords, home:
+  // the place of the home chord, -1 when it is not played}
+  const EXAMPLES = { major: ["double plagal", "three-chord loop, backwards", "doo-wop", "hopscotch", "two two-fives"],
+    minor: ["Aeolian shuttle", "Dorian shuttle", "singer/songwriter in minor", "hopscotch in minor", "dominants into i and ♭VI"] };
+  function examples(st) {
+    return EXAMPLES[modeOf(st)].map((name) => {
+      const { styles, source, numerals, chords } = T.SCHEMAS.find((s) => s.name === name);
+      return { name, styles, source, numerals, chords: chords.map(([d, q]) => chord(T.up(st.tonic, d), q)), home: chords.findIndex(([d]) => d === 0) };
+    });
+  }
+
   // ---- by ear: what to play and what to listen for, from the loop as it is (claims of the theory, not heard)
   function earTips(st) {
     const r = readings(st), key = r.key, tips = [], c = st.chords[st.sel], tri = flipOf(c);
@@ -905,7 +935,7 @@ function sketchMusic(T) {
     chords: st.chords.map((c) => [c.root, c.q, c.bass, c.bars]) });
   const isPc = (x) => Number.isInteger(x) && x >= 0 && x < T.N;
   function unserial(o) {
-    if (!o || !isPc(o.tonic) || !Array.isArray(o.chords) || o.chords.length < MIN || o.chords.length > MAX) return null;
+    if (!o || !isPc(o.tonic) || !Array.isArray(o.chords) || o.chords.length > MAX) return null;
     const chords = o.chords.map((c) => (Array.isArray(c) && isPc(c[0]) && Object.hasOwn(Q, c[1]) && (c[2] === null || isPc(c[2]))
       && LENGTHS.includes(c[3]) ? chord(c[0], c[1], c[2], c[3]) : null));
     if (chords.includes(null)) return null;
@@ -939,9 +969,9 @@ function sketchMusic(T) {
     };
   }
 
-  return { treeLink, LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
+  return { treeLink, LENGTHS, LOOP, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, pitchAt, triMidis, cellAt, withBass, placeAt, place, drawnMidis,
-    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, startWords, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
+    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, startWords, forms, firstChords, examples, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

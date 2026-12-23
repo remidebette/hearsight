@@ -144,6 +144,13 @@ try {
 .sk-line small { display: block; color: var(--muted); }
 .sk-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .sk-notes button.avoid { border-style: dashed; color: var(--muted); }
+/* An empty sketch: what to begin with */
+.sk-start { margin: 8px 0 0; padding: 2px 12px 8px; border: 1px dashed var(--line); border-radius: 10px; }
+.sk-start[hidden] { display: none; }
+.sk-start h3 { margin: 12px 0 4px; font-size: 1rem; }
+.sk-notes button[aria-pressed="true"] { background: var(--shared-soft); border-color: var(--shared); font-weight: 600; }
+.sk-notes button.snd { background: var(--band-soft); border-color: var(--band); }
+.sk-row button:disabled { color: var(--muted); cursor: default; }
 /* What waits: the ring of steps, the piles read once */
 .wt-ring { margin: 8px 0 0; }
 .wt-ring svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
@@ -221,6 +228,7 @@ try {
   <button type="button" id="sk-loop" data-seq aria-pressed="false">⟳ Loop</button>
   <button type="button" id="sk-stop">■ Stop</button>
   <button type="button" id="sk-undo">↶ Undo</button>
+  <button type="button" id="sk-clear" title="Take every chord out and keep the key: Undo brings them back">Start empty</button>
   <label>Tempo <input type="number" id="sk-tempo" min="40" max="200" step="1" inputmode="numeric" aria-label="Tempo, beats a minute"></label>
   <label class="vl" title="Off: each chord sounds where the map draws it. On: the upper notes stay close to the chord before"><input type="checkbox" id="sk-vl"> Voice-led</label>
   <label>Feel <select id="sk-feel" aria-label="Playback rhythm feel"><option value="block">Held</option><option value="pulse">Pulse</option><option value="comp">Comp</option><option value="eighths">Eighths</option><option value="shuffle">Shuffle</option><option value="backbeat">Backbeat</option></select></label>
@@ -230,6 +238,17 @@ try {
 <p class="status" id="sk-rec-status" role="status"></p>
 <p class="howto" style="margin:2px 0 6px">On the map, right or up is always higher, and the loop plays each chord where it is drawn, with its bass under it. Voice-led leaves the map to keep the upper notes close. Eighths drives like rock, Shuffle swings the same strikes for a blues, Backbeat puts the bass on 1 and 3 and the chord on 2 and 4. <span class="unheard">Voice-led and Feel: not yet heard</span></p>
 <div class="sk-strip" id="sk-strip" role="group" aria-label="The chords of the loop: tap one to choose it and hear it, drag it to move it"></div>
+<div class="sk-start" id="sk-start" hidden>
+  <p id="sk-start-say"></p>
+  <h3>A first chord</h3>
+  <div class="sk-notes" id="sk-first" role="group" aria-label="The key's chords: tap one to hear it"></div>
+  <p class="howto">From outside the key, the ones that stock progressions play most come first:</p>
+  <div class="sk-notes" id="sk-first-out" role="group" aria-label="Chords from outside the key: tap one to hear it"></div>
+  <p id="sk-begin"></p>
+  <h3>No idea yet? Begin from a loop</h3>
+  <div class="sk-tries" id="sk-examples"></div>
+  <p class="howto">The rest of the page opens as your loop grows. <span class="unheard">not yet heard</span></p>
+</div>
 <div class="sk-tools" id="sk-tools"></div>
 <div class="sk-wrap" id="sk-wrap"></div>
 <p class="legend" aria-label="What the grid shows"><span><i class="sw in"></i>a chord of the loop</span><span><i class="sw nb"></i>its
@@ -414,7 +433,7 @@ TheoryPages.run(function (g) {
       const raw = q.get("loop");
       if (!raw) return null;
       const got = S.parse(raw);
-      if (got.unread.length || got.chords.length < S.MIN || got.chords.length > S.MAX) return null;
+      if (got.unread.length || !got.chords.length || got.chords.length > S.MAX) return null;
       const base = S.start(got.key ? got.key.tonic : g.tonic, got.key ? got.key.minor : g.minor);
       const tempoRaw = Number(q.get("tempo"));
       const tempo = Number.isFinite(tempoRaw) && tempoRaw >= S.TEMPO.low && tempoRaw <= S.TEMPO.high ? Math.round(tempoRaw) : base.tempo;
@@ -538,6 +557,7 @@ TheoryPages.run(function (g) {
     const me = playing = { owner, timers: [], light };
     const round = () => {
       const cs = typeof chords === "function" ? chords() : chords;
+      if (!cs.length) { stop(); return; }   // its last chord taken out while it played
       const voicings = midis ? [midis] : given || (voiceLead && cs.length > 1 ? S.voiceLedMidis(cs) : cs[0]._midis ? cs.map((c) => c._midis) : S.drawnMidis(st, cs));
       const useFeel = cs.length > 1 ? feel : "block";
       let t = 0, from = 0;
@@ -594,6 +614,7 @@ TheoryPages.run(function (g) {
     picked = null;
     if (!barKey(st.tonic, st.minor)) render();
   });
+  $("sk-clear").addEventListener("click", () => { stop(); apply(S.edits.clear(st), GuideSite.t("every chord taken out")); $("sk-first").querySelector("button")?.focus(); });
   $("sk-tempo").addEventListener("change", () => {
     const v = Math.round(+$("sk-tempo").value);
     edited();
@@ -637,9 +658,10 @@ TheoryPages.run(function (g) {
       html += `<button type="button" class="slot${i === st.sel ? " from" : ""}" data-i="${i}" data-chord="${esc(S.chordId(c))}" aria-pressed="${i === st.sel}"`
         + ` style="min-width: ${(3.4 + 2.2 * c.bars).toFixed(1)}em" aria-label="${esc(GuideSite.t("Chord {n}: {name}, {numeral}, {bars}", { n: i + 1, name, numeral: num, bars: S.barsWords(c.bars) }))}">`
         + `${esc(name)}<small>${esc(num)}</small><small>${esc(S.barsWords(c.bars))}</small></button>`
-        + `<i class="arr${j.strong ? "" : " weak"}${j.back ? " back" : ""}" title="${esc(j.back ? GuideSite.t("back to the first: {move}", { move: moveTitle(j) }) : moveTitle(j))}"></i>`;
+        + (n < S.LOOP ? ""   // one chord alone goes nowhere: no arrow
+          : `<i class="arr${j.strong ? "" : " weak"}${j.back ? " back" : ""}" title="${esc(j.back ? GuideSite.t("back to the first: {move}", { move: moveTitle(j) }) : moveTitle(j))}"></i>`);
     });
-    html += `<button type="button" class="add" id="sk-dup" title="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}" aria-label="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}"${n >= S.MAX ? " disabled" : ""}>+</button>`;
+    if (n) html += `<button type="button" class="add" id="sk-dup" title="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}" aria-label="${esc(GuideSite.t("Add a copy of the chord chosen after it"))}"${n >= S.MAX ? " disabled" : ""}>+</button>`;
     $("sk-strip").innerHTML = html;
     for (const el of $("sk-strip").querySelectorAll(".slot")) {
       el.addEventListener("click", () => {
@@ -651,7 +673,9 @@ TheoryPages.run(function (g) {
       });
       dragTile(el);
     }
-    $("sk-dup").addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), GuideSite.t("a copy added")));
+    $("sk-dup")?.addEventListener("click", () => apply(S.edits.insert(st, st.sel + 1, st.chords[st.sel]), GuideSite.t("a copy added")));
+    for (const id of ["sk-once", "sk-loop", "sk-clear", "sk-save"]) $(id).disabled = !n;
+    $("sk-midi").disabled = !n && !sections.some((x, i) => i !== secIdx && x.sketch.chords.length);
     const last = past()[past().length - 1];
     $("sk-undo").disabled = !last;
     $("sk-undo").toggleAttribute("data-letters", !!(last && last.section));   // its title then names a section, not a chord
@@ -659,15 +683,67 @@ TheoryPages.run(function (g) {
   }
   function renderTools() {
     const k = key(), i = st.sel, c = st.chords[i], n = st.chords.length;
+    if (!n) { $("sk-tools").innerHTML = ""; return; }
     $("sk-tools").innerHTML = `<b>${i + 1}: ${esc(S.nameOf(k, c))}</b> <span class="deg">${esc(S.numeralOf(k, c))}</span>
       <span class="seg" role="group" aria-label="${esc(GuideSite.t("Length"))}">${S.LENGTHS.map((b) => `<button type="button" data-bars="${b}" aria-pressed="${c.bars === b}">${esc(S.barsWords(b))}</button>`).join("")}</span>
       <button type="button" data-do="left" aria-label="${esc(GuideSite.t("Move left"))}"${i ? "" : " disabled"}>◀</button>
       <button type="button" data-do="right" aria-label="${esc(GuideSite.t("Move right"))}"${i < n - 1 ? "" : " disabled"}>▶</button>
-      <button type="button" data-do="remove"${n > S.MIN ? "" : " disabled"}>${esc(GuideSite.t("Remove"))}</button>`;
+      <button type="button" data-do="remove">${esc(GuideSite.t("Remove"))}</button>`;
     for (const b of $("sk-tools").querySelectorAll("[data-bars]")) b.addEventListener("click", () => apply(S.edits.bars(st, i, +b.dataset.bars), GuideSite.t("a length changed")));
     const act = { left: () => apply(S.edits.move(st, i, -1), GuideSite.t("a chord moved")), right: () => apply(S.edits.move(st, i, 1), GuideSite.t("a chord moved")),
                   remove: () => apply(S.edits.remove(st, i), GuideSite.t("{chord} removed", { chord: S.nameOf(k, c) })) };
     for (const b of $("sk-tools").querySelectorAll("[data-do]")) b.addEventListener("click", act[b.dataset.do]);
+  }
+  // ---- an empty sketch (Start empty, or its last chord removed): a first chord (S.firstChords) or a loop (S.examples) to
+  // begin from; the first chord in, What to try opens on where songs go next
+  let first = null;   // the chord heard last among those to begin with, waiting for its button
+  const nextIn = () => (st.chords.length ? st.sel + 1 : 0);   // where a chord goes after the one chosen
+  function begin(c) {
+    want = "songs"; more = false;
+    if (apply(S.edits.insert(st, nextIn(), { ...c, bars: 1 }), GuideSite.t("{chord} added", { chord: S.nameOf(key(), c) }))) $("sk-strip").querySelector(".slot")?.focus();
+  }
+  function renderStart() {
+    const box = $("sk-start"), k = key();
+    box.hidden = !!st.chords.length;
+    first = null;
+    if (box.hidden) return;
+    const { own, others } = S.firstChords(st), all = [...own, ...others], home = S.withNumeral(k, S.chord(st.tonic, st.minor ? "m" : ""));
+    $("sk-start-say").textContent = GuideSite.t("Your loop is empty. The key is {key}: home is {chord}, and your loop does not have to play it.", { key: keyWords(k), chord: home });
+    const button = (c, i) => `<button type="button" data-first="${i}" data-chord="${esc(S.chordId(c))}" aria-pressed="false">${esc(S.nameOf(k, c))} <small>${esc(S.numeralOf(k, c))}</small></button>`;
+    $("sk-first").innerHTML = own.map(button).join("");
+    $("sk-first-out").innerHTML = others.map((c, i) => button(c, own.length + i)).join("");
+    const say = () => {
+      $("sk-begin").innerHTML = first === null ? esc(GuideSite.t("Tap a chord to hear it, on the lists or on the map."))
+        : `<button type="button" class="minibtn" id="sk-begin-go">${esc(GuideSite.t("Begin with {chord}", { chord: S.withNumeral(k, all[first]) }))}</button>`;
+      $("sk-begin-go")?.addEventListener("click", () => begin(all[first]));
+    };
+    say();
+    for (const b of box.querySelectorAll("[data-first]")) b.addEventListener("click", () => {
+      first = +b.dataset.first;
+      for (const x of box.querySelectorAll("[data-first]")) x.setAttribute("aria-pressed", String(x === b));
+      say();
+      playOne(voiced({ ...st, chords: [all[first]] })[0], (on) => b.classList.toggle("snd", on >= 0));
+    });
+    const loops = S.examples(st);
+    const where = (x) => (x.home < 0 ? GuideSite.t("never plays {chord}", { chord: home }) : x.home ? GuideSite.t("begins away from {chord}", { chord: home }) : "");
+    $("sk-examples").innerHTML = "<ul>" + loops.map((x, i) => `<li><span class="txt"><b>${esc(x.styles.map((s) => STYLE_WORDS[s]).join(", "))}</b> ${esc([GuideSite.t(x.name), where(x)].filter(Boolean).join(" · "))} ${src(x.source)}</span>`
+      + `<span class="chips" aria-hidden="true">${x.chords.map((c, j) => chip(k, c, j, false)).join("")}</span>`
+      + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button> <button type="button" data-keep="${i}">${esc(GuideSite.t("Keep"))}</button></span></li>`).join("") + "</ul>";
+    hearRows($("sk-examples"), "hearstart", (i) => voiced({ ...st, chords: loops[i].chords }));
+    for (const b of $("sk-examples").querySelectorAll("[data-keep]")) b.addEventListener("click", () => {
+      const x = loops[+b.dataset.keep];
+      if (apply(S.edits.chords(st, x.chords), GuideSite.t("kept {change}", { change: GuideSite.t(x.name) }))) $("sk-strip").querySelector(".slot")?.focus();
+    });
+  }
+  // The parts of the page that read the loop, by the heading they start at, and the chords each needs; the others stay
+  const NEEDS = { try: 1, inside: 1, ear: 1, colour: S.LOOP, section: S.LOOP, moves: S.LOOP, readings: S.LOOP, waits: S.LOOP };
+  function showParts() {
+    for (const [id, least] of Object.entries(NEEDS)) {
+      const off = st.chords.length < least;
+      for (let el = $(id); el && (el.id === id || el.tagName !== "H2"); el = el.nextElementSibling) el.hidden = off;
+      const li = document.querySelector(`.toc a[href="#${id}"]`)?.closest("li");
+      if (li) li.hidden = off;
+    }
   }
   function renderJunctions() {
     const k = key(), num = (i) => esc(S.numeralOf(k, st.chords[i % st.chords.length]));
@@ -727,7 +803,7 @@ TheoryPages.run(function (g) {
     };
     const js = S.junctions(st);
     path.forEach((p, i) => { if (i) moves += arrow(path[i - 1].mid, p.mid, js[i - 1].strong, ""); });
-    moves += arrow(path[path.length - 1].mid, back.mid, js[js.length - 1].strong, " back");
+    if (path.length) moves += arrow(path[path.length - 1].mid, back.mid, js[js.length - 1].strong, " back");
     // the numbers: one badge per chord, side by side where two chords take the same place
     const used = new Map();
     const badge = (mid, text, cls) => {
@@ -737,10 +813,10 @@ TheoryPages.run(function (g) {
       return `<g class="bd${cls}"><circle cx="${f(x)}" cy="${f(y)}" r="8"/><text x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${text}</text></g>`;
     };
     path.forEach((p, i) => { badges += badge(p.mid, i + 1, ""); });
-    if (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join()) badges += badge(back.mid, 1, " back");
+    if (back && (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join())) badges += badge(back.mid, 1, " back");
     const wrap = $("sk-wrap"), left = wrap.scrollLeft;
     wrap.innerHTML = `<svg id="sk-svg" viewBox="${f(V.x)} ${f(V.y)} ${f(V.w)} ${f(V.h)}" role="group" aria-labelledby="sk-svg-t">`
-      + `<title id="sk-svg-t">${esc(GuideSite.t("The loop on the grid of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }))}</title>`
+      + `<title id="sk-svg-t">${esc(path.length ? GuideSite.t("The loop on the grid of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }) : GuideSite.t("The grid of chords, no loop on it yet; each triangle a chord to hear"))}</title>`
       + `<g>${tris}</g><g>${over}</g><g aria-hidden="true">${nodes}</g><g aria-hidden="true">${labels}</g><g aria-hidden="true">${moves}</g><g aria-hidden="true">${badges}</g></svg>`;
     wrap.scrollLeft = left;
     const svg = $("sk-svg");
@@ -763,14 +839,15 @@ TheoryPages.run(function (g) {
   function scrollMap() {
     const wrap = $("sk-wrap"), svg = $("sk-svg");
     if (!svg || !placed || svg.clientWidth <= wrap.clientWidth) return;
-    const x = (placed.path[st.sel].mid[0] - S.VIEW.x) / S.VIEW.w * svg.clientWidth;
+    const x = ((placed.path.length ? placed.path[st.sel].mid[0] : 0) - S.VIEW.x) / S.VIEW.w * svg.clientWidth;
     wrap.scrollLeft = Math.max(0, x - wrap.clientWidth / 2);
   }
   // A triangle tapped: heard alone, and picked; tapped again, it takes the chosen chord's place
   function tapTriangle(i) {
     const t = placed.lattice.tris[i], c = S.chord(t.root, Theory.TABLES.quality[t.kind]);
     // a second tap puts the chord in place of the one chosen; either tap plays it (not over the loop playing)
-    if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
+    if (picked === i && !st.chords.length) begin(c);
+    else if (picked === i) apply(S.edits.replace(st, st.sel, c), GuideSite.t("{chord} put in", { chord: S.nameOf(key(), c) }));
     else { picked = i; renderMap(); }
     if (!looping()) playOne(c, (on) => { const el = $("sk-svg") && $("sk-svg").querySelector(`.tr[data-t="${i}"]`); if (el) el.classList.toggle("snd", on >= 0); }, S.triMidis(st.tonic, t));
     $("sk-svg").querySelector(`.tr[data-t="${i}"]`)?.focus();
@@ -793,6 +870,13 @@ TheoryPages.run(function (g) {
     const c = typeof picked === "number" ? ((t) => S.chord(t.root, Theory.TABLES.quality[t.kind]))(placed.lattice.tris[picked]) : picked.built;
     const name = S.nameOf(k, c), i = st.sel, n = st.chords.length;
     box.hidden = false;
+    if (!n) {
+      box.innerHTML = `<div><button type="button" data-do="begin">${esc(GuideSite.t("Begin with {chord}", { chord: S.withNumeral(k, c) }))}</button>
+        <button type="button" data-do="drop">${esc(GuideSite.t("Unpick"))}</button></div>`;
+      box.querySelector('[data-do="begin"]').addEventListener("click", () => begin(c));
+      box.querySelector('[data-do="drop"]').addEventListener("click", () => { picked = null; renderMap(); });
+      return;
+    }
     const said = { name: `<b>${esc(name)}</b>`, numeral: esc(S.numeralOf(k, c)), n: i + 1 };
     box.innerHTML = `<p>${typeof picked === "number" ? GuideSite.t("{name} ({numeral}): tap it again to put it in place of chord {n}.", said) : GuideSite.t("{name} ({numeral}).", said)}</p>
       <div><button type="button" data-do="replace"${S.edits.replace(st, i, c) ? "" : " disabled"}>${esc(GuideSite.t("In place of {chord}", { chord: S.nameOf(k, sel) }))}</button>
@@ -1028,7 +1112,7 @@ TheoryPages.run(function (g) {
   // chords both play, the two chords at the join and why the one goes to the other; Hear plays the two bars on each side
   function renderJoins() {
     sections[secIdx].sketch = S.serial(st);
-    const all = sections.map((x) => ({ name: x.name, st: S.unserial(x.sketch) })), pairs = all.slice(1).map((x, i) => [all[i], x]).filter(([a, b]) => a.st && b.st);
+    const all = sections.map((x) => ({ name: x.name, st: S.unserial(x.sketch) })).filter((x) => x.st && x.st.chords.length), pairs = all.slice(1).map((x, i) => [all[i], x]);
     const box = $("os-joins");
     if (!pairs.length) { box.innerHTML = ""; return; }
     const two = (c) => (c.here === c.there ? `${c.name} (${c.here})` : GuideSite.t("{chord} ({here}, then {there})", { chord: c.name, here: c.here, there: c.there }));
@@ -1174,10 +1258,10 @@ TheoryPages.run(function (g) {
     const got = S.parse(text);
     if (got.unread.length) { status.textContent = GuideSite.t("Not read: {names}", { names: got.unread.join(", ") }); return; }
     if (!got.chords.length) { status.textContent = GuideSite.t("No chord to read."); return; }
-    let next = add ? got.chords.reduce((s, c, k) => s && S.edits.insert(s, st.sel + 1 + k, c), st)
+    let next = add ? got.chords.reduce((s, c, k) => s && S.edits.insert(s, nextIn() + k, c), st)
       : S.edits.chords(got.key ? { ...st, ...got.key } : st, got.chords);
-    if (next && add) next = { ...next, sel: st.sel + 1 };
-    if (!next) { status.textContent = GuideSite.t("A loop holds {min} to {max} chords.", { min: S.MIN, max: S.MAX }); return; }
+    if (next && add) next = { ...next, sel: nextIn() };
+    if (!next) { status.textContent = GuideSite.t("A loop holds up to {max} chords.", { max: S.MAX }); return; }
     status.textContent = "";
     apply(next, add ? GuideSite.t("chords added") : GuideSite.t("chords typed"));
   }
@@ -1306,8 +1390,8 @@ TheoryPages.run(function (g) {
       recLast = id;
       const nm = S.nameOf(key(), ch);
       if (st.chords.length < S.MAX) {
-        const next = S.edits.insert(st, st.sel + 1, ch);
-        if (next) apply({ ...next, sel: st.sel + 1 }, GuideSite.t("captured {chord}", { chord: nm }));
+        const next = S.edits.insert(st, nextIn(), ch);
+        if (next) apply(next, GuideSite.t("captured {chord}", { chord: nm }));
       } else {
         apply(S.edits.replace(st, st.sel, ch), GuideSite.t("captured {chord}", { chord: nm }));
       }
@@ -1335,7 +1419,10 @@ TheoryPages.run(function (g) {
     stopIfChanged();
     $("sk-tempo").value = String(st.tempo);
     renderSections();
-    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderColours(); renderInside(); renderOther(); renderJoins(); renderReadings(); renderWaits(); renderEar();
+    const n = st.chords.length;
+    renderStrip(); renderStart(); renderTools(); renderMap(); showParts();
+    if (n) { renderTry(); renderInside(); renderEar(); }
+    if (n >= S.LOOP) { renderJunctions(); renderColours(); renderOther(); renderJoins(); renderReadings(); renderWaits(); }
     $("sk-export").value = S.line(st);
     saveSections();
   }

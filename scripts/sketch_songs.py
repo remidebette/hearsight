@@ -73,7 +73,7 @@ process.stdin.on("end", async () => {
   let names = null;
   const out = lines.map((text) => {
     const got = S.parse(text);
-    if (!got.key || got.chords.length < S.MIN) return { unread: got.unread, chords: [], line: "" };
+    if (!got.key || got.chords.length < S.LOOP) return { unread: got.unread, chords: [], line: "" };
     const st = { ...S.start(got.key.tonic, got.key.minor), chords: got.chords.slice(0, S.MAX), sel: 0 };
     names = S.keyOf(st);
     const offers = (s) => S.tries(s, pop, style).map((g) => ({ id: g.id, items: g.items.map((x) => ({ label: x.label, chords: x.chords.map(row), sel: x.sel })),
@@ -81,7 +81,7 @@ process.stdin.on("end", async () => {
     return { unread: got.unread, line: S.line(st), chords: st.chords.map(row), tonic: st.tonic, minor: st.minor,
       own: T.keyChords(st.tonic, names.scale).map(([r, k]) => [r, k]),
       whole: st.chords.map((_, i) => offers({ ...st, sel: i })),
-      begun: st.chords.map((_, i) => (i + 1 < S.MIN ? null : offers({ ...st, chords: st.chords.slice(0, i + 1), sel: i }))) };
+      begun: st.chords.map((_, i) => (i + 1 < S.LOOP ? null : offers({ ...st, chords: st.chords.slice(0, i + 1), sel: i }))) };
   });
   process.stdout.write(JSON.stringify(out));
 });
