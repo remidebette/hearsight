@@ -112,7 +112,7 @@ TheoryPages.run(function (g) {
   // the root in half steps, and the words under figure 1. Pure: scripts/guide_page_test.py runs it in Node.
   function triadFigure(root, minor, names) {
     const GuideSite = globalThis.GuideSite || { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]) };   // the page's words; the English in Node
-    const notes = Theory.chordNotes(root, minor ? "min" : "maj").map((pc, i) => ({ pc, name: names[pc],
+    const notes = Theory.chordNotes(root, minor ? "min" : "maj").map((pc, i) => ({ pc, name: Theory.triadNames([root, minor ? "min" : "maj"], names)[pc],
       part: ["root", "third", "fifth"][i], steps: Theory.between(root, pc) }));
     // the root is 0 half steps up, the third and the fifth more
     const say = (n) => (n.part === "root" ? GuideSite.t("{name} root", n) : n.part === "third" ? GuideSite.t("{name} third, {steps} half steps up", n)

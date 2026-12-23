@@ -245,10 +245,10 @@ TheoryPages.run(function (g) {
     const chord = (c) => { const notes = Theory.shapeNotes(c); return { chord: c, name: Theory.shapeName(c, names), notes, bass: c[0] }; };
     const a = chord([tonic, Theory.TABLES.shapeTables.kind[shape] === "min" ? "m" : ""]), b = chord([tonic, shape]);
     const added = b.notes.filter((p) => !a.notes.includes(p)), steps = Theory.between(tonic, added[0]);
-    const spell = (x) => x.notes.map((p) => names[p]).join(" ");
+    const spell = (x) => x.notes.map((p) => Theory.toneNames(x.chord, names)[p]).join(" ");
     return { chords: [a, b], added,
       say: t("{a}: {aNotes}; {b}: {bNotes}, {added} added {steps} half steps above {root}.",
-        { a: a.name, aNotes: spell(a), b: b.name, bNotes: spell(b), added: names[added[0]], steps, root: names[tonic] }) };
+        { a: a.name, aNotes: spell(a), b: b.name, bNotes: spell(b), added: Theory.toneNames(b.chord, names)[added[0]], steps, root: names[tonic] }) };
   }
   // bassPair: the same four notes over two basses, the home note's sixth chord and the minor seventh on the note a
   // minor third below it (C6 and Am7 in C major; in a minor key the home's minor seventh first, Am7 and C6 in A minor:
@@ -259,8 +259,8 @@ TheoryPages.run(function (g) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const six = [minor ? Theory.up(tonic, 3) : tonic, "6"], m7 = [minor ? tonic : Theory.up(tonic, 9), "m7"];
     const chords = (minor ? [m7, six] : [six, m7]).map((c) => ({ chord: c, name: Theory.shapeName(c, names), notes: Theory.shapeNotes(c), bass: c[0] }));
-    const [a, b] = chords, over = `${b.name}/${names[a.bass]}`;
-    const spell = (x) => t("{bass} lowest, {notes} above", { bass: names[x.bass], notes: x.notes.slice(1).map((p) => names[p]).join(" ") });
+    const [a, b] = chords, over = `${b.name}/${Theory.toneNames(b.chord, names)[a.bass]}`;
+    const spell = (x) => t("{bass} lowest, {notes} above", { bass: names[x.bass], notes: x.notes.slice(1).map((p) => Theory.toneNames(x.chord, names)[p]).join(" ") });
     return { chords, over, say: t("{a}: {aNotes}; {b}: {bNotes}. {a} has the notes of {over}.", { a: a.name, aNotes: spell(a), b: b.name, bNotes: spell(b), over }) };
   }
   // The two figures: a chord tapped plays alone; "Play one, then the other" plays the two once, each lit as it

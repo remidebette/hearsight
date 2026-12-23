@@ -505,7 +505,7 @@ TheoryPages.run(function (g) {
       say: t("{move}: {from} to {to} {said}.", { move, from: label(start), to: label(end), said }),
       chains: words(move).map(place).map((c) => ({ flips: c.flips, chords: c.chords.map(chordOf), tris: c.tris,
         say: c.flips.length > 1 ? t("As flips: {flips} ({chords}).", { flips: c.flips.join(", "), chords: c.chords.map(label).join(", ") })
-          : t("One flip: the triangle turns over its side {notes}.", { notes: list(kept.map((p) => names[p])) }) })) };
+          : t("One flip: the triangle turns over its side {notes}.", { notes: list(kept.map((p) => Theory.triadNames(start, names)[p])) }) })) };
   }
   // The two figures of moves: the patch drawn from moveFigure from the key's home chord (or the chord R of it, when the
   // other kind is chosen), the start triangle lit, the landing one green, the notes kept ringed and an arrow from each
@@ -732,7 +732,7 @@ TheoryPages.run(function (g) {
       const r = row(change.get(n.chord.join()));
       return { ...r, k: ks[i], moving: n.moving,
         say: t("{from} to {to}{short}: {kept}; {voices}{every}: {steps} in all.", { from: label(start), to: r.name, short: r.short ? ` (${r.short})` : "",
-          kept: r.kept.length ? t("keeps {notes}", { notes: list(r.kept.map((p) => names[p])) }) : t("keeps no note"),
+          kept: r.kept.length ? t("keeps {notes}", { notes: list(r.kept.map((p) => named(start, p))) }) : t("keeps no note"),
           voices: r.voices, every: n.moving === 3 ? t(", every note") : "", steps: halfSteps(r.halfSteps) }) };
     }) };
     const unit = { key: (d) => (d === 0 ? t("Chords of the key") : d === 1 ? t("One note from outside the key") : t("{n} notes from outside the key", { n: d })),

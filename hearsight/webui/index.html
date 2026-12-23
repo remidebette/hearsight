@@ -656,6 +656,13 @@ function renderGuess() {
 function foreseen() {   // a predicted chord on the big chord, not confirmed yet
   return !review && guess && guess.predicted && (!chord || guess.name !== chord.name) ? guess : null;
 }
+// A chord's notes in words, each on its letter up from the chord's root (Theory.toneNames: E G♯ B D for E7 in C); the
+// key's names for a note that is not the chord's own
+function chordNotesText(c, join, show = (/** @type {string} */ s) => s) {
+  const read = c.name ? Theory.readChordName(c.name) : null, letter = c.name && /^[A-G][♯♭]?/.exec(c.name);
+  const own = read && letter && read.root === c.root && read.quality in Theory.TABLES.qualities ? Theory.toneNames([read.root, read.quality], names, letter[0]) : names;
+  return c.pcs.map((pc) => show(own[pc])).join(join);
+}
 // The chord panel shows the current chord (or the one foreseen, dimmed), or while reviewing the
 // chord at the reviewed time (with its numeral; the notes off the chord are only kept for the current one)
 function renderChord() {
@@ -663,7 +670,7 @@ function renderChord() {
   el.textContent = c ? c.name : "–";
   el.title = f ? "Foreseen from the song so far: it stays if its beat confirms it" : "";
   $("chord-line").classList.toggle("foreseen", !!f);
-  $("chord-notes").textContent = c && c.pcs && c.pcs.length ? c.pcs.map((pc) => names[pc]).join(" · ") : "";
+  $("chord-notes").textContent = c && c.pcs && c.pcs.length ? chordNotesText(c, " · ") : "";
   renderGuess();
   if (!review) { renderHarmony(); return; }
   $("numeral").innerHTML = c && c.numeral ? `${c.numeral}<small>in ${$("key").textContent}</small>` : "";
@@ -2229,7 +2236,7 @@ const pct = (x) => `${Math.round(100 * x)}%`;
 const noteName = (p) => Theory.noteName(p, names);
 function chordTip(c, more = "") {
   return `<span class="t">${esc(c.name)}${c.numeral ? ` <span class="m">${esc(c.numeral)}</span>` : ""}</span>`
-    + (c.pcs && c.pcs.length ? `<div>${c.pcs.map((pc) => esc(names[pc])).join(" · ")}</div>` : "")
+    + (c.pcs && c.pcs.length ? `<div>${chordNotesText(c, " · ", esc)}</div>` : "")
     + (c.why ? `<div class="w">Outside the scale: ${esc(c.why)}</div>` : "") + more;
 }
 const TIPS = {

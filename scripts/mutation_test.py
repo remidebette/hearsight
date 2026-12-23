@@ -3110,7 +3110,7 @@ MUTANTS = [
      "a diminished seventh keeps the flat degree: D♭°7 for C♯°7 in C"),
     ("hearsight/scales.py", "    number = chord_degree(root, quality, tonic, scale)[1]\n    return [", "    number = degree_in(root, tonic, scale)[1]\n    return [",
      "a chord's root named by its note's degree, not the chord's: D♭° beside ♯i°"),
-    ("hearsight/moves.py", "            out[note] = degree_name(note, out[root], steps + 1) or out[note]", "            out[note] = degree_name(note, names[root], steps + 1) or out[note]",
+    ("hearsight/moves.py", "    return tone_names(root, quality, root_names(root, quality, tonic, scale, names))", "    return tone_names(root, quality, names)",
      "a raised diminished chord's notes lettered from its flat name"),
     ("hearsight/webui/theory_tables.js", "TABLES.diminished.includes(quality) && !scale.includes(root)", "TABLES.diminished.includes(quality)",
      "theory.js: a diminished chord on a scale's own flat degree renamed too"),
@@ -3120,6 +3120,17 @@ MUTANTS = [
      "the sketchpad: what waits reads C♯°7 as D♭°7"),
     ("docs/jazz.html", "voicesText(ms, spelled[i], spelled[i + 1])", "voicesText(ms, names)",
      "the Jazz tab: the guide tones' voices named by the key, not by their chords"),
+    # the notes named in a sentence about a chord
+    ("docs/theory_pages.js", "how: how(m.steps), to: its[m.to] }", "how: how(m.steps), to: names[m.to] }",
+     "the note a move reaches named by the key: from C to E, G up to A♭"),
+    ("docs/jazz.html", "`${n} (${own[u.tensions[i]]})`", "`${n} (${names[u.tensions[i]]})`",
+     "an upper structure's ♯11 written as a flat: A over G7 adds D♭"),
+    ("docs/loops.html", ".map((p) => was[p]);", ".map((p) => names[p]);",
+     "the notes held between two chords named by the key: A♭ from E to C♯m"),
+    ("docs/tree.html", ': c.q === "5" ? T.countWord(T.between(key.tonic, c.root), "open")', ': c.q === "5" ? T.degree(c.root, key.tonic, key.scale) + " (5)"',
+     "a power chord 4 (5) in the trees, IV5 on the sketchpad"),
+    ("scripts/sketch_songs.py", "                first, every = first + named, every + named", "                first, every = first, every + named[:0]",
+     "the sketchpad's next chord on songs: the loop's own next chord, named by the page, counted as a miss"),
 ]
 
 

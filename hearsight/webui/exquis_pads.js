@@ -202,8 +202,10 @@ export function exquisPads(root, { store, layout, follow = true, arrowNote = () 
       const x = nx + dx / d * HEX * 0.8, y = ny + dy / d * HEX * 0.8;
       const tr = rot ? ` transform="rotate(${-rot} ${x.toFixed(1)} ${y.toFixed(1)})"` : "";
       const step = STEP_TEXT[Theory.between(pcOf(gone), pcOf(next))];
-      const tip = `${letter} (${FLIP_NAME[letter]}): ${ch.name || names[ch.root]} → ${name}. Keeps ${names[pcOf(a)]} and ${names[pcOf(b)]}; `
-        + `${names[pcOf(gone)]} moves ${step} to ${names[pcOf(next)]}.` + (inside ? ` Both triads are in ${ch.name || "the chord"}.` : "");
+      // each note as its own chord writes it (Theory.triadNames)
+      const own = Theory.triadNames([ch.root, /** @type {any} */ (THEORY_KIND[kind])], names), its = Theory.triadNames(flipped[1], names);
+      const tip = `${letter} (${FLIP_NAME[letter]}): ${ch.name || names[ch.root]} → ${name}. Keeps ${own[pcOf(a)]} and ${own[pcOf(b)]}; `
+        + `${own[pcOf(gone)]} moves ${step} to ${its[pcOf(next)]}.` + (inside ? ` Both triads are in ${ch.name || "the chord"}.` : "");
       labels += `<text class="tri-label${hv}" x="${x.toFixed(1)}" y="${y.toFixed(1)}"${tr}><title>${esc(tip)}</title>${letter} ${name}</text>`;
       boxes.push(textBox(x, y, `${letter} ${name}`.length * 5.6 + 4, 11, rot));
     }

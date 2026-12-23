@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1214 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1219 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -2738,7 +2738,8 @@ A note of the scale is on the letter of its degree (`scales.spell`; `spec/lean/M
 degree above the tonic, ♭ but for ♯4. A chord's root is on the letter of its numeral's degree (`theory.chord_degree`, `scales.root_names`), a
 diminished chord a flat degree up being the degree below raised: C♯° (♯i°), not D♭° (♭ii°), but E♭° (♭iii°) in C minor, whose scale holds E♭. Its other
 notes go up by letters from the root's: E G♯ B D for E7 in C, though G♯ alone is A♭ there (`moves.chord_names`, `shapes.names_in`; in the browser
-`chordNames`, `namesIn`, `nameIn`). Moves, Jazz, Blues, Sevenths, Keys, Math fun, the sketchpad, the trees and the live tools all follow it; what
+`chordNames`, `namesIn`, `nameIn`). A sentence about a move names the note that goes, or stays, as the first chord writes it and the note that comes as
+the second does (`toneNames`, `triadNames`): from C to E, G up a half step to G♯. The notes drawn on a grid keep the key's names, as they belong to no chord. Moves, Jazz, Blues, Sevenths, Keys, Math fun, the sketchpad, the trees and the live tools all follow it; what
 waits reads the root by that name. `scripts/theory_props_test.py` compares Moves' names and numerals with the others' for every shape on every
 degree of the 12 major keys. The rule for the roots and the notes outside the scale is in Python only (`docs/proofs.html`, "Proved, tested, or neither").
 

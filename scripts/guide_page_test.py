@@ -2735,12 +2735,13 @@ def check_cycle_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             for k in range(1, len(chords)):
                 n += 1
                 a, b = chords[k - 1], chords[k]
-                kept = " and ".join(names[p] for p in triads.held(a, b))
+                mine, its = own_names(a, names), own_names(b, names)
+                kept = " and ".join(mine[p] for p in triads.held(a, b))
                 (frm,), (to,) = triads.leaving(a, b), triads.leaving(b, a)
                 d = int(between(frm, to))
                 way = f"up {'a half step' if d == 1 else 'a whole step'}" if d <= 6 else \
                     f"down {'a half step' if 12 - d == 1 else 'a whole step'}"
-                said = f"{(x, y)[(k - 1) % 2]}: {label(a)} to {label(b)} keeps {kept}; {names[frm]} moves {way} to {names[to]}."
+                said = f"{(x, y)[(k - 1) % 2]}: {label(a)} to {label(b)} keeps {kept}; {mine[frm]} moves {way} to {its[to]}."
                 if k == len(loop):
                     said += f" Back to {label(b)}, after {len(loop)} chords."
                 if f["say"][k] != said:
@@ -2914,7 +2915,8 @@ def check_gollin_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
         # the words
         twos = [x["name"] for x in f["tets"] if want_roles[x["id"]] == "two"]
         listed = twos[0] if len(twos) == 1 else f"{', '.join(twos[:-1])} and {twos[-1]}"
-        goes = f"{names[mv.start]} goes {'up' if mv.up else 'down'} a whole step to {names[mv.to]}"
+        mine, its = (moves.tone_names(c.root, c.shape, names) for c in (on, by3.chord))
+        goes = f"{mine[mv.start]} goes {'up' if mv.up else 'down'} a whole step to {its[mv.to]}"
         said = (f"{shapes.name(on)}: {shapes.name(by3.chord)} keeps three of its notes, {goes}"
                 + ("." if by3.chord in block else "; it lies outside this block.")
                 + f" Lit pale, the {len(twos)} chords of the block that keep two: {listed}.")
@@ -2978,7 +2980,7 @@ def check_tour_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
                     bad.append(f"{where}, step {i}: the stretch {f['stretches'][i]}, where triads.key_stretch gives {stretch}")
                     break
                 if i == 0:
-                    said = f"{label(home)}: {', '.join(names[p] for p in triads.notes(home))}, the home chord: the tour starts here."
+                    said = f"{label(home)}: {', '.join(own_names(home, names)[p] for p in triads.notes(home))}, the home chord: the tour starts here."
                 else:
                     said = f"{word[(i - 1) % len(word)]}: {label(loop[i - 1])} to {label(loop[i])} {f['words'][i - 1]}."
                     if stretch:
@@ -3096,7 +3098,7 @@ def check_dance_figure(node: str, docs: Path) -> tuple[list[str], int, str]:
             continue
         n += 1
         near = triads.neighbours(b)
-        said = f"{label(b)}: {', '.join(names[p] for p in triads.chord_of(b))}. One half step away: {', '.join(map(label, near))}."
+        said = f"{label(b)}: {', '.join(own_names(b, names)[p] for p in triads.chord_of(b))}. One half step away: {', '.join(map(label, near))}."
         way, steps = ([], 0) if a is None or a == b else (triads.path(a, b), triads.half_steps(a, b))
         if way:
             said = (f"{label(a)} to {label(b)}: {steps} half step{'' if steps == 1 else 's'}, the fewest lines between them: "
@@ -3168,7 +3170,8 @@ def check_towers(node: str, docs: Path) -> tuple[list[str], int, str]:
                 bad.append(f"{where}: says {f['say']!r} with no chord")
             continue
         near = triads.octa_neighbours(b)
-        said = f"{label(b)}: {', '.join(names[p] for p in triads.octa_notes(b))}. One line away: {', '.join(map(label, near))}."
+        own = moves.tone_names(PitchClass(root(b)), "dim7", [dims[x] if x == root(b) else v for x, v in enumerate(names)]) if dim(b) else own_names(b, names)
+        said = f"{label(b)}: {', '.join(own[p] for p in triads.octa_notes(b))}. One line away: {', '.join(map(label, near))}."
         way, steps = ([], 0) if a is None or a == b else (triads.octa_path(a, b), triads.octa_steps(a, b))
         if way:
             said = (f"{label(a)} to {label(b)}: {steps} line{'' if steps == 1 else 's'}, the fewest between them: "
@@ -3366,6 +3369,14 @@ def tonnetz_triangle(corners, notes_at, chord: triads.Triad) -> str:
     return ""
 
 
+def own_names(c, names: list[str]) -> list[str]:
+    """`names` as the triad c (a Triad, an Augmented or a Diminished) writes its own notes, up from its root's name
+    (moves.tone_names): E G♯ B for E, whatever the key calls G♯. What a sentence about a chord's notes must say."""
+    if isinstance(c, triads.Triad):
+        return moves.tone_names(c.root, "" if c.major else "m", names)
+    return moves.tone_names(c.low, "aug" if isinstance(c, triads.Augmented) else "dim7", names)
+
+
 def note_moves(t: triads.Triad, u: triads.Triad) -> list[dict]:
     """Each note of t that u drops (triads.leaving) paired with a note u brings, one each: the pairing that moves least in
     all, the first in itertools' order on a tie; how far each goes (the shorter way round) and whether up."""
@@ -3408,6 +3419,7 @@ def check_move_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
         n += 1
         kept = triads.held(t, u)
         goes = note_moves(t, u)
+        mine, its = own_names(t, names), own_names(u, names)
         if (f["from"], f["to"], f["kept"], f["moves"], f["total"]) != (js(t), js(u), [int(p) for p in kept], goes,
                                                                         triads.half_steps(t, u)):
             bad.append(f"{where}: lands on {f['to']['name']} keeping {f['kept']}, moving {f['moves']}, {f['total']} half "
@@ -3456,7 +3468,7 @@ def check_move_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
                     break
             n += 1
             said = (f"As flips: {', '.join(w)} ({', '.join(map(label, chords))})." if len(w) > 1 else
-                    f"One flip: the triangle turns over its side {lst([names[p] for p in kept])}.")
+                    f"One flip: the triangle turns over its side {lst([mine[p] for p in kept])}.")
             if c["say"] != said:
                 bad.append(f"{where}, chain {w}: says {c['say']!r}, where {said!r}")
         n += 1
@@ -3470,9 +3482,9 @@ def check_move_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
         if wrong_notes:
             bad.append(f"{where}: the patch's notes {wrong_notes[:3]} are not where the grid's steps put them")
         n += 1
-        keeps = (f"keeps {lst([names[p] for p in kept])}, {lst(['the ' + roles[triads.notes(t).index(p)] for p in kept])}"
+        keeps = (f"keeps {lst([mine[p] for p in kept])}, {lst(['the ' + roles[triads.notes(t).index(p)] for p in kept])}"
                  if kept else "keeps no note")
-        moved = [f"{names[g['from']]} {'' if i else 'moves '}{'up' if g['up'] else 'down'} {how(g['steps'])} to {names[g['to']]}"
+        moved = [f"{mine[g['from']]} {'' if i else 'moves '}{'up' if g['up'] else 'down'} {how(g['steps'])} to {its[g['to']]}"
                  for i, g in enumerate(goes)]
         total = triads.half_steps(t, u)
         said = f"{m}: {label(t)} to {label(u)} {keeps}; {lst(moved)}: {total} half step{'' if total == 1 else 's'} in all."
@@ -3620,8 +3632,9 @@ def check_pole_figure(run: tuple[str, dict | None, str]) -> tuple[list[str], int
             bad.append(f"{where}, the strip: arrows from {[names[a['from']] for a in strip['arrows']]}, where from each note of {label(t)}")
         n += 1
         goes = note_moves(t, h)
-        part = lambda vs, one, two: (f"{lst([names[v['from']] for v in vs])} {two if len(vs) > 1 else one} a half step to "  # noqa: E731
-                                     f"{lst([names[v['to']] for v in vs])}")
+        mine, its = own_names(t, names), own_names(h, names)
+        part = lambda vs, one, two: (f"{lst([mine[v['from']] for v in vs])} {two if len(vs) > 1 else one} a half step to "  # noqa: E731
+                                     f"{lst([its[v['to']] for v in vs])}")
         said = (f"H: {label(t)} to {label(h)} keeps no note; {part([g for g in goes if not g['up']], 'falls', 'fall')}, "
                 f"{part([g for g in goes if g['up']], 'rises', 'rise')}. Together the two chords are the six notes of this cycle.")
         if f["say"] != said:
@@ -5162,7 +5175,8 @@ def check_shapes_page(node: str, docs: Path) -> dict[str, tuple[list[str], int, 
             continue
         bad += foot_bad(f"{where}, the dominant", fig["domFoot"], shapes.Chord(root, "7"), t, [0, 0])
         bad += foot_bad(f"{where}, the triad", fig["triadFoot"], u.triad, t, fig["domFoot"]["at"])
-        if not all(f"{nm} ({names[int(x)]})" in fig["say"] for nm, x in zip(u.names, u.tensions, strict=True)):
+        own = shapes.names_in(u.triad, PitchClass(t), "minor" if minor else "major", names)   # the triad's: C♯ in A over G7
+        if not all(f"{nm} ({own[int(x)]})" in fig["say"] for nm, x in zip(u.names, u.tensions, strict=True)):
             bad.append(f"{where}: the words {fig['say']!r} do not name what it adds")
         bad += patch_bad(where, patches[fig["patch"]], t)
     if len(re.findall(r'class="unheard"', page)) < 2 or 'class="unheard"' not in jazz:
@@ -5938,7 +5952,7 @@ def check_first_tabs(node: str, docs: Path) -> tuple[list[str], int, str]:
     for (t, minor), r in zip(KEYS, got["triadFigure"], strict=True):
         n += 1
         own = [int(p) for p in chord_notes(PitchClass(t), "m" if minor else "")]
-        notes = [{"pc": p, "name": r["names"][p], "part": part, "steps": int(between(PitchClass(t), PitchClass(p)))}
+        notes = [{"pc": p, "name": moves.tone_names(PitchClass(t), "m" if minor else "", r["names"])[p], "part": part, "steps": int(between(PitchClass(t), PitchClass(p)))}
                  for p, part in zip(own, ("root", "third", "fifth"), strict=True)]
         words = " · ".join(x["name"] + " " + x["part"] + (f", {x['steps']} half steps up" if x["steps"] else "") for x in notes)
         if r["got"] != {"notes": notes, "words": words}:
@@ -5966,11 +5980,12 @@ def check_first_tabs(node: str, docs: Path) -> tuple[list[str], int, str]:
     for ((t, minor), sh), r in zip(itertools.product(KEYS, SEVENTH_PAIRS), got["seventhPair"], strict=True):
         n += 1
         names = r["names"]
+        tones = lambda x: moves.tone_names(PitchClass(x["chord"][0]), x["chord"][1], names)  # noqa: B023, E731
         triad = shapes.Chord(PitchClass(t), "m" if sh == "m7" else "")
         a, b = shown(triad, names), shown(shapes.Chord(PitchClass(t), sh), names)
         added = [p for p in b["notes"] if p not in a["notes"]]
-        say = (f"{a['name']}: {' '.join(names[p] for p in a['notes'])}; {b['name']}: {' '.join(names[p] for p in b['notes'])}, "
-               f"{names[added[0]]} added {int(between(PitchClass(t), PitchClass(added[0])))} half steps above {names[t]}.")
+        say = (f"{a['name']}: {' '.join(tones(a)[p] for p in a['notes'])}; {b['name']}: {' '.join(tones(b)[p] for p in b['notes'])}, "
+               f"{tones(b)[added[0]]} added {int(between(PitchClass(t), PitchClass(added[0])))} half steps above {names[t]}.")
         want = {"chords": [a, b], "added": added, "say": say}
         if len(added) != 1 or r["got"] != want:
             bad.append(f"docs/shapes.html, seventhPair({SHARP_NAMES[t]} {'minor' if minor else 'major'}, {sh}): {r['got']}, where {want}")
@@ -5985,8 +6000,9 @@ def check_first_tabs(node: str, docs: Path) -> tuple[list[str], int, str]:
         a, b = chords
 
         def spell(x: dict) -> str:
-            return f"{names[x['bass']]} lowest, {' '.join(names[p] for p in x['notes'][1:])} above"
-        over = f"{b['name']}/{names[a['bass']]}"
+            own = moves.tone_names(PitchClass(x["chord"][0]), x["chord"][1], names)  # noqa: B023
+            return f"{names[x['bass']]} lowest, {' '.join(own[p] for p in x['notes'][1:])} above"
+        over = f"{b['name']}/{moves.tone_names(PitchClass(b['chord'][0]), b['chord'][1], names)[a['bass']]}"
         want = {"chords": chords, "over": over, "say": f"{a['name']}: {spell(a)}; {b['name']}: {spell(b)}. {a['name']} has the notes of {over}."}
         if len(same) != 2 or same[1].shape != "m7" or (minor and int(same[1].root) != t) or r["got"] != want:
             bad.append(f"docs/shapes.html, bassPair({SHARP_NAMES[t]} {'minor' if minor else 'major'}): {r['got']}, where {want}")

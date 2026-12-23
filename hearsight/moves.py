@@ -1289,16 +1289,22 @@ def letter_steps(quality: str) -> tuple[int, ...]:
                               else WHOLE_STEP if i == MINOR_THIRD and raised_ninth else i] for i in t)
 
 
-def chord_names(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass], names: list[str]) -> list[str]:
-    """The key's `names` of the 12 notes as a chord of the key writes them: its root by its degree (scales.root_names), its
-    other notes on the letters `letter_steps` puts them on, up from the root's: E G♯ B D for E7 in C, though G♯ alone is A♭
-    there, C♯ E G B♭ for C♯°7. Where a letter needs C♭, F♭, E♯, B♯ or a double sign, the key's name stays."""
-    out = list(root_names(root, quality, tonic, scale, names))
+def tone_names(root: PitchClass, quality: str, names: list[str]) -> list[str]:
+    """The key's `names` of the 12 notes with a chord's own notes on the letters `letter_steps` puts them on, up from its
+    root's name: E G♯ B D for E7 in C, though G♯ alone is A♭ there. Where a letter needs C♭, F♭, E♯, B♯ or a double sign,
+    the key's name stays."""
+    out = list(names)
     for i, steps in zip(tones(quality), letter_steps(quality), strict=True):
         note = up(root, i)
         if note != root:
             out[note] = degree_name(note, out[root], steps + 1) or out[note]
     return out
+
+
+def chord_names(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass], names: list[str]) -> list[str]:
+    """The key's `names` as a chord of the key writes them: its root by its degree (scales.root_names), its other notes from
+    there (`tone_names`): C♯ E G B♭ for C♯°7 in C."""
+    return tone_names(root, quality, root_names(root, quality, tonic, scale, names))
 
 
 def note_names(home_name: str, chord: Chord) -> dict[PitchClass, str]:

@@ -224,19 +224,20 @@ GuideTheory.run(function () {
   // each, the pairing that moves least in all (the first in order on a tie: C to F, E to F and G to A), how far and
   // which way (Theory.voiceLeading, triads.voice_leading: the steps add up to the half steps, checked); the half steps
   // in all; and the words "keeps C and G, the root and the fifth; E moves down a half step to E♭: 1 half step in all".
-  // Pure: run in Node with moveFigure.
+  // A note that goes is named as the first chord writes it, a note that comes as the second does (Theory.triadNames): from
+  // C to E, G up a half step to G♯. Pure: run in Node with moveFigure.
   function noteMoves(a, b, names) {
     // the words in the page's language (Util.t); none where Node runs this function alone: the English
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.chordNotes(...a), kept = Theory.held(a, b), total = Theory.halfSteps(a, b);
     const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
-    const moves = Theory.voiceLeading(a, b);
+    const moves = Theory.voiceLeading(a, b), own = Theory.triadNames(a, names), its = Theory.triadNames(b, names);
     const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? t("a half step") : n === 2 ? t("a whole step") : t("{n} half steps", { n }));
     const the = { root: t("the root"), third: t("the third"), fifth: t("the fifth") };
-    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => names[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
+    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => own[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
       : t("keeps no note");
     const went = moves.map((m, i) => {
-      const v = { from: names[m.from], how: how(m.steps), to: names[m.to] };
+      const v = { from: own[m.from], how: how(m.steps), to: its[m.to] };
       if (i) return m.up ? t("{from} up {how} to {to}", v) : t("{from} down {how} to {to}", v);
       return m.up ? t("{from} moves up {how} to {to}", v) : t("{from} moves down {how} to {to}", v);
     });

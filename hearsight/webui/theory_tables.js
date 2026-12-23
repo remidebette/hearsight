@@ -82,6 +82,7 @@
      chordDegree(root, quality, tonic, scale)    theory.chord_degree: ♯i° in C, not ♭ii°
      degreeName(pc, base, degree), chordNames(c, tonic, scale, names)    scales.degree_name, moves.chord_names
                     (the key's names as a chord writes its notes)
+     toneNames(c, names, rootName), triadNames([root, kind], names)    moves.tone_names: the same from the root's name
      namesIn(c, tonic, mode, names), nameIn(...)    shapes.names_in, and shapes.name with them
                     (of a triad: "ii", "♭VII", "vii°", "♭III+"); scale: its pitch classes, [] or none for no scale
      scaleTriads(tonic, scale)    theory.scale_triads: the triads a scale lists, [[root, kind]], in its order

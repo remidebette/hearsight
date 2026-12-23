@@ -59,6 +59,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                loop, its words and place (variations.options, waiting.climb), and the loop to start from
   joins        how each section leads to the next: the notes the keys share, darker or brighter, the same degrees, the chords both
                play and the two chords at the join (modes.shared_notes, line_place and line_centre, waiting.climb), on 600 pairs
+  song counts  scripts/sketch_songs.py on three made-up songs: a song that goes on to the first chord of what is written,
+               which the page names (`there`) and does not offer, counts as offered, and nothing else changes
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -91,6 +93,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from hearsight import loop_shape, modes, moves, pads, schemas, shapes, theory, triads, variations, waiting  # noqa: E402
 from hearsight.pitch import PitchClass, between, up  # noqa: E402
+import sketch_songs  # noqa: E402
 from theory_js_test import guide_names  # noqa: E402
 
 PAGE = ROOT / "docs" / "sketch.html"
@@ -1253,6 +1256,39 @@ def report(name, problems, total, extra="", verbose=False):
     return not problems
 
 
+def check_song_counts(node: str, code: str) -> tuple[list[str], int]:
+    """sketch_songs' reading of the page: C Am Dm, then the song's C, the first chord of the piece written so far,
+    which nothing else on the page offers there."""
+    lines = ["C major: C Am Dm C G", "C major: C F Am C G", "C major: C F Dm C G"]
+    request = {"code": code, "theory": str(ROOT / "hearsight" / "webui" / "theory.js"), "lines": lines, "pop": False, "style": ""}
+    done = subprocess.run([node, "-e", sketch_songs.RUNNER], input=json.dumps(request), capture_output=True, text=True,
+                          encoding="utf-8", cwd=ROOT)
+    if done.returncode:
+        return [f"sketch_songs' reader failed in Node: {done.stderr.strip()[-400:]}"], 1
+    bad, n = [], 0
+    read = [(f"song {i}", g) for i, g in enumerate(json.loads(done.stdout))]
+    for name, got in read:
+        for i, _, _, after in sketch_songs.spots_of(got["chords"]):
+            songs = next((g for g in got["begun"][i] if g["id"] == "songs"), None)
+            first = got["chords"][0]
+            n += 1
+            if songs and songs["there"] and songs["there"] != first:
+                bad.append(f"{name}, chord {i + 1}: {songs['there']} named, not the first chord written, {first}")
+            if after[:2] == first[:2] and not (songs and songs["there"]):
+                bad.append(f"{name}, chord {i + 1}: goes on to {first[2]}, which the page does not name")
+    counts = sketch_songs.measured(read, "next")[0]
+    silent = [(name, {**got, "begun": [b and [{**g, "there": None} for g in b] for b in got["begun"]]}) for name, got in read]
+    without = sketch_songs.measured(silent, "next")[0]
+    back = sum(b[:2] == got["chords"][0][:2] for _, got in read for _, _, _, b in sketch_songs.spots_of(got["chords"]))
+    n += 2
+    if not back or counts["own next"] - without["own next"] != back or counts["own next shown"] - without["own next shown"] != back:
+        bad.append(f"the songs go on to the first chord written {back} times; counted as offered {counts['own next']}, "
+                   f"{without['own next']} without the chord the page names")
+    if counts["spots"] != without["spots"]:
+        bad.append(f"{counts['spots']} spots, {without['spots']} without the chord named")
+    return bad, n
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -1293,6 +1329,7 @@ def main():
             ("edits", check_edits(got), ""),
             ("keeping", check_keeping(got), " (the kept list on stand-in storages)"),
             ("playback", check_playback(got), " (voiceLedMidis, midisToChord, feelEvents, midiFile, tonnetzTriMidis)"),
+            ("song counts", check_song_counts(node, code), " (scripts/sketch_songs.py: the chord the page names counts as offered)"),
             ("own theory", check_own_theory(), " (no rule of the page's own)")):
         passed.append(report(name, bad, n, extra, args.verbose))
     print(f"{sum(passed)}/{len(passed)} kinds pass ({time.perf_counter() - start:.1f} s; in Node {got['ms'] / 1000:.1f} s)")

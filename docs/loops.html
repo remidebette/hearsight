@@ -842,10 +842,11 @@ TheoryPages.run(function (g) {
     }
     sound(c, playKey());
     draw(c, timer ? beat % last.length : -1);
-    const notes = tones(c).map((p) => names[p]);
+    const own = Theory.triadNames([c.root, c.min ? "min" : "maj"], names), notes = tones(c).map((p) => own[p]);
     if (!prev) { say.textContent = GuideSite.t("{chord} ({numeral}): {notes}.", { chord: name(c), numeral: numeral(c), notes: notes.join(", ") }); return; }
     const d = between(prev.root, c.root), flips = chain(prev, c);
-    const held = notes.filter((n) => tones(prev).map((p) => names[p]).includes(n));
+    const was = Theory.triadNames([prev.root, prev.min ? "min" : "maj"], names);   // held: as the chord before writes them
+    const held = tones(c).filter((p) => tones(prev).includes(p)).map((p) => was[p]);
     const flipList = flips ? flips.split("").join(", ") : "";
     say.textContent = GuideSite.t("{from} to {to} ({fromNumeral} to {toNumeral}): {root}, a {strength} move.", {
       from: name(prev), to: name(c), fromNumeral: numeral(prev), toNumeral: numeral(c),

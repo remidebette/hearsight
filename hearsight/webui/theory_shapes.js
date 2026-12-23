@@ -236,17 +236,25 @@ export function degreeName(pc, base, degree) {
   const name = pc === natural ? letter : pc === up(natural, 1) ? letter + "♯" : pc === up(natural, -1) ? letter + "♭" : null;
   return name && RARE.includes(name) ? null : name;
 }
-// The key's `names` of the 12 notes as a chord of the key writes them: its root on the letter of its degree (chordDegree:
-// C♯°, not D♭°, in C), its other notes on their letters up from the root's (E G♯ B D for E7 in C), the key's name where
-// the letter has none (moves.chord_names, scales.root_names)
-/** @param {Shaped} c  @param {number} tonic  @param {number[]} scale  @param {string[]} names  @returns {string[]} */
-export function chordNames([root, quality], tonic, scale, names) {
+// The key's `names` of the 12 notes with a chord's own notes on their letters up from its root's name (E G♯ B D for E7,
+// though G♯ alone is A♭ in C), the key's name where the letter has none (moves.tone_names). A sentence that names the
+// notes of a chord reads them here: the note a move leaves in the first chord's names, the one it reaches in the second's
+/** @param {Shaped} c  @param {string[]} names  @param {string} [rootName]  @returns {string[]} */
+export function toneNames([root, quality], names, rootName = names[root]) {
   const out = [...names], q = TABLES.qualities[quality];
-  out[root] = degreeName(root, names[tonic], chordDegree(root, quality, tonic, scale)[1]) || names[root];
+  out[root] = rootName;
   q.tones.forEach((d, i) => { const note = up(root, d);
-    if (note !== root) out[note] = degreeName(note, out[root], q.letters[i] + 1) || names[note]; });
+    if (note !== root) out[note] = degreeName(note, rootName, q.letters[i] + 1) || names[note]; });
   return out;
 }
+// The same for a triad [root, kind] (moves.tone_names)
+/** @param {[number, "maj" | "min" | "dim" | "aug"]} t  @param {string[]} names  @returns {string[]} */
+export const triadNames = ([root, kind], names) => toneNames([root, TABLES.quality[kind]], names);
+// The key's `names` as a chord of the key writes them: its root on the letter of its degree (chordDegree: C♯°, not D♭°,
+// in C), its other notes from there (toneNames; moves.chord_names, scales.root_names)
+/** @param {Shaped} c  @param {number} tonic  @param {number[]} scale  @param {string[]} names  @returns {string[]} */
+export const chordNames = ([root, quality], tonic, scale, names) => toneNames([root, quality], names,
+  degreeName(root, names[tonic], chordDegree(root, quality, tonic, scale)[1]) || names[root]);
 // `chordNames` in the mode on `tonic` (shapes.names_in), and the chord's own name with them: C♯°7
 /** @param {Shaped} c  @param {number} tonic  @param {string} name  @param {string[]} names */
 export const namesIn = (c, tonic, name, names) => chordNames(c, tonic, mode(name).steps.map((d) => up(tonic, d)), names);

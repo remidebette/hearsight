@@ -1456,7 +1456,7 @@ GuideTheory.run(function () {
       const aka = card.querySelector(".aka"), also = alsoCalled(q.q, names[home]);
       aka.textContent = also;
       aka.hidden = !also;
-      card.querySelector(".notes").textContent = q.tones.map((d) => names[mod(home + d)]).join(" ");
+      card.querySelector(".notes").textContent = q.tones.map((d) => Theory.toneNames([home, q.q], names)[mod(home + d)]).join(" ");
       card.querySelectorAll("svg").forEach((svg, i) => drawShape(svg, LAYOUTS[i], q[LAYOUTS[i]], home, names));
     }
   }

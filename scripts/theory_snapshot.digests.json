@@ -283,6 +283,7 @@
 "moves.tendencies_by_junction": [800, "03d299f643ba217b"],
 "moves.tendency_tones": [53248, "954324a1abe25258"],
 "moves.tendency_words": [4016, "ba8667bc8c7e203b"],
+"moves.tone_names": [480, "8b3c6ebabd6fdce4"],
 "moves.tones": [37, "01996d39dfb4ea24"],
 "moves.used_qualities": [1, "56348ac97f3f9624"],
 "offchord.OffChordNotes": [1024, "2e1a776ca1d72fa7"],

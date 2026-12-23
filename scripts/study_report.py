@@ -56,7 +56,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, loop_shape, paths, reference, results as store, scales, songs, study, theory  # noqa: E402
+from hearsight import chordfile, loop_shape, moves, paths, reference, results as store, scales, songs, study, theory  # noqa: E402
 from hearsight.harmony import Chord, Key, chord_kind, chord_tones  # noqa: E402
 
 DATA_VERSION = 6  # 2: the loop's shape; 3: read in bars, from the chorus when the main block has none; 4: test songs; 5: each block's loop;
@@ -78,8 +78,9 @@ LIVE_FAMILY = {"piano": "keys", "organ": "keys", "mallets": "keys", "guitar": "g
 
 
 def chord_text(res, root, quality, bass=None):
-    """The chord's name in the study's key, its root on the letter of its degree (scales.root_names)."""
-    names = scales.root_names(root, quality, res.tonic, res.scale, res.names)
+    """The chord's name in the study's key, its root on the letter of its degree and a bass of its own as the
+    chord writes it, E7/G♯ in C (moves.chord_names)."""
+    names = moves.chord_names(root, quality, res.tonic, res.scale, res.names)
     tones = {(root + i) % 12 for i in chord_tones(quality)} if quality else {root}
     slash = f"/{names[bass]}" if bass is not None and bass != root and bass in tones else ""
     return names[root] + quality + slash
@@ -121,7 +122,10 @@ def heard_first(res, ref, source="SheetSage2, heard in the recording"):
         quality = "sus2" if "sus2" in h.name else SEVENTH_QUALITY.get((h.kind, h.seventh), KIND_QUALITY[h.kind])
         return Chord(h.root, quality, h.root if h.bass is None else h.bass)
 
-    under = [(a, b, reference.RefChord(c.root, chord_kind(c.quality), "", c.name(names=res.names)))
+    def named(c):   # as the rest of the report names it: its root on the letter of its degree
+        return c.name(names=scales.root_names(c.root, c.quality, res.tonic, res.scale, res.names))
+
+    under = [(a, b, reference.RefChord(c.root, chord_kind(c.quality), "", named(c)))
              for a, b, c in zip(ref.beats, ref.beats[1:], res.chords) if c]
     return replace(res, chords=[chord(h) if h else None for h in heard]), replace(
         ref, chords=under, chord_source=f"{source}; under each bar, the chords from the notes")

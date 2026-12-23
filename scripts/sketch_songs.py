@@ -15,7 +15,9 @@ leaves that song out:
              without the chord there) and on the key's own chords, not a share of good suggestions
   found      the other way round: of what the other songs play in that spot, the share the page offers, in all and
              among the items shown before "More"
-  own next   (next) the song's own next chord is among those offered; the moves most often missed are listed, by the
+  own next   (next) the song's own next chord is among those offered, or is the one the page names as the loop's own
+             (`there`: a piece that stops is read as a loop, and where songs go on to its first chord the page names it
+             instead of offering it; it counts here as one more chord offered, under "songs", before "More"); the moves most often missed are listed, by the
              number of songs that make them
 
 A section is read from the community source, else the heard one (hearsight/chordfile.py), in its first key as major or
@@ -74,7 +76,8 @@ process.stdin.on("end", async () => {
     if (!got.key || got.chords.length < S.MIN) return { unread: got.unread, chords: [], line: "" };
     const st = { ...S.start(got.key.tonic, got.key.minor), chords: got.chords.slice(0, S.MAX), sel: 0 };
     names = S.keyOf(st);
-    const offers = (s) => S.tries(s, pop, style).map((g) => ({ id: g.id, items: g.items.map((x) => ({ label: x.label, chords: x.chords.map(row), sel: x.sel })) }));
+    const offers = (s) => S.tries(s, pop, style).map((g) => ({ id: g.id, items: g.items.map((x) => ({ label: x.label, chords: x.chords.map(row), sel: x.sel })),
+    there: g.there ? row(s.chords.find((c) => S.nameOf(names, c) === g.there)) : null }));
     return { unread: got.unread, line: S.line(st), chords: st.chords.map(row), tonic: st.tonic, minor: st.minor,
       own: T.keyChords(st.tonic, names.scale).map(([r, k]) => [r, k]),
       whole: st.chords.map((_, i) => offers({ ...st, sel: i })),
@@ -210,6 +213,9 @@ def measured(read, situation, only=None):
                 played = others(after[step(a, x)], song) - {(0, x[1])}
                 rel, there = (lambda c, x=x: step(x, c)[1:]), x[:2]
             first, every = shown_first(groups, wanted)
+            if situation == "next":
+                named = [(g["id"], g["there"]) for g in groups if g["there"] and g["there"][:2] != x[:2]]
+                first, every = first + named, every + named
             offered, seen = {tuple(c[:2]) for _, c in every}, {tuple(c[:2]) for _, c in first}
             n["spots"] += 1
             n["none"] += not offered

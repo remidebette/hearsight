@@ -1383,6 +1383,7 @@ def snap_shapes():
     out["shapes.key_chord"] = table([(c, h, m) for c, in four[::4] for h in homes for m in ("major", "minor")], shapes.key_chord)
     out["shapes.names_in"] = table([(shapes.Chord(r, q), h, m, FLAT_NAMES) for r in notes12 for q in shapes.SHAPES for h in homes[:2]
                                     for m in ("major", "minor")], shapes.names_in)   # moves.chord_names with the mode's scale
+    out["moves.tone_names"] = table([(r, q, names) for r in notes12 for q in shapes.SHAPES for names in (FLAT_NAMES, SHARP_NAMES)], moves.tone_names)
     out |= {f"shapes.{f.__name__}": table([(p, h) for p in shapes.PROGRESSIONS + shapes.FORMS for h in homes], f)
             for f in (shapes.progression, shapes.steps, shapes.guide_steps)}
     out["shapes.guide_tones"] = table([(c,) for c, in four], shapes.guide_tones)

@@ -489,10 +489,12 @@ TheoryPages.run(function (g) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const root = Theory.up(tonic, 7), dom = /** @type {[number, string]} */ ([root, "7"]), u = Theory.upperStructures(root)[k];
     const domFoot = place(dom, tonic, CENTRE), triadFoot = place(u.triad, tonic, domFoot.at);
-    const domName = Theory.shapeName(dom, names), triadName = Theory.shapeName(u.triad, names);
+    // the notes added are the triad's, so they take its names: A over G7 adds C♯, the ♯11
+    const mode = minor ? "minor" : "major", own = Theory.namesIn(u.triad, tonic, mode, names);
+    const domName = Theory.nameIn(dom, tonic, mode, names), triadName = Theory.shapeName(u.triad, own);
     return { label: u.label, dom, triad: u.triad, tensions: u.tensions, names: u.names, domFoot, triadFoot, patch: gridPatch(tonic),
       say: t("{triad} over {dom} (US{label}): adds {added}.", { triad: triadName, dom: domName, label: u.label,
-        added: u.names.map((n, i) => `${n} (${names[u.tensions[i]]})`).join(", ") }) };
+        added: u.names.map((n, i) => `${n} (${own[u.tensions[i]]})`).join(", ") }) };
   }
   const us = { at: 0, fig: null };
   function renderUpper() {
@@ -500,7 +502,7 @@ TheoryPages.run(function (g) {
     us.fig = f;
     const root = f.dom[0];
     document.getElementById("us-list").innerHTML = Theory.upperStructures(root).map((u, i) => `<button type="button" data-us="${i}" aria-pressed="${i === us.at}">` +
-      `${Util.esc(u.label)} <small>${Util.esc(Theory.shapeName(u.triad, names))}</small></button>`).join("");
+      `${Util.esc(u.label)} <small>${Util.esc(Theory.nameIn(u.triad, g.tonic, g.minor ? "minor" : "major", names))}</small></button>`).join("");
     const svg = document.getElementById("us-svg");
     drawGrid(svg, f.patch, [{ foot: f.domFoot, cls: "past" }, { foot: f.triadFoot, cls: "on" }], [], [], f.say);
     for (const n of f.triadFoot.notes) if (f.tensions.includes(n.pc)) {
@@ -511,8 +513,9 @@ TheoryPages.run(function (g) {
   }
   // The dominant's root low, its guide tones, the triad on top
   function hearUpper(f) {
+    const named = (c) => Theory.nameIn(c, g.tonic, g.minor ? "minor" : "major", names);
     g.soundBuilt({ notes: [...new Set([...Theory.guideTones(f.dom), ...Theory.shapeNotes(f.triad)])], chord: { chord: f.dom, bass: null }, tonic: f.dom[0],
-      name: `${Theory.shapeName(f.triad, names)}/${Theory.shapeName(f.dom, names)}` }, playKey());
+      name: `${named(f.triad)}/${named(f.dom)}` }, playKey());
   }
   document.getElementById("us-fig").addEventListener("click", (e) => {
     const b = e.target.closest("button");

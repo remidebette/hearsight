@@ -31,7 +31,7 @@ export function openPage(file, { search = "", scripts = [] } = {}) {
   globalThis.Theory = Theory;
   globalThis.Util = Util;
   globalThis.GuideSound = { strike: (notes) => { heard.struck.push(notes); return notes.map(() => 0); }, stop() {}, controls() {} };
-  globalThis.GuideExquis = { show: (chord) => { if (chord) heard.shown.push(chord.name); }, onDeviceKey() {} };
+  globalThis.GuideExquis = { show: (chord) => { if (chord) heard.shown.push(chord.name); }, onDeviceKey() {}, baseFor: (tonic) => 36 + tonic };
   globalThis.GuideTheory = { run: (f) => f() };
   globalThis.GuideSite = SITE;
   run();

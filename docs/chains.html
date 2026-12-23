@@ -717,7 +717,8 @@ TheoryPages.run(function (g) {
       return { from: p, to: opp(p), up, at: [from, [from[0], from[1] + (up ? 2 : -2)]] };
     }) : [];
     const m = noteMoves(start, pole, names), downs = m.moves.filter((v) => !v.up), ups = m.moves.filter((v) => v.up);
-    const part = (vs) => ({ from: list(vs.map((v) => names[v.from])), to: list(vs.map((v) => names[v.to])), many: vs.length > 1 });
+    const mine = Theory.triadNames(start, names), its = Theory.triadNames(pole, names);
+    const part = (vs) => ({ from: list(vs.map((v) => mine[v.from])), to: list(vs.map((v) => its[v.to])), many: vs.length > 1 });
     const fall = part(downs), rise = part(ups);
     return { chord: chordOf(start), pole: chordOf(pole), oct, strip: { tris, lines, notes: [...notes.values()], arrows },
       say: t("H: {chord} to {pole} keeps no note; {falls}, {rises}. Together the two chords are the six notes of this cycle.", {
@@ -1284,12 +1285,12 @@ TheoryPages.run(function (g) {
       flip: k < len ? (k % 2 ? y : x) : null }));
     const corners = [...Array(len + 3).keys()].map((k) => Theory.leaving(at(k), at(k + 1))[0]);
     const say = chords.map((c, k) => {
-      if (k === 0) return `${c.name}: ${Theory.chordNotes(c.root, c.min ? "min" : "maj").map((p) => names[p]).join(", ")}.`;
-      const a = at(k - 1), b = at(k), from = Theory.leaving(a, b)[0], to = Theory.leaving(b, a)[0];
+      if (k === 0) return `${c.name}: ${Theory.chordNotes(...loop[0]).map((p) => Theory.triadNames(loop[0], names)[p]).join(", ")}.`;
+      const a = at(k - 1), b = at(k), own = Theory.triadNames(a, names), its = Theory.triadNames(b, names), from = Theory.leaving(a, b)[0], to = Theory.leaving(b, a)[0];
       const d = Theory.between(from, to), up = d <= Theory.N / 2, size = up ? d : Theory.N - d;
       const how = size === 1 ? "a half step" : size === 2 ? "a whole step" : size + " half steps";
-      const kept = Theory.held(a, b).map((p) => names[p]), words = { flip: chords[k - 1].flip, from: chords[k - 1].name, to: c.name,
-        kept: t("{a} and {b}", { a: kept.slice(0, -1).join(", "), b: kept[kept.length - 1] }), note: names[from], goes: names[to],
+      const kept = Theory.held(a, b).map((p) => own[p]), words = { flip: chords[k - 1].flip, from: chords[k - 1].name, to: c.name,
+        kept: t("{a} and {b}", { a: kept.slice(0, -1).join(", "), b: kept[kept.length - 1] }), note: own[from], goes: its[to],
         how: { "a half step": t("a half step"), "a whole step": t("a whole step") }[how] || t("{n} half steps", { n: size }) };
       return (up ? t("{flip}: {from} to {to} keeps {kept}; {note} moves up {how} to {goes}.", words)
         : t("{flip}: {from} to {to} keeps {kept}; {note} moves down {how} to {goes}.", words)) +
@@ -1416,7 +1417,7 @@ TheoryPages.run(function (g) {
     });
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.danceNeighbours(cur);
-    const notes = Theory.chordNotes(cur[0], cur[1]).map((p) => names[p]).join(", ");
+    const notes = Theory.chordNotes(cur[0], cur[1]).map((p) => Theory.triadNames(cur, names)[p]).join(", ");
     let say = t("{chord}: {notes}. One half step away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(prev, cur)) {
@@ -1567,7 +1568,8 @@ TheoryPages.run(function (g) {
     });
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.octaNeighbours(cur);
-    const notes = Theory.octaNotes(cur).map((p) => names[p]).join(", ");
+    const own = Theory.toneNames([cur[0], cur[1] === "dim7" ? "dim7" : Theory.TABLES.quality[cur[1]]], names, (cur[1] === "dim7" ? dims : names)[cur[0]]);
+    const notes = Theory.octaNotes(cur).map((p) => own[p]).join(", ");
     let say = t("{chord}: {notes}. One line away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(cur, prev)) {
@@ -1765,7 +1767,7 @@ TheoryPages.run(function (g) {
     return { chord: chordOf(start), far: chordOf(far), cycle, flat, strip: { tris, lines, notes, arrows },
       say: t("{chord} and {far}, the far chord of the cycle, four flips either way: every note a tritone, across its own square ({pairs}). The cycle: {cycle}.", {
         chord: label(start), far: label(far), cycle: cycle.map((c) => c.name).join(", "),
-        pairs: Theory.chordNotes(...start).map((x) => t("{from} to {to}", { from: names[x], to: names[across(x)] })).join(", ") }) };
+        pairs: Theory.chordNotes(...start).map((x) => t("{from} to {to}", { from: Theory.triadNames(start, names)[x], to: Theory.triadNames(far, names)[across(x)] })).join(", ") }) };
   }
   // The same antiprism as a solid (the "solid" view of figure 2h). prismSolid: the chord `chosen` and the far chord, the
   // eight notes and ten faces from theory.js, the corners placed in space and turned. The places are drawing, not
@@ -2274,7 +2276,7 @@ TheoryPages.run(function (g) {
     // the table: each chord and twin with its numeral (the loop's in the key, the twin's from the home chord's twin), a
     // mark when it is borrowed, how many steps darker or brighter; the row sounding lit on its side
     const cell = (c, on, twin) => `<td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.name} <span class="num">${c.numeral}</span>` +
-      (c.borrowed !== 0 ? `<small class="mi-bor">${borrowWord(c.borrowed)}</small>` : "") + `</td><td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.notes.map((x) => names[x]).join(" ")}</td>`;
+      (c.borrowed !== 0 ? `<small class="mi-bor">${borrowWord(c.borrowed)}</small>` : "") + `</td><td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.notes.map((x) => Theory.triadNames([c.root, c.min ? "min" : "maj"], names)[x]).join(" ")}</td>`;
     const [tr, tm] = f.mode.twin;
     document.getElementById("mi-table").innerHTML = `<tr><th></th><th>${GuideSite.t("Chord")}</th><th>${GuideSite.t("Notes")}</th><th></th>` +
       `<th>${GuideSite.t("Twin <small>in {note} {mode}</small>", { note: names[tr], mode: modeWord(tm, true) })}</th><th>${GuideSite.t("Notes")}</th></tr>` +
@@ -2716,7 +2718,7 @@ TheoryPages.run(function (g) {
     const chords = loop.map((c) => ({ root: c[0], min: c[1] === "min", name: label(c) }));
     const stretches = loop.map((c, i) => Theory.keyStretch(loop, i));
     const say = loop.map((c, i) => {
-      if (i === 0) return t("{chord}: {notes}, the home chord: the tour starts here.", { chord: chords[0].name, notes: Theory.chordNotes(...c).map((p) => names[p]).join(", ") });
+      if (i === 0) return t("{chord}: {notes}, the home chord: the tour starts here.", { chord: chords[0].name, notes: Theory.chordNotes(...c).map((p) => Theory.triadNames(c, names)[p]).join(", ") });
       let s = t("{move}: {from} to {to} {words}.", { move: moves[i - 1], from: chords[i - 1].name, to: chords[i].name, words: noteMoves(loop[i - 1], c, names).words });
       if (stretches[i]) {   // spelled in that key (A♭ major, not G♯, from A minor)
         const [first, key] = stretches[i], own = Theory.NAMES.major[key], stretch = loop.slice(first, i + 1);
@@ -2949,7 +2951,7 @@ TheoryPages.run(function (g) {
       keep = keep === 3 ? 2 : 3;
     }
     const by3 = flips[0], move = by3.moves[0], twos = tets.filter((x) => x.role === "two").map((x) => x.name);
-    const words = { chord: label(on), other: label(by3.chord), from: names[move.from], to: names[move.to],
+    const words = { chord: label(on), other: label(by3.chord), from: Theory.toneNames(on, names)[move.from], to: Theory.toneNames(by3.chord, names)[move.to],
       n: twos.length, twos: twos.length < 2 ? twos.join("") : t("{a} and {b}", { a: twos.slice(0, -1).join(", "), b: twos[twos.length - 1] }) };
     const goes = move.up ? t("{from} goes up a whole step to {to}", words) : t("{from} goes down a whole step to {to}", words);
     const say = (inBlock(by3.chord)

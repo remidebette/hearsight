@@ -233,6 +233,7 @@ function treeMusic(T) {
   const nameOf = (key, c) => { const ns = namesOf(key, c); return T.shapeName([c.root, c.q], ns) + (c.bass === null ? "" : "/" + ns[c.bass]); };
   // A chord's numeral in the key: theory.js's for the shapes it lists, else its root's degree and its quality
   const numeralOf = (key, c) => (T.SHAPES.includes(c.q) ? T.keyChord([c.root, c.q], key.tonic, key.mode).numeral
+    : c.q === "5" ? T.countWord(T.between(key.tonic, c.root), "open")   // IV5, as the sketchpad says it
     : T.degree(c.root, key.tonic, key.scale) + ` (${c.q})`);
   const panelChord = (key, c) => ({ name: nameOf(key, c), root: c.root, pcs: notesOf(c), notes: midisOf(c) });
   const seconds = (st, c) => (c.bars * st.meter * 60) / st.tempo;
