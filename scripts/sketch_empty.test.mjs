@@ -87,6 +87,11 @@ describe("an empty sketch (sketch.html)", () => {
     away.querySelector("[data-keep]").click();
     expect(line()).toBe("C major: Em7 A7 Dm7 G7");
     expect($("#sk-start").hidden).toBe(true);
+    $("#sk-clear").click();
+    const passing = all("#sk-examples li").find((li) => /diminished/.test(li.textContent));
+    expect(passing.querySelector(".chips").textContent).toBe("CIC♯°7♯i°7Dm7ii7G7V7");
+    passing.querySelector("[data-keep]").click();
+    expect(line()).toBe("C major: C C♯°7 Dm7 G7");
   });
 
   it("removes down to the last chord, a loop playing stopped with it", () => {

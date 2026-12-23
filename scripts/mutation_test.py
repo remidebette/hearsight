@@ -3144,6 +3144,7 @@ MUTANTS = [
     ("docs/sketch.html", "(x) => x.st && x.st.chords.length)", "(x) => x.st)", "the sketchpad's joins read an empty section"),
     ("docs/sketch.html", "(st.chords.length ? st.sel + 1 : 0)", "st.sel + 1", "the empty sketch: a first chord put at a second place, so not at all"),
     ("docs/sketch.html", "      if (!cs.length) { stop(); return; }", "      if (!cs.length) return;", "the sketchpad's loop still said to play once its last chord is out"),
+    ("docs/sketch_music.js", '[T.TABLES.fifth, "7"]] };', '[T.TABLES.fifth, ""]] };', "the empty sketch: the passing diminished loop closed by a plain V"),
 ]
 
 

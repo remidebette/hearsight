@@ -576,6 +576,12 @@ fr: {from} descend d’un demi-ton vers {to}, puis vers {last}
 js: {from} falls a half step to {to}
 fr: {from} descend d’un demi-ton vers {to}
 
+js: a passing diminished chord
+fr: un accord diminué de passage
+
+js: The tab Jazz, figure J1, and the tab Moves that work, "The passing diminished"; the V7 that brings it round is our choice.
+fr: L’onglet Jazz, figure J1, et l’onglet Enchaînements clés, « Le diminué de passage » ; le V7 qui ramène au début est notre choix.
+
 js: Loop {chords} four times round.
 fr: Joue {chords} en boucle, quatre fois de suite.
 

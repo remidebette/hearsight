@@ -1063,6 +1063,7 @@ def check_edits(got) -> tuple[list[str], int]:
 
 def check_none(got: dict) -> tuple[list[str], int]:
     bad, n, named = [], 0, {x.name: x for x in schemas.SCHEMAS}
+    passing = next(x for x in shapes.PROGRESSIONS if x.name == "I ♯i°7 ii7")
     triads_of = {"maj": "", "min": "m", "dim": "dim"}
     for e in got["none"]:
         tonic, minor = pc(e["tonic"]), e["minor"]
@@ -1076,14 +1077,18 @@ def check_none(got: dict) -> tuple[list[str], int]:
                 if not {up(up(tonic, d), t) for t in moves.tones(q)} <= {*scale, *added}:
                     outside[int(up(tonic, d)), q] += 1
         counts = [outside[c[0], c[1]] for c in e["others"]]
-        examples = [(named[x["name"]], x["chords"], x["home"]) for x in e["examples"]]
+        # in major the last one is Jazz's passing diminished seventh, a V7 after it
+        last = [] if minor else e["examples"][-1:]
+        examples = [(named[x["name"]], x["chords"], x["home"]) for x in e["examples"][:len(e["examples"]) - len(last)]]
         checks = {
             "no chord left, drawn or heard": [e[k] for k in ("chords", "sel", "again", "path", "drawn", "near")] == [[], 0, None, [], [], []],
             "kept and read back": e["kept"] == {"tonic": e["tonic"], "minor": minor, "tempo": got["start"]["tempo"], "chords": []},
             "the key's chords": e["own"] == own,
             "the chords outside": sorted((c[0], c[1]) for c in e["others"]) == sorted(outside),
             "the most played first": counts == sorted(counts, reverse=True),
-            "five loops of this home": len({x.name for x, _, _ in examples}) == 5 and all(x.loop and x.minor == minor for x, _, _ in examples),
+            "the passing diminished": [(x["chords"], x["home"]) for x in last]
+                == ([] if minor else [([[int(up(tonic, d)), q, None, 1] for d, q in (*passing.chords, (7, "7"))], 0)]),
+            "six loops, of this home": len({x.name for x, _, _ in examples}) + len(last) == 6 and all(x.loop and x.minor == minor for x, _, _ in examples),
             "their chords": all(cs == [[int(up(tonic, d)), q, None, 1] for d, q in x.chords] for x, cs, _ in examples),
             "where home comes": [h for _, _, h in examples] == [next((i for i, (d, _) in enumerate(x.chords) if not d), -1) for x, _, _ in examples],
             "a loop that begins away from home": any(h for _, _, h in examples),

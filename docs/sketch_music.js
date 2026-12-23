@@ -891,13 +891,18 @@ function sketchMusic(T) {
         .filter((x) => shade(st, x.c) !== 0).sort((a, b) => b.n - a.n).map((x) => x.c) };
   }
   // A few loops for whoever has no idea yet, by their names in Theory.SCHEMAS (which ones, and their order, are our choice: a
-  // style each, some that begin away from home, one that never goes there): {name, styles, source, numerals, chords, home:
+  // style each, some that begin away from home, one that never goes there), then, in major, one with a diminished chord, which no
+  // stock progression here holds: Jazz's I ♯i°7 ii7 (shapes.PROGRESSIONS), our V7 after it to bring it round: {name, styles, source, numerals, chords, home:
   // the place of the home chord, -1 when it is not played}
   const EXAMPLES = { major: ["double plagal", "three-chord loop, backwards", "doo-wop", "hopscotch", "two two-fives"],
-    minor: ["Aeolian shuttle", "Dorian shuttle", "singer/songwriter in minor", "hopscotch in minor", "dominants into i and ♭VI"] };
+    minor: ["Aeolian shuttle", "Dorian shuttle", "singer/songwriter in minor", "hopscotch in minor", "dominants into i and ♭VI", "ii-V-i in minor"] };
+  const PASSING = "I ♯i°7 ii7";
   function examples(st) {
-    return EXAMPLES[modeOf(st)].map((name) => {
-      const { styles, source, numerals, chords } = T.SCHEMAS.find((s) => s.name === name);
+    const passing = { name: t("a passing diminished chord"), styles: ["jazz"], numerals: `${PASSING} V7`,
+      source: t("The tab Jazz, figure J1, and the tab Moves that work, \"The passing diminished\"; the V7 that brings it round is our choice."),
+      chords: [...T.PROGRESSIONS.find((p) => p.name === PASSING).chords, [T.TABLES.fifth, "7"]] };
+    return [...EXAMPLES[modeOf(st)].map((name) => T.SCHEMAS.find((s) => s.name === name)), ...(st.minor ? [] : [passing])].map((x) => {
+      const { name, styles, source, numerals, chords } = x;
       return { name, styles, source, numerals, chords: chords.map(([d, q]) => chord(T.up(st.tonic, d), q)), home: chords.findIndex(([d]) => d === 0) };
     });
   }

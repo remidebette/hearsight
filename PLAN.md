@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1231 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1232 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1231 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1232 mistakes
   takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1552,7 +1552,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1231 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1232 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1677,7 +1677,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1231 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1232 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1688,7 +1688,7 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then each Feel, with one chord two bars long. Do the voices of Voice-led stay close, without a
    jump at the return to C? Does Comp keep its rhythm through the long chord? Then Eighths (does it drive?), Backbeat (does the chord answer the bass?), and
    Shuffle on the basic twelve-bar form at 60, 90 and 140: does it swing, or limp when it is fast?
-1. **Sketchpad, Start empty** (key of C): Hear the five loops. In Em7 A7 Dm7 G7 (iii7 VI7 ii7 V7), is C still felt as home though it is never
+1. **Sketchpad, Start empty** (key of C): Hear the six loops. In C C♯°7 Dm7 G7 (I ♯i°7 ii7 V7), does the bass pull up by half steps, C (1) C♯ (♯1) D (2)? In Em7 A7 Dm7 G7 (iii7 VI7 ii7 V7), is C still felt as home though it is never
    played? Then begin with F (IV), and Keep what songs play next until you want to stop: which chord feels like home?
 1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
    Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
@@ -2449,10 +2449,11 @@ chord that the waiting rules do not read (a sus chord) emptied What waits.
 **Start empty** (from the user: nothing at all to begin with, since a loop in C need not play C; and a few examples for whoever has no
 idea). The button takes every chord out and keeps the key; Undo brings them back. The page then offers a first chord, heard before
 it is put in: the key's triads (`modes.key_triads`), then those from outside it that the stock progressions on such a home play
-(`schemas.SCHEMAS`), in the most of them first: B♭ (♭VII) in C, D (IV) in A minor. Or a loop: five stock progressions, a style
-each, some that begin away from home, and in major one that never goes there (Em7 A7 Dm7 G7, iii7 VI7 ii7 V7). Which five, and their order,
-are our choice. The first chord in, What to try opens on where songs go next. The parts that read a loop are hidden until there are
-two chords. Not yet there: the songs' own first chords, not counted. **Not yet heard**: the first chords and the five loops.
+(`schemas.SCHEMAS`), in the most of them first: B♭ (♭VII) in C, D (IV) in A minor. Or a loop: stock progressions, a style
+each, some that begin away from home, and in major one that never goes there (Em7 A7 Dm7 G7, iii7 VI7 ii7 V7), then one with a
+passing diminished seventh (C C♯°7 Dm7 G7, I ♯i°7 ii7 V7: Jazz's figure J1, our V7 after it), which no stock progression here holds. Six in
+each; which, and their order, are our choice. The first chord in, What to try opens on where songs go next. The parts that read a loop are hidden until there are
+two chords. Not yet there: the songs' own first chords, not counted. **Not yet heard**: the first chords and the loops.
 
 **Tried on real progressions.** `scripts/sketch_songs.py` types the private songs' sections into the page's logic and reads
 What to try at every chord inside them: does another song go where the page points, and more often than to any chord of the
