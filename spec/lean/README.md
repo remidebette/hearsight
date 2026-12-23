@@ -1,6 +1,6 @@
 # MusicSpec: the finite music theory, stated and proved in Lean
 
-A small Lean 4 project (core Lean 4.36, no Mathlib, no dependencies) that states the music theory the
+A small Lean 4 project (core Lean 4.37, no Mathlib, no dependencies) that states the music theory the
 Python code relies on and proves it, plus an executable that writes the spec's answers as tables so
 the Python can be compared with it on every input. The theorems in plain words, with what is only tested
 and the mathematics behind them, are on the theory guide's page of proofs, `docs/proofs.html`.
@@ -170,7 +170,7 @@ compared through `Pads.lean`).
 ## Build
 
 Lean through elan (`winget install Lean.Elan`): it reads the `lean-toolchain` here, fetches that version the first
-time (4.36.0, about 3 GB on disk) and runs it, so the version only moves when that file does. A Lean installed
+time (4.37.0, about 3 GB on disk) and runs it, so the version only moves when that file does. A Lean installed
 by itself (`winget install Lean.Lean`) works too, at whatever version it has: a newer one can change the axioms
 some proofs list, and `spec_test.py` then says so. Then from this folder:
 
