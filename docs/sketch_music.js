@@ -524,7 +524,7 @@ function sketchMusic(T) {
   const climbOf = (y, x, key, cl) => {
     const c = T.waitClimb(y, x, key, cl), said = (p) => T.placeName(p), num = (p) => T.placeDegree(p - key.tonic);
     const v = c && { from: `${said(c.note)} (${num(c.note)})`, to: `${said(c.root)} (${num(c.root)})` };
-    return v && { from: said(c.note), to: said(c.root), degrees: [num(c.note), num(c.root)], home: c.home, words: c.outside
+    return v && { from: said(c.note), to: said(c.root), degrees: [num(c.note), num(c.root)], home: c.home, outside: c.outside, words: c.outside
       ? (c.home ? t("{from}, outside the key, climbs a half step to {to}, home", v) : t("{from}, outside the key, climbs a half step to {to}", v))
       : c.home ? t("{from} climbs a half step to {to}, home", v) : t("{from} climbs a half step to {to}", v) };
   };
@@ -744,6 +744,42 @@ function sketchMusic(T) {
     }
     return out;
   }
+  // ---- colour your loop: one chord from outside the key at a time, on the loop as it is, each {id, label, numerals, near, home,
+  // words, chords, sel}; `chords` is the whole loop with the colour in it, `sel` the colour's place, `near` the chord it goes with
+  //   "iv"        a major key's IV, then the minor iv (Theory.VARIATION_RULES, "mode mixture"), after the first IV not followed by
+  //               it; a loop that starts on I and has no IV gets both at its end, on the way back (the schema "plagal sigh")
+  //   "dominant"  the applied V7 of a chord (the rule "applied V7") whose climbing note is outside the key (climbOf), before the
+  //               chord, at the loop's end for its first chord; only for a chord whose triad is the key's (so no dominant of a
+  //               colour, without end), and not where a chord that climbs there already stands
+  // Each colour once, at its first place; an added chord lasts a bar, as elsewhere here
+  const START_LOOP = "I vi ii V";
+  function colourLoop(st) {
+    const key = keyOf(st), wk = waitKey(st), cl = clockOf(12), P = T.TABLES.waiting.places, n = st.chords.length, out = [], cs = st.chords;
+    const { chart, back } = chartOf(st), said = (place) => `${T.placeName(wk.tonic + place)} (${T.placeDegree(place)})`;
+    const put = (id, at, added, near, home, words) => {
+      const label = added.map((c) => nameOf(key, c)).join(" ");
+      if (n + added.length > MAX || out.some((x) => x.label === label)) return;
+      out.push({ id, label, numerals: numeralsOf(key, added), near: withNumeral(key, near), home, words, chords: [...cs.slice(0, at), ...added, ...cs.slice(at)], sel: at + added.length - 1 });
+    };
+    const own = (c) => { const k = triadIn(c.q); return !!k && shade(st, chord(c.root, T.TABLES.quality[k])) === 0; };
+    const is = (c, root, family) => c.root === root && T.thirdFamily(c.q) === family;
+    if (!st.minor) {
+      const root = T.up(st.tonic, -T.TABLES.fifth), minor = chord(root, "m"), v = { from: said(P.fourth + P["major third"]), to: said(P["flat six"]), last: said(P.fifth) };
+      const at = cs.findIndex((c, i) => is(c, root, "maj") && !is(cs[(i + 1) % n], root, "min")), next = at < 0 ? cs[0] : cs[(at + 1) % n];
+      const words = notesOf(next).includes(T.up(st.tonic, T.TABLES.fifth)) ? t("{from} falls a half step to {to}, then to {last}", v) : t("{from} falls a half step to {to}", v);
+      if (at >= 0) put("iv", at + 1, [minor], cs[at], false, words);
+      else if (is(cs[0], st.tonic, "maj") && !cs.some((c) => c.root === root)) put("iv", n, [chord(root, ""), minor], cs[0], true, words);
+    }
+    for (const o of T.variationOptions(chart, st.minor, true).filter((x) => x.rule === "applied-v7")) {
+      const added = back(o.gives[0]), y = waitChord(key, added), x = waitChord(key, cs[o.at]), before = waitChord(key, cs[(o.at + n - 1) % n]);
+      const climb = y && x && climbOf(y, x, wk, cl);
+      if (climb && climb.outside && own(cs[o.at]) && !(before && climbOf(before, x, wk, cl))) put("dominant", o.at || n, [added], cs[o.at], !o.at, climb.words);
+    }
+    return out;
+  }
+  // A loop to start from, on the key's home note in a major key, else null
+  const startLoop = (st) => (st.minor ? null : START_LOOP.split(" ").map((r) => T.keyChords(st.tonic, keyOf(st).scale, []).find(([root, kind]) => T.numeral(root, kind, st.tonic) === r))
+    .map(([root, kind]) => chord(root, T.TABLES.quality[kind])));
   // ---- two sections, one played after the other: what changes and how the first leads into the second
   //   steps    half steps from the first home note up to the second
   //   notes    how many of the seven notes of the first key the second keeps (Theory.sharedNotes)
@@ -843,6 +879,6 @@ function sketchMusic(T) {
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
-    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
+    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, START_LOOP, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

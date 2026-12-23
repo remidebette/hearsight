@@ -567,6 +567,12 @@ fr: {from} quitte la tonique, {to} prépare le retour
 js: {from} prepares the way back, {to} pulls home
 fr: {from} prépare le retour, {to} appelle la tonique
 
+js: {from} falls a half step to {to}, then to {last}
+fr: {from} descend d’un demi-ton vers {to}, puis vers {last}
+
+js: {from} falls a half step to {to}
+fr: {from} descend d’un demi-ton vers {to}
+
 js: Loop {chords} four times round.
 fr: Joue {chords} en boucle, quatre fois de suite.
 

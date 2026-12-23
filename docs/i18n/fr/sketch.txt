@@ -12,6 +12,9 @@ fr: <a href="#type">Taper des accords</a>
 en: <a href="#try">What to try</a>
 fr: <a href="#try">À essayer</a>
 
+en: <a href="#colour">Colour your loop</a>
+fr: <a href="#colour">Colorer ta boucle</a>
+
 en: <a href="#inside">Inside the chords</a>
 fr: <a href="#inside">Dans les accords</a>
 
@@ -146,6 +149,15 @@ fr: Ce que tu veux changer
 
 en: <b class="cap">Try</b> pick what you want, then <strong>Hear</strong> a change and <strong>Keep</strong> it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> whether the change does what its button says: darker, brighter, closer to home?
 fr: <b class="cap">Essaie</b> choisis ce que tu veux, puis <strong>Écouter</strong> un changement et <strong>Garder</strong> celui qui te plaît (Annuler revient en arrière).<br><b class="cap cap-ear">Écoute</b> si le changement tient la promesse de son bouton : plus sombre, plus clair, plus près de chez toi ?
+
+en: Colour your loop
+fr: Colorer ta boucle
+
+en: One chord from outside the key at a time: hear your loop plain, then with each colour. Keep one, and the list starts again from there.
+fr: Un accord hors de la tonalité à la fois : écoute ta boucle telle quelle, puis avec chaque couleur. Garde-en une, et la liste repart de là.
+
+en: <b class="cap">Try</b> <strong>Hear</strong> your loop, then <strong>Hear</strong> it with one colour. <strong>Keep</strong> the colour, or go to the next one (Undo reverts).<br><b class="cap cap-ear">Listen for</b> the note from outside the key, and the half step it moves by.
+fr: <b class="cap">Essaie</b> <strong>Écouter</strong> ta boucle, puis <strong>Écouter</strong> la même avec une couleur. <strong>Garder</strong> la couleur, ou passe à la suivante (Annuler revient en arrière).<br><b class="cap cap-ear">Écoute</b> la note hors de la tonalité, et le demi-ton par lequel elle bouge.
 
 en: Inside the chords
 fr: Dans les accords
@@ -720,6 +732,36 @@ fr: puis {w} en attente
 js: {rule}: {words}
 fr: {rule} : {words}
 
+js: Hear
+fr: Écouter
+
+js: Keep
+fr: Garder
+
+js: Your loop as it is
+fr: Ta boucle telle quelle
+
+js: on the way back to {chord}
+fr: au retour vers {chord}
+
+js: after {chord}
+fr: après {chord}
+
+js: before {chord}
+fr: avant {chord}
+
+js: No colour left to add here.
+fr: Plus de couleur à ajouter ici.
+
+js: Or start from {loop}, as a new section
+fr: Ou partir de {loop}, dans une nouvelle section
+
+js: The dominant before a chord: Open Music Theory, version 2, "Embellishing Chords", p. 552. The minor iv after IV: the same book, "Substitutions", pp. 557-558, and p. 609. Which colours are listed, and the order, are our choice.
+fr: La dominante avant un accord : Open Music Theory, version 2, « Embellishing Chords », p. 552. Le iv mineur après IV : le même livre, « Substitutions », p. 557-558, et p. 609. Les couleurs données, et leur ordre, sont notre choix.
+
+js: kept {change}
+fr: gardé : {change}
+
 js: From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).
 fr: Depuis {chord}, accord {n} de ta boucle (choisis un autre accord pour partir de celui-là).
 
@@ -738,20 +780,11 @@ fr: Ta boucle va déjà où va l’une d’elles : {chord}.
 js: No stock progression here goes on from {chord}.
 fr: Aucune progression courante d’ici ne continue après {chord}.
 
-js: Hear
-fr: Écouter
-
-js: Keep
-fr: Garder
-
 js: Fewer
 fr: Moins
 
 js: More: the {n} others
 fr: En détail : les {n} autres
-
-js: kept {change}
-fr: gardé : {change}
 
 js: stays
 fr: reste

@@ -195,6 +195,7 @@ try {
     <li><a href="#sk-fig">Your loop</a></li>
     <li><a href="#type">Type chords</a></li>
     <li><a href="#try">What to try</a></li>
+    <li><a href="#colour">Colour your loop</a></li>
     <li><a href="#inside">Inside the chords</a></li>
     <li><a href="#section">Another section</a></li>
     <li><a href="#moves">Between the chords</a></li>
@@ -253,6 +254,13 @@ try {
 <div class="sk-wants" id="sk-wants" role="group" aria-label="What you want from the change"></div>
 <div class="sk-tries" id="sk-tries"></div>
 <figcaption class="try"><span><b class="cap">Try</b> pick what you want, then <strong>Hear</strong> a change and <strong>Keep</strong> it (Undo reverts).<br><b class="cap cap-ear">Listen for</b> whether the change does what its button says: darker, brighter, closer to home?</span> <span class="unheard">not yet heard</span></figcaption>
+</figure>
+
+<h2 id="colour">Colour your loop</h2>
+<p>One chord from outside the key at a time: hear your loop plain, then with each colour. Keep one, and the list starts again from there.</p>
+<figure id="colour-fig">
+<div class="sk-tries" id="sk-colours"></div>
+<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> your loop, then <strong>Hear</strong> it with one colour. <strong>Keep</strong> the colour, or go to the next one (Undo reverts).<br><b class="cap cap-ear">Listen for</b> the note from outside the key, and the half step it moves by.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="inside">Inside the chords</h2>
@@ -898,6 +906,25 @@ TheoryPages.run(function (g) {
     }
   }
   const chip = (k, c, j, back) => `<span class="chip${back ? " back" : ""}" data-chord="${esc(S.chordId(c))}" data-j="${j}">${esc(S.nameOf(k, c))}<small>${esc(S.numeralOf(k, c))}</small></span>`;
+  // Colour your loop (S.colourLoop): the loop as it is, then with one colour at a time; Hear plays the whole loop each time
+  function renderColours() {
+    const k = key(), items = S.colourLoop(st), first = S.startLoop(st), own = st.chords.map(S.chordId);
+    const plain = first && first.every((c, i) => own[i] === S.chordId(c)) && own.length === first.length;
+    const row = (i, words, chords, lit, keep) => `<li><span class="txt">${words}</span><span class="chips" aria-hidden="true">${chords.map((c, j) => chip(k, c, j, !lit(j))).join("")}</span>`
+      + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button>${keep ? ` <button type="button" data-keep="${i - 1}">${esc(GuideSite.t("Keep"))}</button>` : ""}</span></li>`;
+    $("sk-colours").innerHTML = "<ul>" + row(0, `<b>${esc(GuideSite.t("Your loop as it is"))}</b>`, st.chords, () => true, false)
+      + items.map((it, i) => row(i + 1, `<b>${esc(it.label)}</b> <span class="deg">${esc(it.numerals)}</span> · ${esc(it.home ? GuideSite.t("on the way back to {chord}", { chord: it.near }) : it.id === "iv" ? GuideSite.t("after {chord}", { chord: it.near }) : GuideSite.t("before {chord}", { chord: it.near }))} · ${esc(it.words)}`,
+        it.chords, (j) => j <= it.sel && j > it.sel - (it.chords.length - own.length), true)).join("") + "</ul>"
+      + (items.length ? "" : `<p class="none">${esc(GuideSite.t("No colour left to add here."))}</p>`)
+      + (first && !plain ? `<p><button type="button" class="minibtn" id="sk-colour-start"${sections.length >= SEC_NAMES.length ? " disabled" : ""}>${esc(GuideSite.t("Or start from {loop}, as a new section", { loop: S.START_LOOP }))}</button></p>` : "")
+      + `<p class="howto">${src(GuideSite.t("The dominant before a chord: Open Music Theory, version 2, \"Embellishing Chords\", p. 552. The minor iv after IV: the same book, \"Substitutions\", pp. 557-558, and p. 609. Which colours are listed, and the order, are our choice."))}</p>`;
+    hearRows($("sk-colours"), "hearcolour", (i) => (i ? items[i - 1].chords : st.chords));
+    for (const b of $("sk-colours").querySelectorAll("[data-keep]")) b.addEventListener("click", () => {
+      const it = items[+b.dataset.keep];
+      apply(S.edits.chords(st, it.chords, it.sel), GuideSite.t("kept {change}", { change: it.label }));
+    });
+    $("sk-colour-start")?.addEventListener("click", () => openSection({ tonic: st.tonic, minor: st.minor, tempo: st.tempo, chords: first, sel: 0 }));
+  }
   function renderTry() {
     const k = key(), c = st.chords[st.sel], groups = S.tries(st, wpop, wstyle), group = groups.find((x) => x.id === want) || groups[0];
     $("sk-try-from").textContent = GuideSite.t("From {chord}, chord {n} of your loop (tap another chord of the loop to try from it).", { chord: S.withNumeral(k, c), n: st.sel + 1 });
@@ -1291,7 +1318,7 @@ TheoryPages.run(function (g) {
     stopIfChanged();
     $("sk-tempo").value = String(st.tempo);
     renderSections();
-    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderInside(); renderOther(); renderJoins(); renderReadings(); renderWaits(); renderEar();
+    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderColours(); renderInside(); renderOther(); renderJoins(); renderReadings(); renderWaits(); renderEar();
     $("sk-export").value = S.line(st);
     saveSections();
   }

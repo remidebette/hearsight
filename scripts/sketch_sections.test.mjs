@@ -4,7 +4,7 @@
 // until it is edited, and not opened twice by a reload; Undo within a section only; a section removed brought back.
 // What the music logic gives (sketchMusic) is checked against the Python by scripts/sketch_page_test.py.
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as Theory from "../hearsight/webui/theory.js";
 import { openPage } from "./guide_page.mjs";
 
@@ -145,6 +145,36 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     section(0);
     all("#os-list li").find((x) => /flat-side chorus/.test(x.textContent)).querySelector("[data-open]").click();
     expect(rows()).toHaveLength(2);
+  });
+
+  it("colours the loop one chord at a time, the list starting again once one is kept", () => {
+    open(link("G major: G Em Am D"));
+    const rows = () => all("#sk-colours li .txt").map((x) => x.textContent);
+    expect(rows()).toHaveLength(5);
+    expect(rows()[1]).toMatch(/C Cm IV iv · on the way back to G \(I\) · E \(6\) falls a half step to E♭ \(♭6\), then to D \(5\)/);
+    expect(rows()[2]).toMatch(/B7 III7 · before Em \(vi\) · D♯ \(♯5\), outside the key, climbs a half step to E \(6\)/);
+    $('#sk-colours [data-keep="1"]').click();
+    expect(line()).toBe("G major: G B7 Em Am D");
+    expect(rows().some((x) => /^B7/.test(x))).toBe(false);
+    undo();
+    expect(line()).toBe("G major: G Em Am D");
+    expect($("#sk-colour-start")).toBe(null);          // it is the loop to start from
+    type("G C");
+    for (let i = 0; i < 9 && $("#sk-colours [data-keep]"); i++) $("#sk-colours [data-keep]").click();
+    expect($("#sk-colours .none").textContent).toBe("No colour left to add here.");
+    $("#sk-colour-start").click();
+    expect(line()).toBe("G major: G Em Am D");
+    expect(names()).toEqual(["A", "B"]);
+  });
+
+  it("plays the loop as it is, then with the colour asked for", () => {
+    vi.useFakeTimers();
+    try {
+      const heard = open(link("G major: C G"));
+      const played = (i) => { heard.shown.length = 0; $(`#sk-colours [data-hear="${i}"]`).click(); vi.advanceTimersByTime(20000); return [...heard.shown]; };
+      expect(played(0)).toEqual(["C", "G"]);
+      expect(played(1)).toEqual(["C", "Cm", "G"]);
+    } finally { vi.useRealTimers(); }
   });
 
   it("reads the join from the section as it is after an edit", () => {

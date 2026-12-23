@@ -55,6 +55,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                the others read without it
                the reason a dominant goes there, the note that climbs a half step into the next chord (waiting.climb), named
                and in words, on the ring's steps and on what could come after
+  colours      colour your loop: the minor iv after IV and the applied dominants from outside the key, one at a time, each whole
+               loop, its words and place (variations.options, waiting.climb), and the loop to start from
   joins        how each section leads to the next: the notes the keys share, darker or brighter, the same degrees, the chords both
                play and the two chords at the join (modes.shared_notes, line_place and line_centre, waiting.climb), on 600 pairs
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
@@ -130,6 +132,7 @@ process.stdin.on("end", async () => {
       styled: ["", ...T.STYLES].map((s) => S.tries(st, false, s).find((g) => g.id === "songs")).map((g) => ({ there: g.there, pull: g.pull || null,
         items: g.items.map((i) => ({ label: i.label, sel: i.sel, chords: i.chords.map(row), schemas: i.schemas.map((x) => x.name),
           counted: [i.songs, i.among, i.played, i.degrees], numerals: i.numerals, pull: i.pull || null })) })),
+      colourLoop: S.colourLoop(st).map((x) => ({ ...x, chords: x.chords.map(row) })), startLoop: (S.startLoop(st) || []).map(row),
       sections: S.otherSections(st).map((x) => ({ ...x, chords: x.chords.map(row) })), forms: S.forms(st).map((f) => ({ ...f, chords: f.chords.map(row) })),
       names: S.keyOf(st).names, waitKey: S.waitKey(st), waitChords: st.chords.map((c) => S.waitChord(S.keyOf(st), c)),
       waits: S.CLOCKS.map((n) => [false, true].map((pop) => {
@@ -231,6 +234,7 @@ def make_cases(seed: int = 7, count: int = 300) -> list[dict]:
         (2, True, [(2, "m"), (10, ""), (5, ""), (0, "")]),
         (0, False, [(0, "maj7"), (9, "m7"), (2, "m7"), (7, "7")]),
         (4, False, [(4, ""), (4, "m")]),
+        (7, False, [(7, ""), (3, "dim"), (4, "m")]),                         # G D♯° Em: a chord that climbs to Em is there
         (0, False, [(0, ""), (0, ""), (0, ""), (0, "")]),                    # no move: no shape
         (7, False, [(7, ""), (2, ""), (4, "m"), (0, ""), (7, ""), (2, ""), (0, ""), (2, "")]),
     ]
@@ -676,7 +680,7 @@ def climb_words(c: waiting.Climb | None, key: waiting.Key) -> dict | None:
         return None
     note, root = waiting.name(c.note), waiting.name(c.root)
     below, on = waiting.degree(c.note - key.tonic), waiting.degree(c.root - key.tonic)
-    return {"from": note, "to": root, "degrees": [below, on], "home": c.home,
+    return {"from": note, "to": root, "degrees": [below, on], "home": c.home, "outside": c.outside,
             "words": f"{note} ({below}){', outside the key,' if c.outside else ''} climbs a half step to {root} ({on}){', home' if c.home else ''}"}
 
 
@@ -787,6 +791,51 @@ def check_tries(cases, got) -> tuple[list[str], int]:
                 if len(after) <= MAX and not rows:
                     bad.append(f"{where}: {it['chords']} after it ({kind}) is under no intention, {tid} expected")
     return bad, n
+
+
+def check_colours(cases, got) -> tuple[list[str], int]:
+    """Colour your loop: the minor iv after a major key's IV (both on the way back when a loop from I has no IV), then
+    the applied V7 of each chord of the key that a note from outside the key climbs to, each once, one bar, at its first place."""
+    bad = []
+    for case, g in zip(cases, got["cases"], strict=True):
+        cs, tonic, minor, names = case["chords"], pc(case["tonic"]), case["minor"], g["names"]
+        key, clock = waiting.Key(waiting.place_of_name(names[case["tonic"]]), "minor" if minor else "major"), waiting.CLOCKS[12]
+        read = lambda c: waiting.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])])  # noqa: B023, E731
+        climbs = lambda y, x: read(y) and read(x) and waiting.climb(read(y), read(x), key, clock)  # noqa: B023, E731
+        said = lambda place: f"{waiting.name(key.tonic + place)} ({waiting.degree(place)})"  # noqa: B023, E731
+        family = lambda c: schemas.third_family(c[1])  # noqa: E731
+        want: list = []
+
+        def put(kind, at, added, near, home, words):
+            label = " ".join(chord_name(c, names) for c in added)  # noqa: B023
+            if len(cs) + len(added) <= MAX and label not in [w["label"] for w in want]:  # noqa: B023
+                want.append({"id": kind, "label": label, "numerals": " ".join(numeral_of(c, case) for c in added),  # noqa: B023
+                             "near": f"{chord_name(near, names)} ({numeral_of(near, case)})", "home": home, "words": words,  # noqa: B023
+                             "chords": [*cs[:at], *added, *cs[at:]], "sel": at + len(added) - 1})  # noqa: B023
+        four = int(up(tonic, 5))
+        if not minor:
+            at = next((i for i, c in enumerate(cs) if c[0] == four and family(c) == "maj"
+                       and not ((d := cs[(i + 1) % len(cs)])[0] == four and family(d) == "min")), None)
+            after = cs[0] if at is None else cs[(at + 1) % len(cs)]
+            words = f"{said(3)} falls a half step to {said(-4)}" + (f", then to {said(1)}" if up(tonic, 7) in notes_of(after) else "")
+            if at is not None:
+                put("iv", at + 1, [[four, "m", None, 1]], cs[at], False, words)
+            elif cs[0][0] == int(tonic) and family(cs[0]) == "maj" and four not in [c[0] for c in cs]:
+                put("iv", len(cs), [[four, "", None, 1], [four, "m", None, 1]], cs[0], True, words)
+        home, chart = chart_of(case)
+        for o in variations.options(chart, minor, True):
+            if o.rule == "applied-v7":
+                added, x = [*in_key(home, o.gives[0]), 1], cs[o.at]
+                kind = next((k for k in ("maj", "min", "dim", "aug") if set(moves.tones(TRIAD_Q[k])) <= set(moves.tones(x[1]))), None)
+                own = kind is not None and shade(case, [x[0], TRIAD_Q[kind], None]) == 0
+                if own and (c := climbs(added, x)) and c.outside and not climbs(cs[o.at - 1], x):
+                    put("dominant", o.at or len(cs), [added], x, o.at == 0, climb_words(c, key)["words"])
+        if g["colourLoop"] != want:
+            bad.append(f"{g['line']}: colours {g['colourLoop']}, expected {want}")
+        start = [] if minor else [[int(up(tonic, d)), q, None, 1] for d, q in ((0, ""), (9, "m"), (2, "m"), (7, ""))]
+        if g["startLoop"] != start:
+            bad.append(f"{g['line']}: the loop to start from {g['startLoop']}")
+    return bad, 2 * len(cases)
 
 
 def check_joins(cases, got) -> tuple[list[str], int]:
@@ -1142,6 +1191,7 @@ def main():
             ("waits", check_waits(cases, got), " (what waits on 12, 19 and 31 notes: ring, home, piles, next chords, tuning)"),
             ("inside", check_inside(cases, got), " (guide tones, their moves, the notes the key adds)"),
             ("tries", check_tries(cases, got), " (the ladder, every suggestion under its intention)"),
+            ("colours", check_colours(cases, got), " (colour your loop, one chord at a time)"),
             ("joins", check_joins(cases, got), " (how each section leads to the next)"),
             ("sections", check_sections(cases, got), " (section pairs, near keys through a pivot, the blues forms)"),
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),

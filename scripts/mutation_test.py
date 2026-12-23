@@ -2911,6 +2911,12 @@ MUTANTS = [
     ("docs/sketch_music.js", "...(ends(st.chords, st.tonic) ? [] : [homeOf(st.tonic)]), ...loop", "homeOf(st.tonic), ...loop",
      "the sketchpad's section away plays the home chord twice"),
     ("docs/sketch.html", 'const home = back && sections.length', 'const home = false && sections.length', "the sketchpad's section away opens without the way home"),
+    # Colour your loop (the sketchpad's colourLoop)
+    ("docs/sketch_music.js", "if (climb && climb.outside && own", "if (climb && own", "the sketchpad's colours hold a dominant whose climbing note is in the key"),
+    ("docs/sketch_music.js", "&& own(cs[o.at]) && !(before", "&& !(before", "the sketchpad's colours go on without end, a dominant of each dominant"),
+    ("docs/sketch_music.js", '&& !(before && climbOf(before, x, wk, cl))) put("dominant"', ') put("dominant"', "the sketchpad's colours offer a dominant where one stands"),
+    ("docs/sketch_music.js", 'put("dominant", o.at || n, [added]', 'put("dominant", o.at, [added]', "the sketchpad's colour of the first chord moves the loop's start"),
+    ("docs/sketch.html", "(i ? items[i - 1].chords : st.chords)", "(i ? items[i - 1].chords : items[0].chords)", "the sketchpad's plain loop heard with a colour"),
     # How each section leads to the next (the sketchpad's joins)
     ("docs/sketch_music.js", "lean: !home ? null : further", "lean: further", "the sketchpad calls a section on another home note darker or brighter"),
     ("docs/sketch_music.js", "further = bn * ad - an * bd, place", "further = an * bd - bn * ad, place", "the sketchpad's darker section said brighter"),
