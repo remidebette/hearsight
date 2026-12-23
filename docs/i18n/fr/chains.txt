@@ -714,9 +714,6 @@ fr: H : de {chord} à {pole}, aucune note ne reste ; {falls}, {rises}. Ensembl
 js: {from} fall a half step to {to}
 fr: {from} descendent d’un demi-ton vers {to}
 
-js: {from} falls a half step to {to}
-fr: {from} descend d’un demi-ton vers {to}
-
 js: {from} rise a half step to {to}
 fr: {from} montent d’un demi-ton vers {to}
 
