@@ -60,6 +60,13 @@ chord in another colour (prolongs: the pile stays), a chord that opens a new ten
 both, and the shortest way home (`way_home`: chords each settled by the next, until the pile holds the tonic alone).
 These are choices of this program for the sketchpad, read from the rules above.
 
+Why a dominant goes there (`climb`): the reason in the words of the key. In the steps V/X and vii°/X the note a half step
+under x's root sounds in y (the third of a dominant, the root of a leading-tone chord) and climbs to it: G to C in C, B to C;
+D to G, F♯ to G. That a dominant goes home is the authentic cadence (Open Music Theory, version 2, "Introduction to Harmony,
+Cadences, and Phrase Endings", p. 378), and before another chord of the key a tonicization ("Tonicization", p. 447); that the
+note a half step below is what climbs is read here from the chords' notes. It says whether that note is outside the key's
+seven (F♯; a minor key's raised seventh too) and whether x is on the tonic.
+
 Limits: roots and families only (no inversions, no extensions, no bass); no melody, metre or modulation.
 """
 
@@ -139,10 +146,14 @@ def same_note(a: int, b: int, clock: Clock) -> bool:
     return clock.note(a) == clock.note(b)
 
 
+def _mode_notes(key: Key, clock: Clock) -> set[int]:
+    low = MODES[key.mode]
+    return {clock.note(key.tonic + p) for p in range(low, low + 7)}
+
+
 def in_mode(c: Chord, key: Key, clock: Clock) -> bool:
     """Every note of the chord's triad is a note of the key's mode."""
-    low = MODES[key.mode]
-    scale = {clock.note(key.tonic + p) for p in range(low, low + 7)}
+    scale = _mode_notes(key, clock)
     return all(clock.note(c.place + p) in scale for p in FAMILY_PLACES[c.family])
 
 
@@ -189,6 +200,28 @@ def dep(y: Chord, x: Chord, key: Key, clock: Clock, pop: bool = False) -> str | 
     if y.seventh == "maj7" and x.seventh == "maj7" and at(PLACES["major third"]):
         return "major-third keys"
     return None
+
+
+@dataclass(frozen=True)
+class Climb:
+    """A note climbing a half step to the next chord's root, both as places from C; whether the note is outside the key,
+    and whether the root is the tonic."""
+    note: int
+    root: int
+    outside: bool
+    home: bool
+
+
+CLIMBING = ("V/X", "vii°/X")
+
+
+def climb(y: Chord, x: Chord, key: Key, clock: Clock) -> Climb | None:
+    """The leading note of `x` that `y` holds, when `y` is its dominant or its leading-tone chord (the module
+    docstring), or None."""
+    if dep(y, x, key, clock) not in CLIMBING:
+        return None
+    note = x.place + PLACES["leading tone"]
+    return Climb(note, x.place, clock.note(note) not in _mode_notes(key, clock), is_tonic(x, key, clock))
 
 
 def pile(chords: list[Chord], key: Key, clock: Clock, pop: bool = False) -> list[list[Chord]]:

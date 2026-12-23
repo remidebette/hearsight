@@ -1940,6 +1940,8 @@ def snap_waiting():
     return {
         "waiting.dep": table([(y, x, k, cl, pop) for y in pool[::5] for x in pool[::3] for k in keys for cl in clocks
                               for pop in (False, True)], w.dep),
+        "waiting.climb": table([(y, x, k, cl) for y in pool[::5] for x in pool[::3] for k in keys for cl in clocks]
+                               + [(w.Chord(p + 1, "maj", "7"), w.Chord(p, "min"), k, cl) for p in range(-4, 5) for k in keys for cl in clocks], w.climb),
         "waiting.in_mode": table([(c, k, cl) for c in pool for k in keys for cl in clocks], w.in_mode),
         "waiting.pile": table([(p, k, cl, pop) for p in progs[:20] for k in keys[:2] for cl in clocks for pop in (False, True)], w.pile),
         "waiting.waiting": table([(p, k, cl) for p in progs for k in keys for cl in clocks], w.waiting),

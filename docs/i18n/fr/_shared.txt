@@ -549,6 +549,18 @@ fr: {from} devient {to}, {numeral}
 js: no shape read
 fr: aucune forme reconnue
 
+js: {from}, outside the key, climbs a half step to {to}, home
+fr: {from}, hors de la tonalité, monte d’un demi-ton vers {to}, la tonique
+
+js: {from}, outside the key, climbs a half step to {to}
+fr: {from}, hors de la tonalité, monte d’un demi-ton vers {to}
+
+js: {from} climbs a half step to {to}, home
+fr: {from} monte d’un demi-ton vers {to}, la tonique
+
+js: {from} climbs a half step to {to}
+fr: {from} monte d’un demi-ton vers {to}
+
 js: Loop {chords} four times round.
 fr: Joue {chords} en boucle, quatre fois de suite.
 

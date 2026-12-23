@@ -511,6 +511,14 @@ function sketchMusic(T) {
   // A step of the ring: "cadence" (into the tonic by V/X, vii°/X or a tritone substitute), "settles", "holds", "on"
   const stepKind = (why, next, key, cl) => (!why ? "on" : why === "prolongs" ? "holds"
     : T.TABLES.waiting.cadential.includes(why) && T.isTonic(next, key, cl) ? "cadence" : "settles");
+  // Why a dominant goes there, in the words of the key (Theory.waitClimb): the note that climbs a half step and the root it
+  // climbs to, named, `home` when the root is the tonic, and the words that say it; null for the other steps
+  const climbOf = (y, x, key, cl) => {
+    const c = T.waitClimb(y, x, key, cl), v = c && { from: T.placeName(c.note), to: T.placeName(c.root) };
+    return v && { ...v, home: c.home, words: c.outside
+      ? (c.home ? t("{from}, outside the key, climbs a half step to {to}, home", v) : t("{from}, outside the key, climbs a half step to {to}", v))
+      : c.home ? t("{from} climbs a half step to {to}, home", v) : t("{from} climbs a half step to {to}", v) };
+  };
   // A chord not read is left out and the rest read without it: `at`, the places of the chords read, each list following
   // them (a step goes to the next chord read); fewer than two read, only `unread` and `at`
   function waits(st, n = 12, pop = false) {
@@ -523,12 +531,14 @@ function sketchMusic(T) {
     const from = at.filter((i) => i <= st.sel).length - 1;
     const piles = T.waitPile(ws, wk, cl, pop), nx = from < 0 ? { resolve: [], prolong: [], tension: [], home: [] } : T.nextChords(piles[from], wk, cl, pop);
     const item = (it) => ({ chords: it.chords.map(fromWait), why: it.why, waits: it.waits });
+    // the first of two steps is the one an item's `why` names: from the last chord read, or between the two it adds
+    const because = (it) => ({ ...item(it), climb: climbOf(...[ws[from], ...it.chords].slice(-2), wk, cl) });
     return { key: wk, clock: n, unread, at, chords: ws, home, score,
-      steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl) })),
+      steps: ring.map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], wk, cl), climb: climbOf(ws[i], ws[(i + 1) % ws.length], wk, cl) })),
       homeSteps: T.waitRing(ws, home, cl, pop).map((why, i) => ({ why, kind: stepKind(why, ws[(i + 1) % ws.length], home, cl) })),
       piles: piles.map((p) => ({ chords: p.map((w) => T.placeName(w.place) + T.waitQuality(w)), waits: T.waitCount(p, wk, cl) })),
       ending: T.waitEnding(ws[ws.length - 2] || ws[0], ws[ws.length - 1], wk, cl),
-      next: { resolve: nx.resolve.map(item), prolong: nx.prolong.map(item), tension: nx.tension.map(item), home: nx.home.map(item) } };
+      next: { resolve: nx.resolve.map(because), prolong: nx.prolong.map(item), tension: nx.tension.map(because), home: nx.home.map(item) } };
   }
   // A key of the rules in words: "D major", "B♭ dorian" (Theory.placeName)
   const waitKeyName = (k) => T.placeName(k.tonic) + " " + k.mode;
@@ -587,7 +597,7 @@ function sketchMusic(T) {
   //   songs     after it: where songs go next (Theory.songsNext, on the chords up to it): what they play most, counted,
   //             and what the stock progressions of pop, rock, soul and blues play, of one style when one is given; always there, empty when none goes on from it. The
   //             chord the loop goes to already is not offered but named (`there`, with its `pull`). A chord here can be under another
-  //             heading too: it is another reason to play it. A chord the chosen one pulls to says so (`pull`: pullTo)
+  //             heading too: it is another reason to play it. What a dominant pulls to says so (`pull`: climbOf)
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
   //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
   //   darker, brighter, swap    another chord in its place, by how far it is borrowed (shade) against the chord there
@@ -614,15 +624,15 @@ function sketchMusic(T) {
       (out[id] = out[id] || []).push({ ...item, from: whole ? 0 : Math.max(0, i - 2), to: whole ? item.chords.length : Math.min(item.chords.length, i + grown + 3) });
     };
     const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, 12, pop);
-    // why the chosen chord goes to `c`, when it is its borrowed dominant (Theory.borrowedPull): the note from outside the
-    // key and the root it climbs to, named from the chord (E's third is G♯, whatever the key calls that note)
+    // why songs go from the chosen chord to `c`: the dominant that comes home, or a borrowed one (Theory.borrowedPull),
+    // the two that songs play more than the other rules say (scripts/theory_songs.py); C to F, whose E climbs too, is neither
     const pullTo = (c) => {
-      const home = majorHome(st), own = st.chords[i], place = T.placeOfName(key.names[own.root]);
-      const p = T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null]);
-      return p ? { pull: { from: T.placeName(place + T.TABLES.waiting.places["major third"]), to: T.placeName(place + T.TABLES.waiting.places.fourth) } } : {};
+      const home = majorHome(st), own = st.chords[i], y = waitChord(key, own), x = waitChord(key, c);
+      const climb = y && x && climbOf(y, x, waitKey(st), clockOf(12));
+      return climb && (climb.home || T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null])) ? { pull: climb } : {};
     };
     const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
-      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(it.chords.length === 1 ? pullTo(it.chords[0]) : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
+      return { label: it.chords.map(name).join(" "), why: it.why, waits: it.waits, ...(it.climb ? { pull: it.climb } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
     const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
     const inPlace = (it) => {
       const x = it.chords[i];
@@ -651,7 +661,7 @@ function sketchMusic(T) {
     for (const x of T.songsNext(chart.slice(0, i + 1), st.minor, style, COUNTS)) {
       const c = back(x.chord);
       if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }
-      put("songs", { ...after({ chords: [c] }), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
+      put("songs", { ...after({ chords: [c] }), ...pullTo(c), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
         songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after) : [] });
     }
     for (const k of before) seen.add(k);

@@ -222,7 +222,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 os.environ.setdefault("HYPOTHESIS_STORAGE_DIRECTORY", str(ROOT / "out" / "hypothesis"))
 from hypothesis import given, settings, strategies as st  # noqa: E402
 from hearsight import (analysis, best_layout, chordname, gm, harmony, loop_shape as ls, midi_out, modes, moves,  # noqa: E402
-                      pads, reference, scales, schemas, shapes, theory, triads, utt, variations)
+                      pads, reference, scales, schemas, shapes, theory, triads, utt, variations, waiting)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.harmony import CHORDS, EXTENDED, FLAT_MAJOR, FLAT_NAMES, MATCHED, SHARP_NAMES, Chord  # noqa: E402
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, TRIAD_QUALITY, Interval, PitchClass, between, chord_notes,  # noqa: E402
@@ -3990,6 +3990,31 @@ def borrowed_dominant_props():
            "third is outside, a half step under the next root: in C, D to G, E to Am, A to Dm, B to Em", bad, 12 * 2 * 12 * 2)
 
 
+def climb_props():
+    """waiting.climb, which reads two chords on the chain of fifths, against the notes of the piano: the chord before holds
+    the note a half step under the next root, as the third of a major chord with no major seventh or the root of a
+    diminished one; and that note is named by the letter just under the root's."""
+    w, bad, n = waiting, {}, 0
+    triad = {"maj": (0, 4, 7), "min": (0, 3, 7), "dim": (0, 3, 6)}
+    scale = {"major": (0, 2, 4, 5, 7, 9, 11), "minor": (0, 2, 3, 5, 7, 8, 10)}
+    kinds = [(f, s) for f, ss in w.FAMILY_SEVENTHS.items() for s in ss]
+    for tonic, mode in itertools.product(range(-5, 7), ("major", "minor")):
+        key, home = w.Key(tonic, mode), tonic * 7 % 12
+        for (p, (f, s)), q, g in itertools.product(itertools.product(range(12), kinds), range(-5, 7), ("maj", "min", "dim")):
+            y, x, n = w.Chord(p - 5, f, s), w.Chord(q, g), n + 1
+            root, to = y.place * 7 % 12, q * 7 % 12
+            under = (to - 1) % 12
+            holds = f == "maj" and s != "maj7" and (root + 4) % 12 == under or f == "dim" and root == under
+            got = w.climb(y, x, key, w.CLOCKS[12])
+            want = (under, to, (under - home) % 12 not in scale[mode], to == home) if holds else None
+            if (got and (got.note * 7 % 12, got.root * 7 % 12, got.outside, got.home)) != want:
+                bad[tonic, mode, y, x] = f"{got}, expected {want}"
+            elif got and "CDEFGAB".index(w.name(got.root)[0]) != ("CDEFGAB".index(w.name(got.note)[0]) + 1) % 7:
+                bad[tonic, mode, y, x] = f"{w.name(got.note)} to {w.name(got.root)}: not two letters in a row"
+    report("a dominant's reason (waiting.climb) is the note a half step under the next root, the third of a major chord or the "
+           "root of a diminished one, on the letter before, outside the key or not, home or not, on the piano's notes", bad, n)
+
+
 def feed_live_props():
     """analysis.feed_live on every recording of 0 to 1000 samples, with stand-ins for the engine and the Analyzer."""
     bad = {}
@@ -4083,6 +4108,7 @@ SECTIONS = (
     "Chord moves (hearsight/moves.py)",
     moves_props,
     borrowed_dominant_props,
+    climb_props,
     "The guides (docs/start.html and the other tabs)",
     guide_tables,
     "Pads: the two layouts and chord shapes, and the layouts guide (docs/layouts.html)",

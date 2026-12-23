@@ -53,6 +53,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                piles read once (pile, waiting), the ending, what could come after the chosen chord (next_chords), on
                12, 19 and 31 notes (the page shows 12), without and with the pop steps; a chord not read is named and
                the others read without it
+               the reason a dominant goes there, the note that climbs a half step into the next chord (waiting.climb), named
+               and in words, on the ring's steps and on what could come after
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -566,15 +568,18 @@ def check_waits(cases, got) -> tuple[list[str], int]:
                                             else "cadence" if why in w.CADENTIAL and w.is_tonic(nxt, k, cl) else "settles")
                 nx = w.next_chords(piles[before], key, cl, pop) if before >= 0 else {k: [] for k in ("resolve", "prolong", "tension", "home")}
                 back = lambda c: [cl_note12(c.place), w.QUALITY[(c.family, c.seventh)]]  # noqa: E731
+                climbs = lambda y, x: climb_words(w.climb(y, x, key, cl))  # noqa: E731
+                because = lambda k, chs: {"climb": climbs(*[wcs[before], *chs][-2:])} if k in ("resolve", "tension") else {}  # noqa: E731
                 want = {
                     "home": {"tonic": home.tonic, "mode": home.mode}, "score": score,
-                    "steps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], key)} for i, r in enumerate(ring)],
+                    "steps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], key),
+                               "climb": climbs(wcs[i], wcs[(i + 1) % len(wcs)])} for i, r in enumerate(ring)],
                     "homeSteps": [{"why": r, "kind": kind(r, wcs[(i + 1) % len(wcs)], home)}
                                   for i, r in enumerate(w.ring(wcs, home, cl, pop))],
                     "piles": [{"chords": [w.name(c.place) + w.QUALITY[(c.family, c.seventh)] for c in p], "waits": w.waiting(p, key, cl)}
                               for p in piles],
                     "ending": w.ending(wcs[-2] if len(wcs) > 1 else wcs[0], wcs[-1], key, cl),
-                    "next": {k: [{"chords": [back(c) for c in chs], "why": why, "waits": m} for chs, why, m in its] for k, its in nx.items()},
+                    "next": {k: [{"chords": [back(c) for c in chs], "why": why, "waits": m, **because(k, chs)} for chs, why, m in its] for k, its in nx.items()},
                 }
                 for field, value in want.items():
                     if got_w.get(field) != value:
@@ -645,13 +650,25 @@ def shade(case, c) -> int | None:
     return 0 if notes <= own else modes.borrowing_notes(notes, tonic, modes.MINOR if case["minor"] else modes.MAJOR)
 
 
-def pull_words(a, b, root: str) -> dict | None:
-    """What a row says of a borrowed dominant (schemas.borrowed_pull): its third, a major third above its root's name on
-    the chain of fifths, and the root it climbs to, a fourth above."""
-    if schemas.borrowed_pull(a, b) is None:
+def climb_words(c: waiting.Climb | None) -> dict | None:
+    """What the page says of a dominant's step (waiting.climb): the note that climbs, the root it climbs to, the words."""
+    if c is None:
         return None
-    place = waiting.place_of_name(root)
-    return {"from": waiting.name(place + waiting.PLACES["major third"]), "to": waiting.name(place + waiting.PLACES["fourth"])}
+    note, root = waiting.name(c.note), waiting.name(c.root)
+    return {"from": note, "to": root, "home": c.home,
+            "words": f"{note}{', outside the key,' if c.outside else ''} climbs a half step to {root}{', home' if c.home else ''}"}
+
+
+def pull_words(case, names, a, b, x: moves.Chord) -> dict | None:
+    """What a row of Where songs go next says from the chosen chord `a` to `b` (`x`, up from the major home): the
+    dominant that comes home, or a borrowed one (schemas.borrowed_pull); a sus or augmented chord says nothing."""
+    key = waiting.Key(waiting.place_of_name(names[case["tonic"]]), "minor" if case["minor"] else "major")
+    y, z = (waiting.chord_of(names[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (a, b))
+    climb = y and z and waiting.climb(y, z, key, waiting.CLOCKS[12])
+    if not climb:
+        return None
+    own = chart_of(case)[1][case["sel"]]
+    return climb_words(climb) if climb.home or schemas.borrowed_pull(own, x) else None
 
 
 def check_tries(cases, got) -> tuple[list[str], int]:
@@ -707,10 +724,10 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             for x in schemas.next_chords(chart[:i + 1], case["minor"], style or None):
                 c = in_key(home, x.chord)
                 if follows and follows[0][0] == c[0] and schemas.third_family(follows[0][1]) == schemas.third_family(c[1]):
-                    there, reason = chord_name(cs[i + 1], g["names"]), pull_words(chart[i], x.chord, g["names"][cs[i][0]])
+                    there, reason = chord_name(cs[i + 1], g["names"]), pull_words(case, g["names"], cs[i], c, x.chord)
                 elif len(cs) < MAX:
                     want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
-                                 [x.songs, x.among, played[-x.after:] if x.after else []], pull_words(chart[i], x.chord, g["names"][cs[i][0]])))
+                                 [x.songs, x.among, played[-x.after:] if x.after else []], pull_words(case, g["names"], cs[i], c, x.chord)))
             if [(x["chords"], x["sel"], x["label"], x["schemas"], x["counted"], x["pull"]) for x in made_["items"]] != want or \
                     (made_["there"], made_["pull"]) != (there, reason):
                 bad.append(f"{where}: the songs of style '{style}' go on to {[x['label'] for x in made_['items']]} (already there: {made_['there']}), expected {[w[2] for w in want]} ({there})")
@@ -733,7 +750,10 @@ def check_tries(cases, got) -> tuple[list[str], int]:
         for kind, tid in (("resolve", "home"), ("tension", "moving")) if w else ():
             for it in w[kind]:
                 after = [c[:2] for c in cs[:i + 1]] + it["chords"] + [c[:2] for c in cs[i + 1:]]
-                if len(after) <= MAX and not any([c[:2] for c in x["chords"]] == after for _, x in items):
+                rows = [x for _, x in items if [c[:2] for c in x["chords"]] == after]
+                if any(x.get("waits") is not None and x.get("pull") != it["climb"] for x in rows):
+                    bad.append(f"{where}: {it['chords']} after it ({kind}) says {[x.get('pull') for x in rows]}, expected {it['climb']}")
+                if len(after) <= MAX and not rows:
                     bad.append(f"{where}: {it['chords']} after it ({kind}) is under no intention, {tid} expected")
     return bad, n
 

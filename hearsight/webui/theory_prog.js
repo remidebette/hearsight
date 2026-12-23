@@ -827,9 +827,11 @@ export function waitPlaces(c) {
   const s = /** @type {Record<string, number | null>} */ (WT.seventhPlace)[c.seventh];
   return [...WT.familyPlaces[c.family].map((/** @type {number} */ p) => c.place + p), ...(s === null || s === undefined ? [] : [c.place + s])];
 }
+/** @type {(key: WaitKey, clock: WaitClock) => Set<number>} */
+const modeNotes = (key, clock) => new Set([...Array(7).keys()].map((j) => clockNote(key.tonic + WT.modes[key.mode] + j, clock)));
 /** @type {(c: WaitChord, key: WaitKey, clock: WaitClock) => boolean} */
 export function inMode(c, key, clock) {
-  const low = WT.modes[key.mode], scale = new Set([...Array(7).keys()].map((j) => clockNote(key.tonic + low + j, clock)));
+  const scale = modeNotes(key, clock);
   return WT.familyPlaces[c.family].every((/** @type {number} */ p) => scale.has(clockNote(c.place + p, clock)));
 }
 /** @type {(c: WaitChord, key: WaitKey, clock: WaitClock) => boolean} */
@@ -856,6 +858,14 @@ export function waitDep(y, x, key, clock, pop = false) {
   if (dominant && x.family === "maj" && x.seventh === "7" && (at(P["flat two"]) || at(P["chromatic half step"]))) return "half-step V7";
   if (y.seventh === "maj7" && x.seventh === "maj7" && at(P["major third"])) return "major-third keys";
   return null;
+}
+// The leading note of x that y holds, when y is its dominant or its leading-tone chord: the note and the root it climbs a
+// half step to, as places, whether the note is outside the key and whether the root is the tonic; else null (waiting.climb)
+/** @type {(y: WaitChord, x: WaitChord, key: WaitKey, clock: WaitClock) => {note: number, root: number, outside: boolean, home: boolean} | null} */
+export function waitClimb(y, x, key, clock) {
+  if (!["V/X", "vii°/X"].includes(waitDep(y, x, key, clock) || "")) return null;
+  const note = x.place + WT.places["leading tone"];
+  return { note, root: x.place, outside: !modeNotes(key, clock).has(clockNote(note, clock)), home: isTonic(x, key, clock) };
 }
 // The pile after each chord, read left to right (waiting.pile)
 /** @type {(chords: WaitChord[], key: WaitKey, clock: WaitClock, pop?: boolean) => WaitChord[][]} */

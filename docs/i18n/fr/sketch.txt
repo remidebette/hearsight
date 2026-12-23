@@ -219,6 +219,9 @@ fr: <i class="sw st-hold"></i>prolonge
 en: <i class="sw st-on"></i>moves on
 fr: <i class="sw st-on"></i>repart
 
+en: B → C: the note that climbs a half step into the next chord
+fr: B → C : la note qui monte d’un demi-ton vers l’accord suivant
+
 en: Read once from the first chord
 fr: Lu une fois depuis le premier accord
 
@@ -680,9 +683,6 @@ fr: Soul et funk
 
 js: Neo soul
 fr: Neo soul
-
-js: {from} is outside the key and climbs to {to}
-fr: {from}, hors de la tonalité, monte vers {to}
 
 js: {name} ({note}) on top, an avoid note
 fr: {name} ({note}) au-dessus, une note à éviter

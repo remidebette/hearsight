@@ -2546,7 +2546,7 @@ One half of the songs, alone, does not settle it for every change (−0.003 ± 0
 | V → i (minor) | E to Am | 59% | 39% | 43% |
 
 The minor key's V stays short: E to Am comes home there, which is more than a borrowed note. The sketchpad now gives this reason
-beside the count ("G♯ is outside the key and climbs to A": `schemas.borrowed_pull`, What to try). **Not yet heard**: E then Am,
+beside the count ("G♯, outside the key, climbs a half step to A, home": `schemas.borrowed_pull`, What to try). **Not yet heard**: E then Am,
 D then G in C.
 
 **The minor key's climb, tried and dropped** (the second rule). Above a minor home, a major chord on a note of the key climbs a
@@ -2591,8 +2591,10 @@ a rule of its own (`--steps`), gives 144 that pass, 134 of them because songs pl
 because songs play it more: VI → II, V → I, vi → IV, IV → iv, iii → ii, iii → IV, I → ♭III, i → iv, ♭VI → ♭II and IV → V. V → I is the
 strongest of the ten every change, and level with VI → II the first time. So the pass says that songs play G → C more than the other rules say;
 it does not show why. The reason is the book's, not the songs'. The borrowed dominant speaks of four steps, so it is less exposed.
-The page is unchanged: "Go home" already offers C after G, but its only reason there is "V/X", not the key's words (B climbs a half step
-to C, home: step 6). **Not yet heard**: G then C in C.
+**Said on the page**: the sketchpad no longer shows the codes "V/X" and "vii°/X". It says the note that climbs (`waiting.climb`): "B climbs
+a half step to C, home" after G, "F♯, outside the key, climbs a half step to G" after D, under Go home, Keep moving and Where songs go
+next, and "B → C" on the ring of What waits. Where songs go next says it for the two rules kept only, not for C to F, whose E climbs
+too. **Not yet heard**: G then C in C, for the B that goes up to C; then D then G, for the F♯ that goes up to G.
 
 **A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
 learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
@@ -2607,7 +2609,7 @@ The steps left:
    to be read first. The minor key waits for more songs whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
 5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
    Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
-6. *On the page*: a counted chord says its reason in the words of the key ("a fifth down, home", "D has an F♯ that pulls to G"),
+6. *On the page*: a counted chord says its reason in the words of the key (done for the two dominants: "B climbs a half step to C, home"),
    or that songs do it and no rule here says why. The figure shows where it lies. And a loop played again is a choice the page
    can name: "stay in your loop" is what songs do most. Heard first.
 

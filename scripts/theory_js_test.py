@@ -1209,8 +1209,9 @@ process.stdin.on("end", () => {
   const T = require(path);
   const ch = (c) => ({ place: c[0], family: c[1], seventh: c[2] }), ky = (k) => ({ tonic: k[0], mode: k[1] });
   const txt = (p) => p.map((c) => c.place + c.family + c.seventh).join(" ");
+  const climbText = (c) => (c ? [c.note, c.root, +c.outside, +c.home].join(",") : "-");
   process.stdout.write(JSON.stringify({
-    pairs: pairs.map(([y, x, k, cl, pop]) => [T.waitDep(ch(y), ch(x), ky(k), cl, pop) ?? "-", T.waitEnding(ch(y), ch(x), ky(k), cl) ?? "-"]),
+    pairs: pairs.map(([y, x, k, cl, pop]) => [T.waitDep(ch(y), ch(x), ky(k), cl, pop) ?? "-", T.waitEnding(ch(y), ch(x), ky(k), cl) ?? "-", climbText(T.waitClimb(ch(y), ch(x), ky(k), cl))]),
     piles: piles.map(([cs, k, cl, pop]) => T.waitPile(cs.map(ch), ky(k), cl, pop).map((p) => txt(p) + "/" + T.waitCount(p, ky(k), cl)).join(" | ")),
     loops: loops.map(([lp, cl, pop]) => { const [k, sc] = T.waitHome(lp.map(ch), cl, pop, 0);
       return [k.tonic + " " + k.mode + " " + sc, T.waitRing(lp.map(ch), k, cl, pop).map((w) => w ?? "-").join(",")]; }),
@@ -1222,6 +1223,10 @@ process.stdin.on("end", () => {
   }));
 });
 """
+
+
+def climb_text(c: waiting.Climb | None) -> str:
+    return "-" if c is None else f"{c.note},{c.root},{int(c.outside)},{int(c.home)}"
 
 
 def check_waiting(node, report):
@@ -1253,8 +1258,9 @@ def check_waiting(node, report):
         return
     got = json.loads(done.stdout)
     txt = lambda p: " ".join(f"{c.place}{c.family}{c.seventh}" for c in p)  # noqa: E731
-    report("waitDep and waitEnding on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending)",
-           got["pairs"], [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-"]
+    report("waitDep, waitEnding and waitClimb on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending, climb)",
+           got["pairs"], [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-",
+                   climb_text(w.climb(C(y), C(x), K(k), Cl(cl)))]
                           for y, x, k, cl, pop in pairs])
     report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"],
            [" | ".join(f"{txt(p)}/{w.waiting(p, K(k), Cl(cl))}" for p in w.pile([C(c) for c in cs], K(k), Cl(cl), pop))
@@ -1536,7 +1542,8 @@ def _want_waiting(inp):
     K = lambda k: w.Key(k[0], k[1])  # noqa: E731
     Cl = lambda c: w.Clock(c[0], c[1])  # noqa: E731
     txt = lambda p: " ".join(f"{c.place}{c.family}{c.seventh}" for c in p)  # noqa: E731
-    want_pairs = [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-"]
+    want_pairs = [[w.dep(C(y), C(x), K(k), Cl(cl), pop) or "-", w.ending(C(y), C(x), K(k), Cl(cl)) or "-",
+                   climb_text(w.climb(C(y), C(x), K(k), Cl(cl)))]
                   for y, x, k, cl, pop in inp["pairs"]]
     want_piles = [" | ".join(f"{txt(p)}/{w.waiting(p, K(k), Cl(cl))}" for p in w.pile([C(c) for c in cs], K(k), Cl(cl), pop))
                   for cs, k, cl, pop in inp["piles"]]
@@ -1560,7 +1567,7 @@ def _report_waiting(report, got, inp, want):
     w = waiting
     want_pairs, want_piles, want_loops, want_qualities, want_pitches, want_next = want
     names, twelve = inp["names"], inp["twelve"]
-    report("waitDep and waitEnding on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending)",
+    report("waitDep, waitEnding and waitClimb on 9,000 drawn pairs of chords, keys in six modes, on 12, 19 and 31 notes (waiting.dep, ending, climb)",
            got["pairs"], want_pairs)
     report("waitPile and waitCount on 900 drawn progressions (waiting.pile, waiting)", got["piles"], want_piles)
     report("waitHome and waitRing on 180 drawn loops (waiting.home, ring)", got["loops"], want_loops)

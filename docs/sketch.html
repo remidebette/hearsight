@@ -288,7 +288,7 @@ loop, each step settles, holds or moves on.</p>
 </div>
 <p id="wt-verdict"></p>
 <div class="wt-ring" id="wt-ring"></div>
-<p class="legend" aria-label="What the ring shows"><span><i class="sw st-cad"></i>a cadence home</span><span><i class="sw st-set"></i>settles</span><span><i class="sw st-hold"></i>holds</span><span><i class="sw st-on"></i>moves on</span><span><i class="sw home"></i>the key's home chord</span></p>
+<p class="legend" aria-label="What the ring shows"><span><i class="sw st-cad"></i>a cadence home</span><span><i class="sw st-set"></i>settles</span><span><i class="sw st-hold"></i>holds</span><span><i class="sw st-on"></i>moves on</span><span><i class="sw home"></i>the key's home chord</span><span>B → C: the note that climbs a half step into the next chord</span></p>
 <h3>Read once from the first chord</h3>
 <div class="wt-piles" id="wt-piles" role="group" aria-label="The chords waiting after each chord, the last one read on top: tap one to choose its chord"></div>
 <figcaption class="try"><span><b class="cap">Try</b> press Loop and follow the piles: they grow, then empty. What could come after a chord is under <a href="#try">What to try</a>.<br><b class="cap cap-ear">Listen for</b> whether the loop lands where the pile empties.</span> <span class="unheard">not yet heard</span></figcaption>
@@ -779,7 +779,8 @@ TheoryPages.run(function (g) {
   // A key in words: its tonic's name, then major or minor in the page's language (k.label, in English)
   const keyWords = (k) => (k.mode === "minor" ? GuideSite.t("{note} minor", { note: k.names[k.tonic] }) : GuideSite.t("{note} major", { note: k.names[k.tonic] }));
   // What the theory's own words are in the page's language: the root moves, the loop shapes and their roles, the modes;
-  // then the rules of What waits (V/X and IV → V stay as they are)
+  // then the rules of What waits (IV → V and the like stay as they are; a dominant's step is said by the note that climbs:
+  // S.waits' `climb`)
   const WORDS = {
     "fourth or fifth": GuideSite.t("fourth or fifth"), "step": GuideSite.t("step"), "third": GuideSite.t("third"),
     "tritone": GuideSite.t("tritone"), "same root": GuideSite.t("same root"),
@@ -850,9 +851,8 @@ TheoryPages.run(function (g) {
   const FEW = 4;   // how many changes are shown before More
   let want = "richer", more = false;
   // A change as a row: its words, the chords to hear as chips (the ones already there dimmed), Hear and Keep
-  const pullWords = (pull) => GuideSite.t("{from} is outside the key and climbs to {to}", pull);   // a borrowed dominant (S.tries)
   function tryWords(k, it) {
-    const pull = it.pull ? esc(pullWords(it.pull)) + " · " : "";   // the key's own reason first, when there is one
+    const pull = it.pull ? esc(it.pull.words) + " · " : "";   // the key's own reason first, when there is one
     if (it.rung) return `<b>${esc(RUNGS[it.rung])}</b>`;
     if (it.tension) return `<b>${esc(it.label)}</b> ${esc(it.avoid ? GuideSite.t("{name} ({note}) on top, an avoid note", { name: it.tension, note: it.note }) : GuideSite.t("{name} ({note}) on top", { name: it.tension, note: it.note }))}`;
     if (it.schemas) {
@@ -865,7 +865,7 @@ TheoryPages.run(function (g) {
       const [first, ...others] = it.schemas, more = others.length === 1 ? GuideSite.t("and 1 other") : GuideSite.t("and {n} others", { n: others.length });
       return `<b>${esc(it.label)}</b> ${pull}${count ? esc(count) + " · " : ""}${esc(GuideSite.t(first.name))}: ${esc(first.numerals)}${others.length ? " " + esc(more) : ""} ${src(it.schemas.map((x) => `${GuideSite.t(x.name)} (${x.numerals}): ${x.source}`).join("; "))}`;
     }
-    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${pull}${esc(word(it.why))} · ${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
+    if (it.waits !== undefined) return `<b>${esc(it.label)}</b> ${pull || esc(word(it.why)) + " · "}${esc(GuideSite.t("then {w} waiting", { w: it.waits }))}`;
     return `<b>${esc(it.label)}</b> ${esc(it.rule ? GuideSite.t("{rule}: {words}", { rule: GuideSite.t(it.rule), words: it.words }) : word(it.words))}${it.source ? " " + src(it.source) : ""}`;
   }
   // Hear for the rows of `box`: the row's chords, its chips lit as they sound
@@ -906,7 +906,7 @@ TheoryPages.run(function (g) {
     };
     const styles = group.id !== "songs" ? "" : `<div class="sk-wants" role="group" aria-label="${esc(GuideSite.t("Style"))}">` + ["", ...Theory.STYLES].map((s) =>
       `<button type="button" data-style="${esc(s)}" aria-pressed="${s === wstyle}">${esc(s ? STYLE_WORDS[s] : GuideSite.t("All styles"))}</button>`).join("") + "</div>";
-    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}${group.pull ? ` ${esc(pullWords(group.pull))}.` : ""}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
+    const none = group.there ? `<p>${esc(GuideSite.t("Your loop already goes where one of them goes: {chord}.", { chord: group.there }))}${group.pull ? ` ${esc(group.pull.words)}.` : ""}</p>` : items.length ? "" : `<p class="none">${esc(GuideSite.t("No stock progression here goes on from {chord}.", { chord: S.nameOf(k, c) }))}</p>`;
     $("sk-tries").innerHTML = `<div class="sk-what">${esc(WANTS[group.id][1])} ${src(WANTS[group.id][2])}</div>${styles}${none}<ul>` + items.map((it, i) =>
       `<li data-item="${i}"><span class="txt">${tryWords(k, it)}</span>`
         + `<span class="chips" aria-hidden="true">${it.chords.slice(it.from, it.to).map((x, j) => chip(k, x, j, old(it)[it.from + j])).join("")}</span>`
@@ -1016,7 +1016,7 @@ TheoryPages.run(function (g) {
       const a = [x1 + dx * u, y1 + dy * u], b = [x2 - dx * u, y2 - dy * u];
       const mx = (a[0] + b[0]) / 2 + (cy - (y1 + y2) / 2) * 0.12, my = (a[1] + b[1]) / 2 - (cx - (x1 + x2) / 2) * 0.12;
       svg += `<path class="${x.kind}" d="M${f(a[0])},${f(a[1])}Q${f(mx)},${f(my)} ${f(b[0])},${f(b[1])}" fill="none" marker-end="url(#wt-ah)"/>`;
-      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(word(x.why))}</text>`;
+      if (x.why) svg += `<text class="why" x="${f((mx * 2 + cx) / 3)}" y="${f((my * 2 + cy) / 3)}" text-anchor="middle">${esc(x.climb ? `${x.climb.from} → ${x.climb.to}` : word(x.why))}</text>`;
     });
     st.chords.forEach((c, i) => {
       const [x, y] = at(i), nm = S.nameOf(k, c), j = w.at.indexOf(i), home = j >= 0 && Theory.isTonic(w.chords[j], w.key, Theory.TABLES.waiting.clocks[String(w.clock)]);
