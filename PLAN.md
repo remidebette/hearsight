@@ -180,8 +180,8 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1200 mistakes
-  takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1219 mistakes
+  takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
@@ -1552,7 +1552,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1200 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1219 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1677,7 +1677,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1200 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1219 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1691,10 +1691,20 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
    Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
    two-fives come too fast in half a chord's time? Then the same from Dm7 G7 Cmaj7, the G7 chosen.
+1. **Sketchpad, Where songs go next** (under What to try): C5 B♭5 with Rock, then F5 against C5; Am7 with Soul and funk,
+   then D7; in G major, Cmaj7 B7 with Neo soul, then Em7: does each next chord sound like the style named? Then two
+   borrowed dominants in C: E then Am (III to vi), D then G (II to V): does the note from outside the key pull up to the next root?
+1. **Sketchpad, Colour your loop**: G Em Am D in G (I vi ii V), the loop plain, then each colour: C Cm (IV iv), B7 before Em
+   (III7), E7 before Am (VI7), A7 before D (II7). Is the half step named the one you hear, and does the colour still come home?
 1. **Sketchpad, Inside the chords**: Dm7 G7 Cmaj7, Play the guide tones: is it a line to sing? Then tap each note to
    add: do the dashed ones (the avoid notes) rub, and the others not?
 1. **Sketchpad, Another section**: C Am F G, Hear each: does the second loop sound like another part of the same song,
    and where does the new home take over (on the pivot, its V or its I)? Then open the Bird blues and loop it.
+   The lifts of the same loop: a half step (A♭, then D♭ B♭m G♭ A♭), a whole step with its V and without (D Bm G A): is the
+   new home felt on its V or on its I, and is the V in the way when the section loops? Away and back: is G a way home
+   (V) or a home of its own?
+1. **Sketchpad, How your sections follow one another**: two sections open, Hear the join: does the last chord lead to the
+   first one as the line says? Is a section called darker or brighter heard so (the mark, one place, is our choice)?
 1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G: does the loop land where the pile
    empties? (Other note clocks stay off the page for now: the rules are ready for them, the microtonal work decides how
    they are shown.)
@@ -2732,6 +2742,18 @@ bass, or a step into the next root.
 **Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are
 named and left out.
+
+**Left by the review of this work** (23 December 2026), none of it in the way of a merge:
+
+- *The live tools were not in it.* It read the guides, the sketchpad and this plan for composing. Keys mode, band mode and
+  their accuracy on real songs (A, B) need a review of their own.
+- *Page numbers.* Those added with "pages of the sources" (commit 1a7a58b) were not read again against the books by the
+  review.
+- *The planted mistakes.* The whole list was not run on the last state of the branch, only the mistakes added or touched: a job for
+  the milestone.
+- *`types` fails on a Mac*: ty rejects `v[0, lo:lo + n]` in `CoreMLModel.run` (`hearsight/piano_engine.py`), since the outputs of
+  onnxruntime may be a list or a `SparseTensor` by its types. onnxruntime is installed on macOS only, so GitHub's check does not see it.
+  To do: narrow the output to an array there, then run `scripts/types_test.py` on a Mac.
 
 **How a chord outside the key is written.** One rule on every tab, by degree, whatever the chord goes to; it is in CLAUDE.md, "One rule for names".
 A note of the scale is on the letter of its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its
