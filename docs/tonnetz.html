@@ -161,7 +161,7 @@ TheoryPages.run(function (g) {
     { id: "around", ch: 2, chord: "around", title: t("Around one note"), sub: t("Six chords share each note"),
       show: t("Every note is a corner of six triangles, three major and three minor. In each it is the root, the third or the fifth.") },
     { id: "progression", ch: 2, prog: true, title: t("Play a chord progression"), sub: t("A few chords, triangle by triangle"),
-      show: t("A progression is a walk between triangles. Listen to this one: each chord shares notes with the next, so the triangles stay close. Any copy of a chord will do.") },
+      show: t("A progression is a walk between triangles. Listen to this one: each chord is played close to home, so it can be drawn away from the one before. Any copy of a chord will do.") },
     { id: "quiz-4", ch: 2, quiz: 10, title: t("Chapter 2 quiz"), sub: t("10 questions on every chord of Chapter 2") },
   ];
   const CHAPTERS = [{ n: 1, title: t("Chapter 1 · Intervals") }, { n: 2, title: t("Chapter 2 · Chords") }];
@@ -524,7 +524,7 @@ TheoryPages.run(function (g) {
       const path = tunePath(TUNES[0].notes);
       lit.from = path[0]; paint(); inTurn(chainSteps(path), 420);
     } else if (of.prog) {
-      // the first progression, each chord on the copy nearest the one before
+      // the first progression, each chord on its copy in the octave round home
       hush(true); paint();
       progPath(PROGS[0]).forEach((tr, k) => later(k * 1100, () => { lit.tOk.add(tr); playChord(tr); }));
     } else if (of.homes) {
@@ -569,13 +569,11 @@ TheoryPages.run(function (g) {
     [[0, 0], [9, 1], [5, 0], [7, 0]], [[2, 1], [7, 0], [0, 0]]];
   const chordIs = (tr, [d, m]) => tr.root.pc === g.up(g.tonic, d) && tr.minor === !!m;
   const progName = (pr) => pr.map(([d, m]) => g.names[g.up(g.tonic, d)] + (m ? "m" : "")).join(" ");
-  // each chord on the copy nearest the one before, the first nearest the middle
+  // each chord on the copy whose root is in the octave from the IV under home to the III above it (Theory.outOfOctave: G under C, never
+  // an octave away because that copy is nearer on the drawing), the copy nearest that octave where the grid holds none in it (Dm in C)
   function progPath(pr) {
-    let at0 = { x: 240, y: 186 };
-    return pr.map((c) => {
-      const tr = tris.filter((x) => chordIs(x, c)).sort((a, b) => Math.hypot(a.root.x - at0.x, a.root.y - at0.y) - Math.hypot(b.root.x - at0.x, b.root.y - at0.y))[0];
-      at0 = tr.root; return tr;
-    });
+    const home = at.get("0,3").midi, out = (tr) => Theory.outOfOctave(tr.root.midi - home);
+    return pr.map((c) => tris.filter((x) => chordIs(x, c)).sort((a, b) => out(a) - out(b))[0]);
   }
   function ask() {
     hush(true);

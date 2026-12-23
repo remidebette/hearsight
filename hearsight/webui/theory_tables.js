@@ -109,6 +109,7 @@
                     moves: degreeMove (same notes, new home), transpose, oneNote (one note a half step: the network's
                     links), homeChord (home stacked in thirds) and notesChanged
      padNote(layout, a, b)    the note a steps up-right and b up-left of a pad, as a distance (pads.pitch)
+     outOfOctave(step)    how far a chord's root drawn there is from the octave it is played in on a Tonnetz (no Python: ours)
      REGION_TOUCH, REGION_BLOCK, REGION_COUNTS, SEEN_PADS, noteAt(steps, pad, n), padsConnected(cells, touching), isRegion(cells, steps,
                     touching, n), atCorner(cells), shapeKey(cells), regions(steps, touching, n), regionSwaps(cells, steps,
                     touching, n, inside), regionSwap(cells, leaves, comes), regionWidth(cells, touching),
@@ -301,6 +302,10 @@ export const reflect = (a, b, x, n = N) => up(a, between(x, b, n), n);
 /** @typedef {[number, number]} Pad  a pad's steps up-right and up-left */
 /** @type {(layout: string, a: number, b: number) => number} */
 export const padNote = (layout, a, b) => TABLES.pads[layout].ur * a + TABLES.pads[layout].ul * b;
+// The octave a chord's root is played in on a Tonnetz that sounds what it shows, from the IV under home up to the III above it (F3 to E4
+// in C): how many half steps a root `step` half steps from the home note is outside it, 0 inside. Our choice of octave, for every page
+/** @param {number} step  @returns {number} */
+export const outOfOctave = (step) => Math.max(-TABLES.fifth - step, step - (N - 1 - TABLES.fifth), 0);
 // ---------------------------------------------------------------- degrees and numerals (theory.py)
 // A note's degree, [signs, number]: a note of a seven-note scale its step, signed by its distance from the major
 // scale's note of that step; in a scale of another size the note half an octave up a flat fifth when the perfect

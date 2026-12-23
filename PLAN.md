@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1232 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1235 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -180,7 +180,7 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1232 mistakes
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1235 mistakes
   takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
   mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
@@ -1552,7 +1552,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1232 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1235 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1677,7 +1677,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1232 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1235 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -2159,8 +2159,12 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     at `(+3, +3)`), with each octave copy of the tonic framed by its diatonic neighbourhood (major/minor chords of the
     key immediately visible around it). Two reasons drive this shape:
     - **Ear consistency:** moving strictly left along fifths drops 7 semitones per step, plunging two octaves down in a
-      handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
-      beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
+      handful of chords; placing every root in one octave, from the IV under home to the III above it (`placeAt` in
+      `docs/sketch_music.js`; F3 to E4 in C), keeps `G` beside `C` instead of pulling it up-left past `F`, and gives a chord one place
+      in a key, whatever the loop. The copy nearest on the drawing, the rule before, was not the nearest in pitch: the user heard the B♭
+      (♭VII) of C B♭ F an octave too low (B♭2 for B♭3). The other notes of a seventh or a sus chord stay above that octave's
+      floor and within a ninth of the root, so no bass is under C2. The Tonnetz game's progressions had the same fault (C F G C, I IV V I,
+      sank an octave) and follow the same rule (`Theory.outOfOctave`). **Not yet heard** again.
     - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
       the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 3]` removes that scroll
       conflict while keeping the preferred octave region and diatonic neighbours in view.

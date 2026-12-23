@@ -33,8 +33,10 @@ Tools to learn music composition. Every change should serve one of these:
 - **Fixed grids.** Tonnetz and pad figures keep their grid fixed when a chord is picked (a tap, "go"): only the
   highlight and colours move, so the geometry of the moves can be seen. The grid may follow the key; re-centring
   only by an explicit control. On a Tonnetz that sounds what it shows (`T.padNote("tonnetz", ...)`, unwrapped), where
-  a chord is drawn is its pitch: a loop is placed in a low zone round the home chord (G under C, not the higher G
-  beside it), with room for a left hand on the lower octave, even when a flip is then drawn apart from its neighbour.
+  a chord is drawn is its pitch: a chord's root is in the octave from the IV under home to the III above it (F3 to E4
+  in C: G and B♭ under C, not the higher ones, nor an octave lower), so in one place whatever the loop, with room for a left hand on the
+  lower octave, even when a flip is then drawn apart from its neighbour. One copy of the rule, for every page: `Theory.outOfOctave`; never
+  "the copy nearest the chord before", which drifts by octaves.
 - **The Exquis is optional hardware**: every page works without it; with it, the pads show the same.
 - **State of the art as it comes**: new models or papers are measured against the current ones
   before they are adopted.
@@ -188,7 +190,7 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1232 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1235 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules

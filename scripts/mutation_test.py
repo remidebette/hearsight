@@ -2637,7 +2637,7 @@ MUTANTS = [
     # The first tabs made for a beginner: Notes' clocks (958 on, before renumbering)
     ("docs/theory_pages.js", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);", "const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + pc;",
      "a note alone struck at the wrong pitch: C as G3, every note seven half steps off"),
-    ("docs/sketch_music.js", 'T.between(VOICE.from, tonic) + T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);', 'T.between(VOICE.from, pcAt(tonic, c, r));',
+    ("docs/sketch_music.js", 'T.between(VOICE.from, tonic) + stepAt(c, r);', 'T.between(VOICE.from, pcAt(tonic, c, r));',
      "the notes of the sketch's Tonnetz folded into one octave: up or right not always higher"),
     ("docs/notes.html", "    const scale = Theory.keyScale(tonic, minor), say", "    const scale = Theory.keyScale(tonic, false), say",
      "Notes' key figure lights the major scale's notes in a minor key"),
@@ -2794,9 +2794,8 @@ MUTANTS = [
      "the sketchpad: the loop itself offered as one of its other orders"),
     ("docs/sketch.html", 'el.classList.toggle("snd", i >= 0 && +el.dataset.step === i);', 'el.classList.toggle("snd", i >= 0 && +el.dataset.step === i + 1);',
      "the sketchpad: the map lights the next chord of the loop, not the one sounding"),
-    ("docs/sketch_music.js", "const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] + HIGH * 1.5];",
-     "const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] - HIGH * 1.5];",
-     "the sketchpad places the loop round a point above the first chord: G drawn over C, sounding too high"),
+    ("hearsight/webui/theory_tables.js", "Math.max(-TABLES.fifth - step, step - (N - 1 - TABLES.fifth), 0)", "Math.max(-step, step - (N - 1), 0)",
+     "the sketchpad's chords placed from home up, not from the IV under it: G drawn over C, sounding too high"),
     ("docs/sketch.html", "    GuideExquis.show({ ...S.panelChord(own, c), notes }, c._key ? g.modeKey(own.tonic, own.mode) : g.playKey(), { onsets });\n", "",
      "the sketchpad: the instrument panel not shown what the loop plays"),
     # Its sections (what is kept, Undo), its suggestions by intention, the chords from inside, another section
@@ -3145,6 +3144,9 @@ MUTANTS = [
     ("docs/sketch.html", "(st.chords.length ? st.sel + 1 : 0)", "st.sel + 1", "the empty sketch: a first chord put at a second place, so not at all"),
     ("docs/sketch.html", "      if (!cs.length) { stop(); return; }", "      if (!cs.length) return;", "the sketchpad's loop still said to play once its last chord is out"),
     ("docs/sketch_music.js", '[T.TABLES.fifth, "7"]] };', '[T.TABLES.fifth, ""]] };', "the empty sketch: the passing diminished loop closed by a plain V"),
+    ("docs/sketch_music.js", "p.step >= LOW && p.step <= root.step + REACH;", "p.step <= root.step + REACH;", "the sketchpad: a seventh or a fourth drawn an octave under its chord"),
+    ("docs/sketch_music.js", " && x.corners.every((k) => point(k).step >= LOW));", ");", "the sketchpad: Fsus4/D♭ in C drawn on a B♭ minor under the octave"),
+    ("docs/tonnetz.html", "sort((a, b) => out(a) - out(b))[0]", "sort((a, b) => out(b) - out(a))[0]", "the Tonnetz game's progressions played octaves away from home"),
 ]
 
 

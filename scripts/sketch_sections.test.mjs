@@ -350,6 +350,11 @@ describe("the sketchpad's map sounds what it shows (sketch.html)", () => {
     expect(heard.struck).toEqual([want[3]]);
   });
 
+  it("plays the B♭ of C B♭ F just under the C, not an octave lower", () => {
+    const heard = open(link("C major: C B♭ F"));
+    expect(loop(heard)).toEqual([[48, 60, 64, 67], [46, 58, 62, 65], [41, 53, 57, 60]]);
+  });
+
   it("plays every copy of a chord at its own pitch, right or up always higher", () => {
     const heard = open(link("C major: C Am F G"));
     for (const i of all("#sk-svg .tr").map((el) => el.dataset.t)) {

@@ -80,7 +80,6 @@ try {
 #sk-svg .head.weak { fill: var(--shared); }
 #sk-svg .bd circle { fill: var(--ink); }
 #sk-svg .bd text { fill: var(--bg); font-size: 10px; font-weight: 700; pointer-events: none; }
-#sk-svg .bd.back { opacity: 0.45; }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
 .legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
@@ -759,7 +758,7 @@ TheoryPages.run(function (g) {
   function renderMap() {
     const k = key();
     placed = S.place(st);
-    const { lattice, path, back } = placed, V = S.VIEW, nb = S.neighbours(st, placed, st.sel);
+    const { lattice, path } = placed, V = S.VIEW, nb = S.neighbours(st, placed, st.sel);
     // a triad's own triangle, else a triangle inside a chord of four (a triad of the loop wins where both fall)
     const onPath = new Map([...path.flatMap((p, i) => p.inside.map((t) => [t, i])),
       ...path.map((p, i) => [p.tri, i]).filter(([t]) => t !== null)]);
@@ -803,17 +802,16 @@ TheoryPages.run(function (g) {
     };
     const js = S.junctions(st);
     path.forEach((p, i) => { if (i) moves += arrow(path[i - 1].mid, p.mid, js[i - 1].strong, ""); });
-    if (path.length) moves += arrow(path[path.length - 1].mid, back.mid, js[js.length - 1].strong, " back");
+    if (path.length) moves += arrow(path[path.length - 1].mid, path[0].mid, js[js.length - 1].strong, " back");
     // the numbers: one badge per chord, side by side where two chords take the same place
     const used = new Map();
-    const badge = (mid, text, cls) => {
+    const badge = (mid, text) => {
       const k2 = mid.map((v) => v.toFixed(0)).join(), n = used.get(k2) || 0;
       used.set(k2, n + 1);
       const x = mid[0] + (n % 4) * 15 - 7, y = mid[1] - 18 - Math.floor(n / 4) * 15;   // rows of four, upwards
-      return `<g class="bd${cls}"><circle cx="${f(x)}" cy="${f(y)}" r="8"/><text x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${text}</text></g>`;
+      return `<g class="bd"><circle cx="${f(x)}" cy="${f(y)}" r="8"/><text x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${text}</text></g>`;
     };
-    path.forEach((p, i) => { badges += badge(p.mid, i + 1, ""); });
-    if (back && (back.tri !== path[0].tri || back.mid.join() !== path[0].mid.join())) badges += badge(back.mid, 1, " back");
+    path.forEach((p, i) => { badges += badge(p.mid, i + 1); });
     const wrap = $("sk-wrap"), left = wrap.scrollLeft;
     wrap.innerHTML = `<svg id="sk-svg" viewBox="${f(V.x)} ${f(V.y)} ${f(V.w)} ${f(V.h)}" role="group" aria-labelledby="sk-svg-t">`
       + `<title id="sk-svg-t">${esc(path.length ? GuideSite.t("The loop on the grid of chords: {chords}; each triangle a chord to hear", { chords: st.chords.map((c) => S.nameOf(k, c)).join(", ") }) : GuideSite.t("The grid of chords, no loop on it yet; each triangle a chord to hear"))}</title>`

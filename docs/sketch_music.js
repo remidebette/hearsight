@@ -394,10 +394,11 @@ function sketchMusic(T) {
   const SIDE = 52, HIGH = (SIDE * Math.sqrt(3)) / 2, COLS = [-6, 6], ROWS = [-5, 3];
   const xy = (c, r) => [(c * SIDE) / 2, -r * HIGH];
   const even = (x) => Math.abs(x % 2) === 0;
-  const pcAt = (tonic, c, r) => T.up(tonic, T.padNote("tonnetz", (c + r) / 2, (r - c) / 2));
+  const stepAt = (c, r) => T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);   // half steps from the home note
+  const pcAt = (tonic, c, r) => T.up(tonic, stepAt(c, r));
   // Where a note is drawn is its pitch: the home note in the middle (G3 to F♯4), every step right or up higher, never folded
   // back by an octave (theory_pages.js's tonnetzMidi, the game's grid too). The whole drawing stays on a piano's keys
-  const pitchAt = (tonic, c, r) => VOICE.upper + T.between(VOICE.from, tonic) + T.padNote("tonnetz", (c + r) / 2, (r - c) / 2);
+  const pitchAt = (tonic, c, r) => VOICE.upper + T.between(VOICE.from, tonic) + stepAt(c, r);
   const cornersOf = (tri) => tri.corners.map((k) => k.split(",").map(Number));
   const triMidis = (tonic, tri) => cornersOf(tri).map(([c, r]) => pitchAt(tonic, c, r));
   // The drawing's [column, row] at a point of it (a corner of a sweep, in the drawing's own units)
@@ -409,7 +410,7 @@ function sketchMusic(T) {
   function lattice(tonic) {
     const points = [], tris = [];
     for (let r = ROWS[0]; r <= ROWS[1]; r++) {
-      for (let c = COLS[0]; c <= COLS[1]; c++) if (even(c + r)) points.push({ c, r, pc: pcAt(tonic, c, r), at: xy(c, r) });
+      for (let c = COLS[0]; c <= COLS[1]; c++) if (even(c + r)) points.push({ c, r, pc: pcAt(tonic, c, r), step: stepAt(c, r), at: xy(c, r) });
     }
     const tri = (kind, corners) => {
       const pts = corners.map(([c, r]) => xy(c, r)), mid = [0, 1].map((d) => (pts[0][d] + pts[1][d] + pts[2][d]) / 3);
@@ -429,52 +430,38 @@ function sketchMusic(T) {
   }
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const nearest = (items, at, pos) => items.reduce((best, it) => (!best || dist(pos(it), at) < dist(pos(best), at) - 1e-9 ? it : best), null);
-  // Where a chord is drawn near the point `at`: the copy of its triangle nearest (inside the drawing); for another chord, dots on its
-  // notes: those of a triangle it holds on its root (Dm7's Dm; else one holding the root; the copy nearest), each other note's dot
-  // nearest that triangle, so that the triangles the dots make (`inside`: Dm7's Dm and F, Cmaj7's C and Em) are filled as the
-  // loop's; with no such triangle, the root's dot nearest and each other note's dot nearest it
-  function placeAt(lat, c, at) {
-    const t = flipOf(c);
+  // The octave a chord's root is drawn in, half steps from the home note: from the IV under home up to the III above it (F3 to E4 in
+  // C). Where a chord is drawn is the pitch it sounds at, so a chord has one place in a key, whatever the loop: G and B♭ under C, never an
+  // octave lower because that copy is nearer on the drawing; and room for a left hand under them. Our choice of octave. No note of a chord
+  // is under it, nor more than a ninth above the root (REACH): the drawing has such a copy for every chord in every key
+  const LOW = -T.TABLES.fifth, inZone = (step) => T.outOfOctave(step) === 0, REACH = T.N + 2;
+  // Where a chord is drawn: the copy of its triangle whose root is in that octave (inside the drawing); for another chord, dots on its
+  // notes: those of a triangle it holds on its root (Dm7's Dm; else one holding the root), the root in the octave, each other note's dot
+  // nearest that triangle and within reach, so that the triangles the dots make (`inside`: Dm7's Dm and F, Cmaj7's C and Em) are filled as the
+  // loop's; with no such triangle, the root's dot in the octave and each other note's dot nearest it
+  function placeAt(lat, c) {
+    const point = (key) => lat.points.find((p) => p.c + "," + p.r === key), t = flipOf(c);
+    const rootOf = (tri) => point(tri.corners[tri.notes.indexOf(c.root)]);
+    const zoned = lat.tris.filter((x) => x.inner && x.notes.includes(c.root) && inZone(rootOf(x).step));
     if (t) {
-      const tri = nearest(lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]), at, (x) => x.mid);
+      const tri = zoned.find((x) => x.root === t[0] && x.kind === t[1]);
       return { tri: tri.i, dots: null, inside: [], mid: tri.mid };
     }
-    const notes = notesOf(c), held0 = lat.tris.filter((x) => x.inner && x.notes.every((pc) => notes.includes(pc)));
-    const anchor = nearest(held0.filter((x) => x.root === c.root), at, (x) => x.mid)
-      || nearest(held0.filter((x) => x.notes.includes(c.root)), at, (x) => x.mid);
-    const point = (key) => lat.points.find((p) => p.c + "," + p.r === key);
-    const root = anchor ? point(anchor.corners[anchor.notes.indexOf(c.root)]) : nearest(lat.points.filter((p) => p.pc === c.root), at, (p) => p.at);
-    const from = anchor ? anchor.mid : root.at;
-    const dots = notes.map((pc) => (pc === c.root ? root : anchor && anchor.notes.includes(pc) ? point(anchor.corners[anchor.notes.indexOf(pc)])
-      : nearest(lat.points.filter((p) => p.pc === pc), from, (p) => p.at)));
+    const notes = notesOf(c), held0 = zoned.filter((x) => x.notes.every((pc) => notes.includes(pc)) && x.corners.every((k) => point(k).step >= LOW));
+    const anchor = held0.find((x) => x.root === c.root) || held0[0];
+    const root = anchor ? rootOf(anchor) : lat.points.find((p) => p.pc === c.root && inZone(p.step));
+    const from = anchor ? anchor.mid : root.at, near = (p) => p.step >= LOW && p.step <= root.step + REACH;
+    const copyOf = (pc) => nearest(lat.points.filter((p) => p.pc === pc && near(p)), from, (p) => p.at);
+    const dots = notes.map((pc) => (pc === c.root ? root : anchor && anchor.notes.includes(pc) ? point(anchor.corners[anchor.notes.indexOf(pc)]) : copyOf(pc)));
     const mid = [0, 1].map((d) => dots.reduce((s, p) => s + p.at[d], 0) / dots.length);
     const held = new Set(dots.map((p) => p.c + "," + p.r));
     const inside = lat.tris.filter((x) => x.corners.every((k) => held.has(k))).map((x) => x.i);
     return { tri: null, dots: dots.map((p) => [p.c, p.r]), inside, mid };
   }
-  // The loop's path: where a chord is drawn is the pitch it sounds at (T.padNote, unwrapped), so each chord goes to
-  // the copy nearest an anchor half a side left and a row and a half below the first chord: G under C, not the G
-  // beside it, which sounds too high, and room for a left hand on the lower octave. A flip is then not always drawn
-  // on the triangle next to the chord before (C to Em). The first chord's copy is the one whose path stays nearest
-  // the middle of the drawing (then the shortest); `anchor`, the point used; `back`, the first chord again.
+  // The loop's path: each chord at its place. A flip is not always drawn on the triangle next to the chord before (F to Dm)
   function place(st) {
-    const lat = lattice(st.tonic), cs = st.chords;
-    if (!cs.length) return { lattice: lat, path: [], anchor: null, back: null };
-    const first = cs[0], t = flipOf(first);
-    const starts = t ? lat.tris.filter((x) => x.inner && x.root === t[0] && x.kind === t[1]).map((x) => ({ tri: x.i, dots: null, inside: [], mid: x.mid }))
-      : lat.points.filter((p) => p.pc === first.root).map((p) => placeAt(lat, first, p.at));
-    const anchorOf = (s) => [s.mid[0] - SIDE * 0.5, s.mid[1] + HIGH * 1.5];
-    let best = null;
-    for (const s of starts) {
-      const anchor = anchorOf(s);
-      const path = [s];
-      for (let i = 1; i < cs.length; i++) path.push(placeAt(lat, cs[i], anchor));
-      const far = Math.max(...path.map((p) => dist(p.mid, [0, 0])));
-      const length = path.slice(1).reduce((sum, p, i) => sum + dist(p.mid, path[i].mid), 0);
-      if (!best || far < best.far - 1e-9 || (Math.abs(far - best.far) < 1e-9 && length < best.length - 1e-9)) best = { path, far, length, anchor };
-    }
-    const path = best.path;
-    return { lattice: lat, path, anchor: best.anchor, back: placeAt(lat, first, path[0].mid) };
+    const lat = lattice(st.tonic);
+    return { lattice: lat, path: st.chords.map((c) => placeAt(lat, c)) };
   }
   // The notes of the loop `chords` (the sketch's, a variation of it) as the map draws it: each chord's at its place on the
   // path, low to high, with its bass under them

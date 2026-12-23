@@ -9,9 +9,9 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                from the tonic (a = (c + r) / 2 steps up-right, b = (r - c) / 2 up-left), each triangle a major
                triad pointing up or a minor one pointing down, its three corners its notes (triads.notes)
   path         each chord of each loop drawn where it is: a major or minor triad on a triangle holding its notes,
-               the copy nearest the loop's anchor, a point below the first chord (a chord drawn lower sounds lower:
-               in C major, C Am F G has its G under the C); another chord as dots holding
-               exactly its notes (moves.notes); the closing copy of the first chord the first chord's own; the
+               the copy whose root sounds from the IV under home up to the III above it, so in one place whatever the
+               loop (in C, G and B♭ under C, not an octave lower); another chord as dots holding exactly its notes
+               (moves.notes), its root in that octave, none under it nor more than a ninth above the root; the
                selected chord's three neighbours P, L, R (triads.P, L, R) on triangles beside it (sharing an edge)
   junctions    each move, and the one back from the last chord to the first: the root move's name and strong or
                weak (loop_shape.MOVES, strong), the move's short name (triads.change_label: P, L, R, S, N, H, R′, ±½
@@ -126,7 +126,7 @@ process.stdin.on("end", async () => {
     const r = S.readings(st);
     return {
       key: r.key, line: S.line(st), back: S.parse(S.line(st)),
-      path: placed.path, drawn: S.drawnMidis(st), anchor: placed.anchor, closing: placed.back, neighbours: S.neighbours(st, placed, st.sel),
+      path: placed.path, drawn: S.drawnMidis(st), neighbours: S.neighbours(st, placed, st.sel),
       junctions: S.junctions(st).map((j) => ({ ...j, words: S.noteWords(r.key, j) })),
       readings: { ...r, key: undefined },
       suggestions: S.suggestions(st).map((g) => ({ id: g.id, items: g.items.map((i) => ({ label: i.label, words: i.words,
@@ -160,7 +160,8 @@ process.stdin.on("end", async () => {
       next: first.own.map((c) => { const one = S.edits.insert(e, 0, c), songs = S.tries(one).find((g) => g.id === "songs");
         return [songs.items.map((i) => i.chords.map(row)), songs.there]; }) };
   }));
-  const out = { none, lattices, joined, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
+  const placedC = ["C B♭ F", "B♭ F C"].map((l) => S.drawnMidis(S.edits.chords(S.start(), S.parse(l).chords)));
+  const out = { none, placedC, lattices, joined, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
     start: S.serial(S.start()), LOOP: S.LOOP, MAX: S.MAX, LENGTHS: S.LENGTHS };
   // edits, on the start
   const st = S.start(), E = S.edits, ser = (s) => (s ? [S.serial(s).chords, s.sel] : null);
@@ -338,6 +339,11 @@ def check_lattice(got) -> tuple[list[str], int]:
     return bad, n
 
 
+def corner_pitches(case: dict, got: dict, tri: list) -> list[int]:
+    """The pitches a triangle's corners are drawn at (tris: kind, root, notes, mid, pts, inner): the drawing's units back to cells."""
+    return [drawn_pitch(case["tonic"], round(2 * x / got["side"]), round(-y / (got["side"] * 3 ** 0.5 / 2))) for x, y in tri[4]]
+
+
 def check_path(cases, got) -> tuple[list[str], int]:
     bad, n = [], 0
     for case, g in zip(cases, got["cases"], strict=True):
@@ -345,12 +351,9 @@ def check_path(cases, got) -> tuple[list[str], int]:
         points = {(c, r): (p, at) for c, r, p, at in got["lattices"][case["tonic"]]["points"]}
         where = g["line"]
         path = g["path"]
-        # where a chord is drawn is its pitch: the loop is placed round a point below the first chord (lower on the
-        # drawing, lower in pitch), each chord on its copy nearest that point
-        anchor = g["anchor"]
-        n += 1
-        if anchor[1] <= path[0]["mid"][1]:
-            bad.append(f"{where}: the loop's anchor {anchor} is not below the first chord ({path[0]['mid']})")
+        # where a chord is drawn is its pitch: each root in the octave from the IV under the home note, whatever the loop
+        home = drawn_pitch(case["tonic"], 0, 0)
+        low = home - 7   # a fifth
         for i, (c, p) in enumerate(zip(case["chords"], path, strict=True)):
             n += 1
             t = triad(c)
@@ -359,28 +362,18 @@ def check_path(cases, got) -> tuple[list[str], int]:
                 if p["tri"] is None or tris[p["tri"]][0] != kind or sorted(tris[p["tri"]][2]) != sorted(triads.notes(t)):
                     bad.append(f"{where}: chord {i + 1} drawn on {p}, not a triangle of its notes")
                     continue
-                if i:
-                    near = min(dist(x[3], anchor) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-                    if dist(p["mid"], anchor) > near + 1e-6:
-                        bad.append(f"{where}: chord {i + 1} not on the copy nearest the anchor")
+                root = min(corner_pitches(case, got, tris[p["tri"]]))
+                if not (low <= root < low + 12 and root % 12 == t.root and tris[p["tri"]][5]):
+                    bad.append(f"{where}: chord {i + 1} drawn with its root at {root}, home at {home}")
             else:
                 held = {points[tuple(d)][0] for d in (p["dots"] or [])}
                 if p["tri"] is not None or held != set(notes_of(c)) or len(p["dots"]) != len(notes_of(c)):
                     bad.append(f"{where}: chord {i + 1} ({c}) as dots {p['dots']} holding {sorted(held)}, not {sorted(notes_of(c))}")
-        # in C major, C Am F G: the G sounds under the C, so it is drawn below it
-        roots = [triad(c) for c in case["chords"]]
-        if case["tonic"] == 0 and [(x.root, x.major) for x in roots if x] == [(0, True), (9, False), (5, True), (7, True)]:
-            n += 1
-            if path[3]["mid"][1] <= path[0]["mid"][1]:
-                bad.append(f"{where}: G drawn at {path[3]['mid']}, not below C at {path[0]['mid']}")
-        n += 1
-        first, back = case["chords"][0], g["closing"]
-        t = triad(first)
-        if t is not None:
-            kind = "maj" if t.major else "min"
-            near = min(dist(x[3], path[0]["mid"]) for x in tris if x[0] == kind and x[1] == t.root and x[5])
-            if back["tri"] is None or tris[back["tri"]][1] != t.root or dist(back["mid"], path[0]["mid"]) > near + 1e-6:
-                bad.append(f"{where}: the way back to the first chord does not end on its copy nearest chord 1")
+                    continue
+                at = {points[tuple(d)][0]: drawn_pitch(case["tonic"], *d) for d in p["dots"]}
+                root = at[c[0]]
+                if not (low <= root < low + 12 and all(low <= m <= root + 14 for m in at.values())):
+                    bad.append(f"{where}: chord {i + 1} ({c}) drawn at {at}, its root not in the octave from {low} or a note out of reach")
         # the selected chord's flips: P, L, R, each sharing an edge (two corners) with its triangle
         n += 1
         t = triad(case["chords"][case["sel"]])
@@ -1269,6 +1262,10 @@ def check_drawn(cases: list[dict], got: dict) -> tuple[list[str], int]:
             under = max(m for m in range(want[0]) if m % 12 == bass)
             if midis != [under, *want]:
                 bad.append(f"{case['tonic']}: {c} drawn at {cells} plays {midis}, not {[under, *want]}")
+    # the example a user heard with its B♭ an octave too low, then a loop begun on another chord: one place a chord
+    n += 1
+    if got["placedC"] != [[[48, 60, 64, 67], [46, 58, 62, 65], [41, 53, 57, 60]], [[46, 58, 62, 65], [41, 53, 57, 60], [48, 60, 64, 67]]]:
+        bad.append(f"C B♭ F, then B♭ F C, in C played at {got['placedC']}")
     n += 1
     if got["playback"]["fileNotes"] != got["playback"]["drawnBytes"]:
         bad.append("midiFile without Voice-led does not hold the notes drawn")
@@ -1372,7 +1369,7 @@ def main():
     passed = []
     for name, (bad, n), extra in (
             ("lattice", check_lattice(got), " (the Tonnetz drawn from pads.pitch, its triangles triads)"),
-            ("path", check_path(cases, got), " (each chord on its triangle or dots, the copy nearest the low anchor, G under C; P, L, R beside it)"),
+            ("path", check_path(cases, got), " (each chord on its triangle or dots, each root from the IV under home to the III above, G and B♭ under C; P, L, R beside it)"),
             ("junctions", check_junctions(cases, got), " (root moves, the flip named, notes held and moving)"),
             ("readings", check_readings(cases, got), " (names, numerals, shape, modes, reading, pairings)"),
             ("suggestions", check_suggestions(cases, got), " (flips, the key's chords, other orders, the variations' steps)"),
