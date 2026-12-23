@@ -114,6 +114,14 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(line()).toBe("G major: G D Em C");
   });
 
+  it("opens the loop a whole step higher with no V before it", () => {
+    open(link("C major: C Am F G"));
+    const lift = all("#os-list li").find((x) => /straight there from G: V here, IV there/.test(x.textContent));
+    lift.querySelector("[data-open]").click();
+    expect(names()).toEqual(["A", "B"]);
+    expect(line()).toBe("D major: D Bm G A");
+  });
+
   it("opens the loop a fourth higher with the loop again after it, so that it comes home", () => {
     open(link("C major: C Am F G"));
     const away = all("#os-list li").find((x) => /a fourth higher, then home again/.test(x.textContent));

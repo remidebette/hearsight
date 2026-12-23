@@ -356,8 +356,9 @@ loop, each step settles, holds or moves on.</p>
   given to added chords, are this page's own choices.</li>
   <li>Another section: the pairs of loops are those of <a href="keys.html#mode-loops">Loops in a mode</a>; the chords two keys
   share are proved in Lean (<a href="otherkeys.html#pivots">Other keys</a>). Which pivot is offered is this page's own choice.
-  The lift by the new key's V is the "truck-driver" modulation (W. Everett's name), without the V the "pump-up":
-  <em>Open Music Theory</em>, version 1, "Modulation" (read); in charts it is the commonest change of key.
+  The lift, by the new key's V or straight there: D. Griffiths, "Elevating Form and Elevating Modulation", <em>Popular Music</em>,
+  2015 (read in the author's copy, pp. 10-17), and <em>Open Music Theory</em>, version 1, "Modulation" (read); in charts it is the
+  commonest change of key.
   Away and back, a fourth or a fifth up, comes from counts alone, of few songs: 6 and 7 of 199 rock songs (the Rock Corpus).</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
@@ -988,6 +989,7 @@ TheoryPages.run(function (g) {
       const why = [x.id === "pair" ? PAIRS[x.pair] || x.pair : "", x.id !== "lift" ? "" : x.up === 1 ? GuideSite.t("your loop a half step higher, the same degrees") : GuideSite.t("your loop a whole step higher, the same degrees"),
         x.id !== "away" ? "" : x.fourth ? GuideSite.t("your loop a fourth higher, then home again") : GuideSite.t("your loop a fifth higher, then home again"),
         x.here || x.lead ? GuideSite.t("through {pivot}: {here} here, {there} there", said) : "",
+        x.straight ? GuideSite.t("straight there from {pivot}: {here} here, {there} there", { ...x.straight, pivot: S.nameOf(k, x.straight.chord) }) : "",
         x.back ? GuideSite.t("back by {pivot}: {there} there, {here} here", { ...x.back, pivot: S.nameOf(k, x.back.chord) }) : ""].filter(Boolean).join(" · ");
       return `<li><span class="txt"><b>${esc(x.id === "pair" ? x.numerals : keyWords(k))}</b> ${esc(why)}</span>`
         + `<span class="chips" aria-hidden="true">${x.chords.map((c, j) => chip(k, c, st.chords.length + j, false)).join("")}</span>`

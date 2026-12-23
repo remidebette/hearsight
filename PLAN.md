@@ -2667,9 +2667,22 @@ The steps left:
    | Billboard (706) | 61 (9%); 48 move once and stay | a half step 32, a whole step 22 | a half step: the new V (20 of 32); a whole step: the new V (7 of 22), the old I (6 of 22) |
 
    So the lift, the same music a half or a whole step higher, is the commonest change in the charts. **Done**: Another section offers the loop
-   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged: the "truck-driver" modulation (W. Everett's name;
-   *Open Music Theory*, version 1, "Modulation", read). **Not yet heard**: whether the new home is felt on its V or on its I, and whether the V, played
-   again each time the lifted section loops, is in the way (the same step without the V, the "pump-up", is one Remove away).
+   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged (*Open Music Theory*, version 1, "Modulation", read). **Not yet heard**: whether the new home
+   is felt on its V or on its I, and whether the V, played again each time the lifted section loops, is in the way.
+
+   **The whole step without the V, done.** D. Griffiths, "Elevating Form and Elevating Modulation", *Popular Music*, 2015 (the author's copy, read whole; its
+   pages) sorts the ways into a lift in four (pp. 10-17). He counts none of them; counted here in the two sets together, from the chords just before the
+   first new I (`scripts/key_change_count.py`):
+
+   | Lift | Songs | By the new V | Old I straight to new I | Old V straight to new I | By another chord, or the new I late |
+   |---|---|---|---|---|---|
+   | A half step | 37 | 22 (from the old I 11, the old V 6, another 5) | 3 | 3 | 9 |
+   | A whole step | 34 | 12 (from the old I 2, the old V 5, another 5) | 10 | 1 | 11 |
+
+   So the whole step is offered both ways and the half step by its V alone. A loop that ends on V needs no chord to get there, its V being
+   the new IV (C Am F G, then D: G is V in C, IV in D; his examples, pp. 14 and 29). Also from him: of W. Everett's 371 lifts, 331 go up a half step (p. 27); half of the songs
+   of his table lift between 62% and 80% of the way through (pp. 19-20); few come back (p. 8); the names "truck-driver" and "pump-up" are used in
+   more than one sense (p. 6), so the page says the chords. He says nothing of a section a fourth or a fifth up. **Not yet heard**: C Am F G, then D Bm G A.
 
    **Away and back, done**: the loop a fourth or a fifth up, then the loop again. The rock songs that leave and come back do it by the two home chords,
    with no chord added: a fourth up, by the old I, the new V (4 of 6 songs), and back by the new I, the old IV (4 of 6); a fifth up, by the old I, the

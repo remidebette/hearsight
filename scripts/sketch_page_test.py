@@ -789,7 +789,7 @@ def check_sections(cases, got) -> tuple[list[str], int]:
     bad, n = [], 0
     loops = {name: [(d, q) for d, q in chords] for name, chords in modes.MIXTURE_LOOPS}
     for case, g in zip(cases, got["cases"], strict=True):
-        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 6
+        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 7
         own = [c[:2] for c in case["chords"]]
         want = []
         for name, verse, chorus in modes.SECTION_PAIRS:
@@ -800,7 +800,7 @@ def check_sections(cases, got) -> tuple[list[str], int]:
         if pairs != want:
             bad.append(f"{where}: pairs {pairs}, expected {want}")
         # the lift: every chord the same steps up, so its numeral in the new key is the old one; the new V before it
-        lifts = [x for x in g["sections"] if x["id"] == "lift"]
+        lifts = [x for x in g["sections"] if x["id"] == "lift" and "straight" not in x]
         for x, step in zip(lifts, (1, 2), strict=True):
             lifted = [[int(up(pc(c[0]), step)), c[1], None if c[2] is None else int(up(pc(c[2]), step)), c[3]] for c in case["chords"]]
             home = up(tonic, step)
@@ -811,6 +811,12 @@ def check_sections(cases, got) -> tuple[list[str], int]:
                     (step, int(home), minor, [*([[int(five), "", None, 1]] if lead else []), *lifted], want_way) \
                     or [numeral_of(c, there) for c in lifted] != g["readings"]["numerals"]:
                 bad.append(f"{where}: the lift {x}, expected {lifted} after {want_way}")
+            # the whole step a second time with no V, unless the first has none; what leads there is the loop's last chord
+            straight = [[y["up"], y["tonic"], y["minor"], y["chords"], y["straight"]["here"], y["straight"]["there"]]
+                        for y in g["sections"] if y["id"] == "lift" and "straight" in y and y["up"] == step]
+            ends = case["chords"][-1]
+            if straight != ([[step, int(home), minor, lifted, numeral_of(ends, case), numeral_of(ends, there)]] if lead and step == 2 else []):
+                bad.append(f"{where}: the lift straight there {straight}, expected {lifted}")
         # away and back: the loop a fourth or a fifth up, between the two home chords, each left out where a loop ends on it
         aways = {x["up"]: x for x in g["sections"] if x["id"] == "away"}
         for step in (5, 7):
