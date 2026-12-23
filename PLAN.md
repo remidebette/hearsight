@@ -2666,8 +2666,10 @@ The steps left:
    | Rock Corpus (199) | 28 (14%); 18 come back | a whole step 12, a fourth 9, a fifth 8, a minor seventh 8 | to the fourth: the old I, the new V (6 of 9); a whole step: the old I, the new ♭VII (5 of 12) |
    | Billboard (706) | 61 (9%); 48 move once and stay | a half step 32, a whole step 22 | a half step: the new V (20 of 32); a whole step: the new V (7 of 22), the old I (6 of 22) |
 
-   So the lift, the same music a half or a whole step higher, is the commonest change in the charts, and the sketchpad does not offer it. First: "Lift it", the
-   section again a half or a whole step up, with the new key's V before it (in C: A♭ then D♭, A then D), the degrees unchanged. Then the fourth and the
+   So the lift, the same music a half or a whole step higher, is the commonest change in the charts. **Done**: Another section offers the loop
+   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged: the "truck-driver" modulation (W. Everett's name;
+   *Open Music Theory*, version 1, "Modulation", read). **Not yet heard**: whether the new home is felt on its V or on its I, and whether the V, played
+   again each time the lifted section loops, is in the way (the same step without the V, the "pump-up", is one Remove away). Next, the fourth and the
    fifth, which rock uses to leave and come back. Then how one section leads to the next (5).
 5. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
    fifths (`modes.key_move`), which is darker, and whether the last chord of one leads to the first of the next

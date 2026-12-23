@@ -789,7 +789,7 @@ def check_sections(cases, got) -> tuple[list[str], int]:
     bad, n = [], 0
     loops = {name: [(d, q) for d, q in chords] for name, chords in modes.MIXTURE_LOOPS}
     for case, g in zip(cases, got["cases"], strict=True):
-        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 2
+        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 4
         own = [c[:2] for c in case["chords"]]
         want = []
         for name, verse, chorus in modes.SECTION_PAIRS:
@@ -799,6 +799,18 @@ def check_sections(cases, got) -> tuple[list[str], int]:
         pairs = [(x["pair"], x["tonic"], x["minor"], [c[:2] for c in x["chords"]]) for x in g["sections"] if x["id"] == "pair"]
         if pairs != want:
             bad.append(f"{where}: pairs {pairs}, expected {want}")
+        # the lift: every chord the same steps up, so its numeral in the new key is the old one; the new V before it
+        lifts = [x for x in g["sections"] if x["id"] == "lift"]
+        for x, step in zip(lifts, (1, 2), strict=True):
+            lifted = [[int(up(pc(c[0]), step)), c[1], None if c[2] is None else int(up(pc(c[2]), step)), c[3]] for c in case["chords"]]
+            home = up(tonic, step)
+            five, there = up(home, 7), {**case, "tonic": int(home)}
+            lead = len(lifted) < MAX and lifted[0][0] != int(five)
+            want_way = (theory.numeral(five, TRIAD_Q["maj"], tonic), "V") if lead else (None, None)
+            if (x["up"], x["tonic"], x["minor"], x["chords"], (x.get("here"), x.get("there"))) != \
+                    (step, int(home), minor, [*([[int(five), "", None, 1]] if lead else []), *lifted], want_way) \
+                    or [numeral_of(c, there) for c in lifted] != g["readings"]["numerals"]:
+                bad.append(f"{where}: the lift {x}, expected {lifted} after {want_way}")
         keys = [x for x in g["sections"] if x["id"] == "key"]
         for x, (move, mode) in zip(keys, ((0, not minor), (1, minor), (-1, minor)), strict=True):
             t, kind = pc(x["tonic"]), {"": "maj", "m": "min", "dim": "dim"}

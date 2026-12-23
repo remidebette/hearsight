@@ -8,6 +8,9 @@ a passing label is not a change of key. A song counts once for each distance, ho
   distance   half steps from the old home up to the new one, 0 to 11
   way in     the last chord before the change, as its numeral above the new home and above the old one
 
+What it is for: which changes of key the sketchpad offers. The step up by the new key's V, the "truck-driver" modulation, and
+the one without it, the "pump-up", are described in Open Music Theory, version 1, "Modulation".
+
 Limits: the homes are the annotators'; both sets give a home note and no mode, so a move from a major key to its relative minor is
 seen only when they moved the home. How a change sounds is not said by a count.
 

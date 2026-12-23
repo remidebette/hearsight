@@ -103,6 +103,17 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(line()).toBe("C major: C F");
   });
 
+  it("opens the loop lifted a step as a new section, in its own key, the new V before it", () => {
+    open(link("G major: G D Em C"));
+    const lift = all("#os-list li").find((x) => /a whole step higher, the same degrees/.test(x.textContent));
+    expect(lift.textContent).toMatch(/through E: VI here, V there/);
+    lift.querySelector("[data-open]").click();
+    expect(names()).toEqual(["A", "B"]);
+    expect(line()).toBe("A major: E A E F♯m D");
+    section(0);
+    expect(line()).toBe("G major: G D Em C");
+  });
+
   it("opens a blues form or another loop as a new section, the one it came from kept", () => {
     open(link("G major: G D Em C"));
     $('#os-forms [data-form="0"]').click();

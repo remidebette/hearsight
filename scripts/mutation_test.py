@@ -2899,6 +2899,10 @@ MUTANTS = [
     ("hearsight/webui/theory_prog.js", 'to === 2 ? "ready"', 'to >= 1 ? "ready"', "theory.js's steps of a phrase: ii to IV and IV to ii taken for a step"),
     ("docs/sketch_music.js", "step = st.minor ? null : T.phraseStep(up(a), up(b))", "step = T.phraseStep(up(a), up(b))",
      "the sketchpad says the major key's phrase in a minor one"),
+    # The lift (the sketchpad's Another section)
+    ("docs/sketch_music.js", "const tonic = T.up(st.tonic, up), five = T.up(tonic, fifth);", "const tonic = T.up(st.tonic, up), five = T.up(st.tonic, fifth);",
+     "the sketchpad's lift comes in by the old key's V"),
+    ("docs/sketch_music.js", "c.bass === null ? null : T.up(c.bass, up), c.bars)", "c.bass, c.bars)", "the sketchpad's lift leaves the basses where they were"),
     # The degree beside each name (waiting.degree), its port and the sketchpad's use of it
     ("hearsight/waiting.py", 'return note[1:] + str("CDEFGAB".index(note[0]) + 1)', 'return note[1:] + str("CDEFGAB".index(note[0]))',
      "a note's degree counted from 0: the home note is 0"),

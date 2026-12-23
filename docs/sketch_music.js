@@ -695,7 +695,10 @@ function sketchMusic(T) {
   // it: the pivot, the new key's V, its home chord held; the keys: the relative, then one place to the sharp and to
   // the flat side of the line of fifths. The pivot taken is the one that is the new key's ii (iv in a minor key),
   // else its IV, else its vi, else the first, never its home chord nor on its V's root (our choice: chords that lead to a V)
-  const LEAD = { ii: 0, iv: 0, IV: 1, vi: 2 };
+  // "lift": the same loop a half or a whole step up (`up`), so the same degrees above a new home, the new key's V one bar before
+  // it (the "truck-driver" modulation: Open Music Theory, version 1, "Modulation"), with its numerals in both keys; no V where the loop begins on it or is as long as a loop can be. The commonest
+  // change of key in the charts (scripts/key_change_count.py)
+  const LEAD = { ii: 0, iv: 0, IV: 1, vi: 2 }, LIFTS = [1, 2];
   function otherSections(st) {
     const out = [], own = JSON.stringify(serial(st).chords.map((c) => c.slice(0, 2)));
     const loopOf = (numerals) => T.MIXTURE_LOOPS.find((l) => l.name === numerals).chords;
@@ -706,6 +709,13 @@ function sketchMusic(T) {
       out.push({ id: "pair", pair, numerals: chorus, tonic: st.tonic, minor: loopOf(chorus)[0][1] === "m", chords: cs });
     }
     const parent = T.keyParent(st.tonic, st.minor), fifth = T.TABLES.fifth;
+    for (const up of LIFTS) {
+      const tonic = T.up(st.tonic, up), five = T.up(tonic, fifth);
+      const chords = st.chords.map((c) => chord(T.up(c.root, up), c.q, c.bass === null ? null : T.up(c.bass, up), c.bars));
+      const way = chords[0].root !== five && chords.length < MAX
+        ? { here: T.numeral(five, "maj", st.tonic), there: T.numeral(five, "maj", tonic), chords: [chord(five, ""), ...chords] } : { chords };
+      out.push({ id: "lift", up, tonic, minor: st.minor, ...way });
+    }
     const near = [[parent, !st.minor], [T.up(parent, fifth), st.minor], [T.up(parent, -fifth), st.minor]]
       .map(([major, minor]) => [minor ? T.up(major, T.between(T.keyParent(0, true), 0)) : major, minor]);
     for (const [tonic, minor] of near) {
