@@ -267,14 +267,14 @@ good start for a melody or a second part.</p>
 </figure>
 
 <h2 id="section">Another section</h2>
-<p>A chorus after your verse, or a bridge: a loop to set beside this one, on the same home note, lifted a step, or in a near key
-through a <a class="term" href="otherkeys.html#pivots" data-term="pivot chord">pivot chord</a>.</p>
+<p>A chorus after your verse, or a bridge: a loop to set beside this one, on the same home note, lifted a step, away and
+back, or in a near key through a <a class="term" href="otherkeys.html#pivots" data-term="pivot chord">pivot chord</a>.</p>
 <figure id="os-fig">
 <div class="sk-tries" id="os-list"></div>
 <h3>Or start from a twelve-bar blues</h3>
 <div class="sk-wants" id="os-forms" role="group" aria-label="Twelve-bar forms: each opens as a new section"></div>
 <p class="status" id="os-status" data-letters role="status"></p>
-<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.</span> <span class="unheard">not yet heard</span></figcaption>
+<figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other, and your loop again after one that goes away and back. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
 <h2 id="moves">Between the chords</h2>
@@ -357,7 +357,8 @@ loop, each step settles, holds or moves on.</p>
   <li>Another section: the pairs of loops are those of <a href="keys.html#mode-loops">Loops in a mode</a>; the chords two keys
   share are proved in Lean (<a href="otherkeys.html#pivots">Other keys</a>). Which pivot is offered is this page's own choice.
   The lift by the new key's V is the "truck-driver" modulation (W. Everett's name), without the V the "pump-up":
-  <em>Open Music Theory</em>, version 1, "Modulation" (read); in charts it is the commonest change of key.</li>
+  <em>Open Music Theory</em>, version 1, "Modulation" (read); in charts it is the commonest change of key.
+  Away and back, a fourth or a fifth up, comes from counts alone, of few songs: 6 and 7 of 199 rock songs (the Rock Corpus).</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
   "The Syntax of Jazz Harmony", 2020; Tagg): <a href="moves.html#variations">Moves that work</a>.</li>
   <li>The <em>Voice-led</em> playback option keeps the bass anchored and places upper chord tones in the octave nearest
@@ -965,28 +966,35 @@ TheoryPages.run(function (g) {
     "minor verse, major chorus": GuideSite.t("a major chorus") };
   const FORMS = { "Basic blues": GuideSite.t("Basic blues"), "Quick change": GuideSite.t("Quick change"), "Minor blues": GuideSite.t("Minor blues"), "Jazz blues": GuideSite.t("Jazz blues"),
     "Bebop blues": GuideSite.t("Bebop blues"), "Bird blues": GuideSite.t("Bird blues") };
-  function openSection(sketch) {
+  // `back`: a copy of the loop it was opened from follows it, so that Play all comes home (left out when no section is free)
+  function openSection(sketch, back = false) {
     stop();
     edited();
+    const from = S.serial(st);
     addSection(sketch);
+    const home = back && sections.length < SEC_NAMES.length ? { name: secName(sections), sketch: from } : null;
+    if (home) sections.push(home);
     picked = null;
     if (!barKey(st.tonic, st.minor)) render();
-    $("os-status").textContent = GuideSite.t("Opened as section {name}. Play all plays the sections in turn.", { name: sections[secIdx].name });
+    $("os-status").textContent = home ? GuideSite.t("Opened as section {name}, then your loop again as section {home}. Play all plays the sections in turn.", { name: sections[secIdx].name, home: home.name })
+      : GuideSite.t("Opened as section {name}. Play all plays the sections in turn.", { name: sections[secIdx].name });
   }
   function renderOther() {
     const full = sections.length >= SEC_NAMES.length ? " disabled" : "";
     const others = S.otherSections(st).map((x) => ({ ...x, sketch: { tonic: x.tonic, minor: x.minor, tempo: st.tempo, chords: x.chords, sel: 0 } }));
     $("os-status").textContent = "";
     $("os-list").innerHTML = "<ul>" + others.map((x, i) => {
-      const k = S.keyOf(x.sketch), said = { key: keyWords(k), pivot: S.nameOf(k, x.chords[0]), here: x.here, there: x.there };
+      const k = S.keyOf(x.sketch), said = { key: keyWords(k), pivot: S.nameOf(k, x.lead ? x.lead.chord : x.chords[0]), here: (x.lead || x).here, there: (x.lead || x).there };
       const why = [x.id === "pair" ? PAIRS[x.pair] || x.pair : "", x.id !== "lift" ? "" : x.up === 1 ? GuideSite.t("your loop a half step higher, the same degrees") : GuideSite.t("your loop a whole step higher, the same degrees"),
-        x.here ? GuideSite.t("through {pivot}: {here} here, {there} there", said) : ""].filter(Boolean).join(" · ");
+        x.id !== "away" ? "" : x.fourth ? GuideSite.t("your loop a fourth higher, then home again") : GuideSite.t("your loop a fifth higher, then home again"),
+        x.here || x.lead ? GuideSite.t("through {pivot}: {here} here, {there} there", said) : "",
+        x.back ? GuideSite.t("back by {pivot}: {there} there, {here} here", { ...x.back, pivot: S.nameOf(k, x.back.chord) }) : ""].filter(Boolean).join(" · ");
       return `<li><span class="txt"><b>${esc(x.id === "pair" ? x.numerals : keyWords(k))}</b> ${esc(why)}</span>`
         + `<span class="chips" aria-hidden="true">${x.chords.map((c, j) => chip(k, c, st.chords.length + j, false)).join("")}</span>`
         + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear"))}</button> <button type="button" data-open="${i}"${full}>${esc(GuideSite.t("Open"))}</button></span></li>`;
     }).join("") + "</ul>";
-    hearRows($("os-list"), "hearother", (i) => [...inSection(st), ...inSection(others[i].sketch)]);
-    for (const b of $("os-list").querySelectorAll("[data-open]")) b.addEventListener("click", () => openSection(others[+b.dataset.open].sketch));
+    hearRows($("os-list"), "hearother", (i) => [...inSection(st), ...inSection(others[i].sketch), ...(others[i].id === "away" ? inSection(st) : [])]);
+    for (const b of $("os-list").querySelectorAll("[data-open]")) b.addEventListener("click", () => openSection(others[+b.dataset.open].sketch, others[+b.dataset.open].id === "away"));
     const forms = S.forms(st);
     $("os-forms").innerHTML = forms.map((x, i) => `<button type="button" data-form="${i}"${full}>${esc(FORMS[x.name] || x.name)}</button>`).join("");
     for (const b of $("os-forms").querySelectorAll("[data-form]")) b.addEventListener("click", () =>

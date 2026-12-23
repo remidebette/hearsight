@@ -2669,8 +2669,14 @@ The steps left:
    So the lift, the same music a half or a whole step higher, is the commonest change in the charts. **Done**: Another section offers the loop
    lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged: the "truck-driver" modulation (W. Everett's name;
    *Open Music Theory*, version 1, "Modulation", read). **Not yet heard**: whether the new home is felt on its V or on its I, and whether the V, played
-   again each time the lifted section loops, is in the way (the same step without the V, the "pump-up", is one Remove away). Next, the fourth and the
-   fifth, which rock uses to leave and come back. Then how one section leads to the next (5).
+   again each time the lifted section loops, is in the way (the same step without the V, the "pump-up", is one Remove away).
+
+   **Away and back, done**: the loop a fourth or a fifth up, then the loop again. The rock songs that leave and come back do it by the two home chords,
+   with no chord added: a fourth up, by the old I, the new V (4 of 6 songs), and back by the new I, the old IV (4 of 6); a fifth up, by the old I, the
+   new IV (3 of 7), and back by the new I, the old V (6 of 7). In C: C F Dm B♭ C F, then home; C G Em C D G, then home. Open adds two sections, the one away and
+   the loop again, so Play all comes home. Few songs, and no book read for it; that the section away plays the same loop is our choice (those songs share about half
+   their degrees with the section they left). In minor the songs say nothing: the same is offered, the way back from the fifth being a minor v.
+   **Not yet heard**: whether G sounds as the way home (V) or as a home of its own. Next, how one section leads to the next (5).
 5. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
    fifths (`modes.key_move`), which is darker, and whether the last chord of one leads to the first of the next
    (`waiting`). Today the page compares nothing across sections, and its Key menu holds one key for the section shown.

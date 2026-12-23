@@ -789,7 +789,7 @@ def check_sections(cases, got) -> tuple[list[str], int]:
     bad, n = [], 0
     loops = {name: [(d, q) for d, q in chords] for name, chords in modes.MIXTURE_LOOPS}
     for case, g in zip(cases, got["cases"], strict=True):
-        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 4
+        tonic, minor, where, n = pc(case["tonic"]), case["minor"], g["line"], n + 6
         own = [c[:2] for c in case["chords"]]
         want = []
         for name, verse, chorus in modes.SECTION_PAIRS:
@@ -811,6 +811,25 @@ def check_sections(cases, got) -> tuple[list[str], int]:
                     (step, int(home), minor, [*([[int(five), "", None, 1]] if lead else []), *lifted], want_way) \
                     or [numeral_of(c, there) for c in lifted] != g["readings"]["numerals"]:
                 bad.append(f"{where}: the lift {x}, expected {lifted} after {want_way}")
+        # away and back: the loop a fourth or a fifth up, between the two home chords, each left out where a loop ends on it
+        aways = {x["up"]: x for x in g["sections"] if x["id"] == "away"}
+        for step in (5, 7):
+            home, q = up(tonic, step), "m" if minor else ""
+            mine = [[int(pc(c[0])), c[1], c[2], c[3]] for c in case["chords"]]
+            lifted = [[int(up(pc(c[0]), step)), c[1], None if c[2] is None else int(up(pc(c[2]), step)), c[3]] for c in mine]
+            first = [] if mine[-1][0] == int(tonic) else [[int(tonic), q, None, 1]]
+            last = [] if lifted[-1][0] == int(home) else [[int(home), q, None, 1]]
+            made = [*first, *lifted, *last]
+            if len(made) > MAX:
+                if step in aways:
+                    bad.append(f"{where}: a section away of {len(made)} chords")
+                continue
+            x = aways.get(step)
+            lead, back = (first or mine)[-1], made[-1]
+            both = [[numeral_of(c, case), numeral_of(c, {**case, "tonic": int(home)})] for c in (lead, back)]
+            if x is None or (x["tonic"], x["minor"], x["chords"]) != (int(home), minor, made) \
+                    or [[x[k]["here"], x[k]["there"]] for k in ("lead", "back")] != both:
+                bad.append(f"{where}: away and back {x}, expected {made}, {both}")
         keys = [x for x in g["sections"] if x["id"] == "key"]
         for x, (move, mode) in zip(keys, ((0, not minor), (1, minor), (-1, minor)), strict=True):
             t, kind = pc(x["tonic"]), {"": "maj", "m": "min", "dim": "dim"}

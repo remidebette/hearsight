@@ -696,8 +696,12 @@ function sketchMusic(T) {
   // the flat side of the line of fifths. The pivot taken is the one that is the new key's ii (iv in a minor key),
   // else its IV, else its vi, else the first, never its home chord nor on its V's root (our choice: chords that lead to a V)
   // "lift": the same loop a half or a whole step up (`up`), so the same degrees above a new home, the new key's V one bar before
-  // it (the "truck-driver" modulation: Open Music Theory, version 1, "Modulation"), with its numerals in both keys; no V where the loop begins on it or is as long as a loop can be. The commonest
-  // change of key in the charts (scripts/key_change_count.py)
+  // it (the "truck-driver" modulation: Open Music Theory, version 1, "Modulation"), with its numerals in both keys; no V
+  // where the loop begins on it or is as long as a loop can be. The commonest change of key in the charts (scripts/key_change_count.py)
+  // "away": the same loop a fourth or a fifth up, then your loop again. The home chords do the joining, as in the rock songs
+  // that leave and come back (scripts/key_change_count.py, 6 and 7 songs): the old one leads in (`lead`: the new V, or the
+  // new IV), the new one leads back (`back`: the old IV, or the old V), each {chord, here, there}, its numerals in the two
+  // keys. Each is added for a bar unless the loop already ends on it; no such section when the loop is too long for them
   const LEAD = { ii: 0, iv: 0, IV: 1, vi: 2 }, LIFTS = [1, 2];
   function otherSections(st) {
     const out = [], own = JSON.stringify(serial(st).chords.map((c) => c.slice(0, 2)));
@@ -709,12 +713,23 @@ function sketchMusic(T) {
       out.push({ id: "pair", pair, numerals: chorus, tonic: st.tonic, minor: loopOf(chorus)[0][1] === "m", chords: cs });
     }
     const parent = T.keyParent(st.tonic, st.minor), fifth = T.TABLES.fifth;
+    const higher = (up) => st.chords.map((c) => chord(T.up(c.root, up), c.q, c.bass === null ? null : T.up(c.bass, up), c.bars));
     for (const up of LIFTS) {
       const tonic = T.up(st.tonic, up), five = T.up(tonic, fifth);
-      const chords = st.chords.map((c) => chord(T.up(c.root, up), c.q, c.bass === null ? null : T.up(c.bass, up), c.bars));
+      const chords = higher(up);
       const way = chords[0].root !== five && chords.length < MAX
         ? { here: T.numeral(five, "maj", st.tonic), there: T.numeral(five, "maj", tonic), chords: [chord(five, ""), ...chords] } : { chords };
       out.push({ id: "lift", up, tonic, minor: st.minor, ...way });
+    }
+    for (const up of [T.between(fifth, 0), fifth]) {
+      const tonic = T.up(st.tonic, up), loop = higher(up), homeOf = (t) => chord(t, st.minor ? "m" : "");
+      const ends = (cs, t) => cs[cs.length - 1].root === t;
+      const chords = [...(ends(st.chords, st.tonic) ? [] : [homeOf(st.tonic)]), ...loop, ...(ends(loop, tonic) ? [] : [homeOf(tonic)])];
+      if (chords.length > MAX) continue;
+      const keys = [keyOf(st), keyOf({ ...st, tonic })];
+      const both = (c) => ({ chord: c, here: numeralOf(keys[0], c), there: numeralOf(keys[1], c) });
+      out.push({ id: "away", up, fourth: up !== fifth, tonic, minor: st.minor, chords, back: both(chords[chords.length - 1]),
+        lead: both(ends(st.chords, st.tonic) ? st.chords[st.chords.length - 1] : chords[0]) });
     }
     const near = [[parent, !st.minor], [T.up(parent, fifth), st.minor], [T.up(parent, -fifth), st.minor]]
       .map(([major, minor]) => [minor ? T.up(major, T.between(T.keyParent(0, true), 0)) : major, minor]);

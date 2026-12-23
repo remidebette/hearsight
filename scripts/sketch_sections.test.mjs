@@ -114,6 +114,18 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(line()).toBe("G major: G D Em C");
   });
 
+  it("opens the loop a fourth higher with the loop again after it, so that it comes home", () => {
+    open(link("C major: C Am F G"));
+    const away = all("#os-list li").find((x) => /a fourth higher, then home again/.test(x.textContent));
+    expect(away.textContent).toMatch(/through C: I here, V there · back by F: I there, IV here/);
+    away.querySelector("[data-open]").click();
+    expect(names()).toEqual(["A", "B", "C"]);
+    expect(line()).toBe("F major: C F Dm B♭ C F");
+    expect($("#os-status").textContent).toMatch(/section B, then your loop again as section C/);
+    section(2);
+    expect(line()).toBe("C major: C Am F G");
+  });
+
   it("opens a blues form or another loop as a new section, the one it came from kept", () => {
     open(link("G major: G D Em C"));
     $('#os-forms [data-form="0"]').click();

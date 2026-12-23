@@ -6,6 +6,7 @@ sounds in both is read once, from the Rock Corpus. A home counts when at least S
 a passing label is not a change of key. A song counts once for each distance, however often it goes there.
 
   distance   half steps from the old home up to the new one, 0 to 11
+  and back   songs that leave a home and come back to it: the last chord before each of the two changes, in both keys
   way in     the last chord before the change, as its numeral above the new home and above the old one
 
 What it is for: which changes of key the sketchpad offers. The step up by the new key's V, the "truck-driver" modulation, and
@@ -51,6 +52,12 @@ def homes(song: keypath_eval.Song) -> list[tuple[PitchClass, list[tuple[PitchCla
     return out
 
 
+def both(chord: tuple[PitchClass, schemas.ThirdFamily], old: PitchClass, new: PitchClass) -> str:
+    """A chord's numerals in the old key and in the new one."""
+    here, there = (schemas.word_of((between(home, chord[0]), chord[1])) for home in (old, new))
+    return f"{here} of the old key, {there} of the new"
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -69,12 +76,20 @@ def main() -> None:
         seen |= {whole.split("/")[0] for whole in songs}
         far: Counter[int] = Counter()
         ways: dict[int, Counter[str]] = defaultdict(Counter)
+        trips: Counter[int] = Counter()
+        goes: dict[int, Counter[str]] = defaultdict(Counter)
+        returns: dict[int, Counter[str]] = defaultdict(Counter)
         moved = back = last = 0
         for parts in songs.values():
             steps = [(int(between(a[0], b[0])), a, b) for a, b in zip(parts, parts[1:], strict=False)]
             moved += bool(steps)
             back += len(parts) > 2 and any(a[0] == b[0] for a, b in zip(parts, parts[2:], strict=False))
             last += len(parts) == 2
+            for d, a, b in {int(between(a[0], b[0])): (int(between(a[0], b[0])), a, b)
+                            for a, b, c in zip(parts, parts[1:], parts[2:], strict=False) if a[0] == c[0]}.values():
+                trips[d] += 1
+                goes[d][both(a[1][-1], a[0], b[0])] += 1
+                returns[d][both(b[1][-1], a[0], b[0])] += 1
             far.update({d for d, _, _ in steps})
             for d, words in {(d, f"{schemas.word_of((between(b[0], a[1][-1][0]), a[1][-1][1]))} of the new key, "
                                  f"{schemas.word_of((between(a[0], a[1][-1][0]), a[1][-1][1]))} of the old") for d, a, b in steps}:
@@ -82,6 +97,9 @@ def main() -> None:
         print(f"\n{name}: {len(songs)} songs, {moved} change key ({moved / len(songs):.0%}); {last} move once and stay, {back} go and come back")
         for d, n in far.most_common():
             print(f"  up {d:2} half steps: {n:3} songs   before it: " + "; ".join(f"{w} {k}" for w, k in ways[d].most_common(3)))
+        for d, n in trips.most_common(4):
+            print(f"  up {d:2} and back: {n:3} songs   leaves by " + "; ".join(f"{w} {k}" for w, k in goes[d].most_common(2))
+                  + "   comes back by " + "; ".join(f"{w} {k}" for w, k in returns[d].most_common(2)))
 
 
 if __name__ == "__main__":
