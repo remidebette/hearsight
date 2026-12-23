@@ -52,7 +52,7 @@ describe("a translated page", () => {
   it("has each translated piece in place, its language and its scripts' dictionary", () => {
     const { html } = translatePage(readFileSync(join(ROOT, "docs", "start.html"), "utf-8"), "fr", "start.html");
     expect(html).toContain('<html lang="fr"');
-    expect(html).toMatch(/<head>\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
+    expect(html).toMatch(/<head>\n<meta charset="utf-8">\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
     expect(html).toContain("Voir l’<em>Harmonie</em> autrement");
     expect(html).not.toContain("Visualize <em>Harmony</em>");
   });
