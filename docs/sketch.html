@@ -274,6 +274,7 @@ back, or in a near key through a <a class="term" href="otherkeys.html#pivots" da
 <h3>Or start from a twelve-bar blues</h3>
 <div class="sk-wants" id="os-forms" role="group" aria-label="Twelve-bar forms: each opens as a new section"></div>
 <p class="status" id="os-status" data-letters role="status"></p>
+<div class="sk-tries" id="os-joins"></div>
 <figcaption class="try"><span><b class="cap">Try</b> <strong>Hear</strong> plays your loop, then the other, and your loop again after one that goes away and back. <strong>Open</strong> makes it a new section; your loop stays as it is.<br><b class="cap cap-ear">Listen for</b> the lift, or the drop, where the second loop starts.</span> <span class="unheard">not yet heard</span></figcaption>
 </figure>
 
@@ -980,6 +981,28 @@ TheoryPages.run(function (g) {
     $("os-status").textContent = home ? GuideSite.t("Opened as section {name}, then your loop again as section {home}. Play all plays the sections in turn.", { name: sections[secIdx].name, home: home.name })
       : GuideSite.t("Opened as section {name}. Play all plays the sections in turn.", { name: sections[secIdx].name });
   }
+  // How each section leads to the next (S.joins), a row for each two in a row: their keys, what the ear may notice, the
+  // chords both play, the two chords at the join and why the one goes to the other; Hear plays the two bars on each side
+  function renderJoins() {
+    sections[secIdx].sketch = S.serial(st);
+    const all = sections.map((x) => ({ name: x.name, st: S.unserial(x.sketch) })), pairs = all.slice(1).map((x, i) => [all[i], x]).filter(([a, b]) => a.st && b.st);
+    const box = $("os-joins");
+    if (!pairs.length) { box.innerHTML = ""; return; }
+    const two = (c) => (c.here === c.there ? `${c.name} (${c.here})` : GuideSite.t("{chord} ({here}, then {there})", { chord: c.name, here: c.here, there: c.there }));
+    box.innerHTML = `<h3>${esc(GuideSite.t("How your sections follow one another"))}</h3><ul>` + pairs.map(([a, b], i) => {
+      const j = S.joins(a.st, b.st), v = { from: keyWords(S.keyOf(a.st)), to: keyWords(S.keyOf(b.st)), n: j.notes };
+      const keys = j.steps ? (a.st.minor !== b.st.minor && j.notes === 7 ? GuideSite.t("{from}, then {to}: the same seven notes, another home", v) : GuideSite.t("{from}, then {to}: {n} of the seven notes stay", v))
+        : a.st.minor === b.st.minor ? GuideSite.t("both in {to}", v) : GuideSite.t("{from}, then {to}: the same home note", v);
+      const lean = j.lean === "darker" ? GuideSite.t("the second is darker") : j.lean === "brighter" ? GuideSite.t("the second is brighter") : "";
+      const said = [keys, lean, j.degrees ? GuideSite.t("the same degrees: {degrees}", { degrees: j.degrees.join(" ") }) : "",
+        j.shared.length ? GuideSite.t("chords in both: {chords}", { chords: j.shared.map(two).join(", ") }) : GuideSite.t("no chord in both")].filter(Boolean).join(" · ");
+      const join = [GuideSite.t("at the join: {last}, {first}", { last: two(j.last), first: `${j.first.name} (${j.first.there})` }), j.pull ? j.pull.words : ""].filter(Boolean).join(" · ");
+      return `<li><span class="txt"><b data-letters>${esc(a.name)} → ${esc(b.name)}</b> ${esc(said)}<br>${esc(join)}</span>`
+        + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear the join"))}</button></span></li>`;
+    }).join("") + `</ul><p class="howto">${esc(GuideSite.t("Hear the join plays the last two chords of a section, then the first two of the next. Darker and brighter are said on the same home note only."))} <span class="unheard">${esc(GuideSite.t("not yet heard"))}</span> `
+      + `${src(GuideSite.t("Darker and brighter: the mean place of a section's notes on the line of fifths, from the home note (D. Temperley, \"Scalar Shift in Popular Music\", Music Theory Online 17(4), 2011, [3.3]-[3.5], read); said when it moves one place or more, the step from one mode to the next, which is our choice. The chords two keys share: the tab Other keys."))}</p>`;
+    hearRows(box, "hearjoin", (i) => [...inSection(pairs[i][0].st).slice(-2), ...inSection(pairs[i][1].st).slice(0, 2)]);
+  }
   function renderOther() {
     const full = sections.length >= SEC_NAMES.length ? " disabled" : "";
     const others = S.otherSections(st).map((x) => ({ ...x, sketch: { tonic: x.tonic, minor: x.minor, tempo: st.tempo, chords: x.chords, sel: 0 } }));
@@ -1268,7 +1291,7 @@ TheoryPages.run(function (g) {
     stopIfChanged();
     $("sk-tempo").value = String(st.tempo);
     renderSections();
-    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderInside(); renderOther(); renderReadings(); renderWaits(); renderEar();
+    renderStrip(); renderTools(); renderJunctions(); renderMap(); renderTry(); renderInside(); renderOther(); renderJoins(); renderReadings(); renderWaits(); renderEar();
     $("sk-export").value = S.line(st);
     saveSections();
   }

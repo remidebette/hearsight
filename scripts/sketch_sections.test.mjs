@@ -134,6 +134,30 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     expect(line()).toBe("C major: C Am F G");
   });
 
+  it("says how each section leads to the next, once there are two", () => {
+    open(link("C major: C Am F G"));
+    expect($("#os-joins").textContent).toBe("");
+    all("#os-list li").find((x) => /straight there from G/.test(x.textContent)).querySelector("[data-open]").click();
+    const rows = () => all("#os-joins li").map((x) => x.textContent);
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toMatch(/A → B C major, then D major: 5 of the seven notes stay · the same degrees: I vi IV V · chords in both: G \(V, then IV\)/);
+    expect(rows()[0]).toMatch(/at the join: G \(V, then IV\), D \(I\)/);
+    section(0);
+    all("#os-list li").find((x) => /flat-side chorus/.test(x.textContent)).querySelector("[data-open]").click();
+    expect(rows()).toHaveLength(2);
+  });
+
+  it("reads the join from the section as it is after an edit", () => {
+    twoSections();
+    const row = () => $("#os-joins li").textContent;
+    expect(row()).toMatch(/at the join: C \(I\), Am \(vi\)/);
+    type("Dm G");
+    expect(row()).toMatch(/at the join: C \(I\), Dm \(ii\)/);
+    section(0);
+    type("C G");
+    expect(row()).toMatch(/at the join: G \(V\), Dm \(ii\)/);
+  });
+
   it("opens a blues form or another loop as a new section, the one it came from kept", () => {
     open(link("G major: G D Em C"));
     $('#os-forms [data-form="0"]').click();

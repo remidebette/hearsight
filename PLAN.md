@@ -2690,11 +2690,23 @@ The steps left:
    the loop again, so Play all comes home. Few songs, and no book read for it; that the section away plays the same loop is our choice (those songs share about half
    their degrees with the section they left). In minor the songs say nothing: the same is offered, the way back from the fifth being a minor v.
    **Not yet heard**: whether G sounds as the way home (V) or as a home of its own. Next, how one section leads to the next (5).
-5. *How sections relate.* Between two sections of the page: the chords they share, how far the key moves on the line of
-   fifths (`modes.key_move`), which is darker, and whether the last chord of one leads to the first of the next
-   (`waiting`). Today the page compares nothing across sections, and its Key menu holds one key for the section shown.
+5. *How sections relate.* **Done**: under Another section, "How your sections follow one another" has a row for each two in a row (`joins` in
+   `docs/sketch_music.js`): how many of the seven notes stay (`modes.shared_notes`), the same degrees when the second is the first on
+   another home, the triads both play with their degrees in the two keys, and the join: the last chord, the first one, and why the one goes to
+   the other (a dominant's climb, or the order of a phrase). Hear the join plays two chords on each side. Darker and brighter are said on the same home note
+   only, from the centre of gravity on the line of fifths (Temperley 2011, [3.5]), when it moves a place or more (our choice): by the
+   line alone a lift of a half step lies five places to the flat side, and it is no darker. **Not yet heard**: whether that one place is the right mark.
 6. *The harmony tree of a section* (`harmony_tree.py`, `docs/tree.html`): a link both ways first.
 7. *Rhythm.* More feels and a shuffle for the blues; chord lengths other than ½, 1 and 2 bars.
+
+**Idea, not started: a loop coloured one chord at a time.** From the user, December 2026: use the chord progressions of "All I Want for
+Christmas Is You" (not in the project's songs). Proposed from memory in another session, **to be checked against a source the user owns or at the
+piano** before any of it is said of the song: in G, the loop G Em Am D (I vi ii V), then C to Cm (IV iv), B7 to Em (III7 vi), E7 to Am (VI7 ii). The sketchpad makes each
+of these already, in three places: B7 before Em and E7 before Am first under Keep moving, Cm after C under Where songs go next and Darker.
+What it lacks is the path. The proposal: "Colour a loop", a short list beside What to try, on the loop of the bar and not on one song: the plain
+loop, then one colour a step, each with Hear before and after, its degrees, the note that climbs or falls (D♯ (♯5) to E (6), G♯ (♯1) to A (2), E♭ (♭6) to
+D (5)) and Keep. It needs no new rule: the applied dominants (`schemas.borrowed_pull`) and the borrowed iv exist. The song would be named as an
+example to listen to, with no chart of it.
 
 **Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
 one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are

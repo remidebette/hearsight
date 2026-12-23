@@ -744,6 +744,30 @@ function sketchMusic(T) {
     }
     return out;
   }
+  // ---- two sections, one played after the other: what changes and how the first leads into the second
+  //   steps    half steps from the first home note up to the second
+  //   notes    how many of the seven notes of the first key the second keeps (Theory.sharedNotes)
+  //   lean     on the same home note only: "darker" or "brighter" when the centre of gravity of the second section's notes on
+  //            the line of fifths (Theory.linePlace, lineCentre) is at least one place away, a mode's step; else "level". Null on
+  //            another home note: a loop lifted a half step lies five places to the flat side, and nobody would call it darker
+  //   degrees  the first section's numerals when the second, on another home note, plays them all in a row; else null
+  //   shared   the triads both play (a seventh chord by its triad), each {name, here, there}, its numerals in the two keys
+  //   last, first   the two chords of the join, the same way, and `pull`, why the one goes to the other in the second key:
+  //            the dominant's climb (climbOf) or the order of a phrase (phraseOf); null for the others
+  function joins(a, b) {
+    const ka = keyOf(a), kb = keyOf(b), home = a.tonic === b.tonic;
+    const both = (c) => ({ name: nameOf(kb, c), here: numeralOf(ka, c), there: numeralOf(kb, c) });
+    const triads = (st) => new Map(st.chords.flatMap((c) => { const k = triadIn(c.q); return k ? [[`${c.root} ${k}`, chord(c.root, T.TABLES.quality[k])]] : []; }));
+    const centre = (st) => T.lineCentre(T.linePlace(st.chords.flatMap(notesOf).map((p) => T.between(st.tonic, p))));
+    const [[an, ad], [bn, bd]] = [centre(a), centre(b)], further = bn * ad - an * bd, place = ad * bd;   // the centres are fractions
+    const na = a.chords.map((c) => numeralOf(ka, c)), nb = b.chords.map((c) => numeralOf(kb, c));
+    const last = a.chords[a.chords.length - 1], first = b.chords[0], y = waitChord(kb, last), x = waitChord(kb, first), theirs = triads(b);
+    return { steps: T.between(a.tonic, b.tonic), notes: T.sharedNotes(a.tonic, a.minor, b.tonic, b.minor),
+      lean: !home ? null : further >= place ? "brighter" : further <= -place ? "darker" : "level",
+      degrees: !home && nb.some((_, i) => na.every((n, j) => nb[i + j] === n)) ? na : null,
+      shared: [...triads(a)].filter(([id]) => theirs.has(id)).map(([, c]) => both(c)),
+      last: both(last), first: both(first), pull: (y && x && climbOf(y, x, waitKey(b), clockOf(12))) || phraseOf(b, last, first) };
+  }
   // The twelve-bar forms on the key's home note (Theory.BLUES_FORMS), a chord for each bar, or two of half a bar:
   // [{name, chords}]
   const forms = (st) => T.BLUES_FORMS.map((f) => ({ name: f.name,
@@ -819,6 +843,6 @@ function sketchMusic(T) {
   return { LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
-    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
+    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

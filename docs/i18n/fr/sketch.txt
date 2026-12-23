@@ -795,6 +795,54 @@ fr: Ouvert dans la section {name}, puis ta boucle de nouveau dans la section {ho
 js: Opened as section {name}. Play all plays the sections in turn.
 fr: Ouvert dans la section {name}. Tout jouer enchaîne les sections.
 
+js: {chord} ({here}, then {there})
+fr: {chord} ({here}, puis {there})
+
+js: How your sections follow one another
+fr: Comment tes sections s’enchaînent
+
+js: {from}, then {to}: the same seven notes, another home
+fr: {from}, puis {to} : les mêmes sept notes, une autre tonique
+
+js: {from}, then {to}: {n} of the seven notes stay
+fr: {from}, puis {to} : {n} des sept notes restent
+
+js: both in {to}
+fr: toutes deux en {to}
+
+js: {from}, then {to}: the same home note
+fr: {from}, puis {to} : la même tonique
+
+js: the second is darker
+fr: la seconde est plus sombre
+
+js: the second is brighter
+fr: la seconde est plus claire
+
+js: the same degrees: {degrees}
+fr: les mêmes degrés : {degrees}
+
+js: chords in both: {chords}
+fr: accords communs : {chords}
+
+js: no chord in both
+fr: aucun accord commun
+
+js: at the join: {last}, {first}
+fr: à la jonction : {last}, {first}
+
+js: Hear the join
+fr: Écouter la jonction
+
+js: Hear the join plays the last two chords of a section, then the first two of the next. Darker and brighter are said on the same home note only.
+fr: Écouter la jonction joue les deux derniers accords d’une section, puis les deux premiers de la suivante. Plus sombre et plus clair ne se disent que sur la même tonique.
+
+js: not yet heard
+fr: à écouter
+
+js: Darker and brighter: the mean place of a section's notes on the line of fifths, from the home note (D. Temperley, "Scalar Shift in Popular Music", Music Theory Online 17(4), 2011, [3.3]-[3.5], read); said when it moves one place or more, the step from one mode to the next, which is our choice. The chords two keys share: the tab Other keys.
+fr: Plus sombre et plus clair : la place moyenne des notes d’une section sur la ligne des quintes, depuis la tonique (D. Temperley, « Scalar Shift in Popular Music », Music Theory Online 17(4), 2011, [3.3]-[3.5], lu) ; dit quand elle bouge d’une place ou plus, le pas d’un mode au suivant, ce qui est notre choix. Les accords communs à deux tonalités : la page Autres tonalités.
+
 js: your loop a half step higher, the same degrees
 fr: ta boucle un demi-ton plus haut, les mêmes degrés
 
@@ -860,9 +908,6 @@ fr: {w} en attente
 
 js: Try: {play} Listen for: {listen}
 fr: Essaie : {play} Écoute : {listen}
-
-js: not yet heard
-fr: à écouter
 
 js: Load
 fr: Charger

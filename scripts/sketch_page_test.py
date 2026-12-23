@@ -55,6 +55,8 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                the others read without it
                the reason a dominant goes there, the note that climbs a half step into the next chord (waiting.climb), named
                and in words, on the ring's steps and on what could come after
+  joins        how each section leads to the next: the notes the keys share, darker or brighter, the same degrees, the chords both
+               play and the two chords at the join (modes.shared_notes, line_place and line_centre, waiting.climb), on 600 pairs
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no triad's notes, no flips
                written out), read Theory's functions and use the guides' shared parts (theory_pages.js's key, home
                outline and loop lines, GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -136,7 +138,10 @@ process.stdin.on("end", async () => {
       })),
     };
   };
-  const out = { lattices, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
+  // each loop then the next one, and then the next one's chords on its own home note
+  const joined = cases.map((c, i) => { const next = cases[(i + 1) % cases.length], a = S.unserial(c);
+    return [next, { ...next, tonic: c.tonic }].map((x) => { const b = S.unserial(x); return { ...S.joins(a, b), names: S.keyOf(b).names }; }); });
+  const out = { lattices, joined, cases: cases.map((c) => run(S, c)), texts: texts.map((t) => S.parse(t)), START: S.START,
     start: S.serial(S.start()), MIN: S.MIN, MAX: S.MAX, LENGTHS: S.LENGTHS };
   // edits, on the start
   const st = S.start(), E = S.edits, ser = (s) => (s ? [S.serial(s).chords, s.sel] : null);
@@ -784,6 +789,39 @@ def check_tries(cases, got) -> tuple[list[str], int]:
     return bad, n
 
 
+def check_joins(cases, got) -> tuple[list[str], int]:
+    """How a section leads to the next: the notes the keys share, darker or brighter on one home note (the centre of
+    gravity of the notes on the line of fifths, a place or more away), the same degrees, the chords both play, the join."""
+    bad = []
+
+    def triads_of(case) -> list[tuple[int, str]]:
+        kinds = [next((k for k in ("maj", "min", "dim", "aug") if set(moves.tones(TRIAD_Q[k])) <= set(moves.tones(c[1]))), None) for c in case["chords"]]
+        return list(dict.fromkeys((int(pc(c[0])), k) for c, k in zip(case["chords"], kinds, strict=True) if k))
+
+    def centre(case):
+        notes = {n for c in case["chords"] for n in notes_of(c)}
+        return modes.line_centre(modes.line_place([int(between(pc(case["tonic"]), n)) for n in notes]))
+    for i, (a, pair) in enumerate(zip(cases, got["joined"], strict=True)):
+        nxt = cases[(i + 1) % len(cases)]
+        for b, g in zip((nxt, {**nxt, "tonic": a["tonic"]}), pair, strict=True):
+            key = g["names"]
+            both = lambda c: {"name": chord_name(c, key), "here": numeral_of(c, a), "there": numeral_of(c, b)}  # noqa: B023, E731
+            home, far = a["tonic"] == b["tonic"], centre(b) - centre(a)
+            na, nb = ([numeral_of(c, x) for c in x["chords"]] for x in (a, b))
+            last, first = a["chords"][-1], b["chords"][0]
+            wk = waiting.Key(waiting.place_of_name(key[b["tonic"]]), "minor" if b["minor"] else "major")
+            y, x = (waiting.chord_of(key[c[0]], [int(t) for t in moves.tones(c[1])]) for c in (last, first))
+            want = {"steps": int(between(pc(a["tonic"]), pc(b["tonic"]))),
+                    "notes": modes.shared_notes(pc(a["tonic"]), a["minor"], pc(b["tonic"]), b["minor"]),
+                    "lean": None if not home else "brighter" if far >= 1 else "darker" if far <= -1 else "level",
+                    "degrees": na if not home and any(nb[k:k + len(na)] == na for k in range(len(nb))) else None,
+                    "shared": [both([r, TRIAD_Q[k], None]) for r, k in triads_of(a) if (r, k) in triads_of(b)],
+                    "last": both(last), "first": both(first),
+                    "pull": climb_words(y and x and waiting.climb(y, x, wk, waiting.CLOCKS[12]), wk) or phrase_words(b, key, last, first)}
+            bad += [f"{a['tonic']} {a['chords']} then {b['tonic']} {b['chords']}: {k} {g[k]}, expected {want[k]}" for k in want if g[k] != want[k]][:1]
+    return bad, 2 * len(cases)
+
+
 def check_sections(cases, got) -> tuple[list[str], int]:
     """The loops offered for another section, and the twelve-bar forms."""
     bad, n = [], 0
@@ -1104,6 +1142,7 @@ def main():
             ("waits", check_waits(cases, got), " (what waits on 12, 19 and 31 notes: ring, home, piles, next chords, tuning)"),
             ("inside", check_inside(cases, got), " (guide tones, their moves, the notes the key adds)"),
             ("tries", check_tries(cases, got), " (the ladder, every suggestion under its intention)"),
+            ("joins", check_joins(cases, got), " (how each section leads to the next)"),
             ("sections", check_sections(cases, got), " (section pairs, near keys through a pivot, the blues forms)"),
             ("text", check_text(cases, got), " (a sketch's line read back; typed lines)"),
             ("edits", check_edits(got), ""),

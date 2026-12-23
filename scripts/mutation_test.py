@@ -2911,6 +2911,11 @@ MUTANTS = [
     ("docs/sketch_music.js", "...(ends(st.chords, st.tonic) ? [] : [homeOf(st.tonic)]), ...loop", "homeOf(st.tonic), ...loop",
      "the sketchpad's section away plays the home chord twice"),
     ("docs/sketch.html", 'const home = back && sections.length', 'const home = false && sections.length', "the sketchpad's section away opens without the way home"),
+    # How each section leads to the next (the sketchpad's joins)
+    ("docs/sketch_music.js", "lean: !home ? null : further", "lean: further", "the sketchpad calls a section on another home note darker or brighter"),
+    ("docs/sketch_music.js", "further = bn * ad - an * bd, place", "further = an * bd - bn * ad, place", "the sketchpad's darker section said brighter"),
+    ("docs/sketch_music.js", "|| phraseOf(b, last, first) };", "|| phraseOf(a, last, first) };", "the sketchpad's join read in the key it leaves"),
+    ("docs/sketch.html", "sections[secIdx].sketch = S.serial(st);\n    const all", "const all", "the sketchpad's joins read the section shown as it was before its last change"),
     # The degree beside each name (waiting.degree), its port and the sketchpad's use of it
     ("hearsight/waiting.py", 'return note[1:] + str("CDEFGAB".index(note[0]) + 1)', 'return note[1:] + str("CDEFGAB".index(note[0]))',
      "a note's degree counted from 0: the home note is 0"),
