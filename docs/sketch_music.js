@@ -110,8 +110,8 @@ function sketchMusic(T) {
   //   pulse  steady quarter-chord hits per bar with anchored bass on beat 1
   //   comp   light syncopated groove, each bar (beat 1 full + bass, beat 2.5 push, beat 4 pickup)
   // and three counted in the beats of the bar, `from` the beat the chord starts on (0 to 3), the bass where the chord starts
-  // and on each beat 1 (Open Music Theory, version 2, "Swing Rhythms", the first eighth about twice the second, more or less with the
-  // player and the tempo, and "Drumbeats", the kick on 1 and 3, the backbeat on 2 and 4: both read in the LibreTexts copy). The name
+  // and on each beat 1 (Open Music Theory, version 2, "Swing Rhythms", pp. 526-529, the first eighth about twice the second, more or less with the
+  // player and the tempo, and "Drumbeats", pp. 1187-1199, the kick on 1 and 3, the backbeat on 2 and 4). The name
   // shuffle, the chords put on those beats and how long each strike lasts are our choice:
   //   eighths   the chord on every eighth, all the same length
   //   shuffle   the same two strikes a beat, the first twice as long as the second (SWING)
@@ -231,6 +231,7 @@ function sketchMusic(T) {
   function numeralOf(key, c) {
     let base;
     if (T.SHAPES.includes(c.q)) base = T.keyChord([c.root, c.q], key.tonic, key.mode).numeral;
+    else if (c.q === "5") base = T.countWord(T.between(key.tonic, c.root), "open");   // "IV5", as the stock progressions write it
     else {
       const k = triadIn(c.q);
       base = (k ? T.numeral(c.root, k, key.tonic, key.scale) : T.degree(c.root, key.tonic, key.scale)) + ` (${c.q})`;
@@ -546,7 +547,8 @@ function sketchMusic(T) {
   const clockOf = (n) => T.TABLES.waiting.clocks[String(n)];
   const waitKey = (st) => ({ tonic: T.placeOfName(keyOf(st).names[st.tonic]), mode: modeOf(st) });
   const waitChord = (key, c) => T.waitChordOf(key.names[c.root], Q[c.q].tones);
-  const fromWait = (w) => chord(T.clockNote(w.place, clockOf(12)), T.waitQuality(w));   // a sketch's chord, one bar
+  const CLOCK = T.TABLES.clock;   // the note clock the sketch's chords are written on
+  const fromWait = (w) => chord(T.clockNote(w.place, clockOf(CLOCK)), T.waitQuality(w));   // a sketch's chord, one bar
   // A step of the ring: "cadence" (into the tonic by V/X, vii°/X or a tritone substitute), "settles", "holds", "on"
   const stepKind = (why, next, key, cl) => (!why ? "on" : why === "prolongs" ? "holds"
     : T.TABLES.waiting.cadential.includes(why) && T.isTonic(next, key, cl) ? "cadence" : "settles");
@@ -645,7 +647,7 @@ function sketchMusic(T) {
   //   colour    the chosen chord with a note of the key on top (colours), or held on in another colour
   //   songs     after it: where songs go next (Theory.songsNext, on the chords up to it): what they play most, counted,
   //             and what the stock progressions of pop, rock, soul and blues play, of one style when one is given; always there, empty when none goes on from it. The
-  //             chord the loop goes to already is not offered but named (`there`, with its `pull`). A chord here can be under another
+  //             chord the loop goes to already, its first after its last, is not offered but named (`there`, with its `pull`). A chord here can be under another
   //             heading too: it is another reason to play it. What a dominant pulls to says so, and what comes next in a phrase (`pull`: climbOf, phraseOf)
   //   home      after it: what settles what waits (waits: resolve, then the shortest way home)
   //   moving    in front of it: what leads into it (the steps that add); after it: a tension and its answer
@@ -657,9 +659,12 @@ function sketchMusic(T) {
   const COUNTS = typeof NEXT_COUNTS === "undefined" ? {} : NEXT_COUNTS;
   // How far a chord leans from the key: 0 inside it (a minor key's raised seventh too), below 0 darker, above 0
   // brighter (Theory.borrowingNotes: the places along the chain of modes), null when no mode on the home note holds it
+  function ownNotes(st) {
+    const key = keyOf(st), raised = T.TABLES.raisedSeventh;
+    return st.minor ? [...key.scale, T.up(key.tonic, raised[raised.length - 1][0])] : key.scale;
+  }
   function shade(st, c) {
-    const key = keyOf(st), raised = T.TABLES.raisedSeventh, notes = notesOf(c);
-    const own = st.minor ? [...key.scale, T.up(key.tonic, raised[raised.length - 1][0])] : key.scale;
+    const key = keyOf(st), notes = notesOf(c), own = ownNotes(st);
     return notes.every((p) => own.includes(p)) ? 0 : T.borrowingNotes(notes, key.tonic, key.mode);
   }
   function tries(st, pop = false, style = "") {
@@ -672,21 +677,22 @@ function sketchMusic(T) {
       const whole = item.chords.length <= HEAR || id === "richer" || id === "order", grown = Math.max(0, item.chords.length - st.chords.length);
       (out[id] = out[id] || []).push({ ...item, from: whole ? 0 : Math.max(0, i - 2), to: whole ? item.chords.length : Math.min(item.chords.length, i + grown + 3) });
     };
-    const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, 12, pop);
+    const groups = Object.fromEntries(suggestions(st).map((g) => [g.id, g.items])), w = waits(st, CLOCK, pop);
     // why songs go from the chosen chord to `c`: the dominant that comes home, a borrowed one (Theory.borrowedPull), or the
     // order of a phrase (phraseOf), the three that songs play more than the other rules say (scripts/theory_songs.py); C to F, whose E climbs too, is neither
     const pullTo = (c) => {
       const home = majorHome(st), own = st.chords[i], y = waitChord(key, own), x = waitChord(key, c);
-      const climb = y && x && climbOf(y, x, waitKey(st), clockOf(12));
+      const climb = y && x && climbOf(y, x, waitKey(st), clockOf(CLOCK));
       return climb && (climb.home || T.borrowedPull([T.between(home, own.root), own.q, null], [T.between(home, c.root), c.q, null])) ? { pull: climb }
         : phraseOf(st, own, c) ? { pull: phraseOf(st, own, c) } : {};
     };
+    const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
     const after = (it) => { const e = it.chords.reduce((s, c, k) => s && edits.insert(s, i + 1 + k, c), st);
       return { label: it.chords.map(name).join(" "), numerals: numeralsOf(key, it.chords), why: it.why, waits: it.waits, ...(it.pull ? { pull: it.pull } : {}), ...(e ? { chords: e.chords, sel: i + it.chords.length } : {}) }; };
-    const n = st.chords.length, beside = [st.chords[(i + n - 1) % n], st.chords[(i + 1) % n]];
+    const same = (a, b) => a.root === b.root && a.q === b.q && a.bass === b.bass;
     const inPlace = (it) => {
       const x = it.chords[i];
-      if (beside.some((c) => c.root === x.root && c.q === x.q && c.bass === x.bass)) return;   // it would only play its neighbour twice
+      if (beside.some((c) => same(c, x))) return;   // it would only play its neighbour twice
       const a = shade(st, st.chords[i]), b = shade(st, it.chords[i]);
       put(b === null ? "surprise" : b < (a || 0) ? "darker" : b > (a || 0) ? "brighter" : "swap", it);
     };
@@ -699,9 +705,16 @@ function sketchMusic(T) {
     for (const it of groups.key) inPlace(it);
     for (const it of groups.steps) if (it.family === "adding") put("moving", it);
     if (w.next) {
-      for (const it of [...w.next.resolve, ...w.next.home]) put("home", after(it));
-      for (const it of w.next.tension) put("moving", after(it));
-      for (const it of w.next.prolong) put("colour", after(it));
+      // the chord the loop goes to already, alone, would only play it twice; past the last chord that is the loop's first
+      const goes = (it) => it.chords.length === 1 && same(it.chords[0], beside[1]);
+      for (const it of [...w.next.resolve, ...w.next.home]) if (!goes(it)) put("home", after(it));
+      for (const it of w.next.tension) if (!goes(it)) put("moving", after(it));
+      // held on in another colour: the two chords named, and no note from outside the key but the chosen chord's own
+      const own = st.chords[i], notes = [...ownNotes(st), ...notesOf(own)];
+      for (const it of w.next.prolong) {
+        if (goes(it) || !it.chords.every((c) => notesOf(c).every((p) => notes.includes(p)))) continue;
+        put("colour", { ...after(it), label: [own, ...it.chords].map(name).join(" "), numerals: numeralsOf(key, [own, ...it.chords]) });
+      }
     }
     const { chart, back } = chartOf(st), before = new Set(seen);
     const heard = st.chords.slice(0, i + 1), family = (c) => T.thirdFamily(c.q);
@@ -710,7 +723,7 @@ function sketchMusic(T) {
     seen.clear();
     for (const x of T.songsNext(chart.slice(0, i + 1), st.minor, style, COUNTS)) {
       const c = back(x.chord);
-      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q) && i + 1 < n) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }
+      if (c.root === beside[1].root && T.thirdFamily(c.q) === T.thirdFamily(beside[1].q)) { there = { there: name(beside[1]), ...pullTo(c) }; continue; }
       put("songs", { ...after({ chords: [c] }), ...pullTo(c), schemas: x.schemas.map((at) => T.SCHEMAS[at]),
         songs: x.songs, among: x.among, played: x.after ? played.slice(-x.after).map(name) : [], degrees: x.after ? numeralsOf(key, played.slice(-x.after)) : "" });
     }
@@ -730,7 +743,7 @@ function sketchMusic(T) {
   // it, with its numerals in both keys; no V where the loop begins on it or is as long as a loop can be. The whole step comes a
   // second time without the V (`straight`: the loop's last chord, {chord, here, there}): songs go straight there almost as often,
   // and the old V is the new IV. The commonest change of key in the charts (scripts/key_change_count.py); the ways in are D.
-  // Griffiths's, "Elevating Form and Elevating Modulation", Popular Music, 2015 (author's copy, pp. 10-17)
+  // Griffiths's, "Elevating Form and Elevating Modulation", Popular Music 34(1), 2015, pp. 22-44 (the author's copy, pp. 10-17)
   // "away": the same loop a fourth or a fifth up, then your loop again. The home chords do the joining, as in the rock songs
   // that leave and come back (scripts/key_change_count.py, 6 and 7 songs): the old one leads in (`lead`: the new V, or the
   // new IV), the new one leads back (`back`: the old IV, or the old V), each {chord, here, there}, its numerals in the two
@@ -785,7 +798,7 @@ function sketchMusic(T) {
   // Each colour once, at its first place; an added chord lasts a bar, as elsewhere here
   const START_LOOP = "I vi ii V";
   function colourLoop(st) {
-    const key = keyOf(st), wk = waitKey(st), cl = clockOf(12), P = T.TABLES.waiting.places, n = st.chords.length, out = [], cs = st.chords;
+    const key = keyOf(st), wk = waitKey(st), cl = clockOf(CLOCK), P = T.TABLES.waiting.places, n = st.chords.length, out = [], cs = st.chords;
     const { chart, back } = chartOf(st), said = (place) => `${T.placeName(wk.tonic + place)} (${T.placeDegree(place)})`;
     const put = (id, at, added, near, home, words) => {
       const label = added.map((c) => nameOf(key, c)).join(" ");
@@ -808,9 +821,10 @@ function sketchMusic(T) {
     }
     return out;
   }
-  // A loop to start from, on the key's home note in a major key, else null
+  // A loop to start from, on the key's home note in a major key, else null; startWords names it, "G Em Am D (I vi ii V)"
   const startLoop = (st) => (st.minor ? null : START_LOOP.split(" ").map((r) => T.keyChords(st.tonic, keyOf(st).scale, []).find(([root, kind]) => T.numeral(root, kind, st.tonic) === r))
     .map(([root, kind]) => chord(root, T.TABLES.quality[kind])));
+  const startWords = (st) => { const cs = startLoop(st); return cs && `${cs.map((c) => nameOf(keyOf(st), c)).join(" ")} (${START_LOOP})`; };
   // ---- two sections, one played after the other: what changes and how the first leads into the second
   //   steps    half steps from the first home note up to the second
   //   notes    how many of the seven notes of the first key the second keeps (Theory.sharedNotes)
@@ -833,7 +847,7 @@ function sketchMusic(T) {
       lean: !home ? null : further >= place ? "brighter" : further <= -place ? "darker" : "level",
       degrees: !home && nb.some((_, i) => na.every((n, j) => nb[i + j] === n)) ? na : null,
       shared: [...triads(a)].filter(([id]) => theirs.has(id)).map(([, c]) => both(c)),
-      last: both(last), first: both(first), pull: (y && x && climbOf(y, x, waitKey(b), clockOf(12))) || phraseOf(b, last, first) };
+      last: both(last), first: both(first), pull: (y && x && climbOf(y, x, waitKey(b), clockOf(CLOCK))) || phraseOf(b, last, first) };
   }
   // The twelve-bar forms on the key's home note (Theory.BLUES_FORMS), a chord for each bar, or two of half a bar:
   // [{name, chords}]
@@ -910,6 +924,6 @@ function sketchMusic(T) {
   return { treeLink, LENGTHS, MIN, MAX, BEATS, TEMPO, START, VOICE, VIEW, SIDE, COLS, ROWS, chord, sameChord, kindOf, flipOf, triadOf,
     tonesOf, notesOf, midisOf, voiceLedMidis, midisToChord, FEELS, feelEvents, midiFile, chordId, keyOf, majorHome, nameOf, numeralOf, withNumeral, withDegree, inKey, panelChord, barsText, barsWords, readBars,
     seconds, readKey, parse, line, start, copy, edits, junction, junctions, noteWords, moveName, lattice, pcAt, triOffsets, placeAt, place,
-    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, START_LOOP, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
+    neighbours, readings, suggestions, guideLine, guideMidis, withNote, colours, ladder, shade, tries, otherSections, joins, colourLoop, startLoop, startWords, forms, earTips, serial, unserial, shelf, CLOCKS, waitKey, waitChord, fromWait, waits, waitKeyName };
 }
 if (typeof module !== "undefined") module.exports = sketchMusic;

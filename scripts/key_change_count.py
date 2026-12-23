@@ -10,7 +10,7 @@ a passing label is not a change of key. A song counts once for each distance, ho
   way in     the last chord before the change, as its numeral above the new home and above the old one
 
   lifted by  a half or a whole step up: the chords just before the first new I, whichever key they are labelled in, sorted in the four
-             ways of D. Griffiths, "Elevating Form and Elevating Modulation", Popular Music, 2015 (author's copy, pp. 10-17): the old I
+             ways of D. Griffiths, "Elevating Form and Elevating Modulation", Popular Music 34(1), 2015, pp. 22-44 (the author's copy, pp. 10-17): the old I
              or the old V straight to the new I, or either by the new V; any other chord apart, and a new I that comes late
 
 What it is for: which changes of key the sketchpad offers.

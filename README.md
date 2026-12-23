@@ -882,6 +882,11 @@ Its keys-mode column reads the notes keys mode finds on the file as live:
 Nothing in `data/`, `out/` or the private folder (`HEARSIGHT_PRIVATE`, default `data/`) is part of the repository.
 - **Datasets:** MAESTRO and SMD are CC BY-NC-SA, and BabySlakh is from Zenodo. Each script that
   downloads one says from where.
+- **Counts in the repository:** `hearsight/next_data.py` and `docs/next_counts.js` hold counts of which chord follows
+  which. Those for soul, neo soul and blues come from Chordonomicon (S. Kantarelis et al., arXiv 2410.22046, 2024),
+  CC BY-NC 4.0: these two files are not for commercial use, whatever the licence of the code. The others come from the
+  Rock Corpus (T. de Clercq and D. Temperley, CC BY 4.0) and McGill Billboard (J. A. Burgoyne, J. Wild and I. Fujinaga, CC0),
+  read through ChoCo (CC BY 4.0). No chart is in them.
 - **Models:** the piano transcription model (ByteDance), BTC (MIT) and Beat This! (MIT) are
   third-party, with their own licences. MuScriptor's weights are non-commercial (CC BY-NC).
 - **Your captures and sheets:** recordings, sheets and MIDI files stay local, in `<private>/songs/`.

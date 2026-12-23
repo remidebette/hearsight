@@ -26,7 +26,7 @@ the two. The chords counted come first, the most songs first; one no schema give
 songs go there; the schemas' chords with no count follow in their own order. Rock reads the Rock Corpus, pop the Billboard
 songs, no style both. Soul, neo soul and blues read users' charts by the artists' genres (Chordonomicon: S. Kantarelis et
 al., arXiv 2410.22046, 2024, CC BY-NC 4.0: 3597, 1068 and 2860 songs), where each song's home is guessed, not given.
-After a power chord the roots alone are counted, whatever the songs' chords on them; after a sus chord nothing is.
+After a power chord the roots alone are counted, whatever the songs' chords on them, and each root comes once; after a sus chord nothing is.
 
 Why they go there (`borrowed_pull`): one reason in the words of the key, the borrowed dominant. A major chord whose third
 is outside the key goes a fifth down to a chord of the key, the third climbing a half step to its root: in C and in A
@@ -36,8 +36,8 @@ say is measured in scripts/theory_songs.py.
 
 The other reason (`phrase_step`), in a major key: its chords go in the order of a phrase, away from home and back to it. iii and vi (the
 weak predominants) lead away and go to ii or IV (the strong ones), which prepare the dominant, V: in C, Em or Am to Dm or F, Dm or F to G.
-*Open Music Theory*, "Introduction to Harmony, Cadences, and Phrase Endings", "The Mediant Harmonizing Mi in the Bass" and "La in the Bass
-at Beginnings, Middles, and Endings" (read in the LibreTexts edition, without page numbers). Songs above a minor home do not show it
+*Open Music Theory*, version 2, "Introduction to Harmony, Cadences, and Phrase Endings", pp. 376-384, "The Mediant Harmonizing Mi in the
+Bass", pp. 433-435, and "La in the Bass at Beginnings, Middles, and Endings", pp. 426-432. Songs above a minor home do not show it
 (scripts/theory_songs.py), so it is not said there.
 
 Sources. The pop and rock ones: *Open Music Theory*; N. Biamonte, "Triadic Modal and Pentatonic Patterns in Rock
@@ -319,6 +319,17 @@ def _target(c: Chord) -> Chord | None:
     return Chord(root, "") if root in SCALE else None
 
 
+def _by_root(known: Sequence[Next], last: Interval) -> list[Next]:
+    """After a power chord on `last`, whose third nobody plays: one chord on each root, the first in the order given, with the
+    schemas of all of them; none on `last` itself, which would be the same chord again."""
+    out: dict[Interval, Next] = {}
+    for x in known:
+        if x.chord.root != last:
+            had = out.setdefault(x.chord.root, x)
+            out[x.chord.root] = had._replace(schemas=tuple(dict.fromkeys(had.schemas + x.schemas)))
+    return list(out.values())
+
+
 def next_chords(chart: Sequence[Chord], home_minor: bool = False, style: Style | None = None) -> list[Follow]:
     """Where songs go after the chart's last chord, in the style (None: every one): the chords counted, the most songs
     first, then the schemas' others (the module docstring)."""
@@ -328,6 +339,8 @@ def next_chords(chart: Sequence[Chord], home_minor: bool = False, style: Style |
         return []
     home = MINOR_HOME if home_minor else Interval(0)
     power = chart[-1].quality == "5"
+    if power:
+        known = _by_root(known, chart[-1].root)
     said = _once([(x[0], "open") for x in heard]) if power else heard
     words = [word_of((between(up(moves.HOME, home), up(moves.HOME, x[0])), x[1])) for x in said[-2:]]
     counts = NEXT_COUNTS[COUNTED_IN[style]]["minor" if home_minor else "major"] if power or heard[-1][1] != "open" else {}
@@ -338,7 +351,7 @@ def next_chords(chart: Sequence[Chord], home_minor: bool = False, style: Style |
         root, quality = _read(word)
         c = Chord(between(moves.HOME, up(up(moves.HOME, home), root)), quality)
         x = (c.root, third_family(quality))
-        given = next((k for k in known if (k.chord.root, third_family(k.chord.quality)) == x), None)
+        given = next((k for k in known if k.chord.root == c.root and (power or third_family(k.chord.quality) == x[1])), None)
         if given is not None:
             out.append(Follow(given.chord, given.schemas, songs, among, after))
         elif songs * SHARE >= among:

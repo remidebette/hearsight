@@ -16,7 +16,7 @@ A song listed twice in a set (title and performer) is read once.
 
   soul, neo soul, blues   Chordonomicon (S. Kantarelis et al., arXiv 2410.22046, 2024; CC BY-NC 4.0, so these counts too):
          charts written by users, with genres, which are the artist's and not the song's (STYLE_OF). Its authors have taken
-         it down for now (github.com/spyroskantarelis/chordonomicon, seen 2026-12-22); read here from a copy
+         it down for now (github.com/spyroskantarelis/chordonomicon); counted here from a copy
          (huggingface.co/datasets/Musictheory94/Chordonomicon, one CSV of 264 MB, its SHA-256 below) kept in
          data/chordonomicon/ and never committed. A song (its Spotify number, else its artist and chords) is read once.
 
@@ -52,7 +52,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import keypath_eval  # noqa: E402
 from hearsight import moves, schemas  # noqa: E402
 from hearsight.chordname import read  # noqa: E402
-from hearsight.pitch import Interval, PitchClass, between  # noqa: E402
+from hearsight.pitch import SHARP_NAMES, Interval, PitchClass, between  # noqa: E402
 
 DATA = ROOT / "hearsight" / "next_data.py"
 PAGE = ROOT / "docs" / "next_counts.js"
@@ -165,7 +165,7 @@ class HomeGuess:
                    + sum(self.known(h[1], before, x) for before, x in self.steps(h[0], triads)))
 
 
-NOTES = [PitchClass(n) for n in range(12)]
+NOTES = [PitchClass(n) for n in range(len(SHARP_NAMES))]
 
 
 def one_home(choco: Path) -> list[tuple[str, str, PitchClass, bool, Triads]]:

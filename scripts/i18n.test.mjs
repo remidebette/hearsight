@@ -52,9 +52,15 @@ describe("a translated page", () => {
   it("has each translated piece in place, its language and its scripts' dictionary", () => {
     const { html } = translatePage(readFileSync(join(ROOT, "docs", "start.html"), "utf-8"), "fr", "start.html");
     expect(html).toContain('<html lang="fr"');
-    expect(html).toMatch(/<head>\n<meta charset="utf-8">\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
+    expect(html).toMatch(/<head>\r?\n<meta charset="utf-8">\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
     expect(html).toContain("Voir l’<em>Harmonie</em> autrement");
     expect(html).not.toContain("Visualize <em>Harmony</em>");
+  });
+  it("keeps its encoding first, whatever ends its lines", () => {
+    for (const end of ["\n", "\r\n"]) {
+      const { html } = translatePage(`<html lang="en">${end}<head>${end}<meta charset="utf-8">${end}<title>x</title>`, "fr", "start.html");
+      expect(html.indexOf("<script>")).toBeGreaterThan(html.indexOf('<meta charset="utf-8">'));
+    }
   });
   it("GuideSite.t gives the translation with its names filled in, and the English without one", () => {
     const src = readFileSync(join(ROOT, "docs", "guide_site.js"), "utf-8");

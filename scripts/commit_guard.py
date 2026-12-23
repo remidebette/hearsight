@@ -6,7 +6,7 @@ The repository may become public (CLAUDE.md, Content rules), so a commit must no
     commit message: the addresses of the sites scores and tabs come from, and anything else to keep out;
   - the committer's own e-mail address (git config user.email), and machine-local paths with the user name;
   - data and binaries: anything under data/ or out/, audio, MIDI, scores, model weights, files over 5 MB.
-A song or an artist may be named (the owner's rule since December 2026); what stays out is the material itself:
+A song or an artist may be named (the owner's rule); what stays out is the material itself:
 recordings, sheets, charts, lyrics. What it cannot see: lyrics or a chart typed as text, results on a private song.
 A private folder set on purpose (HEARSIGHT_PRIVATE or .hearsight-private) that is missing fails the check: passing
 would let the private terms through. With none set and no private_terms.txt (a public clone), it says so and runs the

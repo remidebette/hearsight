@@ -332,15 +332,15 @@ loop, each step settles, holds or moves on.</p>
 <ul>
   <li>The flips P, L and R, the <a class="term" href="change.html#tonnetz" data-term="Tonnetz">Tonnetz</a> and the named
   chains S, N and H: B. Hughes, "Neo-Riemannian Triadic Progressions", in <em>Open Music Theory</em>, version 2,
-  pp. 512-522 (read); <a href="change.html#flips">The grid of chords</a>.</li>
+  pp. 512-522; <a href="change.html#flips">The grid of chords</a>.</li>
   <li>Strong and weak root moves, the roles, the loop's shape and the three orders of four chords: 12tone, "I Listened
-  To 500 Songs To Prove A Point" (2025, recalled: a video, not a text); <a href="loops.html#model">Loops</a> (the three
+  To 500 Songs To Prove A Point" (2025, a video); <a href="loops.html#model">Loops</a> (the three
   orders proved in Lean: <a href="proofs.html">What is proved</a>).</li>
   <li>Home and the positions: Philip Tagg, <em>Everyday Tonality II</em> (2014), the positions pp. 414-415 and
-  424-425, the shuttles pp. 371-400 (read); <a href="loops.html#tagg">Loops</a>.</li>
+  424-425, the shuttles pp. 371-400; <a href="loops.html#tagg">Loops</a>.</li>
   <li>The seven modes and a loop read in one: <a href="keys.html#mode-loops">Bright and dark, "Loops in a mode"</a>.</li>
   <li>What waits: M. Rohrmeier, "The Syntax of Jazz Harmony", <em>Music Theory and Analysis</em> 7(1), 2020, rules
-  (1)-(13), pp. 16-19 (read: roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2,
+  (1)-(13), pp. 16-19 (roots and families only); the pop and rock steps: <em>Open Music Theory</em>, version 2,
   "Modal Schemas" after Spicer 2017, pp. 605-643; the endings: pp. 386-387, 440-444; three jazz moves, a passing
   diminished seventh, a dominant to the one a half step down and a major seventh to the one a major third down: M. Levine,
   <em>The Jazz Theory Book</em>, Sher Music, 1995, ch. 10, Fig. 10-9, p. 228; D. Tymoczko, <em>A Geometry of Music</em>,
@@ -367,8 +367,8 @@ loop, each step settles, holds or moves on.</p>
   given to added chords, are this page's own choices.</li>
   <li>Another section: the pairs of loops are those of <a href="keys.html#mode-loops">Loops in a mode</a>; the chords two keys
   share are proved in Lean (<a href="otherkeys.html#pivots">Other keys</a>). Which pivot is offered is this page's own choice.
-  The lift, by the new key's V or straight there: D. Griffiths, "Elevating Form and Elevating Modulation", <em>Popular Music</em>,
-  2015 (read in the author's copy, pp. 10-17), and <em>Open Music Theory</em>, version 1, "Modulation" (read); in charts it is the
+  The lift, by the new key's V or straight there: D. Griffiths, "Elevating Form and Elevating Modulation", <em>Popular Music</em>
+  34(1), 2015, pp. 22-44 (the author's copy, pp. 10-17), and <em>Open Music Theory</em>, version 1, "Modulation"; in charts it is the
   commonest change of key.
   Away and back, a fourth or a fifth up, comes from counts alone, of few songs: 6 and 7 of 199 rock songs (the Rock Corpus).</li>
   <li>The steps that make another progression from one, each with its own source (Open Music Theory; Rohrmeier,
@@ -377,7 +377,7 @@ loop, each step settles, holds or moves on.</p>
   the previous chord's upper voices (parsimonious voice leading: R. Cohn, <em>Audacious Euphony</em>, 2012; D. Tymoczko,
   "Geometrical Methods in Recent Music Theory", <em>MTO</em> 16/1, 2010). The feels are simple playback patterns of this page, not yet heard:
   Shuffle makes the first eighth twice as long as the second, a mean that players and tempos move (<em>Open Music Theory</em>, version 2,
-  "Swing Rhythms"); Backbeat gives the chord the drums' beats 2 and 4, the bass 1 and 3 (the same, "Drumbeats").</li>
+  "Swing Rhythms", pp. 526-529); Backbeat gives the chord the drums' beats 2 and 4, the bass 1 and 3 (the same, "Drumbeats", pp. 1187-1199).</li>
   <li>The lengths of a chord: beside a song's usual one, the lengths that at least one song in five plays, counted on the 723 charts of McGill
   Billboard (J. A. Burgoyne, J. Wild and I. Fujinaga, 2011; <code>scripts/chord_length_count.py</code>).</li>
 </ul>
@@ -670,8 +670,8 @@ TheoryPages.run(function (g) {
     $("sk-juncs").innerHTML = S.junctions(st).map((j) => `<li class="${j.back ? "back" : ""}"><b>${esc(j.from)} → ${esc(j.to)}</b><span class="deg">${num(j.at)} → ${num(j.at + 1)}</span>`
       + `${j.back ? `<span>${esc(GuideSite.t("(back to the first)"))}</span>` : ""}<span class="tag ${j.strong ? "strong" : "weak"}">${esc(strongWord(j))}</span>`
       + `<span>${esc(word(j.move))}</span>${j.name ? `<span class="fl">${esc(j.name)}</span>` : ""}<span class="nt">${esc(S.noteWords(k, j))}</span></li>`).join("");
-    $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled.")
-      + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read.")
+    $("sk-juncs-src").innerHTML = esc(GuideSite.t("Where these come from")) + " " + src(GuideSite.t("Strong root moves (a step, a fourth or a fifth) and weak ones: 12tone, \"I Listened To 500 Songs To Prove A Point\" (2025).")
+      + " " + GuideSite.t("The flips P, L, R and the chains S, N, H, named where a move is one of them: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522.")
       + " " + GuideSite.t("R′: R. Morris (1998), second hand, through G. Capuzzo (2004), p. 178. The voices that move: the pairing that moves least in all, as The grid of chords counts it."));
   }
 
@@ -800,8 +800,8 @@ TheoryPages.run(function (g) {
   // ---- what the loop does
   const SRC = {
     numerals: GuideSite.t("Numerals count from the key's home note, as on the tab Loops; a chord of more than three notes shows its own (V7, ii7), one the shapes do not list its triad's, then its quality."),
-    shape: GuideSite.t("12tone, \"I Listened To 500 Songs To Prove A Point\" (2025), recalled; the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean)."),
-    tagg: GuideSite.t("Philip Tagg, Everyday Tonality II (2014): the positions pp. 414-415 and 424-425; the shuttles pp. 371-400, read."),
+    shape: GuideSite.t("12tone, \"I Listened To 500 Songs To Prove A Point\" (2025); the tab Loops, the loop model. The three pairings and the three loops of four chords: proved in Lean (Orders.lean)."),
+    tagg: GuideSite.t("Philip Tagg, Everyday Tonality II (2014): the positions pp. 414-415 and 424-425; the shuttles pp. 371-400."),
     modes: GuideSite.t("The seven modes and a loop read in one: the tab Bright and dark, \"Loops in a mode\"; the roles are 12tone's (2025)."),
   };
   // A key in words: its tonic's name, then major or minor in the page's language (k.label, in English)
@@ -865,13 +865,13 @@ TheoryPages.run(function (g) {
     richer: [GuideSite.t("Make it richer"), GuideSite.t("The whole loop, a rung richer at a time, each made from the one before."), GuideSite.t("The ladder of the tab Jazz, figure J3, with its sources. Two-fives take the second half of the chord before them: our choice.")],
     colour: [GuideSite.t("Colour the chord"), GuideSite.t("The same chord with a note of the key on top, or held on in another colour."), GuideSite.t("The notes the key can add to the chord: the tab Jazz, figure J2.")],
     songs: [GuideSite.t("Where songs go next"), GuideSite.t("After it, the chords that songs play next, the most common first, and what stock progressions play there."), GuideSite.t("Open Music Theory, version 2, the pop schemas, pp. 605-643; P. Tagg, Everyday Tonality II; N. Biamonte 2010 and D. Temperley 2018 on rock; M. Levine on the blues: each line gives its own. The order of a phrase, iii or vi, then ii or IV, then V: Open Music Theory, \"Introduction to Harmony, Cadences, and Phrase Endings\". Counted: songs that go there at least once, in 199 rock songs (the Rock Corpus, T. de Clercq and D. Temperley 2011) and 727 of the Billboard Hot 100, 1958-1991 (McGill Billboard, J. A. Burgoyne and others 2011), from ChoCo (CC BY 4.0); soul, neo soul and blues in users' charts, their homes guessed (Chordonomicon, S. Kantarelis and others 2024, CC BY-NC 4.0). Which style a progression is listed under is mostly our choice.")],
-    home: [GuideSite.t("Go home"), GuideSite.t("After it, what settles the chords that wait."), GuideSite.t("The rules of What waits below: M. Rohrmeier, \"The Syntax of Jazz Harmony\", 2020, pp. 16-19, read.")],
+    home: [GuideSite.t("Go home"), GuideSite.t("After it, what settles the chords that wait."), GuideSite.t("The rules of What waits below: M. Rohrmeier, \"The Syntax of Jazz Harmony\", 2020, pp. 16-19.")],
     moving: [GuideSite.t("Keep moving"), GuideSite.t("A chord that leads into it, or after it a new pull and its answer."), GuideSite.t("As in \"Another progression from one\" on the tab Moves that work: each step with its source.")],
     darker: [GuideSite.t("Darker"), GuideSite.t("Another chord in its place, borrowed further to the dark side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
     brighter: [GuideSite.t("Brighter"), GuideSite.t("Another chord in its place, borrowed further to the bright side."), GuideSite.t("Darker and brighter: how far along the chain of modes a chord is borrowed from, the tab Bright and dark.")],
-    swap: [GuideSite.t("Swap the chord"), GuideSite.t("Another chord in its place, just as close to the key."), GuideSite.t("Its flips P, L and R (one note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522, read), the key's other chords, and the replacements of the tab Moves that work.")],
+    swap: [GuideSite.t("Swap the chord"), GuideSite.t("Another chord in its place, just as close to the key."), GuideSite.t("Its flips P, L and R (one note moves, two stay: B. Hughes, \"Neo-Riemannian Triadic Progressions\", Open Music Theory, version 2, pp. 512-522), the key's other chords, and the replacements of the tab Moves that work.")],
     surprise: [GuideSite.t("Surprise"), GuideSite.t("A chord that no mode on the home note holds."), GuideSite.t("The replacements of the tab Moves that work, each with its source.")],
-    order: [GuideSite.t("Reorder it"), GuideSite.t("The same chords in another order, or begun on another."), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025), recalled; the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
+    order: [GuideSite.t("Reorder it"), GuideSite.t("The same chords in another order, or begun on another."), GuideSite.t("Four chords make three loops; the shape changes with the order: 12tone (2025); the tab Loops, \"Four chords, three loops\" (proved in Lean).")],
   };
   const RUNGS = { sevenths: GuideSite.t("Sevenths"), "ii-v": GuideSite.t("Two-fives"), tritone: GuideSite.t("Tritone subs"), ninths: GuideSite.t("Ninths") };
   // The styles of Where songs go next (Theory.STYLES), and the stock progressions' names (Theory.SCHEMAS)
@@ -922,7 +922,7 @@ TheoryPages.run(function (g) {
       + items.map((it, i) => row(i + 1, `<b>${esc(it.label)}</b> <span class="deg">${esc(it.numerals)}</span> · ${esc(it.home ? GuideSite.t("on the way back to {chord}", { chord: it.near }) : it.id === "iv" ? GuideSite.t("after {chord}", { chord: it.near }) : GuideSite.t("before {chord}", { chord: it.near }))} · ${esc(it.words)}`,
         it.chords, (j) => j <= it.sel && j > it.sel - (it.chords.length - own.length), true)).join("") + "</ul>"
       + (items.length ? "" : `<p class="none">${esc(GuideSite.t("No colour left to add here."))}</p>`)
-      + (first && !plain ? `<p><button type="button" class="minibtn" id="sk-colour-start"${sections.length >= SEC_NAMES.length ? " disabled" : ""}>${esc(GuideSite.t("Or start from {loop}, as a new section", { loop: S.START_LOOP }))}</button></p>` : "")
+      + (first && !plain ? `<p><button type="button" class="minibtn" id="sk-colour-start"${sections.length >= SEC_NAMES.length ? " disabled" : ""}>${esc(GuideSite.t("Or start from {loop}, as a new section", { loop: S.startWords(st) }))}</button></p>` : "")
       + `<p class="howto">${src(GuideSite.t("The dominant before a chord: Open Music Theory, version 2, \"Embellishing Chords\", p. 552. The minor iv after IV: the same book, \"Substitutions\", pp. 557-558, and p. 609. Which colours are listed, and the order, are our choice."))}</p>`;
     hearRows($("sk-colours"), "hearcolour", (i) => (i ? items[i - 1].chords : st.chords));
     for (const b of $("sk-colours").querySelectorAll("[data-keep]")) b.addEventListener("click", () => {
@@ -1033,7 +1033,7 @@ TheoryPages.run(function (g) {
       return `<li><span class="txt"><b data-letters>${esc(a.name)} → ${esc(b.name)}</b> ${esc(said)}<br>${esc(join)}</span>`
         + `<span class="act"><button type="button" data-hear="${i}" data-seq aria-pressed="false">${esc(GuideSite.t("Hear the join"))}</button></span></li>`;
     }).join("") + `</ul><p class="howto">${esc(GuideSite.t("Hear the join plays the last two chords of a section, then the first two of the next. Darker and brighter are said on the same home note only."))} <span class="unheard">${esc(GuideSite.t("not yet heard"))}</span> `
-      + `${src(GuideSite.t("Darker and brighter: the mean place of a section's notes on the line of fifths, from the home note (D. Temperley, \"Scalar Shift in Popular Music\", Music Theory Online 17(4), 2011, [3.3]-[3.5], read); said when it moves one place or more, the step from one mode to the next, which is our choice. The chords two keys share: the tab Other keys."))}</p>`;
+      + `${src(GuideSite.t("Darker and brighter: the mean place of a section's notes on the line of fifths, from the home note (D. Temperley, \"Scalar Shift in Popular Music\", Music Theory Online 17(4), 2011, [3.3]-[3.5]); said when it moves one place or more, the step from one mode to the next, which is our choice. The chords two keys share: the tab Other keys."))}</p>`;
     hearRows(box, "hearjoin", (i) => [...inSection(pairs[i][0].st).slice(-2), ...inSection(pairs[i][1].st).slice(0, 2)]);
   }
   function renderOther() {
@@ -1085,7 +1085,7 @@ TheoryPages.run(function (g) {
       + (cad ? esc(GuideSite.t(", {c} as a cadence home", { c: cad })) : "") + ". "
       + esc(GuideSite.t("With no key given, the loop leans to {home}.", { home: waitKeyWords(w.home) }))
       + (skipped ? " " + esc(skipped) : "")
-      + " " + src(GuideSite.t("The rules: M. Rohrmeier, \"The Syntax of Jazz Harmony\", Music Theory and Analysis 7(1), 2020, pp. 16-19, read. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less)."));
+      + " " + src(GuideSite.t("The rules: M. Rohrmeier, \"The Syntax of Jazz Harmony\", Music Theory and Analysis 7(1), 2020, pp. 16-19. The leaning: a score of this program (a cadence into home 3, another step that settles 1, chords of the mode, a mode other than major and minor less)."));
     // the ring: the chords on a circle, each step an arc to the next
     // (past eight chords the ring grows, the chords drawn smaller, to keep them apart)
     const many = n > 8, r = many ? 18 : 26, R = many ? Math.max(108, (n * 62) / (2 * Math.PI)) : 108;

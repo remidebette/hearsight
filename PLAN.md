@@ -1872,7 +1872,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     figure 3c's box fixed per key and mirror. Left as explicit controls that redraw: the start-chord buttons
     (from major / minor) of 2, 2b, 2e, 2h and the cycle, mirror, loop and layout choosers. The rule is in
     CLAUDE.md. Figures 2d and 2f folded into 2i (ids `#shared`, `#near` kept as anchors). **Not yet heard.**
-    *The key first (December 2026, the user's direction: "explain things with the key", the Tonnetz as a visual anchor).*
+    *The key first (the user's direction: "explain things with the key", the Tonnetz as a visual anchor).*
     The page opens on **The key on the grid**: figure 2i starts on a view of its own, The key, the strip of the key's
     six chords (Dm F Am C Em G in C) strong round home, each numeral, the notes from outside and the root's move in the
     list. Notes kept, Half steps, Grid steps (P, L, R) and Grid steps + fifths are its other buttons. The three
@@ -2045,7 +2045,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       with `node scripts/term_order.mjs --accept`. Early uses at first glance are zero on every tab. Limits: text a
       script writes is read only for Moves that work's cards; a word with two meanings counts in both.
     - *First screens done* for Notes, Chords, Loops, Bright and dark, Moves that work (cards of triads first,
-      "With richer chords" a switch, `data-switch`), The map of chords (the key on the grid first; the three flips came first until December 2026), Start ("Learn to
+      "With richer chords" a switch, `data-switch`), The map of chords (the key on the grid first; the three flips came first before), Start ("Learn to
       write music by ear and by shape": four loops, the journey tab by tab, Tools), Richer chords, Other keys.
     - *The public build* (`npm run site`: `out/site/`, then `scripts/site_check.py`): `build_guides.mjs --site`
       takes the single-file guides and per page (`publicPage`) removes the app's menu, sends the Tools menu's live
@@ -2440,12 +2440,15 @@ came from the waiting rules alone (what settles, prolongs or waits), and vi to I
 
 - 37 stock progressions of pop, rock, soul and blues, each with its source (*Open Music Theory*'s pop schemas, Tagg,
   Biamonte, Temperley, Levine), and the chord they play after the chords so far. The styles are mostly our reading, and
-  the neo soul group is ours: no book read here lists its progressions.
+  the neo soul group is ours: no book used here lists its progressions.
 - Counts of songs (`scripts/next_count.py`, `hearsight/next_data.py`, `docs/next_counts.js`): how many go from a chord, or
   from two in a row, to each next one. Rock reads the Rock Corpus (199 songs), pop McGill Billboard (727), no style both
   (905). The chord most songs go to comes first, and one no book lists is added when a tenth of the songs go there. After
   C Am, 21 of 46 rock songs go to F. Soul and funk (3597), neo soul (1068) and blues (2860) read Chordonomicon by the
   artists' genres.
+
+A loop goes round: after its last chord, the first is the one it goes to already, named and not offered. After a power chord each root comes
+once: its third is not played, so a song's C and C5 are one place to go (C Am F5 gave C5 with its count and C without one).
 
 Chordonomicon gives no key, so each song's home is guessed (`next_count.HomeGuess`: the home under which its chords are
 the likeliest, learned from the rock and chart songs). Tested on those (`next_count.py --check`, each half guessed from the
@@ -2460,7 +2463,7 @@ other):
 
 So a wrong home for one song in five changes the order less than halving the songs does, in major; minor is less sure.
 A trial with 5864 rock songs of Chordonomicon gave the Rock Corpus's first chord in 90% of 20 cases. Its authors have taken the
-set down for now (their GitHub page, seen 2026-12-22): read from a copy on the user's word, its SHA-256 in the script. It is
+set down for now (their GitHub page): counted from a copy on the user's word, its SHA-256 in the script. It is
 CC BY-NC 4.0, so these three tables are not for commercial use. The gain is measured on the private songs
 (`scripts/sketch_songs.py`, `--style`, `--heard`) and its numbers stay out of here; the list of progressions was written
 after a first look at the moves missed there, so the songs set aside have the last word, at a milestone.
@@ -2602,7 +2605,7 @@ through for names that stand alone. **Not yet heard**: G then C in C, for the B 
 **The phrase order, tried and kept** (the fourth rule, the first to speak of several steps). The chords of a key go in the order of a
 phrase: iii and vi (the weak predominants) to ii and IV (the strong ones), and those to V. In C: Em or Am to Dm or F, Dm or F to G.
 The source is *Open Music Theory*, version 2, "Introduction to Harmony, Cadences, and Phrase Endings", "The Mediant Harmonizing Mi in
-the Bass" and "La in the Bass at Beginnings, Middles, and Endings", read in the LibreTexts edition, which has no page numbers. It put right what
+the Bass" and "La in the Bass at Beginnings, Middles, and Endings" (version 2, pp. 376-384, 433-435 and 426-432). It put right what
 this plan had: iii and vi are not a home group beside I, they lead away from it. V to I is the rule above.
 
 Written down before the first run, with a second mark because one step alone passes too easily: among the 180 ways to share the six
@@ -2663,10 +2666,10 @@ The steps left:
    | Billboard (706) | 61 (9%); 48 move once and stay | a half step 32, a whole step 22 | a half step: the new V (20 of 32); a whole step: the new V (7 of 22), the old I (6 of 22) |
 
    So the lift, the same music a half or a whole step higher, is the commonest change in the charts. **Done**: Another section offers the loop
-   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged (*Open Music Theory*, version 1, "Modulation", read). **Not yet heard**: whether the new home
+   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged (*Open Music Theory*, version 1, "Modulation"). **Not yet heard**: whether the new home
    is felt on its V or on its I, and whether the V, played again each time the lifted section loops, is in the way.
 
-   **The whole step without the V, done.** D. Griffiths, "Elevating Form and Elevating Modulation", *Popular Music*, 2015 (the author's copy, read whole; its
+   **The whole step without the V, done.** D. Griffiths, "Elevating Form and Elevating Modulation", *Popular Music* 34(1), 2015, pp. 22-44 (the author's copy; its
    pages) sorts the ways into a lift in four (pp. 10-17). He counts none of them; counted here in the two sets together, from the chords just before the
    first new I (`scripts/key_change_count.py`):
 
@@ -2698,8 +2701,8 @@ The steps left:
    pop steps on and home at the end, Am Dm F E, C B♭ F C and the coloured G B7 Em E7 Am A7 D C Cm join without a gap, but C Am F G (I vi IV V)
    and C G Am F (I V vi IV) keep one join no rule explains, Am F C G two.
 5. *Rhythm.* **Done**: three more feels, counted in the beats of the bar: Eighths; Shuffle, the first eighth twice the second (*Open Music
-   Theory*, version 2, "Swing Rhythms", read in the LibreTexts copy: a mean, which players and tempos move; the word shuffle is not there); Backbeat, the bass
-   on 1 and 3, the chord on 2 and 4 (the same, "Drumbeats"). And chords of ¼, 3 and 4 bars, chosen on a count (`scripts/chord_length_count.py`, 723
+   Theory*, version 2, "Swing Rhythms", pp. 526-529: a mean, which players and tempos move; the word shuffle is not there); Backbeat, the bass
+   on 1 and 3, the chord on 2 and 4 (the same, "Drumbeats", pp. 1187-1199). And chords of ¼, 3 and 4 bars, chosen on a count (`scripts/chord_length_count.py`, 723
    Billboard songs, a chord's length beside its song's usual one; the lengths that a fifth of the songs play at least twice are in):
 
    | Beside the usual length | 1 | 2 | ½ | 4 | 3 | ¼ | 1½ | ¾ | 8 |
@@ -2709,16 +2712,16 @@ The steps left:
    The Rock Corpus could not say it: ChoCo's copy drops the bars a chord is held for. Left: bars of three beats, a chord that comes in an eighth
    early (the push of rock and soul), sixteenths for funk; each needs an ear on these first. **Not yet heard**: the three feels.
 
-**A loop coloured one chord at a time, done** ("Colour your loop", `colourLoop` in `docs/sketch_music.js`). From the user, December 2026: use the chord
+**A loop coloured one chord at a time, done** ("Colour your loop", `colourLoop` in `docs/sketch_music.js`). From the user: use the chord
 progressions of "All I Want for Christmas Is You" (not in the project's songs). The page starts from the loop of the bar: the loop plain, then with
 one colour from outside the key, each with Hear, Keep, its degrees and the half step it moves by; once one is kept, the list starts again.
 Two rules, both on the page before: the minor iv after IV (or IV iv on the way back to a I, when the loop has no IV) and the applied V7 of a
 chord. In G, G Em Am D (I vi ii V) gets C Cm (IV iv, E (6) to E♭ (♭6) to D (5)), B7 before Em (III7, D♯ (♯5) to E (6)), E7 before Am (VI7, G♯ (♯1) to A (2)) and A7 before
-D (II7, C♯ (♯4) to D (5)). **Not yet heard.** The song is not named on the page: that it plays these chords comes from memory, **to be checked against a
+D (II7, C♯ (♯4) to D (5)). **Not yet heard.** The song is not named on the page: that it plays these chords is **to be checked against a
 source the user owns or at the piano**. Once it is, it can be named there as an example to listen to, with no chart of it. Not there: the sevenths
 (Make it richer has them), and the colours a minor key borrows from the major one (IV, the major I at the end).
 
-**Parked on purpose: the melody and the bass line** (the user, December 2026: they are for the person at the keyboard to explore, not for the page to
+**Parked on purpose: the melody and the bass line** (the user: they are for the person at the keyboard to explore, not for the page to
 write). So no generated line. What the page gives to explore with: the loop played round in a feel, the key's notes on the piano and the pads, the
 guide tones and the notes to add under Inside the chords. If it is taken up again, first an aid and not a line: the loop without its bass, so that a
 bass line can be tried under it. The notes kept from the plan: a melody starts from the guide-tone line (`guideLine`, `hearsight/scales.py`), a note a chord on its

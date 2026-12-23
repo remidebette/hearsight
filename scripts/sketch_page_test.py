@@ -38,7 +38,7 @@ document) reads every rule from hearsight/webui/theory.js. This script runs that
                surprise by how far modes.borrowing_notes finds the new chord borrowed against the old; what settles
                or opens a tension after the chord, as waiting.next_chords gives it; no change twice, none the loop
                itself, the part to hear inside it; Where songs go next, with every style and each alone, against
-               schemas.next_chords on the chords up to the chosen one (the chord the loop goes to left out)
+               schemas.next_chords on the chords up to the chosen one (the chord the loop goes to, its first after its last, left out)
   sections     the loops offered for another section: the choruses of modes.SECTION_PAIRS, the way into the relative
                key and the two keys a fifth away through one of modes.shared_chords; the forms of shapes.BLUES_FORMS
   text         the line of a sketch read back gives the same key and chords (every loop above); typed lines with
@@ -246,6 +246,8 @@ def make_cases(seed: int = 7, count: int = 300) -> list[dict]:
         (0, False, [(0, "maj7"), (9, "m7"), (2, "m7"), (7, "7")]),
         (4, False, [(4, ""), (4, "m")]),
         (7, False, [(7, ""), (3, "dim"), (4, "m")]),                         # G D♯° Em: a chord that climbs to Em is there
+        (7, False, [(7, "5"), (4, "m"), (0, "5"), (2, "5")]),                # G5 Em C5 D5: power chords, no third
+        (4, True, [(4, "5"), (0, "5"), (2, "5"), (4, "m")]),
         (0, False, [(0, ""), (0, ""), (0, ""), (0, "")]),                    # no move: no shape
         (7, False, [(7, ""), (2, ""), (4, "m"), (0, ""), (7, ""), (2, ""), (0, ""), (2, "")]),
     ]
@@ -439,6 +441,8 @@ def numeral_of(c, case) -> str:
     tonic, scale = pc(case["tonic"]), scale_of(case)
     if c[1] in shapes.SHAPES:
         want = shapes.key_chord(shapes.Chord(pc(c[0]), c[1]), tonic, "minor" if case["minor"] else "major").numeral
+    elif c[1] == "5":
+        want = schemas.word_of((between(tonic, pc(c[0])), "open"))
     else:
         inside = next((k for k in ("maj", "min", "dim", "aug") if set(moves.tones(TRIAD_Q[k])) <= set(moves.tones(c[1]))), None)
         want = (theory.numeral(pc(c[0]), TRIAD_Q[inside], tonic, scale) if inside else theory.degree(pc(c[0]), tonic, scale)) + f" ({c[1]})"
@@ -759,8 +763,8 @@ def check_tries(cases, got) -> tuple[list[str], int]:
         if len(set(made)) != len(made) or json.dumps(cs) in made or any(
                 len(x["chords"]) > MAX or not 0 <= x["from"] < x["to"] <= len(x["chords"]) or not 0 <= x["sel"] < len(x["chords"]) for _, x in items):
             bad.append(f"{where}: a change given twice, equal to the loop, or heard past its end")
-        # where songs go next: the stock progressions' chords after the ones up to it, less the one the loop goes to
-        follows = [c[:2] for c in cs[i + 1:i + 2]]
+        # where songs go next: the stock progressions' chords after the ones up to it, less the one the loop goes to (its first chord after its last)
+        goes = cs[(i + 1) % len(cs)]
         played = [c for k, c in enumerate(cs[:i + 1])
                   if not k or (c[0], schemas.third_family(c[1])) != (cs[k - 1][0], schemas.third_family(cs[k - 1][1]))]
         for style, made_ in zip(("", *schemas.STYLES), g["styled"], strict=True):
@@ -768,8 +772,8 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             want, there, reason = [], None, None
             for x in schemas.next_chords(chart[:i + 1], case["minor"], style or None):
                 c = in_key(home, x.chord)
-                if follows and follows[0][0] == c[0] and schemas.third_family(follows[0][1]) == schemas.third_family(c[1]):
-                    there, reason = chord_name(cs[i + 1], g["names"]), pull_words(case, g["names"], cs[i], c, x.chord)
+                if goes[0] == c[0] and schemas.third_family(goes[1]) == schemas.third_family(c[1]):
+                    there, reason = chord_name(goes, g["names"]), pull_words(case, g["names"], cs[i], c, x.chord)
                 elif len(cs) < MAX:
                     want.append(([*cs[:i + 1], [*c, 1], *cs[i + 1:]], i + 1, chord_name(c, g["names"]), [schemas.SCHEMAS[k].name for k in x.schemas],
                                  [x.songs, x.among, [chord_name(p, g["names"]) for p in played[-x.after:]] if x.after else [],
@@ -787,6 +791,15 @@ def check_tries(cases, got) -> tuple[list[str], int]:
             group = "surprise" if new is None else "darker" if new < old else "brighter" if new > old else "swap"
             if tid != group or x["chords"][i][:3] in beside:
                 bad.append(f"{where}: {x['label']} ({new} against {old}) under {tid}, expected {group}")
+        # held on in another colour: both chords named, no note from outside the key but the chosen chord's own; no label twice
+        rows = next((t["items"] for t in g["tries"] if t["id"] == "colour"), [])
+        if len({x["label"] for x in rows}) != len(rows):
+            bad.append(f"{where}: a colour listed twice, {[x['label'] for x in rows]}")
+        for x in rows:
+            if x.get("waits") is not None:
+                new, allowed = x["chords"][i + 1], {*scale_of(case), *notes_of(cs[i]), *([up(pc(case["tonic"]), 11)] if case["minor"] else [])}
+                if x["label"] != f"{chord_name(cs[i], g['names'])} {chord_name(new, g['names'])}" or not set(notes_of(new)) <= allowed or new[:3] == goes[:3]:
+                    bad.append(f"{where}: {x['label']} held on, {new} after it")
         # none of the suggestions is lost
         lost = [x["label"] for sg in g["suggestions"] for x in sg["items"]
                 if json.dumps(x["chords"]) not in made and x["chords"] != cs and not (len(x["chords"]) == len(cs) and x["chords"][i][:3] in beside)]
@@ -799,7 +812,10 @@ def check_tries(cases, got) -> tuple[list[str], int]:
                 rows = [x for _, x in items if [c[:2] for c in x["chords"]] == after]
                 if any(x.get("waits") is not None and x.get("pull") != it["pull"] for x in rows):
                     bad.append(f"{where}: {it['chords']} after it ({kind}) says {[x.get('pull') for x in rows]}, expected {it['pull']}")
-                if len(after) <= MAX and not rows:
+                twice = it["chords"] == [goes[:2]] and goes[2] is None   # the chord the loop goes to already
+                if twice and any(x.get("waits") is not None for x in rows):
+                    bad.append(f"{where}: {it['chords']} after it ({kind}) only plays the next chord twice")
+                if len(after) <= MAX and not rows and not twice:
                     bad.append(f"{where}: {it['chords']} after it ({kind}) is under no intention, {tid} expected")
     return bad, n
 

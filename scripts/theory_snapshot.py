@@ -1907,6 +1907,7 @@ def snap_schemas():
         "schemas._once": table([([(c.root, s.third_family(c.quality)) for c in ch for _ in range(k)],) for ch in charts[:40] for k in (1, 2)], s._once),
         "schemas._back": table([(ch, (pitch.Interval(r), f)) for ch in charts[30:60] for r in (0, 5, 9) for f in fams], s._back),
         "schemas.word_of": table([((pitch.Interval(r), f),) for r in range(12) for f in fams], s.word_of),
+        "schemas._by_root": table([(s.next_in_schemas(ch, minor), ch[-1].root) for ch in charts[1:60] for minor in (False, True)], s._by_root),
         "schemas._target": table([(c,) for c in pool], s._target),
         "schemas.count_next": table([({f"song {k}": [(rng.random() < 0.3, [(pitch.Interval(rng.choice((0, 0, 5, 7, 9, 10))), rng.choice(fams[:2]))
                                                                            for _ in range(rng.randint(0, 9))]) for _ in range(rng.randint(1, 3))]

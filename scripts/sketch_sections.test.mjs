@@ -162,6 +162,7 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     type("G C");
     for (let i = 0; i < 9 && $("#sk-colours [data-keep]"); i++) $("#sk-colours [data-keep]").click();
     expect($("#sk-colours .none").textContent).toBe("No colour left to add here.");
+    expect($("#sk-colour-start").textContent).toBe("Or start from G Em Am D (I vi ii V), as a new section");
     $("#sk-colour-start").click();
     expect(line()).toBe("G major: G Em Am D");
     expect(names()).toEqual(["A", "B"]);
@@ -226,10 +227,13 @@ describe("the sketchpad keeps what was written (sketch.html)", () => {
     style("rock");
     expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: F \(IV\)\./);
     expect(labels()).not.toContain("F");
+    all("#sk-strip .slot")[3].click();   // after the last chord the loop goes to its first
+    expect($("#sk-tries").textContent).toMatch(/already goes where one of them goes: C \(I\)\./);
+    expect(labels()).not.toContain("C");
     type("C5 Bb5");
     all("#sk-strip .slot")[1].click();
     style("rock");
-    expect(labels()).toEqual(["F5", "C5", "G5"]);
+    expect(labels()).toEqual(["F5", "G5"]);   // C5 is where the loop goes
     expect($("#sk-tries li").textContent).toMatch(/\d+ of \d+ rock songs, after C5 B♭5/);
     expect($("#sk-tries li").textContent).toMatch(/double plagal: I ♭VII IV/);
     type("C Csus4");   // nothing is counted after a sus chord

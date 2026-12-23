@@ -249,7 +249,7 @@ export function translatePage(html, lang, page, base = "../") {
   let out = done.html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
   const data = JSON.stringify({ lang, base, dict: js }).replace(/</g, "\\u003c");
   // after the page's encoding, which a browser looks for in the first 1024 bytes: opened from disk, nothing else says it
-  out = out.replace(/<head>(\n<meta charset="utf-8">)?/, (head) => `${head}\n<script>var GUIDE_I18N = ${data};</script>`);
+  out = out.replace(/<head>(\r?\n<meta charset="utf-8">)?/, (head) => `${head}\n<script>var GUIDE_I18N = ${data};</script>`);
   return { ...done, html: out };
 }
 

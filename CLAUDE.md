@@ -181,13 +181,13 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1200 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1206 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules
 
 - The repository may become public. A song or an artist may be named (a guide's example, a reference), as long as no
-  full proprietary material goes with it: no recording, sheet, chart or lyrics (the owner's rule, December 2026).
+  full proprietary material goes with it: no recording, sheet, chart or lyrics (the owner's rule).
   Results on the private test songs, and the sites their scores and tabs come from, still stay out of committed code,
   docs and commit messages. Public datasets (MAESTRO, SMD, BabySlakh) and our own
   rendered songs are fine.

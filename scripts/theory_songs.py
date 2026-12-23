@@ -31,10 +31,10 @@ Rules tried after these, one at a time, each written down before its first readi
                       is close to a count of that step: it says that V comes home more than other fifths, not why
   phrase order        the chords of a key in the order of a phrase: the weak predominants (iii and vi; in minor ♭III, ♭VI and ♭VII) go to
                       the strong ones (ii and IV; in minor iv), and the strong ones to V. In C: Em or Am to Dm or F, Dm or F to G.
-                      Open Music Theory, version 2, "Introduction to Harmony, Cadences, and Phrase Endings" (the groups and
-                      their order), "The Mediant Harmonizing Mi in the Bass" (iii goes on by a strong predominant) and "La in the
-                      Bass at Beginnings, Middles, and Endings" (vi joins the tonic to them), read in the LibreTexts edition, which
-                      has no page numbers. V to I, the last step, is the dominant home above; ii° and vii° are not in the table (triads,
+                      Open Music Theory, version 2, "Introduction to Harmony, Cadences, and Phrase Endings", pp. 376-384 (the groups and
+                      their order), "The Mediant Harmonizing Mi in the Bass", pp. 433-435 (iii goes on by a strong predominant) and "La in the
+                      Bass at Beginnings, Middles, and Endings", pp. 426-432 (vi joins the tonic to
+                      them). V to I, the last step, is the dominant home above; ii° and vii° are not in the table (triads,
                       major and minor). "settles" has vi to ii, ii to V and IV to V: the new part is that the groups go in order.
                       It speaks of several steps, so it has a second mark, set before its first reading (`--orders`): among the 180 ways
                       to share the key's six major and minor chords out as home, dominant and two pairs, the book's must be
