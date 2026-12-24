@@ -2,8 +2,8 @@
 
 The page keeps no music theory of its own: its script `treeMusic` (the `tree-music` block, which needs no document)
 reads every rule from hearsight/webui/theory.js. This script runs that function in Node on its examples and on
-made-up progressions (seeded: 2 to 12 chords of every quality of the tables, slash chords now and then, lengths of half
-a bar to four bars, 3 or 4 beats a bar, the 12 tonics major and minor, the rhythm and the pop steps on and off) and
+made-up progressions (seeded: 2 to 12 chords of every quality of the tables, slash chords now and then, lengths of a
+quarter of a bar to four bars, 3 or 4 beats a bar, the 12 tonics major and minor, the rhythm and the pop steps on and off) and
 checks what comes back against hearsight/, one line per kind:
 
   trees        the three readings: each chord read on the chain of fifths from its name in the key
@@ -16,6 +16,12 @@ checks what comes back against hearsight/, one line per kind:
                after the one before by its bars; a join's node above its two parts; an arc from the chord before the
                cut (the one that waits) to the head, no higher than the most; bands of a row never overlapping
   edits        a chord's length changed (null when the same or not a length)
+  forms        the two blues examples are the Blues tab's forms on C (shapes.BLUES_FORMS, then the first chord again),
+               and what the rules make of them: the jazz blues has a tree with no unexplained join among its three
+               readings, and with the rhythm off its cheapest has none, headed by its last chord, C7 (its ♯iv°7 waits by
+               the passing °7, its F7s by the pop step IV → I); the Bird blues, the rhythm off, has one, Am7 waiting
+               for the end (Am7 → A♭7, a ii7 before the tritone substitute of its V7, is no rule), its falling
+               dominants joined by the half-step V7
   own theory   the page's scripts hold no table or rule of their own (no "% 12", no rule names in code paths
                besides the words shown), read Theory's functions and use the guides' shared parts (TheoryPages.run,
                GuideSound.strike, GuideExquis.show), no sound or keyboard of their own
@@ -43,7 +49,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import harmony_tree, waiting  # noqa: E402
+from hearsight import harmony_tree, modes, moves, shapes, waiting  # noqa: E402
+from hearsight.pitch import PitchClass, up  # noqa: E402
 
 PAGE = ROOT / "docs" / "tree.html"
 MUSIC = re.compile(r'<script id="tree-music">(.*?)</script>', re.S)
@@ -71,8 +78,7 @@ process.stdin.on("end", async () => {
         arcs: at.arcs.map((d) => ({ cut: d.p.cut, hi: d.p.hi, a: d.a, b: d.b, h: d.h })),
         bands: at.bands.map((d) => ({ lo: d.p.lo, hi: d.p.hi, r: d.r, x: d.x, w: d.w })) };
     }
-    return { names: key.names, tones: st.chords.map(M.tonesOf).map((ts, i) => [key.names[st.chords[i].root],
-      T.TABLES.qualities[st.chords[i].q].tones]),
+    return { names: key.names, tones: st.chords.map((c) => T.TABLES.qualities[c.q].tones),
       trees: r.trees.map((x) => tree(x, n)), other: tree(r.other, n), strong: r.strong, unread: r.unread,
       line: M.line(st), back: M.parse(M.line(st)), views };
   };
@@ -94,7 +100,7 @@ process.stdin.on("end", async () => {
 """
 
 QUALITIES = ["", "m", "7", "maj7", "m7", "m7♭5", "dim", "dim7", "sus4", "aug", "6", "m6", "9", "7♭9", "add9"]
-LENGTHS = [Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
+LENGTHS = [Fraction(1, 4), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
 
 TEXTS = ["C major: C Am F G", "A minor: Am*2 Dm E7 Am", "Dm7, G7 | Cmaj7*1/2 -> Am", "C Xyz G", "Q major: C G",
          "C*5 G*1/2*2", "E♭ minor: E♭m B♭7", ""]
@@ -117,11 +123,19 @@ def make_cases(seed: int = 11, count: int = 240) -> list[dict]:
     return cases
 
 
+def read_chords(st: dict, names: list[str], tones: list) -> list:
+    """The chords on the chain of fifths, each root named as the key writes the chord (moves.chord_names)."""
+    tonic = PitchClass(st["tonic"])
+    scale = [up(tonic, d) for d in modes.steps("minor" if st["minor"] else "major")]
+    return [waiting.chord_of(moves.chord_names(PitchClass(c["root"]), c["q"], tonic, scale, names)[c["root"]], ts)
+            for c, ts in zip(st["chords"], tones, strict=True)]
+
+
 def python_reading(st: dict, names: list[str], tones: list) -> dict:
     """The readings the Python gives for a progression, in the page's shape."""
     mode = "minor" if st["minor"] else "major"
     key = waiting.Key(waiting.place_of_name(names[st["tonic"]]), mode)
-    chords = [waiting.chord_of(name, ts) for name, ts in tones]
+    chords = read_chords(st, names, tones)
     beats = [Fraction(c["bars"]).limit_denominator(8) * st["meter"] for c in st["chords"]]
     strong = harmony_tree.strengths(beats, Fraction(st["meter"]))
     clock = waiting.CLOCKS[12]
@@ -156,6 +170,42 @@ def check_trees(cases, got) -> tuple[list[str], int]:
                 or not same_tree(g["other"], want["other"]) or len(g["unread"]) != len(unread)):
             bad.append(f"{label}: page {g['strong']} {[t['text'] for t in g['trees']]}, "
                        f"Python {want['strong']} {[t['text'] for t in want['trees']]}")
+    return bad, n
+
+
+def check_forms(got) -> tuple[list[str], int]:
+    """The blues examples against shapes.BLUES_FORMS, and their trees (the module docstring)."""
+    bad, n = [], 0
+    examples = {e["id"]: e for e in got["examples"]}
+    for ex, form, want, move in (("jazzblues", "Jazz blues", None, "passing °7"),
+                                 ("birdblues", "Bird blues", [("Am7", "Cmaj7")], "half-step V7")):
+        n += 1
+        e = examples.get(ex)
+        if e is None:
+            bad.append(f"no example {ex}")
+            continue
+        g = e["got"]
+        bars = next(f for f in shapes.BLUES_FORMS if f.name == form).bars
+        chords = read_chords(e["st"], g["names"], g["tones"])
+        named = [waiting.name(c.place) + waiting.QUALITY[(c.family, c.seventh)] if c else "?" for c in chords]
+        on_c = [waiting.name(waiting.place_of(int(d))) + s for b in bars for d, s in b]
+        lengths = [Fraction(1, len(b)) for b in bars for _ in b]
+        if named != on_c + on_c[:1] or [Fraction(c["bars"]) for c in e["st"]["chords"]] != lengths + [Fraction(1)]:
+            bad.append(f"{ex}: {' '.join(named)}, not the {form} on C and its first chord again")
+            continue
+        key, clock, beats = waiting.Key(0, "major"), waiting.CLOCKS[12], [Fraction(4) * x for x in lengths + [Fraction(1)]]
+        strong = harmony_tree.strengths(beats, Fraction(4))
+
+        def unexplained(t: harmony_tree.Tree, names: list[str] = named) -> list[tuple[str, str]]:
+            return [(names[p.cut - 1], names[p.hi - 1]) for p in t.parts() if p.cut is not None and p.why is None]
+        rhythm = harmony_tree.trees(chords, strong, key, clock, True)
+        flat = harmony_tree.trees(chords, strong, key, clock, True, harmony_tree.Costs(rhythm=0.0), 1)[0]
+        if want is None and (all(unexplained(t) for t in rhythm) or unexplained(flat)):
+            bad.append(f"{ex}: unexplained joins {[unexplained(t) for t in rhythm]}, the rhythm off {unexplained(flat)}")
+        if want is not None and unexplained(flat) != want:
+            bad.append(f"{ex}: the rhythm off, unexplained joins {unexplained(flat)}, not {want}")
+        if not any(p.why == move for p in flat.parts()):
+            bad.append(f"{ex}: no {move} in its tree, the rhythm off")
     return bad, n
 
 
@@ -316,6 +366,7 @@ def main():
             ("text", check_text(cases, got), " (a progression's line read back; typed lines)"),
             ("drawing", check_drawing(cases, got), " (tree, arcs and bands: every part once, inside, in order)"),
             ("edits", check_edits(got), ""),
+            ("forms", check_forms(got), " (the blues examples: the Blues tab's forms, and their trees)"),
             ("own theory", check_own_theory(), " (no rule of the page's own)")):
         passed.append(report(name, bad, n, extra, args.verbose))
     print(f"{sum(passed)}/{len(passed)} kinds pass ({time.perf_counter() - start:.1f} s; in Node {got['ms'] / 1000:.1f} s)")

@@ -229,7 +229,7 @@ body.richer .richer-more { display: none; }
 <body data-gx-low="48">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" aria-current="page" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><label>Key<select id="key"></select></label><div class="seg" role="group" aria-label="Notes in each chord"><button type="button" data-level="tri" aria-pressed="true">Triads</button><button type="button" data-level="sev" aria-pressed="false">Sevenths</button><button type="button" data-level="col" aria-pressed="false">Colour</button></div><div class="seg" id="view-seg" role="group" aria-label="Chords drawn on"><button type="button" data-view="piano" aria-pressed="true">Piano</button><button type="button" data-view="tonnetz" aria-pressed="false">Tonnetz</button></div><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -314,7 +314,7 @@ body.richer .richer-more { display: none; }
       <li><strong>Diminished chord rising a half step = rootless dominant.</strong> G♯° → Am reads as E7/G♯ → Am.</li>
     </ol>
     <details class="more" id="tendency-tones"><summary>More: stepwise bass lines and tendency tones</summary>
-    <p>Where the bass steps by half or whole steps across three or more chords, that line is noted. Under every change, a quiet line tracks <strong>tendency tones</strong>: notes that lean toward a resolution (leading notes rising a half step, sevenths and ninths falling by step, sus4 resolving to the third, dominant 13ths dropping a third, raised 5ths rising a half step). Each is marked “resolves”, “stays”, or “does not resolve” (e.g. in G7 → Cmaj7, B → C and F → E; tritone sub D♭7 → C swaps the same two guide tones).</p>
+    <p>Where the bass steps by half or whole steps across three or more chords, that line is noted. Under every change, a quiet line tracks <strong>tendency tones</strong>: notes that lean toward a resolution (leading notes rising a half step, sevenths and ninths falling by step, sus4 resolving to the third, dominant 13ths dropping a third, raised 5ths rising a half step). Each is marked “resolves”, “stays”, or “does not resolve” (e.g. in G7 → Cmaj7, B → C and F → E; tritone sub D♭7 → C swaps the same two <a class="term" data-term="guide tone" href="jazz.html#guide-tones">guide tones</a>).</p>
     <p>Charts name chords, not individual voices: pop often leaves sevenths and suspensions open on purpose.</p>
     </details>
   </section>
@@ -716,7 +716,7 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
       undo() { const st = steps.pop(); if (st) chosen = st.chosen; },
       again() { steps = []; chosen = first; },
       // the steps in words in key k, oldest first
-      steps: (k) => steps.map((st) => Theory.variationWords(nameIn(k), st.before, st.option, start.minor, start.loop)),
+      steps: (k) => steps.map((st) => Theory.variationWords(nameIn(k), st.before, st.option, start.minor, start.loop, t)),
     };
   }
   // What the section offers for the chosen chord: its name and numeral, then the options at its place by family
@@ -733,7 +733,7 @@ function guideMusic(data, t = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k
           option, index: found.indexOf(option), rule: Theory.VARIATION_RULES.find((r) => r.id === option.rule),
           chords: (family === "rotating" ? Theory.variationApply(now, option).chart : option.gives).map(name).join(" "),
           form: Theory.variationForm(now, option, state.start.minor, state.start.loop),
-          words: Theory.variationWords(name, now, option, state.start.minor, state.start.loop) })),
+          words: Theory.variationWords(name, now, option, state.start.minor, state.start.loop, t) })),
       })).filter((g) => g.rows.length),
     };
   }
@@ -1117,7 +1117,7 @@ function init() {
     now.querySelector(".left-line").textContent = applied.left || "";
     now.querySelector(".left-line").hidden = !applied.left;
     const sk = $("var-sketch");
-    if (sk && chords.length >= 2 && chords.length <= 8) {
+    if (sk && chords.length >= 2 && chords.length <= 24) {
       const k = pk();
       const kLabel = k.names[k.tonic] + (minor ? " minor" : " major");
       sk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + chords.map((c) => c.name).join(" "));
@@ -1153,7 +1153,7 @@ function init() {
     $("var-actions").innerHTML = `<h3>${esc(ch.name)} <small>${esc(t("{numeral}, chord {at} of {count}", { numeral: ch.num, at: ch.at + 1, count: got.count }))}</small></h3>`
       + (rows.length ? got.groups.map((g) => `<h4>${HEADINGS[g.family]}</h4><ul class="var-acts">${g.rows.map((r) =>
         `<li><button type="button" class="var-act" data-option="${r.index}" title="${esc(r.words)}"><b>${esc(r.chords)}</b>
-        <span class="what">${esc(r.rule.name)}${r.form ? `, ${esc(r.form)}` : ""}</span></button><small class="src">${esc(r.rule.says)} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
+        <span class="what">${esc(t(r.rule.name))}${r.form ? `, ${esc(t(r.form))}` : ""}</span></button><small class="src">${esc(t(r.rule.says))} (${esc(r.rule.source)})</small></li>`).join("")}</ul>`).join("")
         : `<p class="none">${esc(t("No step from {chord} here: pick another chord.", { chord: ch.name }))}</p>`);
     for (const b of $("var-actions").querySelectorAll(".var-act")) {
       const o = rows.find((r) => r.index === +b.dataset.option);

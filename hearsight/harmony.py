@@ -481,6 +481,12 @@ class KeyTracker:
         parent = scales.diatonic_parent(notes, prefer=relative_major)
         self.spelling = scales.spell(notes, parent in FLAT_MAJOR, SHARP_NAMES, FLAT_NAMES, choice[0], parent)
 
+    def names_for(self, root: PitchClass, quality: str) -> list[str]:
+        """The key's `names`, the chord's root on the letter of its degree (scales.root_names): C♯dim, ♯i°, in C."""
+        if not self.key or self.choice is None:
+            return self.names
+        return scales.root_names(root, quality, PitchClass(int(self.choice[0])), self.scale, self.names)
+
     def tonality(self) -> str | None:
         """The shown tonality, its tonic and scale: "E♭ minor" (harmonic and melodic minor too, shown as the
         natural minor), "C major", "D Dorian", "E Phrygian dominant"... or None before a key is set."""

@@ -7,7 +7,7 @@ The repository can go public; its data (never committed) is in two parts:
     SONGS          songs/<song>/       one folder per real song (hearsight/songs.py)
     NOTES          notes/              the local notes on the real songs' results
     RESULTS        results/            the results store (hearsight/results.py), the experiments, the listening verdicts
-    PRIVATE_TERMS  private_terms.txt   what the commit guard keeps out besides the song names (scripts/commit_guard.py)
+    PRIVATE_TERMS  private_terms.txt   what the commit guard keeps out (scripts/commit_guard.py)
     BOOKS          books/              books kept locally (their files are never committed)
     OUT            out/                what the tools make from the real songs: listening files, scan reports,
                                        renders of their scores, model outputs on their captures, the scorecard's

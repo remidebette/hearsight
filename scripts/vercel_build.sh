@@ -4,7 +4,7 @@
 # site: Fluid R3 GM, CC BY 3.0), the single-file guides made public (scripts/build_guides.mjs --site, out/site/), then
 # scripts/site_check.py on them: a finding fails the build, so nothing is deployed.
 #
-# The private folder is not there, so the check says it did not look for the private terms and song names: that is
+# The private folder is not there, so the check says it did not look for the private terms: that is
 # done on the maintainer's computer only, by the git hooks (scripts/commit_guard.py at each commit).
 # The scripts need Python 3.10 or later: the first one found, else Amazon Linux's python3.11 is installed.
 #

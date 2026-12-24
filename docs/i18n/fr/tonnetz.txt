@@ -312,8 +312,8 @@ fr: Jouer un enchaînement d’accords
 js: A few chords, triangle by triangle
 fr: Quelques accords, triangle par triangle
 
-js: A progression is a walk between triangles. Listen to this one: each chord shares notes with the next, so the triangles stay close. Any copy of a chord will do.
-fr: Un enchaînement d’accords est une promenade entre triangles. Écoute celle-ci : chaque accord partage des notes avec le suivant, alors les triangles restent proches. N’importe quelle copie d’un accord convient.
+js: A progression is a walk between triangles. Listen to this one: each chord is played close to home, so it can be drawn away from the one before. Any copy of a chord will do.
+fr: Un enchaînement d’accords est une promenade entre triangles. Écoute celui-ci : chaque accord est joué près de la tonique, il peut donc être dessiné loin du précédent. N’importe quelle copie d’un accord convient.
 
 js: Chapter 2 quiz
 fr: Quiz · Chapitre 2
@@ -368,9 +368,6 @@ fr: Pentatonique majeure
 
 js: Minor pentatonic
 fr: Pentatonique mineure
-
-js: Blues
-fr: Blues
 
 js: Whole tone
 fr: Par tons

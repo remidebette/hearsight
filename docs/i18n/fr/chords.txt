@@ -75,9 +75,6 @@ fr: F mineur
 en: A♭ major
 fr: A♭ majeur
 
-en: C minor
-fr: C mineur
-
 en: E♭ major
 fr: E♭ majeur
 

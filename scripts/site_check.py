@@ -13,8 +13,11 @@ samples in sounds/) must work from any static host and carry nothing private. Re
     localhost and private addresses (127.x, 10.x, 192.168.x, 172.16-31.x, Tailscale's 100.64-127.x and *.ts.net,
     *.local), a path of a server (an address on the site's root in a script: KNOWN_PATHS each say why it is harmless
     on a static host), e-mail addresses;
-  - nothing private: the private folder's terms and song names, read as scripts/commit_guard.py reads them (in a cloud
-    copy or a public clone the private folder is absent: the check says what it could not look for);
+  - nothing private: the private folder's terms (the score and tab sites), the committer's e-mail and local paths with
+    the user name, read as scripts/commit_guard.py reads them (in a cloud copy or a public clone the private folder is
+    absent: the check says what it could not look for). Song names are not refused: a guide may name a song as an
+    example (the owner's rule since December 2026); what stays out of the site is the songs themselves, recordings,
+    sheets and charts, which no page carries;
   - size: no file over MAX_BYTES but the samples (sounds/*.js), and the sizes listed;
   - each page a <title> and a <meta name="description"> in its <head>, and an index.html.
 What it cannot see: text a page's script writes (the cards of a figure), lyrics or a song named in other words, and
@@ -204,7 +207,6 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
     unknown = sorted(h for h in named_hosts if h not in KNOWN_HOSTS and h != repo_host)
     for h in unknown:
         bad.append(f"{h} named in {', '.join(sorted(named_hosts[h])[:4])}: a host not known to this check (KNOWN_HOSTS)")
-    songs = commit_guard.SONGS.is_dir()
     listed = commit_guard.PRIVATE_TERMS.exists()
     biggest = sorted(((p.stat().st_size, p.relative_to(folder).as_posix()) for p in files), reverse=True)[:4]
     summary = [
@@ -219,8 +221,7 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
         f"the repository's address: {repo or 'none yet (GuideSite.SITE_REPO): its files are named, not linked'}",
         "private terms: " + (f"{commit_guard.PRIVATE_TERMS} read" if listed else
                              f"no {commit_guard.PRIVATE_TERMS} here, so the private terms (the score and tab sites) were NOT checked")
-        + "; song names: " + ("the private songs folder read" if songs else
-                              f"no {commit_guard.SONGS} here, so the song names were NOT checked")
+        + "; song names allowed"
         + f"; {len(terms)} patterns in all (the committer's e-mail, local paths with the user name, and those)",
     ]
     return bad, summary

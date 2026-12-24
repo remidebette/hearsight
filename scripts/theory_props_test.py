@@ -222,7 +222,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 os.environ.setdefault("HYPOTHESIS_STORAGE_DIRECTORY", str(ROOT / "out" / "hypothesis"))
 from hypothesis import given, settings, strategies as st  # noqa: E402
 from hearsight import (analysis, best_layout, chordname, gm, harmony, loop_shape as ls, midi_out, modes, moves,  # noqa: E402
-                      pads, reference, scales, shapes, theory, triads, utt, variations)
+                      pads, reference, scales, schemas, shapes, theory, triads, utt, variations, waiting)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.harmony import CHORDS, EXTENDED, FLAT_MAJOR, FLAT_NAMES, MATCHED, SHARP_NAMES, Chord  # noqa: E402
 from hearsight.pitch import (FIFTH, FLAT_FIFTH, TRIAD_QUALITY, Interval, PitchClass, between, chord_notes,  # noqa: E402
@@ -558,6 +558,8 @@ def theory_props():
     for q in QUALITIES:
         minor_third = 3 in TONES[q] and 4 not in TONES[q]
         for off, base in enumerate(theory.NUMERALS):
+            if q in theory.DIMINISHED and base.startswith("♭"):   # named by the degree below, raised: ♯i°, not ♭ii°
+                base = "♯" + theory.NUMERALS[off - 1]
             head = theory.numeral(off, q, 0)[:len(base)]
             if head != (base.lower() if minor_third else base):
                 bad[(q, off)] = theory.numeral(off, q, 0)
@@ -2424,6 +2426,26 @@ def moves_props():
             bad[text] = "notes given for a quality no table holds"
     report("a chord name's notes under the spellings charts use (M7, M9, 7(#9)), none where no table holds them", bad,
            len(spelt) * 12 + 3)
+    # The one rule of writing a chord: what Moves writes in a major key is what every other tab writes (names_in, from
+    # the key's names as the pages hold them), for every shape on every degree
+    bad, n = {}, 0
+    for t, home in enumerate(moves.KEYS):
+        tonic = PitchClass(t)
+        key = scales.spell((), tonic in FLAT_MAJOR and home != "F♯", SHARP_NAMES, FLAT_NAMES, tonic, tonic)  # F♯: G♭ elsewhere
+        for d, q in itertools.product(range(12), shapes.SHAPES):
+            n += 1
+            c, m = shapes.Chord(up(tonic, Interval(d)), q), moves.Chord(Interval(d), q)
+            own = shapes.names_in(c, tonic, "major", key)
+            if {p: own[p] for p in shapes.notes(c)} != moves.note_names(home, m) or shapes.key_chord(c, tonic, "major").numeral != moves.numeral(m):
+                bad[(home, d, q)] = (own, moves.note_names(home, m), shapes.key_chord(c, tonic, "major").numeral, moves.numeral(m))
+    report("a chord's notes and numeral are written the same on every tab: Moves' (moves.note_names, numeral) and the "
+           "others' (shapes.names_in, key_chord)", bad, n)
+    wrong = {(q, d): got for q, d, want in (("dim7", 1, "C♯"), ("dim", 3, "D♯"), ("m7♭5", 3, "E♭"), ("7", 1, "D♭"), ("7", 6, "F♯"))
+             if (got := shapes.names_in(shapes.Chord(PitchClass(d), q), PitchClass(0), "major",
+                                        scales.spell((), False, SHARP_NAMES, FLAT_NAMES, PitchClass(0), PitchClass(0)))[d]) != want}
+    in_scale = shapes.names_in(shapes.Chord(PitchClass(3), "dim7"), PitchClass(0), "minor", list(FLAT_NAMES))[3]
+    report("a diminished chord outside the scale is the degree below raised (C♯°7, D♯° in C), one on the scale keeps its "
+           "degree (E♭°7 in C minor), as does a half-diminished one", wrong if in_scale == "E♭" else {**wrong, "E♭°7": in_scale}, 6)
     sharp_nine = moves.note_names("C", moves.Chord(Interval(0), "7♯9"))
     report("the raised ninth is written on the ninth's letter (C7♯9: D♯ beside E, five letters for five notes)",
            {} if sharp_nine.get(PitchClass(3)) == "D♯" and len(set(moves.letter_steps("7♯9"))) == 5 else {"C7♯9": sharp_nine}, 1)
@@ -2669,7 +2691,7 @@ def best_text(best, key):
 # counts of loops from the home chord, keys.html the loops of a mode's chords and the sample loops ("Loops in a mode"),
 # change.html the numbers on the best layout (section 4, "On the Exquis")
 THEORY_PAGES = ("start.html", "notes.html", "chords.html", "loops.html", "keys.html", "change.html", "shapes.html",
-                "otherkeys.html", "chains.html")
+                "otherkeys.html", "blues.html", "jazz.html", "chains.html")
 RULE_BLOCK = re.compile(r'<script type="application/json" id="loop-rule">(.*?)</script>', re.S)
 
 
@@ -3972,6 +3994,73 @@ class Recorder:
         return [now]
 
 
+def borrowed_dominant_props():
+    """schemas.borrowed_pull, which reads a chord's third, against the rule as it was written down before it was tried on
+    songs: a major chord with any note outside the key goes a fifth down to a major or minor chord of the key."""
+    scale = {int(up(moves.HOME, d)) for d in moves.MAJOR_SCALE}
+    triad = lambda r, q: {int(up(moves.HOME, Interval((r + d) % 12))) for d in ((0, 4, 7) if q == "" else (0, 3, 7))}  # noqa: E731
+    bad, found = {}, []
+    for r, q, t, k in itertools.product(range(12), ("", "m"), range(12), ("", "m")):
+        want = q == "" and not triad(r, q) <= scale and t == (r + 5) % 12 and triad(t, k) <= scale
+        got = schemas.borrowed_pull(moves.Chord(Interval(r), q), moves.Chord(Interval(t), k))
+        if (got is not None) != want or want and (got != ((r + 4) % 12, t) or (got[1] - got[0]) % 12 != 1):
+            bad[r, q, t, k] = f"{got}, expected {'a pull' if want else None}"
+        found += [(r, t, k)] if want else []
+    if found != [(2, 7, ""), (4, 9, "m"), (9, 2, "m"), (11, 4, "m")]:
+        bad["the key's"] = found
+    report("a borrowed dominant (a major chord with a note outside the key, a fifth above a chord of the key) is one whose "
+           "third is outside, a half step under the next root: in C, D to G, E to Am, A to Dm, B to Em", bad, 12 * 2 * 12 * 2)
+
+
+def phrase_props():
+    """schemas.phrase_step against the triads of C written out: E A to D F, D F to G, minor or major as the key has them, and
+    no other pair of the 24 triads; a seventh changes nothing, a chord with no third is no step."""
+    named = {(4, "m"): 0, (9, "m"): 0, (2, "m"): 1, (5, ""): 1, (7, ""): 2}
+    chord, bad = (lambda r, q: moves.Chord(Interval(r), q)), {}
+    for a, b in itertools.product(itertools.product(range(12), ("", "m")), repeat=2):
+        want = {(0, 1): "away", (1, 2): "ready"}.get((named.get(a), named.get(b)))
+        for more in ("", "7"):
+            if (got := schemas.phrase_step(chord(a[0], a[1] + more), chord(b[0], b[1] + more))) != want:
+                bad[a, b, more] = f"{got}, expected {want}"
+    for q in ("5", "sus4", "dim", "aug"):
+        if schemas.phrase_step(chord(5, q), chord(7, "")) and q != "aug":
+            bad[q] = "a step"
+    report("a phrase's steps in C are Em or Am to Dm or F, and Dm or F to G, of all pairs of triads (schemas.phrase_step)", bad, 2 * 24 * 24 + 4)
+
+
+def climb_props():
+    """waiting.climb, which reads two chords on the chain of fifths, against the notes of the piano: the chord before holds
+    the note a half step under the next root, as the third of a major chord with no major seventh or the root of a
+    diminished one; and that note is named by the letter just under the root's."""
+    w, bad, n = waiting, {}, 0
+    triad = {"maj": (0, 4, 7), "min": (0, 3, 7), "dim": (0, 3, 6)}
+    scale = {"major": (0, 2, 4, 5, 7, 9, 11), "minor": (0, 2, 3, 5, 7, 8, 10)}
+    kinds = [(f, s) for f, ss in w.FAMILY_SEVENTHS.items() for s in ss]
+    for tonic, mode in itertools.product(range(-5, 7), ("major", "minor")):
+        key, home = w.Key(tonic, mode), tonic * 7 % 12
+        for (p, (f, s)), q, g in itertools.product(itertools.product(range(12), kinds), range(-5, 7), ("maj", "min", "dim")):
+            y, x, n = w.Chord(p - 5, f, s), w.Chord(q, g), n + 1
+            root, to = y.place * 7 % 12, q * 7 % 12
+            under = (to - 1) % 12
+            holds = f == "maj" and s != "maj7" and (root + 4) % 12 == under or f == "dim" and root == under
+            got = w.climb(y, x, key, w.CLOCKS[12])
+            want = (under, to, (under - home) % 12 not in scale[mode], to == home) if holds else None
+            if (got and (got.note * 7 % 12, got.root * 7 % 12, got.outside, got.home)) != want:
+                bad[tonic, mode, y, x] = f"{got}, expected {want}"
+            elif got and "CDEFGAB".index(w.name(got.root)[0]) != ("CDEFGAB".index(w.name(got.note)[0]) + 1) % 7:
+                bad[tonic, mode, y, x] = f"{w.name(got.note)} to {w.name(got.root)}: not two letters in a row"
+    # a degree is its note's spelling read in a major scale's numbers: on the piano, that number's note and the signs
+    major, wrong = (0, 2, 4, 5, 7, 9, 11), {}
+    for tonic, above in itertools.product(range(-6, 7), range(-10, 13)):
+        d, note, home = w.degree(above), w.name(tonic + above), w.name(tonic)
+        number, signs = int(d[-1]), d.count("♯") - d.count("♭")
+        if (major[number - 1] + signs - above * 7) % 12 or ("CDEFGAB".index(note[0]) - "CDEFGAB".index(home[0])) % 7 != number - 1:
+            wrong[home, note] = d
+    report("a note's degree (waiting.degree) counts the letters up from the home note's and is that note on the piano, in 13 keys", wrong, 13 * 23)
+    report("a dominant's reason (waiting.climb) is the note a half step under the next root, the third of a major chord or the "
+           "root of a diminished one, on the letter before, outside the key or not, home or not, on the piano's notes", bad, n)
+
+
 def feed_live_props():
     """analysis.feed_live on every recording of 0 to 1000 samples, with stand-ins for the engine and the Analyzer."""
     bad = {}
@@ -4064,6 +4153,9 @@ SECTIONS = (
     mode_chain_props,
     "Chord moves (hearsight/moves.py)",
     moves_props,
+    borrowed_dominant_props,
+    phrase_props,
+    climb_props,
     "The guides (docs/start.html and the other tabs)",
     guide_tables,
     "Pads: the two layouts and chord shapes, and the layouts guide (docs/layouts.html)",

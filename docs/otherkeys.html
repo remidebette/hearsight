@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" aria-current="page" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" aria-current="page" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -104,6 +104,7 @@ old key, it turns out to belong to the new one, whose V and I then settle it.</p
 <p class="kn-legend" aria-hidden="true"><span class="kn-sw pv-sw-a"></span>home key <span class="kn-sw pv-sw-b"></span>other key <span class="kn-sw pv-sw-ab"></span>pivot chords, in both</p>
 <p class="say" id="pv-say" aria-live="polite"></p>
 <div class="pv-list" id="pv-list" role="group" aria-label="The pivot chords: each plays a way into the other key through it"></div>
+<p class="keybar"><a class="minibtn" id="pv-sketch" href="sketch.html" hidden>Open in Sketchpad →</a></p>
 <figcaption class="try"><span><strong class="fig-n">Figure 4</strong> <b class="cap">Try</b> pick G, then tap Am: C, Am, D, G.<br><b class="cap cap-ear">Listen for</b> when does G start to feel like home: on Am, on D, or only on G?</span>
 <span class="unheard">not yet heard</span>
 <details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>Two keys share 7 triads when their
@@ -123,7 +124,7 @@ same way.</p>
 
 <p>Moving every note by the same distance (same numerals, new names) is a <strong>transposition</strong>, just like the Key menu up top.</p>
 <p id="pentatonic">A <strong>pentatonic</strong> scale uses just five notes (C D E G A or C E♭ F G B♭). Try its loops on <a href="keys.html#kb-penta">Bright and dark</a>.</p>
-<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="shapes.html"><small>Previous</small>Richer chords</a><a rel="next" href="chains.html"><small>Next</small>Math fun</a></nav>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="shapes.html"><small>Previous</small>Richer chords</a><a rel="next" href="blues.html"><small>Next</small>Blues</a></nav>
 </main>
 </div>
 
@@ -350,6 +351,12 @@ TheoryPages.run(function (g) {
     pvSvg.querySelectorAll(".pv-tri").forEach((el) => el.classList.toggle("snd", el.dataset.chord === id));
     pvList.querySelectorAll("[data-pv]").forEach((b) => { const on = +b.dataset.pv === i; b.classList.toggle("now", on); b.setAttribute("aria-pressed", String(on)); });
   }
+  // The way in the sketchpad would open: through the pivot played last; until then the first that is neither home chord
+  // (C to G: C Em D G, not C C D G)
+  const openWay = (i) => {
+    const ways = pv.fig.pivots.map((p) => p.seq), same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    g.sketchLink("pv-sketch", ways[i] || ways.find((w) => !same(w[1], w[0]) && !same(w[1], w[3])) || ways[0] || []);
+  };
   function renderPivots() {
     pv.fig = pivotFigure(g.tonic, g.minor, pv.pick);
     drawPivots(pvSvg, pv.fig);
@@ -357,6 +364,7 @@ TheoryPages.run(function (g) {
     const cell = (c) => `<button type="button" class="kn-cell${c.picked ? " now" : ""}${c.home ? " home" : ""}" data-key="${c.tonic}${c.minor ? "m" : "M"}" aria-pressed="${c.picked}" ` +
       `aria-label="${Util.esc(GuideSite.t("{key}: pick it", { key: keyWords(c.tonic, c.minor) }))}">${Util.esc(c.name)}<small>${signed(c.k, 0)}</small></button>`;
     pvKeys.innerHTML = [false, true].map((m) => `<div class="pv-row">${pv.fig.keys.filter((c) => c.minor === m).map(cell).join("")}</div>`).join("");
+    openWay(-1);
     pvList.innerHTML = pv.fig.pivots.map((p, i) => `<button type="button" class="kn-cell pv-pivot" data-pv="${i}" data-seq aria-pressed="false" ` +
       `aria-label="${Util.esc(GuideSite.t("{chord}, {here} in the home key and {there} in the other: play the way in through it", { chord: p.name, here: p.here, there: p.there }))}">${Util.esc(p.name)}<small>${Util.esc(p.here)} → ${Util.esc(p.there)}</small></button>`).join("");
   }
@@ -383,6 +391,7 @@ TheoryPages.run(function (g) {
       const i = +b.dataset.pv;
       if (g.extra && g.extra.pivot === i + 1) { stopExtra(); return; }
       const p = pv.fig.pivots[i], [t, m] = pv.pick;
+      openWay(i);
       const keyOf = (s) => (s < 2 ? modeKey(g.tonic, g.minor ? "minor" : "major") : modeKey(t, m ? "minor" : "major"));
       const steps = p.seq.map((c, s) => ({ s, chord: chordObj(c), key: keyOf(s), id: c[1] === "m" ? `${c[0]}m` : c[1] === "" ? `${c[0]}M` : null }));
       playSeq(steps, false, (st) => pvLight(st.id, i), () => pvLight(null, -1));

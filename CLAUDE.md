@@ -14,15 +14,29 @@ Tools to learn music composition. Every change should serve one of these:
   something sounds is checked by ear with the user. Sessions can't listen: when a change needs ears,
   say exactly what to play and what to listen for, and leave it marked as not yet heard.
 - **Show before telling.** Prefer an interactive, playable figure (Tonnetz, hexagonal pads, piano,
-  guitar as a reference) to a paragraph. Neo-Riemannian theory and the Tonnetz are the centre.
+  guitar as a reference) to a paragraph.
+- **The key explains, the Tonnetz anchors.** A page gives its reasons with the key first: home, the key's notes, the
+  degrees, how the root moves. The Tonnetz is the picture that makes a pattern easy to remember. Neo-Riemannian theory
+  (P, L, R) builds the grid and stays in the theory pages: do not lead an explanation or a suggestion with it.
+- **The degree beside the name.** A chord or a note shown as part of a pattern or a reason carries its degree: G (V) to C (I),
+  B (7) to C (1). The patterns that repeat are in degrees, whatever the key; a name alone, or a numeral alone, is half of it.
+- **One rule for names.** A note or a chord is written by its degree in the key, never by hand and never by where it goes: a
+  note of the scale on the letter of its degree, a note outside it on its degree above the tonic, ♭ but for ♯4; a chord's root
+  on the letter of its numeral (D♭7, ♭II7; F♯7, ♯IV7, in C), a diminished chord outside the scale being the degree below raised
+  (C♯°, ♯i°, not D♭°), its other notes on the letters up from its root (E G♯ B D for E7). In the code: `scales.spell`,
+  `theory.chord_degree`, `shapes.names_in` or `moves.spelled`; on a page `Theory.nameIn` and `Theory.namesIn`, or
+  `Theory.chordNames`, not `names[root]` with a quality after it; the notes in a sentence about a chord from `Theory.toneNames`
+  or `Theory.triadNames` (from C to E, G up to G♯), not `names[note]`. What of it is proved: `docs/proofs.html`.
 - **Cite the work built on** (books, papers, with pages), in the code where the rule lives and in the
   guide that shows it.
 - **Lean for the foundations** (the section on theory code below), and room for other clock sizes.
 - **Fixed grids.** Tonnetz and pad figures keep their grid fixed when a chord is picked (a tap, "go"): only the
   highlight and colours move, so the geometry of the moves can be seen. The grid may follow the key; re-centring
   only by an explicit control. On a Tonnetz that sounds what it shows (`T.padNote("tonnetz", ...)`, unwrapped), where
-  a chord is drawn is its pitch: a loop is placed in a low zone round the home chord (G under C, not the higher G
-  beside it), with room for a left hand on the lower octave, even when a flip is then drawn apart from its neighbour.
+  a chord is drawn is its pitch: a chord's root is in the octave from the IV under home to the III above it (F3 to E4
+  in C: G and B♭ under C, not the higher ones, nor an octave lower), so in one place whatever the loop, with room for a left hand on the
+  lower octave, even when a flip is then drawn apart from its neighbour. One copy of the rule, for every page: `Theory.outOfOctave`; never
+  "the copy nearest the chord before", which drifts by octaves.
 - **The Exquis is optional hardware**: every page works without it; with it, the pads show the same.
 - **State of the art as it comes**: new models or papers are measured against the current ones
   before they are adopted.
@@ -120,7 +134,7 @@ Tools to learn music composition. Every change should serve one of these:
 
 The music maths (notes, distances, chord moves, loop shapes) is stated and proved in `spec/lean/`
 and explained in the guides, tabs of one journey (`docs/start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`, with the sketchpad `sketch.html`
+`moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `blues.html`, `jazz.html`, `chains.html`, `proofs.html`, with the sketchpad `sketch.html`
 and the Tonnetz game `tonnetz.html` as tabs of their own; their order, top block and old
 addresses in `docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`, with the glossary that gives each notion its
 home tab and the chips that name one early, `<a class="term" data-term="mode">`; shared code `docs/theory_pages.js`); what is proved, tested or neither, and the mathematics behind it,
@@ -176,14 +190,15 @@ the octave, quarter tones).
   (`scripts/theory_snapshot.py`), on made-up inputs, in the same change. `scripts/mutation_test.py`
   plants a list of small mistakes in that code and says which checks notice each: add a mistake for a
   new rule, and a test when one goes unnoticed. Day to day, run only the mistakes a change adds or
-  touches (`--only N ...`); the whole list (1065 mistakes, about 1 h 55 on 8 copies, no GPU) only at
+  touches (`--only N ...`); the whole list (1235 mistakes; 1164 took about 1 h 55 on 8 copies, no GPU) only at
   milestones or when the user asks (PLAN.md, the split section: making it faster is planned).
 
 ## Content rules
 
-- The repository may become public: committed code, docs and commit messages never name the real
-  songs or artists used for testing, give results on them, or name the sites their scores and
-  tabs come from. Examples use `my_song`. Public datasets (MAESTRO, SMD, BabySlakh) and our own
+- The repository may become public. A song or an artist may be named (a guide's example, a reference), as long as no
+  full proprietary material goes with it: no recording, sheet, chart or lyrics (the owner's rule).
+  Results on the private test songs, and the sites their scores and tabs come from, still stay out of committed code,
+  docs and commit messages. Public datasets (MAESTRO, SMD, BabySlakh) and our own
   rendered songs are fine.
 - The git hooks check this on every commit and push (`.githooks/`, `git config core.hooksPath
   .githooks` once per clone): `scripts/commit_guard.py` on the staged changes and the message, the
@@ -191,7 +206,7 @@ the octave, quarter tones).
   `HEARSIGHT_ALL_CHECKS=1` for all on a branch; a check whose files are as when it last passed is not run again,
   `--fresh` runs it). Run all of them before a milestone or a merge. Run `commit_guard.py --range main..BRANCH` before merging a branch.
   Never skip them with `--no-verify` without the user's go-ahead. The terms it looks for live in
-  the private folder (the song folders, `<private>/private_terms.txt`), never in the repository.
+  the private folder (`<private>/private_terms.txt`), never in the repository.
 
 - **Other languages.** Every page and script string shown on the site is translated in `docs/i18n/<lang>/` (method in
   `scripts/i18n.mjs`; new pieces: `node scripts/i18n.mjs update fr`, fill them, then `check fr` and `terms fr`). Follow

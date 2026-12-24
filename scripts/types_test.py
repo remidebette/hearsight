@@ -24,7 +24,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 def main():
     typed = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ty"]["src"]["include"]
     failed = 0
-    for name, tool in (("ty", ["ty", "check"]), ("ruff", ["ruff", "check", "--quiet", *typed])):
+    # --python: the packages of the Python running this, also in a copy with no .venv beside it (scripts/mutation_test.py)
+    for name, tool in (("ty", ["ty", "check", "--python", sys.executable]), ("ruff", ["ruff", "check", "--quiet", *typed])):
         done = subprocess.run([sys.executable, "-m", *tool], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                               errors="replace")
         if done.returncode:

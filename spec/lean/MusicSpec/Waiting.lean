@@ -1,3 +1,5 @@
+import MusicSpec.Blues
+
 /-!
 # Chords left waiting, on any note clock whose fifth makes a chain
 
@@ -5,7 +7,7 @@ The spec of `hearsight/waiting.py` (the sketchpad's panel "What waits", docs/ske
 
 **Places, not notes.** A chord's root is a place on the chain of fifths from C (`Chord.place`: a fifth up is 1, a
 fourth −1, a whole step 2, a major third 4, a minor third −3, the leading tone's half step 5, ♭II's −5, a minor seventh
-−2, a major sixth 3, ♭VI −4, the tritone 6). On a clock of `n` notes whose fifth is `g` steps, the place `p` is the note
+−2, a major sixth 3, ♭VI −4, the tritone 6, the chromatic half step 7). On a clock of `n` notes whose fifth is `g` steps, the place `p` is the note
 `p·g` (`note`), and two places are the same note when `(a − b)·g` is a whole number of octaves (`sameNote`). Every rule
 below compares places as differences, never as notes from C: so each holds the same in every key
 (`dep_shift`, for every clock and every fifth), and C♯ (place 7) and D♭ (−5), one note on 12, are two on 19 and 31.
@@ -16,7 +18,13 @@ and not a major seventh (V/X); a fifth above, both chords in the mode (a diatoni
 diminished (vii°/X); a fifth above, minor (ii before V); a ♭II above, a dominant seventh, the later chord no seventh
 (tritone substitute); IV or ♭VI of the key before a major-like V. With `pop`, five steps of pop and rock harmony
 (Open Music Theory, version 2, "Modal Schemas" after Spicer 2017, pp. 605-643): IV → I, ♭VII → I, ♭VI → ♭VII,
-II → IV, ♭VII → IV.
+II → IV, ♭VII → IV. Then, always, three jazz moves (`jazz`), as music-conjectures adds them after its rules
+(`JazzRules.jazzRel`): a diminished seventh a tritone above a major-like chord (passing °7: ♯iv°7 → I; M. Levine,
+*The Jazz Theory Book*, Sher Music 1995, ch. 10; Rohrmeier 2020 reads diminished chords as passing chords); a dominant
+seventh a half step above a dominant seventh, either half step, −5 or 7 places (B♭7 → A7, A7 → A♭7: the descending
+blues, Levine, ch. 10, Fig. 10-9, p. 228; D. Tymoczko, *A Geometry of Music*, Oxford UP 2011, §10.6, pp. 374-377); a
+major seventh a major third above a major seventh (the keys of Coltrane's changes, C → A♭ → E → C; D. Demsey,
+"Chromatic third relations in the music of John Coltrane", *Annual Review of Jazz Studies* 5, 1991).
 
 **The pile** (`push`, `piles`): each new chord takes off the top every chord it settles, then goes on top
 (`piles_top`: the chord just read is always on top). What waits (`waiting`) is the pile less a tonic chord at its
@@ -35,12 +43,24 @@ On 12, 19 and 31 notes (fifths of 7, 11 and 18 steps) the cadence ii⁷ V⁷ I c
 same ring (`examples`). The pile is the music-conjectures project's general pile (`Pile.pileOf`) for this relation, so
 it closes on a chord exactly when the head-final grammar of these rules derives the progression from it: proved with
 Mathlib in `spec/bridge/Bridge/Waiting.lean` (`waiting_greedy_sound`, `waiting_greedy_complete`). music-conjectures
-states these rules again on `ZMod n` (`WaitingClock.dep`); the bridge proves they are these (`dep_eq`) and carries its
-results over to `dep`: the same in every key, each settling step but a prolongation and the pop II → IV a strong root
+states these rules again on `ZMod n` (`WaitingClock.dep`); the bridge proves they are these (`dep_eq`, on `baseDep`,
+the rules before the jazz moves), that the jazz moves are its `JazzRules.jazzRel`'s (`jazz_eq_jazzRel`), and carries
+its results over to `dep`: the same in every key, each settling step but a prolongation and the pop II → IV a strong root
 move (`settles_strong`), and the endings below holding exactly when the fifth goes round the clock in at least 4 steps
 but not 5 (`endingsHold_iff_order`). Its rules on the chain (ProgressionClock, a larger set) are not these. Compared with the Python by scripts/spec_test.py: `waitdep.tsv`,
-`waitpile.tsv`, `waitring.tsv`, `waitending.tsv`, `waitnames.tsv`. What depends on there being 12 notes: nothing here
-but the letters' seven (`name`).
+`waitpile.tsv`, `waitring.tsv`, `waitending.tsv`, `waitnames.tsv`.
+
+**Jazz forms** (`jazz_blues_closes`, `bird_blues_waits`, `minor_blues_closes`, `coltrane_waits`): the Blues tab's
+twelve-bar forms (`Blues.bluesForms`) and the Coltrane changes (`Shapes.coltraneCycle`), written on 12 notes and read
+as places (`placeOf`, the Python's `place_of`), then on 12, 19 and 31 notes. With the pop steps the jazz blues closes on
+all three (its IV7 → I7 is the pop step IV → I, its ♯iv°7 the passing °7); the minor blues closes too, on its i7 (the
+tonic is any chord on the tonic's root); the descending blues leaves iiø7 (no rule lets a half-diminished chord wait
+for the V7 a fifth below) and its vi7 (a ii7 before the tritone substitute of its V7) waiting, its falling dominants
+settled by the half-step move. The Coltrane cycle closes on 12 notes only: on 19 and 31 A♭ → E is 8 places, a
+diminished fourth, not a major third, and A♭maj7 stays waiting; the form's opening ii7 waits on every clock, its V7
+replaced by the cycle.
+
+What depends on there being 12 notes: the letters' seven (`name`) and the forms' spelling (`placeOf`).
 -/
 
 namespace Waiting
@@ -68,6 +88,10 @@ def fourth : Int := -1
 def leadingTone : Int := 5
 def flatTwo : Int := -5
 def flatSix : Int := -4
+/-- Places of the jazz moves: a tritone, a major third, the chromatic half step (A → A♭ is 7 places down the chain). -/
+def tritone : Int := 6
+def majorThird : Int := 4
+def chromaticHalfStep : Int := 7
 
 /-! ## Chords and keys -/
 
@@ -153,8 +177,31 @@ def Rule.cadential : Rule → Bool
 def popSteps : List (Int × Int × Rule) :=
   [(-1, 0, .plagal), (-2, 0, .flatSevenI), (-4, -2, .flatSixFlatSeven), (2, -1, .twoFour), (-2, -1, .flatSevenFour)]
 
-/-- The rule by which `y` waits for, and is settled by, the later chord `x`. -/
-def dep (cl : Clock) (y x : Chord) (k : Key) (pop : Bool) : Option Rule :=
+/-- A move of waiting: one of the rules above, or one of the three jazz moves (as music-conjectures' `JazzRule`). -/
+inductive Move
+  | base (r : Rule)
+  | passingDim | halfStepDom | majorThirdKeys
+deriving DecidableEq, Repr
+
+def Move.name : Move → String
+  | .base r => r.name | .passingDim => "passing °7" | .halfStepDom => "half-step V7" | .majorThirdKeys => "major-third keys"
+
+/-- The cadential moves: the cadential rules. -/
+def Move.cadential : Move → Bool
+  | .base r => r.cadential
+  | _ => false
+
+/-- The three jazz moves, `d` the root of `y` above the root of `x` (music-conjectures, `JazzRules.jazzRel`): a
+    diminished seventh a tritone above a major-like chord, a dominant seventh a half step above a dominant seventh
+    (either half step), a major seventh a major third above a major seventh. -/
+def jazz (cl : Clock) (d : Int) (y x : Chord) : Option Move :=
+  if y.seventh == .dim7 && sameNote cl d tritone && x.majorLike then some .passingDim
+  else if y.dominant && x.dominant && (sameNote cl d flatTwo || sameNote cl d chromaticHalfStep) then some .halfStepDom
+  else if y.seventh == .maj7 && x.seventh == .maj7 && sameNote cl d majorThird then some .majorThirdKeys
+  else none
+
+/-- The rules above and, with `pop`, the pop steps (music-conjectures states these again: `WaitingClock.dep`). -/
+def baseDep (cl : Clock) (y x : Chord) (k : Key) (pop : Bool) : Option Rule :=
   let d := y.place - x.place
   let ry := y.place - k.tonic
   let rx := x.place - k.tonic
@@ -168,6 +215,11 @@ def dep (cl : Clock) (y x : Chord) (k : Key) (pop : Bool) : Option Rule :=
   else if sameNote cl rx fifth && x.majorLike && sameNote cl ry flatSix then some .flatSixV
   else if pop then (popSteps.find? fun (a, b, _) => sameNote cl ry a && sameNote cl rx b).map (·.2.2)
   else none
+
+/-- The rule by which `y` waits for, and is settled by, the later chord `x`: the rules above, the pop steps with
+    `pop`, then the jazz moves. -/
+def dep (cl : Clock) (y x : Chord) (k : Key) (pop : Bool) : Option Move :=
+  ((baseDep cl y x k pop).map .base).orElse fun _ => jazz cl (y.place - x.place) y x
 
 /-! ## The pile -/
 
@@ -198,7 +250,7 @@ def waiting (cl : Clock) (k : Key) (p : List Chord) : Nat :=
 def steps (loop : List Chord) : List (Chord × Chord) := loop.zip (loop.drop 1 ++ loop.take 1)
 
 /-- A loop's ring: the rule of each step, or none. -/
-def ring (cl : Clock) (k : Key) (pop : Bool) (loop : List Chord) : List (Option Rule) :=
+def ring (cl : Clock) (k : Key) (pop : Bool) (loop : List Chord) : List (Option Move) :=
   (steps loop).map fun (c, d) => dep cl c d k pop
 
 /-- How strongly a loop leans towards `k`, in half points (the module's heuristic). -/
@@ -261,7 +313,8 @@ private theorem sub_shift (a b t : Int) : a + t - (b + t) = a - b := by omega
 /-- Transposing both chords and the key by the same places changes no rule, on every clock and with every fifth. -/
 theorem dep_shift (cl : Clock) (y x : Chord) (k : Key) (pop : Bool) (t : Int) :
     dep cl (y.shift t) (x.shift t) (k.shift t) pop = dep cl y x k pop := by
-  simp only [dep, inMode, Chord.shift, Key.shift, Chord.majorLike, Chord.dominant, sub_shift]
+  simp only [dep, baseDep, jazz, inMode, Chord.shift, Key.shift, Chord.majorLike, Chord.dominant, sub_shift]
+  rfl
 
 /-- The chord just read is always on top of the pile. -/
 theorem push_top (cl : Clock) (k : Key) (pop : Bool) (x : Chord) (p : List Chord) :
@@ -279,6 +332,67 @@ theorem examples :
       (piles cl ⟨0, .major⟩ false [⟨0, .maj, .none⟩, ⟨2, .min, .m7⟩, ⟨1, .maj, .dom⟩, ⟨0, .maj, .none⟩]).getLast?
         == some [⟨0, .maj, .none⟩]
       && ring cl ⟨0, .major⟩ false [⟨2, .min, .m7⟩, ⟨1, .maj, .dom⟩, ⟨0, .maj, .maj7⟩]
-        == [some .diatonicFifth, some .applied, none]) = true := by decide
+        == [some (.base .diatonicFifth), some (.base .applied), none]) = true := by decide
+
+/-! ## Jazz forms -/
+
+/-- A note of 12 read as a place on the chain of fifths from C, from ♭II (−5) to ♯IV (6): the spelling a key on C gives
+    it (the Python's `place_of`). Depends on there being 12 notes. -/
+def placeOf (p : PC) : Int :=
+  (((List.range 12).map fun (i : Nat) => (i : Int) - 5).find? fun q => note ⟨12, 7⟩ q == (p.val : Int)).getD 0
+
+/-- A shape of `shapes.py` as a family and a seventh (`waiting.QUALITY`), none for those the rules cannot read. -/
+def shapeKind : String → Option (Family × Seventh)
+  | "" => some (.maj, .none) | "7" => some (.maj, .dom) | "maj7" => some (.maj, .maj7) | "m" => some (.min, .none)
+  | "m7" => some (.min, .m7) | "dim" => some (.dim, .none) | "m7♭5" => some (.dim, .half) | "dim7" => some (.dim, .dim7)
+  | _ => none
+
+/-- Chords of 12 notes, distances above C, read as places. -/
+def readShaped (cs : List Shapes.Shaped) : List Chord :=
+  cs.filterMap fun c => (shapeKind c.2).map fun (f, s) => ⟨placeOf c.1, f, s⟩
+
+/-- A twelve-bar form of the Blues tab on C, bar after bar, then the next chorus's first chord. -/
+def chorus (form : String) : List Chord :=
+  let cs := readShaped (((Blues.bluesForms.find? (·.1 == form)).map (·.2.flatten)).getD [])
+  cs ++ cs.take 1
+
+/-- The pile after the last chord, top first. -/
+def lastPile (cl : Clock) (k : Key) (pop : Bool) (cs : List Chord) : Option (List Chord) := (piles cl k pop cs).getLast?
+
+/-- The jazz blues in C closes on 12, 19 and 31 notes with the pop steps, C7 alone left (its F♯°7 settled by the passing
+    °7); without them its F7 waits (F7 → C7 is the pop step IV → I). -/
+theorem jazz_blues_closes :
+    clocks.all (fun cl => lastPile cl ⟨0, .major⟩ true (chorus "Jazz blues") == some [⟨0, .maj, .dom⟩]
+      && lastPile cl ⟨0, .major⟩ false (chorus "Jazz blues") == some [⟨0, .maj, .dom⟩, ⟨-1, .maj, .dom⟩]) = true := by
+  decide
+
+/-- The descending blues in C, with or without the pop steps, on 12, 19 and 31 notes: its falling dominants settle
+    (B♭7 → A7 and A7 → A♭7 by the half-step move, A♭7 → G7 as ♭VI → V), and Bø7 and Am7 wait under Cmaj7 (Bø7 → E7 and Am7 → A♭7 are no rule). -/
+theorem bird_blues_waits :
+    clocks.all (fun cl => [false, true].all fun pop => lastPile cl ⟨0, .major⟩ pop (chorus "Bird blues") ==
+      some [⟨0, .maj, .maj7⟩, ⟨3, .min, .m7⟩, ⟨5, .dim, .half⟩, ⟨0, .maj, .maj7⟩]) = true := by
+  decide
+
+/-- The minor blues in C minor closes on its Cm7 with the pop steps, on 12, 19 and 31 notes; without them its Fm7
+    waits (Fm7 → Cm7 is the pop step iv → i). No jazz move is used. -/
+theorem minor_blues_closes :
+    clocks.all (fun cl => lastPile cl ⟨0, .minor⟩ true (chorus "Minor blues") == some [⟨0, .min, .m7⟩]
+      && lastPile cl ⟨0, .minor⟩ false (chorus "Minor blues") == some [⟨0, .min, .m7⟩, ⟨-1, .min, .m7⟩]) = true := by
+  decide
+
+/-- The Coltrane changes in C (Dm7 E♭7 A♭maj7 B7 Emaj7 G7 Cmaj7), with or without the pop steps: from E♭7 on, the cycle
+    closes on 12 notes (A♭maj7 → Emaj7 → Cmaj7, major-third keys) and leaves A♭maj7 waiting on 19 and 31, where
+    A♭ → E is a diminished fourth; the opening Dm7 waits on every clock. -/
+theorem coltrane_waits :
+    [false, true].all (fun pop =>
+      lastPile ⟨12, 7⟩ ⟨0, .major⟩ pop (readShaped (Shapes.coltraneCycle 0)) ==
+          some [⟨0, .maj, .maj7⟩, ⟨2, .min, .m7⟩]
+        && lastPile ⟨12, 7⟩ ⟨0, .major⟩ pop (readShaped (Shapes.coltraneCycle 0) |>.drop 1) == some [⟨0, .maj, .maj7⟩]
+        && [(⟨19, 11⟩ : Clock), ⟨31, 18⟩].all fun cl =>
+          lastPile cl ⟨0, .major⟩ pop (readShaped (Shapes.coltraneCycle 0)) ==
+              some [⟨0, .maj, .maj7⟩, ⟨-4, .maj, .maj7⟩, ⟨2, .min, .m7⟩]
+            && lastPile cl ⟨0, .major⟩ pop (readShaped (Shapes.coltraneCycle 0) |>.drop 1) ==
+              some [⟨0, .maj, .maj7⟩, ⟨-4, .maj, .maj7⟩]) = true := by
+  decide
 
 end Waiting

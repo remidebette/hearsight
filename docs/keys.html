@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" aria-current="page" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -424,7 +424,7 @@ TheoryPages.run(function (g) {
       const fit = r.pinned ? GuideSite.t("pins {mode}", v) : r.fits.length > others.length ? GuideSite.t("also fits {modes}", v)
         : others.length ? GuideSite.t("leaves the mode: fits {modes}", v) : GuideSite.t("leaves the mode: fits no mode on {home}", v);
       return '<button type="button" class="fam" data-n="' + n + '" aria-label="' + r.loop.map((c) => nameIn(spelling, c)).join(" ") +
-        '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + lines.home + "</small><small>" + r.shape.label + ", " +
+        '"><span class="chips">' + chips + "</span><strong>" + r.loop.map(num).join(" ") + "</strong><small>" + g.positionsWord(lines.home) + "</small><small>" + r.shape.label + ", " +
         lines.arrives + "</small><small>" + GuideSite.t("home chord: {role}", { role: ROLE_WORDS[r.home] }) + "</small><small>" +
         GuideSite.t("home {way}", { way: WAY_WORDS[r.way_home] }) + "</small><small>" + fit + "</small></button>";
     }).join("") || '<p class="hint">' + GuideSite.t("No loop fits these choices.") + "</p>";
@@ -859,7 +859,7 @@ TheoryPages.run(function (g) {
     const nm = Theory.NAMES[r.mode][home], win = Theory.modeWindow(r.mode), feet = [];
     const nameAt = (k) => stripName(home, k);   // spelled by its place: G♯ at ♯V, A♭ at ♭VI
     cs.forEach((c, i) => feet.push(place(c, home, i ? feet[i - 1].at : CENTRE)));
-    const chords = cs.map((c, i) => ({ chord: c, name: Theory.shapeName(c, nm), numeral: Theory.keyChord(c, home, "major").numeral,
+    const chords = cs.map((c, i) => ({ chord: c, name: Theory.nameIn(c, home, "major", nm), numeral: Theory.keyChord(c, home, "major").numeral,
       places: r.chords[i], past: [...new Set(r.chords[i].filter((k) => k < win[0] || k > win[1]))].sort((a, b) => a - b), foot: feet[i] }));
     const [lo, hi] = r.span, width = hi - lo + 1, centre = r.centre[0] / r.centre[1];
     const outside = r.outside.map(([k, by]) => ({ k, by, name: nameAt(k), degree: Theory.lineDegree(k) }));
@@ -968,16 +968,7 @@ TheoryPages.run(function (g) {
     }
     document.getElementById("kb-say").textContent = say;
     document.getElementById("kb-add").disabled = kb.loop.length >= KB_MAX;
-    const kbSk = document.getElementById("kb-sketch");
-    if (kbSk) {
-      if (f.chords.length >= 2 && f.chords.length <= 8) {
-        const en = Theory.key(g.tonic, g.minor ? "minor" : "major").names;
-        const kLabel = en[g.tonic] + (g.minor ? " minor" : " major");
-        const raw = f.chords.map((c) => Theory.shapeName(c.chord, en));
-        kbSk.href = "sketch.html?loop=" + encodeURIComponent(kLabel + ": " + raw.join(" "));
-        kbSk.hidden = false;
-      } else kbSk.hidden = true;
-    }
+    g.sketchLink("kb-sketch", f.chords.map((c) => c.chord));
   }
   function fillAdd() {
     const nm = Theory.NAMES[g.minor ? "minor" : "major"][g.tonic];

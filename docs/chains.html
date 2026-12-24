@@ -24,7 +24,7 @@ try {
 <body data-gx-low="36">
 <div class="guide-top">
 <header class="appbar"><h1><a href="/">Hearsight</a></h1><nav><a href="/study">Study mode</a><a href="/docs/start.html" aria-current="page">Guides</a></nav><span class="spacer"></span><button type="button" class="quiet" id="theme-btn" title="Switch light / dark">◐</button></header>
-<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
+<div class="guide-row"><nav class="guides" aria-label="Guides"><a href="sketch.html" title="Sketchpad: write a chord loop">Sketchpad</a><a href="tonnetz.html" title="The Tonnetz game: levels, quiz">Tonnetz Game</a><details class="guide-docs"><summary>Docs</summary><div class="gt-menu"><a href="notes.html" title="Notes: notes, half steps">Notes</a><a href="chords.html" title="Chords: triads">Chords</a><a href="loops.html" title="Loops: progressions">Loops</a><a href="keys.html" title="Bright and dark: keys and modes">Modes</a><a href="moves.html" title="Moves that work: chord moves, cadences">Moves</a><a href="change.html" title="The grid of chords: Tonnetz">Grid</a><a href="shapes.html" title="Richer chords: sevenths">Sevenths</a><a href="otherkeys.html" title="Other keys: modulation">Keys</a><a href="blues.html" title="Blues: twelve bars, the blues scale">Blues</a><a href="jazz.html" title="Jazz: guide tones, two-five-one">Jazz</a><a href="chains.html" aria-current="page" title="Math fun: cycles, tours, the mirror">Math</a><a href="proofs.html" title="What is proved: Lean, sources">Proofs</a></div></details></nav><details class="guide-tools"><summary>Tools</summary><div class="gt-menu"><a class="gt-app" href="/">Live listener</a><a class="gt-app" href="/study">Study mode</a><p class="gt-alone">The live listener and study mode need the program on a computer: <a href="../README.md#setup">how to install it</a>.</p><hr><a href="tree.html">Harmony trees</a><a href="scales.html">Scale network</a><a href="layouts.html">Exquis layouts</a><hr><a class="gt-intern" href="architecture.html">How the code fits together</a><a class="gt-intern" href="scoring.html">How the scoring works</a></div></details></div>
 </div>
 <div class="guide-bar" data-gx-clear><span class="keypick"><label for="pl-tonic">Key</label><select id="pl-tonic"></select><select id="pl-mode" aria-label="Major or minor key"><option value="0">major</option><option value="1">minor</option></select></span><span class="gs-place" id="guide-sound" role="group" aria-label="Sound"></span><p class="gs-status" id="guide-sound-status" hidden></p></div>
 <div class="layout">
@@ -40,6 +40,7 @@ try {
     <li><a href="#regions">One octave under the hand</a></li>
     <li><a href="#mirror">The mirror: a loop turned upside down</a></li>
     <li><a href="#tours">Play all 24 chords once</a></li>
+    <li><a href="#gollin">Gollin's sevenths in three dimensions</a></li>
     <li><a href="proofs.html#sources">Sources ↗</a></li>
     <li><a href="proofs.html">What is proved ↗</a></li>
     <li><a href="layouts.html">Pad layouts ↗</a></li>
@@ -51,12 +52,14 @@ try {
 <main>
 <header>
   <h1>Chains and cycles</h1>
-  <p class="sub">Harmonic geometry to play with: flip cycles, the Cube Dance, the torus, mirrors, and 24-chord tours.</p>
+  <p class="sub">The other pages explain music with the key; here you play with the shapes of the grid: cycles, rings, mirrors, and 24-chord tours.</p>
 </header>
 
 <h3 id="chains">Chains of flips</h3>
-<details class="more"><summary>More: any chord from any other, by a chain of flips</summary>
-<p>Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C
+<details class="more"><summary>More: the chain of a key, and any chord from any other</summary>
+<p>The six major and minor chords of a key are one chain, each a third from the next: in C, Dm, F, Am, C, Em, G. One step
+further on either side, B♭ or Bm, and you are out of the key.</p>
+<p>The chain goes on past the key. Any major or minor chord can be reached from any other by a chain of flips. None is more than five flips from C
 major.</p>
 <p class="try"><span>Try: in <a href="chords.html#all-24">figure 3</a>, click C, then a green neighbour, then one of its own: each click is one
 flip.</span> <span class="unheard">not yet heard</span></p>
@@ -65,18 +68,20 @@ flip.</span> <span class="unheard">not yet heard</span></p>
 <p>Along the middle row of figure 2 (from C: F, Am, C, Em, G) each chord is one flip from the next.</p>
 <div class="tablewrap"><table>
   <tr><th>From C major to</th><th>In the key of C</th><th>Flips</th><th>Path</th><th>Notes shared with C</th></tr>
-  <tr><td>A minor, E minor, C minor</td><td>vi, iii, i</td><td>1</td><td>R, L, P</td><td>2</td></tr>
+  <tr><td>A minor, E minor</td><td>vi, iii</td><td>1</td><td>R, L</td><td>2</td></tr>
   <tr><td>G major (a fifth up)</td><td>V</td><td>2</td><td>L then R: C, Em, G</td><td>1 (G)</td></tr>
   <tr><td>F major (a fifth down)</td><td>IV</td><td>2</td><td>R then L: C, Am, F</td><td>1 (C)</td></tr>
-  <tr><td>E, A♭, A, E♭ major</td><td>III, ♭VI, VI, ♭III</td><td>2</td><td>L P, P L, R P, P R</td><td>1</td></tr>
   <tr><td>D minor (a whole step up)</td><td>ii</td><td>3</td><td>R, L, R: C, Am, F, Dm</td><td>0</td></tr>
-  <tr><td>D major</td><td>II</td><td>4</td><td>L, R, L, R: C, Em, G, Bm, D</td><td>0</td></tr>
-  <tr><td>B♭ minor</td><td>♭vii</td><td>5</td><td>P, L, R, L, R</td><td>0</td></tr>
+  <tr><td>C minor</td><td>i, outside the key</td><td>1</td><td>P</td><td>2</td></tr>
+  <tr><td>E, A♭, A, E♭ major</td><td>III, ♭VI, VI, ♭III, outside the key</td><td>2</td><td>L P, P L, R P, P R</td><td>1</td></tr>
+  <tr><td>D major</td><td>II, outside the key</td><td>4</td><td>L, R, L, R: C, Em, G, Bm, D</td><td>0</td></tr>
+  <tr><td>B♭ minor</td><td>♭vii, outside the key</td><td>5</td><td>P, L, R, L, R</td><td>0</td></tr>
 </table></div>
 <p>The second column is the chord's Roman numeral in C: the degree its root sits on, in capitals for a major chord and
-small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. B♭ minor is the one chord that
-needs all 5 flips.</p>
-<p>The four chords in the fourth row are the <strong>chromatic mediants</strong>: major chords a third away that leave the
+small letters for a minor one; a ♭ or a ♯ marks a root outside the scale of C major. The first rows are the chords of the
+key: the number of flips does not say which those are, since D minor (ii) takes 3 and C minor only 1. B♭ minor is the one
+chord that needs all 5 flips.</p>
+<p>The four major chords a third away are the <strong>chromatic mediants</strong>: they leave the
 key (C to E, C to A♭). They take only two flips, as few as F and G: as few shared-note steps on the grid, though they
 are foreign to C major. Do they sound as near to you as F and G? Flips are not a measure by ear. In a key, a count
 that also takes the move by a fifth as one step fit listeners' ratings better than flips alone (C. Krumhansl, 1998,
@@ -87,8 +92,8 @@ as far as C to D (A. Milne and S. Holland, 2016, Fig. 3, accepted version p. 16)
 </details>
 
 <h3 id="cycles">Cycles of two flips</h3>
-<p>Use two flips in turn and the first chord comes back: P and L after 6 chords, P and R after 8, L and R after all
-24.</p>
+<p>Use two flips in turn and the first chord comes back: L and R go through every key, one after the other (24 chords), while
+P and L (6 chords) and P and R (8) fit in no key.</p>
 
 <figure id="cy-fig">
 <p class="keybar" role="group" aria-label="Which two flips"><span class="cy-pairs"><button type="button" class="cy-pair" data-pair="PL" aria-pressed="true">P and L</button><button type="button" class="cy-pair" data-pair="PR" aria-pressed="false">P and R</button><button type="button" class="cy-pair" data-pair="LR" aria-pressed="false">L and R</button></span><button type="button" id="cy-play" data-seq>Play</button></p>
@@ -127,8 +132,8 @@ for C major), so walking it drifts from key to key, one sharp at a time.</p>
 </details>
 
 <h3 id="hubs">The augmented triads between the cycles</h3>
-<p>An augmented triad (C, E, G♯) is a straight line on the Tonnetz. The four of them, with the P and L cycles between,
-make a ring: the Cube Dance.</p>
+<p>No major key holds an augmented triad: in C, G B D♯ is V with its fifth raised, and D♯ climbs to E. On the Tonnetz it is a
+straight line, and the four of them, with the P and L cycles between, make a ring: the Cube Dance.</p>
 <figure id="dc-fig">
 <p class="keybar" role="group" aria-label="The way between the last two chords"><button type="button" id="dc-play" data-seq disabled>Play the way</button></p>
 <p class="say" id="dc-say" aria-live="polite"></p>
@@ -199,8 +204,8 @@ table).</p>
 </details>
 
 <h3 id="pole">H, the far side of the cycle</h3>
-<p>H keeps no note, yet every note moves only a half step: C, E, G to B, E♭, A♭. The two chords are the six notes of
-their P and L cycle, the corners of an octahedron, each note opposite its neighbour a half step away.</p>
+<p>C and A♭ minor share no note, and no major key holds both; yet each note moves only a half step: C, E, G to B, E♭, A♭. This
+move is H, and the two chords' six notes are the corners of an octahedron.</p>
 
 <figure id="hp-fig">
 <p class="keybar" role="group" aria-label="The chord at the top"><span><button type="button" data-from="maj" aria-pressed="true">from major</button><button type="button" data-from="min" aria-pressed="false">from minor</button></span><span role="group" aria-label="The octahedron"><button type="button" data-view="solid" aria-pressed="true">solid</button><button type="button" data-view="flat" aria-pressed="false">flat</button></span><button type="button" id="hp-play" data-seq data-label="Play">Play</button></p>
@@ -250,9 +255,8 @@ steps; H keeps none and moves 3. All of it is proved for the 24 chords (<a href=
 </details>
 
 <h3 id="dim7">The diminished seventh chords between the P and R cycles</h3>
-<p>A diminished seventh chord (C, E♭, F♯, A) is four notes a minor third apart: on the Tonnetz a straight line down-right.
-The three of them, with the P and R cycles between, make a ring, as the augmented triads and the P and L cycles do in
-the Cube Dance.</p>
+<p>In C minor, B°7 (B, D, F, A♭) leads home: B climbs to C. On the Tonnetz such a chord, four notes a minor third apart, is a
+straight line down-right, and the three of them make a ring with the P and R cycles.</p>
 
 <figure id="tw-fig">
 <p class="keybar" role="group" aria-label="The way between the last two chords"><button type="button" id="tw-play" data-seq disabled>Play the way</button></p>
@@ -455,7 +459,7 @@ only the counts change. On 24 notes the two thirds reach half the notes: no shap
 </details>
 
 <h3 id="mirror">The mirror: a loop turned upside down</h3>
-<p>Swap two notes (like C and G) and every chord flips upside down, major to minor: what songwriters call <strong>negative harmony</strong>.</p>
+<p>Swap C and G, turn every chord upside down, and a loop in C major becomes a loop in C minor: C G Dm F gives Cm Fm B♭ Gm. Songwriters call it <strong>negative harmony</strong>.</p>
 
 <figure id="mi-fig">
 <p class="keybar" role="group" aria-label="The loop"><span class="mi-presets" role="group" aria-label="Loops"></span><span class="mi-slots" role="group" aria-label="The chord a tap changes"></span></p>
@@ -527,7 +531,7 @@ chord has no step on the scale) and do not step onto the diminished chord, which
 </details>
 
 <h3 id="tours">Play all 24 chords once</h3>
-<p>Five repeating flip patterns that visit all 24 triads once and return home.</p>
+<p>Five repeating patterns of moves visit all 24 triads once and come home. On the way each settles in one key for four chords or more, named under the grid, then drifts to another.</p>
 
 <figure id="tr-fig">
 <p class="keybar" role="group" aria-label="Which tour"><span class="tr-tours"><button type="button" data-tour="LR" aria-pressed="true">LR</button><button type="button" data-tour="PRLR" aria-pressed="false">PRLR</button><button type="button" data-tour="PLPLRL" aria-pressed="false">PLPLRL</button><button type="button" data-tour="PRPRPRLR" aria-pressed="false">PRPRPRLR</button><button type="button" data-tour="PRPRLRLR" aria-pressed="false">PRPRLRLR</button></span></p>
@@ -574,20 +578,64 @@ which one sounds like it is going somewhere?</p>
 <p>The same moves, one at a time and each with its sound: <a href="change.html">Change a chord</a>; the cycles of two
 flips: <a href="#cycles">above</a>.</p>
 </details>
-<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="otherkeys.html"><small>Previous</small>Other keys</a><a rel="next" href="proofs.html"><small>Next</small>What is proved</a></nav>
+<h3 id="gollin">Gollin's sevenths in three dimensions</h3>
+<p>C7 and Eø7 do the same job, both lead to F, and they share three notes: only C moves, a whole step up to D. Add a third
+axis to the Tonnetz, a minor seventh, and such chords become solids: C7 a tetrahedron pointing up, Eø7 one pointing down.</p>
+
+<figure id="gl-fig">
+<p class="keybar" role="group" aria-label="The block"><button type="button" id="gl-play" data-seq data-label="Play">Play</button><button type="button" id="gl-centre">Re-centre</button></p>
+<div class="hp-wrap"><svg id="gl-svg" viewBox="0 0 300 300" role="group" aria-labelledby="gl-t"><title id="gl-t">Gollin's lattice: dominant and half-diminished sevenths as tetrahedra, drag to turn it, each chord a dot that plays it, each note a button</title></svg></div>
+<p class="say" id="gl-say" aria-live="polite"></p>
+<figcaption class="try"><span><strong class="fig-n">Figure 3f</strong> <b class="cap">Try</b> tap a dot to hear its chord and light its
+neighbours, drag to turn the block, then Play the chain.<br><b class="cap cap-ear">Listen for</b> C7 to Eø7: does one note
+moving a whole step sound as close as the three notes kept say?</span> <span class="unheard">not yet heard</span>
+<details class="src"><summary aria-label="Sources" title="Sources">i</summary><div>The lattice: E. Gollin, “Some Aspects of
+Three-Dimensional Tonnetze”, <em>Journal of Music Theory</em> 42/2 (1998), pp. 196-198 (read): three axes of 4, 7 and
+10 half steps, the dominant sevenths the tetrahedra pointing up, the half-diminished sevenths those pointing down, the
+moves between them as flips across an edge or a corner (pp. 199-200). C7 to Eø7, the flip that keeps three notes:
+S. Cannas, S. Antonini and L. Pernazza, “On the Group of Transformations of Classical Types of Seventh Chords”,
+<em>Mathematics and Computation in Music</em> (MCM 2017), LNAI 10527, Remark 3, p. 21 (read). The dominant and the
+half-diminished seventh sharing an edge: D. Tymoczko, “Three Conceptions of Musical Distance”, <em>Bridges</em> 2009,
+p. 33 (<a href="proofs.html#sources">sources</a>). The block, its drawing and the chain Play walks are this guide's own
+reading; the chords of the tetrahedra and the flips are proved in the spec (<a href="proofs.html#proved-shapes">proofs</a>).</div></details></figcaption>
+</figure>
+<details class="more"><summary>More: the block, what the lights mean, and edges against faces</summary>
+<p>The block is two cubes each way from the key's home note at one corner: along one axis a major third, along
+another a fifth, up a minor seventh. Its 27 points hold the notes, its 16 tetrahedra 8 dominant sevenths (the major colour) and 8
+half-diminished ones (the minor colour), each chord once. It stays put when you choose a chord: only the lights move.
+Drag it or use the arrow keys to turn it; Re-centre puts it back. A dot in each tetrahedron is its chord: tap it, or
+reach it with the Tab key, to hear it and see its name; a note plays alone.</p>
+<p><strong>The lights.</strong> The chord chosen is amber, its edges drawn strong and the others faint, and the chords lit
+round it carry their names. The one 7 or ø7 that keeps three of its notes is green: from a
+dominant seventh, the half-diminished seventh a major third up (C7 to Eø7: the root goes up a whole step to the ninth),
+and back. Pale green, the chords of the block that keep two notes: of the 23 other sevenths of these two shapes, nine
+keep two.</p>
+<p><strong>Edges, not faces.</strong> In this lattice two tetrahedra meet at most along an edge, two points, never a whole
+face: the code checks it for every pair in the block, and it is proved in the spec. Each note sits at many points, so
+two chords that share three notes need not meet in three points. C7 and Eø7 do not touch in the block at all; G7 and
+Bø7, which also share three notes (B, D, F), meet along one edge, B to F, while their D sits at two different points.
+The green light shows what the notes share, not what the drawing touches.</p>
+<p><strong>The chain.</strong> Play walks from the chord chosen: the flip that keeps three notes, then one that keeps two,
+and so on in turn, each chord once, inside the block. From C7 it passes all 14 chords whose three-note partner is also
+here; B♭7's partner, Dø7, and B♭ø7's, F♯7, lie outside the block, so from those it starts with a two-note flip.</p>
+<p><strong>On the keys.</strong> C7 to Eø7 is C E G B♭ to D E G B♭: leave E, G and B♭ under the fingers and move the thumb
+from C up to D. E G B♭ D is C9 without its root.</p>
+</details>
+<nav class="guide-pager" aria-label="Previous and next"><a rel="prev" href="jazz.html"><small>Previous</small>Jazz</a><a rel="next" href="proofs.html"><small>Next</small>What is proved</a></nav>
 </main>
 </div>
 
 <script src="theory_pages.js"></script>
 <script>
 // The figures of chains and cycles (section 2): the cycles of two flips, the Cube Dance (figure 2c), H's octahedron
-// (2e), the diminished seventh chords (2g, 2h), the torus (3b), the one-octave shapes (3e), the mirror (3c) and the tours of all 24 chords (3d). The music theory is
+// (2e), the diminished seventh chords (2g, 2h), the torus (3b), the one-octave shapes (3e), the mirror (3c), the tours of all 24 chords (3d)
+// and Gollin's sevenths in three dimensions (3f). The music theory is
 // hearsight/webui/theory.js's (Theory, loaded by docs/guide_theory.js); the key, the sound and what the pages share
 // are docs/theory_pages.js's (g); this page's own rules are its drawings and the words of a cycle's steps.
 TheoryPages.run(function (g) {
   const { N, up, between, chord, name, key, sound, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves,
     moveStart, homeMarks } = g;
-  let { names, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
+  let { names, dimNames, tonic, minor } = g;   // the key in the bar, read again from g when it changes (keyChanged)
   // A chord as a screen reader names it, in the page's language: the note `note` and the kind (maj, min, aug or dim7);
   // `again`: a pale repeat of a chord already drawn
   const chordWords = (note, kind, again) => {
@@ -669,7 +717,8 @@ TheoryPages.run(function (g) {
       return { from: p, to: opp(p), up, at: [from, [from[0], from[1] + (up ? 2 : -2)]] };
     }) : [];
     const m = noteMoves(start, pole, names), downs = m.moves.filter((v) => !v.up), ups = m.moves.filter((v) => v.up);
-    const part = (vs) => ({ from: list(vs.map((v) => names[v.from])), to: list(vs.map((v) => names[v.to])), many: vs.length > 1 });
+    const mine = Theory.triadNames(start, names), its = Theory.triadNames(pole, names);
+    const part = (vs) => ({ from: list(vs.map((v) => mine[v.from])), to: list(vs.map((v) => its[v.to])), many: vs.length > 1 });
     const fall = part(downs), rise = part(ups);
     return { chord: chordOf(start), pole: chordOf(pole), oct, strip: { tris, lines, notes: [...notes.values()], arrows },
       say: t("H: {chord} to {pole} keeps no note; {falls}, {rises}. Together the two chords are the six notes of this cycle.", {
@@ -1007,7 +1056,7 @@ TheoryPages.run(function (g) {
   // their middles. Everything in one list back to front (`items`), to be painted in that order. Pure:
   // scripts/guide_page_test.py runs it in Node against triads.torus_note, torus_cell and cycle.
   const TORUS_EYE = 6, TORUS_W = 1.6, TORUS_CUT = 4;
-  function torusFigure(home, chosen, pair, names, turn, tilt, glue) {
+  function torusFigure(home, chosen, pair, names, turn, tilt, glue, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const [A, B] = [Theory.ROUND_MAJOR_THIRDS, Theory.ROUND_MINOR_THIRDS], [a0, b0] = Theory.torusPosition(home.root);
     const noteAt = (a, b) => Theory.torusNote(a0 + a, b0 + b), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -1090,7 +1139,7 @@ TheoryPages.run(function (g) {
     items.sort((x, y) => x.z - y.z);
     // What the cycle is on the ring
     const augName = (b) => names[Theory.AUGMENTED.find(([low]) => Theory.chordNotes(low, "aug").includes(noteAt(0, b)))[0]] + "+";
-    const dimName = (a) => { const xs = [0, 1, 2, 3].map((b) => noteAt(a, b)); return names[Math.min(...xs)] + "°7"; };
+    const dimName = (a) => { const xs = [0, 1, 2, 3].map((b) => noteAt(a, b)); return dims[Math.min(...xs)] + "°7"; };
     const [ca, cb] = Theory.torusCell(chosen.root), rel = (v, base, n) => ((v - base) % n + n) % n;
     const ra = rel(ca, a0, A), rb = rel(cb, b0, B);
     const list = loop.map(label).join(", ");
@@ -1112,7 +1161,7 @@ TheoryPages.run(function (g) {
   function renderTorus() {
     const el = document.getElementById("to-svg");
     if (!el) return;
-    const home = { root: tonic, min: minor }, f = torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue);
+    const home = { root: tonic, min: minor }, f = torusFigure(home, to.chosen || home, to.pair, names, to.turn, to.tilt, to.glue, dimNames);
     to.now = f;
     const S = 150, C0 = [170, 150], xy = (p) => [Math.round(C0[0] + S * p[0]), Math.round(C0[1] - S * p[1])];
     const cid = (c) => c.root + (c.min ? "min" : "maj"), focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
@@ -1236,12 +1285,12 @@ TheoryPages.run(function (g) {
       flip: k < len ? (k % 2 ? y : x) : null }));
     const corners = [...Array(len + 3).keys()].map((k) => Theory.leaving(at(k), at(k + 1))[0]);
     const say = chords.map((c, k) => {
-      if (k === 0) return `${c.name}: ${Theory.chordNotes(c.root, c.min ? "min" : "maj").map((p) => names[p]).join(", ")}.`;
-      const a = at(k - 1), b = at(k), from = Theory.leaving(a, b)[0], to = Theory.leaving(b, a)[0];
+      if (k === 0) return `${c.name}: ${Theory.chordNotes(...loop[0]).map((p) => Theory.triadNames(loop[0], names)[p]).join(", ")}.`;
+      const a = at(k - 1), b = at(k), own = Theory.triadNames(a, names), its = Theory.triadNames(b, names), from = Theory.leaving(a, b)[0], to = Theory.leaving(b, a)[0];
       const d = Theory.between(from, to), up = d <= Theory.N / 2, size = up ? d : Theory.N - d;
       const how = size === 1 ? "a half step" : size === 2 ? "a whole step" : size + " half steps";
-      const kept = Theory.held(a, b).map((p) => names[p]), words = { flip: chords[k - 1].flip, from: chords[k - 1].name, to: c.name,
-        kept: t("{a} and {b}", { a: kept.slice(0, -1).join(", "), b: kept[kept.length - 1] }), note: names[from], goes: names[to],
+      const kept = Theory.held(a, b).map((p) => own[p]), words = { flip: chords[k - 1].flip, from: chords[k - 1].name, to: c.name,
+        kept: t("{a} and {b}", { a: kept.slice(0, -1).join(", "), b: kept[kept.length - 1] }), note: own[from], goes: its[to],
         how: { "a half step": t("a half step"), "a whole step": t("a whole step") }[how] || t("{n} half steps", { n: size }) };
       return (up ? t("{flip}: {from} to {to} keeps {kept}; {note} moves up {how} to {goes}.", words)
         : t("{flip}: {from} to {to} keeps {kept}; {note} moves down {how} to {goes}.", words)) +
@@ -1368,7 +1417,7 @@ TheoryPages.run(function (g) {
     });
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.danceNeighbours(cur);
-    const notes = Theory.chordNotes(cur[0], cur[1]).map((p) => names[p]).join(", ");
+    const notes = Theory.chordNotes(cur[0], cur[1]).map((p) => Theory.triadNames(cur, names)[p]).join(", ");
     let say = t("{chord}: {notes}. One half step away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(prev, cur)) {
@@ -1505,12 +1554,12 @@ TheoryPages.run(function (g) {
   // (Theory.OCTA, octaNeighbours: P, R, and from a triad to the diminished seventh chord it shares two notes with), the
   // chords joined to `cur` and, when `prev` is another chord, a shortest way from `prev` to `cur` (Theory.octaPath) and
   // its lines (Theory.octaSteps); chords as [root, kind] (a diminished seventh chord [low, "dim7"]), named with the
-  // key's note names `names`, and what the figure says. Ours, proved in the spec (Octatonic.lean). Pure:
-  // scripts/guide_page_test.py runs it in Node against triads.dim_ring, octa_neighbours, octa_path and octa_steps.
-  function towerFigure(prev, cur, names) {
+  // key's note names `names`, the diminished ones with `dims` (dimNames: C♯°7, not D♭°7, in C), and what the figure says. Ours,
+  // proved in the spec (Octatonic.lean). Pure: scripts/guide_page_test.py runs it in Node against triads.dim_ring, octa_neighbours, octa_path and octa_steps.
+  function towerFigure(prev, cur, names, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const id = (c) => c[0] + c[1], same = (a, b) => a && b && id(a) === id(b);
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const ring = Theory.dimRing().map(([hub, cycle]) => ({ hub: { chord: hub, name: label(hub) },
       cycle: cycle.map((c) => ({ chord: c, name: label(c) })) }));
     const lines = [];
@@ -1519,7 +1568,8 @@ TheoryPages.run(function (g) {
     });
     if (!cur) return { ring, lines, near: [], path: [], steps: 0, say: "" };
     const near = Theory.octaNeighbours(cur);
-    const notes = Theory.octaNotes(cur).map((p) => names[p]).join(", ");
+    const own = Theory.toneNames([cur[0], cur[1] === "dim7" ? "dim7" : Theory.TABLES.quality[cur[1]]], names, (cur[1] === "dim7" ? dims : names)[cur[0]]);
+    const notes = Theory.octaNotes(cur).map((p) => own[p]).join(", ");
     let say = t("{chord}: {notes}. One line away: {near}.", { chord: label(cur), notes, near: near.map(label).join(", ") });
     let path = [], steps = 0;
     if (prev && !same(cur, prev)) {
@@ -1540,9 +1590,9 @@ TheoryPages.run(function (g) {
   // the next chord (proved, tonnetz_next_dim_line). The line at the top right is the first one again, and the notes at
   // the right end of each line the left ones again (`again`: drawn pale). Each chord: a triangle's corners or a line's
   // ends. Pure: scripts/guide_page_test.py checks it against triads.TRIADS, dim_region_of and the grid's steps.
-  function towerGrid(names) {
+  function towerGrid(names, dims = names) {
     const across = Theory.DIMINISHED.length, along = Theory.octaNotes(Theory.DIMINISHED[0]).length;
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const notes = [], lines = [], tris = [];
     for (let j = 0; j <= across; j++) {
       for (let i = 0; i <= along; i++) notes.push({ pc: gridNote(0, [j + i, j - i]), at: [j + i, j - i], again: j === across || i === along });
@@ -1567,7 +1617,7 @@ TheoryPages.run(function (g) {
   const octaChord = (c) => (c[1] === "dim7" ? { root: c[0], dim7: true } : chord(c[0], c[1]));
   function renderTower() {
     if (!twFig) return;
-    const svgEl = document.getElementById("tw-svg"), f = towerFigure(twPrev, twCur, names);
+    const svgEl = document.getElementById("tw-svg"), f = towerFigure(twPrev, twCur, names, dimNames);
     twNow = f;
     const C0 = 280, RH = 175, D = 42, at = {};
     const place = (deg, r) => [Math.round(C0 + r * Math.sin(deg * Math.PI / 180)), Math.round(C0 - r * Math.cos(deg * Math.PI / 180))];
@@ -1596,7 +1646,7 @@ TheoryPages.run(function (g) {
     }
     svgEl.innerHTML = out;
     // The Tonnetz: triangles, then the lines of the diminished seventh chords over their sides, then names and notes
-    const g = towerGrid(names), gridEl = document.getElementById("tw-grid"), W = 88, H = 76, M = 30;
+    const g = towerGrid(names, dimNames), gridEl = document.getElementById("tw-grid"), W = 88, H = 76, M = 30;
     const right = Math.max(...g.notes.map((n) => n.at[0])), top = Math.max(...g.notes.map((n) => n.at[1]));
     const bottom = Math.min(...g.notes.map((n) => n.at[1]));
     const ML = M + 34;   // room on the left for the lines' names
@@ -1669,10 +1719,10 @@ TheoryPages.run(function (g) {
   // chord's lit triangle to the far chord's notes. Ours, proved in the spec (Octatonic.lean). Pure:
   // scripts/guide_page_test.py runs it in Node against triads.octatonic, square_faces, edge, far and the grid's steps.
   const PRISM_HUB = 0.46;
-  function prismFigure(chosen, top, names) {
+  function prismFigure(chosen, top, names, dims = names) {
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);   // the page's language; the English in Node
     const kind = (c) => (c.min ? "min" : "maj"), start = [chosen.root, kind(chosen)], far = Theory.far(...start);
-    const label = (c) => names[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
+    const label = (c) => (c[1] === "dim7" ? dims : names)[c[0]] + (c[1] === "dim7" ? "°7" : c[1] === "min" ? "m" : "");
     const chordOf = (c) => ({ root: c[0], min: c[1] === "min", dim7: c[1] === "dim7", name: label(c) });
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
     const across = (x) => Theory.up(x, Theory.N / 2), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -1717,7 +1767,7 @@ TheoryPages.run(function (g) {
     return { chord: chordOf(start), far: chordOf(far), cycle, flat, strip: { tris, lines, notes, arrows },
       say: t("{chord} and {far}, the far chord of the cycle, four flips either way: every note a tritone, across its own square ({pairs}). The cycle: {cycle}.", {
         chord: label(start), far: label(far), cycle: cycle.map((c) => c.name).join(", "),
-        pairs: Theory.chordNotes(...start).map((x) => t("{from} to {to}", { from: names[x], to: names[across(x)] })).join(", ") }) };
+        pairs: Theory.chordNotes(...start).map((x) => t("{from} to {to}", { from: Theory.triadNames(start, names)[x], to: Theory.triadNames(far, names)[across(x)] })).join(", ") }) };
   }
   // The same antiprism as a solid (the "solid" view of figure 2h). prismSolid: the chord `chosen` and the far chord, the
   // eight notes and ten faces from theory.js, the corners placed in space and turned. The places are drawing, not
@@ -1729,8 +1779,8 @@ TheoryPages.run(function (g) {
   // outer side faces the eye; the faces back to front. The arrows: each note of the chord to the note across its square.
   // Pure: scripts/guide_page_test.py runs it in Node against triads.square_faces, edge and far.
   const PRISM_Y = 0.5946;
-  function prismSolid(chosen, top, names, turn, tilt) {
-    const f = prismFigure(chosen, top, names), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
+  function prismSolid(chosen, top, names, turn, tilt, dims = names) {
+    const f = prismFigure(chosen, top, names, dims), round = (v) => Math.round(v * 1e4) / 1e4 + 0;
     const [ct, st, cl, sl] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
     const turned = ([x, y, z]) => {
       const x1 = x * ct + z * st, z1 = z * ct - x * st;
@@ -1767,12 +1817,12 @@ TheoryPages.run(function (g) {
   const apFig = document.getElementById("ap-fig");
   const ap = { from: null, chosen: null, now: null, view: "solid", turn: -0.45, tilt: 0.4, lit: null };
   const apId = (c) => c.root + (c.dim7 ? "dim7" : c.min ? "min" : "maj");
-  const apAria = (c, again) => chordWords(names[c.root], c.dim7 ? "dim7" : c.min ? "min" : "maj", again);
+  const apAria = (c, again) => chordWords((c.dim7 ? dimNames : names)[c.root], c.dim7 ? "dim7" : c.min ? "min" : "maj", again);
   const apHead = (sid) => `<defs><marker id="${sid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" ` +
     `orient="auto"><path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs>`;
   function renderPrism() {
     if (!apFig) return;
-    const top = moveStart(ap), f = prismFigure(ap.chosen || top, top, names);
+    const top = moveStart(ap), f = prismFigure(ap.chosen || top, top, names, dimNames);
     ap.now = f;
     const state = (c) => (apId(c) === apId(f.chord) ? " on" : apId(c) === apId(f.far) ? " nb" : "");
     // Flat: radius R, the ring RIM wide outside it
@@ -1883,7 +1933,7 @@ TheoryPages.run(function (g) {
   function renderPrismSolid() {
     const el = document.getElementById("ap-solid");
     if (!el || el.hasAttribute("hidden")) return;
-    const top = moveStart(ap), f = prismSolid(ap.chosen || top, top, names, ap.turn, ap.tilt);
+    const top = moveStart(ap), f = prismSolid(ap.chosen || top, top, names, ap.turn, ap.tilt, dimNames);
     const R = 92, C0 = 142, S = 2 * C0, NR = 15, xy = (a) => [Math.round(C0 + R * a[0]), Math.round(C0 - R * a[1])];
     const focused = el.contains(document.activeElement) && document.activeElement.dataset.c;
     let back = "", front = "", words = "", axes = "", near = "", far = "";
@@ -2226,7 +2276,7 @@ TheoryPages.run(function (g) {
     // the table: each chord and twin with its numeral (the loop's in the key, the twin's from the home chord's twin), a
     // mark when it is borrowed, how many steps darker or brighter; the row sounding lit on its side
     const cell = (c, on, twin) => `<td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.name} <span class="num">${c.numeral}</span>` +
-      (c.borrowed !== 0 ? `<small class="mi-bor">${borrowWord(c.borrowed)}</small>` : "") + `</td><td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.notes.map((x) => names[x]).join(" ")}</td>`;
+      (c.borrowed !== 0 ? `<small class="mi-bor">${borrowWord(c.borrowed)}</small>` : "") + `</td><td class="${on ? "snd" + (twin ? " twin" : "") : ""}">${c.notes.map((x) => Theory.triadNames([c.root, c.min ? "min" : "maj"], names)[x]).join(" ")}</td>`;
     const [tr, tm] = f.mode.twin;
     document.getElementById("mi-table").innerHTML = `<tr><th></th><th>${GuideSite.t("Chord")}</th><th>${GuideSite.t("Notes")}</th><th></th>` +
       `<th>${GuideSite.t("Twin <small>in {note} {mode}</small>", { note: names[tr], mode: modeWord(tm, true) })}</th><th>${GuideSite.t("Notes")}</th></tr>` +
@@ -2668,7 +2718,7 @@ TheoryPages.run(function (g) {
     const chords = loop.map((c) => ({ root: c[0], min: c[1] === "min", name: label(c) }));
     const stretches = loop.map((c, i) => Theory.keyStretch(loop, i));
     const say = loop.map((c, i) => {
-      if (i === 0) return t("{chord}: {notes}, the home chord: the tour starts here.", { chord: chords[0].name, notes: Theory.chordNotes(...c).map((p) => names[p]).join(", ") });
+      if (i === 0) return t("{chord}: {notes}, the home chord: the tour starts here.", { chord: chords[0].name, notes: Theory.chordNotes(...c).map((p) => Theory.triadNames(c, names)[p]).join(", ") });
       let s = t("{move}: {from} to {to} {words}.", { move: moves[i - 1], from: chords[i - 1].name, to: chords[i].name, words: noteMoves(loop[i - 1], c, names).words });
       if (stretches[i]) {   // spelled in that key (A♭ major, not G♯, from A minor)
         const [first, key] = stretches[i], own = Theory.NAMES.major[key], stretch = loop.slice(first, i + 1);
@@ -2807,9 +2857,241 @@ TheoryPages.run(function (g) {
     });
   }
 
+  // "Gollin's sevenths in three dimensions" (figure 3f). gollinFigure: E. Gollin's lattice (theory.js's gollinNote,
+  // gollinChord and seventhFlips: three axes of a major third, a fifth and a minor seventh; each tetrahedron up a
+  // dominant seventh, each down a half-diminished one), a block of two cubes each way from the note `origin` at its
+  // corner [0, 0, 0], the chord `chosen` ([root, shape], a 7 or ø7 of the block; null: the 7 on `origin`) and the
+  // chords lit round it, with the note names `names`. The block is drawing, this guide's own: the 27 points [i, j, k]
+  // (0 to 2), placed in space as [i - 1, k - 1, j - 1] (the major thirds to the right, the minor sevenths up, the
+  // fifths towards the eye), turned by `turn` round the vertical axis and `tilt` round the horizontal one and seen
+  // from [0, 0, GOLLIN_EYE], as poleSolid: each at [x, y] (y up) with its depth z, and at `px` in the drawing (GL_R
+  // pixels a unit, y down). Its 16 tetrahedra, up and down in each of the 8 cubes, hold 16 different chords (each
+  // once), each with its corners, its middle (where its dot goes, and its button) and its role: "on" the chord chosen,
+  // "three" the 7 or ø7 sharing three notes with it (Theory.seventhFlips' first, which may lie elsewhere in the
+  // lattice, not touching it), "two" those sharing two. Nothing placed depends on the chord chosen: only the roles and
+  // the name tags move. `tags`: a name tag for each lit chord (the chord chosen, then the others in seventhFlips'
+  // order), GL_TAG high and wide enough for its name (GL_CHAR a letter, and room for the names Do Ré Mi), put at
+  // the chord's middle or, when that covers a note's circle (GL_NOTE) or a tag already placed, at the nearest free
+  // place round it (rings half GL_TAG apart, 24 directions each), inside `box` when it can be, joined to the middle
+  // by a line. `box`: the drawing's
+  // bounds, the notes' circles with a margin, the same whatever is chosen. The chain Play walks, this guide's own:
+  // from the chord chosen, the flip keeping three notes, then one keeping two (the first of seventhFlips' order
+  // whose own three-note flip is still in the block and not yet played, else the first not yet played), and so on
+  // in turn, every chord once, inside the block; from a chord whose three-note flip is outside the block it starts
+  // with one keeping two. Pure: scripts/guide_page_test.py runs it in
+  // Node from the 12 notes, each chord of the block chosen, against shapes.gollin_note, gollin_chord and
+  // seventh_flips, and checks that in the first view no two tags overlap, nor a tag and a note, and the tags stay in
+  // the bounds.
+  const GOLLIN_EYE = 6, GL_R = 95, GL_NOTE = 11, GL_TAG = 20, GL_CHAR = 7.5;
+  function gollinFigure(origin, chosen, names, turn, tilt) {
+    // the words in the page's language (Util.t); none where Node runs this function alone: the English
+    const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
+    const round = (v) => Math.round(v * 1e4) / 1e4 + 0, same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const label = (c) => Theory.shapeName(c, names);
+    const [ct, st, cl, sl] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
+    const turned = ([x, y, z]) => {
+      const x1 = x * ct + z * st, z1 = z * ct - x * st;
+      return [x1, y * cl - z1 * sl, y * sl + z1 * cl];
+    };
+    const space = (q) => [q[0] - 1, q[2] - 1, q[1] - 1];
+    const seen = (p) => { const k = GOLLIN_EYE / (GOLLIN_EYE - p[2]); return [round(p[0] * k), round(p[1] * k)]; };
+    const px = (a) => [round(GL_R * a[0]), round(-GL_R * a[1])];
+    const three = [0, 1, 2], points = [];
+    for (const i of three) for (const j of three) for (const k of three) {
+      const p = turned(space([i, j, k])), xy = seen(p);
+      points.push({ at: [i, j, k], pc: Theory.gollinNote([i, j, k], origin), xy, px: px(xy), z: round(p[2]) });
+    }
+    const on = chosen || Theory.gollinChord([0, 0, 0], false, origin);
+    const flips = Theory.seventhFlips(on) || [];
+    const tets = [];
+    for (const down of [false, true]) for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) {
+      const corners = down ? [[i + 1, j + 1, k], [i + 1, j, k + 1], [i, j + 1, k + 1], [i + 1, j + 1, k + 1]]
+        : [[i, j, k], [i + 1, j, k], [i, j + 1, k], [i, j, k + 1]];
+      const chord = Theory.gollinChord([i, j, k], down, origin), f = flips.find((x) => same(x.chord, chord));
+      const mid = turned([0, 1, 2].map((d) => corners.reduce((s, q) => s + space(q)[d], 0) / 4)), xy = seen(mid);
+      tets.push({ id: `${down ? "d" : "u"}${i}${j}${k}`, corner: [i, j, k], down, chord, name: label(chord), corners,
+        role: same(chord, on) ? "on" : !f ? "" : f.kept.length === 3 ? "three" : "two", mid: xy, px: px(xy), z: round(mid[2]) });
+    }
+    const inBlock = (c) => tets.find((x) => same(x.chord, c));
+    // The drawing's bounds: the notes' circles and a margin, the same whatever is chosen (a tap moves nothing)
+    const xs = points.map((p) => p.px[0]), ys = points.map((p) => p.px[1]);
+    const box = [Math.floor(Math.min(...xs)) - GL_NOTE - 6, Math.floor(Math.min(...ys)) - GL_NOTE - 6, 0, 0];
+    box[2] = Math.ceil(Math.max(...xs)) + GL_NOTE + 6 - box[0];
+    box[3] = Math.ceil(Math.max(...ys)) + GL_NOTE + 6 - box[1];
+    // The name tags: each a box [x, y, w, h] (x, y its middle), inside the bounds when it can be, free of the notes'
+    // circles and of the tags before
+    const lit = [inBlock(on), ...flips.map((f) => inBlock(f.chord)).filter((x) => x)];
+    const hits = (b, c) => Math.hypot(Math.max(Math.abs(c[0] - b[0]) - b[2] / 2, 0), Math.max(Math.abs(c[1] - b[1]) - b[3] / 2, 0)) < GL_NOTE + 2;
+    const meets = (a, b) => Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 2 && Math.abs(a[1] - b[1]) < (a[3] + b[3]) / 2 + 2;
+    const inside = (b) => b[0] - b[2] / 2 >= box[0] && b[0] + b[2] / 2 <= box[0] + box[2] && b[1] - b[3] / 2 >= box[1] && b[1] + b[3] / 2 <= box[1] + box[3];
+    const tags = [];
+    for (const x of lit) {
+      const w = 12 + GL_CHAR * ([...x.name].length + 1.5), ways = [[0, 0]];
+      for (let ring = 1; ring <= 10; ring++) for (let d = 0; d < 24; d++) {
+        const a = d * Math.PI / 12;
+        ways.push([round(ring * GL_TAG / 2 * Math.cos(a)), round(ring * GL_TAG / 2 * Math.sin(a))]);
+      }
+      const at = (o) => [round(x.px[0] + o[0]), round(x.px[1] + o[1]), w, GL_TAG];
+      const free = ways.map(at).filter((b) => !points.some((p) => hits(b, p.px)) && !tags.some((u) => meets(b, u.box)));
+      tags.push({ id: x.id, role: x.role, name: x.name, box: free.find(inside) || free[0] || at([0, 0]), from: x.px });
+    }
+    // The chain: three notes kept, then two, in turn
+    const chain = [on];
+    const played = (c) => chain.some((x) => same(x, c));
+    const next = (c, keep) => (Theory.seventhFlips(c) || []).filter((x) => x.kept.length === keep && inBlock(x.chord) && !played(x.chord));
+    let keep = next(on, 3).length ? 3 : 2;
+    for (;;) {
+      let ways = next(chain[chain.length - 1], keep);
+      if (keep === 2) {
+        const onward = ways.filter((x) => next(x.chord, 3).length);
+        if (onward.length) ways = onward;
+      }
+      if (!ways.length) break;
+      chain.push(ways[0].chord);
+      keep = keep === 3 ? 2 : 3;
+    }
+    const by3 = flips[0], move = by3.moves[0], twos = tets.filter((x) => x.role === "two").map((x) => x.name);
+    const words = { chord: label(on), other: label(by3.chord), from: Theory.toneNames(on, names)[move.from], to: Theory.toneNames(by3.chord, names)[move.to],
+      n: twos.length, twos: twos.length < 2 ? twos.join("") : t("{a} and {b}", { a: twos.slice(0, -1).join(", "), b: twos[twos.length - 1] }) };
+    const goes = move.up ? t("{from} goes up a whole step to {to}", words) : t("{from} goes down a whole step to {to}", words);
+    const say = (inBlock(by3.chord)
+      ? t("{chord}: {other} keeps three of its notes, {goes}.", { ...words, goes })
+      : t("{chord}: {other} keeps three of its notes, {goes}; it lies outside this block.", { ...words, goes })) + " " +
+      t("Lit pale, the {n} chords of the block that keep two: {twos}.", words);
+    return { origin, chord: on, name: label(on), points, tets, tags, box,
+      three: { chord: by3.chord, name: label(by3.chord), here: !!inBlock(by3.chord), move },
+      chain: chain.map((c) => ({ chord: c, name: label(c), id: inBlock(c).id })), say };
+  }
+  // The figure: the block drawn from gollinFigure at the angles gl.turn and gl.tilt, GL_ZOOM pixels a unit of its box
+  // (the drawing as large as the block it shows, smaller only on a narrow screen): the lattice's lines pale, the
+  // tetrahedra lit round the chord chosen filled (back to front), their six edges (the 7s in the major colour, the ø7s
+  // in the minor one) and the others' faint, a dot at every tetrahedron's middle (a button that plays its chord, its
+  // name shown on hover and focus), the name tags of the chords lit, and the notes on top, each a button that plays its
+  // note. A tap on a chord plays it and lights the chords round it; the grid never moves for it. Drag (or the arrow
+  // keys) turns the block, Re-centre puts it back; Play walks the chain.
+  const glFig = document.getElementById("gl-fig");
+  const GL_TURN = 0.44, GL_TILT = 0.61;   // about 25 degrees round and 35 tilted: the eight cubes apart, no note hidden
+  const GL_ZOOM = 1.6;
+  const gl = { chosen: null, now: null, turn: GL_TURN, tilt: GL_TILT, lit: null };
+  const glSound = (c) => ({ root: c[0], shape: c[1], min: false, dim: c[1] === Theory.GOLLIN_SHAPES[1] });
+  function renderGollin() {
+    if (!glFig) return;
+    const f = gollinFigure(tonic, gl.chosen, names, gl.turn, gl.tilt);
+    gl.now = f;
+    const el = document.getElementById("gl-svg");
+    const r = (v) => Math.round(v * 10) / 10;
+    const at = new Map(f.points.map((p) => [p.at.join(), p]));
+    const pt = (q) => at.get(q.join()).px;
+    const focused = el.contains(document.activeElement) && (document.activeElement.dataset.c || document.activeElement.dataset.n);
+    let grid = "", faces = "", edges = "", cells = "", lines = "", tags = "", dots = "";
+    for (const p of f.points) for (let d = 0; d < 3; d++) {
+      const q = [...p.at];
+      q[d] += 1;
+      if (q[d] > 2) continue;
+      const [x2, y2] = pt(q);
+      grid += `<line x1="${r(p.px[0])}" y1="${r(p.px[1])}" x2="${r(x2)}" y2="${r(y2)}" class="gl-grid"/>`;
+    }
+    for (const x of f.tets.filter((y) => y.role).sort((a, b) => a.z - b.z)) for (let skip = 0; skip < 4; skip++) {
+      const d = "M" + x.corners.filter((q, i) => i !== skip).map((q) => pt(q).map(r).join(" ")).join("L") + "Z";
+      faces += `<path d="${d}" class="gl-face ${x.role}${x.id === gl.lit ? " snd" : ""}"/>`;
+    }
+    // the faint edges first, the lit ones over them
+    for (const x of [...f.tets].sort((a, b) => (a.role ? 1 : 0) - (b.role ? 1 : 0))) for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
+      const [x1, y1] = pt(x.corners[a]), [x2, y2] = pt(x.corners[b]);
+      edges += `<line x1="${r(x1)}" y1="${r(y1)}" x2="${r(x2)}" y2="${r(y2)}" class="gl-edge ${x.down ? "down" : "up"} ${x.role || "dim"}"/>`;
+    }
+    for (const x of [...f.tets].sort((a, b) => a.z - b.z)) {
+      const words = x.down ? GuideSite.t("{name}, half-diminished seventh", { name: x.name }) : GuideSite.t("{name}, dominant seventh", { name: x.name });
+      const [cx, cy] = x.px.map(r);
+      cells += `<g class="gl-cell ${x.down ? "down" : "up"}${x.role ? " " + x.role : ""}${x.id === gl.lit ? " snd" : ""}" data-c="${x.id}" ` +
+        `role="button" tabindex="0" aria-label="${words}"><circle cx="${cx}" cy="${cy}" r="6.5"/>` +
+        `<text x="${cx}" y="${cy - 13}" text-anchor="middle" dominant-baseline="central" class="gl-hint">${x.name}</text></g>`;
+    }
+    for (const u of f.tags) {
+      const [x, y, w, h] = u.box;
+      if (Math.hypot(x - u.from[0], y - u.from[1]) > 1) lines += `<line x1="${r(u.from[0])}" y1="${r(u.from[1])}" x2="${r(x)}" y2="${r(y)}" class="gl-lead ${u.role}"/>`;
+      tags += `<g class="gl-tag ${u.role}${u.id === gl.lit ? " snd" : ""}" data-c="${u.id}"><rect x="${r(x - w / 2)}" y="${r(y - h / 2)}" ` +
+        `width="${r(w)}" height="${h}" rx="${h / 2}"/><text x="${r(x)}" y="${r(y)}" text-anchor="middle" dominant-baseline="central">${u.name}</text></g>`;
+    }
+    for (const p of [...f.points].sort((a, b) => a.z - b.z)) {
+      const [x, y] = p.px.map(r);
+      dots += `<g class="nd gl-note${p.z < 0 ? " back" : ""}" data-n="${p.at.join("")}" data-pc="${p.pc}" role="button" tabindex="0" ` +
+        `aria-label="${names[p.pc]}"><circle cx="${x}" cy="${y}" r="${GL_NOTE}"/><text x="${x}" y="${y}" text-anchor="middle" ` +
+        `dominant-baseline="central" class="ns">${names[p.pc]}</text></g>`;
+    }
+    const [bx, by, bw, bh] = f.box;
+    el.setAttribute("viewBox", `${bx} ${by} ${bw} ${bh}`);
+    el.setAttribute("width", String(Math.round(bw * GL_ZOOM)));
+    el.setAttribute("height", String(Math.round(bh * GL_ZOOM)));
+    el.innerHTML = `<title id="gl-t">${GuideSite.t("Gollin's lattice from {note}: 27 notes, 8 dominant sevenths and 8 half-diminished sevenths as tetrahedra; {chord} chosen. Drag to turn it; each chord a dot that plays it, each note a button",
+      { note: names[f.origin], chord: f.name })}</title><g>${grid}</g><g>${faces}</g><g>${edges}</g><g>${cells}</g>` +
+      `<g>${lines}</g><g>${tags}</g><g class="mv-dots">${dots}</g>`;
+    homeMarks(el);
+    document.getElementById("gl-say").textContent = f.say;
+    if (focused) {
+      const again = el.querySelector(`[data-c="${focused}"][tabindex], [data-n="${focused}"]`);
+      if (again) again.focus();
+    }
+  }
+  if (glFig) {
+    const el = document.getElementById("gl-svg"), playEl = document.getElementById("gl-play");
+    const tap = (target) => {
+      stopExtra();
+      if (target.dataset.n !== undefined) { g.soundNote(+target.dataset.pc, playKey()); return; }
+      const x = gl.now.tets.find((y) => y.id === target.dataset.c);
+      gl.chosen = x.chord;
+      gl.lit = null;
+      renderGollin();
+      sound(glSound(x.chord), playKey());
+    };
+    const drag = { id: null, x: 0, y: 0, x0: 0, y0: 0, moved: false };
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false });
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (drag.id !== e.pointerId) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      if (!drag.moved) { drag.moved = true; el.setPointerCapture(e.pointerId); }
+      const k = 3 / Math.max(el.getBoundingClientRect().width, 1);
+      gl.turn += (e.clientX - drag.x) * k;
+      gl.tilt = Math.max(-1.4, Math.min(1.4, gl.tilt + (e.clientY - drag.y) * k));
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      renderGollin();
+    });
+    for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, (e) => { if (drag.id === e.pointerId) drag.id = null; });
+    el.addEventListener("click", (e) => {
+      if (drag.moved) return;   // the end of a drag, not a tap
+      const target = e.target.closest("[data-c], [data-n]");
+      if (target) tap(target);
+    });
+    el.addEventListener("keydown", (e) => {
+      const target = e.target.closest("[data-c], [data-n]");
+      if (target && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tap(target); return; }
+      const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!turn) return;
+      e.preventDefault();
+      gl.turn += turn[0] * 0.26;
+      gl.tilt = Math.max(-1.4, Math.min(1.4, gl.tilt + turn[1] * 0.26));
+      renderGollin();
+    });
+    document.getElementById("gl-centre").addEventListener("click", () => {
+      gl.turn = GL_TURN;
+      gl.tilt = GL_TILT;
+      renderGollin();
+    });
+    playEl.addEventListener("click", () => {
+      if (g.extra && g.extra.gollin) { stopExtra(); return; }
+      const steps = gl.now.chain.map((c) => ({ chord: glSound(c.chord), key: playKey(), id: c.id }));
+      playSeq(steps, false, (s) => { gl.lit = s.id; renderGollin(); }, () => { gl.lit = null; renderGollin(); playEl.textContent = GuideSite.t("Play"); });
+      g.extra.gollin = true;
+      playEl.textContent = GuideSite.t("Stop");
+    });
+  }
   // A new key: each figure starts again from the key's home chord
   g.onKey(function keyChanged() {
-    ({ names, tonic, minor } = g);
+    ({ names, dimNames, tonic, minor } = g);
     hp.from = null;
     hp.chosen = null;
     renderPole();
@@ -2829,6 +3111,10 @@ TheoryPages.run(function (g) {
     tr.tapped = null;
     renderTour();
     document.getElementById("tr-play").textContent = GuideSite.t("Play");
+    gl.chosen = null;
+    gl.lit = null;
+    renderGollin();
+    if (glFig) document.getElementById("gl-play").textContent = GuideSite.t("Play");
   });
   renderPole();
   renderCycle();
@@ -2839,6 +3125,7 @@ TheoryPages.run(function (g) {
   renderTower();
   renderPrism();
   renderTour();
+  renderGollin();
 });
 </script>
 </body>

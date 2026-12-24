@@ -1,19 +1,16 @@
 """The repository's content rules, checked on what is about to be committed (git hooks in .githooks/).
 
 The repository may become public (CLAUDE.md, Content rules), so a commit must not carry:
-  - the private test songs: the folder names of songs/ in the private folder (`HEARSIGHT_PRIVATE`, default `data/`:
-    hearsight/paths.py; never committed, read here on each machine) in
-    the added lines, the file names or the commit message. A name of two words or more is looked for with
-    underscores or spaces (my_song, "my song"); a one-word name (a plain word) only as a path,
-    songs/<name>, since the word alone is too common to tell; a song named after a scale is skipped, and
-    so are the made-up demo_* songs of scripts/demo_songs.py;
-  - the terms of the private folder's private_terms.txt, one a line (never committed, so that the list does not name them
-    itself): the addresses of the sites scores and tabs come from, and anything else to keep out;
+  - the terms of the private folder's private_terms.txt (`HEARSIGHT_PRIVATE`, default `data/`: hearsight/paths.py), one
+    a line (never committed, so that the list does not name them itself), in the added lines, the file names or the
+    commit message: the addresses of the sites scores and tabs come from, and anything else to keep out;
   - the committer's own e-mail address (git config user.email), and machine-local paths with the user name;
   - data and binaries: anything under data/ or out/, audio, MIDI, scores, model weights, files over 5 MB.
-What it cannot see: lyrics, a song named in other words, results that point at a song without naming it.
+A song or an artist may be named (the owner's rule); what stays out is the material itself:
+recordings, sheets, charts, lyrics. What it cannot see: lyrics or a chart typed as text, results on a private song.
 A private folder set on purpose (HEARSIGHT_PRIVATE or .hearsight-private) that is missing fails the check: passing
-would let the song names through. With none set and no songs/ (a public clone), it says so and runs the rest.
+would let the private terms through. With none set and no private_terms.txt (a public clone), it says so and runs the
+rest.
 
 Hooks (`git config core.hooksPath .githooks`, once per clone): pre-commit and commit-msg run this script,
 pre-push runs scripts/quick_check.py. `git commit --no-verify` skips them: only for a reason said in the
@@ -36,8 +33,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from hearsight import paths  # noqa: E402
 
-SCALE_NAMES = ROOT / "hearsight" / "pitch.py"  # a test song named after a scale is not named by the scale's name
-DEMO = "demo_"  # the made-up songs of scripts/demo_songs.py, named in the code: not private
 BINARY = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".mid", ".midi", ".pdf", ".mxl", ".musicxml",
           ".gp", ".gp5", ".gpx", ".onnx", ".ckpt", ".pt", ".pth", ".safetensors", ".bin", ".npz", ".npy", ".h5",
           ".tflite", ".mlmodel", ".mlpackage", ".apk", ".ipa"}
@@ -59,35 +54,18 @@ def main_data() -> Path:
 # The private folder as hearsight/paths.py sets it (a worktree reads its main checkout's setting); with none set, the
 # main checkout's data/ (main_data). Never committed
 PRIVATE = paths.PRIVATE if paths.configured() else main_data()
-SONGS = PRIVATE / "songs"
 PRIVATE_TERMS = PRIVATE / "private_terms.txt"  # one term a line (the score and tab sites' addresses...), # comments
 
 
 def private_folder() -> None:
-    """Stop when the private folder was set but isn't there; say so when there are no songs to look for."""
+    """Stop when the private folder was set but isn't there; say so when there are no private terms to look for."""
     if paths.configured() and not PRIVATE.is_dir():
         how = paths.ENV if paths.HOW == "env" else str(paths.SETTING_FILE)
-        print(f"commit_guard: the private folder set by {how} is missing ({PRIVATE}): the song names can't be "
+        print(f"commit_guard: the private folder set by {how} is missing ({PRIVATE}): the private terms can't be "
               "checked. Fix the setting (README, The private folder)")
         sys.exit(1)
-    if not SONGS.is_dir():
-        print(f"commit_guard: no private songs folder ({SONGS}): the generic checks only", file=sys.stderr)
-
-
-def song_patterns() -> list[tuple[str, re.Pattern[str]]]:
-    """(song, pattern) for each private song folder: see the module docstring."""
-    out = []
-    terms = SCALE_NAMES.read_text(encoding="utf-8").lower() if SCALE_NAMES.exists() else ""
-    for d in sorted(SONGS.iterdir()) if SONGS.is_dir() else []:
-        if not d.is_dir() or d.name.replace("_", " ") in terms or d.name.startswith(DEMO):
-            continue
-        words = d.name.split("_")
-        if len(words) >= 2:
-            pat = r"(?<![a-z0-9])" + r"[_\s-]+".join(map(re.escape, words)) + r"(?![a-z0-9])"
-        else:
-            pat = r"songs[/\\]" + re.escape(d.name) + r"(?![a-z0-9_])"
-        out.append((d.name, re.compile(pat, re.IGNORECASE)))
-    return out
+    if not PRIVATE_TERMS.exists():
+        print(f"commit_guard: no private terms ({PRIVATE_TERMS}): the generic checks only", file=sys.stderr)
 
 
 def private_terms() -> list[tuple[str, re.Pattern[str]]]:
@@ -100,7 +78,7 @@ def private_terms() -> list[tuple[str, re.Pattern[str]]]:
     home = Path.home()
     terms.append(("a local path with the user name", re.compile(re.escape(home.name) + r"[/\\](git|Documents|AppData)",
                                                                 re.IGNORECASE)))
-    return [(f"song {name}", p) for name, p in song_patterns()] + terms
+    return terms
 
 
 def check_text(where: str, lines: list[str], terms: list[tuple[str, re.Pattern[str]]]) -> list[str]:

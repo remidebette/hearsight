@@ -1,6 +1,7 @@
 import MusicSpec
 import MusicConjectures.Grammar.GreedyParse
 import MusicConjectures.Harmony.WaitingClockEndings
+import MusicConjectures.Harmony.JazzRules
 
 /-!
 # Waiting: Hearsight's rules of waiting are music-conjectures' `WaitingClock.dep`, on every note clock
@@ -13,21 +14,30 @@ the note `iv g p`, `readChord`). Here:
 * **The same pile** (`waiting_pile_eq`): Hearsight's `push`, folded, is `Pile.pileOf` for its own relation, so the pile
   closes on a chord exactly when the head-final grammar of the rules derives the progression from it
   (`waiting_greedy_sound`, `waiting_greedy_complete`).
-* **The same rules** (`dep_eq`): read on the clock, every rule of `Waiting.dep` is the rule of `WaitingClock.dep`, on
-  every clock, with or without the pop steps; so the relations agree (`waits_eq`) and so do the piles (`pile_eq`).
+* **The same rules** (`dep_eq`): read on the clock, every rule of `Waiting.baseDep` (the rules and the pop steps,
+  before the jazz moves) is the rule of `WaitingClock.dep`, on every clock, with or without the pop steps; so the
+  relations agree (`waits_eq`) and so do the piles (`pile_eq`). `Waiting.dep` tries them first, then the three jazz
+  moves (`dep_base`: it gives a rule exactly when `baseDep` does).
+* **The jazz moves are music-conjectures' `JazzRules`** (`jazz_eq_jazzRel`): where the rules of `depRel` give none,
+  `ProgressionClock.jazzRel` (hence `jazzDep`, which reads a chord's root above the next) gives the passing diminished
+  seventh, the half-step dominant or the major-third key exactly when Hearsight's `Waiting.jazz` does, on every clock
+  and for the eight kinds of chord the rules read; each moves the root by its own places, a tritone, a half step either
+  way, a major third (`jazz_moves`).
 * **Carried over**, restated with Hearsight's types:
-  * the rules hold the same in every key (`dep_shift_of_onIntervals`, from `WaitingClock.onIntervals`; Hearsight's
-    `dep_shift` proves it directly), so the pile commutes with transposition (`pile_shift`), a progression closes in
-    every key alike (`closes_shift`), and a loop has as many resolutions in every key (`resolutions_shift`) and from
-    every starting chord (`resolutions_rotate`);
+  * the rules hold the same in every key (`baseDep_shift_of_onIntervals`, from `WaitingClock.onIntervals`, and with the
+    jazz moves `dep_shift_of_onIntervals`; Hearsight's `dep_shift` proves it directly), so the pile commutes with
+    transposition (`pile_shift`), a progression closes in every key alike (`closes_shift`), and a loop has as many
+    resolutions in every key (`resolutions_shift`) and from every starting chord (`resolutions_rotate`);
   * each rule moves the root by its own number of fifths (`dep_moves`, from `WaitingClock.stepsBy`), so every settling
-    step but a prolongation and the pop II → IV is a strong root move of 12tone's: ±1, ±2 or ±5 fifths
-    (`settles_strong`, from `WaitingClock.settles_strong`);
+    step by a rule but a prolongation and the pop II → IV is a strong root move of 12tone's: ±1, ±2 or ±5 fifths
+    (`settles_strong`, from `WaitingClock.settles_strong`); the jazz moves are not all strong (a tritone, a major
+    third);
   * the endings (Open Music Theory, version 2, pp. 386-387, 440-444): ii⁷ V⁷ I, the plagal, Mixolydian, Aeolian and
     Lydian endings close, the half and the deceptive cadences leave chords waiting, and IV–I needs the pop steps
     (`endingsHold`), on a clock exactly when its fifth goes round it in at least 4 steps but not 5
     (`endingsHold_iff_order`, from `WaitingClock.endingsByOrder`); so on the sketchpad's 12, 19 and 31 notes, where
-    the fifth goes round in 12, 19 and 31 steps (`endings_clocks`).
+    the fifth goes round in 12, 19 and 31 steps (`endings_clocks`). The jazz moves do not touch them: their chords
+    hold no diminished or major seventh and one dominant (`ends_agree`).
 -/
 
 namespace Bridge
@@ -134,11 +144,11 @@ theorem pop_eq (f : ℤ → ℤ → Bool) :
   cases f (-1) 0 <;> cases f (-2) 0 <;> cases f (-4) (-2) <;> cases f 2 (-1) <;>
     cases f (-2) (-1) <;> rfl
 
-/-- **Hearsight's `Waiting.dep` is `WaitingClock.dep`**, on every clock, read with the fifth. -/
+/-- **Hearsight's `Waiting.baseDep` is `WaitingClock.dep`**, on every clock, read with the fifth. -/
 theorem dep_eq (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) :
-    (Waiting.dep cl y x k pop).map ruleOf =
+    (Waiting.baseDep cl y x k pop).map ruleOf =
       WaitingClock.dep (cl.g : ZMod cl.n) pop (readKey cl k) (readChord cl y) (readChord cl x) := by
-  simp only [Waiting.dep, WaitingClock.dep, inMode_eq, WaitingClock.isAt, sameNote_eq,
+  simp only [Waiting.baseDep, WaitingClock.dep, inMode_eq, WaitingClock.isAt, sameNote_eq,
     majorLike_eq, dominant_eq]
   simp only [readChord, readKey, iv_sub, Waiting.fifth, Waiting.fourth, Waiting.leadingTone,
     Waiting.flatTwo, Waiting.flatSix, famOf_beq, famOf_beq_dim, famOf_beq_min, sevOf_bne_maj7,
@@ -151,14 +161,82 @@ theorem dep_eq (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop
 
 theorem waits_eq (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (y x : Waiting.Chord) :
     WaitingClock.waits (cl.g : ZMod cl.n) pop (readKey cl k) (readChord cl y) (readChord cl x) =
-      (Waiting.dep cl y x k pop).isSome := by
+      (Waiting.baseDep cl y x k pop).isSome := by
   rw [WaitingClock.waits, ← dep_eq, Option.isSome_map]
 
-/-- Hearsight's pile, read on the clock, is `WaitingClock.pileOf`. -/
+/-- Hearsight's pile without the jazz moves, read on the clock, is `WaitingClock.pileOf`. -/
 theorem pile_eq (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (cs : List Waiting.Chord) :
     WaitingClock.pileOf (cl.g : ZMod cl.n) pop (readKey cl k) (cs.map (readChord cl)) =
-      (Pile.pileOf (fun y x => (Waiting.dep cl y x k pop).isSome) cs).map (readChord cl) :=
+      (Pile.pileOf (fun y x => (Waiting.baseDep cl y x k pop).isSome) cs).map (readChord cl) :=
   Pile.pileOf_map _ _ _ (waits_eq cl k pop) cs
+
+/-- **`Waiting.dep` gives a rule exactly when `baseDep` does**: the jazz moves come after, and are no rule. -/
+theorem dep_base (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (r : Waiting.Rule) :
+    Waiting.dep cl y x k pop = some (.base r) ↔ Waiting.baseDep cl y x k pop = some r := by
+  unfold Waiting.dep
+  cases Waiting.baseDep cl y x k pop with
+  | some r0 => simp [Option.orElse]
+  | none =>
+    simp only [Option.map_none, Option.orElse, reduceCtorEq, iff_false]
+    unfold Waiting.jazz
+    split_ifs <;> simp
+
+/-- A jazz move comes from `Waiting.jazz`. -/
+theorem dep_jazz (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (m : Waiting.Move)
+    (hm : ∀ r, m ≠ .base r) (h : Waiting.dep cl y x k pop = some m) : Waiting.jazz cl (y.place - x.place) y x = some m := by
+  unfold Waiting.dep at h
+  cases hb : Waiting.baseDep cl y x k pop with
+  | some r0 => rw [hb] at h; simp [Option.orElse] at h; exact absurd h.symm (hm r0)
+  | none => rw [hb] at h; simpa [Option.orElse] using h
+
+/-- **Each jazz move moves the root by its own places**, on every clock: the passing diminished seventh a tritone
+    (6), the half-step dominant ♭II's −5 or the chromatic half step's 7, the major-third key 4. -/
+theorem jazz_moves (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) :
+    (Waiting.dep cl y x k pop = some .passingDim → Waiting.sameNote cl (y.place - x.place) 6 = true) ∧
+    (Waiting.dep cl y x k pop = some .halfStepDom →
+      Waiting.sameNote cl (y.place - x.place) (-5) = true ∨ Waiting.sameNote cl (y.place - x.place) 7 = true) ∧
+    (Waiting.dep cl y x k pop = some .majorThirdKeys → Waiting.sameNote cl (y.place - x.place) 4 = true) := by
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;>
+  · have hj := dep_jazz cl y x k pop _ (by intro r; exact nofun) h
+    unfold Waiting.jazz at hj
+    split_ifs at hj with h1 h2 h3 <;> simp_all [Waiting.tritone, Waiting.flatTwo, Waiting.chromaticHalfStep,
+      Waiting.majorThird]
+
+/-- The kinds of chord the rules read: a family and one of its sevenths. -/
+def kinds : List (Waiting.Family × Waiting.Seventh) :=
+  [(.maj, .none), (.maj, .dom), (.maj, .maj7), (.min, .none), (.min, .m7), (.dim, .none), (.dim, .half), (.dim, .dim7)]
+
+/-- A kind of chord as a quality of music-conjectures' `Progression` (the other pairs, which `kinds` leaves out, by
+    their family). -/
+def qualOf : Waiting.Family → Waiting.Seventh → Progression.Quality
+  | .maj, .dom => .dom7 | .maj, .maj7 => .maj7 | .min, .m7 => .min7 | .dim, .half => .hdim | .dim, .dim7 => .dim7
+  | .maj, _ => .maj | .min, _ => .min | .dim, _ => .dim
+
+/-- A jazz move as a rule of `JazzRules` (`Waiting.jazz` gives no other move). -/
+def jazzRuleOf : Waiting.Move → ProgressionClock.JazzRule
+  | .passingDim => .passingDiminished | .halfStepDom => .halfStepDominant | .majorThirdKeys => .majorThirdKeys
+  | .base _ => .passingDiminished
+
+/-- **Hearsight's jazz moves are `JazzRules.jazzRel`'s**, on every clock: where the rules of
+    `ProgressionClock.depRel` give none, `jazzRel` names the move `Waiting.jazz` names, for the kinds of chord the
+    rules read (`jazzDep` is `jazzRel` on chords, `d` the root of `y` above the root of `x`). -/
+theorem jazz_eq_jazzRel (cl : Waiting.Clock) (m : Progression.Mode) (ry rx : ZMod cl.n) (y x : Waiting.Chord)
+    (hy : (y.family, y.seventh) ∈ kinds) (hx : (x.family, x.seventh) ∈ kinds)
+    (h : ProgressionClock.depRel (cl.g : ZMod cl.n) true m (iv (cl.g : ZMod cl.n) (y.place - x.place)) ry rx
+      (qualOf y.family y.seventh) (qualOf x.family x.seventh) = none) :
+    ProgressionClock.jazzRel (cl.g : ZMod cl.n) m (iv (cl.g : ZMod cl.n) (y.place - x.place)) ry rx
+      (qualOf y.family y.seventh) (qualOf x.family x.seventh) =
+      (Waiting.jazz cl (y.place - x.place) y x).map jazzRuleOf := by
+  rw [ProgressionClock.jazzRel, h]
+  obtain ⟨py, fy, sy⟩ := y
+  obtain ⟨px, fx, sx⟩ := x
+  simp only [kinds, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hy hx
+  rcases hy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases hx with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ <;>
+    simp [Waiting.jazz, qualOf, sameNote_eq, Progression.Quality.family, Waiting.tritone, Waiting.flatTwo,
+      Waiting.chromaticHalfStep, Waiting.majorThird, Waiting.Chord.dominant, Waiting.Chord.majorLike, jazzRuleOf,
+      apply_ite (Option.map jazzRuleOf)]
 
 /-! ## Carried over: the same in every key -/
 
@@ -178,11 +256,19 @@ theorem readKey_shift (cl : Waiting.Clock) (t : ℤ) (k : Waiting.Key) :
 
 /-- **The rules hold the same in every key**, on every clock: `WaitingClock.onIntervals` read on Hearsight's places
     (Hearsight's own `Waiting.dep_shift`, proved there directly). -/
-theorem dep_shift_of_onIntervals (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (t : ℤ) :
-    Waiting.dep cl (y.shift t) (x.shift t) (k.shift t) pop = Waiting.dep cl y x k pop := by
+theorem baseDep_shift_of_onIntervals (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool)
+    (t : ℤ) : Waiting.baseDep cl (y.shift t) (x.shift t) (k.shift t) pop = Waiting.baseDep cl y x k pop := by
   apply map_ruleOf_inj
   rw [dep_eq, dep_eq, readChord_shift, readChord_shift, readKey_shift]
   exact WaitingClock.onIntervals _ pop _ _ _ _
+
+/-- With the jazz moves too, which read only the distance of the roots. -/
+theorem dep_shift_of_onIntervals (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (t : ℤ) :
+    Waiting.dep cl (y.shift t) (x.shift t) (k.shift t) pop = Waiting.dep cl y x k pop := by
+  rw [Waiting.dep, Waiting.dep, baseDep_shift_of_onIntervals]
+  have e : (y.shift t).place - (x.shift t).place = y.place - x.place := by simp [Waiting.Chord.shift]
+  rw [e]
+  rfl
 
 /-- Moving Hearsight's chords along the chain of fifths, as an action of the integers. -/
 instance : AddAction ℤ Waiting.Chord where
@@ -234,8 +320,9 @@ theorem resolutions_shift (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (t
 /-- **Each rule moves the root by its own number of fifths** (`WaitingClock.ruleMove`: V/X, the diatonic fifth and
     ii → V one, vii°/X five, the tritone substitute and ♭VI → V minus five, …), as places on the clock. -/
 theorem dep_moves (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (r : Waiting.Rule)
-    (h : Waiting.dep cl y x k pop = some r) :
+    (h' : Waiting.dep cl y x k pop = some (.base r)) :
     Waiting.sameNote cl (y.place - x.place) (WaitingClock.ruleMove (ruleOf r)) = true := by
+  have h := (dep_base cl y x k pop r).1 h'
   have hs := WaitingClock.stepsBy (cl.g : ZMod cl.n) pop (readKey cl k) (readChord cl y) (readChord cl x) (ruleOf r)
     (by beta_reduce; rw [← dep_eq, h]; rfl)
   rw [sameNote_eq, decide_eq_true_iff, ← iv_sub]
@@ -244,8 +331,9 @@ theorem dep_moves (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (
 /-- **Settling steps are strong root moves**: but for a prolongation and the pop II → IV, a chord settled by the next
     one is ±1, ±2 or ±5 fifths from it on the clock (12tone's strong moves; `WaitingClock.settles_strong`). -/
 theorem settles_strong (cl : Waiting.Clock) (y x : Waiting.Chord) (k : Waiting.Key) (pop : Bool) (r : Waiting.Rule)
-    (h : Waiting.dep cl y x k pop = some r) (h0 : r ≠ .prolongs) (h1 : r ≠ .twoFour) :
+    (h' : Waiting.dep cl y x k pop = some (.base r)) (h0 : r ≠ .prolongs) (h1 : r ≠ .twoFour) :
     ∃ m ∈ ([1, -1, 2, -2, 5, -5] : List ℤ), Waiting.sameNote cl (y.place - x.place) m = true := by
+  have h := (dep_base cl y x k pop r).1 h'
   have hs := WaitingClock.settles_strong (cl.g : ZMod cl.n) pop (readKey cl k) (readChord cl y) (readChord cl x)
     (ruleOf r) (by rw [← dep_eq, h]; rfl) (by cases r <;> simp_all [ruleOf]) (by cases r <;> simp_all [ruleOf])
   simp only [ProgressionClock.strong, List.contains_iff_mem, List.mem_map] at hs
@@ -271,6 +359,69 @@ def cD : Waiting.Chord := ⟨2, .maj, .none⟩
 def cG : Waiting.Chord := ⟨1, .maj, .none⟩
 def cAm : Waiting.Chord := ⟨3, .min, .none⟩
 
+/-- The chords of the endings. -/
+def endChords : List Waiting.Chord := [cC, cDm7, cG7, cF, cBb, cAb, cD, cG, cAm]
+
+/-- Settling with two relations that agree on a set of chords, from a pile of them, is the same, and leaves a pile of
+    them. -/
+theorem settle_congr {α : Type} (r₁ r₂ : α → α → Bool) (S : List α) (h : ∀ y ∈ S, ∀ x ∈ S, r₁ y x = r₂ y x)
+    (x : α) (hx : x ∈ S) : ∀ st : List α, (∀ y ∈ st, y ∈ S) →
+      Pile.settle r₁ x st = Pile.settle r₂ x st ∧ ∀ y ∈ Pile.settle r₁ x st, y ∈ S
+  | [], _ => ⟨rfl, by simp [Pile.settle]⟩
+  | y :: st, hst => by
+    have hy : y ∈ S := hst y (by simp)
+    have hst' : ∀ z ∈ st, z ∈ S := fun z hz => hst z (by simp [hz])
+    simp only [Pile.settle, h y hy x hx]
+    split
+    · exact settle_congr r₁ r₂ S h x hx st hst'
+    · exact ⟨rfl, hst⟩
+
+/-- **Two relations that agree on the chords read make the same pile.** -/
+theorem pileOf_congr {α : Type} (r₁ r₂ : α → α → Bool) (S : List α) (h : ∀ y ∈ S, ∀ x ∈ S, r₁ y x = r₂ y x)
+    (cs : List α) (hcs : ∀ c ∈ cs, c ∈ S) : Pile.pileOf r₁ cs = Pile.pileOf r₂ cs := by
+  unfold Pile.pileOf
+  suffices e : ∀ (cs st : List α), (∀ c ∈ cs, c ∈ S) → (∀ y ∈ st, y ∈ S) →
+      cs.foldl (Pile.step r₁) st = cs.foldl (Pile.step r₂) st from e cs [] hcs (by simp)
+  intro cs
+  induction cs with
+  | nil => intro _ _ _; rfl
+  | cons c cs ih =>
+    intro st hcs hst
+    have hc : c ∈ S := hcs c (by simp)
+    obtain ⟨e, hsub⟩ := settle_congr r₁ r₂ S h c hc st hst
+    simp only [List.foldl_cons, Pile.step]
+    rw [← e]
+    apply ih
+    · exact fun z hz => hcs z (by simp [hz])
+    · intro z hz
+      simp only [List.mem_cons] at hz
+      rcases hz with rfl | hz
+      · exact hc
+      · exact hsub z hz
+
+/-- Where `y` and `x` are one chord, or no jazz move joins them, Hearsight's relation is that of `baseDep`. -/
+theorem waits_eq_base_of (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) (y x : Waiting.Chord)
+    (h : y = x ∨ Waiting.jazz cl (y.place - x.place) y x = none) :
+    waits cl k pop y x = (Waiting.baseDep cl y x k pop).isSome := by
+  rcases h with rfl | h
+  · have e : Waiting.baseDep cl y y k pop = some .prolongs := by simp [Waiting.baseDep, Waiting.sameNote]
+    simp [waits, Waiting.dep, e, Option.orElse]
+  · simp only [waits, Waiting.dep, h]
+    cases Waiting.baseDep cl y x k pop <;> rfl
+
+/-- **The jazz moves do not touch the endings**: among their chords Hearsight's relation is that of `baseDep`. -/
+theorem ends_agree (cl : Waiting.Clock) (k : Waiting.Key) (pop : Bool) :
+    ∀ y ∈ endChords, ∀ x ∈ endChords, waits cl k pop y x = (Waiting.baseDep cl y x k pop).isSome := by
+  intro y hy x hx
+  apply waits_eq_base_of
+  simp only [endChords, List.mem_cons, List.not_mem_nil, or_false] at hy hx
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first
+    | exact Or.inl rfl
+    | exact Or.inr (by simp [Waiting.jazz, cC, cDm7, cG7, cF, cBb, cAb, cD, cG, cAm, Waiting.Chord.dominant,
+        Waiting.Chord.majorLike])
+
 /-- **The endings, with Hearsight's pile** (`WaitingClock.endingsHold` restated): in C major, ii⁷ V⁷ I closes, and
     with the pop steps the plagal (IV–I), Mixolydian (♭VII–I), Aeolian (♭VI–♭VII–I) and Lydian (II–IV–I) endings;
     the half cadence leaves G waiting and the deceptive one Am and G⁷ (the pile less C, its chords read as notes of
@@ -290,11 +441,11 @@ theorem readKey_C (cl : Waiting.Clock) : readKey cl ⟨0, .major⟩ = ⟨0, .maj
 theorem readChord_C (cl : Waiting.Clock) : readChord cl cC = (⟨0, .major⟩ : WaitingClock.Key cl.n).tonicChord := by
   simp [readChord, cC, famOf, sevOf, iv_zero, WaitingClock.Key.tonicChord, WaitingClock.Mode.tonicFamily]
 
-theorem pileC_map (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) :
+theorem pileC_map (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) (hcs : ∀ c ∈ cs, c ∈ endChords) :
     (pileC cl pop cs).map (readChord cl) =
       WaitingClock.pileOf (cl.g : ZMod cl.n) pop ⟨0, .major⟩ (cs.map (readChord cl)) := by
-  rw [pileC, waiting_pile_eq, ← readKey_C, pile_eq]
-  rfl
+  rw [pileC, waiting_pile_eq, pileOf_congr _ (fun y x => (Waiting.baseDep cl y x ⟨0, .major⟩ pop).isSome) endChords
+    (ends_agree cl _ pop) cs hcs, ← readKey_C, pile_eq]
 
 /-- The chord just read is on top of the pile. -/
 theorem pileC_head (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) (x : Waiting.Chord) :
@@ -304,10 +455,10 @@ theorem pileC_head (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) (
 
 /-- A progression ending on C closes with Hearsight's pile exactly when its chords, read on the clock, close with
     `WaitingClock`'s. -/
-theorem closes_iff (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) :
+theorem closes_iff (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) (hcs : ∀ c ∈ cs ++ [cC], c ∈ endChords) :
     pileC cl pop (cs ++ [cC]) = [cC] ↔
       WaitingClock.Closes (cl.g : ZMod cl.n) pop ⟨0, .major⟩ ((cs ++ [cC]).map (readChord cl)) := by
-  rw [WaitingClock.Closes, ← pileC_map, ← readChord_C]
+  rw [WaitingClock.Closes, ← pileC_map cl pop _ hcs, ← readChord_C]
   constructor
   · intro h; rw [h]; rfl
   · intro h
@@ -319,22 +470,22 @@ theorem closes_iff (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) :
     simp only [List.head?_cons, Option.some.injEq] at hh
     rw [hh]
 
-theorem leftOpen_eq (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) :
+theorem leftOpen_eq (cl : Waiting.Clock) (pop : Bool) (cs : List Waiting.Chord) (hcs : ∀ c ∈ cs, c ∈ endChords) :
     WaitingClock.leftOpen (cl.g : ZMod cl.n) pop ⟨0, .major⟩ (cs.map (readChord cl)) =
       ((pileC cl pop cs).map (readChord cl)).filter (· ≠ readChord cl cC) := by
-  rw [WaitingClock.leftOpen, ← pileC_map, readChord_C]
+  rw [WaitingClock.leftOpen, ← pileC_map cl pop _ hcs, readChord_C]
 
 /-- **Hearsight's endings are `WaitingClock`'s**, on every clock. -/
 theorem endingsHold_iff (cl : Waiting.Clock) :
     endingsHold cl ↔ WaitingClock.endingsHold (cl.g : ZMod cl.n) := by
-  have c1 := closes_iff cl false [cC, cDm7, cG7]
-  have c2 := closes_iff cl true [cC, cF]
-  have c3 := closes_iff cl true [cC, cF, cBb]
-  have c4 := closes_iff cl true [cC, cAb, cBb]
-  have c5 := closes_iff cl true [cC, cD, cF]
-  have c6 := closes_iff cl false [cC, cF]
-  have l1 := leftOpen_eq cl true [cC, cF, cG]
-  have l2 := leftOpen_eq cl true [cC, cG7, cAm]
+  have c1 := closes_iff cl false [cC, cDm7, cG7] (by decide)
+  have c2 := closes_iff cl true [cC, cF] (by decide)
+  have c3 := closes_iff cl true [cC, cF, cBb] (by decide)
+  have c4 := closes_iff cl true [cC, cAb, cBb] (by decide)
+  have c5 := closes_iff cl true [cC, cD, cF] (by decide)
+  have c6 := closes_iff cl false [cC, cF] (by decide)
+  have l1 := leftOpen_eq cl true [cC, cF, cG] (by decide)
+  have l2 := leftOpen_eq cl true [cC, cG7, cAm] (by decide)
   simp only [List.cons_append, List.nil_append] at c1 c2 c3 c4 c5 c6
   rw [endingsHold, ne_eq, c1, c2, c3, c4, c5, c6, ← l1, ← l2]
   exact Iff.rfl

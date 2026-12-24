@@ -40,7 +40,7 @@ import numpy.typing as npt
 
 from hearsight.pitch import (CHORDS, LETTERS, MAJOR_THIRD, NATURAL, Interval, PitchClass, ScaleName, between, interval,
                             is_minor, semitones, up)
-from hearsight.theory import NoteRole, degree_in, note_role
+from hearsight.theory import NoteRole, chord_degree, degree_in, note_role
 
 MAJOR: ScaleName = "major"
 MINOR: ScaleName = "minor"   # natural minor, Aeolian
@@ -315,6 +315,13 @@ def spell(notes: Collection[PitchClass], flats: bool, sharp_names: list[str], fl
         elif pc not in signature:
             names[pc] = degree_name(pc, base, degrees[between(tonic, pc)]) or names[pc]
     return names
+
+
+def root_names(root: PitchClass, quality: str, tonic: PitchClass, scale: Collection[PitchClass], names: list[str]) -> list[str]:
+    """The key's `names` for a chord on `root`: its root on the letter of the chord's degree (theory.chord_degree), in C D♭7
+    (♭II7) but C♯° (♯i°); the key's name where the letter would need C♭, F♭, E♯, B♯ or a double sign (`degree_name`)."""
+    number = chord_degree(root, quality, tonic, scale)[1]
+    return [degree_name(root, names[tonic], number) or name if pc == root else name for pc, name in enumerate(names)]
 
 
 def degree_name(pc: PitchClass, base_name: str, degree: int) -> str | None:

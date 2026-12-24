@@ -9,7 +9,7 @@ http://localhost:8767 (hearsight/webui/home.html) leads to:
     with no GPU at all. The test songs have one more version, their test reference: the notes, beats,
     chords, key and loop shapes the scores read, played with the recording (study_report.py --test);
   - the guides (its menu's Guides: /docs/start.html, the first tab of the journey, with notes.html, chords.html,
-    loops.html, keys.html, moves.html, change.html, shapes.html, otherkeys.html, chains.html and the page of proofs,
+    loops.html, keys.html, moves.html, change.html, shapes.html, otherkeys.html, blues.html, jazz.html, chains.html and the page of proofs,
     proofs.html, text only; the sketchpad, sketch.html, and layouts.html in their Tools menu; theory.html, the old first page, sends its addresses
     on), served at their repository paths from a list of files, with the on-screen Exquis beside the text showing each chord played (docs/guide_exquis.js,
     the live page's own component). A guide served here is marked as inside the app: its <html lang="en" class="guide"> tag
@@ -99,7 +99,7 @@ KINDS = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 # music theory they read (theory.js, util.js) and the copy of Lit their import map names (vendor/lit-core.min.js,
 # with smplr's, vendor/smplr.min.js, which the player imports for its trial; the design tokens they link, tokens.css;
 # docs/guide_theory.js). A list: nothing else of the repository
-GUIDE = re.compile(r"^/docs/([a-z0-9_]+\.html|guide\.css|guide_site\.js|guide_sound\.js|guide_exquis\.js|guide_theory\.js|sketch_music\.js|theory_pages\.(?:css|js)|move_counts\.js"
+GUIDE = re.compile(r"^/docs/([a-z0-9_]+\.html|guide\.css|guide_site\.js|guide_sound\.js|guide_exquis\.js|guide_theory\.js|next_counts\.js|sketch_music\.js|theory_pages\.(?:css|js)|move_counts\.js"
                    r"|sounds/[a-z0-9_]+\.js)$")
 GUIDE_EXQUIS = {f"/hearsight/webui/{name}": WEBUI / name for name in SHARED}
 # A guide page served by the app is marked so (docs/guide.css shows the app's menu then): its <html> tag, once

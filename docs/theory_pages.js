@@ -1,5 +1,5 @@
 /* What the pages of the guides share (docs/start.html, notes.html, chords.html, loops.html, keys.html, change.html,
-   shapes.html, otherkeys.html, chains.html, the sketchpad sketch.html and the scale network scales.html): the light / dark button, the Sound menu, the folds a link opens and
+   shapes.html, otherkeys.html, blues.html, jazz.html, chains.html, the sketchpad sketch.html and the scale network scales.html): the light / dark button, the Sound menu, the folds a link opens and
    the contents' highlight, then, once the music theory has loaded, the key chosen in the bar at the top and what the
    figures of several pages use. One copy, so that no page keeps its own (each page's own figures are in its own
    script).
@@ -11,7 +11,8 @@
      flips), board (the taps and the light of the playable Tonnetz), numeralIn, numeral, gridNote (a note of the
      Tonnetz drawn round a root), noteMoves (what the notes do from one chord to another), moveStart (the chord a
      figure of moves starts from), isHome and homeMarks (the key's home chord kept in sight on every drawing of
-     chords), loopLines (the two lines under a loop: Tagg's positions, the shape and where it arrives);
+     chords), shapeGrid (a chord of any shape drawn on the grid round the key's home note: docs/shapes.html, jazz.html,
+     blues.html), sketchLink (a figure's "Open in Sketchpad"), loopLines (the two lines under a loop: Tagg's positions, the shape and where it arrives);
    - the clock of the twelve notes, drawn once and lit (clock: docs/notes.html, chords.html, shapes.html);
    - the sound: sound(chord, key) (docs/guide_sound.js, shown on the on-screen Exquis, docs/guide_exquis.js), a note
      alone (soundNote),
@@ -86,7 +87,10 @@ GuideTheory.run(function () {
   const shaped = (c) => typeof c.shape === "string";
   const nameIn = (spelling, c) => (shaped(c) ? Theory.shapeName([c.root, c.shape], spelling)
     : spelling[c.root] + (c.dim7 ? "°7" : c.aug ? "+" : c.dim ? "°" : c.min ? "m" : ""));
-  const name = (c) => nameIn(names, c);
+  // A chord's name in the key `k` (Theory.key), its root on the letter of its degree (Theory.chordNames): C♯°7, not D♭°7, in C
+  const qualityOf = (c) => (shaped(c) ? c.shape : c.dim7 ? "dim7" : Theory.TABLES.quality[kindOf(c)]);
+  const nameInKey = (k, c) => nameIn(Theory.chordNames([c.root, qualityOf(c)], k.tonic, k.scale, k.names), c);
+  const name = (c) => nameInKey(playKey(), c);
   const key = (c) => (shaped(c) ? c.root + ":" + c.shape : c.root + (c.dim7 ? "s" : c.aug ? "a" : c.dim ? "d" : c.min ? "m" : "M"));
   const tones = (c) => (shaped(c) ? Theory.shapeNotes([c.root, c.shape]) : c.dim7 ? Theory.octaNotes([c.root, "dim7"]) : Theory.chordNotes(c.root, kindOf(c)));
   const flipOf = (letter) => (c) => chord(...Theory.flip(c.root, kindOf(c), letter));
@@ -118,23 +122,15 @@ GuideTheory.run(function () {
   // Unified Tonnetz sounding (shared by theory_pages.js, tonnetz.html and sketch.html):
   //   tonnetzNoteMidi(pc)                   single pitch in the home octave (G3..F♯4, MIDI 55..66)
   //   tonnetzChordMidis(root, pcs)          bass at C2..B2 (36..47) + upper tones in G3..F♯4
-  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right/up climbs octaves)
-  //   tonnetzTriMidis(tonic, offsets, ...)  unwrapped triad shifted by whole octaves (N) only to stay inside [low, high]
+  //   tonnetzMidi(tonic, offset)            unwrapped pitch on the Tonnetz (every step right or up is higher, no octave fold)
   const TONNETZ_BASS = 36, TONNETZ_UPPER = 55, TONNETZ_FROM = 7;
   const tonnetzNoteMidi = (pc) => TONNETZ_UPPER + between(TONNETZ_FROM, pc);
   const tonnetzChordMidis = (root, pcs) => [TONNETZ_BASS + root, ...pcs.map(tonnetzNoteMidi)];
   const tonnetzMidi = (tonic, offset = 0) => tonnetzNoteMidi(tonic) + offset;
-  function tonnetzTriMidis(tonic, offsets, low = 36, high = 72) {
-    const raw = offsets.map((d) => tonnetzMidi(tonic, d));
-    let shift = 0;
-    while (raw[0] + shift < low) shift += N;
-    while (raw[0] + shift > high) shift -= N;
-    return raw.map((m) => m + shift);
-  }
   function sound(c, k, seconds = 1.1) {
     const notes = tonnetzChordMidis(c.root, tones(c)), inside = pads.for(c, k);
     const onsets = GuideSound.strike(notes, seconds);
-    GuideExquis.show({ name: nameIn(inside.names, c), root: c.root, pcs: tones(c), notes }, inside, { onsets });
+    GuideExquis.show({ name: nameInKey(inside, c), root: c.root, pcs: tones(c), notes }, inside, { onsets });
   }
   // One note alone (the clocks of docs/notes.html), struck at its one pitch among the chords' notes (G3 to F♯4) and
   // shown on the on-screen Exquis as a chord of that one note, in the key `k` (none: the key the pads show). Pure with
@@ -181,7 +177,8 @@ GuideTheory.run(function () {
 
   // What the figures play: one sequence of chords at a time on a page, never together with "Play the loop" (loops.html).
   // steps: [{chord, key, ...}], one a beat, round and round or once (key: the figure's, for the on-screen Exquis;
-  // none: the key the pads already show); show(step) lights what sounds, done() clears it.
+  // none: the key the pads already show; `play`: a step's own sound in place of the chord's, as Jazz's guide tones);
+  // show(step) lights what sounds, done() clears it.
   let extra = null;
   function stopExtra() {
     if (!extra) return;
@@ -201,7 +198,7 @@ GuideTheory.run(function () {
         i = 0;
       }
       show(steps[i]);   // lit first, so that what is lit is what sounds
-      sound(steps[i].chord, steps[i].key, ms / 1000);
+      if (steps[i].play) steps[i].play(); else sound(steps[i].chord, steps[i].key, ms / 1000);
       i += 1;
     };
     extra = { timer: setInterval(tick, ms), done };
@@ -219,19 +216,20 @@ GuideTheory.run(function () {
   // each, the pairing that moves least in all (the first in order on a tie: C to F, E to F and G to A), how far and
   // which way (Theory.voiceLeading, triads.voice_leading: the steps add up to the half steps, checked); the half steps
   // in all; and the words "keeps C and G, the root and the fifth; E moves down a half step to E♭: 1 half step in all".
-  // Pure: run in Node with moveFigure.
+  // A note that goes is named as the first chord writes it, a note that comes as the second does (Theory.triadNames): from
+  // C to E, G up a half step to G♯. Pure: run in Node with moveFigure.
   function noteMoves(a, b, names) {
     // the words in the page's language (Util.t); none where Node runs this function alone: the English
     const t = typeof Util === "object" ? Util.t : (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
     const notes = Theory.chordNotes(...a), kept = Theory.held(a, b), total = Theory.halfSteps(a, b);
     const list = (xs) => (xs.length < 2 ? xs.join("") : t("{a} and {b}", { a: xs.slice(0, -1).join(", "), b: xs[xs.length - 1] }));
-    const moves = Theory.voiceLeading(a, b);
+    const moves = Theory.voiceLeading(a, b), own = Theory.triadNames(a, names), its = Theory.triadNames(b, names);
     const role = ["root", "third", "fifth"], how = (n) => (n === 1 ? t("a half step") : n === 2 ? t("a whole step") : t("{n} half steps", { n }));
     const the = { root: t("the root"), third: t("the third"), fifth: t("the fifth") };
-    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => names[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
+    const keeps = kept.length ? t("keeps {notes}, {roles}", { notes: list(kept.map((p) => own[p])), roles: list(kept.map((p) => the[role[notes.indexOf(p)]])) })
       : t("keeps no note");
     const went = moves.map((m, i) => {
-      const v = { from: names[m.from], how: how(m.steps), to: names[m.to] };
+      const v = { from: own[m.from], how: how(m.steps), to: its[m.to] };
       if (i) return m.up ? t("{from} up {how} to {to}", v) : t("{from} down {how} to {to}", v);
       return m.up ? t("{from} moves up {how} to {to}", v) : t("{from} moves down {how} to {to}", v);
     });
@@ -353,10 +351,11 @@ GuideTheory.run(function () {
       left: tri.cs[0].pc, at: tri.cs.map((c) => c.at), tri } : null;
   }
   // The chord of the parts touched: every note once, in the order touched, named from the left note of the first
-  function tzBuilt(items, names) {
+  function tzBuilt(items, k) {
     const notes = [...new Set(items.flatMap((h) => h.notes))], tonic = items[0].left, b = Theory.builtChord(tonic, notes);
-    const name = b ? Theory.shapeName(b.chord, names) + (b.bass === null ? "" : "/" + names[b.bass])
-      : notes.map((p) => names[p]).join(" ");
+    const spelled = b ? Theory.chordNames(b.chord, k.tonic, k.scale, k.names) : k.names;
+    const name = b ? Theory.shapeName(b.chord, spelled) + (b.bass === null ? "" : "/" + spelled[b.bass])
+      : notes.map((p) => spelled[p]).join(" ");
     return { tonic, notes, items, chord: b, name };
   }
   // The parts kept under a menu choice that wants a named chord ("sevenths", "extensions"): the longest start of
@@ -370,17 +369,21 @@ GuideTheory.run(function () {
     return [];
   }
   // Sound: a built chord, its root low (the tonic's when its name is on another root) and every note at its one pitch
-  // between G3 and F♯4, as `sound` plays a triad; shown on the on-screen Exquis with its name
+  // between G3 and F♯4, as `sound` plays a triad; shown on the on-screen Exquis with its name. A lone note is played
+  // alone, unless a chord names it: a chord's one guide tone (Jazz, G of C) keeps its root under it. On a drawing that
+  // sounds what it shows, the notes are its own (b.midis, set by the `voice` given to onBuilt)
   function soundBuilt(b, k) {
-    if (b.notes.length === 1) { soundNote(b.notes[0], k); return; }
+    if (b.notes.length === 1 && !b.chord && !b.midis) { soundNote(b.notes[0], k); return; }
     const root = b.chord && b.chord.bass === null ? b.chord.chord[0] : b.tonic;
-    const notes = tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
+    const notes = b.midis || tonnetzChordMidis(root, b.notes), inside = pads.for({ root, min: false }, k);
     const onsets = GuideSound.strike(notes, 1.1);
     GuideExquis.show({ name: b.name, root, pcs: b.notes, notes }, inside, { onsets });
   }
-  // The drawings' own use of a chord built on them (onBuilt(svg, f)): f(b) in place of playing it
-  const builtBy = new WeakMap(), touched = new WeakSet();
-  const onBuilt = (svg, f) => { builtBy.set(svg, f); };
+  // The drawings' own use of a chord built on them (onBuilt(svg, f, voice)): f(b) in place of playing it; `voice(b, at)`,
+  // where a drawing's places are pitches: the MIDI notes of what is built, from the points touched (the drawing's units),
+  // each note's first. A triangle's own tap is given to it too, for the button that plays it again
+  const builtBy = new WeakMap(), voiced = new WeakMap(), touched = new WeakSet();
+  const onBuilt = (svg, f, voice) => { builtBy.set(svg, f); if (voice) voiced.set(svg, voice); };
   // Every flat Tonnetz of the page takes the touch, from its first press (the drawings are made by the pages' own
   // scripts, some after a key or a choice)
   // scripts, some after a key or a choice), and each is marked as soon as it is drawn, so that a finger's first press
@@ -474,7 +477,7 @@ GuideTheory.run(function () {
       if (items.length > 1) draw(label());
     }
     // the name shown while sweeping: the chord that a release would play now
-    function label() { const kept = tzNamed(items, mode); return kept.length ? tzBuilt(kept, names).name : ""; }
+    function label() { const kept = tzNamed(items, mode); return kept.length ? tzBuilt(kept, playKey()).name : ""; }
     // A note drawn on the drawing (an element with data-pc) under the point, as the corner it stands on: the whole
     // drawn circle is the note's, a finger's tap on its edge too; null when none is there
     function tzDrawnNote(x, y) {
@@ -513,7 +516,12 @@ GuideTheory.run(function () {
       const kept = got.length > 1 ? tzNamed(got, mode) : got;
       if (!kept.length) { clear(); return; }
       items = kept;
-      const b = tzBuilt(kept, names);
+      const b = tzBuilt(kept, playKey()), voice = voiced.get(svg);
+      if (voice) {
+        const first = new Map();
+        for (const h of kept) h.notes.forEach((pc, i) => { if (!first.has(pc)) first.set(pc, toSvg(h.at[i])); });
+        b.midis = voice(b, [...first.values()]);
+      }
       draw(b.name);
       say(b.name, () => soundBuilt(b));
       const own = builtBy.get(svg);
@@ -526,8 +534,11 @@ GuideTheory.run(function () {
       if (e.isTrusted && performance.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; }
       else if (e.target.closest && e.target.closest(".tr")) {
         layer.replaceChildren();
-        const c = tzChord(e.target.closest(".tr"));
-        if (c) say(name(c), () => sound(c));
+        const tr = e.target.closest(".tr"), c = tzChord(tr), voice = voiced.get(svg);
+        // its corners as drawn, read now: the page may draw it again on this tap
+        const at = voice && (tr.getAttribute("points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+        const midis = voice && voice({ notes: tones(c), chord: null }, at);
+        if (c) say(name(c), midis ? () => soundBuilt({ notes: tones(c), chord: null, tonic: c.root, name: name(c), midis }) : () => sound(c));
       }
     }, true);
     // mouse and pen: the sweep starts at once
@@ -662,6 +673,22 @@ GuideTheory.run(function () {
       arrives: shape ? (at.length ? t("arrives on {chords}", { chords: at.reduce((x, y) => t("{a} and {b}", { a: x, b: y })) }) : t("keeps moving")) : null };
   }
 
+  // Tagg's line (Theory.positionsLine: "C home · Am outgoing · F medial · G incoming", or a shuttle's name) in the
+  // page's language
+  const POSITION_WORDS = { home: GuideSite.t("home"), outgoing: GuideSite.t("outgoing"), medial: GuideSite.t("medial"),
+    incoming: GuideSite.t("incoming"), and: GuideSite.t("and") };
+  const SHUTTLE_WORDS = { phrygian: GuideSite.t("phrygian"), supertonic: GuideSite.t("supertonic"), mediantal: GuideSite.t("mediantal"),
+    plagal: GuideSite.t("plagal"), quintal: GuideSite.t("quintal"), submediantal: GuideSite.t("submediantal"),
+    aeolian: GuideSite.t("aeolian"), subtonic: GuideSite.t("subtonic") };
+  const positionsWord = (s) => {
+    if (!s) return s;
+    const m = /^(.+) home ↔ (.+): (?:(an?) (\w+) shuttle|a shuttle with no type name)$/.exec(s);
+    if (!m) return s.replace(/\b(home|outgoing|medial|incoming|and)\b/g, (w) => POSITION_WORDS[w]);
+    const v = { home: m[1], other: m[2], kind: SHUTTLE_WORDS[m[4]] || m[4] };
+    return !m[3] ? GuideSite.t("{home} home ↔ {other}: a shuttle with no type name", v)
+      : m[3] === "an" ? GuideSite.t("{home} home ↔ {other}: an {kind} shuttle", v) : GuideSite.t("{home} home ↔ {other}: a {kind} shuttle", v);
+  };
+
   // A clock of the twelve notes (docs/notes.html, chords.html, shapes.html): C at the top, round by half steps or, with `fifths`,
   // round by fifths (each note a fifth above the one before), drawn once into `svg` and never moved: the ring, a
   // triangle joining a chord's notes, and each note a button (data-pc) that calls onTap(pc). Returns paint(names,
@@ -741,6 +768,113 @@ GuideTheory.run(function () {
     after.parentNode.insertBefore(marks, after.nextSibling);
   }
 
+  // ---- a chord of any shape drawn on the grid round the key's home note (docs/shapes.html, jazz.html, blues.html: g.shapeGrid)
+  const shapeGrid = (function () {
+    const SH = Theory.TABLES.shapeTables;
+    // The patch of the grid: [half edges across, rows up], the key's home note at [0, 0]; it holds every shape on every
+    // root (checked): the same grid whatever chord is chosen
+    const SH_BOX = { left: -6, right: 6, bottom: -3, top: 3 };
+    const W = 54, H = 47, M = 16;
+    const asGrid = (p) => [p[0] - p[1], p[0] + p[1]];   // a pad (up-right, up-left) as [half edges across, rows up]
+    const keyOf = (ps) => ps.map((a) => a.join(",")).sort().join(" ");
+    const inBox = (p) => p[0] >= SH_BOX.left && p[0] <= SH_BOX.right && p[1] >= SH_BOX.bottom && p[1] <= SH_BOX.top;
+    const size = (n) => (n === 1 ? "½" : n % 2 ? `${(n - 1) / 2}½` : `${n / 2}`);   // half steps as steps: ½, 1, 1½
+    // A chord for the shared sound: its root, shape and whether minor or diminished (theory.kind of the shape)
+    const chordObj = (c) => { const k = SH.kind[c[1]]; return { root: c[0], shape: c[1], min: k === "min", dim: k === "dim" }; };
+    // The grid of the key: its triangles (major up, minor down) and its notes, by gridNote
+    function gridPatch(tonic) {
+      const tris = [], notes = [], b = SH_BOX;
+      for (let y = b.bottom; y < b.top; y++) for (let x = b.left; x + 2 <= b.right; x++) {
+        const up = (x - y) % 2 === 0;
+        tris.push({ root: gridNote(tonic, up ? [x, y] : [x, y + 1]), min: !up,
+          corners: up ? [[x, y], [x + 1, y + 1], [x + 2, y]] : [[x, y + 1], [x + 1, y], [x + 2, y + 1]] });
+      }
+      for (let y = b.bottom; y <= b.top; y++) for (let x = b.left; x <= b.right; x++) if ((x - y) % 2 === 0) notes.push({ pc: gridNote(tonic, [x, y]), at: [x, y] });
+      return { box: b, tris, notes };
+    }
+    // Where the chord c ([root, shape]) is drawn on the key's grid: the copy of its root, with its whole drawing
+    // (Theory.footprint) on the patch, nearest the place `prefer` (rows weigh as the drawing's height), the first from
+    // the top left on a tie. Its notes [{pc, at, root, ringed}], the triangles inside it and its other sides
+    // (Theory.shapeTriangles, shapeLines, ringed), as places on the grid
+    function place(c, tonic, prefer) {
+      const offs = Theory.footprint(c[1]).map(asGrid);
+      let at = null, best = Infinity;
+      for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+        if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== c[0] || !offs.every((o) => inBox([x + o[0], y + o[1]]))) continue;
+        const d = (x - prefer[0]) ** 2 + 3 * (y - prefer[1]) ** 2;
+        if (d < best) { best = d; at = [x, y]; }
+      }
+      const move = (p) => { const q = asGrid(p); return [at[0] + q[0], at[1] + q[1]]; };
+      const ring = new Set(Theory.ringed(c[1]).map((p) => move(p).join(",")));
+      return { at, notes: Theory.footprint(c[1]).map((p, i) => ({ pc: Theory.shapeNotes(c)[i], at: move(p), root: i === 0, ringed: ring.has(move(p).join(",")) })),
+        tris: Theory.shapeTriangles(c[1]).map((t) => ({ key: keyOf(Theory.triangleCorners(t).map(move)), triad: [Theory.up(c[0], t.triad[0]), t.triad[1]] })),
+        lines: Theory.shapeLines(c[1]).map(([p, q]) => [move(p), move(q)]) };
+    }
+    const CENTRE = [0, 0];
+    // The copy of the note `pc` on the patch nearest the place `from` (a chord's root), rows weighing as in place; the
+    // first from the top left on a tie
+    function nearNote(pc, tonic, from) {
+      let at = null, best = Infinity;
+      for (let y = SH_BOX.top; y >= SH_BOX.bottom; y--) for (let x = SH_BOX.left; x <= SH_BOX.right; x++) {
+        if ((x - y) % 2 !== 0 || gridNote(tonic, [x, y]) !== pc) continue;
+        const d = (x - from[0]) ** 2 + 3 * (y - from[1]) ** 2;
+        if (d < best) { best = d; at = [x, y]; }
+      }
+      return at;
+    }
+    const px = (a) => M + (a[0] - SH_BOX.left) * W / 2, py = (a) => M + (SH_BOX.top - a[1]) * H;
+    // The grid drawn: every triangle and note; `lit`: drawings [{foot, cls}] painted over it (cls "on" the chord, "to"
+    // another, "past" one gone by), with arrows [[from, to]] and numbers [[at, text]]
+    function drawGrid(svgEl, patch, lit, arrows = [], marks = [], title = "") {
+      const width = 2 * M + (SH_BOX.right - SH_BOX.left) * W / 2, height = 2 * M + (SH_BOX.top - SH_BOX.bottom) * H;
+      svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const filled = new Map(), notes = new Map();
+      const first = (cls) => cls === "on" || cls === "snd";   // over the others (snd, sounding, drawn last, over on)
+      for (const { foot, cls } of lit) {
+        for (const t of foot.tris) if (!filled.has(t.key) || first(cls)) filled.set(t.key, cls);
+        for (const n of foot.notes) if (!notes.has(n.at.join(",")) || first(cls)) notes.set(n.at.join(","), { cls, n });
+      }
+      let tris = "", lines = "", dots = "", heads = "";
+      patch.tris.forEach((t, k) => {
+        const key = keyOf(t.corners), cls = filled.has(key) ? ` fp ${filled.get(key)}` : "";
+        tris += `<polygon points="${t.corners.map((a) => px(a) + "," + py(a)).join(" ")}" class="tr${t.min ? " min" : ""}${cls}" ` +
+          `data-k="${k}" data-chord="${t.root}${t.min ? "m" : "M"}"/>`;
+      });
+      for (const { foot, cls } of lit) for (const [p, q] of foot.lines)
+        lines += `<line x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}" class="sh-line ${cls}"/>`;
+      for (const [a, b] of arrows) {
+        const x1 = px(a), y1 = py(a), x2 = px(b), y2 = py(b), len = Math.hypot(x2 - x1, y2 - y1) || 1, r = 13;
+        heads += `<line x1="${Math.round(x1 + (x2 - x1) * r / len)}" y1="${Math.round(y1 + (y2 - y1) * r / len)}" x2="${Math.round(x2 - (x2 - x1) * (r + 3) / len)}" ` +
+          `y2="${Math.round(y2 - (y2 - y1) * (r + 3) / len)}" class="mv-arrow" marker-end="url(#${svgEl.id}-ah)"/>`;
+      }
+      for (const n of patch.notes) {
+        const k = n.at.join(","), on = notes.get(k), cls = on ? ` in ${on.cls}${on.n.root ? " root" : ""}${on.n.ringed ? " ringed" : ""}` : "";
+        dots += `<g class="nd${cls}" data-pc="${n.pc}" data-at="${k}" role="button" tabindex="0" aria-label="${names[n.pc]}"><circle cx="${px(n.at)}" cy="${py(n.at)}" r="12"/>` +
+          `<text x="${px(n.at)}" y="${py(n.at)}" text-anchor="middle" dominant-baseline="central" class="ns">${names[n.pc]}</text></g>`;
+      }
+      const nums = marks.map(([a, t]) => `<text x="${px(a) - 13}" y="${py(a) - 13}" text-anchor="middle" dominant-baseline="central" class="sh-num">${t}</text>`).join("");
+      svgEl.innerHTML = `<title>${Util.esc(title)}</title><defs><marker id="${svgEl.id}-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">` +
+        `<path d="M0 0L10 5L0 10z" class="mv-head"/></marker></defs><g>${tris}</g><g>${lines}</g><g class="mv-arrows">${heads}</g><g class="mv-dots">${dots}</g><g>${nums}</g>`;
+      homeMarks(svgEl);
+    }
+    // The arrows of the voices that move from one drawing to the next: each from the note's place in the first to the
+    // place of the note it goes to in the second
+    const voiceArrows = (from, to, moves) => moves.map((m) => [from.notes.find((n) => n.pc === m.from).at, to.notes.find((n) => n.pc === m.to).at]);
+    const voicesText = (moves, nm, to = nm) => moves.map((m) => `${nm[m.from]}→${to[m.to]} ${m.up ? "↑" : "↓"}${size(m.steps)}`).join(", ");
+    return { SH, SH_BOX, chordObj, gridPatch, place, CENTRE, nearNote, drawGrid, voiceArrows, voicesText, size };
+  })();
+
+  // The "Open in Sketchpad" link `id` of a figure: its href the loop as docs/sketch.html reads it (?loop=C major: C Am
+  // F G*2), hidden for a loop the sketchpad cannot take. `chords`: [root, shape] or [root, shape, bars], bars 1/2, 1 or
+  // 2; in letters and English whatever the page's language and its note names
+  const SKETCH_MAX = 24;   // docs/sketch_music.js's MAX
+  function sketchLink(id, chords) {
+    const el = document.getElementById(id), en = Theory.key(tonic, minor ? "minor" : "major").names;
+    el.hidden = chords.length < 2 || chords.length > SKETCH_MAX;
+    el.href = "sketch.html?loop=" + encodeURIComponent(`${en[tonic]} ${minor ? "minor" : "major"}: ` +
+      chords.map(([root, shape, bars = 1]) => Theory.shapeName([root, shape], en) + (bars === 1 ? "" : bars === 0.5 ? "*1/2" : `*${bars}`)).join(" "));
+  }
+
   // A new key: the names and the pads, then each page's figures (g.onKey)
   const keyed = [], beforePlay = [];
   function keyChanged() {
@@ -761,9 +895,10 @@ GuideTheory.run(function () {
   setKey();
   TheoryPages.start({
     N, up, between, kindOf, chord, nameIn, name, key, tones, FLIPS, chain, sound, soundNote, clock,
-    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi, tonnetzTriMidis,
+    tonnetzNoteMidi, tonnetzChordMidis, tonnetzMidi,
     modeKey, ownKey, numeralIn, numeral, playKey, stopExtra, playSeq, gridNote, noteMoves, moveStart,
-    isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, get names() { return names; }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
+    isHome, homeMarks, board, onBuilt, soundBuilt, tzBuilt, loopLines, positionsWord, shapeGrid, sketchLink, get names() { return names; },
+    get dimNames() { const k = playKey(); return k.names.map((_, r) => Theory.chordNames([r, "dim7"], k.tonic, k.scale, k.names)[r]); }, get tonic() { return tonic; }, get minor() { return minor; }, get extra() { return extra; },
     onKey: (f) => { keyed.push(f); }, beforePlay: (f) => { beforePlay.push(f); },
   });
 });

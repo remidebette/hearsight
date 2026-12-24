@@ -1,7 +1,7 @@
 # Hearsight: plan, status and measurements
 
 Hearsight is a set of tools to learn music composition, grounded in listening and shown visually,
-centred on neo-Riemannian theory and the Tonnetz on a hexagonal layout (README, CLAUDE.md "What
+where the key gives the reasons and the Tonnetz, on a hexagonal layout, is the picture to remember (README, CLAUDE.md "What
 Hearsight is for"). Its listen tool, **Transcriptor**, analyses whatever plays on the PC live and shows
 notes, chord, key and scale, mapped onto the Exquis layout so it can be replayed quickly. The guides,
 the spec and the Exquis link grew out of it.
@@ -17,7 +17,7 @@ what comes next.
 |---|---|---|
 | Guides (the journey of tabs, the chord moves and pad layouts guides) | Large, checked on text, numbers and pictures; first figures heard by the user (keys 1 and 2, chains' tour), the rest not yet listened to; the user's notes on the theory guide to do; the public site (entry 33) arriving with PR 16 | Rework the theory guide around its figures; the by-ear tests |
 | Tonnetz game | `docs/tonnetz.html` (the Tonnetz tab, marked beta): Chapters 1 and 2, Just play, three difficulties, installable and offline (PWA); not yet heard as a whole | Review (spaced repetition), Train my ear, Chapter 3 (chord moves) |
-| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): sections A–D, deep-links from `loops`/`moves`/`keys`/`change`, MIDI in/out (`.mid`), voice-leading and Held/Pulse/Comp playback; not yet heard | 1. By-ear pass (Voice-led, Held/Pulse/Comp, MIDI in/out); 2. Rich progression feedback & intention-based next-chord suggestions (`keypath`, `waiting`, `harmony_tree`, `modes`, `moves`, `triads`: resolve, keep moving, darken/borrow, brighten, modulate/pivot, surprise) with 1-click Hear/Keep; 3. Unified Tonnetz **sounding** (pitch mapping/voicing, leaving UI/UX free per page) across `tonnetz.html`, `sketch.html`, and `theory_pages.js`; each playable Tonnetz UI should show at least a compact region around the root (one octave below via minor thirds, one octave above via major thirds) instead of plunging 2 octaves down to the left (to check against the Exquis's 61-pad layout) |
+| Composing | The sketchpad (`docs/sketch.html`, top-level tab, marked beta; `docs/sketch_music.js`): loops of up to 24 chords, from an empty start too, in sections A–H, opened from eight tabs, suggestions grouped by intention, the guide-tone line, loops for another section, the twelve-bar forms, MIDI in/out (`.mid`), Voice-led playback in six feels, a link both ways with the harmony trees; not yet heard | The by-ear pass ("Composing: from a loop to a song") |
 | Transcriptor, keys mode | Live notes, beats, loop, chords, key; open items in A | |
 | Transcriptor, band mode | The most measured part (scorecard, dev and held-out songs); 22 placed songs wait for a listen | Listening round and a new baseline, then accuracy |
 | Transcriptor, study mode | Works on Windows and the Mac from a recording | |
@@ -25,7 +25,7 @@ what comes next.
 | Exquis link | Lights, key both ways, hand-over between pages; two tests on the device left | The device tests, layout snapshots, the Exquis's notes as MIDI input |
 | Spec (Lean) | 34 files, 915 theorems, core Lean only, every statement pinned; the 24-note clock parked | |
 | Phone apps | Android band mode live; the hand test on the Pixel left | The Pixel hand test |
-| Checks | 15 quick checks; 1065 planted mistakes take about 1 h 55; #288 unnoticed | Faster planted-mistake runs, a test for #288 |
+| Checks | 15 quick checks; 1235 planted mistakes (1164 took about 1 h 55); #288 unnoticed | Faster planted-mistake runs, a test for #288 |
 
 ## Index: what to read for each tool
 
@@ -34,6 +34,7 @@ Read the status above, then only the sections of your tool (find them by their h
 | Tool | Sections |
 |---|---|
 | Guides, theory code, spec | "Post-transcription logic on perfect notes" (from "Four chords in another order"; "Still open on the theory code, the spec and the guides" with the theory entries; the catalogue of chord moves; "Pad layouts"); `spec/lean/README.md`; `docs/proofs.html` ("Proved, tested, or neither") |
+| Composing, the sketchpad | "Composing: from a loop to a song" (with "Can theory catch up with the songs?"); theory entry 35; `docs/proofs.html` (the sketchpad's rows) |
 | Tonnetz game | "The Tonnetz game"; `docs/i18n/fr/README.md` for its French |
 | Pad layouts, Exquis link | D. Display and instrument ("Still open on the keyboard's key"); "Pad layouts"; `exquis/README.md` |
 | Keys mode | A. Keys mode; "Live capture + live piano notes"; "Live chords, beats, loop and key" |
@@ -179,9 +180,10 @@ from stems).
   own; `place_score_test.py`'s made-up song places every note once, 10 ms off at the median.
 - **Next, in order:** a fresh first commit of Hearsight from a checked tree,
   private until the user says public.
-- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1065 mistakes
-  takes about 1 h 55 on 8 copies, since every mistake runs all 15 checks. Day to day: `--only` the
-  mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
+- **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1235 mistakes
+  takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
+  mistakes a change adds or touches; the whole list at milestones or when asked. It runs on the Mac too (M2 Pro,
+  16 GB: 3 mistakes on 3 copies in 5 min, 89 s of it the unchanged run; the whole list not tried there). To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
      full run caught (a mistake in `docs/*.html` or `hearsight/webui/*.js` needs no mypy, spec or Python
@@ -674,7 +676,8 @@ parts), `guide_page_test.py`, the Vitest tests under `npm_test.py`.
 - **Spelling**: flats or sharps from the nearest key signature; every note outside it as its degree above
   the tonic (`scales.spell`): the raised 7th of a minor key is a 7th (F♯ in G minor), raised 3rd and 6th are
   naturals, borrowed notes flat degrees, the raised 4th ♯4, the blues scale's ♭5, a half step above the tonic
-  ♯1 in major and ♭2 in minor; a slash chord's bass as the chord tone it is (Emaj7/D♯).
+  ♯1 in major and ♭2 in minor; a slash chord's bass as the chord tone it is (Emaj7/D♯). A chord's root is on the letter
+  of its numeral's degree (`KeyTracker.names_for`): D♭7 (♭II7) but C♯dim (♯i°) in C.
 - **The chord in the key**: each pad shows its degree (*Labels*: names and degrees by default), the chord its
   Roman numeral (`hearsight/theory.py`); a chord leaving the scale gets its reason (the minor key's dominant,
   borrowed, Neapolitan, diminished passing, "probably V of x" since the next chord is unknown live).
@@ -1550,7 +1553,7 @@ The same section holds the theory code, the Lean spec and the guides that grew f
 ### What the checks see
 
 `scripts/quick_check.py` runs 15 checks (about 30 s, no GPU; CLAUDE.md lists them). `scripts/mutation_test.py`
-plants 1065 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
+plants 1235 small mistakes in the theory, rhythm, analysis and page code, one at a time in a copy, and says
 which checks notice each (the whole list about 1 h 55 on 8 copies: the split section). Mistakes caught "by the
 snapshot only" are rules whose behaviour is pinned but which no test states as right or wrong: where a
 known-answer test would add something. The snapshot (`scripts/theory_snapshot.py`) drives keys mode, band
@@ -1658,6 +1661,15 @@ For comparison, the certified run of music-conjectures with costs fitted on the 
 V wants a minor ii, and A7 is not in the natural minor), so it joins unexplained; a change of the rule goes through the
 Lean spec first.
 
+The three jazz moves (2026-12, always on, tried after the rules and the pop steps as music-conjectures' `JazzRules` does:
+a passing °7 a tritone above a major-like chord, a dominant seventh a half step above a dominant seventh, a maj7 a major
+third above a maj7; Levine, Tymoczko, Demsey, Rohrmeier) move the scores little: default 2492 / 3775 = **66.0%** (was
+2493), no rhythm 36.4% (was 36.0%), pop steps on 65.7% (was 65.1%), key from the head with sus as dominants 66.4% (was
+66.3%); rhythm alone unchanged, 52.9%. On the Blues tab's forms (`tree.html`'s two new examples, `Waiting.lean`'s jazz
+forms): the jazz blues closes with the pop steps (its ♯iv°7 by the passing °7), the minor blues closes, the descending
+blues leaves iiø7 and vi7 waiting (the iiø7 V7 gap above, and ii before a tritone-substitute V), and the major-third cycle
+closes on 12 notes only.
+
 Not yet heard: the page's three views (tree, arcs, bands), the examples played, and whether the tree the rhythm picks
 reads the phrase as the ear groups it ("Long chords" with and without "Rhythm helps").
 
@@ -1666,7 +1678,7 @@ reads the phrase as the ear groups it ("Long chords" with and without "Rhythm he
 Code: `hearsight/moves.py`, `hearsight/variations.py`, `hearsight/triads.py`, `hearsight/webui/theory.js`,
 `spec/lean/MusicSpec/`; the guides (`docs/start.html` … `docs/proofs.html`, the sketchpad `docs/sketch.html`;
 order and old addresses in `docs/guide_site.js`); checks `scripts/quick_check.py` (15 checks) and
-`scripts/mutation_test.py` (1065 planted mistakes). Each entry below says what holds and what is left; the
+`scripts/mutation_test.py` (1235 planted mistakes). Each entry below says what holds and what is left; the
 sessions listened to nothing: every check was on text, numbers and pictures.
 
 #### Tests the user still has to do by ear
@@ -1674,9 +1686,35 @@ sessions listened to nothing: every check was on text, numbers and pictures.
 (The guides in a browser. Each figure's "Try" line says what to click and listen for, tagged "not yet heard".)
 1. **Harmony trees** (`docs/tree.html`): play "Two turnarounds" and "Long chords", tap each branch to hear its part,
    then switch "Rhythm helps" off and on: does the tree with the rhythm group the chords as you hear the phrase?
-1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G, then Hear each of "Resolve", "Open a
-   new tension" and "Shortest way home" from G7 and from Am: does each do what its heading says? (Other note clocks
-   stay off the page for now: the rules are ready for them, the microtonal work decides how they are shown.)
+1. **Sketchpad, the playback first** (everything below is heard through it): C Am F G, played once with Voice-led off, then on; then each Feel, with one chord two bars long. Do the voices of Voice-led stay close, without a
+   jump at the return to C? Does Comp keep its rhythm through the long chord? Then Eighths (does it drive?), Backbeat (does the chord answer the bass?), and
+   Shuffle on the basic twelve-bar form at 60, 90 and 140: does it swing, or limp when it is fast?
+1. **Sketchpad, Start empty** (key of C): Hear the six loops. In C C♯°7 Dm7 G7 (I ♯i°7 ii7 V7), does the bass pull up by half steps, C (1) C♯ (♯1) D (2)? In Em7 A7 Dm7 G7 (iii7 VI7 ii7 V7), is C still felt as home though it is never
+   played? Then begin with F (IV), and Keep what songs play next until you want to stop: which chord feels like home?
+1. **Sketchpad, What to try**: C Am F G, the F chosen, then Hear one change under each heading. Is Darker darker and
+   Brighter brighter? Does Go home settle, and Keep moving lead on? Climb Make it richer one rung at a time: do the
+   two-fives come too fast in half a chord's time? Then the same from Dm7 G7 Cmaj7, the G7 chosen.
+1. **Sketchpad, Where songs go next** (under What to try): C5 B♭5 with Rock, then F5 against C5; Am7 with Soul and funk,
+   then D7; in G major, Cmaj7 B7 with Neo soul, then Em7: does each next chord sound like the style named? Then two
+   borrowed dominants in C: E then Am (III to vi), D then G (II to V): does the note from outside the key pull up to the next root?
+1. **Sketchpad, Colour your loop**: G Em Am D in G (I vi ii V), the loop plain, then each colour: C Cm (IV iv), B7 before Em
+   (III7), E7 before Am (VI7), A7 before D (II7). Is the half step named the one you hear, and does the colour still come home?
+1. **Sketchpad, Inside the chords**: Dm7 G7 Cmaj7, Play the guide tones: is it a line to sing? Then tap each note to
+   add: do the dashed ones (the avoid notes) rub, and the others not?
+1. **Sketchpad, Another section**: C Am F G, Hear each: does the second loop sound like another part of the same song,
+   and where does the new home take over (on the pivot, its V or its I)? Then open the Bird blues and loop it.
+   The lifts of the same loop: a half step (A♭, then D♭ B♭m G♭ A♭), a whole step with its V and without (D Bm G A): is the
+   new home felt on its V or on its I, and is the V in the way when the section loops? Away and back: is G a way home
+   (V) or a home of its own?
+1. **Sketchpad, How your sections follow one another**: two sections open, Hear the join: does the last chord lead to the
+   first one as the line says? Is a section called darker or brighter heard so (the mark, one place, is our choice)?
+1. **Sketchpad, What waits**: loop ii⁷ V⁷ Imaj⁷ (Dm7 G7 Cmaj7) and C Am F G: does the loop land where the pile
+   empties? (Other note clocks stay off the page for now: the rules are ready for them, the microtonal work decides how
+   they are shown.)
+1. **Blues**: B1, the basic form then the quick change; B2, the blues scale over I7, IV7 and V7: do the marked notes
+   rub, and is the ♭3 over I7 the sound of the blues or a wrong note? B3: each preset.
+1. **Jazz**: J1, the guide tones alone then with the roots; J2, each tension against its avoid note; J3, the ladder a rung
+   at a time; J4, the Coltrane changes (three homes heard, or one?); J5, each upper structure over the V7.
 1. **Chord moves, "Making another progression from one"**: from each start of the menu, pick a chord, take a
    step of each heading (add in front of it, put in its place, start the loop on it), Play after each; then
    chords typed by name ("Cmaj7 Fmaj7", "D7 Dm7 G7 Cmaj7", a loop, a minor key). Does each result sound like
@@ -1848,14 +1886,63 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     figure 3c's box fixed per key and mirror. Left as explicit controls that redraw: the start-chord buttons
     (from major / minor) of 2, 2b, 2e, 2h and the cycle, mirror, loop and layout choosers. The rule is in
     CLAUDE.md. Figures 2d and 2f folded into 2i (ids `#shared`, `#near` kept as anchors). **Not yet heard.**
+    *The key first (the user's direction: "explain things with the key", the Tonnetz as a visual anchor).*
+    The page opens on **The key on the grid**: figure 2i starts on a view of its own, The key, the strip of the key's
+    six chords (Dm F Am C Em G in C) strong round home, each numeral, the notes from outside and the root's move in the
+    list. Notes kept, Half steps, Grid steps (P, L, R) and Grid steps + fifths are its other buttons. The three
+    neighbours come after it, and their line says the numerals first. This replaces "the three flips first". `chains.html`
+    stays the maths page: each figure's lead now says what the shape does to a key. **Not yet heard**: C E Am in figure 2i.
 17. **Seventh chords and other shapes**, now the tab Richer chords (`docs/shapes.html`; `hearsight/shapes.py`, 20
     shapes; `triads.pairings`, `voices`; `MusicSpec/Shapes.lean`): the footprint (the drawing with the least sum of
     grid steps between every two notes: ours), the mirror of each shape (7 ↔ ø7, maj9 ↔ m9; m6 → 7 one way), the
     chords one voice a half step away, the triads inside each shape, the seven sevenths of each mode; figures A
-    "The shapes", B "Change a seventh chord", C "Progressions with shapes"; one fixed grid per key. Sources:
+    "The shapes", B "Change a seventh chord"; C "Progressions with shapes" moved to the tab Jazz as figure J1 (entry
+    17b); one fixed grid per key. Sources:
     Tymoczko (Bridges 2009, p. 33; MTO 2010), Cohn (*Audacious Euphony*, pp. 6, 150-158), Douthett and
     Steinbach's P(m,n). **Left:** not heard by anyone; shapes on other clocks proved for their distances only;
     chord-scale names and voicings (drop 2, shells) not built; Tymoczko's *A Geometry of Music* not cited for it.
+17b. **Jazz**, a tab after Blues (`docs/jazz.html`): figure J1, the progressions of sevenths moved from Richer
+    chords (`shapes.html#progressions` forwards), with a switch "Whole chords | Guide tones only": each chord's third
+    and seventh drawn and played over its root (`shapes.guide_tones`, `guide_steps`; `theory.js`'s `guideTones`,
+    `guideSteps`; a suspended note or a sixth stands in where there is none, our rule). Source: Tymoczko, *A Geometry
+    of Music*, §10.1, p. 353. The guide tones in `Shapes.lean` (`guideTones`, compared on every shape on every root;
+    the two-five-one and the falling fifths on them proved), their steps through a progression tested only.
+    Figure J2, tensions and avoid notes: the key's seven sevenths, each tension added on top, an avoid note a half
+    step above a note of the chord (`shapes.tensions`, `key_tensions`; `Shapes.lean` `tensions`, `major_avoid_notes`;
+    Tymoczko p. 354 after Levine, *The Jazz Piano Book*).
+    Figure J3, jazz up a loop: a pop loop climbed a rung at a time, sevenths, two-fives, tritone subs, ninths
+    (`variations.ladder`, `theory.js`'s `jazzLadder`; stated and checked in the spec). Figure J4, forms
+    (`shapes.FORMS`): four turnarounds, the chain of dominants (the twelve-bar jazz blues after Steedman, 1984, moved to
+    the Blues tab, 17c), the Coltrane changes (`coltrane_cycle`, `Shapes.lean` `coltraneCycle`, its three homes an augmented triad, proved) and
+    rhythm changes, an A section and the bridge (Levine, *The Jazz Theory Book*, ch. 11, pp. 237-243; the sevenths ours). Figure J5, upper
+    structures: the nine triads of the shorthand notation over the key's V7, each with the tensions it adds
+    (`shapes.UPPER_STRUCTURES`, `upper_structures`; `Shapes.lean` `upperStructures`, `upperTensions`, `upper_from_C`,
+    `upper_shift`; compared by `spec_test.py` on every root, `upper.tsv`; source Levine, *The Jazz Piano Book*,
+    ch. 14, pp. 109-124, the tensions computed and agreeing with his chart). The tab is in French (`docs/i18n/fr/jazz.txt`).
+    Math fun, figure 3f: Gollin's sevenths in three dimensions (Gollin 1998, pp. 196-200): a 2×2×2 block of his
+    lattice (axes 4, 7, 10), dominant sevenths up, half-diminished down, a tap plays one and lights the sevenths
+    sharing three notes (one, a whole step away: C7 and Eø7) and two; Play walks a chain of such flips
+    (`shapes.seventh_flips`, `gollin_note`, `gollin_chord`; `Shapes.lean` `seventhFlips`, `gollin_edges`,
+    `one_three_note_flip`, `seventh_flips_shift`; `gollin.tsv`, 95 tables). In the lattice two tetrahedra share at
+    most an edge, never a face, even where their chords share three notes. Not yet heard.
+    **Left:** not heard by anyone (J1-J5); voicings (drop 2, shells) not built; rhythm changes' A section only once,
+    not the whole AABA.
+17c. **Blues**, a tab between Other keys and Jazz (`docs/blues.html`), on the fixed Tonnetz of the key. Figure B1,
+    the twelve bars as a loop (two steps a bar, a bar of one chord held for both), the basic blues or the quick change
+    (Levine, *The Jazz Theory Book*, ch. 10, Figs. 10-2 and 10-3, p. 221): every chord a dominant seventh, said and
+    proved. Figure B2, the blues scale or the major blues scale (`scales.SCALES`) over I7, IV7 or V7, each note the
+    chord's, a tension, or rubbing a half step against a note of the chord, either way (our rule; Levine pp. 219,
+    230-234; Open Music Theory v2, Lavengood, pp. 573-575; Temperley, *The Musical Language of Rock*, §5.4,
+    pp. 101-107; Tymoczko §10.6, p. 374); the pads show the scale's key; "Play over the twelve bars" follows B1's form.
+    Figure B3, presets: the quick change, minor blues (Fig. 10-5, p. 224; i and iv drawn as m7 and the altered
+    dominants as plain 7, ours), jazz blues (Steedman 1984, moved from Jazz J4), bebop blues (Fig. 10-4, p. 222) and
+    Bird blues, Levine's descending blues (Fig. 10-9, p. 228). `shapes.BLUES_FORMS`, `blues_bars`, `blues_scale`,
+    `blue_notes`; `MusicSpec/Blues.lean` (`bluesForms`, `blueNotes`; `forms_twelve_bars`, `plain_blues_dominant`,
+    `minor_blues_shapes`, `blue_notes_from_C`, `blue_notes_shift`, `blue_third_rubs`), `blues.tsv` (96 tables);
+    `theory.js`'s `bluesBars`, `blueNotes`; the page's `barsFigure` and `blueFigure` compared by
+    `guide_page_test.py` (kind "blues"); five planted mistakes. Glossary: twelve-bar blues, blues scale, blue note.
+    In French (`docs/i18n/fr/blues.txt`). **Left:** not heard by anyone (B1-B3); the blue notes between the keys
+    (bent, sung) cannot be played on the pads; no shuffle feel, the bars play straight.
 18. **Keys and modes**, now the tab Bright and dark (`docs/keys.html`; `modes.chain`, `chain_step`, `brighter`,
     `characteristic`, `relatives`, `mixture`, `MIXTURE_LOOPS`; `MusicSpec/ModeChain.lean`): for every clock a step
     along the chain of a generator changes one note; on 12 notes each mode is a window of seven fifths; Locrian
@@ -1955,10 +2042,10 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     of the maths should not be frightened; notions grow from tab to tab and none is taken for granted; something
     to play as early as possible; the maths last; the live listener a tool, not the main page.
     - *The journey* (`docs/guide_site.js`, checked by `scripts/guide_site.test.mjs`): tabs Start, Notes, Chords,
-      Loops, Modes, Moves, Map, Sevenths, Keys, Math, Proofs (one word each in the row, the plain name as title:
-      Start, Notes, Chords, Loops, Bright and dark, Moves that work, The map of chords, Richer chords, Other keys,
-      Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
-      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `chains.html`, `proofs.html`; a Tools menu (the
+      Loops, Modes, Moves, Grid, Sevenths, Keys, Blues, Jazz, Math, Proofs (one word each in the row, the plain name as title:
+      Start, Notes, Chords, Loops, Bright and dark, Moves that work, The grid of chords, Richer chords, Other keys,
+      Blues, Jazz, Math fun, What is proved); pages `start.html`, `notes.html`, `chords.html`, `loops.html`, `keys.html`,
+      `moves.html`, `change.html`, `shapes.html`, `otherkeys.html`, `blues.html`, `jazz.html`, `chains.html`, `proofs.html`; a Tools menu (the
       live listener, the sketchpad, the layouts; inside the app its live and study mode); Previous / Next at each
       page's foot; `theory.html` forwards every old address.
     - *Rules of a page*: the first screen is one figure to play, two sentences and one "Try", no formula,
@@ -1972,7 +2059,7 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       with `node scripts/term_order.mjs --accept`. Early uses at first glance are zero on every tab. Limits: text a
       script writes is read only for Moves that work's cards; a word with two meanings counts in both.
     - *First screens done* for Notes, Chords, Loops, Bright and dark, Moves that work (cards of triads first,
-      "With richer chords" a switch, `data-switch`), The map of chords (the three flips first), Start ("Learn to
+      "With richer chords" a switch, `data-switch`), The map of chords (the key on the grid first; the three flips came first before), Start ("Learn to
       write music by ear and by shape": four loops, the journey tab by tab, Tools), Richer chords, Other keys.
     - *The public build* (`npm run site`: `out/site/`, then `scripts/site_check.py`): `build_guides.mjs --site`
       takes the single-file guides and per page (`publicPage`) removes the app's menu, sends the Tools menu's live
@@ -1980,12 +2067,12 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
       (`GuideSite.ABOUT`), an icon and a footer (the samples' licence: Fluid R3 GM, CC BY 3.0); the technical pages
       (`architecture.html`, `scoring.html`) are built with them. `site_check.py`: every local link and anchor
       resolves (old addresses through `MOVED`); nothing loaded from another host; no absolute local path, private
-      address, e-mail, root path of a server (but `/api/lights`); the private terms and song names as
-      `commit_guard.py` reads them; no file over 2 MB but the samples. First run: 17 pages, 0 findings.
+      address, e-mail, root path of a server (but `/api/lights`); the private terms as
+      `commit_guard.py` reads them (a song may be named); no file over 2 MB but the samples. First run: 17 pages, 0 findings.
     - *Done:* the public site is at https://hearsight.app. Vercel builds it from the
       public repository (`vercel.json`, `scripts/vercel_build.sh`: the samples, the build, `site_check`; a
       finding fails the build): production from main, a preview for every other branch and pull request. Start
-      is the site's address (`index.html` is a copy of `start.html`). The private terms and song names are looked
+      is the site's address (`index.html` is a copy of `start.html`). The private terms are looked
       for on the maintainer's computer only (the git hooks), never on GitHub. Licence: Apache-2.0.
       `GuideSite.SITE_REPO` is the public repository.
     - *A limit*: the live listener needs the program and its models on a computer; the static site shows what it
@@ -2007,13 +2094,14 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
        progression, Ionian, diatonic, chromatic, relative and parallel keys, subdominant, slash chord, inversion,
        voicing, modulation, transposition, pentatonic: the list at the time of the glossary; some homes since
        written).
-    5. *Small things seen*: Other keys' "Play home" button unstyled; the guides' bar (Key, Chords, Sound) takes
+    5. *Small things seen*: ~~Other keys' "Play home" button unstyled~~ (done, with the Jazz tab's); the guides' bar (Key, Chords, Sound) takes
        two lines on a phone and pushes the first figure down; ~~Tools lists a sketchpad "to come"~~ (built, entry
        35); the technical pages still say Transcriptor for the app. *The sketchpad's "What to try"* (the user, on
        the phone preview: "a lot of What to try are a bit useless and with verbose text"): fewer suggestions, the
-       ones that change what is heard first, each a chord name and a few words, the rest folded or dropped.
-    6. *Before publishing*: `uv run scripts/quick_check.py` and `npm run site` on the PC (the private terms and
-       song names can only be read there); `scripts/move_count.py --write` on the PC; the fresh public repository
+       ones that change what is heard first, each a chord name and a few words, the rest folded or dropped. Done
+       ("Composing: from a loop to a song"): one intention at a time, four changes, the rest folded.
+    6. *Before publishing*: `uv run scripts/quick_check.py` and `npm run site` on the PC (the private terms
+       can only be read there); `scripts/move_count.py --write` on the PC; the fresh public repository
        (one commit, created by the user). Done (above): the LICENCE (Apache-2.0; the
        samples are Fluid R3 GM, CC BY 3.0, credited in the footer), `GuideSite.SITE_REPO`, the host (Vercel,
        https://hearsight.app).
@@ -2056,11 +2144,11 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     region's copies moved by all periods (basis (3, 0) and (0, 4) with the pads' steps) cover the grid with no gap
     and no overlap (`copyOf_period`, `block_pavement`). **Not yet heard.**
 35. **The sketchpad** (`docs/sketch.html`, in every page's Tools menu, Start's Tools list and under Loops' "Make
-    a loop"): a loop of 2 to 8 chords of ½, 1 or 2 bars, its tempo, Play once, Loop, Undo; chords by a tap on the
+    a loop"): a loop of 2 to 24 chords of ½, 1 or 2 bars (8 at first), its tempo, Play once, Loop, Undo; chords by a tap on the
     map or typed by name (`Theory.typedChart`); the loop on the map as a numbered path (each chord on the copy
     nearest the one before); each move between two chords (strong or weak root move, notes held and moving); the
-    readings with their sources; what to try with Hear and Keep (its three flips, the key's other chords, the two
-    other orders, the steps of "another progression from one"); sketches kept in this browser with a heard box
+    readings with their sources; what to try with Hear and Keep, by intention, the chords from inside, another section
+    ("Composing: from a loop to a song"); sketches kept in this browser with a heard box
     and a note, exported as a line of text. Its music logic is one function, `sketchMusic(Theory)`, checked against
     the Python by `scripts/sketch_page_test.py`; sound only through `GuideSound.strike`, the instrument panel
     through `GuideExquis.show`; no sound, MIDI or theme code of its own; a tap on the map always plays its chord,
@@ -2072,14 +2160,21 @@ Numbered as they were asked; other files cite them by number ("PLAN.md, theory e
     at `(+3, +3)`), with each octave copy of the tonic framed by its diatonic neighbourhood (major/minor chords of the
     key immediately visible around it). Two reasons drive this shape:
     - **Ear consistency:** moving strictly left along fifths drops 7 semitones per step, plunging two octaves down in a
-      handful of chords; anchoring loop placement to the home chord (`place()` in `docs/sketch_music.js`) keeps `G`
-      beside `C` instead of pulling it up-left past `F`, and keeps the whole loop compact inside the central region.
+      handful of chords; placing every root in one octave, from the IV under home to the III above it (`placeAt` in
+      `docs/sketch_music.js`; F3 to E4 in C), keeps `G` beside `C` instead of pulling it up-left past `F`, and gives a chord one place
+      in a key, whatever the loop. The copy nearest on the drawing, the rule before, was not the nearest in pitch: the user heard the B♭
+      (♭VII) of C B♭ F an octave too low (B♭2 for B♭3). The other notes of a seventh or a sus chord stay above that octave's
+      floor and within a ninth of the root, so no bass is under C2. The Tonnetz game's progressions had the same fault (C F G C, I IV V I,
+      sank an octave) and follow the same rule (`Theory.outOfOctave`). **Not yet heard** again.
     - **Phone usability:** on a narrow screen, an overly wide right-hand tail forces horizontal scrolling, which fights
       the press-and-hold gesture used to build chords. Fitting `COLS = [-6, 6]`, `ROWS = [-5, 3]` removes that scroll
       conflict while keeping the preferred octave region and diatonic neighbours in view.
     - **Unified sounding, free UI/UX:** across `tonnetz.html`, `sketch.html`, and `theory_pages.js`, the shared part
       should be the **sounding** (unwrapped pitch mapping via `T.padNote("tonnetz", ...)` so moving right or up-right
-      always climbs in pitch), leaving each page free to tailor its visual layout and interaction. (Still to check:
+      always climbs in pitch), leaving each page free to tailor its visual layout and interaction. In the sketchpad every
+      sound a drawn chord has follows it: a note, a side, a triangle or a sweep on the map, a tile, the loop, Hear, all the
+      sections and the MIDI file (`pitchAt`, `drawnMidis`), with no octave fold and the bass under the lowest note.
+      Voice-led, off until asked for, leaves the map; the guide-tone line has its own voices. (Still to check:
       whether this compact region fits neatly on the physical Exquis's 61-pad geometry.)
     **Not yet heard:** the loop played once and round at the default tempo; each move's words against what the
     ear hears (a strong move pulling, a weak one floating); the three flips and the two other orders of a loop by
@@ -2334,6 +2429,360 @@ a major third, up-left a minor third) and the Tonnetz one (right a fifth), both 
   in a row" for the bands.
 - [ ] To discuss: whether the live page shows the shape of the chord heard on the pads; the rigid mirror gives a
   third layout (up-right +4, up-left +1), not the Tonnetz one.
+
+### Composing: from a loop to a song
+
+The sketchpad is where the guides end: a figure explains a move, **Open in Sketchpad** carries its chords there, and
+the page helps to turn them into a song. Entry 35 has the page itself; this section has what it offers a composer, what
+is missing, and in which order to build it.
+
+**What is there.** The page composes the rules of `theory.js`; the choices that are its own are said on the page and in
+`docs/proofs.html`.
+
+| A composer asks | The page answers | Theory read |
+|---|---|---|
+| Where do I start? | Start empty: the key alone, a first chord or an example loop; a loop from Loops, Modes, Moves, Grid, Sevenths, Keys, Blues or Jazz; a twelve-bar form; chords tapped, typed or played | `shapes.BLUES_FORMS`, the guides' figures |
+| What do I change? | What to try, by intention: richer, colour, where songs go next (by style), home, keep moving, darker, brighter, swap, surprise, reorder; each with Hear and Keep | `variations.ladder`, `options`; `shapes.key_tensions`; `schemas.next_in_schemas`; `waiting.next_chords`; `modes.borrowing_notes`; `triads.P`, `L`, `R`; `loop_shape.reorderings` |
+| What can I sing or play over it? | Inside the chords: the guide-tone line, the notes to add, the avoid notes | `shapes.guide_tones`, `key_tensions`; `triads.voices` |
+| What comes after this loop? | Another section: a chorus for the verse, a near key through a pivot | `modes.SECTION_PAIRS`, `shared_chords` |
+| Does it hold together? | What the loop does, What waits | `loop_shape`, `modes.fits`, `waiting` |
+
+Fixed on the way (each with a test in `scripts/sketch_sections.test.mjs` that failed before): a link from a guide took
+the place of the kept sections; Undo filled one section with another's chords, and a section removed was gone for good; one
+chord that the waiting rules do not read (a sus chord) emptied What waits.
+
+**Start empty** (from the user: nothing at all to begin with, since a loop in C need not play C; and a few examples for whoever has no
+idea). The button takes every chord out and keeps the key; Undo brings them back. The page then offers a first chord, heard before
+it is put in: the key's triads (`modes.key_triads`), then those from outside it that the stock progressions on such a home play
+(`schemas.SCHEMAS`), in the most of them first: B♭ (♭VII) in C, D (IV) in A minor. Or a loop: stock progressions, a style
+each, some that begin away from home, and in major one that never goes there (Em7 A7 Dm7 G7, iii7 VI7 ii7 V7), then one with a
+passing diminished seventh (C C♯°7 Dm7 G7, I ♯i°7 ii7 V7: Jazz's figure J1, our V7 after it), which no stock progression here holds. Six in
+each; which, and their order, are our choice. The first chord in, What to try opens on where songs go next. The parts that read a loop are hidden until there are
+two chords. Not yet there: the songs' own first chords, not counted. **Not yet heard**: the first chords and the loops.
+
+**Tried on real progressions.** `scripts/sketch_songs.py` types the private songs' sections into the page's logic and reads
+What to try at every chord inside them: does another song go where the page points, and more often than to any chord of the
+key? The songs set aside are not read, and the results stay in the private notes. A floor, not a verdict on the
+sound: the charts are few, and nobody has listened. It showed that C Am had no F after it: the steps that follow a chord
+came from the waiting rules alone (what settles, prolongs or waits), and vi to IV is none of these.
+
+**Where songs go next** (`hearsight/schemas.py`) answers that, from two things:
+
+- 37 stock progressions of pop, rock, soul and blues, each with its source (*Open Music Theory*'s pop schemas, Tagg,
+  Biamonte, Temperley, Levine), and the chord they play after the chords so far. The styles are mostly our reading, and
+  the neo soul group is ours: no book used here lists its progressions.
+- Counts of songs (`scripts/next_count.py`, `hearsight/next_data.py`, `docs/next_counts.js`): how many go from a chord, or
+  from two in a row, to each next one. Rock reads the Rock Corpus (199 songs), pop McGill Billboard (727), no style both
+  (905). The chord most songs go to comes first, and one no book lists is added when a tenth of the songs go there. After
+  C Am, 21 of 46 rock songs go to F. Soul and funk (3597), neo soul (1068) and blues (2860) read Chordonomicon by the
+  artists' genres.
+
+A loop goes round: after its last chord, the first is the one it goes to already, named and not offered. After a power chord each root comes
+once: its third is not played, so a song's C and C5 are one place to go (C Am F5 gave C5 with its count and C without one).
+
+Chordonomicon gives no key, so each song's home is guessed (`next_count.HomeGuess`: the home under which its chords are
+the likeliest, learned from the rock and chart songs). Tested on those (`next_count.py --check`, each half guessed from the
+other):
+
+| Setting | Accuracy |
+|---|---|
+| Home note, 798 songs | 80.6% |
+| Home note, and major or minor | 79.2% |
+| First next chord the same with homes guessed as with true ones, major / minor | 95% / 78% |
+| The same between two halves of the songs, true homes, major (for scale) | 77% |
+
+So a wrong home for one song in five changes the order less than halving the songs does, in major; minor is less sure.
+A trial with 5864 rock songs of Chordonomicon gave the Rock Corpus's first chord in 90% of 20 cases. Its authors have taken the
+set down for now (their GitHub page): counted from a copy on the user's word, its SHA-256 in the script. It is
+CC BY-NC 4.0, so these three tables are not for commercial use. The gain is measured on the private songs
+(`scripts/sketch_songs.py`, `--style`, `--heard`) and its numbers stay out of here; the list of progressions was written
+after a first look at the moves missed there, so the songs set aside have the last word, at a milestone.
+By ear, **not yet heard**: C5 B♭5 with Rock (F5, the double plagal, against C5), Am7 with Soul and funk (D7, the Dorian
+shuttle), Cmaj7 B7 with Neo soul in G major (Em7): does the chord sound like the style named?
+
+**Can theory catch up with the songs?** (an experiment; steps 1 to 3 and four rules of step 4 done, `scripts/theory_songs.py`). The page has two kinds
+of suggestion: theory's, with a reason, and the songs', counted, without one. The question is how much of the counts a few
+rules explain. The aim is reasons, not better guesses, and the reasons come from the key first: home, the key's notes, the
+degrees, how the root moves. The Tonnetz is the picture that anchors a pattern, not the explanation.
+
+887 songs (194 rock, 693 pop, a song found in both read once), triads only, each half predicted by what the other half
+taught. A model gives each next chord a chance; bits a change is how surprised it is by the song (less is better). The
+rules' weights are fitted on songs. "First time": a change counts once in its song, which is closer to someone who writes.
+
+| What it knows | Bits, every change | In the first 4 | Bits, first time | In the first 4 |
+|---|---|---|---|---|
+| Nothing | 4.52 | 17% | 4.52 | 17% |
+| The key: its notes, home, IV, V, ♭VII | 2.85 | 77% | 3.16 | 72% |
+| + how the root moves | 2.75 | 77% | 3.07 | 72% |
+| + what settles (`waiting.dep`, the pop steps) | 2.72 | 78% | 3.05 | 73% |
+| + the shape: notes held, half steps, P, L, R | 2.70 | 80% | 3.03 | 74% |
+| The shape alone | 4.10 | 42% | 4.20 | 35% |
+| Counted: how common each chord is | 2.70 | 80% | 2.99 | 74% |
+| Counted: what follows each chord | 2.55 | 82% | 2.82 | 77% |
+
+The key alone goes 84% of the way from nothing to the counts. But which chords a key uses is one question, and what follows
+what another. For the second, every model is told how common each chord is, and the gap left is small (0.16 ± 0.02 bits, 0.17
+± 0.02 the first time). The share of it explained:
+
+| Rules, on top of how common each chord is | Every change | First time |
+|---|---|---|
+| How the root moves | 62% | 51% |
+| What settles | 51% | 35% |
+| The shape | 31% | 19% |
+| The flips P, L, R alone | 14% | 9% |
+| The root's move and what settles | 74% | 57% |
+| All the rules | 87% | 68% |
+
+**The song's own loop is the strongest rule.** 84% of a song's changes were played earlier in it. Remembering them, with no
+theory at all, takes the surprise from 4.52 bits to 1.42, far under the best counts; the rules then come within 0.03 of the
+counts (1.19 against 1.16). So over a whole song, what comes next is mostly what came next last time.
+
+**But the loop does not explain what the rules miss.** The same changes are missed when each counts once a song (songs
+against rules, first time; the 95% interval of each leaves out zero):
+
+| Change | In C or A minor | Songs | Rules |
+|---|---|---|---|
+| III → vi | E to Am | 56% | 17% |
+| II → V | D to G | 49% | 24% |
+| iii → IV | Em to F | 30% | 12% |
+| vi → IV | Am to F | 26% | 15% |
+| V → I | G to C | 52% | 41% |
+| ♭VI → ♭VII (minor) | F to G | 35% | 20% |
+| V → i (minor) | E to Am | 59% | 39% |
+| ♭III → IV (minor) | C to D | 17% | 4% |
+
+Three of them say one thing in the words of the key: a major chord with a note from outside the key (E, D; E in A minor) goes a
+fifth down to a chord of the key. The rules have "outside the key" and "a fifth down" but not the two together.
+
+**With few songs, rules travel better than counts.** Learned from the 194 rock songs and tried on pop, all the rules on top of
+the frequencies beat the counts by 0.08 ± 0.03 bits (0.05 ± 0.02 the first time). Learned from pop and tried on rock, the counts win by
+0.05 ± 0.02. How much the counts lean on the frequencies is our choice (`PULL`), so this is a lead, not a law.
+
+**The borrowed dominant, tried and kept** (step 4's first rule; `theory_songs.py --try`). A major chord with a note from outside
+the key goes a fifth down to a chord of the key, that note, its third, climbing a half step home to the next root (*Open Music
+Theory*, "Tonicization", p. 447). In C: D → G, E → Am, A → Dm, B → Em, and no other. Written down with its test before the
+first run. Added to all the rules, on songs not learned from (bits, below zero is better):
+
+| View | All songs | Rock | Pop | On the chords it speaks of (394 songs) |
+|---|---|---|---|---|
+| Every change | −0.005 ± 0.003 | −0.007 ± 0.005 | −0.004 ± 0.003 | −0.145 ± 0.044 |
+| First time | −0.007 ± 0.003 | −0.008 ± 0.005 | −0.007 ± 0.003 | −0.139 ± 0.044 |
+
+It moves the whole little because such chords are rare: about 7% of a song's changes leave one (8% the first time). Where it
+speaks it closes about two thirds of the gap to the counts, and the rules together now explain 90% / 73% (87% / 68% before).
+One half of the songs, alone, does not settle it for every change (−0.003 ± 0.005). First time, songs, rules before, rules now:
+
+| Change | In C or A minor | Songs | Before | Now |
+|---|---|---|---|---|
+| II → V | D to G | 49% | 24% | 47% |
+| VI → ii | A to Dm | 33% | 15% | 33% |
+| III → vi | E to Am | 56% | 17% | 38% |
+| V → i (minor) | E to Am | 59% | 39% | 43% |
+
+The minor key's V stays short: E to Am comes home there, which is more than a borrowed note. The sketchpad now gives this reason
+beside the count ("G♯, outside the key, climbs a half step to A, home": `schemas.borrowed_pull`, What to try). **Not yet heard**: E then Am,
+D then G in C.
+
+**The minor key's climb, tried and dropped** (the second rule). Above a minor home, a major chord on a note of the key climbs a
+whole step to the major chord on the next one: ♭VI → ♭VII (F to G in A minor), ♭III → IV (C to D), and with them IV → V,
+♭VII → I and I → II. The parts have sources (the aeolian cadence: *Open Music Theory*, "Modal Schemas", p. 631; the loop on
+I ♭III IV: Tagg, pp. 442-444, Biamonte 2010, p. 106); that they are one habit was our reading. Added to all the rules and the
+borrowed dominant:
+
+| View | All songs | On the chords it speaks of (151 songs) |
+|---|---|---|
+| Every change | −0.000 ± 0.000 | +0.002 ± 0.002 |
+| First time | −0.000 ± 0.000 | +0.003 ± 0.005 |
+
+Three reasons, found after. *The rule is too wide*: songs go ♭VII → I and I → II less than the rules say, not more. *The narrow
+one does not pass either*: F → G and C → D alone give −0.006 ± 0.008 on the songs with a minor home every change, −0.008 ± 0.007
+the first time; F → G alone −0.001 ± 0.006 and −0.004 ± 0.005. *And there is no room*: only 163 of the 887 songs have a minor
+home (42 of them rock), and there the rules already do as well as the counts, or better:
+
+| The rules' gap to the counts, in bits | Every change | First time |
+|---|---|---|
+| Major homes (737 songs) | +0.04 ± 0.02 | +0.06 ± 0.01 |
+| Minor homes (163 songs) | −0.10 ± 0.06 | −0.04 ± 0.05 |
+
+So these songs cannot tell a good rule of the minor key from a useless one. It does not say that F → G is rare: 35% of the songs that
+leave ♭VI go there, and the page gives that count and the name of the aeolian cadence. What is not shown is a rule behind it.
+
+**The dominant home, tried and kept, with a caution** (the third rule). The major chord on the fifth note of the key goes to the home
+chord: G to C in C, E to Am in A minor, the authentic cadence (*Open Music Theory*, "Introduction to Harmony, Cadences, and Phrase
+Endings", p. 378). Written down before the first run. Added to all the rules and the borrowed dominant:
+
+| View | All songs | Rock | Pop | On the chords it speaks of (735 songs) |
+|---|---|---|---|---|
+| Every change | −0.009 ± 0.004 | −0.012 ± 0.008 | −0.008 ± 0.004 | −0.027 ± 0.015 |
+| First time | −0.004 ± 0.002 | −0.006 ± 0.005 | −0.004 ± 0.002 | −0.038 ± 0.009 |
+
+Each half of the songs passes alone. The rules together now explain 95% / 75% (90% / 73% before). G → C goes from 40% to 46% by the
+rules, against 52% of the songs (first time); the next chord is not among the first four more often. Above a minor home alone it shows
+nothing (−0.005 ± 0.008, −0.003 ± 0.003).
+
+*The caution, found after*: the mark is too easy for a rule of one step. Each of the 552 single steps above a major home, tried as
+a rule of its own (`--steps`), gives 144 that pass, 134 of them because songs play the step less than the rules say. Ten pass
+because songs play it more: VI → II, V → I, vi → IV, IV → iv, iii → ii, iii → IV, I → ♭III, i → iv, ♭VI → ♭II and IV → V. V → I is the
+strongest of the ten every change, and level with VI → II the first time. So the pass says that songs play G → C more than the other rules say;
+it does not show why. The reason is the book's, not the songs'. The borrowed dominant speaks of four steps, so it is less exposed.
+**Said on the page**: the sketchpad no longer shows the codes "V/X" and "vii°/X". It says the note that climbs (`waiting.climb`): "B climbs
+a half step to C, home" after G, "F♯, outside the key, climbs a half step to G" after D, under Go home, Keep moving and Where songs go
+next, and "B → C" on the ring of What waits. Where songs go next says it for the two rules kept only, not for C to F, whose E climbs
+too. Every chord and note the sketchpad names carries its degree (the user's rule: what repeats from key to key is the degree): the numerals on
+the grid, the suggestions, the ring and the piles, "B (7) climbs a half step to C (1), home". The other pages are still to be read
+through for names that stand alone. **Not yet heard**: G then C in C, for the B that goes up to C; then D then G, for the F♯ that goes up to G.
+
+**The phrase order, tried and kept** (the fourth rule, the first to speak of several steps). The chords of a key go in the order of a
+phrase: iii and vi (the weak predominants) to ii and IV (the strong ones), and those to V. In C: Em or Am to Dm or F, Dm or F to G.
+The source is *Open Music Theory*, version 2, "Introduction to Harmony, Cadences, and Phrase Endings", "The Mediant Harmonizing Mi in
+the Bass" and "La in the Bass at Beginnings, Middles, and Endings" (version 2, pp. 376-384, 433-435 and 426-432). It put right what
+this plan had: iii and vi are not a home group beside I, they lead away from it. V to I is the rule above.
+
+Written down before the first run, with a second mark because one step alone passes too easily: among the 180 ways to share the six
+chords I, ii, iii, IV, V, vi out as home, dominant and two pairs, the book's must be one of the best nine (5%) in both views (`--orders`).
+
+| View | All songs | Rock | Pop | The book's order among 180 |
+|---|---|---|---|---|
+| Every change | −0.011 ± 0.004 | −0.010 ± 0.007 | −0.011 ± 0.004 | 1st |
+| First time | −0.007 ± 0.003 | −0.006 ± 0.005 | −0.007 ± 0.003 | 7th |
+
+Each half of the songs passes alone. 48 of the 180 pass the first mark, so the second one is the one that says something. Each step
+left out costs bits, though next to none for vi → ii and, the first time, for ii → V.
+
+| Step (first time its song plays it) | In C | Songs | Rules before | Rules now |
+|---|---|---|---|---|
+| vi → IV | Am to F | 26% | 20% | 25% |
+| iii → IV | Em to F | 30% | 16% | 25% |
+| ii → V | Dm to G | 39% | 29% | 38% |
+| iii → ii | Em to Dm | 20% | 10% | 15% |
+| IV → V | F to G | 26% | 25% | 26% |
+
+The rules now do as well as the counts on every change, on songs neither has seen (−0.00 ± 0.02 bits apart, 102% of the way; 95%
+before), and go 79% of the way the first time (75% before). Above a major home alone a small gap is left (0.02 ± 0.02 and 0.05 ± 0.01).
+
+*Limits*: these steps were seen among the misses of the same songs before the rule was written. Above a minor home the rule shows
+nothing (its weight is near 0 or below), so it is a rule of the major key here. The next chord is not among the first four more often.
+On the page, in a major key: "Am (vi) leaves home behind, F (IV) prepares the way back", "F (IV) prepares the way back, G (V) pulls home"
+(`schemas.phrase_step`), under Where songs go next, Go home and Keep moving. **Not yet heard**: in C, Am F G C, then Em F G C, for a line that goes away, pulls and comes home.
+
+**A limit of this step.** The rules tried are looked for in the table of what is missed, on the same songs. Their weights are
+learned on the other half; the idea is not. Isophonics, not read, is the only clean test.
+
+The steps left:
+
+4. *One new rule at a time*, from a source with its page, written down before it is tested, kept when it lowers the bits on songs
+   it has not seen with an interval that leaves out zero. The borrowed dominant, the dominant home and the phrase order are in, the minor climb is out (above). From now on a rule must speak of several
+   steps, since one alone passes too easily: iii → IV (Em to F) is no longer tried by itself, `--steps` has it already. A rule of several steps is also set against
+   the other ways to draw it (`--orders`). What is left above a major home: IV → I (45% against 37%), I → V (23% against 16%), V → IV (23% against
+   17%), ♭VII → IV (35% against 25%), VI → II (27% against 3%), iii → vi (22% against 11%). The first and the fourth are the plagal
+   motion, in the pop steps already. The minor key waits for more songs whose home is given, not guessed. Three in a row that bring nothing: stop (one so far). Isophonics, not read so far, then has the last word (songs shared with the other sets taken out).
+5. *Rock against pop*: which rule changes weight is what makes the style, in the theory's words (`--styles` has the first look).
+   Soul, neo soul and blues wait: their homes are guessed from what follows what, so the test would be circular.
+6. *On the page*: a counted chord says its reason in the words of the key (done for the two dominants: "B climbs a half step to C, home"),
+   or that songs do it and no rule here says why. The figure shows where it lies. And a loop played again is a choice the page
+   can name: "stay in your loop" is what songs do most. Heard first.
+
+**Next, in order.** Each step is heard before the next one starts.
+
+1. *The by-ear pass* ("Tests the user still has to do by ear"). The lengths of the added chords, the pivot chosen and the
+   headings are our choices: the ear may change them.
+2. *Key changes: what is there and what is missing.* Another section offers three near keys (the relative, one place to the sharp and
+   to the flat side), each through a shared chord and the new key's V, and a section keeps its own key. Counted in public charts
+   (`scripts/key_change_count.py`; a home held for at least 4 chords, a song counted once for each distance):
+
+   | Set | Songs that change key | The home goes up | The chord before it |
+   |---|---|---|---|
+   | Rock Corpus (199) | 28 (14%); 18 come back | a whole step 12, a fourth 9, a fifth 8, a minor seventh 8 | to the fourth: the old I, the new V (6 of 9); a whole step: the old I, the new ♭VII (5 of 12) |
+   | Billboard (706) | 61 (9%); 48 move once and stay | a half step 32, a whole step 22 | a half step: the new V (20 of 32); a whole step: the new V (7 of 22), the old I (6 of 22) |
+
+   So the lift, the same music a half or a whole step higher, is the commonest change in the charts. **Done**: Another section offers the loop
+   lifted by each, the new key's V one bar before it (in C: A♭ then D♭, A then D), the degrees unchanged (*Open Music Theory*, version 1, "Modulation"). **Not yet heard**: whether the new home
+   is felt on its V or on its I, and whether the V, played again each time the lifted section loops, is in the way.
+
+   **The whole step without the V, done.** D. Griffiths, "Elevating Form and Elevating Modulation", *Popular Music* 34(1), 2015, pp. 22-44 (the author's copy; its
+   pages) sorts the ways into a lift in four (pp. 10-17). He counts none of them; counted here in the two sets together, from the chords just before the
+   first new I (`scripts/key_change_count.py`):
+
+   | Lift | Songs | By the new V | Old I straight to new I | Old V straight to new I | By another chord, or the new I late |
+   |---|---|---|---|---|---|
+   | A half step | 37 | 22 (from the old I 11, the old V 6, another 5) | 3 | 3 | 9 |
+   | A whole step | 34 | 12 (from the old I 2, the old V 5, another 5) | 10 | 1 | 11 |
+
+   So the whole step is offered both ways and the half step by its V alone. A loop that ends on V needs no chord to get there, its V being
+   the new IV (C Am F G, then D: G is V in C, IV in D; his examples, pp. 14 and 29). Also from him: of W. Everett's 371 lifts, 331 go up a half step (p. 27); half of the songs
+   of his table lift between 62% and 80% of the way through (pp. 19-20); few come back (p. 8); the names "truck-driver" and "pump-up" are used in
+   more than one sense (p. 6), so the page says the chords. He says nothing of a section a fourth or a fifth up. **Not yet heard**: C Am F G, then D Bm G A.
+
+   **Away and back, done**: the loop a fourth or a fifth up, then the loop again. The rock songs that leave and come back do it by the two home chords,
+   with no chord added: a fourth up, by the old I, the new V (4 of 6 songs), and back by the new I, the old IV (4 of 6); a fifth up, by the old I, the
+   new IV (3 of 7), and back by the new I, the old V (6 of 7). In C: C F Dm B♭ C F, then home; C G Em C D G, then home. Open adds two sections, the one away and
+   the loop again, so Play all comes home. Few songs, and no book read for it; that the section away plays the same loop is our choice (those songs share about half
+   their degrees with the section they left). In minor the songs say nothing: the same is offered, the way back from the fifth being a minor v.
+   **Not yet heard**: whether G sounds as the way home (V) or as a home of its own. Next, how one section leads to the next (3).
+3. *How sections relate.* **Done**: under Another section, "How your sections follow one another" has a row for each two in a row (`joins` in
+   `docs/sketch_music.js`): how many of the seven notes stay (`modes.shared_notes`), the same degrees when the second is the first on
+   another home, the triads both play with their degrees in the two keys, and the join: the last chord, the first one, and why the one goes to
+   the other (a dominant's climb, or the order of a phrase). Hear the join plays two chords on each side. Darker and brighter are said on the same home note
+   only, from the centre of gravity on the line of fifths (Temperley 2011, [3.5]), when it moves a place or more (our choice): by the
+   line alone a lift of a half step lies five places to the flat side, and it is no darker. **Not yet heard**: whether that one place is the right mark.
+4. *The harmony tree of a loop.* **Done**, a link both ways: under What waits, "See your loop as a tree" opens `tree.html?loop=...` with the first
+   chord again at the end (the home a loop comes back to), the tempo, and the pop steps on; "Open it in the sketchpad" comes back without that chord. A linked
+   progression is written nowhere until its chords or its key change (`scripts/tree_links.test.mjs`). No tree drawn in the sketchpad itself: with the
+   pop steps on and home at the end, Am Dm F E, C B♭ F C and the coloured G B7 Em E7 Am A7 D C Cm join without a gap, but C Am F G (I vi IV V)
+   and C G Am F (I V vi IV) keep one join no rule explains, Am F C G two.
+5. *Rhythm.* **Done**: three more feels, counted in the beats of the bar: Eighths; Shuffle, the first eighth twice the second (*Open Music
+   Theory*, version 2, "Swing Rhythms", pp. 526-529: a mean, which players and tempos move; the word shuffle is not there); Backbeat, the bass
+   on 1 and 3, the chord on 2 and 4 (the same, "Drumbeats", pp. 1187-1199). And chords of ¼, 3 and 4 bars, chosen on a count (`scripts/chord_length_count.py`, 723
+   Billboard songs, a chord's length beside its song's usual one; the lengths that a fifth of the songs play at least twice are in):
+
+   | Beside the usual length | 1 | 2 | ½ | 4 | 3 | ¼ | 1½ | ¾ | 8 |
+   |---|---|---|---|---|---|---|---|---|---|
+   | Songs | 100% | 79% | 57% | 36% | 24% | 21% | 16% | 13% | 9% |
+
+   The Rock Corpus could not say it: ChoCo's copy drops the bars a chord is held for. Left: bars of three beats, a chord that comes in an eighth
+   early (the push of rock and soul), sixteenths for funk; each needs an ear on these first. **Not yet heard**: the three feels.
+
+**A loop coloured one chord at a time, done** ("Colour your loop", `colourLoop` in `docs/sketch_music.js`). From the user: use the chord
+progressions of "All I Want for Christmas Is You" (not in the project's songs). The page starts from the loop of the bar: the loop plain, then with
+one colour from outside the key, each with Hear, Keep, its degrees and the half step it moves by; once one is kept, the list starts again.
+Two rules, both on the page before: the minor iv after IV (or IV iv on the way back to a I, when the loop has no IV) and the applied V7 of a
+chord. In G, G Em Am D (I vi ii V) gets C Cm (IV iv, E (6) to E♭ (♭6) to D (5)), B7 before Em (III7, D♯ (♯5) to E (6)), E7 before Am (VI7, G♯ (♯1) to A (2)) and A7 before
+D (II7, C♯ (♯4) to D (5)). **Not yet heard.** The song is not named on the page: that it plays these chords is **to be checked against a
+source the user owns or at the piano**. Once it is, it can be named there as an example to listen to, with no chart of it. Not there: the sevenths
+(Make it richer has them), and the colours a minor key borrows from the major one (IV, the major I at the end).
+
+**Parked on purpose: the melody and the bass line** (the user: they are for the person at the keyboard to explore, not for the page to
+write). So no generated line. What the page gives to explore with: the loop played round in a feel, the key's notes on the piano and the pads, the
+guide tones and the notes to add under Inside the chords. If it is taken up again, first an aid and not a line: the loop without its bass, so that a
+bass line can be tried under it. The notes kept from the plan: a melody starts from the guide-tone line (`guideLine`, `hearsight/scales.py`), a note a chord on its
+strong beat, steps between them, the avoid notes passed through; a bass from the root on the first beat, then the fifth, a slash chord's
+bass, or a step into the next root.
+
+**Known and left.** The sketchpad's map is its own lattice, not the shared figure (entry 35). The page's suggestions change
+one chord or the whole loop, never two chosen chords. `waiting` does not read sus, add and altered chords: they are
+named and left out.
+
+**Left by the review of this work** (23 December 2026), none of it in the way of a merge:
+
+- *The live tools were not in it.* It read the guides, the sketchpad and this plan for composing. Keys mode, band mode and
+  their accuracy on real songs (A, B) need a review of their own.
+- *Page numbers.* Those added with "pages of the sources" (commit 1a7a58b) were not read again against the books by the
+  review.
+- *The planted mistakes.* The whole list was not run on the last state of the branch, only the mistakes added or touched: a job for
+  the milestone.
+
+**How a chord outside the key is written.** One rule on every tab, by degree, whatever the chord goes to; it is in CLAUDE.md, "One rule for names".
+A note of the scale is on the letter of its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its
+degree above the tonic, ♭ but for ♯4. A chord's root is on the letter of its numeral's degree (`theory.chord_degree`, `scales.root_names`), a
+diminished chord a flat degree up being the degree below raised: C♯° (♯i°), not D♭° (♭ii°), but E♭° (♭iii°) in C minor, whose scale holds E♭. Its other
+notes go up by letters from the root's: E G♯ B D for E7 in C, though G♯ alone is A♭ there (`moves.chord_names`, `shapes.names_in`; in the browser
+`chordNames`, `namesIn`, `nameIn`). A sentence about a move names the note that goes, or stays, as the first chord writes it and the note that comes as
+the second does (`toneNames`, `triadNames`): from C to E, G up a half step to G♯. The notes drawn on a grid keep the key's names, as they belong to no chord. Moves, Jazz, Blues, Sevenths, Keys, Math fun, the sketchpad, the trees and the live tools all follow it; what
+waits reads the root by that name. `scripts/theory_props_test.py` compares Moves' names and numerals with the others' for every shape on every
+degree of the 12 major keys. The rule for the roots and the notes outside the scale is in Python only (`docs/proofs.html`, "Proved, tested, or neither").
+
+Left as a possible choice for the whole site: naming by what a chord does. The tritone substitute before F in C is F♯7 (♯IV7) by the rule; by its half
+step down to F it would be G♭7 (♭V7).
 
 ### The Tonnetz game (`docs/tonnetz.html`)
 

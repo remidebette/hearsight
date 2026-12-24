@@ -105,7 +105,14 @@ notes are the major home's (A minor's are C major's), so `DIATONIC` serves both;
 minor) are those of the applied V7 and the leading-tone chord. What
 does not: the order of the options, where a chord is put, a rotation.
 
-The rules and `options`, `apply`, `rotations` are a copy of spec/lean/MusicSpec/Variations.lean, compared with it by
+The ladder (`ladder`, the Jazz tab's figure J3) takes a chart up four rungs, each from the one below: the key's
+seventh chords (`key_seventh`), the ii-V of each chord put in front of it, each dominant's tritone substitute, the
+ninths the key holds (`ninth_of`). Each rung is one rule above, applied everywhere it is offered at once; the order
+(sevenths, applied ii-Vs, substitutes, colour) is ours, the rules' sources giving them in that order (Open Music
+Theory, "ii-V-I", "Embellishing Chords", "Substitutions"); the ninths as tensions the key holds: Tymoczko, A Geometry
+of Music, §10.1, p. 354.
+
+The rules and `options`, `apply`, `rotations`, `ladder` are a copy of spec/lean/MusicSpec/Variations.lean, compared with it by
 scripts/spec_test.py; `words` and `read_back` are Python only.
 """
 
@@ -460,6 +467,95 @@ def apply(chart: Sequence[Chord], option: Option) -> Varied:
 def rotations(chart: Sequence[Chord]) -> list[tuple[Chord, ...]]:
     """The loop started on each of its chords but the first, in order: C Am F G gives Am F G C, F G C Am, G C Am F."""
     return [(*chart[k:], *chart[:k]) for k in range(1, len(chart))]
+
+
+# ---------- the ladder: a loop jazzed up a rung at a time ----------
+
+RungId = Literal["triads", "sevenths", "ii-v", "tritone", "ninths"]
+RUNG_IDS: tuple[RungId, ...] = get_args(RungId)
+# The ninth a seventh chord takes on the top rung, where the key holds it (12-note octave: the qualities)
+NINTH_OF: dict[str, str] = {"maj7": "maj9", "m7": "m9", "7": "9"}
+
+
+class Rung(NamedTuple):
+    """A rung of the ladder: its id, its chart, and the indices in it of the chords added or changed from the rung
+    below."""
+    id: RungId
+    chart: tuple[Chord, ...]
+    changed: tuple[int, ...]
+
+
+def key_seventh(c: Chord, after: Chord | None) -> Chord:
+    """A triad as the seventh chord on its root (`ladder`'s first rung): on a degree of the key with the key's triad
+    there, the key's seventh chord (`DIATONIC`: C → Cmaj7, Dm → Dm7, G → G7, B° → Bø7); off the key, a major triad a
+    fifth above the chord after it becomes a dominant seventh (E before Am → E7), another major triad a maj7, a minor
+    triad a m7, a diminished triad a diminished seventh. Any other chord is kept. The bass is kept when the new chord
+    holds it."""
+    if c.quality not in ("", "m", "dim"):
+        return c
+    if DIATONIC.get(c.root, ("?",))[0] == c.quality:
+        q = DIATONIC[c.root][1]
+    elif c.quality == "":
+        q = "7" if after is not None and _dist(c.root, after.root) == FOURTH else "maj7"
+    else:
+        q = "m7" if c.quality == "m" else "dim7"
+    return Chord(c.root, q, _held_bass(c, q))
+
+
+def ninth_of(c: Chord) -> Chord:
+    """A maj7, m7 or dominant seventh chord with its ninth added where the key holds it (`ladder`'s top rung: Cmaj7 →
+    Cmaj9, Dm7 → Dm9, G7 → G9; Em7 is kept, its ninth F♯ is not in C major, nor E7's). A ninth that is a note of the
+    key is one of the chord's tensions in the key, never an avoid note: no chord of these holds the note a half step
+    below it (`shapes.tensions`). Any other chord is kept."""
+    q = NINTH_OF.get(c.quality)
+    if q is None or _plus(c.root, WHOLE_STEP) not in SCALE:
+        return c
+    return Chord(c.root, q, _held_bass(c, q))
+
+
+def _replaced(chart: Sequence[Chord], new: Sequence[Chord]) -> tuple[int, ...]:
+    return tuple(i for i, (a, b) in enumerate(zip(chart, new, strict=True)) if a != b)
+
+
+def ladder(chart: Sequence[Chord], home_minor: bool = False, loop: bool = False) -> list[Rung]:
+    """A chart jazzed up one rung at a time, each rung made from the one below: (1) the triads as it is; (2) sevenths,
+    each triad as its seventh chord (`key_seventh`, with the chord after it); (3) the ii-V of each chord put in front of
+    it where the ii-V rule offers one (`_gives("ii-v")`, its first form, the ii of the chord's own mode; not where the
+    chord before is already its V or its ii, nor where it would play a chord twice); in a loop the ii-V of the first
+    chord goes at the end, in the time of the last; (4) each dominant seventh a fifth above the chord after it replaced
+    by its tritone substitute, all at once, each against the chords of the rung below (not where it would play a chord
+    twice); (5) ninths, where the key holds them (`ninth_of`). C Am F G as a loop: C Am F G; Cmaj7 Am7 Fmaj7 G7; Cmaj7
+    Bø7 E7 Am7 Gm7 C7 Fmaj7 Am7 D7 G7; Cmaj7 Bø7 B♭7 Am7 Gm7 G♭7 Fmaj7 Am7 A♭7 D♭7; Cmaj9 Bø7 B♭9 Am9 Gm9 G♭7 Fmaj9
+    Am9 A♭7 D♭7. The order is that of the rules' sources (sevenths, applied ii-Vs, then their substitutes, then
+    colour); each rung adds one idea, so each can be heard against the one below."""
+    rungs = [Rung("triads", tuple(chart), ())]
+    sev = tuple(key_seventh(c, _around(chart, i, loop)[1]) for i, c in enumerate(chart))
+    rungs.append(Rung("sevenths", sev, _replaced(chart, sev)))
+    adds: list[tuple[Chord, ...]] = []
+    for i, c in enumerate(sev):
+        before, after = _around(sev, i, loop)
+        g = _gives("ii-v", c, before, after, home_minor)
+        adds.append(() if g is None or _played_twice("adding", g, before, after) else g)
+    items: list[tuple[Chord, bool]] = []
+    for i, c in enumerate(sev):
+        if not (loop and i == 0):
+            items += [(a, True) for a in adds[i]]
+        items.append((c, False))
+    if loop and sev:
+        items += [(a, True) for a in adds[0]]
+    two = tuple(c for c, _ in items)
+    rungs.append(Rung("ii-v", two, tuple(k for k, (_, added) in enumerate(items) if added)))
+    subs = []
+    for i, c in enumerate(two):
+        before, after = _around(two, i, loop)
+        g = _gives("tritone", c, before, after, home_minor)
+        fifth_down = after is not None and _dist(c.root, after.root) == FOURTH
+        subs.append(g[0] if g is not None and fifth_down and not _played_twice("replacing", g, before, after) else c)
+    three = tuple(subs)
+    rungs.append(Rung("tritone", three, _replaced(two, three)))
+    four = tuple(ninth_of(c) for c in three)
+    rungs.append(Rung("ninths", four, _replaced(three, four)))
+    return rungs
 
 
 # ---------- progressions to start from ----------

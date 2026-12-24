@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANGS, check, gapsIn, pieces, readTerms, scriptStrings, translatePage, typeset, typoProblems } from "./i18n.mjs";
+import { LANGS, check, dictionary, gapsIn, pieces, readTerms, scriptStrings, translatePage, typeset, typoProblems } from "./i18n.mjs";
+import * as Theory from "../hearsight/webui/theory.js";
 import { langLinks, publicPage } from "./build_guides.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,9 +52,15 @@ describe("a translated page", () => {
   it("has each translated piece in place, its language and its scripts' dictionary", () => {
     const { html } = translatePage(readFileSync(join(ROOT, "docs", "start.html"), "utf-8"), "fr", "start.html");
     expect(html).toContain('<html lang="fr"');
-    expect(html).toMatch(/<head>\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
+    expect(html).toMatch(/<head>\r?\n<meta charset="utf-8">\n<script>var GUIDE_I18N = \{"lang":"fr","base":"\.\.\/","dict":\{/);
     expect(html).toContain("Voir l’<em>Harmonie</em> autrement");
     expect(html).not.toContain("Visualize <em>Harmony</em>");
+  });
+  it("keeps its encoding first, whatever ends its lines", () => {
+    for (const end of ["\n", "\r\n"]) {
+      const { html } = translatePage(`<html lang="en">${end}<head>${end}<meta charset="utf-8">${end}<title>x</title>`, "fr", "start.html");
+      expect(html.indexOf("<script>")).toBeGreaterThan(html.indexOf('<meta charset="utf-8">'));
+    }
   });
   it("GuideSite.t gives the translation with its names filled in, and the English without one", () => {
     const src = readFileSync(join(ROOT, "docs", "guide_site.js"), "utf-8");
@@ -125,6 +132,26 @@ describe("a translated page made public", () => {
     const html = publicPage(fr, "start.html", "https://github.com/remidebette/hearsight", undefined, "fr");
     expect(html).not.toMatch(/href="\/(study)?"/);
     expect(html).toContain('<a href="live.html">Écoute en direct</a>');
+  });
+});
+
+describe("the theory's sentences (Theory.variationWords, the rules' names)", () => {
+  it("are said through t, each with its French", () => {
+    const french = dictionary("fr", "sketch.html").js, said = new Set(), rules = new Set();
+    const t = (s, vars) => { said.add(s); return "«" + s.replace(/\{(\w+)\}/g, (m, k) => String(vars[k])) + "»"; };
+    // loops that reach every rule: plain, sevenths, with ♭VII or a dominant before home, and minor keys (written up from the major home)
+    const charts = [[[[0, ""], [9, "m"], [5, ""], [7, ""]], false], [[[0, "maj7"], [2, "m7"], [7, "7"], [0, "maj7"]], false],
+      [[[0, "maj7"], [5, "maj7"], [10, "7"], [0, "maj7"]], false], [[[5, "maj7"], [7, "7"], [0, "maj7"], [9, "m7"]], false],
+      [[[9, "m"], [2, "m"], [4, ""], [9, "m"]], true], [[[9, "m7"], [5, "maj7"], [7, "7"], [9, "m7"]], true], [[[9, "m"], [7, ""]], true]];
+    for (const [chords, minor] of charts) {
+      const chart = chords.map(([root, q]) => [root, q, null]);
+      for (const o of Theory.variationOptions(chart, minor, true)) {
+        rules.add(o.rule);
+        expect(Theory.variationWords((c) => c.join(""), chart, o, minor, true, t)).toMatch(/^«.*»$/);
+      }
+    }
+    expect(Theory.VARIATION_RULES.map((r) => r.id).filter((id) => !rules.has(id))).toEqual([]);
+    for (const s of [...said, ...Theory.VARIATION_RULES.flatMap((r) => [r.name, r.says])]) expect(french[s], s).toBeTruthy();
   });
 });
 

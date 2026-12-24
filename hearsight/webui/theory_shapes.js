@@ -1,7 +1,7 @@
 /* Chords of any shape, footprints, mirrors, torus, and octatonics (shapes.py, triads.py).
    Re-exported by theory.js. */
 
-import { KINDS, N, SHARPS, TABLES, between, degreeIn, padNote, reflect, signs, up } from "./theory_tables.js";
+import { KINDS, N, SHARPS, TABLES, between, chordDegree, padNote, reflect, signs, up } from "./theory_tables.js";
 import { AUGMENTED, TRIAD_CHORDS, chordNotes, cycle, flip, held, largestApart, sameChord, stepsApart, voices } from "./theory_triads.js";
 import { borrowingNotes, mode } from "./theory_modes.js";
 
@@ -222,11 +222,44 @@ export function sevenths(name) {
 // A chord read in the mode on `tonic`: its numeral and how far it is borrowed (shapes.key_chord)
 /** @param {Shaped} c  @param {number} tonic  @param {string} name  @returns {KeyChord} */
 export function keyChord(c, tonic, name) {
-  const scale = mode(name).steps.map((d) => up(tonic, d)), [s, number] = degreeIn(c[0], tonic, scale);
+  const scale = mode(name).steps.map((d) => up(tonic, d)), [s, number] = chordDegree(c[0], c[1], tonic, scale);
   const n = signs(s) + TABLES.roman[number - 1], kind = TABLES.shapeTables.kind[c[1]];
   return { chord: c, numeral: (kind === "min" || kind === "dim" ? n.toLowerCase() : n) + TABLES.shapeTables.suffix[c[1]],
     borrowed: borrowingNotes(shapeNotes(c), tonic, name) };
 }
+// A note on the letter `degree` (1 to 7) steps up from the letter of the note named `base`, with ♭ or ♯; null where that
+// needs C♭, F♭, E♯, B♯ or a double sign (scales.degree_name; the letters are those of 12 notes to the octave)
+const NATURAL = TABLES.variations.letters, LETTERS = "CDEFGAB", RARE = ["C♭", "F♭", "E♯", "B♯"];
+/** @param {number} pc  @param {string} base  @param {number} degree  @returns {string | null} */
+export function degreeName(pc, base, degree) {
+  const letter = LETTERS[(LETTERS.indexOf(base[0]) + degree - 1) % LETTERS.length], natural = NATURAL[letter];
+  const name = pc === natural ? letter : pc === up(natural, 1) ? letter + "♯" : pc === up(natural, -1) ? letter + "♭" : null;
+  return name && RARE.includes(name) ? null : name;
+}
+// The key's `names` of the 12 notes with a chord's own notes on their letters up from its root's name (E G♯ B D for E7,
+// though G♯ alone is A♭ in C), the key's name where the letter has none (moves.tone_names). A sentence that names the
+// notes of a chord reads them here: the note a move leaves in the first chord's names, the one it reaches in the second's
+/** @param {Shaped} c  @param {string[]} names  @param {string} [rootName]  @returns {string[]} */
+export function toneNames([root, quality], names, rootName = names[root]) {
+  const out = [...names], q = TABLES.qualities[quality];
+  out[root] = rootName;
+  q.tones.forEach((d, i) => { const note = up(root, d);
+    if (note !== root) out[note] = degreeName(note, rootName, q.letters[i] + 1) || names[note]; });
+  return out;
+}
+// The same for a triad [root, kind] (moves.tone_names)
+/** @param {[number, "maj" | "min" | "dim" | "aug"]} t  @param {string[]} names  @returns {string[]} */
+export const triadNames = ([root, kind], names) => toneNames([root, TABLES.quality[kind]], names);
+// The key's `names` as a chord of the key writes them: its root on the letter of its degree (chordDegree: C♯°, not D♭°,
+// in C), its other notes from there (toneNames; moves.chord_names, scales.root_names)
+/** @param {Shaped} c  @param {number} tonic  @param {number[]} scale  @param {string[]} names  @returns {string[]} */
+export const chordNames = ([root, quality], tonic, scale, names) => toneNames([root, quality], names,
+  degreeName(root, names[tonic], chordDegree(root, quality, tonic, scale)[1]) || names[root]);
+// `chordNames` in the mode on `tonic` (shapes.names_in), and the chord's own name with them: C♯°7
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @param {string[]} names */
+export const namesIn = (c, tonic, name, names) => chordNames(c, tonic, mode(name).steps.map((d) => up(tonic, d)), names);
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @param {string[]} names */
+export const nameIn = (c, tonic, name, names) => shapeName(c, namesIn(c, tonic, name, names));
 // The mode's seven sevenths on `tonic` with their numerals: in C major Cmaj7 Imaj7 ... Bø7 viiø7 (shapes.key_sevenths)
 /** @param {number} tonic  @param {string} name  @returns {KeyChord[]} */
 export const keySevenths = (tonic, name) => sevenths(name).map(([d, s]) => keyChord([up(tonic, d), s], tonic, name));
@@ -234,12 +267,112 @@ export const keySevenths = (tonic, name) => sevenths(name).map(([d, s]) => keyCh
 // Figure C's presets, each chord a distance above the major home note and a shape (shapes.PROGRESSIONS)
 /** @type {Progression[]} */
 export const PROGRESSIONS = TABLES.shapeTables.progressions;
+// The Jazz tab's forms (figure J4): turnarounds, a chain of dominants, the major-third cycle, rhythm changes (shapes.FORMS)
+/** @type {Progression[]} */
+export const FORMS = TABLES.shapeTables.forms;
 // A progression's chords on a home note (shapes.progression)
 /** @param {Progression} p  @param {number} tonic  @returns {Shaped[]} */
 export const progression = (p, tonic) => p.chords.map(([d, s]) => /** @type {Shaped} */ ([up(tonic, d), s]));
 // Each move of a progression on `tonic` (shapes.steps)
 /** @param {Progression} p  @param {number} tonic  @returns {ShapeChange[]} */
 export const progressionSteps = (p, tonic) => { const cs = progression(p, tonic); return cs.slice(1).map((b, i) => shapeChange(cs[i], b)); };
+// A chord's guide tones, its third then its seventh, those it has (shapes.guide_tones): the first of GUIDE_THIRDS it
+// holds (a suspended note where there is no third), then the first of GUIDE_SEVENTHS (the sixth or the diminished
+// seventh where there is no seventh). C7 E B♭, C°7 E♭ A, C6 E A, Csus4 F. Distances on the 12-note clock
+export const GUIDE_THIRDS = [4, 3, 5, 2], GUIDE_SEVENTHS = [10, 11, 9];
+/** @param {Shaped} c  @returns {number[]} */
+export function guideTones(c) {
+  const held = shapeNotes(c).map((x) => between(c[0], x));
+  return [GUIDE_THIRDS, GUIDE_SEVENTHS].map((ds) => ds.find((d) => held.includes(d))).filter((d) => d !== undefined).map((d) => up(c[0], /** @type {number} */ (d)));
+}
+// Each move of a progression on `tonic`, guide tones only (shapes.guide_steps): voices from one chord's guide tones to
+// the next's, a tone both hold staying
+/** @param {Progression} p  @param {number} tonic  @returns {VoiceMove[][]} */
+export const guideSteps = (p, tonic) => { const cs = progression(p, tonic); return cs.slice(1).map((b, i) => voices(guideTones(cs[i]), guideTones(b))); };
+// A chord's tensions in a scale (shapes.tensions): the scale's notes it does not hold, by their distance above the root,
+// each named (TENSION_NAMES, the 12-note clock's names) and an avoid note when a half step above a note of the chord;
+// null when the chord holds a note outside the scale. In C major: Cmaj7 9, 11 (avoid), 13; G7 9, 11 (avoid), 13
+/** @type {Record<number, string>} */
+export const TENSION_NAMES = { 1: "♭9", 2: "9", 3: "♯9", 4: "3", 5: "11", 6: "♯11", 7: "5", 8: "♭13", 9: "13", 10: "♭7", 11: "7" };
+/** @typedef {{note: number, name: string, avoid: boolean}} Tension  a note of the scale a chord does not hold (shapes.Tension) */
+/** @param {Shaped} c  @param {number[]} scale  @returns {Tension[] | null} */
+export function tensions(c, scale) {
+  const held = shapeNotes(c);
+  if (!held.every((x) => scale.includes(x))) return null;
+  return scale.filter((x) => !held.includes(x)).map((x) => ({ note: x, name: TENSION_NAMES[between(c[0], x)], avoid: held.some((h) => between(h, x) === 1) }))
+    .sort((a, b) => between(c[0], a.note) - between(c[0], b.note));
+}
+// The chord's tensions in the mode on `tonic` (shapes.key_tensions)
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @returns {Tension[] | null} */
+export const keyTensions = (c, tonic, name) => tensions(c, mode(name).steps.map((d) => up(tonic, d)));
+// The upper structures (shapes.UPPER_STRUCTURES): a triad above a dominant seventh, its label (the triad's root above
+// the dominant's, capitals major), distance above the root and shape; over C7, USII is D (9 ♯11 13). On 12 notes
+/** @type {[string, number, string][]} */
+export const UPPER_STRUCTURES = TABLES.shapeTables.upper;
+/** @typedef {{label: string, triad: Shaped, tensions: number[], names: string[]}} Upper  an upper structure (shapes.Upper) */
+// The nine over the dominant seventh on `root` (shapes.upper_structures): the triad's notes the chord does not hold,
+// by their distance above the root, and their names
+/** @param {number} root  @returns {Upper[]} */
+export function upperStructures(root) {
+  const dom = shapeNotes([root, "7"]);
+  return UPPER_STRUCTURES.map(([label, d, shape]) => {
+    const triad = /** @type {Shaped} */ ([up(root, d), shape]);
+    const extra = shapeNotes(triad).filter((x) => !dom.includes(x)).sort((a, b) => between(root, a) - between(root, b));
+    return { label, triad, tensions: extra, names: extra.map((x) => TENSION_NAMES[between(root, x)]) };
+  });
+}
+// The Blues tab's twelve-bar forms (shapes.BLUES_FORMS): each bar one or two chords, a distance above the home note
+// and a shape (the basic blues, the quick change, the minor, jazz, bebop and Bird blues)
+/** @typedef {{name: string, bars: [number, string][][]}} BluesForm  a twelve-bar form (shapes.BluesForm) */
+/** @type {BluesForm[]} */
+export const BLUES_FORMS = TABLES.shapeTables.blues.forms;
+// The form's twelve bars on a home note, each its chords (shapes.blues_bars)
+/** @param {BluesForm} f  @param {number} tonic  @returns {Shaped[][]} */
+export const bluesBars = (f, tonic) => f.bars.map((bar) => bar.map(([d, s]) => /** @type {Shaped} */ ([up(tonic, d), s])));
+// The scales played over the changes (shapes.BLUES_SCALES): "blues" 1 ♭3 4 ♯4 5 ♭7 and "major blues" 1 2 ♭3 3 5 6
+/** @type {string[]} */
+export const BLUES_SCALES = TABLES.shapeTables.blues.scales;
+// A scale of TABLES.scales on `tonic`, upwards from it (shapes.blues_scale): C blues C E♭ F F♯ G B♭
+/** @param {number} tonic  @param {string} name  @returns {number[]} */
+export const bluesScale = (tonic, name = "blues") => TABLES.scales[name].map((d) => up(tonic, d));
+/** @typedef {{note: number, name: string, role: string}} BlueNote  a note of a blues scale over a chord (shapes.BlueNote) */
+// Each note of the blues scale on `tonic` over the chord c (shapes.blue_notes): its name above the chord's root ("1",
+// else TENSION_NAMES) and its role, "chord", "rub" (a half step from a note of the chord, either way) or "tension".
+// Over C7 in C: C G B♭ the chord's, E♭ F F♯ rub
+/** @param {Shaped} c  @param {number} tonic  @param {string} name  @returns {BlueNote[]} */
+export function blueNotes(c, tonic, name = "blues") {
+  const held = shapeNotes(c);
+  return bluesScale(tonic, name).map((x) => ({ note: x, name: TENSION_NAMES[between(c[0], x)] ?? "1",
+    role: held.includes(x) ? "chord" : held.some((h) => between(h, x) === 1 || between(x, h) === 1) ? "rub" : "tension" }));
+}
+// Gollin's lattice (shapes.GOLLIN_AXES, GOLLIN_SHAPES): three axes of 4, 7 and 10 half steps, the tetrahedra up
+// dominant sevenths and those down half-diminished ones. On 12 notes
+/** @type {number[]} */
+export const GOLLIN_AXES = TABLES.shapeTables.gollin.axes;
+/** @type {string[]} */
+export const GOLLIN_SHAPES = TABLES.shapeTables.gollin.shapes;
+// The note at `point` [i, j, k] of the lattice from `origin` (shapes.gollin_note): [1, 0, 0] E, [1, 1, 0] B from C
+/** @param {number[]} point  @param {number} origin  @returns {number} */
+export const gollinNote = (point, origin) => point.reduce((x, n, i) => up(x, n * GOLLIN_AXES[i]), origin);
+// The chord of a tetrahedron of the unit cube from `corner` (shapes.gollin_chord): up the 7 on the corner's note, down
+// the ø7 on the note of corner + x + y
+/** @param {number[]} corner  @param {boolean} down  @param {number} origin  @returns {Shaped} */
+export const gollinChord = (corner, down, origin) => (down
+  ? [gollinNote([corner[0] + 1, corner[1] + 1, corner[2]], origin), GOLLIN_SHAPES[1]] : [gollinNote(corner, origin), GOLLIN_SHAPES[0]]);
+/** @typedef {{chord: Shaped, kept: number[], moves: VoiceMove[]}} Flip7  a 7 or ø7 reached from another (shapes.Flip7) */
+// The 7 and ø7 sharing three notes with `c`, then two, each group by root counted up from c's, 7 before ø7, with the
+// notes kept and the voices that move (shapes.seventh_flips); null for another shape. C7: Eø7 first, C up to D
+/** @param {Shaped} c  @returns {Flip7[] | null} */
+export function seventhFlips(c) {
+  if (!GOLLIN_SHAPES.includes(c[1])) return null;
+  const own = shapeNotes(c);
+  const others = ALL_SHAPED.filter((d) => GOLLIN_SHAPES.includes(d[1]) && !(d[0] === c[0] && d[1] === c[1]))
+    .sort((a, b) => between(c[0], a[0]) - between(c[0], b[0]) || GOLLIN_SHAPES.indexOf(a[1]) - GOLLIN_SHAPES.indexOf(b[1]));
+  return [3, 2].flatMap((keep) => others.flatMap((d) => {
+    const theirs = shapeNotes(d), kept = own.filter((x) => theirs.includes(x));
+    return kept.length === keep ? [{ chord: d, kept, moves: voices(own, theirs) }] : [];
+  }));
+}
 
 // The Tonnetz on a torus (triads.torus_position, torus_note, torus_cell; proved in spec/lean/MusicSpec/Torus.lean). On
 // 12 notes three major thirds make the octave and four minor thirds, so the Tonnetz is a sheet of 3 by 4 places with

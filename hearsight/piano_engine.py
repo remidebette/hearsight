@@ -150,7 +150,8 @@ class CoreMLModel:
         self.dims = {k: v.shape[1] for k, v in self.run(np.zeros(win, np.float32), 0, 1).items()}
 
     def run(self, audio: npt.NDArray[np.float32], lo: int, n: int) -> Outputs:
-        out = self.session.run(None, {"audio": audio[None, :]})
+        # onnxruntime types an output as an array, a list, a dict or a sparse tensor: this model's are all arrays
+        out = cast(list[npt.NDArray[np.float32]], self.session.run(None, {"audio": audio[None, :]}))
         return {k: np.ascontiguousarray(v[0, lo:lo + n], np.float32) for k, v in zip(self.names, out)}
 
 

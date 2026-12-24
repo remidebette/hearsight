@@ -404,6 +404,59 @@ export function variationApply(chart, option) {
 /** @param {MoveChord[]} chart  @returns {MoveChord[][]} */
 export const rotations = (chart) => chart.slice(1).map((_, k) => [...chart.slice(k + 1), ...chart.slice(0, k + 1)]);
 
+// A triad as the seventh chord on its root (variations.key_seventh): on a degree of the key holding the key's triad,
+// the key's seventh chord; off the key a major triad a fifth above the chord after it a dominant seventh, another a
+// maj7, a minor triad a m7, a diminished one a diminished seventh; any other chord kept, its bass where it is held
+/** @param {MoveChord} c  @param {MoveChord | null} after  @returns {MoveChord} */
+export function keySeventh(c, after) {
+  if (!["", "m", "dim"].includes(c[1])) return c;
+  const deg = VT.diatonic.find((d) => d[0] === c[0]);
+  const q = deg && deg[1] === c[1] ? deg[2]
+    : c[1] === "" ? (after !== null && between(c[0], after[0]) === VS.fourth ? "7" : "maj7")
+    : c[1] === "m" ? "m7" : "dim7";
+  return [c[0], q, heldBass(c, q)];
+}
+// A maj7, m7 or dominant seventh chord with its ninth added where the key holds it (variations.ninth_of)
+/** @param {MoveChord} c  @returns {MoveChord} */
+export function ninthOf(c) {
+  const q = VT.ninthOf[c[1]];
+  if (q === undefined || !VT.diatonic.some((d) => d[0] === up(c[0], VS.wholeStep))) return c;
+  return [c[0], q, heldBass(c, q)];
+}
+/** @param {MoveChord[]} a  @param {MoveChord[]} b */
+const replacedAt = (a, b) => a.flatMap((c, i) => (sameMoveChord(c, b[i]) ? [] : [i]));
+// A chart jazzed up a rung at a time (variations.ladder): the chart, its sevenths, the ii-Vs put in front (in a loop
+// the first chord's at the end), the tritone substitutes of the dominants a fifth above the next chord, the ninths
+/** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {boolean} [loop]
+    @returns {{id: string, chart: MoveChord[], changed: number[]}[]} */
+export function jazzLadder(chart, homeMinor = false, loop = false) {
+  const [triads, sevenths, iiV, tritone, ninths] = VT.rungs;
+  const sev = chart.map((c, i) => keySeventh(c, around(chart, i, loop)[1]));
+  const adds = sev.map((c, i) => {
+    const [before, after] = around(sev, i, loop);
+    const g = givesOn("ii-v", c, before, after, homeMinor);
+    return g === null || playedTwice("adding", g, before, after) ? [] : g;
+  });
+  /** @type {[MoveChord, boolean][]} */
+  const items = [];
+  sev.forEach((c, i) => {
+    if (!(loop && i === 0)) for (const a of adds[i]) items.push([a, true]);
+    items.push([c, false]);
+  });
+  if (loop && sev.length) for (const a of adds[0]) items.push([a, true]);
+  const two = items.map((x) => x[0]);
+  const three = two.map((c, i) => {
+    const [before, after] = around(two, i, loop);
+    const g = givesOn("tritone", c, before, after, homeMinor);
+    const fifthDown = after !== null && between(c[0], after[0]) === VS.fourth;
+    return g !== null && fifthDown && !playedTwice("replacing", g, before, after) ? g[0] : c;
+  });
+  const four = three.map(ninthOf);
+  return [{ id: triads, chart: [...chart], changed: [] }, { id: sevenths, chart: sev, changed: replacedAt(chart, sev) },
+    { id: iiV, chart: two, changed: items.flatMap((x, k) => (x[1] ? [k] : [])) },
+    { id: tritone, chart: three, changed: replacedAt(two, three) }, { id: ninths, chart: four, changed: replacedAt(three, four) }];
+}
+
 // Which form of the ii an option is, when it is the second of the applied ii or the ii-V, else "" (variations.form_words)
 /** @param {MoveChord[]} chart  @param {VarOption} option  @param {boolean} [homeMinor]  @param {boolean} [loop]
     @returns {string} */
@@ -415,29 +468,173 @@ export function variationForm(chart, option, homeMinor = false, loop = false) {
 }
 
 // The option in words (variations.words): "C7 added before F: the applied V7 of F". `name` names a chord in the key
-// shown (the Python takes the key's name and names with moves.spelled; theory.js names no seventh chord, the page does)
+// shown (the Python takes the key's name and names with moves.spelled; theory.js names no seventh chord, the page does);
+// `t` says a sentence in the page's language, its {names} filled in (the guides' Util.t), the English without one
+/** @type {(s: string, vars?: Record<string, unknown>) => string} */
+const inEnglish = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 /** @param {(c: MoveChord) => string} name  @param {MoveChord[]} chart  @param {VarOption} option
-    @param {boolean} [homeMinor]  @param {boolean} [loop]  @returns {string} */
-export function variationWords(name, chart, option, homeMinor = false, loop = false) {
+    @param {boolean} [homeMinor]  @param {boolean} [loop]  @param {typeof inEnglish} [t]  @returns {string} */
+export function variationWords(name, chart, option, homeMinor = false, loop = false, t = inEnglish) {
   if (option.rule === "rotation") {
-    return `the loop started on ${name(chart[option.at])}: ${variationApply(chart, option).chart.map(name).join(" ")}`;
+    return t("the loop started on {chord}: {chords}", { chord: name(chart[option.at]), chords: variationApply(chart, option).chart.map(name).join(" ") });
   }
   const c = chart[option.at], [, after] = around(chart, option.at, loop);
   let what;
   if (option.rule in VT.beforeV) {
-    what = VT.what[option.rule].replace("{numeral}", VT.beforeV[option.rule][homeMinor ? 1 : 0]);
+    what = t(VT.what[option.rule], { numeral: VT.beforeV[option.rule][homeMinor ? 1 : 0] });
   } else if (option.rule === "flat-vii-for-v") {
-    what = famOf(c) === "dominant" ? `the backdoor dominant of ${name(/** @type {MoveChord} */ (after))}` : "♭VII in place of V";
+    what = famOf(c) === "dominant" ? t("the backdoor dominant of {after}", { after: name(/** @type {MoveChord} */ (after)) }) : t("♭VII in place of V");
   } else if (option.rule === "v-for-flat-vii") {
-    what = "V in place of VII";
+    what = t("V in place of VII");
   } else {
-    what = VT.what[option.rule].replace("{target}", name(c)).replace("{after}", after === null ? "" : name(after))
-      .replace("{numeral}", homeMinor ? "VI in place of i" : "vi in place of I");
+    what = t(VT.what[option.rule], { target: name(c), after: after === null ? "" : name(after),
+      numeral: homeMinor ? t("VI in place of i") : t("vi in place of I") });
   }
   const form = variationForm(chart, option, homeMinor, loop);
-  if (form) what += ", " + form;
-  const added = option.gives.map(name).join(" ");
-  return ruleFamily(option.rule) === "adding" ? `${added} added before ${name(c)}: ${what}` : `${name(c)} replaced by ${added}: ${what}`;
+  if (form) what += ", " + t(form);
+  const said = { given: option.gives.map(name).join(" "), chord: name(c), what };
+  return ruleFamily(option.rule) === "adding" ? t("{given} added before {chord}: {what}", said) : t("{chord} replaced by {given}: {what}", said);
+}
+
+// ---------------------------------------------------------------- the stock progressions (schemas.py)
+// SCHEMAS: each {name, numerals, minor, loop, styles, source, chords: [distance above the home note, quality][]}, and
+// STYLES, the styles they are listed under; what comes next in them after a chart (schemas.next_in_schemas).
+const ST = TABLES.schemas;
+export const SCHEMAS = ST.list, STYLES = ST.styles;
+// A quality's family by its third, a minor one's diminished by its fifth, "open" with no third (schemas.third_family)
+/** @param {string} quality  @returns {"maj" | "min" | "dim" | "open"} */
+export function thirdFamily(quality) {
+  const d = TABLES.qualities[quality].tones, [minor, major, flatFifth, fifth] = ST.degrees;
+  return d.includes(major) ? "maj" : !d.includes(minor) ? "open" : d.includes(flatFifth) && !d.includes(fifth) ? "dim" : "min";
+}
+/** @type {Record<string, string>} */
+const FAMILY_TRIAD = { maj: "", min: "m", dim: "dim" };
+// A schema's chord as rich as the quality it follows (schemas.dressed)
+/** @param {MoveChord} c  @param {MoveChord | null} after  @param {string} like  @returns {MoveChord} */
+function dressed(c, after, like) {
+  const triad = FAMILY_TRIAD[thirdFamily(c[1])];
+  if (like === "5") return [c[0], "5", null];
+  if (TABLES.qualities[like].tones.length <= 3) return [c[0], triad, null];
+  return c[1] !== triad ? c : keySeventh(c, after);
+}
+// The chords with one held counted once (schemas._once), and the chart's last chord on a root and of a family, without
+// its bass (schemas._back)
+/** @param {[number, string][]} chords */
+const heardOnce = (chords) => chords.filter((x, i) => !i || x[0] !== chords[i - 1][0] || x[1] !== chords[i - 1][1]);
+/** @param {MoveChord[]} chart  @param {number} root  @param {string} family  @returns {MoveChord | null} */
+function playedBefore(chart, root, family) {
+  const c = chart.findLast((x) => x[0] === root && thirdFamily(x[1]) === family);
+  return c ? [c[0], c[1], null] : null;
+}
+// What the schemas play after the chart's last chord: [{chord, run, schemas}]: the more of the last chords agree with a
+// schema the earlier, then the more schemas agree with that many, then their order (each chord's schemas too); styles:
+// only the schemas listed under one of them (none given: all)
+/** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {string[]} [styles]
+    @returns {{chord: MoveChord, run: number, schemas: number[]}[]} */
+export function schemaNext(chart, homeMinor = false, styles = []) {
+  const heard = heardOnce(chart.map((c) => [c[0], thirdFamily(c[1])]));
+  if (!heard.length) return [];
+  /** @type {Map<string, {chord: MoveChord, runs: Map<number, number>}>} */
+  const found = new Map();
+  SCHEMAS.forEach((/** @type {any} */ schema, /** @type {number} */ at) => {
+    if (schema.minor !== homeMinor || (styles.length && !schema.styles.some((/** @type {string} */ s) => styles.includes(s)))) return;
+    const n = schema.chords.length;
+    /** @type {MoveChord[]} */
+    const cs = schema.chords.map((/** @type {[number, string]} */ [d, q]) => [schema.minor ? up(VT.degrees.minorHome, d) : d, q, null]);
+    const own = cs.map((c) => thirdFamily(c[1]));
+    const agree = (/** @type {[number, string]} */ h, /** @type {number} */ i) => h[0] === cs[i][0] && (h[1] === own[i] || h[1] === "open");
+    for (let p = 0; p < (schema.loop ? n : n - 1); p++) {
+      let run = 0;
+      while (run < Math.min(heard.length, n) && (schema.loop || run <= p) && agree(heard[heard.length - 1 - run], (p - run + n) % n)) run++;
+      if (!run) continue;
+      const q = (p + 1) % n, follows = schema.loop || q + 1 < n ? cs[(q + 1) % n] : null;
+      const c = playedBefore(chart, cs[q][0], own[q]) || dressed(cs[q], follows, chart[chart.length - 1][1]);
+      const key = c[0] + ":" + c[1], had = found.get(key) || { chord: c, runs: new Map() };
+      had.runs.set(at, Math.max(had.runs.get(at) || 0, run));
+      found.set(key, had);
+    }
+  });
+  return [...found.values()].map(({ chord, runs }) => {
+    const by = [...runs].sort((a, b) => b[1] - a[1] || a[0] - b[0]), run = by[0][1];
+    return { chord, run, schemas: by.map((x) => x[0]), agree: by.filter((x) => x[1] === run).length };
+  }).sort((a, b) => b.run - a.run || b.agree - a.agree || a.schemas[0] - b.schemas[0]).map(({ chord, run, schemas }) => ({ chord, run, schemas }));
+}
+
+// The borrowed dominant (schemas.borrowed_pull): the note of `a` from outside the key, its major third, and the root of
+// `b`, a chord of the key a fifth below, that it climbs a half step to: [third, root], both up from the major home; else null
+/** @param {MoveChord} a  @param {MoveChord} b  @returns {[number, number] | null} */
+export function borrowedPull(a, b) {
+  const inKey = (/** @type {number} */ d) => VT.diatonic.some((k) => k[0] === d);
+  const [minorThird, majorThird, , fifth] = ST.degrees, third = up(a[0], majorThird), family = thirdFamily(b[1]);
+  if (thirdFamily(a[1]) !== "maj" || qualityOf(a[1]).tones.includes(VS.majorSeventh) || inKey(third) || b[0] !== up(a[0], VS.fourth)) return null;
+  const notes = family === "maj" ? [0, majorThird, fifth] : family === "min" ? [0, minorThird, fifth] : null;
+  return notes && notes.every((d) => inKey(up(b[0], d))) ? [third, b[0]] : null;
+}
+
+// The step of a phrase from one chord of a major key to the next, up from its home (schemas.phrase_step): "away", iii or vi to
+// ii or IV; "ready", ii or IV to V; else null
+/** @param {MoveChord} a  @param {MoveChord} b  @returns {"away" | "ready" | null} */
+export function phraseStep(a, b) {
+  const scale = VT.diatonic.map((/** @type {[number, string, string]} */ k) => k[0]), [minorThird, majorThird] = ST.degrees;
+  const stage = (/** @type {MoveChord} */ c) => {
+    const family = thirdFamily(c[1]), own = scale.includes(c[0]) && (family === "maj" || family === "min")
+      && scale.includes(up(c[0], family === "maj" ? majorThird : minorThird));
+    return own ? ST.phrase.findIndex((/** @type {number[]} */ degrees) => degrees.includes(scale.indexOf(c[0]) + 1)) : -1;
+  };
+  const from = stage(a), to = stage(b);
+  return from === 0 && to === 1 ? "away" : from === 1 && to === 2 ? "ready" : null;
+}
+
+// A chord as docs/next_counts.js writes it above its home note (schemas.word_of), and read back as [distance, quality]
+/** @param {number} d  @param {string} family */
+export const countWord = (d, family) => (family === "min" || family === "dim" ? TABLES.numerals[d].toLowerCase() : TABLES.numerals[d])
+  + (family === "dim" ? "°" : family === "open" ? "5" : "");
+/** @param {string} word  @returns {[number, string]} */
+function readCountWord(word) {
+  const numeral = word.replace(/[°5]$/, ""), upper = numeral.toUpperCase();
+  return [TABLES.numerals.indexOf(upper), word.endsWith("°") ? "dim" : word.endsWith("5") ? "5" : numeral === upper ? "" : "m"];
+}
+// After a power chord on `last`: one chord on each root, with the schemas of all of them, none on `last` (schemas._by_root)
+/** @param {{chord: MoveChord, run: number, schemas: number[]}[]} known  @param {number} last */
+function byRoot(known, last) {
+  /** @type {Map<number, {chord: MoveChord, run: number, schemas: number[]}>} */
+  const out = new Map();
+  for (const x of known) {
+    if (x.chord[0] === last) continue;
+    const had = out.get(x.chord[0]) || x;
+    out.set(x.chord[0], { ...had, schemas: [...new Set([...had.schemas, ...x.schemas])] });
+  }
+  return [...out.values()];
+}
+// Where songs go after the chart's last chord (schemas.next_chords): the chords counted in the style's songs ("": every
+// one), the most songs first, one no schema gives when enough of them go there; then the schemas' others, not counted. counts: NEXT_COUNTS of
+// docs/next_counts.js (schemas.NEXT_COUNTS), which only the page that shows it loads
+/** @param {MoveChord[]} chart  @param {boolean} [homeMinor]  @param {string} [style]
+    @param {Record<string, Record<string, Record<string, [number, Record<string, number>]>>>} [counts]
+    @returns {{chord: MoveChord, schemas: number[], songs: number, among: number, after: number}[]} */
+export function songsNext(chart, homeMinor = false, style = "", counts = {}) {
+  const heard = heardOnce(chart.map((c) => [c[0], thirdFamily(c[1])]));
+  if (!heard.length) return [];
+  const home = homeMinor ? VT.degrees.minorHome : 0, like = chart[chart.length - 1][1];
+  const listed = schemaNext(chart, homeMinor, style ? [style] : []), known = like === "5" ? byRoot(listed, chart[chart.length - 1][0]) : listed;
+  /** @type {[number, string][]} */
+  const said = like === "5" ? heardOnce(heard.map((x) => [x[0], "open"])) : heard;
+  const words = said.slice(-2).map((x) => countWord(between(home, x[0]), x[1]));
+  const rows = like !== "5" && said[said.length - 1][1] === "open" ? {} : (counts[ST.countedIn[style]] || {})[homeMinor ? "minor" : "major"] || {};
+  const after = [2, 1].find((n) => n <= words.length && words.slice(-n).join(" ") in rows) || 0;
+  /** @type {[number, Record<string, number>]} */
+  const [among, to] = after ? rows[words.slice(-after).join(" ")] : [0, {}];
+  const out = Object.entries(to).flatMap(([word, songs]) => {
+    const [d, q] = readCountWord(word), root = up(home, d), family = thirdFamily(q);
+    const x = known.find((k) => k.chord[0] === root && (like === "5" || thirdFamily(k.chord[1]) === family));
+    if (x) return [{ chord: x.chord, schemas: x.schemas, songs, among, after }];
+    if (songs * ST.share < among) return [];
+    // a chord off the key leans on the key's chord a fifth below, when there is one (schemas._target)
+    const target = up(root, VS.fourth), inKey = VT.diatonic.some((k) => k[0] === target);
+    return [{ chord: playedBefore(chart, root, family) || dressed([root, q, null], inKey ? [target, "", null] : null, like), schemas: [], songs, among, after }];
+  });
+  const rest = known.filter((k) => !out.some((x) => x.chord[0] === k.chord[0] && x.chord[1] === k.chord[1]));
+  return [...out, ...rest.map((k) => ({ chord: k.chord, schemas: k.schemas, songs: 0, among: 0, after: 0 }))];
 }
 
 // ---------------------------------------------------------------- the applied chords (moves.py)
@@ -656,9 +853,11 @@ export function waitPlaces(c) {
   const s = /** @type {Record<string, number | null>} */ (WT.seventhPlace)[c.seventh];
   return [...WT.familyPlaces[c.family].map((/** @type {number} */ p) => c.place + p), ...(s === null || s === undefined ? [] : [c.place + s])];
 }
+/** @type {(key: WaitKey, clock: WaitClock) => Set<number>} */
+const modeNotes = (key, clock) => new Set([...Array(7).keys()].map((j) => clockNote(key.tonic + WT.modes[key.mode] + j, clock)));
 /** @type {(c: WaitChord, key: WaitKey, clock: WaitClock) => boolean} */
 export function inMode(c, key, clock) {
-  const low = WT.modes[key.mode], scale = new Set([...Array(7).keys()].map((j) => clockNote(key.tonic + low + j, clock)));
+  const scale = modeNotes(key, clock);
   return WT.familyPlaces[c.family].every((/** @type {number} */ p) => scale.has(clockNote(c.place + p, clock)));
 }
 /** @type {(c: WaitChord, key: WaitKey, clock: WaitClock) => boolean} */
@@ -680,7 +879,19 @@ export function waitDep(y, x, key, clock, pop = false) {
     if (sameNote(ry, P["flat six"], clock)) return "♭VI → V";
   }
   if (pop) for (const [a, b, name] of WT.popSteps) if (sameNote(ry, a, clock) && sameNote(rx, b, clock)) return name;
+  // The three jazz moves, tried last (waiting.py's docstring: Levine, Tymoczko, Demsey)
+  if (y.seventh === "°7" && at(P.tritone) && x.family === "maj") return "passing °7";
+  if (dominant && x.family === "maj" && x.seventh === "7" && (at(P["flat two"]) || at(P["chromatic half step"]))) return "half-step V7";
+  if (y.seventh === "maj7" && x.seventh === "maj7" && at(P["major third"])) return "major-third keys";
   return null;
+}
+// The leading note of x that y holds, when y is its dominant or its leading-tone chord: the note and the root it climbs a
+// half step to, as places, whether the note is outside the key and whether the root is the tonic; else null (waiting.climb)
+/** @type {(y: WaitChord, x: WaitChord, key: WaitKey, clock: WaitClock) => {note: number, root: number, outside: boolean, home: boolean} | null} */
+export function waitClimb(y, x, key, clock) {
+  if (!["V/X", "vii°/X"].includes(waitDep(y, x, key, clock) || "")) return null;
+  const note = x.place + WT.places["leading tone"];
+  return { note, root: x.place, outside: !modeNotes(key, clock).has(clockNote(note, clock)), home: isTonic(x, key, clock) };
 }
 // The pile after each chord, read left to right (waiting.pile)
 /** @type {(chords: WaitChord[], key: WaitKey, clock: WaitClock, pop?: boolean) => WaitChord[][]} */
@@ -746,6 +957,9 @@ export function placeName(place) {
   const k = place + 1, sharps = Math.floor(k / 7), L = WT.letters;
   return L[((k % 7) + 7) % 7] + (sharps > 0 ? "♯".repeat(sharps) : "♭".repeat(-sharps));
 }
+// A note's degree from its places above the tonic, spelled as the note is: "7", "♭3", "♯4" (waiting.degree)
+/** @type {(above: number) => string} */
+export const placeDegree = (above) => { const note = placeName(above); return note.slice(1) + ("CDEFGAB".indexOf(note[0]) + 1); };
 // A note of 12 as a place on the chain of fifths from C, ♭II (-5) to ♯IV (6) (waiting.place_of; 12 notes)
 /** @type {(semitones: number) => number} */
 export function placeOf(semitones) {

@@ -1008,9 +1008,6 @@ fr: F mineur
 en: A♭ major
 fr: A♭ majeur
 
-en: C minor
-fr: C mineur
-
 en: E♭ major
 fr: E♭ majeur
 
@@ -1265,54 +1262,6 @@ fr: relais
 
 js: island
 fr: île
-
-js: home
-fr: tonique
-
-js: outgoing
-fr: sortant
-
-js: medial
-fr: médian
-
-js: incoming
-fr: entrant
-
-js: and
-fr: et
-
-js: phrygian
-fr: phrygienne
-
-js: supertonic
-fr: sus-tonique
-
-js: mediantal
-fr: médiantale
-
-js: plagal
-fr: plagale
-
-js: quintal
-fr: quintale
-
-js: submediantal
-fr: sus-médiantale
-
-js: aeolian
-fr: éolienne
-
-js: subtonic
-fr: sous-tonique
-
-js: {home} home ↔ {other}: a shuttle with no type name
-fr: {home} tonique ↔ {other} : une navette sans nom de type
-
-js: {home} home ↔ {other}: an {kind} shuttle
-fr: {home} tonique ↔ {other} : navette {kind}
-
-js: {home} home ↔ {other}: a {kind} shuttle
-fr: {home} tonique ↔ {other} : navette {kind}
 
 js: {name} minor
 fr: {name} mineur

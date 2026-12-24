@@ -75,6 +75,18 @@ fr: Autres tonalités : modulation
 en: Keys
 fr: Tonalités
 
+en: Blues: twelve bars, the blues scale
+fr: Blues : douze mesures, la gamme blues
+
+en: Blues
+fr: Blues
+
+en: Jazz: guide tones, two-five-one
+fr: Jazz : notes guides, deux-cinq-un
+
+en: Jazz
+fr: Jazz
+
 en: Math fun: cycles, tours, the mirror
 fr: Côté maths : cycles, tours, miroir
 
@@ -143,6 +155,9 @@ fr: Jouer la gamme
 
 en: B♭ minor
 fr: B♭ mineur
+
+en: C minor
+fr: C mineur
 
 en: A minor
 fr: A mineur
@@ -428,6 +443,204 @@ fr: arrive sur {chords}
 
 js: keeps moving
 fr: reste en mouvement
+
+js: home
+fr: tonique
+
+js: outgoing
+fr: sortant
+
+js: medial
+fr: médian
+
+js: incoming
+fr: entrant
+
+js: and
+fr: et
+
+js: phrygian
+fr: phrygienne
+
+js: supertonic
+fr: sus-tonique
+
+js: mediantal
+fr: médiantale
+
+js: plagal
+fr: plagale
+
+js: quintal
+fr: quintale
+
+js: submediantal
+fr: sus-médiantale
+
+js: aeolian
+fr: éolienne
+
+js: subtonic
+fr: sous-tonique
+
+js: {home} home ↔ {other}: a shuttle with no type name
+fr: {home} tonique ↔ {other} : une navette sans nom de type
+
+js: {home} home ↔ {other}: an {kind} shuttle
+fr: {home} tonique ↔ {other} : navette {kind}
+
+js: {home} home ↔ {other}: a {kind} shuttle
+fr: {home} tonique ↔ {other} : navette {kind}
+
+js: 1 bar
+fr: 1 mesure
+
+js: ½ bar
+fr: ½ mesure
+
+js: ¼ bar
+fr: ¼ de mesure
+
+js: {n} bars
+fr: {n} mesures
+
+js: parallel
+fr: homonyme
+
+js: leading tone
+fr: sensible
+
+js: relative
+fr: relatif
+
+js: slide
+fr: glissement
+
+js: Nebenverwandt
+fr: Nebenverwandt
+
+js: hexpole
+fr: hexapôle
+
+js: one note kept
+fr: une note gardée
+
+js: a half step up
+fr: un demi-ton plus haut
+
+js: a half step down
+fr: un demi-ton plus bas
+
+js: {label} of {note} (a mediant)
+fr: {label} de {note} (une médiante)
+
+js: {from} up to {to}
+fr: {from} monte à {to}
+
+js: {from} down to {to}
+fr: {from} descend à {to}
+
+js: {notes} held
+fr: tenues : {notes}
+
+js: no note held
+fr: aucune note tenue
+
+js: {from} becomes {to}, {numeral}
+fr: {from} devient {to}, {numeral}
+
+js: no shape read
+fr: aucune forme reconnue
+
+js: {from}, outside the key, climbs a half step to {to}, home
+fr: {from}, hors de la tonalité, monte d’un demi-ton vers {to}, la tonique
+
+js: {from}, outside the key, climbs a half step to {to}
+fr: {from}, hors de la tonalité, monte d’un demi-ton vers {to}
+
+js: {from} climbs a half step to {to}, home
+fr: {from} monte d’un demi-ton vers {to}, la tonique
+
+js: {from} climbs a half step to {to}
+fr: {from} monte d’un demi-ton vers {to}
+
+js: {from} leaves home behind, {to} prepares the way back
+fr: {from} quitte la tonique, {to} prépare le retour
+
+js: {from} prepares the way back, {to} pulls home
+fr: {from} prépare le retour, {to} appelle la tonique
+
+js: {from} falls a half step to {to}, then to {last}
+fr: {from} descend d’un demi-ton vers {to}, puis vers {last}
+
+js: {from} falls a half step to {to}
+fr: {from} descend d’un demi-ton vers {to}
+
+js: a passing diminished chord
+fr: un accord diminué de passage
+
+js: The tab Jazz, figure J1, and the tab Moves that work, "The passing diminished"; the V7 that brings it round is our choice.
+fr: L’onglet Jazz, figure J1, et l’onglet Enchaînements clés, « Le diminué de passage » ; le V7 qui ramène au début est notre choix.
+
+js: Loop {chords} four times round.
+fr: Joue {chords} en boucle, quatre fois de suite.
+
+js: Whether it comes to rest on {chords}, as its shape says.
+fr: Est-ce qu’elle se pose sur {chords}, comme sa forme l’annonce ?
+
+js: Whether it keeps moving without a place to rest, as its shape says.
+fr: Est-ce qu’elle avance sans jamais se poser, comme sa forme l’annonce ?
+
+js: Where it seems to rest, and whether {home} feels like home.
+fr: Où semble-t-elle se poser, et {home} sonne-t-il comme chez toi ?
+
+js: Play {chord}, then {other} (its P), then {chord} again.
+fr: Joue {chord}, puis {other} (son P), puis {chord} à nouveau.
+
+js: Only {from} moves, a half step up to {to}: the colour turns while the root stays.
+fr: Seul {from} bouge, un demi-ton plus haut, vers {to} : la couleur change, la fondamentale reste.
+
+js: Only {from} moves, a half step down to {to}: the colour turns while the root stays.
+fr: Seul {from} bouge, un demi-ton plus bas, vers {to} : la couleur change, la fondamentale reste.
+
+js: Play {from} → {to} slowly and sing {notes} through the change.
+fr: Joue {from} → {to} lentement et chante {notes} pendant le changement.
+
+js: or
+fr: ou
+
+js: The held notes glue the two chords: the sung note never has to move.
+fr: Les notes tenues soudent les deux accords : la note chantée n’a jamais à bouger.
+
+js: Hear the two other orders under What to try, Reorder it, each played as long as yours.
+fr: Écoute les deux autres ordres dans À essayer, Changer l’ordre, chacun aussi long que le tien.
+
+js: Whether the loop still comes to rest where it did: the shape changes with the order, the chords do not.
+fr: Est-ce que la boucle se pose toujours au même endroit ? La forme change avec l’ordre, pas les accords.
+
+js: the loop started on {chord}: {chords}
+fr: la boucle part de {chord} : {chords}
+
+js: the backdoor dominant of {after}
+fr: la dominante dérobée de {after}
+
+js: ♭VII in place of V
+fr: ♭VII à la place de V
+
+js: V in place of VII
+fr: V à la place de VII
+
+js: VI in place of i
+fr: VI à la place de i
+
+js: vi in place of I
+fr: vi à la place de I
+
+js: {given} added before {chord}: {what}
+fr: {given} devant {chord} : {what}
+
+js: {chord} replaced by {given}: {what}
+fr: {given} à la place de {chord} : {what}
 
 js: The notes on the Exquis's hexagonal pads
 fr: Les notes sur les pads hexagonaux de l’Exquis
@@ -798,6 +1011,18 @@ fr: modulation
 js: Keys
 fr: Tonalités
 
+js: Blues
+fr: Blues
+
+js: twelve bars, the blues scale
+fr: douze mesures, la gamme blues
+
+js: Jazz
+fr: Jazz
+
+js: guide tones, two-five-one
+fr: notes guides, deux-cinq-un
+
 js: Math fun
 fr: Côté maths
 
@@ -1050,6 +1275,24 @@ fr: Monter ou descendre toutes les notes du même écart, pour jouer la même bo
 js: A scale of five notes, such as C D E G A.
 fr: Une gamme de cinq notes, comme C D E G A.
 
+js: A form of twelve bars on three dominant seventh chords, I7, IV7 and V7: four bars of I, two of IV, two of I, then V, IV and I.
+fr: Une forme de douze mesures sur trois accords de septième de dominante, I7, IV7 et V7 : quatre mesures de I, deux de IV, deux de I, puis V, IV et I.
+
+js: A scale of six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭): the minor pentatonic with a passing note between 4 and 5.
+fr: Une gamme de six notes, 1 ♭3 4 ♯4 5 ♭7 (C E♭ F F♯ G B♭) : la pentatonique mineure avec une note de passage entre la 4 et la 5.
+
+js: A note of the blues that clashes with the chord under it, mostly ♭3 against 3 or ♭7 against 7, often sung or bent between the two.
+fr: Une note du blues qui frotte contre l’accord en dessous, surtout la ♭3 contre la 3 ou la ♭7 contre la 7, souvent chantée ou tirée entre les deux.
+
+js: The third and the seventh of a chord, the two notes that say what kind of chord it is; from one seventh chord to the next they mostly stay or move a half step.
+fr: La tierce et la septième d’un accord, les deux notes qui disent quel accord c’est ; d’une septième à la suivante, elles restent ou glissent d’un demi-ton.
+
+js: A note of the key added above a seventh chord for colour, named by its distance above the root: the 9th, the 11th or the 13th.
+fr: Une note de la tonalité ajoutée au-dessus d’un accord de septième pour le colorer, nommée par sa distance à la fondamentale : la 9e, la 11e ou la 13e.
+
+js: A tension a half step above a note of the chord: held over the chord it rubs and pulls back down, like F over Cmaj7.
+fr: Une tension un demi-ton au-dessus d’une note de l’accord : tenue, elle frotte et veut redescendre, comme F sur Cmaj7.
+
 js: A chain of flips that comes back to the chord it started from.
 fr: Une chaîne de transformations qui revient à l’accord de départ.
 
@@ -1074,8 +1317,8 @@ fr: Un langage de programmation dans lequel un ordinateur vérifie des preuves m
 js: A statement proved true from definitions; here each one is checked by a computer.
 fr: Un énoncé démontré à partir de définitions ; ici, chacun est vérifié par un ordinateur.
 
-js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore ten interactive guides.
-fr: Vois l’harmonie autrement : les notes du piano se déplient en grille d’accords jouable, avec des boucles et dix guides interactifs.
+js: Visualize harmony: watch piano notes unfold into a playable chord grid, try loops, and explore twelve interactive guides.
+fr: Visualise l’harmonie : regarde les notes du piano se déplier en une grille d’accords jouable, essaie des boucles et explore douze guides interactifs.
 
 js: Twelve notes on a playable clock: half and whole steps, sharps and flats, scales, keys, and the circle of fifths.
 fr: Douze notes sur une horloge jouable : demi-tons et tons, dièses et bémols, gammes, tonalités et cycle des quintes.
@@ -1095,14 +1338,20 @@ fr: Écoute cadences et enchaînements clés dans chaque tonalité, au piano ou 
 js: Learn the Tonnetz in short playable levels: find half steps, octaves, fifths and thirds by ear and by eye.
 fr: Apprends le Tonnetz en niveaux courts : repère demi-tons, octaves, quintes et tierces à l’oreille et à l’œil.
 
-js: Explore the Tonnetz chord grid: every triangle a triad, and three single-note flips to its neighbours.
-fr: Explore la grille des accords (Tonnetz) : chaque triangle est une triade, et trois transformations d’une note mènent aux voisins.
+js: See a key's chords side by side on the Tonnetz grid, and hear where each chord can go next.
+fr: Vois les accords d’une tonalité côte à côte sur la grille du Tonnetz, et entends où chacun peut aller ensuite.
 
 js: Go beyond triads: seventh chords, richer shapes on the grid, and slash chords.
 fr: Au-delà des triades : accords de septième, formes enrichies sur la grille et accords sur basse.
 
 js: Hear nearby keys, test cadences across keys, and see modulation and transposition.
 fr: Écoute les tonalités voisines, compare des cadences d’une tonalité à l’autre et découvre modulation et transposition.
+
+js: Play the twelve-bar blues and its variants on the chord grid, and hear the blues scale rub against each chord.
+fr: Joue le blues à douze mesures et ses variantes sur la grille d’accords, et entends la gamme blues frotter contre chaque accord.
+
+js: Play seventh chords in a row: the two-five-one, its tritone sub, and the guide tones that lead each chord to the next.
+fr: Enchaîne des accords de septième : le deux-cinq-un, sa substitution tritonique et les notes guides qui mènent chaque accord au suivant.
 
 js: Play with harmonic geometry: flip cycles, 24-chord tours, the torus, and negative harmony.
 fr: Joue avec la géométrie harmonique : cycles de transformations, tours des 24 accords, tore et harmonie négative.
@@ -1133,3 +1382,273 @@ fr: L’écoute en direct nomme les accords joués sur ton ordinateur ; elle to
 
 js: Redirects old theory-guide addresses to their current pages.
 fr: Redirige les anciennes adresses du guide de théorie vers leurs pages actuelles.
+
+js: applied V7
+fr: V7 secondaire
+
+js: Any chord can be preceded by its applied dominant seventh.
+fr: Tout accord peut être précédé de sa dominante secondaire, un accord de septième.
+
+js: ii-V
+fr: ii-V
+
+js: A chord can be preceded by its own ii-V, as a ii-V-I in its key; the ii m7 or ø7.
+fr: Un accord peut être précédé de son propre ii-V, comme un ii-V-I dans sa tonalité ; le ii est m7 ou ø7.
+
+js: applied ii
+fr: ii secondaire
+
+js: A dominant-quality chord can be preceded by the m7 or ø7 chord a fifth above it, making a ii-V.
+fr: Un accord de qualité dominante peut être précédé de l’accord m7 ou ø7 une quinte au-dessus : ensemble, ils forment un ii-V.
+
+js: the diatonic fifth
+fr: la quinte diatonique
+
+js: A chord can be prepared by the chord of the key a diatonic fifth above it, as in ii-V-I.
+fr: Un accord peut être préparé par l’accord de la tonalité une quinte diatonique au-dessus, comme dans ii-V-I.
+
+js: its IV (plagal)
+fr: son IV (plagal)
+
+js: A chord can be prepared by its IV, a plagal step, rarer in jazz than in the blues.
+fr: Un accord peut être préparé par son IV, un pas plagal, plus rare en jazz que dans le blues.
+
+js: leading-tone diminished chord
+fr: accord diminué de sensible
+
+js: A chord can be prepared by the diminished chord on its leading note, a half step below it.
+fr: Un accord peut être préparé par l’accord diminué sur sa sensible, un demi-ton plus bas.
+
+js: IV before V
+fr: IV avant V
+
+js: The key's dominant can be prepared by IV (iv in a minor key).
+fr: La dominante de la tonalité peut être préparée par IV (iv en mineur).
+
+js: ♭VI before V
+fr: ♭VI avant V
+
+js: The key's dominant can be prepared by ♭VI (VI in a minor key).
+fr: La dominante de la tonalité peut être préparée par ♭VI (VI en mineur).
+
+js: common-tone diminished seventh
+fr: septième diminuée sur note commune
+
+js: A major or dominant chord can be embellished by the diminished seventh chord that keeps its root, its other notes moving by step.
+fr: Un accord majeur ou de dominante peut être orné par l’accord de septième diminuée qui garde sa fondamentale, les autres notes bougeant par degrés.
+
+js: applied chord as a substitution
+fr: accord secondaire par substitution
+
+js: In a move by fifth, the first chord can become the dominant seventh on its root, applied to the second.
+fr: Dans un saut de quinte, le premier accord peut devenir la septième de dominante sur sa fondamentale, dominante secondaire du second.
+
+js: tritone substitution
+fr: substitution tritonique
+
+js: A dominant seventh chord can be replaced by the dominant seventh chord a tritone away.
+fr: Un accord de septième de dominante peut être remplacé par celui qui est à un triton.
+
+js: mode mixture
+fr: emprunt modal
+
+js: In a major key, a chord can be replaced by its minor-mode variant, with the same function: ii7 by iiø7, V7 by V7♭9, IV by iv.
+fr: En majeur, un accord peut être remplacé par sa variante du mode mineur, de même fonction : ii7 par iiø7, V7 par V7♭9, IV par iv.
+
+js: leading-tone chord
+fr: accord de sensible
+
+js: The leading-tone chord can take the place of V or V7.
+fr: L’accord de sensible peut prendre la place de V ou de V7.
+
+js: ii in place of IV
+fr: ii à la place de IV
+
+js: ii shares IV's function before V and can take its place.
+fr: ii a la même fonction que IV avant V et peut prendre sa place.
+
+js: backdoor dominant; ♭VII in place of V
+fr: dominante dérobée ; ♭VII à la place de V
+
+js: A dominant seventh can become the backdoor dominant, a whole step below the major chord it goes to; ♭VII, with dominant function, can take the place of V.
+fr: Une septième de dominante peut devenir la dominante dérobée, un ton sous l’accord majeur où elle va ; ♭VII, de fonction dominante, peut prendre la place de V.
+
+js: In a minor key, V can take the place of VII going to i: the same function, another colour.
+fr: En mineur, V peut prendre la place de VII qui va vers i : même fonction, autre couleur.
+
+js: interrupted cadence
+fr: cadence rompue
+
+js: After the dominant, the home chord can be replaced by a close chord, most often vi (VI in a minor key).
+fr: Après la dominante, l’accord de tonique peut être remplacé par un accord proche, le plus souvent vi (VI en mineur).
+
+js: eleven chord
+fr: accord de onzième
+
+js: The eleven chord, IV or ii7 over the dominant's root, can take the place of a dominant.
+fr: L’accord de onzième, IV ou ii7 sur la fondamentale de la dominante, peut prendre la place d’une dominante.
+
+js: rotation
+fr: rotation
+
+js: A loop can start on another of its chords and go through the same succession.
+fr: Une boucle peut partir d’un autre de ses accords et suivre la même succession.
+
+js: the applied V7 of {target}
+fr: le V7 secondaire de {target}
+
+js: the applied ii of {target}
+fr: le ii secondaire de {target}
+
+js: the ii-V of {target}
+fr: le ii-V de {target}
+
+js: the common-tone diminished seventh of {target}
+fr: la septième diminuée sur note commune de {target}
+
+js: the diatonic fifth of {target}
+fr: la quinte diatonique de {target}
+
+js: the IV of {target}, a plagal step
+fr: le IV de {target}, un pas plagal
+
+js: the leading-tone diminished chord of {target}
+fr: l’accord diminué de sensible de {target}
+
+js: {numeral} before V
+fr: {numeral} avant V
+
+js: the dominant seventh on its root, applied to {after}
+fr: la septième de dominante sur sa fondamentale, dominante secondaire de {after}
+
+js: its tritone substitute
+fr: son substitut tritonique
+
+js: its minor-mode variant, by mode mixture
+fr: sa variante du mode mineur, par emprunt modal
+
+js: the leading-tone chord of {after}
+fr: l’accord de sensible de {after}
+
+js: the interrupted cadence, {numeral}
+fr: la cadence rompue, {numeral}
+
+js: the eleven chord on its root
+fr: l’accord de onzième sur sa fondamentale
+
+js: its ii as in a major key
+fr: son ii comme en majeur
+
+js: its ii as in a minor key
+fr: son ii comme en mineur
+
+js: doo-wop
+fr: doo-wop
+
+js: singer/songwriter
+fr: auteur-compositeur
+
+js: hopscotch
+fr: marelle
+
+js: circle of fifths
+fr: cycle des quintes
+
+js: three-chord loop
+fr: boucle de trois accords
+
+js: three-chord loop, backwards
+fr: boucle de trois accords à l’envers
+
+js: plagal shuttle
+fr: navette plagale
+
+js: quintal shuttle
+fr: navette quintale
+
+js: submediantal shuttle
+fr: navette sous-médiantale
+
+js: puff
+fr: puff
+
+js: puff with a major III
+fr: puff avec un III majeur
+
+js: plagal sigh
+fr: soupir plagal
+
+js: double plagal
+fr: double plagale
+
+js: extended plagal
+fr: plagale étendue
+
+js: subtonic shuttle
+fr: navette de sous-tonique
+
+js: rock Dorian
+fr: dorien rock
+
+js: Aeolian cadence to a major home
+fr: cadence éolienne vers une tonique majeure
+
+js: chorus with a ♭VII
+fr: refrain avec un ♭VII
+
+js: Lydian shuttle
+fr: navette lydienne
+
+js: Lydian cadence
+fr: cadence lydienne
+
+js: basic blues
+fr: blues de base
+
+js: singer/songwriter in minor
+fr: auteur-compositeur en mineur
+
+js: hopscotch in minor
+fr: marelle en mineur
+
+js: circle of fifths in minor
+fr: cycle des quintes en mineur
+
+js: lament
+fr: lamento
+
+js: Aeolian shuttle
+fr: navette éolienne
+
+js: Aeolian cadence
+fr: cadence éolienne
+
+js: submediantal shuttle in minor
+fr: navette sous-médiantale en mineur
+
+js: Dorian shuttle
+fr: navette dorienne
+
+js: folk Dorian
+fr: dorien folk
+
+js: Phrygian ♭II
+fr: ♭II phrygien
+
+js: minor blues
+fr: blues mineur
+
+js: ii-V-I
+fr: ii-V-I
+
+js: two two-fives
+fr: deux deux-cinq
+
+js: dominants into vi and IV
+fr: dominantes vers vi et IV
+
+js: ii-V-i in minor
+fr: ii-V-i en mineur
+
+js: dominants into i and ♭VI
+fr: dominantes vers i et ♭VI
