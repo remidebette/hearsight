@@ -182,7 +182,8 @@ from stems).
   private until the user says public.
 - **The planted-mistake battery runs rarely (the user's choice).** `mutation_test.py` on all 1235 mistakes
   takes about 2 h on 8 copies (1164 took 1 h 55), since every mistake runs all 15 checks. Day to day: `--only` the
-  mistakes a change adds or touches; the whole list at milestones or when asked. To make it faster,
+  mistakes a change adds or touches; the whole list at milestones or when asked. It runs on the Mac too (M2 Pro,
+  16 GB: 3 mistakes on 3 copies in 5 min, 89 s of it the unchanged run; the whole list not tried there). To make it faster,
   each step measured on a full run (same mistakes caught, by at least one check of the same kind):
   1. Run on each mistake only the checks that can see its file: a table file → checks drawn from what a
      full run caught (a mistake in `docs/*.html` or `hearsight/webui/*.js` needs no mypy, spec or Python
@@ -2769,9 +2770,6 @@ named and left out.
   review.
 - *The planted mistakes.* The whole list was not run on the last state of the branch, only the mistakes added or touched: a job for
   the milestone.
-- *`types` fails on a Mac*: ty rejects `v[0, lo:lo + n]` in `CoreMLModel.run` (`hearsight/piano_engine.py`), since the outputs of
-  onnxruntime may be a list or a `SparseTensor` by its types. onnxruntime is installed on macOS only, so GitHub's check does not see it.
-  To do: narrow the output to an array there, then run `scripts/types_test.py` on a Mac.
 
 **How a chord outside the key is written.** One rule on every tab, by degree, whatever the chord goes to; it is in CLAUDE.md, "One rule for names".
 A note of the scale is on the letter of its degree (`scales.spell`; `spec/lean/MusicSpec/Keys.lean`, `one_letter_rule`), a note outside it on its
