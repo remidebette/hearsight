@@ -460,6 +460,7 @@ from hearsight.pitch import reflect  # noqa: E402
 from hearsight.pitch import (FLAT_NAMES, MAJOR_THIRD, MINOR_THIRD, SHARP_NAMES, PitchClass, between, chord_notes,  # noqa: E402
                              chord_tones, interval, up)
 from hearsight.pitch import note as named_note  # noqa: E402
+import guide_sounds  # noqa: E402
 import move_count  # noqa: E402
 import search_memo  # noqa: E402
 from hearsight import shapes, theory  # noqa: E402
@@ -1688,6 +1689,8 @@ process.stdin.on("end", () => {
 # The sound each store gives: nothing stored (the default, the electric piano), a reader's choice, the chord moves
 # guide's earlier key, an unknown name; and the Chords menu's: block chords unless arpeggios were chosen
 SOUND_STORES = [({}, "epiano"), ({"transcriptor.guideSound": "piano"}, "piano"), ({"moves.sound": "strings"}, "strings"),
+                ({"transcriptor.guideSound": "trumpet"}, "trumpet"),
+                ({"transcriptor.guideSound": "grit"}, "grit"),
                 ({"transcriptor.guideSound": "harp"}, "epiano")]
 CHORDS_STORES = [({}, "block"), ({"transcriptor.guideChords": "arpeggio"}, "arpeggio"),
                  ({"transcriptor.guideChords": "block"}, "block"), ({"transcriptor.guideChords": "strum"}, "block")]
@@ -2518,12 +2521,20 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
             bad.append(f"the Chords menu lists {made['firstChords']} first, not the default (block chords)")
         if made["first"] != "epiano":
             bad.append(f"the Sound menu lists {made['first']} first, not the default (the electric piano)")
+    # every recorded sound of the menu has its cut file built from the same instrument (else a published page is silent on it)
+    sound = (docs / "guide_sound.js").read_text(encoding="utf-8")
+    menu = set(re.findall(r'\["(\w+)", "', sound[sound.index("const SOUNDS ="):sound.index("const FILES =")])) - {"synth"}
+    files = dict(re.findall(r'(\w+): "(\w+)"', sound[sound.index("const FILES ="):sound.index("const CUTS =")]))
+    cuts = dict(re.findall(r'(\w+): "(\w+)"', sound[sound.index("const CUTS ="):sound.index("// The notes decoded when")]))
+    built = {cuts.get(name, name): instrument for name, instrument in files.items()}
+    if menu != set(files) or built != guide_sounds.SOUNDS or any(files[a] != files[b] for a, b in cuts.items()):
+        bad.append(f"the Sound menu's {sorted(menu)}, their files {files} and guide_sounds.py's {guide_sounds.SOUNDS} differ")
     view = (docs / "guide_exquis.js").read_text(encoding="utf-8")
     for needed in ('createElement("instrument-panel")', "link: LINK", ".onKeyboard(", "relay: true", "darkWhenHidden: true",
                    "pointedLit: false"):
         if needed not in view:
             bad.append(f"guide_exquis.js does not build the panel with the guides' link ({needed} missing)")
-    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + len(TONNETZ_STORES) + 3
+    return bad, 1 + 3 * len(GUIDES) + 5 + 2 + 4 + len(SOUND_STORES) + len(CHORDS_STORES) + len(TONNETZ_STORES) + 4
 
 
 def check_panel(node: str, docs: Path, cases, answer) -> tuple[list[str], int]:

@@ -14,9 +14,9 @@
 // marks <html> with data-guide-bundle (docs/guide_theory.js then imports nothing and waits for provide). Nothing is
 // fetched by the built page but the samples.
 //
-// The samples stay beside the file: sounds/<name>.js (scripts/guide_sounds.py, about 1.2 to 1.5 MB each, 4.2 MB the
-// three), as for a served guide, a classic script a page opened from disk may load. Inlined, each guide would carry
-// all three, read on opening even when nothing is played. When out/guide_sounds/ holds them (guide_sounds.py's
+// The samples stay beside the file: sounds/<name>.js (scripts/guide_sounds.py, about 2.1 to 2.9 MB each, 13 MB the
+// five), as for a served guide, a classic script a page opened from disk may load. Inlined, each guide would carry
+// all five, read on opening even when nothing is played. When out/guide_sounds/ holds them (guide_sounds.py's
 // default), they are copied to sounds/ beside the built guides; without them the guides fetch the soundfont's site,
 // else are silent and say so.
 //
