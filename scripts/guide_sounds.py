@@ -8,7 +8,7 @@ browser keeps it. A page published as a hosted artifact may not fetch other site
 looks for `sounds/<name>.js` beside itself, and this script builds those files, cut down to the notes the
 pages play: C2 to G5 by default (the older guides play their bass from C2). The single-file guides
 (scripts/build_guides.mjs, `npm run guides`) copy them from out/guide_sounds/ to sounds/ beside themselves: they stay
-separate files, 1.2 to 1.5 MB each, rather than inside each guide, which would then carry all three on opening.
+separate files, 2.1 to 2.9 MB each, rather than inside each guide, which would then carry all of them on opening.
 
 Each source file is a script setting MIDI.Soundfont.<instrument> = {"A0": "data:audio/mp3;base64,...", ...}:
 it is read as JSON, never run, and every note kept is checked to be base64 of an mp3. The files are fetched
@@ -16,7 +16,7 @@ once into data/soundfonts/ (ignored by git). A file written here sets
 GUIDE_SOUNDS[name] = {midi note: base64 mp3}; nothing of it is committed.
 
 Usage:
-  uv run scripts/guide_sounds.py                      # piano, electric piano, strings -> out/guide_sounds/
+  uv run scripts/guide_sounds.py                      # piano, electric piano, strings, trumpet -> out/guide_sounds/
   uv run scripts/guide_sounds.py --low 21 --high 108  # the notes kept, the default (MIDI numbers; C4 = 60)
   uv run scripts/guide_sounds.py --out DIR --sounds piano
 """
@@ -35,7 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/"
 KEPT = ROOT / "data" / "soundfonts"
 # The page's name for a sound -> its General MIDI instrument in the soundfont (as in hearsight/webui/index.html)
-SOUNDS = {"piano": "acoustic_grand_piano", "epiano": "electric_piano_1", "strings": "string_ensemble_1"}
+SOUNDS = {"piano": "acoustic_grand_piano", "epiano": "electric_piano_1", "strings": "string_ensemble_1",
+          "trumpet": "trumpet"}
 # The soundfont's note names: flats, 12 to the octave, C4 = MIDI note 60
 NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 PREFIX = "data:audio/mp3;base64,"
