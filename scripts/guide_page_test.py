@@ -1690,6 +1690,7 @@ process.stdin.on("end", () => {
 # guide's earlier key, an unknown name; and the Chords menu's: block chords unless arpeggios were chosen
 SOUND_STORES = [({}, "epiano"), ({"transcriptor.guideSound": "piano"}, "piano"), ({"moves.sound": "strings"}, "strings"),
                 ({"transcriptor.guideSound": "trumpet"}, "trumpet"),
+                ({"transcriptor.guideSound": "grit"}, "grit"),
                 ({"transcriptor.guideSound": "harp"}, "epiano")]
 CHORDS_STORES = [({}, "block"), ({"transcriptor.guideChords": "arpeggio"}, "arpeggio"),
                  ({"transcriptor.guideChords": "block"}, "block"), ({"transcriptor.guideChords": "strum"}, "block")]
@@ -2523,8 +2524,10 @@ def check_pages(node: str, docs: Path) -> tuple[list[str], int]:
     # every recorded sound of the menu has its cut file built from the same instrument (else a published page is silent on it)
     sound = (docs / "guide_sound.js").read_text(encoding="utf-8")
     menu = set(re.findall(r'\["(\w+)", "', sound[sound.index("const SOUNDS ="):sound.index("const FILES =")])) - {"synth"}
-    files = dict(re.findall(r'(\w+): "(\w+)"', sound[sound.index("const FILES ="):sound.index("// The notes decoded when")]))
-    if menu != set(files) or files != guide_sounds.SOUNDS:
+    files = dict(re.findall(r'(\w+): "(\w+)"', sound[sound.index("const FILES ="):sound.index("const CUTS =")]))
+    cuts = dict(re.findall(r'(\w+): "(\w+)"', sound[sound.index("const CUTS ="):sound.index("// The notes decoded when")]))
+    built = {cuts.get(name, name): instrument for name, instrument in files.items()}
+    if menu != set(files) or built != guide_sounds.SOUNDS or any(files[a] != files[b] for a, b in cuts.items()):
         bad.append(f"the Sound menu's {sorted(menu)}, their files {files} and guide_sounds.py's {guide_sounds.SOUNDS} differ")
     view = (docs / "guide_exquis.js").read_text(encoding="utf-8")
     for needed in ('createElement("instrument-panel")', "link: LINK", ".onKeyboard(", "relay: true", "darkWhenHidden: true",

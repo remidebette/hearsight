@@ -231,6 +231,12 @@ fr: Cordes
 js: Trumpet
 fr: Trompette
 
+js: Clean guitar
+fr: Guitare clean
+
+js: Gritty guitar
+fr: Guitare crunch
+
 js: Simple synth
 fr: Synthé simple
 

@@ -40,6 +40,8 @@ function soundWorld({ site = {}, beside = {}, noCache = false, noAudio = false }
     }
     createGain() { return this.node("gain", { gain: 1 }); }
     createDynamicsCompressor() { return this.node("compressor", { threshold: -24, knee: 30, ratio: 12, attack: 0.003, release: 0.25 }); }
+    createWaveShaper() { return this.node("shaper", {}); }
+    createBiquadFilter() { return this.node("filter", { frequency: 350 }); }
     createOscillator() { const n = this.node("oscillator", { frequency: 440 }); n.start = (t) => { n.started = t; }; n.stop = (t) => { n.stopped = t; }; return n; }
     createBufferSource() { const n = this.node("source", { playbackRate: 1 }); n.start = (t) => { n.started = t; }; n.stop = (t) => { n.stopped = t; }; return n; }
   }

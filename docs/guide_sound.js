@@ -6,7 +6,8 @@
    hearsight/webui/sound.js (SoundPlayer: the soundfont files read and kept in the browser's cache, the decoding, the
    notes' scheduling, the compressor and the limiter), with the guides' options (OPTIONS): a recorded instrument of
    Fluid R3 GM (CC BY 3.0), pre-rendered one mp3 per note by gleitz/midi-js-soundfonts, electric piano by default
-   (first in the menu), piano, strings or trumpet; or the simple synth (one triangle wave, the guides' own voice), only when
+   (first in the menu), piano, strings, trumpet, or an electric guitar, clean or gritty (the same samples
+   through the player's drive, DRIVE: a light overdrive); or the simple synth (one triangle wave, the guides' own voice), only when
    chosen: it never stands in for a recorded instrument. The samples come from sounds/<name>.js beside the page when it is there (a
    page published where it cannot fetch other sites; scripts/guide_sounds.py builds those files), else from the
    soundfont's site, else the guide is silent and the status line says so (the next chord tries again). Notes are decoded once, so that a page can
@@ -81,8 +82,11 @@ var GuideSound = (function () {
     : v ? s.replace(/\{(\w+)\}/g, (m, k) => String(v[k])) : s);
   // The menu's list, the default first
   const SOUNDS = [["epiano", "Electric piano"], ["piano", "Piano"], ["strings", "Strings"], ["trumpet", "Trumpet"],
+    ["clean", "Clean guitar"], ["grit", "Gritty guitar"],
     ["synth", "Simple synth"]];
-  const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1", trumpet: "trumpet" };
+  const FILES = { piano: "acoustic_grand_piano", epiano: "electric_piano_1", strings: "string_ensemble_1", trumpet: "trumpet",
+    clean: "electric_guitar_clean", grit: "electric_guitar_clean" };
+  const CUTS = { grit: "clean" };   // a sound on another one's cut file: fetched and decoded once for both
   // The notes decoded when a page loads, among those the cut files beside the pages hold (scripts/guide_sounds.py's
   // default, --low 21 --high 108, the whole soundfont: the outer notes only for the game's moved grid, decoded when shown): the instrument file comes from the browser's cache after the first visit, but decoded notes do
   // not outlive the page, and a chord waits for its notes not yet decoded
@@ -91,7 +95,17 @@ var GuideSound = (function () {
   // (measured on rendered chords: -22 to -24 dB RMS, peaks under -7 dB); to tune by ear. The trumpet: seven triads with their bass
   // measured -27 dB RMS with the strings' levels, between the strings (-28) and the electric piano (-26). Below a real
   // trumpet's range (E3, MIDI 52: the guides' basses) the soundfont gives its lowest sample slowed down.
-  const LEVEL = { piano: [1.55, 1.05], epiano: [0.75, 0.52], strings: [0.9, 0.6], trumpet: [0.9, 0.6] }, SYNTH_LEVEL = [0.22, 0.13];
+  // The clean guitar's seven triads: -25 dB.
+  const LEVEL = { piano: [1.55, 1.05], epiano: [0.75, 0.52], strings: [0.9, 0.6], trumpet: [0.9, 0.6],
+    clean: [1.1, 0.85], grit: [1.1, 0.85] }, SYNTH_LEVEL = [0.22, 0.13];
+  // The clean guitar's low strings are recorded some 6 dB louder at the attack than the rest: brought down below E3
+  // (MIDI 52), by a third of a dB a half step, 5 dB at most
+  const EVEN = (midi) => 10 ** (-Math.max(0, Math.min(5, (52 - midi) / 3)) / 20);
+  const EVENED = ["clean", "grit"];
+  // The gritty guitar's drive (hearsight/webui/sound.js, driven): the edge of breaking up, not a full overdrive.
+  // Worked out on the same triads: what the clipping adds is some 14 dB under the chord, 18 dB under a note alone;
+  // `level` brings it back to the clean guitar's loudness. To tune by ear: `gain` (6: barely there; 20: a crunch)
+  const DRIVE = { grit: { gain: 12, tone: 5000, level: 1.15 } };
   // The shared player's options for the guides: notes 20 ms ahead (a chord's notes start together), a sample's fade
   // of 0.25 s once its chord is over, the limiter at -6 dB, the cut files beside the page, one triangle wave struck
   // and fading over the chord's length
@@ -124,6 +138,7 @@ var GuideSound = (function () {
   // The menus' words as shown, in the page's language (SOUNDS and CHORDS keep the English, the player's names)
   const shown = (label) => ({ "Electric piano": t("Electric piano"), Piano: t("Piano"), Strings: t("Strings"),
     Trumpet: t("Trumpet"),
+    "Clean guitar": t("Clean guitar"), "Gritty guitar": t("Gritty guitar"),
     "Simple synth": t("Simple synth"), "Block chords": t("Block chords"), Arpeggios: t("Arpeggios"),
     "Tonnetz: triads": t("Tonnetz: triads"), "Tonnetz: sevenths": t("Tonnetz: sevenths"),
     "Tonnetz: extensions": t("Tonnetz: extensions"), "Tonnetz: all": t("Tonnetz: all") })[label] || label;
@@ -154,7 +169,7 @@ var GuideSound = (function () {
   }
   const asked = new Set();     // every note asked for, decoded again when the sound changes
   // The sound's instrument on the player (its cut file beside the page has the menu's name)
-  const instrumentOf = (name) => player.instrument(`${Player.SOUNDFONTS.fluid}${FILES[name]}-mp3.js`, labelOf(name), name);
+  const instrumentOf = (name) => player.instrument(`${Player.SOUNDFONTS.fluid}${FILES[name]}-mp3.js`, labelOf(name), CUTS[name] || name);
   // These notes decoded in the sound chosen: {name}; null: there are none (the synth chosen, or not to be had). An
   // instrument that failed is asked for again, so that the sound comes back with the connection
   async function samples(midis, quiet) {
@@ -225,16 +240,17 @@ var GuideSound = (function () {
     const name = current(), ins = name === "synth" ? null : instrumentOf(name);
     const mine = ++turn;
     if (ins && got === null) return null;   // no samples to be had: silent, as the status line says
-    const level = (first) => {
+    const level = (first, midi) => {
       const bass = melody ? first && notes.length > 1 : first;
-      return { synth: gain * SYNTH_LEVEL[bass ? 0 : 1], sample: ins ? gain * LEVEL[name][bass ? 0 : 1] : 0 };
+      return { synth: gain * SYNTH_LEVEL[bass ? 0 : 1], sample: ins ? gain * LEVEL[name][bass ? 0 : 1] * (EVENED.includes(name) ? EVEN(midi) : 1) : 0,
+        drive: DRIVE[name] };
     };
     const plan = onsets(notes, seconds), last = plan[plan.length - 1];
     const play = () => {
       if (last && last.at > plan[0].at) {   // an arpeggio
-        plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i), n.at - OPTIONS.ahead));
+        plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i, n.midi), n.at - OPTIONS.ahead));
         arpUntil = clock() + last.at;
-      } else plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i)));
+      } else plan.forEach((n, i) => player.play(ins, n.midi, n.seconds, level(!i, n.midi)));
     };
     if (!ins || player.has(ins, notes)) play();
     else samples(notes, false).then((ok) => { if (ok && mine === turn) play(); });

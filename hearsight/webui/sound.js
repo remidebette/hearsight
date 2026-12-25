@@ -55,7 +55,11 @@
      "sample"; "late", a note still being decoded, which starts once it is (at its time if that is still to come),
      for what is left of its length, unless stop() came meanwhile; "silent", the instrument
      still downloading (a page that would rather hear the synth asks has() first, the guides do); "synth", for an
-     instrument that failed, a note outside its range or ins null; "none" without Web Audio. A note between two
+     instrument that failed, a note outside its range or ins null; "none" without Web Audio. With level.drive
+     ({gain, tone, level}: keep one object per sound), a sampled note goes through a guitar amplifier's drive first
+     (driven): every note driven alike goes through the same one, summed, so a chord is driven harder than a note
+     alone, and a note struck cleans up as it dies away. A soft clipping, tanh(gain · x) / gain, then a low-pass at
+     `tone` Hz (a loudspeaker's), times `level`. A note between two
      MIDI numbers (a note of a 19- or 31-note clock: 60.63) plays the nearest one's sample retuned, the synth at
      its own frequency; load and has ask for the nearest one's.
    - player.send(midi, seconds, {ch, program, vel}): the note to the MIDI output, now: false with none, or when it
@@ -80,7 +84,7 @@
      SoundPlayer.engineFrom(search): the engine a page's address asks for ("smplr" for ?sound-engine=smplr, else
      "own"); SoundPlayer.ENGINES.
 
-   Limits: an ES module (no build step) that imports nothing when it is loaded (smplr's copy only for engine "smplr"),
+   Limits: smplr's notes have no drive (they play clean). An ES module (no build step) that imports nothing when it is loaded (smplr's copy only for engine "smplr"),
    loadable in Node (the browser's objects, window among them, are looked up only inside functions). One audio context
    per player. General MIDI and the soundfonts have 12 notes to the octave (NOTES): another tuning would need other
    samples. A note decoded on the offline context is resampled when played (44.1 kHz in a context at the device's
@@ -149,6 +153,7 @@ export function SoundPlayer(options) {
   const voice = Object.assign({}, DEFAULTS.synth, opt.synth || {});
   const smplr = opt.engine === "smplr";
   const instruments = new Map();   // url → {url, label, cut, state, ready, notes, buffers: midi → AudioBuffer | promise | null; sf: smplr's}
+  const drives = new Map();        // a level's drive → the node its notes go into
   let audio = null, dec = null, vol = opt.volume, generation = 0, lib = null;
   const voices = new Set();        // the notes sounding, {srcs, g}
   let out = null;                  // the MIDI output
@@ -250,6 +255,21 @@ export function SoundPlayer(options) {
   }
 
   // ---------------------------------------------------------------- the notes
+  // The input of a drive's amplifier, made the first time one of its notes plays: soft clipping, a low-pass, the chain
+  function driven(d) {
+    let into = drives.get(d);
+    if (!into) {
+      const ctx = audio.ctx, tone = ctx.createBiquadFilter(), g = ctx.createGain();
+      into = ctx.createWaveShaper();
+      into.curve = Float32Array.from({ length: 4097 }, (_, i) => Math.tanh(d.gain * (i / 2048 - 1)) / d.gain);
+      into.oversample = "4x";   // else the harmonics above half the sample rate fold back as false notes
+      tone.type = "lowpass"; tone.frequency.value = d.tone;
+      g.gain.value = d.level;
+      into.connect(tone); tone.connect(g); g.connect(audio.out);
+      drives.set(d, into);
+    }
+    return into;
+  }
   // A note sounding: its sources, its gain, when it starts, and its level at a time as its envelope gives it (for
   // release where the parameter cannot be held)
   function keep(srcs, g, t, level) {
@@ -257,14 +277,14 @@ export function SoundPlayer(options) {
     voices.add(v);
     srcs[0].onended = () => voices.delete(v);
   }
-  function sampleNote(buf, seconds, level, t, cents = 0) {
+  function sampleNote(buf, seconds, level, t, cents = 0, drive = null) {
     const ctx = audio.ctx, src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
     if (cents) src.playbackRate.value = 2 ** (cents / 1200);   // retuned (playbackRate: also where detune is missing)
     g.gain.setValueAtTime(level, t);
     g.gain.setValueAtTime(level, t + seconds);
     g.gain.linearRampToValueAtTime(0, t + seconds + opt.fade);
-    src.connect(g); g.connect(audio.out);
+    src.connect(g); g.connect(drive ? driven(drive) : audio.out);
     src.start(t);
     src.stop(t + seconds + opt.fade + 0.05);   // silent by then
     keep([src], g, t, (at) => (at <= t + seconds ? level : level * Math.max(0, 1 - (at - t - seconds) / opt.fade)));
@@ -303,11 +323,11 @@ export function SoundPlayer(options) {
     const from = near(s, midi), shift = (midi - from) * 100;   // cents from the sample played to the note
     const b = buffer(s, from);
     if (b === null) return synth();
-    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, shift); return "sample"; }
+    if (!isPromise(b)) { sampleNote(b, seconds, level.sample, t, shift, level.drive); return "sample"; }
     const gen = generation;
     b.then((got) => {   // at its time, or as soon as it can: then shorter by the time lost
       const at = Math.max(t, audio.ctx.currentTime + opt.ahead), late = at - t;
-      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, shift);
+      if (got && gen === generation && late < seconds) sampleNote(got, seconds - late, level.sample, at, shift, level.drive);
     });
     return "late";
   }
