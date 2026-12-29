@@ -74,7 +74,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hearsight import chordfile, paths, reference, songs  # noqa: E402
+from hearsight import chordfile, paths, reached, reference, songs  # noqa: E402
 from hearsight.pitch import note  # noqa: E402
 from hearsight.scales import MINOR_FAMILY, SCALES  # noqa: E402
 
@@ -128,8 +128,10 @@ def reference_key(folder):
 
 
 def midi_profile(midi):
-    """Pitch-class weights (note lengths, drums left out), tempo (bpm) and meter of a MIDI file."""
+    """Pitch-class weights (note lengths, drums left out; a bent note counts where it rests, not at all between two
+    pitches: hearsight/reached.py), tempo (bpm) and meter of a MIDI file."""
     m = mido.MidiFile(midi)
+    wheels = reached.wheels(reference.in_ticks(m))
     w = np.zeros(12)
     tempo, sigs, last = None, Counter(), None   # time signatures weighted by how long they last
     for tr in m.tracks:
@@ -146,22 +148,32 @@ def midi_profile(midi):
                 if msg.type == "note_on" and msg.velocity > 0:
                     on[msg.note] = t
                 elif msg.note in on:
-                    w[msg.note % 12] += t - on.pop(msg.note)
+                    t0 = on.pop(msg.note)
+                    p = reached.reached(msg.note, wheels.get(msg.channel, []), t0, t)
+                    if p is not None:
+                        w[p % 12] += t - t0
     if last:
         sigs[last[1]] += max(1, m.ticks_per_beat * 4)
     return w, tempo, (sigs.most_common(1)[0][0] if sigs else None)
 
 
 def time_held(midi):
-    """Seconds each pitch class is held in a MIDI file, tempo map included, drums left out."""
-    held, on, t = np.zeros(12), {}, 0.0
+    """Seconds each pitch class is held in a MIDI file, tempo map included, drums left out; bent notes as in
+    midi_profile."""
+    held, on, t, played = np.zeros(12), {}, 0.0, []
     for m in mido.MidiFile(midi):
         t += m.time
+        played.append((t, m))
+    wheels = reached.wheels(played)
+    for t, m in played:
         if m.type in ("note_on", "note_off") and m.channel != 9:
             if m.type == "note_on" and m.velocity:
                 on.setdefault((m.channel, m.note), t)
             elif (m.channel, m.note) in on:
-                held[m.note % 12] += t - on.pop((m.channel, m.note))
+                t0 = on.pop((m.channel, m.note))
+                p = reached.reached(m.note, wheels.get(m.channel, []), t0, t)
+                if p is not None:
+                    held[p % 12] += t - t0
     return held
 
 

@@ -64,6 +64,8 @@ class Note(Protocol):
     def track(self) -> str: ...
     @property
     def family(self) -> str: ...  # "bass", "voice", "keys"... (reference.family)
+    @property
+    def between(self) -> bool: ...  # it rests between two pitches (a quarter tone): no pitch class counts it
 
 
 @dataclass
@@ -177,6 +179,8 @@ def beat_profiles(notes: Iterable[Note],
     prof = np.zeros((len(beats), 12))
     low: list[list[tuple[Pitch, float, bool]]] = [[] for _ in beats]  # (pitch, held share)
     for n in notes:
+        if n.between:
+            continue
         w = (max(n.velocity, 20) / 127) ** 0.5
         k0 = max(int(np.searchsorted(edges, n.onset, side="right")) - 1, 0)
         k1 = min(int(np.searchsorted(edges, max(n.offset, n.onset + 0.3), side="left")), len(beats))
@@ -392,7 +396,7 @@ def pc_time(notes: Iterable[Note], t0: float, t1: float) -> npt.NDArray[np.float
     """Sounding time per pitch class in [t0, t1)."""
     w = np.zeros(12)
     for n in notes:
-        if n.onset < t1 and n.offset > t0:
+        if n.onset < t1 and n.offset > t0 and not n.between:
             w[pc(n.pitch)] += min(n.offset, t1) - max(n.onset, t0)
     return w
 
@@ -420,7 +424,7 @@ def colour(notes: Iterable[Note], t0: float, t1: float, chord: Chord) -> Quality
 def voicing(notes: Iterable[Note], t0: float, t1: float) -> list[Pitch] | None:
     """The chord instruments' most common set of 3+ notes struck together (within 40 ms) in
     [t0, t1), as sorted MIDI pitches, or None."""
-    upper = sorted((n for n in notes if n.family not in LEADS and n.family != "bass" and t0 - 0.05 <= n.onset < t1),
+    upper = sorted((n for n in notes if not n.between and n.family not in LEADS and n.family != "bass" and t0 - 0.05 <= n.onset < t1),
                    key=lambda n: n.onset)
     groups: Counter[tuple[Pitch, ...]] = Counter()
     current: list[Note] = []
@@ -573,7 +577,7 @@ def bass_role(notes: Sequence[Note], study: Study, bars: Sequence[Bar], first: i
     """How the bass works over bars [first, first + count): its role in words, the shares behind
     it, and the line itself (note names, first 2 bars), or None with too few notes."""
     t0, t1 = bars[first]["start"], bars[min(first + count, len(bars)) - 1]["end"]
-    line = [n for n in bass_line(notes) if t0 <= n.onset < t1]
+    line = [n for n in bass_line(notes) if t0 <= n.onset < t1 and not n.between]
     if len(line) < 3:
         return None
     edges = np.append(study.beats, np.inf)
@@ -624,6 +628,8 @@ def carriers(notes: Sequence[Note], study: Study, bars: Sequence[Bar]) -> list[C
         for n in own:
             k = min(max(int(np.searchsorted(edges, n.onset + 0.03, side="right")) - 1, 0), len(study.chords) - 1)
             c = study.chords[k]
+            if n.between:
+                continue
             total += n.offset - n.onset
             inside += (n.offset - n.onset) if c is not None and pc(n.pitch) in c.pitch_classes else 0
         on = np.array([n.onset for n in own])

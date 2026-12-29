@@ -412,7 +412,7 @@ def song_data(song, kind="sheet"):
     found = {}
     for n in ref.notes:
         pc = n.pitch % 12
-        if pc in res.scale:
+        if n.between or pc in res.scale:
             continue
         k = min(max(int(np.searchsorted(edges, n.onset + 0.03, side="right")) - 1, 0), len(res.chords) - 1)
         c = res.chords[k]

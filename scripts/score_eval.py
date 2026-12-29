@@ -239,7 +239,8 @@ def score_truth(song, rendered=False):
     named = [placed[i] if placed else ref.chord_at((ref.beats[i] + ref.beats[i + 1]) / 2) for i in keep[:-1]]
     pitched = [n for n in notes if n.family != "voice"]
     if placed or sum(c is not None for c in named) >= MIN_NAMES * len(named):
-        chords = [None if c is None else (c.root, c.kind, written_seventh(c, pitched, a, b)) for c, a, b in zip(named, beats, beats[1:])]
+        counted = [n for n in pitched if not n.between]
+        chords = [None if c is None else (c.root, c.kind, written_seventh(c, counted, a, b)) for c, a, b in zip(named, beats, beats[1:])]
         source = "placed chart" if placed else "score names"
     elif all(n.family == "bass" for n in pitched):
         chords, source = [None] * len(mids), None

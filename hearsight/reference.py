@@ -5,7 +5,10 @@ track per instrument) gives perfect notes and the exact beat grid. This module r
 
   notes        every pitched note (onset, offset in seconds, pitch, velocity, track, family);
                drums (channel 10) are kept apart. Exact duplicates across tracks (a part doubled
-               on two tracks for two sounds) are kept once.
+               on two tracks for two sounds) are kept once. A bent note has the pitch it reaches, not
+               its fret's (hearsight/reached.py); one that rests between two pitches (a quarter tone)
+               keeps the written pitch, marked `between`: it is left out where notes are counted into
+               the 12 pitch classes (chords, key, scale).
   beats, bars  from the tempo map and the time signatures (the MIDI's, else the Guitar Pro
                tab's bars in played order, else 4/4). The beat is the time signature's unit,
                a dotted quarter in 6/8, 9/8 and 12/8.
@@ -42,7 +45,7 @@ import mido
 import numpy as np
 import numpy.typing as npt
 
-from hearsight import chordfile, chordname, gm, modes, paths, songs
+from hearsight import chordfile, chordname, gm, modes, paths, reached, songs
 from hearsight.pitch import CHORDS, FIFTH, TRIAD_QUALITY, Interval, Pitch, PitchClass, Quality, between, interval, up
 
 MAX_HOLD_BARS = 4
@@ -124,10 +127,11 @@ def _xml_chord(h: ET.Element) -> RefChord | None:
 class Note:
     onset: float
     offset: float
-    pitch: Pitch
+    pitch: Pitch  # the one reached, for a bent note
     velocity: int
     track: str
     family: str
+    between: bool = False  # it rests between two pitches: `pitch` is then the written one, and no pitch class counts it
 
 
 @dataclass
@@ -188,6 +192,15 @@ class TempoMap:
         return 60e6 / self.tempos[i]
 
 
+def in_ticks(mid: mido.MidiFile) -> list[tuple[float, Any]]:
+    """Every message of the file with its tick, in order."""
+    t, out = 0, []
+    for msg in mido.merge_tracks(mid.tracks):
+        t += msg.time
+        out.append((t, msg))
+    return out
+
+
 def read_midi(path: str | Path) -> tuple[list[Note], list[tuple[float, int]], TempoMap,
                                         list[tuple[int, tuple[int, int]]], int, dict[int, str]]:
     """-> (notes, drums, tempo map, time signatures [(tick, num, den)], last tick, section
@@ -200,6 +213,7 @@ def read_midi(path: str | Path) -> tuple[list[Note], list[tuple[float, int]], Te
     programs: dict[int, int] = {}  # channel -> first program (MuseScore puts a second staff in its own track)
     # (on tick, pitch, velocity, track index, track name, program, off tick)
     raw: list[tuple[int, Pitch, int, int, str, int | None, int]] = []
+    channels: list[int] = []  # the channel of each note of raw
     drums: list[tuple[int, int]] = []
     open_: dict[tuple[int, int], tuple[int, Pitch, int, int, str, int | None]]
     prog: int | None
@@ -233,23 +247,30 @@ def read_midi(path: str | Path) -> tuple[list[Note], list[tuple[float, int]], Te
                         continue
                     if key in open_:  # re-struck before its note-off: close the first
                         raw.append((*open_.pop(key), tick))
+                        channels.append(msg.channel)
                     open_[key] = (tick, msg.note, msg.velocity, ti, name, prog if prog is not None else programs.get(msg.channel))
                 elif key in open_:
                     raw.append((*open_.pop(key), tick))
-        for v in open_.values():
+                    channels.append(msg.channel)
+        for (channel, _), v in open_.items():
             raw.append((*v, tick))
+            channels.append(channel)
     tmap = TempoMap(sorted(tempos.items()) or [(0, 500000)], tpq)
     if tmap.ticks[0] != 0:
         tmap = TempoMap([(0, tmap.tempos[0])] + list(zip(tmap.ticks, tmap.tempos)), tpq)
+    wheels = reached.wheels(in_ticks(mid))
     out: list[Note] = []
     seen = set()
-    for on, pitch, vel, ti, name, prog, off in sorted(raw):
+    for (on, pitch, vel, ti, name, prog, off), channel in sorted(zip(raw, channels)):
         label = name or f"track {ti}"
         fam = family(prog, label)
-        if (on, pitch, fam) in seen:
+        sounds = reached.reached(pitch, wheels.get(channel, []), on, max(off, on + 1))
+        between = sounds is None
+        shown = pitch if sounds is None else sounds
+        if (on, shown, between, fam) in seen:
             continue  # the same part doubled on another track
-        seen.add((on, pitch, fam))
-        out.append(Note(tmap(on), tmap(max(off, on + 1)), pitch, vel, label, fam))
+        seen.add((on, shown, between, fam))
+        out.append(Note(tmap(on), tmap(max(off, on + 1)), shown, vel, label, fam, between))
     out.sort(key=lambda n: (n.onset, n.pitch))
     return out, [(tmap(t), n) for t, n in sorted(drums)], tmap, sorted(sigs.items()), last, markers
 

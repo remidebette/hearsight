@@ -1521,6 +1521,16 @@ The same section holds the theory code, the Lean spec and the guides that grew f
   chord name holds at most 4 bars); the key from those chords or a hand-set `key.txt`; section names. A chord
   order without bar lengths is placed on the MIDI's beats by a left-to-right alignment
   (`reference.place_order`) and scored with `--chords web` (its chord timing is flattered).
+- **Bent notes** (`hearsight/reached.py`): a tab's MIDI keeps a bent note at its fret, with the bend apart on
+  the pitch wheel. `reference.read_midi` and the scale labels (`labels.py` `midi_profile`, `time_held`) count the
+  pitch where the note rests longest. A quick bend and release or a vibrato keeps the written note; a string bent
+  before it is struck counts only the note reached. A note resting between two pitches (more than a third of a
+  semitone from both: a quarter tone) is marked `Note.between` and left out of the counts per pitch class, never
+  rounded. The levels are in semitones, the MIDI's step; only the counts are tied to 12 notes. These are choices
+  for reading a file, not rules of the theory: they are in the snapshot, not in the spec. The note scores
+  (`midi_eval.py`) compare with the reached pitch too, and with the written one for a quarter tone: a model that
+  names a bent note where it starts, then the note reached as a second one, is counted wrong at the start. Band
+  mode's notes come in whole semitones (YourMT3+ gives no bend, `models/basicpitch/run.py` drops Basic Pitch's).
 - **Chord names** (`hearsight/chordname.py`): one reader for the reference, the chart and the section scores,
   with two readings of a quality: a generous one for the reference (any spelling to maj, min, dim, aug, sus
   or 5) and an exact one for the scores (a quality `harmony.py` names, else "other": only its root scored; a

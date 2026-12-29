@@ -3779,7 +3779,7 @@ def study_props():
     global_period's answer at every length of onset train, silent or not."""
     from collections import namedtuple
     from hearsight import study
-    note = namedtuple("note", "onset offset pitch velocity track family")  # as reference.Note
+    note = namedtuple("note", "onset offset pitch velocity track family between", defaults=[False])  # as reference.Note
     songs = {"no notes": [], "one note": [note(0.0, 0.4, 69, 10, "lead", "voice")],
              "two notes at once": [note(0.0, 0.5, 60, 80, "piano", "keys"), note(0.0, 0.5, 64, 80, "piano", "keys")],
              "a note of 0.1 s": [note(0.0, 0.1, 48, 80, "bass", "bass")]}
