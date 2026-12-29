@@ -94,6 +94,7 @@ NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "
 
 
 def events_of(notes):
+    notes = [n for n in notes if not n.between]   # the live logic knows the 12 pitch classes only
     ev = [Event("on", n.pitch, n.velocity, n.onset) for n in notes]
     ev += [Event("off", n.pitch, 0, n.offset) for n in notes]
     return sorted(ev, key=lambda e: (e.time, e.kind == "on"))

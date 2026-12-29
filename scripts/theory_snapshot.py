@@ -235,6 +235,10 @@ says how many cases each function got):
               log_offsets (two windows, a span), shift_fits and best_shift (seeded counts against their chroma moved,
               on 12 and 24 steps; made-up fits); on files written to a temporary folder: logged, midi_onsets and
               track_strokes (tempo changes, drums, a note_on of velocity 0, a track that isn't there)
+  reached     bent notes (hearsight/reached.py): rests and reached on made-up wheels (held, let go, struck bent, quarter
+              tones, vibratos, a glide, a dive), wheels (reach set or not, fine tuning, three channels); reference.read_midi
+              and labels' midi_profile and time_held on files with those wheels in another track; the study's counts with
+              notes between two pitches among the chords and in the bass
 Not covered: anything reading audio (the models' notes and labels are replaced by made-up ones, cleaner
 than a model's), Guitar Pro and MuseScore files (read_gp, musicxml_for), band mode's main() and its
 StreamingBand's work with the models, piano_engine.record_graph (it needs the GPU), WorkerClient's push
@@ -287,12 +291,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+import labels  # noqa: E402
 import search_memo  # noqa: E402
 
 search_memo.keep()
 from hearsight import (analysis, best_layout, cadential, keypath, waiting, chord_prior, harmony_tree, chordfile, chordname, exquis_lights, gm, harmony, loop_shape, midi_out,  # noqa: E402
                       modes, moves, placement,
-                      offchord, pads, pitch, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
+                      offchord, pads, pitch, reached, reference, regions, rhythm, scale_network, scales, shapes, songs, study, theory, triads, utt,
                       variations)
 from hearsight.audio_window import AudioWindow  # noqa: E402
 from hearsight.webui import events  # noqa: E402
@@ -990,7 +995,7 @@ def snap_chordfile(scratch):
 
 # ---------- study ----------
 
-StudyNote = collections.namedtuple("StudyNote", "onset offset pitch velocity track family")  # as reference.Note
+StudyNote = collections.namedtuple("StudyNote", "onset offset pitch velocity track family between", defaults=(False,))  # as reference.Note
 # A synthetic song: sections of (progression, bars, bass style), the key shift, tempo, beats per bar, the
 # parts played and the oddities (chords struck half a beat early, silent bars, timing jitter in seconds)
 STUDY_SONGS = [
@@ -2842,6 +2847,59 @@ def reference_summary(ref):
                   "chord_at": [ref.chord_at(t) for t in (0.0, 3.3, 9.1, 1e6)], "bass": sum(n.family == "bass" for n in ref.notes)})
 
 
+def wheel_messages(steps, channel=0, reach=None):
+    """[(tick, pitchwheel message)] for a wheel given in semitones, after the setting of its reach (None: the file says
+    nothing, 2)."""
+    out = []
+    if reach is not None:
+        out = [(0, mido.Message("control_change", channel=channel, control=c, value=v)) for c, v in ((101, 0), (100, 0), (6, reach), (101, 127), (100, 127))]
+    return out + [(t, mido.Message("pitchwheel", channel=channel, pitch=max(-8192, min(8191, round(v / (reach or 2) * 8192))))) for t, v in steps]
+
+
+BENT = {"held": [(0, 0.0), (60, 1.0), (120, 2.0)], "bent and let go": [(0, 0.0), (60, 1.0), (90, 2.0), (180, 1.0), (240, 0.0)],
+        "bent before it is struck": [(-10, 2.0)], "let go at once": [(-10, 2.0), (40, 0.0)], "a quarter tone": [(0, 0.5)],
+        "a quarter tone at last": [(0, 0.0), (300, 0.5)], "three quarters": [(0, 1.5)], "a little short": [(0, 1.7)], "a third": [(0, 0.34)],
+        "vibrato": [(t, 0.3 * math.sin(t / 40)) for t in range(0, 960, 10)], "vibrato upward": [(t, 0.3 - 0.3 * math.cos(t / 40)) for t in range(0, 960, 10)],
+        "wide vibrato on a bend": [(0, 0.0), *((t, 2 + 0.4 * math.sin(t / 40)) for t in range(60, 960, 10))], "a glide": [(t, t / 480) for t in range(0, 960, 24)],
+        "a dive": [(0, 0.0), (240, -1.0), (480, -2.0)], "twice": [(0, 0.0), (300, 1.0), (620, 2.0)], "after it": [(960, 2.0)], "still": []}
+
+
+def snap_reached(scratch):
+    out = {"reached.rests": table([(w, a, b) for w in BENT.values() for a, b in ((0, 960), (0, 480), (480, 960), (960, 1200), (100, 100))], reached.rests)}
+    out["reached.reached"] = table([(p, w, 0, 960) for p in (0, 60) for w in BENT.values()], reached.reached)
+    two = sorted(wheel_messages([(0, 1.0), (50, 5.0)], 1, 12) + wheel_messages([(10, 1.0), (30, -2.0)], 2) + wheel_messages([(40, 7.0)], 3, 24), key=lambda x: x[0])
+    fine = [(0, mido.Message("control_change", channel=0, control=c, value=v)) for c, v in ((101, 0), (100, 1), (6, 64))]   # fine tuning, not the reach
+    out["reached.wheels"] = [[label, plain(sorted(reached.wheels(m).items()))] for label, m in (("three channels", two), ("fine tuning", fine + wheel_messages([(5, 1.0)])), ("none", []))]
+    files, read, counted = [], [], []
+    with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+        for label, steps in BENT.items():
+            for reach in (None, 12):
+                mid = mido.MidiFile(ticks_per_beat=480)
+                on = [(0, mido.Message("note_on", channel=1, note=64, velocity=90)), (960, mido.Message("note_off", channel=1, note=64)),
+                      (1000, mido.Message("note_on", channel=1, note=62, velocity=90)), (1480, mido.Message("note_off", channel=1, note=62))]
+                still = [(0, mido.Message("note_on", channel=0, note=60, velocity=90)), (960, mido.Message("note_off", channel=0, note=60))]
+                bend = wheel_messages([(max(t, 0), v) for t, v in steps if t < 960] + [(960, 0.0)], 1, reach)
+                for name, timed in (("wheel", bend), ("lead", on), ("double", on), ("chords", still)):   # the wheel in a track of its own
+                    mid.tracks.append(midi_track(name, [(t, k, m) for k, (t, m) in enumerate(timed)]))
+                files.append((f"{label}, reach {reach}", Path(tmp) / f"{len(files)}.mid"))
+                mid.save(files[-1][1])
+        for label, path in files:
+            read.append([label, call(lambda: reference.read_midi(path)[0])])
+            counted.append([label, [call(lambda: labels.midi_profile(path)[0]), call(labels.time_held, path)]])
+    out["reached: reference.read_midi"], out["reached: labels.midi_profile and time_held"] = read, counted
+    triad = [StudyNote(k * 0.5, k * 0.5 + 0.5, p, 80, "piano", "keys") for k in range(8) for p in (60, 64, 67)]
+    low = [StudyNote(k * 0.5, k * 0.5 + 0.5, 36 + 7 * (k % 2), 80, "bass", "bass") for k in range(8)]
+    grid = (np.arange(8) * 0.5, np.arange(8) % 4, np.full(8, 4))
+    for label, extra in (("none", []), ("chords", [StudyNote(0.0, 4.0, 70, 90, "piano", "keys", True)]), ("struck with the chords", [n._replace(pitch=70, between=True) for n in triad[::3]]),
+                         ("bass", [StudyNote(k * 0.5, k * 0.5 + 0.5, 34, 90, "bass", "bass", True) for k in range(8)])):
+        notes = sorted(triad + low + extra, key=lambda n: n.onset)
+        res = study.analyse(notes, grid=grid)
+        bars = study.bar_chart(res, notes)
+        out[f"reached: study, between notes in {label}"] = [plain([study.beat_profiles(notes, grid[0]), study.pc_time(notes, 0.0, 4.0), study.voicing(notes, 0.0, 4.0),
+                                                                    [c and c.name() for c in res.chords], study.bass_role(notes, res, bars, 0, 2), study.carriers(notes, res, bars)])]
+    return out
+
+
 def snap_reference_files(scratch):
     names = ["", "Piano", "Lead Vocals", "Voix", "E-Bass", "Contrebasse", "Choir Aahs", "Guitar 2", "track 3"]
     out = {"reference.family": table(itertools.product([None, *range(0, 128, 4)], names), reference.family)}
@@ -3381,13 +3439,13 @@ def snap_placement(scratch):
 # The parts of the snapshot, by function name; those that write files take the folder to write them in
 PARTS = ("snap_theory", "snap_loop_shape", "snap_triads", "snap_shapes", "snap_regions", "snap_moves", "snap_variations", "snap_chord_prior", "snap_pads", "snap_exquis_lights", "snap_best", "snap_waiting", "snap_harmony_tree", "snap_cadential", "snap_keypath", "snap_modes", "snap_scales", "snap_scale_network", "snap_harmony", "snap_offchord",
          "snap_reference", "snap_study", "snap_rhythm", "snap_analysis", "snap_band", "snap_band_probs", "snap_chordfile",
-         "snap_reference_files", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
+         "snap_reference_files", "snap_reached", "snap_gm", "snap_audio", "snap_midi_out", "snap_worker_pipe", "snap_ymt3_habits", "snap_placement",
          *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)))
 # Heavy parts first when every part runs to the end, so workers balance cleanly instead of leaving a slow tail
 HEAVY = ("snap_variations", "snap_moves", *(f"snap_analyzer_runs:{k}" for k in range(ANALYZER_SLICES)),
          "snap_harmony", "snap_rhythm", "snap_band", "snap_regions", "snap_shapes", "snap_loop_shape", "snap_theory")
 HEAVY_FIRST = tuple(sorted(range(len(PARTS)), key=lambda i: HEAVY.index(PARTS[i]) if PARTS[i] in HEAVY else len(HEAVY)))
-WRITES_FILES = ("snap_chordfile", "snap_reference_files", "snap_midi_out", "snap_placement")
+WRITES_FILES = ("snap_chordfile", "snap_reference_files", "snap_reached", "snap_midi_out", "snap_placement")
 # Processes for the parts: up to CPU count (or SNAPSHOT_WORKERS; scripts/mutation_test.py runs several checks side by side
 # and asks for fewer). With SNAPSHOT_FIRST_DIFFERENCE set, --check stops at the first part that differs and says no more.
 WORKERS = int(os.environ.get("SNAPSHOT_WORKERS") or 0) or None

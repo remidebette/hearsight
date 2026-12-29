@@ -95,7 +95,7 @@ class Beats:
         b = np.asarray(ref.beats)
         self.n = len(b) - 1
         self.prof, self.bass = np.zeros((self.n, 12)), np.full(self.n, -1)
-        notes = [x for x in ref.notes if x.family != "voice"]
+        notes = [x for x in ref.notes if x.family != "voice" and not x.between]
         for i in range(self.n):
             low = None
             for x in notes:
